@@ -1,0 +1,32 @@
+# Stone golem: a hulking figure of rough fitted granite blocks, a small blocky head with two
+# glowing amber rune-eyes, a glowing amber rune in the chest, mossy shoulders, huge stone
+# fists, and the stubs of broken iron bands round the arms. Built in the stone style: every
+# piece of the body a block.
+body = "golem"
+style = "stone"
+
+[materials]
+skin = "#8a8680"        # granite
+rune = "#ffb43a"        # amber glow: an ancient power's work
+moss = "#5e7038"
+iron = "#5a4e44"        # rusted bands
+
+[[parts]]
+type = "face"
+eye = "rune"
+brow = "skin"
+fangs = false
+
+[[parts]]
+type = "rune"
+material = "rune"
+
+[[parts]]
+type = "moss"
+material = "moss"
+count = 10
+
+[[parts]]
+type = "bracer"
+material = "iron"
+strap = "iron"

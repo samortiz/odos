@@ -1,0 +1,23 @@
+# Yellow flag: sword-leaf fans and yellow flowers. Standing.
+generator = "iris"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+leaf = "iris_leaf"
+stem = "iris_leaf"
+head = "flower_yellow"
+
+[params]
+fans = [3, 5]
+leaves = [4, 6]
+height = [0.7, 1.0]
+leaf_width = 0.05
+spread = [0.12, 0.22]
+flowers = [2, 4]
+flower_size = 0.05
+
+[states.grown]
+
+[states.picked]          # foraged: the flowers gathered
+drop_head = 1

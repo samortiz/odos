@@ -1,0 +1,70 @@
+# The harbour watchtower (place ald_watch): the guardroom of the harbour watch, Sergeant Wymar's
+# bed and the watchman Peter's.
+interior = true
+name = "The Harbour Watch"
+size = 6
+seed = 6716
+floor = "flagstones"
+walls = "prp_015"
+start = [3, 4.6]
+
+[[door]]
+at = [3, 6]
+to = "aldermouth"
+place = "ald_watch"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.6]
+yaw = 0
+
+[[place]]
+id = "wymar_bed"
+asset = "prp_019"
+at = [1.15, 3.6]
+yaw = 0
+
+[[place]]
+id = "peter_bed"
+asset = "prp_019"
+at = [1.15, 5.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4, 2.4]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4, 3.3]
+yaw = 0
+
+[[place]]
+asset = "prp_155"
+at = [3.4, 0.25]
+yaw = 90
+
+[[place]]
+asset = "prp_024"
+at = [5.2, 0.7]
+
+[[view]]
+name = "room"
+at = [3, 3]
+
+[[spot]]
+name = "guardroom"
+at = [3.6, 4.4]
+label = "in the guardroom"
+
+[[spot]]
+name = "supper"
+at = [3.6, 3.3]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "home"
+at = [3, 4.6]
+label = "off duty"

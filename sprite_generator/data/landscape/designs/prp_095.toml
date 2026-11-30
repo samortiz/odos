@@ -1,0 +1,15 @@
+# Clover: a low leafy carpet with ball heads.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+head = "flower_pink"
+
+[params]
+radius = [0.25, 0.4]
+bits = [40, 60]
+bit_size = 0.035
+height = 0.04
+heads = [4, 8]
+head_size = 0.03

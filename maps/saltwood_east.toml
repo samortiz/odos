@@ -1,0 +1,104 @@
+# Saltwood, east: generated from the world plan (tools/world_build.py), cell 2,2; origin 320, 320
+# in world.toml. Tune by hand from here.
+name = "Saltwood, east"
+size = 160
+seed = 7380
+default_ground = "grass"
+scatter = "meadow"
+start = [74.2, 54.1]
+
+[edges]
+nw = { border = "forest" }      # across: saltwood, saltwood_south
+se = { border = "forest" }      # across: gullhaven_downs_south, gullhaven
+ne = { border = "forest" }      # across: gullhaven_downs_west
+sw = { border = "forest" }      # across: saltwood_coast
+
+[[area]]                        # Saltwood
+outline = [[21.7, 135.4], [54, 153], [82.6, 164.1], [108.2, 169.4], [119, 169.3], [128, 167], [135.9, 162.6], [143.3, 156.3], [149.2, 148.1], [152.8, 137.9], [153, 125.9], [149, 112], [139.4, 94.9], [124.7, 74.3], [87.3, 29], [46.3, -16], [-16, -16], [-16, 109.9]]
+ground = "forest_floor"
+scatter = "saltwood"
+
+[[area]]                        # Gullhaven Downs
+outline = [[98.6, 26.6], [136.2, 52.8], [155.4, 63], [176, 72], [176, -16], [49.8, -16], [77, 9.1]]
+ground = "grass"
+scatter = "gullhaven_downs"
+
+[[view]]
+name = "start"
+at = [74.2, 54.1]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[148.4, 95.4], [152.1, 96.9], [156.6, 92.3], [159.3, 88.7], [160.7, 85.5], [162.3, 78.4], [158.8, 78], [151, 78.6], [147.6, 82.7], [147.5, 86.5], [146.3, 89.7]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[13.9, 158.5], [16.4, 152.5], [14.5, 145.7], [13.4, 139.6], [9.4, 135.2], [4.6, 134.2], [-0.6, 131.6], [-6, 133.5], [-8, 139.7], [-9, 146.4], [0, 153.9], [3.3, 158.8], [8.9, 161.3]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[35.8, 174.3], [43, 169], [44, 165.4], [47.6, 158.8], [45.7, 156.9], [40.1, 155.8], [36.8, 158.7], [35.4, 162.4], [35.2, 167.3], [33.7, 171.8]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+# Small grassy clearings in the woods.
+
+[[area]]
+outline = [[40, 31.9], [41.4, 29.2], [37.7, 23.1], [33.7, 23], [32.4, 27], [30, 28.1], [28.1, 30.9], [28.8, 34.7], [32.7, 35.9], [35.9, 35], [39.3, 35]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[62.3, 101.9], [63.6, 105.2], [67.8, 105.8], [71.3, 105.4], [74.7, 104.2], [74.9, 101.1], [77.3, 98.2], [76.3, 94.8], [72.8, 92.8], [68.6, 94.3], [66.9, 97.2], [63.7, 98.6]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[125.9, 123.5], [127.3, 119.5], [126.8, 115.3], [125.4, 111.2], [121.7, 109.7], [118.5, 107.5], [114.5, 107.1], [110.6, 109.2], [112.3, 114.6], [116.7, 117.3], [118.1, 120.8], [121.7, 123.6]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[16, 95.4], [15.1, 97.4], [17.1, 98.8], [20.5, 100], [23.7, 98.2], [24.7, 96.2], [26.5, 94.3], [24, 93.1], [22.6, 91.5], [19.6, 90.7], [15.9, 91.4], [14.6, 93.7]]
+ground = "grass"
+scatter = "clearing"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [63.7, 9.2]
+spread = 4
+
+[[spawn]]
+kind = "wild_boar"
+count = 3
+at = [119.8, 150.4]
+spread = 3
+
+[[spawn]]
+kind = "spider"
+count = 2
+at = [8.9, 136.6]
+spread = 3
+
+[[spawn]]
+kind = "cougar"
+at = [79.2, 85.6]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [150.8, 25.8]
+spread = 8
+
+[[spawn]]
+kind = "red_fox"
+at = [108.6, 8.5]
+spread = 1

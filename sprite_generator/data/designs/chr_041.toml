@@ -1,0 +1,51 @@
+# Cougar: a long lean tawny cat, small round head, black-tipped ears and tail tip, pale muzzle,
+# chin and belly, heavy forelegs, a long thick tail held low.
+body = "cougar"
+
+[materials]
+skin = "#a8784a"        # tawny
+fur_light = "#e2d2b4"   # muzzle, chin, belly
+fur_dark = "#2e2420"    # ear backs, tail tip, muzzle marks
+ear_inner = "#c6a488"
+eye = "#b8b44a"         # pale green-gold
+nose = "#9a6a5a"
+claw = "#e0d8c4"
+teeth = "#ece6d4"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+nose = "nose"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+material = "fur_dark"
+inner = "ear_inner"
+length = 0.9
+width = 1.2
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+tip = "fur_dark"
+length = 0.72
+thickness = 0.04
+droop_deg = 52
+curl_deg = -10
+
+[[parts]]
+type = "claws"
+material = "claw"
+
+[variants.gray]
+skin = "#7e766c"
+fur_light = "#d4cec2"

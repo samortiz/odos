@@ -1,0 +1,27 @@
+# Juniper bush: low, wide, prickly mats.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.55
+
+[materials]
+fruit = "berry_blue"
+bark = "pine_bark"
+leaves = "juniper"
+
+[params]
+radius = [0.8, 1.2]
+height = [0.5, 0.8]
+clumps = [10, 14]
+clump_radius = [0.28, 0.36]
+spiky = 1.0
+fruit = [10, 16]
+fruit_size = 0.06
+
+[options]
+form = "spread"
+
+[states.grown]
+
+[states.picked]          # foraged: berries picked
+fruit = 0
+strip = 0.2

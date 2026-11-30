@@ -1,0 +1,112 @@
+# Aldermouth fields, north: generated from the world plan (tools/world_build.py), cell -3,-2; origin -480, -400
+# in world.toml. Tune by hand from here.
+name = "Aldermouth fields, north"
+size = 160
+seed = 7191
+default_ground = "grass"
+scatter = "meadow"
+start = [80, 80]
+
+[edges]
+nw = { border = "sea" }
+se = { border = "forest" }      # across: crowns, aldermouth_fields_east
+ne = { border = "sea" }
+sw = { border = "forest" }      # across: aldermouth_fields_west
+
+[[area]]                        # Aldermouth fields
+outline = [[94.5, 164.6], [106.4, 176], [176, 176], [176, 47.7], [163.9, 44.9], [142.8, 44.7], [133, 47], [123.5, 51.5], [104.4, 66.9], [88.1, 85], [77.1, 99.9], [69.9, 112.8], [68.3, 119.3], [68.6, 126.3], [71, 134], [76.4, 143.2]]
+ground = "grass"
+scatter = "meadow"
+
+[[area]]                        # a field
+outline = [[102, 78], [102, 108], [124, 108], [124, 78]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[102, 112], [102, 142], [124, 142], [124, 112]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a ploughed field
+outline = [[128, 78], [128, 108], [150, 108], [150, 78]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a field
+outline = [[128, 112], [128, 142], [150, 142], [150, 112]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[150, 146], [128, 146], [128, 176], [150, 176]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a field
+outline = [[176, 78], [154, 78], [154, 108], [176, 108]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[176, 112], [154, 112], [154, 142], [176, 142]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a field
+outline = [[176, 146], [154, 146], [154, 176], [176, 176]]
+ground = "grass"
+scatter = "crops"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[96.8, 176], [78.9, 154.3], [68.2, 130], [67.5, 107], [74.9, 81.4], [90.3, 55.1], [97, 48], [113, 36.7], [142.5, 24.8], [176, 19.5], [176, -16], [-16, -16], [-16, 176]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [80, 80]
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "sheep"
+count = 5
+at = [118.9, 90.7]
+spread = 5
+
+[[spawn]]
+kind = "milk_cow"
+count = 3
+at = [146.4, 141.6]
+spread = 5
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [147.3, 29.8]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 4
+at = [79.3, 149.4]
+spread = 10
+
+[[spawn]]
+kind = "seagull"
+count = 4
+at = [72.7, 103.2]
+spread = 6
+
+[[spawn]]                       # a pair of wolves, after the flocks
+kind = "wolf"
+count = 2
+at = [98.3, 50.6]
+spread = 3
+pack = "north_fields_wolves"

@@ -1,0 +1,19 @@
+# Stairhead: the top of the flight coming up through the floor, railed round on three sides,
+# open at -x where the stair goes down. Blocks; a door at its open end takes you down.
+generator = "furniture"
+# no collision: you walk into the well, to the door at its far end, to go down
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "stairhead"
+
+[params]
+run = 2.4
+width = 1.0

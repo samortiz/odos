@@ -1,0 +1,67 @@
+# Ogre: a huge fat brute, pale yellowish skin, a big round belly over a broad belt with a
+# brass buckle, a bald lumpy head with tiny ears, tusks in an underbite, small piggy eyes,
+# patched hide breeches, iron shackles on the wrists, and a great iron-studded maul.
+body = "ogre"
+
+[materials]
+skin = "#b2a26c"        # sallow yellowish
+skin_dark = "#8a7448"
+ear_inner = "#b88a70"
+eye = "#3a2818"
+bone = "#e4d8b8"        # tusks
+hide = "#6a5038"
+patch = "#8a6a48"
+leather = "#4e3626"
+brass = "#c9a43a"
+iron = "#6e6c68"
+wood = "#7a5a38"
+
+[[parts]]
+type = "ears"
+length = 0.09
+height = 0.06
+lift_deg = 0
+inner = "ear_inner"
+
+[[parts]]
+type = "face"
+eye = "eye"
+brow = "skin_dark"
+fang = "bone"
+
+[[parts]]
+type = "belly"
+material = "skin"
+size = 1.1
+
+[[parts]]
+type = "hose"
+material = "hide"
+
+[[parts]]
+type = "loincloth"
+material = "patch"
+length = 0.3
+width = 0.9
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "brass"
+
+[[parts]]
+type = "bracer"
+material = "iron"
+strap = "iron"
+
+[[parts]]
+type = "club"
+material = "wood"
+wrap = "leather"
+knob = "iron"
+length = 1.05
+radius = 0.09
+
+[variants.gray]
+skin = "#9a9a8a"
+skin_dark = "#76766a"

@@ -1,0 +1,32 @@
+# Dead oak: a bare skeleton of crooked limbs and twigs.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.22
+fade_behind = true
+
+[materials]
+fungus = "fungus_sulphur"
+bark = "deadwood"
+
+[params]
+height = [3.5, 5.5]
+trunk_height = [1.5, 2.0]
+trunk_radius = [0.18, 0.25]
+lean_deg = [3, 10]
+limbs = [4, 5]
+limb_length = [1.0, 1.5]
+limb_rise_deg = [25, 50]
+twig_levels = 2
+crown_radius = 2.0
+clump_radius = 0.5
+clumps = 0
+fungi = [3, 5]
+fungus_size = 0.16
+
+[options]
+crown = "bare"
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

@@ -1,0 +1,43 @@
+# Sheep: a round undyed fleece on thin dark legs, with a dark woolless face.
+body = "sheep"
+
+[materials]
+skin = "#3e3a36"        # dark gray face and legs
+fleece = "#ddd4be"      # undyed cream fleece
+hoof = "#24201c"
+eye = "#1a1614"
+ear_inner = "#6a5e56"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.9
+spread_deg = 85
+droop_deg = 25
+
+[[parts]]
+type = "fleece"
+material = "fleece"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+material = "fleece"
+length = 0.14
+thickness = 0.05
+droop_deg = 70
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.black]
+fleece = "#3a3430"
+
+[variants.brown]
+fleece = "#7a5a3e"

@@ -1,0 +1,1855 @@
+# LANDSCAPE PIPELINE: every landscape asset in production and where each one is.
+#
+#   See status:   .venv/bin/python scripts/landscape_pipeline.py status
+#   Do the work:  .venv/bin/python scripts/landscape_pipeline.py run
+#
+# Fields
+#   name         Display name
+#   state        Where the asset is in the pipeline (see below)
+#   prompt       Detailed description of the look; the design file is written from it
+#   atlas        The atlas sheet it packs into (flora, rocks, ...); a map loads whole atlases
+#   seeds        How many different models the generator makes (default from [defaults])
+#   yaws         Turns, in degrees, each model is rendered at (default from [defaults])
+#   last_result  Written by the pipeline
+#
+# States
+#   design     Write data/landscape/designs/<id>.toml from the prompt. run then checks it
+#              and moves to build
+#   build      run renders every seed and yaw into output/landscape/assets/<id>/, repacks
+#              the atlases into output/landscape/final/, writes a contact sheet into
+#              output/landscape/review/, then moves to done
+#   done       Finished. To change it, edit the design and set state = "design" or "build"
+#
+# Copy output/landscape/final/* to ../public/assets/landscape/ for the game to use them.
+#
+# IDs: gnd_ for ground materials, prp_ for props, str_ for structures (buildings and
+# mountains: a [structure] footprint in the design; the game cuts them into depth slices).
+#
+# Ground materials (gnd_) are one seamless swatch each, not variants: seeds and yaws are
+# ignored. Their atlas is always "ground", written as ground.json beside the prop atlases.
+
+[defaults]
+seeds = 4
+yaws = [0, 120, 240]
+supersample = 4          # render at this many pixels per final pixel, then reduce by vote
+outline_depth_m = 0.2    # depth step, in metres, that draws an interior line
+shadow_color = "#140f1c" # cast shadows are drawn in this colour
+shadow_opacity = 0.35    # at this opacity, all at once, so overlaps do not darken twice
+swatch_size = [512, 256] # ground swatches, in final pixels; they tile in screen space
+
+[landscape.prp_001]
+name = "Grass Tuft"
+state = "done"
+prompt = "Small tuft of meadow grass, a dozen narrow blades leaning outward, 20-35 cm tall, same greens as the painted ground"
+atlas = "flora"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_001/; review/prp_001.png"
+
+[landscape.prp_002]
+name = "Small Rocks"
+state = "done"
+prompt = "Loose fieldstones, 20-45 cm across, rounded and faceted grey stone, a little moss on top on some"
+atlas = "rocks"
+seeds = 8
+yaws = [0, 180]
+last_result = "Built assets/prp_002/; review/prp_002.png"
+
+[landscape.prp_003]
+name = "Boulder"
+state = "done"
+prompt = "Weathered granite boulder 1-1.6 m across, blocky with broken facets, half sunk in the ground, moss on its upper faces"
+atlas = "rocks"
+seeds = 7
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_003/; review/prp_003.png"
+
+[landscape.prp_004]
+name = "Oak"
+state = "done"
+prompt = "Broad old oak 6-7 m tall, thick slightly leaning trunk with dark furrowed bark, a few heavy limbs, a rounded crown of clumped leaves. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "flora"
+seeds = 4
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_004/; review/prp_004.png"
+
+[landscape.prp_005]
+name = "Pine"
+state = "done"
+prompt = "Tall Scots pine 7-9 m, a tall reddish trunk bare for half its height, leaning and kinking a little, under a crown of crooked boughs each ending in a flat lumpy pad of dark blue-green needles, and a rounded head. Picked over (state picked, while foraged): the low boughs stripped of needles and the trunk blazed for resin"
+atlas = "flora"
+seeds = 4
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_005/; review/prp_005.png"
+
+[landscape.gnd_001]
+name = "Meadow Grass"
+state = "done"
+prompt = "Short meadow turf seen from above: dense rounded clumps of grass with a few taller blades, dark soil showing only in the gaps"
+atlas = "ground"
+last_result = "Built assets/gnd_001/; review/gnd_001.png"
+
+[landscape.gnd_002]
+name = "Forest Floor"
+state = "done"
+prompt = "Shaded woodland floor: dark moss in low mounds, scattered fallen leaves in browns, a few twigs"
+atlas = "ground"
+last_result = "Built assets/gnd_002/; review/gnd_002.png"
+
+[landscape.gnd_003]
+name = "Dirt"
+state = "done"
+prompt = "Bare packed earth, ochre brown, gently lumpy, with small grey pebbles here and there"
+atlas = "ground"
+last_result = "Built assets/gnd_003/; review/gnd_003.png"
+
+[landscape.gnd_004]
+name = "Sand"
+state = "done"
+prompt = "Pale beach sand in shallow wind ripples, with a few small pebbles"
+atlas = "ground"
+last_result = "Built assets/gnd_004/; review/gnd_004.png"
+
+[landscape.gnd_005]
+name = "Cobbles"
+state = "done"
+prompt = "Worn road cobbles: rounded grey setts of uneven size bedded in packed brown earth, tops polished flat by wheels"
+atlas = "ground"
+last_result = "Built assets/gnd_005/; review/gnd_005.png"
+
+[landscape.gnd_006]
+name = "Mud"
+state = "done"
+prompt = "Dark wet swamp mud seen from above: soft lumpy earth, nearly black-brown, a few small stones"
+atlas = "ground"
+last_result = "Built assets/gnd_006/; review/gnd_006.png"
+
+[landscape.prp_006]
+name = "Reeds"
+state = "done"
+prompt = "Clump of tall common reeds 0.9-1.4 m, narrow olive-green stems nearly upright, tips leaning out"
+atlas = "flora"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_006/; review/prp_006.png"
+
+[landscape.prp_007]
+name = "Cattails"
+state = "done"
+prompt = "Clump of cattails: olive stems and blades with three to five brown cylindrical seed heads on straight stalks. Picked over (state picked, while foraged): the cattails pulled"
+atlas = "flora"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_007/; review/prp_007.png"
+
+[landscape.prp_008]
+name = "Lily Pads"
+state = "done"
+prompt = "Small group of round floating lily pads, each with a notch, deep green, sometimes one pale flower"
+atlas = "flora"
+seeds = 6
+yaws = [0]
+last_result = "Built assets/prp_008/; review/prp_008.png"
+
+[landscape.prp_009]
+name = "Sedge Tussock"
+state = "done"
+prompt = "Dense hummock of coarse yellow-green sedge, 35-55 cm, blades arching out, for marsh and wet banks"
+atlas = "flora"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_009/; review/prp_009.png"
+
+[landscape.prp_010]
+name = "Dead Snag"
+state = "done"
+prompt = "Dead tree 3-5 m, bare grey leaning trunk with a few broken limbs, bark worn away, standing in swamp, with bracket fungi (cream) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "flora"
+seeds = 4
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_010/; review/prp_010.png"
+
+[landscape.prp_011]
+name = "Deck Section"
+state = "done"
+prompt = "One metre of weathered plank deck, 3 m wide, planks laid across on two dark beams; for docks and bridges"
+atlas = "waterfront"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_011/; review/prp_011.png"
+
+[landscape.prp_012]
+name = "Railing"
+state = "done"
+prompt = "One metre of rough timber railing: a squared post with a top rail and a mid rail, weathered grey-brown"
+atlas = "waterfront"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_012/; review/prp_012.png"
+
+[landscape.prp_013]
+name = "Piling"
+state = "done"
+prompt = "Round dark timber piling standing in water, about 0.8 m showing, slightly leaning, for dock corners and mooring"
+atlas = "waterfront"
+seeds = 4
+yaws = [0]
+last_result = "Built assets/prp_013/; review/prp_013.png"
+
+[landscape.gnd_007]
+name = "Floorboards"
+state = "done"
+prompt = "Worn oak floorboards seen from above, long boards of uneven length with dark joints, some boards a shade darker"
+atlas = "ground"
+last_result = "Built assets/gnd_007/; review/gnd_007.png"
+
+[landscape.gnd_008]
+name = "Flagstones"
+state = "done"
+prompt = "Grey flagstone floor in courses, slabs of uneven length with thick earthy mortar joints, a little tilted"
+atlas = "ground"
+last_result = "Built assets/gnd_008/; review/gnd_008.png"
+
+[landscape.gnd_009]
+name = "Cave Floor"
+state = "done"
+prompt = "Dark grey cave grit with scattered stones"
+atlas = "ground"
+last_result = "Built assets/gnd_009/; review/gnd_009.png"
+
+[landscape.str_001]
+name = "Cottage"
+state = "done"
+prompt = "One-storey timber-framed cottage, whitewashed daub between near-black oak beams, a steep thick thatched roof, a stone chimney, firewood stacked by the wall"
+atlas = "village"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south (the game turns its footprint 45 degrees)
+last_result = "Built assets/str_001/; review/str_001.png"
+
+[landscape.str_002]
+name = "Townhouse"
+state = "done"
+prompt = "Two-storey townhouse, rubble stone ground floor, jettied timber-framed upper floor in whitewash, dark shingle roof, chimney, a barrel by the door"
+atlas = "village"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south (the game turns its footprint 45 degrees)
+last_result = "Built assets/str_002/; review/str_002.png"
+
+[landscape.str_003]
+name = "Stone Hall"
+state = "done"
+prompt = "The village hall and alehouse: long rubble-stone walls with pale dressed quoins, a slate hip roof, a big chimney, barrels by the door"
+atlas = "village"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south (the game turns its footprint 45 degrees)
+last_result = "Built assets/str_003/; review/str_003.png"
+
+[landscape.str_004]
+name = "Barn"
+state = "done"
+prompt = "Tall plank-walled barn on a low stone base, long shingle gable roof, wide door, firewood stacked along one side"
+atlas = "village"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south (the game turns its footprint 45 degrees)
+last_result = "Built assets/str_004/; review/str_004.png"
+
+[landscape.str_005]
+name = "Mountain"
+state = "done"
+prompt = "A craggy grey mountain ridge of three peaks 7-9.5 m, faceted rock, snow on its upper slopes, scree at its foot"
+atlas = "mountains"
+seeds = 3
+yaws = [0, 90, 180]
+last_result = "Built assets/str_005/; review/str_005.png"
+
+[landscape.str_006]
+name = "Cave Mountain"
+state = "done"
+prompt = "A craggy mountain of two peaks 7-8 m with a dark cave mouth at its foot, framed by rock"
+atlas = "mountains"
+seeds = 2
+yaws = [0]
+last_result = "Built assets/str_006/; review/str_006.png"
+
+[landscape.str_007]
+name = "Rock Outcrop"
+state = "done"
+prompt = "A low craggy outcrop of grey rock 2-3.5 m, no snow, scree around it"
+atlas = "mountains"
+seeds = 4
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/str_007/; review/str_007.png"
+
+[landscape.str_008]
+name = "Crag"
+state = "done"
+prompt = "A lone, sharp spire of pale grey rock 11-13.5 m, deeply creased, snow on its upper ledges, scree at its foot"
+atlas = "mountains"
+seeds = 3
+yaws = [0, 90, 180]
+last_result = "Built assets/str_008/; review/str_008.png"
+
+[landscape.str_009]
+name = "Long Ridge"
+state = "done"
+prompt = "A long saw-toothed mountain ridge of five peaks 9-11.5 m, grey faceted rock, snow on the upper slopes"
+atlas = "mountains"
+seeds = 3
+yaws = [0, 90, 180]
+last_result = "Built assets/str_009/; review/str_009.png"
+
+[landscape.str_010]
+name = "Fell"
+state = "done"
+prompt = "A low rounded fell of brown-grey rock 5-7 m, turf and heather on its tops, no snow, stones at its foot"
+atlas = "mountains"
+seeds = 3
+yaws = [0, 90, 180]
+last_result = "Built assets/str_010/; review/str_010.png"
+
+[landscape.str_011]
+name = "Massif"
+state = "done"
+prompt = "A broad dark mountain block of four peaks 12-15 m, the heart of a range, snow over its upper half"
+atlas = "mountains"
+seeds = 3
+yaws = [0, 90, 180]
+last_result = "Built assets/str_011/; review/str_011.png"
+
+[landscape.prp_014]
+name = "Plaster Wall"
+state = "done"
+prompt = "One metre of interior wall, limewashed plaster between dark timber posts and beams"
+atlas = "interior"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_014/; review/prp_014.png"
+
+[landscape.prp_015]
+name = "Stone Wall"
+state = "done"
+prompt = "One metre of interior wall of rubble stone in coursed blocks"
+atlas = "interior"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_015/; review/prp_015.png"
+
+[landscape.prp_016]
+name = "Cave Wall"
+state = "done"
+prompt = "One metre of rough cave wall, lumpy grey rock"
+atlas = "interior"
+seeds = 4
+yaws = [0, 90]
+last_result = "Built assets/prp_016/; review/prp_016.png"
+
+[landscape.prp_017]
+name = "Table"
+state = "done"
+prompt = "A plank table on four legs with a pewter jug"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_017/; review/prp_017.png"
+
+[landscape.prp_018]
+name = "Bench"
+state = "done"
+prompt = "A plain plank bench"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_018/; review/prp_018.png"
+
+[landscape.prp_019]
+name = "Bed"
+state = "done"
+prompt = "A plank bed with a straw mattress under undyed wool and a bolster"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_019/; review/prp_019.png"
+
+[landscape.prp_020]
+name = "Chest"
+state = "done"
+prompt = "An iron-bound wooden chest, shut or with the lid thrown open"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_020/; review/prp_020.png"
+
+[landscape.prp_021]
+name = "Hearth"
+state = "done"
+prompt = "A stone fireplace with a fire burning"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_021/; review/prp_021.png"
+
+[landscape.prp_022]
+name = "Shelf"
+state = "done"
+prompt = "A wooden shelf of pots and jars"
+atlas = "interior"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_022/; review/prp_022.png"
+
+[landscape.prp_023]
+name = "Barrel"
+state = "done"
+prompt = "An iron-hooped barrel"
+atlas = "village"
+seeds = 2
+yaws = [0]
+last_result = "Built assets/prp_023/; review/prp_023.png"
+
+[landscape.prp_024]
+name = "Crate"
+state = "done"
+prompt = "A rough wooden crate with iron bands, sometimes another on top"
+atlas = "village"
+seeds = 3
+yaws = [0, 45]
+last_result = "Built assets/prp_024/; review/prp_024.png"
+
+[landscape.prp_025]
+name = "Stool"
+state = "done"
+prompt = "A three-legged stool"
+atlas = "interior"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_025/; review/prp_025.png"
+
+[landscape.prp_026]
+name = "Fence"
+state = "done"
+prompt = "Two metres of weathered post-and-rail fence"
+atlas = "village"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_026/; review/prp_026.png"
+
+[landscape.prp_027]
+name = "Field Gate"
+state = "done"
+prompt = "A braced timber field gate between two posts, shut or swung open"
+atlas = "village"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_027/; review/prp_027.png"
+
+[landscape.prp_028]
+name = "Well"
+state = "done"
+prompt = "The village well, a round rubble wall, two posts, a winch and a little shingle roof"
+atlas = "village"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_028/; review/prp_028.png"
+
+[landscape.prp_029]
+name = "Young Oak"
+state = "done"
+prompt = "Young oak 3.5-4.5 m, slim slightly leaning trunk, a few limbs, a small rounded crown of clumped leaves. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "flora"
+seeds = 6
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_029/; review/prp_029.png"
+
+[landscape.prp_030]
+name = "Young Pine"
+state = "done"
+prompt = "Young Scots pine 4-5 m, slim reddish trunk, crooked boughs from a third of the way up, each ending in a flat pad of dark needles. Picked over (state picked, while foraged): the low boughs stripped of needles and the trunk blazed for resin"
+atlas = "flora"
+seeds = 6
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_030/; review/prp_030.png"
+
+[landscape.prp_031]
+name = "Milestone"
+state = "done"
+prompt = "A weathered stone milestone 0.8-0.95 m tall, squared post with a rounded top, two carved bands, moss at its foot"
+atlas = "village"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_031/; review/prp_031.png"
+
+[landscape.prp_032]
+name = "Bush"
+state = "done"
+prompt = "A low dense bush 0.9-1.4 m, heaped clumps of dark green leaves on a few short stems, wider than tall"
+atlas = "flora"
+seeds = 6
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_032/; review/prp_032.png"
+
+[landscape.gnd_010]
+name = "Thicket"
+state = "done"
+prompt = "Impassable undergrowth from above: dark tangled heaps of leaves and brambles over black earth"
+atlas = "ground"
+last_result = "Built assets/gnd_010/; review/gnd_010.png"
+
+[landscape.gnd_011]
+name = "Scree"
+state = "done"
+prompt = "Loose broken grey rock and grit from above, below cliffs and mountains"
+atlas = "ground"
+last_result = "Built assets/gnd_011/; review/gnd_011.png"
+
+[landscape.prp_033]
+name = "Fern"
+state = "done"
+prompt = "A bracken fern 0.4-0.6 m, fronds arching out and drooping, leaflets along both sides"
+atlas = "flora"
+seeds = 5
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_033/; review/prp_033.png"
+
+[landscape.prp_034]
+name = "Low Shrub"
+state = "done"
+prompt = "A knee-high shrub, a few small heaped clumps of dark leaves"
+atlas = "flora"
+seeds = 5
+yaws = [0, 180]
+last_result = "Built assets/prp_034/; review/prp_034.png"
+
+[landscape.prp_035]
+name = "Buttercups"
+state = "done"
+prompt = "A few buttercups: small yellow flower heads on thin stems among grass blades"
+atlas = "flora"
+seeds = 5
+yaws = [0]
+last_result = "Built assets/prp_035/; review/prp_035.png"
+
+[landscape.prp_036]
+name = "Daisies"
+state = "done"
+prompt = "A few daisies: small white flower heads on thin stems among grass blades"
+atlas = "flora"
+seeds = 5
+yaws = [0]
+last_result = "Built assets/prp_036/; review/prp_036.png"
+
+
+[landscape.prp_037]
+name = "Silver Birch"
+state = "done"
+prompt = "Slender silver birch 3-6 m, chalk-white trunk with black dashes and a dark cracked foot, a light open oval crown of small yellow-green clumps. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_037/; review/prp_037.png"
+
+[landscape.prp_038]
+name = "Birch Clump"
+state = "done"
+prompt = "Two or three silver birches growing from one root, white stems splaying apart, light shared crown. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_038/; review/prp_038.png"
+
+[landscape.prp_039]
+name = "Elm"
+state = "done"
+prompt = "Field elm 4-6.5 m, grey ridged trunk forking into upswept limbs, a vase-shaped crown wider at the top. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_039/; review/prp_039.png"
+
+[landscape.prp_040]
+name = "Field Maple"
+state = "done"
+prompt = "Small field maple 2.8-4.4 m, short trunk, a compact round crown of mid-green clumps. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_040/; review/prp_040.png"
+
+[landscape.prp_041]
+name = "Ash"
+state = "done"
+prompt = "Ash 4-6 m, smooth grey trunk, a few long limbs, an open airy crown of light feathery clumps with gaps. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_041/; review/prp_041.png"
+
+[landscape.prp_042]
+name = "Beech"
+state = "done"
+prompt = "Beech 3.6-5.6 m, smooth pale silver-grey trunk, a broad dense rounded crown coming low. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_042/; review/prp_042.png"
+
+[landscape.prp_043]
+name = "Lime"
+state = "done"
+prompt = "Lime (linden) 4.5-6.5 m, straight trunk, a dense egg-shaped crown narrowing to a rounded point. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_043/; review/prp_043.png"
+
+[landscape.prp_044]
+name = "Rowan"
+state = "done"
+prompt = "Small rowan 2.6-4 m, slim grey trunk, a light rounded crown of fine leaves hung with bunches of scarlet berries. Picked over (state picked, while foraged): berries or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_044/; review/prp_044.png"
+
+[landscape.prp_045]
+name = "Hawthorn"
+state = "done"
+prompt = "Hawthorn 2.2-3.2 m, a gnarled crooked trunk and a low flat-topped spreading crown, dotted with creamy blossom. Picked over (state picked, while foraged): berries or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_045/; review/prp_045.png"
+
+[landscape.prp_046]
+name = "Alder"
+state = "done"
+prompt = "Alder 4-6 m, dark grey trunk, a dark blue-green crown shaped like a blunt cone, for riverbanks and wet ground. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_046/; review/prp_046.png"
+
+[landscape.prp_047]
+name = "Willow"
+state = "done"
+prompt = "Weeping willow 3.4-5 m, a thick leaning trunk and a domed crown whose silvery-green curtains hang nearly to the ground. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_047/; review/prp_047.png"
+
+[landscape.prp_048]
+name = "Aspen"
+state = "done"
+prompt = "Aspen 4.5-7 m, a slim pale grey-green trunk and a narrow upright column of pale trembling leaves"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_048/; review/prp_048.png"
+
+[landscape.prp_049]
+name = "Crab Apple"
+state = "done"
+prompt = "Crab apple 2.4-3.4 m, a short crooked trunk and a wide low crown speckled with pale pink blossom. Picked over (state picked, while foraged): berries or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_049/; review/prp_049.png"
+
+[landscape.prp_050]
+name = "Hazel"
+state = "done"
+prompt = "Coppiced hazel 2.4-3.6 m, four to six thin brown stems fanning up from one stool, each with a small leafy head. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_050/; review/prp_050.png"
+
+[landscape.prp_051]
+name = "Holly"
+state = "done"
+prompt = "Holly 2.6-4.6 m, a dense near-black glossy green cone from low down, a few clusters of red berries. Picked over (state picked, while foraged): berries or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_051/; review/prp_051.png"
+
+[landscape.prp_052]
+name = "Spruce"
+state = "done"
+prompt = "Norway spruce 3-6.5 m, a dense dark narrow cone of many drooping tiers from the ground to a sharp tip, each tier hung with a fringe of drooping branchlets. Picked over (state picked, while foraged): the low boughs stripped of needles and the trunk blazed for resin"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_052/; review/prp_052.png"
+
+[landscape.prp_053]
+name = "Fir"
+state = "done"
+prompt = "Silver fir 4-7 m, grey trunk, neat stiff level tiers of blue-green needles in a regular cone. Picked over (state picked, while foraged): the low boughs stripped of needles and the trunk blazed for resin"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_053/; review/prp_053.png"
+
+[landscape.prp_054]
+name = "Larch"
+state = "done"
+prompt = "Larch 4.5-7 m, reddish trunk, a loose open cone of soft light-green tiers that droop and fray. Picked over (state picked, while foraged): the low boughs stripped of needles and the trunk blazed for resin"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_054/; review/prp_054.png"
+
+[landscape.prp_055]
+name = "Juniper"
+state = "done"
+prompt = "Juniper 1.8-3.2 m, a narrow upright column of prickly grey blue-green foliage from the ground up. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_055/; review/prp_055.png"
+
+[landscape.prp_056]
+name = "Yew"
+state = "done"
+prompt = "Old yew 3-4.6 m, several fluted red-brown stems under one broad, very dark, dense crown that comes low. Picked over (state picked, while foraged): its fruit, nuts or blossom gathered"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_056/; review/prp_056.png"
+
+[landscape.prp_057]
+name = "Dead Oak"
+state = "done"
+prompt = "Dead oak 3.5-5.5 m, a bare grey trunk and crooked limbs forking into twigs, no leaves, with bracket fungi (sulphur) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+last_result = "Built assets/prp_057/; review/prp_057.png"
+
+[landscape.prp_058]
+name = "Dead Pine"
+state = "done"
+prompt = "Dead spruce or pine 3.5-6.5 m, a straight grey trunk with whorls of short drooping dead stubs, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+last_result = "Built assets/prp_058/; review/prp_058.png"
+
+[landscape.prp_059]
+name = "Dead Birch"
+state = "done"
+prompt = "Dead birch snapped off at 1.8-3.5 m, white trunk with black marks and a jagged broken top showing pale wood, with bracket fungi (cream) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+last_result = "Built assets/prp_059/; review/prp_059.png"
+
+[landscape.prp_060]
+name = "Stump"
+state = "done"
+prompt = "A sawn tree stump 25-50 cm tall with a pale flat top and roots spreading into the ground, with bracket fungi (honey) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_060/; review/prp_060.png"
+
+[landscape.prp_061]
+name = "Broken Stump"
+state = "done"
+prompt = "A grey dead stump 0.4-0.9 m, broken off jagged with splinters, a little moss, with bracket fungi (honey) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_061/; review/prp_061.png"
+
+[landscape.prp_062]
+name = "Mossy Stump"
+state = "done"
+prompt = "A broad old stump, low and wide, heavy with cushions of green moss, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_062/; review/prp_062.png"
+
+[landscape.prp_063]
+name = "Birch Saplings"
+state = "done"
+prompt = "A clump of four to six young birches 1.8-3 m, thin white stems with small light crowns. Picked over (state picked, while foraged): bark peeled and the trunk tapped"
+atlas = "woodland"
+seeds = 4
+last_result = "Built assets/prp_063/; review/prp_063.png"
+
+[landscape.prp_064]
+name = "Young Thicket"
+state = "done"
+prompt = "A clump of four to six young broadleaf trees 1.6-2.8 m, thin stems and small round crowns crowding together"
+atlas = "woodland"
+seeds = 4
+last_result = "Built assets/prp_064/; review/prp_064.png"
+
+[landscape.prp_065]
+name = "Young Spruces"
+state = "done"
+prompt = "Three to five young spruces 1.2-2.6 m growing close, small dark cones down to the ground"
+atlas = "woodland"
+seeds = 4
+last_result = "Built assets/prp_065/; review/prp_065.png"
+
+[landscape.prp_066]
+name = "Fallen Log"
+state = "done"
+prompt = "A fallen trunk 2-3 m long lying on the ground, sawn ends showing pale wood, a few branch stubs, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_066/; review/prp_066.png"
+
+[landscape.prp_067]
+name = "Mossy Log"
+state = "done"
+prompt = "A rotting grey log 1.6-2.6 m half sunk in the ground, one end broken, thick with moss, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_067/; review/prp_067.png"
+
+[landscape.prp_068]
+name = "Uprooted Tree"
+state = "done"
+prompt = "A wind-thrown tree 3.2-4.2 m lying on the ground, its root plate torn up on end with earth, bare branches at the other end, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_068/; review/prp_068.png"
+
+[landscape.prp_069]
+name = "Birch Log"
+state = "done"
+prompt = "A fallen birch log 1.4-2.4 m, white bark with black marks, sawn pale ends, with bracket fungi (cream) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_069/; review/prp_069.png"
+
+[landscape.prp_070]
+name = "Fallen Branch"
+state = "done"
+prompt = "A fallen dead branch 1.2-2 m lying flat, forked, with a few loose sticks beside it"
+atlas = "woodland"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_070/; review/prp_070.png"
+
+[landscape.prp_071]
+name = "Sticks"
+state = "done"
+prompt = "A scatter of small dry sticks and twigs on the ground"
+atlas = "woodland"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_071/; review/prp_071.png"
+
+[landscape.prp_072]
+name = "Bramble"
+state = "done"
+prompt = "A bramble patch 0.7-1.1 m, thorny reddish canes arching out and rooting at the tips, dark leaves and blackberries. Picked over (state picked, while foraged): berries and hips picked, the canes stripped"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_072/; review/prp_072.png"
+
+[landscape.prp_073]
+name = "Gorse"
+state = "done"
+prompt = "Gorse 0.8-1.2 m, a dense spiny dark-green mound covered in small bright yellow flowers. Picked over (state picked, while foraged): flowers and berries picked, the twigs stripped"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_073/; review/prp_073.png"
+
+[landscape.prp_074]
+name = "Elder"
+state = "done"
+prompt = "Elder 1.8-2.6 m, an open upright shrub of arching stems with flat plates of cream blossom on top. Picked over (state picked, while foraged): flowers and berries picked, the twigs stripped"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_074/; review/prp_074.png"
+
+[landscape.prp_075]
+name = "Holly Bush"
+state = "done"
+prompt = "A young holly bush 1-1.6 m, dense glossy near-black leaves with clusters of red berries. Picked over (state picked, while foraged): flowers and berries picked, the twigs stripped"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_075/; review/prp_075.png"
+
+[landscape.prp_076]
+name = "Juniper Bush"
+state = "done"
+prompt = "A low creeping juniper 0.5-0.8 m, wide prickly grey blue-green mats spreading over the ground. Picked over (state picked, while foraged): berries picked"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_076/; review/prp_076.png"
+
+[landscape.prp_077]
+name = "Wild Rose"
+state = "done"
+prompt = "A dog rose 0.9-1.4 m, loose arching thorny canes with small leaves and pale pink single flowers. Picked over (state picked, while foraged): berries and hips picked, the canes stripped"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_077/; review/prp_077.png"
+
+[landscape.prp_078]
+name = "Box Shrub"
+state = "done"
+prompt = "A small box shrub 0.6-0.9 m, a tight rounded heap of tiny light-green leaves. Picked over (state picked, while foraged): half its leaves cut"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_078/; review/prp_078.png"
+
+[landscape.prp_079]
+name = "Heather"
+state = "done"
+prompt = "A low cushion of heather 25-40 cm, wiry brown-green with a haze of mauve flowers on top. Picked over (state picked, while foraged): flowers and berries picked, the twigs stripped"
+atlas = "shrubs"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_079/; review/prp_079.png"
+
+[landscape.prp_080]
+name = "Bilberry"
+state = "done"
+prompt = "A knee-low bilberry patch 25-40 cm, small bright leaves and scattered blue-black berries. Picked over (state picked, while foraged): flowers and berries picked, the twigs stripped"
+atlas = "shrubs"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_080/; review/prp_080.png"
+
+[landscape.prp_081]
+name = "Spindle"
+state = "done"
+prompt = "A spindle bush 1.4-2 m in autumn colour, rusty red and orange leaves with pink fruit. Picked over (state picked, while foraged): flowers and berries picked, the twigs stripped"
+atlas = "shrubs"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_081/; review/prp_081.png"
+
+
+[landscape.prp_082]
+name = "Summer Grass"
+state = "done"
+prompt = "A tuft of tall summer meadow grass 45-70 cm, blades leaning out and thin stalks with narrow seed heads"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_082/; review/prp_082.png"
+
+[landscape.prp_083]
+name = "Dry Grass"
+state = "done"
+prompt = "A tuft of dry straw-coloured grass 25-45 cm with a few pale seed heads"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_083/; review/prp_083.png"
+
+[landscape.prp_084]
+name = "Wild Oats"
+state = "done"
+prompt = "Wild oats 50-80 cm: tall grass stalks with pale spikelets nodding and hanging from their tops"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_084/; review/prp_084.png"
+
+[landscape.prp_085]
+name = "Fescue"
+state = "done"
+prompt = "A neat round tuft of fine blue-grey fescue 20-30 cm"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_085/; review/prp_085.png"
+
+[landscape.prp_086]
+name = "Tussock Grass"
+state = "done"
+prompt = "A big clump of coarse tussock grass 60-90 cm, long blades arching out on every side"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_086/; review/prp_086.png"
+
+[landscape.prp_087]
+name = "Short Grass"
+state = "done"
+prompt = "A loose patch of short new grass 8-15 cm, many fine blades spread wide"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_087/; review/prp_087.png"
+
+[landscape.prp_088]
+name = "Dandelions"
+state = "done"
+prompt = "A dandelion: a flat rosette of toothed leaves and a few yellow flower heads on short stalks"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_088/; review/prp_088.png"
+
+[landscape.prp_089]
+name = "Plantain"
+state = "done"
+prompt = "Ribwort plantain: a rosette of long ribbed leaves and thin stalks with small dark seed spikes"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_089/; review/prp_089.png"
+
+[landscape.prp_090]
+name = "Dock"
+state = "done"
+prompt = "A dock plant: big coarse oval leaves at the base and a tall stalk of rusty-red seed clusters, 60-100 cm. Picked over (state picked, while foraged): the seed spikes stripped and half the leaves picked"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_090/; review/prp_090.png"
+
+[landscape.prp_091]
+name = "Nettles"
+state = "done"
+prompt = "A patch of stinging nettles 50-80 cm, upright stems with pairs of dark toothed drooping leaves. Picked over (state picked, while foraged): the tops pinched out"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_091/; review/prp_091.png"
+
+[landscape.prp_092]
+name = "Thistle"
+state = "done"
+prompt = "A spear thistle 60-90 cm: spiny grey-green leaves up a stout stem, topped by spiky purple heads. Picked over (state picked, while foraged): the flower heads gathered"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_092/; review/prp_092.png"
+
+[landscape.prp_093]
+name = "Cow Parsley"
+state = "done"
+prompt = "Cow parsley 70-110 cm: hollow stalks with lacy flat-topped plates of tiny white flowers over feathery leaves. Picked over (state picked, while foraged): the seed heads cut"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_093/; review/prp_093.png"
+
+[landscape.prp_094]
+name = "Yarrow"
+state = "done"
+prompt = "Yarrow 30-50 cm: feathery leaves and stiff stems with flat clusters of off-white to blush flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_094/; review/prp_094.png"
+
+[landscape.prp_095]
+name = "Clover"
+state = "done"
+prompt = "A low patch of clover, a carpet of small round leaves with white and pink ball flower heads"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_095/; review/prp_095.png"
+
+[landscape.prp_096]
+name = "Foxglove"
+state = "done"
+prompt = "A foxglove: a rosette of soft leaves and a tall spire 0.8-1.3 m hung with pink-purple bells. Picked over (state picked, while foraged): the flower spikes stripped and some leaves picked"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_096/; review/prp_096.png"
+
+[landscape.prp_097]
+name = "Mullein"
+state = "done"
+prompt = "Great mullein: a rosette of thick grey felted leaves and a stout spike 1-1.5 m crowded with small yellow flowers. Picked over (state picked, while foraged): the flower spike stripped and some leaves picked"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_097/; review/prp_097.png"
+
+[landscape.prp_098]
+name = "Poppies"
+state = "done"
+prompt = "A few field poppies: scarlet cup flowers nodding on thin hairy stalks among grass"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_098/; review/prp_098.png"
+
+[landscape.prp_099]
+name = "Cornflowers"
+state = "done"
+prompt = "A few cornflowers: small bright blue heads on thin grey-green stems"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_099/; review/prp_099.png"
+
+[landscape.prp_100]
+name = "Bluebells"
+state = "done"
+prompt = "A clump of bluebells under trees: strap leaves and arching stems of small violet-blue bells"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_100/; review/prp_100.png"
+
+[landscape.prp_101]
+name = "Moss Cushion"
+state = "done"
+prompt = "A bright green cushion of moss on the woodland floor, lumpy and low"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_101/; review/prp_101.png"
+
+[landscape.prp_102]
+name = "Toadstools"
+state = "done"
+prompt = "A small group of brown woodland toadstools 5-12 cm, domed caps on pale stems"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_102/; review/prp_102.png"
+
+[landscape.prp_103]
+name = "Fly Agaric"
+state = "done"
+prompt = "One to three fly agaric toadstools 10-18 cm: scarlet caps flecked with white, on white stems"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_103/; review/prp_103.png"
+
+[landscape.prp_104]
+name = "White Water Lily"
+state = "done"
+prompt = "White water lilies: broad round floating leaves with notches, and two or three open white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_104/; review/prp_104.png"
+
+[landscape.prp_105]
+name = "Yellow Pond Lily"
+state = "done"
+prompt = "Yellow pond lily: oval floating leaves and small round yellow flowers held just above the water"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_105/; review/prp_105.png"
+
+[landscape.prp_106]
+name = "Duckweed"
+state = "done"
+prompt = "A raft of duckweed on still water: hundreds of tiny bright green floating leaves"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_106/; review/prp_106.png"
+
+[landscape.prp_107]
+name = "Water Crowfoot"
+state = "done"
+prompt = "Water crowfoot: a floating mat of small leaves starred with little white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_107/; review/prp_107.png"
+
+[landscape.prp_108]
+name = "Common Reed"
+state = "done"
+prompt = "Common reed 1.4-2 m: tall stems with long leaves and feathery purple-brown plumes nodding at the top"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_108/; review/prp_108.png"
+
+[landscape.prp_109]
+name = "Bulrush"
+state = "done"
+prompt = "Bulrush 1-1.5 m: a clump of straight dark round stems with small brown flower tufts near the top. Picked over (state picked, while foraged): the heads pulled"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_109/; review/prp_109.png"
+
+[landscape.prp_110]
+name = "Soft Rush"
+state = "done"
+prompt = "A tight clump of soft rush 50-80 cm, many thin glossy dark-green stems standing nearly upright"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_110/; review/prp_110.png"
+
+[landscape.prp_111]
+name = "Yellow Flag"
+state = "done"
+prompt = "Yellow flag iris 70-100 cm: fans of flat blue-green sword leaves and bright yellow flowers among them. Picked over (state picked, while foraged): the flowers gathered"
+atlas = "plants"
+seeds = 4
+yaws = [0, 180]
+last_result = "Built assets/prp_111/; review/prp_111.png"
+
+[landscape.prp_112]
+name = "Horsetail"
+state = "done"
+prompt = "A stand of horsetail 30-50 cm, jointed green stems ringed with whorls of thin needles"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_112/; review/prp_112.png"
+
+[landscape.prp_113]
+name = "Arrowhead"
+state = "done"
+prompt = "Arrowhead in the shallows: arrow-shaped leaves held up on stalks 30-50 cm, a stalk of small white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_113/; review/prp_113.png"
+
+[landscape.prp_114]
+name = "Marsh Marigold"
+state = "done"
+prompt = "Marsh marigold on wet banks: a low mound of glossy round leaves with shining yellow cup flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_114/; review/prp_114.png"
+
+[landscape.prp_115]
+name = "Great Log"
+state = "done"
+prompt = "A great fallen oak trunk 4.5-6 m long and nearly a metre thick, deep furrowed bark, sawn or broken ends, heavy branch stubs, moss along its back, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 4
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_115/; review/prp_115.png"
+
+[landscape.prp_116]
+name = "Fallen Oak"
+state = "done"
+prompt = "A whole wind-thrown oak 6.5-8 m lying on the ground: root plate torn up with its earth, the trunk tapering into a crown of forked limbs spread on the ground, a few clumps of dead brown leaves, with bracket fungi (sulphur) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 3
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_116/; review/prp_116.png"
+
+[landscape.prp_117]
+name = "Fallen Pine"
+state = "done"
+prompt = "A long fallen Scots pine 7-9 m, reddish bark, root plate up on end, short dead branches and stubs along the top third, with bracket fungi (tan) on the bark. Picked over (state picked, while foraged): the fungi cut away"
+atlas = "woodland"
+seeds = 3
+yaws = [0, 60, 120, 180, 240, 300]
+last_result = "Built assets/prp_117/; review/prp_117.png"
+
+[landscape.prp_118]
+name = "Fox Earth"
+state = "done"
+prompt = "A fox's earth: a low bank of dark earth 1.3-1.6 m across with one dark round mouth dug into its front, a fan of dug-out soil before it, a root or two arching over the mouth, grass on the bank"
+atlas = "woodland"
+seeds = 3
+yaws = [0, 270, 315]
+last_result = "Built assets/prp_118/; review/prp_118.png"
+
+[landscape.prp_119]
+name = "Badger Sett"
+state = "done"
+prompt = "A badger sett: a broad earth bank 2.2-2.7 m across with two or three dark mouths, big heaps of spoil thrown out before them, roots over the mouths, grass on the bank"
+atlas = "woodland"
+seeds = 3
+yaws = [0, 270, 315]
+last_result = "Built assets/prp_119/; review/prp_119.png"
+
+[landscape.prp_120]
+name = "Dwarf Pillar"
+state = "done"
+prompt = "A squared granite column 3.6-4 m from an old dwarf hall, on a stepped base under a broad capital, its block courses showing, soot climbing one side"
+atlas = "interior"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_120/; review/prp_120.png"
+
+[landscape.prp_121]
+name = "Broken Dwarf Pillar"
+state = "done"
+prompt = "The same granite column snapped off a third to two thirds of the way up, a ragged top, its fallen blocks about the foot, soot on it"
+atlas = "interior"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_121/; review/prp_121.png"
+
+[landscape.prp_122]
+name = "Dragon's Hoard"
+state = "done"
+prompt = "A dragon's hoard: a broad low heap of gold coin 3 m across with goblets, silver plate, rubies and emeralds and a gold crown in it, one or two iron-bound chests half sunk in it, coins spilled round its foot"
+atlas = "interior"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_122/; review/prp_122.png"
+
+[landscape.prp_123]
+name = "Scorched Bones"
+state = "done"
+prompt = "Scattered bones of carried-off cattle and sheep, some scorched black: a horned skull, a rib cage arching out of the floor, long bones (animal bones only)"
+atlas = "interior"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_123/; review/prp_123.png"
+
+[landscape.prp_124]
+name = "Stair"
+state = "done"
+prompt = "A closed wooden flight of stairs up to the floor above, against a wall: plank treads and risers, boarded underneath, a landing at the top, newel posts and a handrail with balusters on the open side"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_124/; review/prp_124.png"
+
+[landscape.prp_125]
+name = "Stairhead"
+state = "done"
+prompt = "The head of a stair coming up through the floorboards: a dark well with the top treads showing at its open end, a wooden rail round its other three sides"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_125/; review/prp_125.png"
+
+[landscape.prp_126]
+name = "Wild Strawberries"
+state = "done"
+prompt = "Wild strawberries in a woodland clearing: a low mat of trefoil leaves with tiny red berries and a few white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_126/; review/prp_126.png"
+
+[landscape.prp_127]
+name = "Ramsons"
+state = "done"
+prompt = "Ramsons (wild garlic) under oaks: broad glossy lance leaves from the ground and starry white flower balls on short stalks"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_127/; review/prp_127.png"
+
+[landscape.prp_128]
+name = "Chanterelles"
+state = "done"
+prompt = "A few chanterelles in the pine needles: egg-yolk gold funnel caps, 4-8 cm, on short thick stems of the same colour"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_128/; review/prp_128.png"
+
+[landscape.prp_129]
+name = "Lily of the Valley"
+state = "done"
+prompt = "Lily of the valley under birches: two broad upright leaves per stem and an arching spray of small white bells"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_129/; review/prp_129.png"
+
+[landscape.prp_130]
+name = "Cowslips"
+state = "done"
+prompt = "Cowslips in parkland turf: a rosette of crinkled leaves and short stalks topped with nodding clusters of deep yellow flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_130/; review/prp_130.png"
+
+[landscape.prp_131]
+name = "Wild Thyme"
+state = "done"
+prompt = "Wild thyme on the chalk downs: a flat creeping mat of tiny grey-green leaves smothered in pinkish-purple flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_131/; review/prp_131.png"
+
+[landscape.prp_132]
+name = "Corncockle"
+state = "done"
+prompt = "Corncockle among the corn: tall thin grey-green stems with narrow leaves and single magenta-purple flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_132/; review/prp_132.png"
+
+[landscape.prp_133]
+name = "Fat Hen"
+state = "done"
+prompt = "Fat hen in ploughed ground: upright mealy grey-green stems with diamond leaves and dense little grey-green seed clusters at the top"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_133/; review/prp_133.png"
+
+[landscape.prp_134]
+name = "Meadowsweet"
+state = "done"
+prompt = "Meadowsweet on a river bank: tall reddish stems 0.8-1.2 m, dark leaves, and frothy cream-white flower plumes. Picked over (state picked, while foraged): the flowers gathered"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_134/; review/prp_134.png"
+
+[landscape.prp_135]
+name = "Sundew"
+state = "done"
+prompt = "Sundew in a bog: a tiny flat rosette of round red leaves glistening with sticky hairs, and a thin stalk of white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_135/; review/prp_135.png"
+
+[landscape.prp_136]
+name = "Stonecrop"
+state = "done"
+prompt = "Biting stonecrop on rocky ground: a low cushion of tiny fleshy green leaves covered in starry bright yellow flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_136/; review/prp_136.png"
+
+[landscape.prp_137]
+name = "Harebells"
+state = "done"
+prompt = "Harebells on stony ground at the mountains' foot: wiry stems with nodding pale violet-blue bells over a few round leaves"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_137/; review/prp_137.png"
+
+[landscape.prp_138]
+name = "Roseroot"
+state = "done"
+prompt = "Roseroot on mountain rock: a clump of short stout stems packed with thick waxy blue-grey leaves, each topped by a flat head of yellow flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_138/; review/prp_138.png"
+
+[landscape.prp_139]
+name = "Sea Kale"
+state = "done"
+prompt = "Sea kale on the shingle above the tide: a sprawling mound of big thick wavy blue-grey leaves with clusters of white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_139/; review/prp_139.png"
+
+[landscape.prp_140]
+name = "Samphire"
+state = "done"
+prompt = "Marsh samphire at the tide line: a little thicket of bright green jointed fleshy stems, leafless, branching like tiny cacti"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_140/; review/prp_140.png"
+
+[landscape.prp_141]
+name = "Sea Pinks"
+state = "done"
+prompt = "Sea pinks (thrift) on the salt downs above the sea: a tight round cushion of grassy leaves with many round pink flower heads on short stalks"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_141/; review/prp_141.png"
+
+[landscape.prp_142]
+name = "Pasqueflower"
+state = "done"
+prompt = "Pasqueflower on the Hillcrest chalk: feathery silky leaves and a few upright violet cup flowers with gold centres"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_142/; review/prp_142.png"
+
+[landscape.prp_143]
+name = "Saltcap"
+state = "done"
+prompt = "Saltcaps, found only in the Saltwood: squat grey-white toadstools whose caps are crusted with white salt crystals blown in off the sea"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_143/; review/prp_143.png"
+
+[landscape.prp_144]
+name = "Herb Paris"
+state = "done"
+prompt = "Herb Paris, found only in Hollin Wood: a single stem with a flat cross of four broad leaves and one glossy blue-black berry in the middle"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_144/; review/prp_144.png"
+
+[landscape.prp_145]
+name = "Deadly Nightshade"
+state = "done"
+prompt = "Deadly nightshade in the dark of the Eastwold: a leafy bush-like plant of dull dark leaves with shiny black berries"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_145/; review/prp_145.png"
+
+[landscape.prp_146]
+name = "Marsh Orchid"
+state = "done"
+prompt = "Marsh orchids in Rushmere Fen: a few spotted strap leaves and a dense upright spike of magenta-purple flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_146/; review/prp_146.png"
+
+[landscape.prp_147]
+name = "Cloudberry"
+state = "done"
+prompt = "Cloudberries in the Pine Marsh: a low mat of round crinkled leaves with a few amber-orange berries like raspberries"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_147/; review/prp_147.png"
+
+[landscape.prp_148]
+name = "Valerian"
+state = "done"
+prompt = "Valerian in the willow carr of the Sallows: tall stems 0.8-1.2 m with fern-like leaves and rounded heads of pale pink flowers. Picked over (state picked, while foraged): the flowers gathered"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_148/; review/prp_148.png"
+
+[landscape.prp_149]
+name = "Bridge Deck"
+state = "done"
+prompt = "One metre of a timber bridge's plank deck, 3 m wide: heavy planks laid across on dark beams; at every 15 degrees, so a bridge can follow its road at any angle"
+atlas = "waterfront"
+seeds = 3
+yaws = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165]
+last_result = "Built assets/prp_149/; review/prp_149.png"
+
+[landscape.prp_150]
+name = "Bridge Railing"
+state = "done"
+prompt = "One metre of a timber bridge's railing: a squared post with a top rail and a mid rail, weathered grey-brown; at every 15 degrees"
+atlas = "waterfront"
+seeds = 3
+yaws = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165]
+last_result = "Built assets/prp_150/; review/prp_150.png"
+
+[landscape.prp_151]
+name = "Stone Bridge Deck"
+state = "done"
+prompt = "One metre of a stone bridge's roadway, 3 m wide: grey flags in two courses on lime mortar, a dressed string course along each edge, coursed rubble sides below; at every 15 degrees"
+atlas = "waterfront"
+seeds = 3
+yaws = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165]
+last_result = "Built assets/prp_151/; review/prp_151.png"
+
+[landscape.prp_152]
+name = "Parapet"
+state = "done"
+prompt = "One metre of a stone bridge's parapet, 0.75 m high: two or three courses of squared rubble blocks under dressed coping stones; at every 15 degrees"
+atlas = "waterfront"
+seeds = 3
+yaws = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165]
+last_result = "Built assets/prp_152/; review/prp_152.png"
+
+[landscape.prp_153]
+name = "Bridge Pier"
+state = "done"
+prompt = "The square stone pier ending a bridge's parapet, about 1 m high: coursed blocks under a dressed cap with a low pyramid top"
+atlas = "waterfront"
+seeds = 2
+yaws = [0, 15, 30, 45, 60, 75]
+last_result = "Built assets/prp_153/; review/prp_153.png"
+
+[landscape.prp_154]
+name = "Counter"
+state = "done"
+prompt = "A shop counter of boards, 2.2 m long, with jars and a pair of scales on it"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_154/; review/prp_154.png"
+
+[landscape.prp_155]
+name = "Weapon Rack"
+state = "done"
+prompt = "A wooden rack of swords and spears standing against a wall"
+atlas = "interior"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_155/; review/prp_155.png"
+
+[landscape.prp_156]
+name = "Signpost"
+state = "done"
+prompt = "A weathered timber fingerpost 2 m tall on a few stones where roads part, three pointed arm boards with carved lettering pointing the ways; at every 15 degrees, so a map can aim it"
+atlas = "village"
+seeds = 1
+yaws = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345]
+last_result = "Built assets/prp_156/; review/prp_156.png"
+
+[landscape.str_012]
+name = "Shack"
+state = "done"
+prompt = "A one-room plank shack, low board walls on a few stones, a patched shingle roof, no chimney, firewood by the door"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_012/; review/str_012.png"
+
+[landscape.str_013]
+name = "Fisher's Shack"
+state = "done"
+prompt = "A weathered fisherman's shack of grey boards with a slate roof and a stovepipe chimney, barrels by the door"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_013/; review/str_013.png"
+
+[landscape.str_014]
+name = "Ochre Cottage"
+state = "done"
+prompt = "A one-storey timber-framed cottage washed in yellow ochre, thick thatch, a rubble chimney"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_014/; review/str_014.png"
+
+[landscape.str_015]
+name = "Stone Cottage"
+state = "done"
+prompt = "A one-storey cottage of grey rubble stone with dressed quoins and a slate roof, a stone chimney"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_015/; review/str_015.png"
+
+[landscape.str_016]
+name = "Rose Cottage"
+state = "done"
+prompt = "A one-storey timber-framed cottage in faded rose limewash with a red clay tile roof and brick chimney"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_016/; review/str_016.png"
+
+[landscape.str_017]
+name = "Brick House"
+state = "done"
+prompt = "A two-storey house of soft red brick with a clay tile roof and a brick chimney"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_017/; review/str_017.png"
+
+[landscape.str_018]
+name = "Tall Townhouse"
+state = "done"
+prompt = "A narrow three-storey townhouse, a stone ground floor and two jettied timber floors above in whitewash, shingle roof"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_018/; review/str_018.png"
+
+[landscape.str_019]
+name = "Merchant's House"
+state = "done"
+prompt = "A wealthy merchant's two-storey house of dressed ashlar with a slate hip roof and a tall stone chimney"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_019/; review/str_019.png"
+
+[landscape.str_020]
+name = "Ochre Townhouse"
+state = "done"
+prompt = "A two-storey townhouse, a rubble ground floor under a jettied upper floor in yellow ochre, red tile roof"
+atlas = "town"
+seeds = 2
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_020/; review/str_020.png"
+
+[landscape.str_021]
+name = "Watchtower"
+state = "done"
+prompt = "A square watchtower of rough grey stone, four storeys tall, narrow windows, a steep slate pyramid roof"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_021/; review/str_021.png"
+
+[landscape.str_022]
+name = "Mage's Tower"
+state = "done"
+prompt = "A slender tower of pale dressed stone, four storeys, a steep blue-grey slate pyramid roof; a gilt-and-blue star sign hangs by the door: a magic shop"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_022/; review/str_022.png"
+
+[landscape.str_023]
+name = "Inn"
+state = "done"
+prompt = "A large two-storey inn, stone ground floor and whitewashed timber upper floor, long shingle roof, a gilded tankard sign, barrels and a bench by the door"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_023/; review/str_023.png"
+
+[landscape.str_024]
+name = "Wayside Inn"
+state = "done"
+prompt = "A long one-storey inn of whitewashed timber under heavy thatch, a tankard sign on a bracket, a bench and barrels outside"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_024/; review/str_024.png"
+
+[landscape.str_025]
+name = "General Store"
+state = "done"
+prompt = "A two-storey timber-framed shop in ochre wash, a counter of wares under a red-and-cream striped awning, a sack sign, crates and sacks outside"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_025/; review/str_025.png"
+
+[landscape.str_026]
+name = "Blacksmith"
+state = "done"
+prompt = "A low stone smithy with a slate roof, a big forge chimney, a wide open door, an anvil on a stump outside and an anvil sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_026/; review/str_026.png"
+
+[landscape.str_027]
+name = "Clothier"
+state = "done"
+prompt = "A two-storey shop in rose wash with jettied upper floor and tile roof, bolts of dyed cloth on its counter under a blue striped awning, a shirt sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_027/; review/str_027.png"
+
+[landscape.str_028]
+name = "Apothecary"
+state = "done"
+prompt = "A potion-seller's shop, stone below and green-shuttered timber above, slate roof, bottles of coloured glass on the counter under a green awning, a bottle sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_028/; review/str_028.png"
+
+[landscape.str_029]
+name = "Healer"
+state = "done"
+prompt = "A barber-surgeon's and healer's house of rubble stone with a red tile roof, a brass basin sign and a red-and-white striped pole by the door, a bench for the waiting"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_029/; review/str_029.png"
+
+[landscape.str_030]
+name = "Bakery"
+state = "done"
+prompt = "A one-storey brick bakehouse with a tile roof and a tall brick chimney, loaves on the counter under a yellow awning, a loaf sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_030/; review/str_030.png"
+
+[landscape.str_031]
+name = "Fishmonger"
+state = "done"
+prompt = "A harbour fishmonger's of grey-blue washed boards with a slate roof, fish on the counter under a blue-and-cream awning, a fish sign, barrels"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_031/; review/str_031.png"
+
+[landscape.str_032]
+name = "Armourer"
+state = "done"
+prompt = "A two-storey stone and timber armourer's shop, slate roof, a shield sign, crates of mail by the door"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_032/; review/str_032.png"
+
+[landscape.str_033]
+name = "Weaponsmith"
+state = "done"
+prompt = "A low stone forge-shop under slate with a big chimney, a crossed-swords sign, an anvil outside"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_033/; review/str_033.png"
+
+[landscape.str_034]
+name = "Butcher"
+state = "done"
+prompt = "A timber-framed butcher's shop on a stone plinth, red tile roof, joints of meat on a counter under a red awning, a cleaver sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_034/; review/str_034.png"
+
+[landscape.str_035]
+name = "Herbalist"
+state = "done"
+prompt = "A small thatched herbalist's shop, herb bundles on the counter under a green awning, a sprig sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_035/; review/str_035.png"
+
+[landscape.str_036]
+name = "Bowyer"
+state = "done"
+prompt = "A narrow two-storey timber bowyer's shop with a shingle roof, staves and arrows on the counter, a bow sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_036/; review/str_036.png"
+
+[landscape.str_037]
+name = "Tavern"
+state = "done"
+prompt = "A long, low fisher's tavern of grey stone under thatch, a tankard sign, a bench and barrels outside"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_037/; review/str_037.png"
+
+[landscape.str_038]
+name = "Bank"
+state = "done"
+prompt = "A sober two-storey bank of dressed ashlar under a slate hip roof, a gilt coin sign, an iron-bound door"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_038/; review/str_038.png"
+
+[landscape.str_039]
+name = "Boatyard"
+state = "done"
+prompt = "A plank-walled boat shed under shingle with its yard in front: a boat on the stocks, seasoning timber, a boat sign"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_039/; review/str_039.png"
+
+[landscape.str_040]
+name = "Tanner"
+state = "done"
+prompt = "A rough boarded tanner's workshop under shingle, a hide sign, a frame of hides drying in the yard, barrels of bark liquor"
+atlas = "town"
+seeds = 1
+yaws = [0, 270, 315]   # front faces se, sw, or straight south
+last_result = "Built assets/str_040/; review/str_040.png"

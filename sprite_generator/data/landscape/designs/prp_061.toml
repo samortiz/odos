@@ -1,0 +1,26 @@
+# Broken stump: jagged splintered top, a little moss.
+generator = "stump"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.28
+
+[materials]
+fungus = "fungus_honey"
+bark = "deadwood"
+cut = "cut_wood"
+moss = "moss"
+
+[params]
+radius = [0.2, 0.32]
+height = [0.4, 0.9]
+roots = [4, 6]
+moss = [1, 3]
+fungi = [3, 5]
+fungus_size = 0.09
+
+[options]
+kind = "broken"
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

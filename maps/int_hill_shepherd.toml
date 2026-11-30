@@ -1,0 +1,75 @@
+# Leofwine the shepherd's townhouse on Back Lane (place hill_shepherd): his bed, his wife
+# Gunhild's, their boy Ivo's.
+interior = true
+name = "Leofwine's House"
+size = 8
+seed = 6512
+floor = "floorboards"
+walls = "prp_014"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "hillcrest"
+place = "hill_shepherd"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "leofwine_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "gunhild_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]                       # the boy's
+id = "ivo_bed"
+asset = "prp_019"
+at = [1.15, 7.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # fleeces
+asset = "prp_024"
+at = [5.6, 0.7]
+
+[[place]]
+asset = "prp_023"
+at = [6.4, 1.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"

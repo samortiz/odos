@@ -1,0 +1,142 @@
+# Farmer: a Millbrook smallholder in a faded woad tunic over linen shirt sleeves, with a
+# low-crowned straw hat, walnut hose bound with linen, and a purse at the belt.
+body = "humanoid"
+foot_material = "shoes"
+
+[materials]
+skin = "#c98c68"
+hair = "#6b4a2e"
+linen = "#d8ccae"
+tunic = "#56677a"       # faded woad
+hose = "#6a5644"        # walnut
+straw = "#c8a85a"
+leather = "#6e4a30"
+shoes = "#4a3226"
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "short_hair"
+material = "hair"
+
+[[parts]]
+type = "beard"
+material = "hair"
+length = 0.35
+
+[[parts]]
+type = "hat"
+material = "straw"
+band = "leather"
+brim = 1.85
+height = 0.8
+tilt_deg = 0
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+
+[[parts]]
+type = "sleeves"
+material = "linen"
+
+[[parts]]
+type = "hose"
+material = "hose"
+
+[[parts]]
+type = "wraps"
+material = "linen"
+bands = 2
+
+[[parts]]
+type = "boots"
+material = "shoes"
+trim = "leather"
+height = 0.22
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "leather"
+
+[[parts]]
+type = "pouch"
+side = "right"
+material = "leather"
+tie = "linen"
+
+[variants.madder]
+tunic = "#84483a"
+hair = "#3a2a20"
+
+[variants.weld]
+tunic = "#7f7a44"
+hair = "#a27848"
+
+[variants.walnut]
+skin = "#8c5a3e"
+hair = "#241a16"
+tunic = "#5e4c3c"
+
+# More townsfolk colourings (dyed clothes, hair, skin), for many people from one sheet.
+
+[variants.russet_fair]
+tunic = "#7a4a30"
+hose = "#5e4c3c"
+hair = "#c4a462"
+
+[variants.sky_red]
+tunic = "#6a84a0"
+hose = "#7a766c"
+hair = "#9a4a26"
+skin = "#d09272"
+
+[variants.grey_black]
+tunic = "#7a766c"
+hose = "#33302e"
+hair = "#1e1814"
+skin = "#b07a58"
+
+[variants.green_chestnut]
+tunic = "#4e6040"
+hose = "#5e4c3c"
+hair = "#7a3e22"
+
+[variants.sable_grey]
+tunic = "#33302e"
+hose = "#7a766c"
+hair = "#8e8a84"
+
+[variants.tawny_dark]
+tunic = "#9a7040"
+hose = "#7a4a30"
+hair = "#3a2a20"
+skin = "#8c5a3e"
+
+[variants.murrey_flaxen]
+tunic = "#6a3048"
+hose = "#5e4c3c"
+hair = "#d8c48a"
+skin = "#ddb092"
+
+[variants.woad_white]
+tunic = "#4a5c78"
+hose = "#7a766c"
+hair = "#d0ccc4"
+
+[variants.sanguine_black]
+tunic = "#8e3a2c"
+hose = "#33302e"
+hair = "#1e1814"
+skin = "#5e3a28"
+
+[variants.weld_brown]
+tunic = "#8a8248"
+hose = "#7a4a30"
+hair = "#6b4a2e"
+skin = "#b07a58"

@@ -1,0 +1,309 @@
+# Greystone Pines: dense pine forest on rocky ground, at (160, -80) in the world (the maps are
+# laid like bricks). The old road from Ashford Vale comes to a cobbled clearing (a village site
+# for later) and goes on east to Ashford; the Pass comes down to the clearing from the
+# Greyspine. A creek runs down from the clearing into Pine Marsh, which spreads south out of
+# the map (the Ash rises in it, in pine_marsh). The creek can be waded.
+name = "Greystone Pines"
+size = 160
+seed = 4202
+default_ground = "grass"
+scatter = "meadow"
+start = [60, 78]
+
+[edges]
+nw = { border = "forest" }      # across: greyfells_east (the Pass), vale_01 (the old road)
+ne = { border = "forest" }      # across: wend_valley
+se = { border = "rocks" }      # across: ashford (the old road), gullhaven_downs_north
+sw = { border = "forest" }      # across: pine_marsh
+
+[[area]]                        # Greystone Pines
+outline = [[-16, 47.3], [10, 78], [16, 90], [8, 104], [14, 116], [22, 130], [16, 144], [24, 158], [16, 172], [14.5, 176], [76.6, 176], [70.4, 165.9], [62, 156], [76, 150], [90, 152], [108, 162], [123, 174], [126.4, 176], [166, 176], [170, 168], [172, 160], [172, 151], [169, 142], [163, 131], [158, 118], [152, 106], [142, 94], [136, 82], [140, 70], [146, 56], [150, 40], [148, 26], [140, 14], [128, 6], [114, 8], [102, 14], [90, 10], [66, 14], [54, 14], [44, 8], [32, 4], [18, 7], [6, 3], [-8, 5], [-16, 9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # the clearing at the road's end
+outline = [[51, 59], [62, 54], [72, 59], [78, 69], [78, 82], [72, 90], [62, 92], [54, 87], [50, 77], [49, 67]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]                        # cobbled square in the clearing
+outline = [[60, 72], [69, 71], [73, 78], [69, 85], [61, 85], [57, 79]]
+ground = "cobbles"
+
+[[area]]                        # rocky rise to the east
+outline = [[114, 24], [130, 19], [140, 23], [140, 40], [134, 52], [122, 57], [114, 50], [110, 36]]
+ground = "dirt"
+scatter = "rocky"
+
+[[river]]                       # the creek: narrow, so it can be forded
+name = "the creek"
+points = [[86, 100], [76, 106], [66, 112], [58, 120], [48, 127], [38, 133], [30, 138]]
+width = [0.9, 1.1, 1.3, 1.4, 1.5, 1.7, 1.9]
+
+[[swamp]]                       # the creek spreads out into marsh
+name = "Pine Marsh"
+scatter = "pine_marsh"
+outline = [[44, 108], [68, 104], [88, 114], [94, 128], [84, 142], [62, 144], [44, 138], [36, 124]]
+water = 0.4
+
+[[swamp]]                       # Pine Marsh running on south into pine_marsh
+name = "Pine Marsh"
+scatter = "pine_marsh"
+outline = [[36.2, 149.2], [35.1, 176], [108.2, 176], [100.2, 154.2], [93.7, 142.3], [90, 138], [81.3, 133.1], [71.4, 131.7], [48.5, 133], [40.8, 137.4], [38, 142]]
+water = 0.4
+
+[[hill]]
+center = [122, 42]
+radius = 22
+height = 12
+
+[[hill]]
+center = [96, 120]
+radius = 18
+height = 6
+
+[[place]]                       # the sett, in the bank above the wolves' clearing
+id = "badger_sett"
+asset = "prp_119"
+at = [128, 27]
+yaw = 315
+
+[[place]]
+id = "fox_earth"
+asset = "prp_118"
+at = [90, 70]
+yaw = 0
+
+[[place]]                       # Godric's hut at the clearing's edge
+id = "godric_hut"
+asset = "str_001"
+at = [64, 56]
+facing = "sw"
+door = { to = "int_godric" }
+
+[[spot]]                        # where Godric fells, at the edge of the clearing (src/people/godric.ts)
+name = "felling"
+at = [52, 72]
+label = "the woodpile in the clearing"
+
+[[view]]
+name = "fox_earth"
+at = [91, 71]
+
+[[view]]
+name = "clearing"
+at = [66, 78]
+
+[[view]]
+name = "swamp"
+at = [66, 126]
+
+[[view]]
+name = "confluence"
+at = [32, 136]
+
+[[view]]
+name = "entry"
+at = [8, 60]
+
+[[place]]                       # the bear's den, dug into the bank up on the rocky rise
+id = "bear_den"
+asset = "prp_119"
+at = [138, 22]
+yaw = 270
+
+[[place]]
+id = "adder_hole"
+asset = "prp_118"
+at = [118, 54]
+yaw = 270
+
+# Small grassy clearings in the woods.
+
+[[area]]
+outline = [[103.4, 97.4], [106.2, 99.1], [110.4, 94.6], [117.4, 89.8], [118.2, 85.5], [116.8, 82.5], [109.5, 83.4], [106.3, 86.6], [105, 90.2], [101.7, 94.6]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[128.7, 140.7], [131.5, 141.9], [133.5, 138.9], [134, 135.9], [133.6, 130.3], [131.4, 128.5], [126.2, 130.7], [125.5, 136.9]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[85.1, 48], [85.9, 50.3], [89.1, 50.2], [92.1, 48.5], [92.6, 45.9], [94.7, 44.2], [96.4, 41.1], [93.7, 40.1], [90.8, 40.1], [88.5, 42.5], [85.6, 43.5]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[36.8, 43.5], [38.4, 40.4], [34.5, 37.7], [32.4, 35.2], [25.9, 34.8], [24, 36.9], [23.5, 39.7], [23.9, 43], [27.8, 44.3], [33.3, 44.2]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[53.6, 96.1], [55.5, 98.3], [58.6, 98.2], [60.7, 99], [66.9, 97.2], [66.1, 94], [61.9, 90.8], [59.3, 90.5], [56.3, 91]]
+ground = "grass"
+scatter = "clearing"
+
+# ---- The charcoal burners ------------------------------------------------------------------
+# Cynric and Leofrun's hut in the pines south of the Old Road, their clamps smoking beside it
+# (src/people/country/). Godric fells their wood.
+
+[[place]]                       # the charcoal burners' hut
+id = "charcoal_hut"
+asset = "str_012"
+at = [121.0, 70.0]
+facing = "sw"
+door = { to = "int_charcoal_hut" }
+
+[[place]]                       # cordwood stacked for the clamps
+asset = "prp_115"
+at = [126.5, 74.0]
+
+[[place]]
+asset = "prp_071"
+at = [124.5, 76.5]
+
+[[place]]
+asset = "prp_066"
+at = [116.0, 75.5]
+
+[[spot]]
+name = "clamps"
+at = [122.5, 77.5]
+label = "the charcoal clamps in Greystone Pines"
+
+[[spot]]
+name = "old_road"
+at = [96, 65.5]
+label = "the Old Road through Greystone Pines"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # the goblin band at the clearing (Aldous's bounty)
+kind = "goblin"
+count = 2
+at = [72, 82]
+spread = 3
+pack = "clearing_band"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [73, 83]
+spread = 3
+pack = "clearing_band"
+
+[[spawn]]
+kind = "goblin_archer"
+count = 2
+at = [70, 85]
+spread = 2.5
+pack = "clearing_band"
+
+[[spawn]]                       # the band's shaman, keeping behind the others
+kind = "goblin_shaman"
+at = [69, 86]
+spread = 1
+pack = "clearing_band"
+
+[[spawn]]                       # the Pines pack, the torn-eared grey among them (Wystan's quest)
+kind = "wolf"
+count = 5
+at = [118, 46]
+spread = 2.5
+pack = "pines_wolves"
+
+[[spawn]]                       # a giant spider in the dark south woods
+kind = "spider"
+at = [104, 118]
+spread = 1
+
+[[spawn]]                       # the quiet south-east woods
+kind = "red_deer_hind"
+count = 2
+at = [110, 134]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [116, 128]
+spread = 2
+
+[[spawn]]
+kind = "skunk"
+at = [100, 76]
+spread = 2
+
+[[spawn]]                       # at the confluence
+kind = "river_otter"
+count = 2
+at = [38, 128]
+spread = 3
+
+[[spawn]]                       # in the swamp
+kind = "duck"
+count = 3
+at = [66, 120]
+spread = 3
+
+[[spawn]]
+kind = "badger"
+at = [124, 30]
+spread = 2
+den = "badger_sett"
+
+[[spawn]]                       # in the rides between the clearing and the wolves
+kind = "brown_hare"
+count = 2
+at = [96, 58]
+spread = 6
+
+[[spawn]]                       # out at dusk from its earth among the pines
+kind = "red_fox"
+at = [92, 72]
+spread = 2
+den = "fox_earth"
+
+[[spawn]]                       # brigands camped off the Old Road, waylaying travellers to Ashford
+kind = "brigand"
+count = 3
+at = [30, 74]
+spread = 2.5
+pack = "road_brigands"
+
+[[spawn]]                       # lying up among the rocks of the rise
+kind = "cougar"
+at = [108, 32]
+spread = 1
+
+[[spawn]]                       # a sounder rooting along the east edge of the marsh
+kind = "wild_boar"
+count = 4
+at = [94, 136]
+spread = 3
+
+[[spawn]]                       # squatting in Pine Marsh
+kind = "mire_toad"
+count = 2
+at = [64, 128]
+spread = 7
+
+[[spawn]]                       # basking on the warm stones of the rocky rise
+kind = "adder"
+count = 3
+at = [116, 50]
+spread = 4
+den = "adder_hole"
+
+[[spawn]]                       # will-o'-the-wisps over Pine Marsh by night
+kind = "wisp"
+count = 2
+at = [66, 126]
+spread = 8
+
+[[spawn]]                       # bats over Pine Marsh at dusk, after the midges
+kind = "cave_bat"
+count = 8
+at = [62, 122]
+spread = 6

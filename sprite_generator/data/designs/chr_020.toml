@@ -1,0 +1,56 @@
+# Farm duck (mallard-coloured drake): green head, white neck ring, chestnut breast, gray body.
+body = "duck"
+
+[materials]
+skin = "#8a8478"        # gray-brown body
+head = "#2a5a3a"        # glossy green
+wing = "#7a6e60"
+wingtip = "#4a4038"
+tail = "#3a3430"
+breast = "#7a4630"      # chestnut
+ring = "#e8e4da"
+speculum = "#3a4a8a"    # blue wing patch
+legs = "#d88a30"
+bill = "#c8b040"
+eye = "#1a1410"
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "beak"
+style = "bill"
+material = "bill"
+
+[[parts]]
+type = "neck_ring"
+material = "ring"
+at = 0.35
+
+[[parts]]
+type = "breast"
+material = "breast"
+
+[[parts]]
+type = "wing_bar"
+material = "speculum"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.hen]
+head = "#6a5640"
+skin = "#8a7458"
+breast = "#8a6a4a"
+tail = "#5a4a3a"
+ring = "#7a6650"
+
+[variants.white]
+head = "#eae6dc"
+skin = "#ece8de"
+wing = "#e0dccf"
+wingtip = "#d0cbbd"
+tail = "#e6e1d4"
+breast = "#f0ebe0"
+ring = "#e4e0d6"
+speculum = "#dad6c9"

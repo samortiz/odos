@@ -1,0 +1,47 @@
+# Red deer stag: powerful, darker neck and legs, a shaggy neck mane, branching antlers.
+body = "deer_stag"
+
+[materials]
+skin = "#7e4a2c"        # rich red-brown
+dark = "#4a2e1e"        # neck mane and legs
+legs = "#5a3824"
+cream = "#d4bf98"
+antler = "#c8b490"
+hoof = "#2a221c"
+eye = "#1a1210"
+ear_inner = "#cbb498"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 1.2
+
+[[parts]]
+type = "antlers"
+material = "antler"
+length = 5.0
+thickness = 0.2
+
+[[parts]]
+type = "mane"
+material = "dark"
+style = "shag"
+
+[[parts]]
+type = "underbelly"
+material = "cream"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+material = "cream"
+length = 0.15
+thickness = 0.05
+droop_deg = 55

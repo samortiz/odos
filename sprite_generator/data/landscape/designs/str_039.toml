@@ -1,0 +1,59 @@
+# Boatyard: a plank-walled boat shed under shingle, its yard in front with a boat on the stocks and seasoning timber, a boat sign
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [10, 9]
+
+[materials]
+wall = "weathered_timber"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_black"
+emblem = "door_wood"
+emblem_alt = "pewter"
+cloth = "awning_red"
+cloth_alt = "awning_cream"
+goods = "door_wood"
+goods_alt = "door_wood"
+
+[params]
+width = 5.0
+depth = 8.4
+storeys = 1
+storey_height = 3.2
+plinth = 0.2
+roof_pitch_deg = [40, 44]
+overhang = 0.5
+windows = 1
+door_width = 2.6
+
+[options]
+kit = "timber"
+cladding = "boards"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "none"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.6 }]
+signs = [{ emblem = "boat", offset = 1.8 }]
+dressing = [{ type = "hull", wall = "front", offset = 0.6, out = 2.3 }, { type = "timber", wall = "right", offset = 2.0, out = 1.2 }]

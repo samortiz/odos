@@ -1,0 +1,77 @@
+# Gullhaven Downs, east: generated from the world plan (tools/world_build.py), cell 3,1; origin 480, 80
+# in world.toml. Tune by hand from here.
+name = "Gullhaven Downs, east"
+size = 160
+seed = 7416
+default_ground = "grass"
+scatter = "meadow"
+start = [80, 80]
+
+[edges]
+nw = { border = "forest" }      # across: gullhaven_downs_north, gullhaven_downs_west
+se = { border = "forest" }      # across: east_coast
+ne = { border = "forest" }      # across: sallows
+sw = { border = "forest" }      # across: gullhaven_downs_south
+
+[[area]]                        # Gullhaven Downs
+outline = [[121.1, 33.7], [98.3, 13.3], [76.4, -3], [57, -13], [39.7, -15.6], [23.3, -12.4], [7.7, -5.1], [-16, 12], [-16, 176], [176, 176], [176, 94.3], [143.3, 56.1]]
+ground = "grass"
+scatter = "gullhaven_downs"
+
+[[swamp]]
+name = "the Sallows"
+scatter = "sallows"
+outline = [[-6.8, 0.2], [6, 12], [18.7, 20.3], [39.6, 28.1], [52.3, 28.8], [58.6, 27.7], [70.5, 23.1], [80, 16], [87.3, 5.8], [90.2, -0.4], [92.1, -6.9], [92.5, -16], [-16, -16], [-16, -10.7]]
+water = 0.4
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[124, -16], [126, 0], [128, 40], [130, 65], [137, 84], [148, 96], [160, 103], [176, 112], [176, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [80, 80]
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "brown_hare"
+count = 4
+at = [25.4, 99.8]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 4
+at = [149.7, 150.7]
+spread = 10
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [106.3, 22.5]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [11.8, 20.5]
+spread = 1
+
+[[spawn]]
+kind = "river_otter"
+count = 2
+at = [59.8, 10.7]
+spread = 3
+
+[[spawn]]                       # brigands watching the road to Gullhaven
+kind = "brigand"
+count = 2
+at = [97.3, 106.3]
+spread = 3
+pack = "salt_road_brigands"

@@ -1,0 +1,60 @@
+# The cave under the mountains south of Millbrook (vale_03, place cave_mountain): a rough
+# chamber with rock walls, an old camp, and a gentle first dungeon: cave spiders, rats and bats.
+interior = true
+name = "Cave under the Greyfells"
+size = 16
+seed = 5303
+floor = "cave_floor"
+walls = "prp_016"
+outline = [[2, 1.5], [9, 0.5], [10.5, 0], [12.5, 0], [15, 3], [15.5, 9], [13, 14.5], [10, 16], [6, 16], [2.5, 13.5], [0.5, 7]]
+start = [8, 14.8]
+
+[[door]]
+at = [8, 16]
+to = "vale_03"
+place = "cave_mountain"
+
+[[place]]
+asset = "prp_024"
+at = [3.5, 4.5]
+
+[[place]]
+asset = "prp_024"
+at = [4.4, 3.6]
+variant = 2
+
+[[place]]                       # the old camp's chest: Tom left his father's horn in it
+id = "cave_camp"                # (CHEST_CONTENTS.cave_camp in src/rpg.ts; the quest "horn")
+asset = "prp_020"
+at = [3.0, 6.0]
+yaw = 90
+
+[[place]]
+asset = "prp_023"
+at = [12.5, 4.0]
+
+[[place]]
+asset = "prp_003"
+at = [11, 10]
+
+[[spawn]]                       # rats at the old camp, after what Tom left
+kind = "giant_rat"
+count = 3
+at = [4, 8]
+spread = 1.5
+
+[[spawn]]                       # cave spiders swarming in the cracks (Aldous's quest, "Spiders in the Cave")
+kind = "cave_spider"
+count = 5
+at = [11, 9]
+spread = 2
+
+[[spawn]]                       # bats hanging from the roof by day, out at dusk
+kind = "cave_bat"
+count = 6
+at = [8, 5]
+spread = 3
+
+[[view]]
+name = "room"
+at = [8, 8]

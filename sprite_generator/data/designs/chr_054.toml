@@ -1,0 +1,88 @@
+# Hobgoblin spearman: the goblins' disciplined kin, man-height, red-orange skin, black hair in
+# a topknot, a lacquered oxblood leather cuirass, an iron cap, a tall oval shield painted with
+# a black eye, and a long spear.
+body = "hobgoblin"
+foot_material = "boots"
+
+[materials]
+skin = "#b5603a"        # red-orange
+skin_dark = "#8a4228"
+hair = "#1e1a1a"
+eye = "#e8c040"
+ear_inner = "#d08a70"
+bone = "#e4d9bd"
+lacquer = "#6e2228"     # oxblood lacquered leather
+iron = "#8c8a86"
+brass = "#b89a48"
+shield = "#c8b48c"      # pale painted wood
+paint = "#1c1818"       # the black eye
+wood = "#8a6a44"
+leather = "#4a3426"
+boots = "#3a2a20"
+hose = "#4a3a32"
+
+[[parts]]
+type = "ears"
+length = 0.16
+height = 0.08
+lift_deg = 10
+inner = "ear_inner"
+
+[[parts]]
+type = "face"
+eye = "eye"
+brow = "skin_dark"
+fang = "bone"
+
+[[parts]]
+type = "topknot"
+material = "hair"
+tie = "lacquer"
+
+[[parts]]
+type = "helmet"
+material = "iron"
+rim = "brass"
+nasal = false
+lift = 0.3
+size = 0.85
+
+[[parts]]
+type = "breastplate"
+material = "lacquer"
+trim = "leather"
+rivet = "brass"
+
+[[parts]]
+type = "hose"
+material = "hose"
+
+[[parts]]
+type = "boots"
+material = "boots"
+trim = "leather"
+height = 0.55
+
+[[parts]]
+type = "shield"
+material = "shield"
+rim = "lacquer"
+boss = "paint"
+radius = 0.24
+oval = 1.6
+
+[[parts]]
+type = "spear"
+material = "wood"
+tip = "iron"
+wrap = "leather"
+length = 1.75
+below = 0.55
+
+[variants.rust]
+skin = "#9a4a30"
+skin_dark = "#6e3020"
+
+[variants.ochre]
+skin = "#b8823e"
+skin_dark = "#8a5e2a"

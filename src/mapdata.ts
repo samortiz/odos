@@ -1,0 +1,699 @@
+// Map data shared by the game and the map compiler (tools/compile.ts): the compiled map
+// format, geometry helpers, and the fields built from a map's shapes at load time.
+//
+// A map is written by hand (maps/<id>.toml) as large pieces: ground areas, roads, rivers,
+// lakes, swamps, bridges and docks, hills, placed props, spawns, and its four edges. The
+// compiler checks it, bakes its scatter into a prop list, and writes
+// public/assets/maps/<id>.json (CompiledMap). The game turns the shapes into fields sampled
+// RES times per metre:
+//   water    signed distance to the nearest water, metres (negative in the water). Water
+//            features are joined with a smooth minimum, so a creek meets a river or a lake
+//            without a seam
+//   depth    water depth, metres (0 on land): deepest along a river's centre line and in the
+//            middle of a lake; shallow everywhere in a swamp's pools
+//   flowX/Y  the current, metres per second (rivers only; still water is 0)
+//   waterId  which water feature is nearest (rivers, then lakes, then swamps), or NO_WATER
+//   ground   ground material per sample from the areas (0 = the map's default ground)
+//   road     road material per sample, or NO_ROAD
+//   rut      distance to the nearest wheel rut's line, centimetres (255 = none near): a
+//            smooth field, so it blends cleanly between samples however thin the rut
+//   relief   height for hill shading only (the world is flat), metres
+//   blocked  the border band: 1 + the border's index in BORDER_KINDS (forest, rocks,
+//            mountains), so it can be painted as thicket or scree; 1 outside an interior's
+//            floor. Its inner edge wanders (bandLine), so the band is not a straight strip.
+//            What stops a body at a border is the wall of solid props the compiler lays
+//            along that line; the band lies just behind the wall, out of reach, and only
+//            backs it up. MASSIF inside an impassable area (a mountain range), except
+//            along its roads (its passes)
+
+import type { Waters } from "./rpg";
+import { fbm } from "./noise";
+
+export type Pt = [number, number];
+
+/** Map edges, named by where they appear on screen. x = 0 is nw, x = size is se, y = 0 is ne,
+ *  y = size is sw. */
+export type Edge = "ne" | "se" | "sw" | "nw";
+export const EDGES: readonly Edge[] = ["ne", "se", "sw", "nw"];
+
+/** Ground material names usable in map files, and their swatch ids (sprite_generator gnd_). */
+export const GROUND_SWATCHES: Record<string, string> = {
+  grass: "gnd_001",
+  forest_floor: "gnd_002",
+  dirt: "gnd_003",
+  sand: "gnd_004",
+  cobbles: "gnd_005",
+  mud: "gnd_006",
+  floorboards: "gnd_007",
+  flagstones: "gnd_008",
+  cave_floor: "gnd_009",
+  /** Ground nobody walks on: a forest border's undergrowth, a rock border's scree. */
+  thicket: "gnd_010",
+  scree: "gnd_011",
+  /** Nothing: the dark outside an interior's floor. Painted black, never walked on. */
+  void: "",
+};
+
+export const RES = 4;
+export const NO_ROAD = 255;
+export const NO_WATER = 255;
+/** How far apart two water features start to merge (the smooth minimum's reach), metres. */
+const JOIN = 2.5;
+/** A lake deepens this many metres per metre in from its shore, down to its depth. */
+const LAKE_SLOPE = 0.35;
+/** Depth of a swamp's pools at most, metres: always shallow enough to wade. */
+const SWAMP_DEPTH = 0.35;
+/** Distances are only measured this far from water, in metres. */
+export const WATER_REACH = 12;
+/** Depth of the border along closed parts of an edge, metres: where its wall of solid props
+ *  stands (bandLine), wandering BAND_WANDER either way. */
+export const BAND = 16;
+export const BAND_WANDER = 3.5;
+/** How far behind the wall's line (toward the edge) the band itself starts, metres, so the
+ *  wall's props are what a body meets, never bare ground. Gaps are widened by as much. */
+export const BAND_BEHIND = 1.1;
+
+/** Where a closed edge's wall stands: metres in from the edge, at a point along it. */
+export function bandLine(edge: Edge, along: number, seed: number): number {
+  return BAND + (fbm(along / 11, EDGES.indexOf(edge) * 13.7, seed + 71, 2) - 0.5) * 2 * BAND_WANDER;
+}
+/** Border kinds that block, in the order the blocked field numbers them, and the ground
+ *  each is painted with. */
+export const BORDER_KINDS = ["forest", "rocks", "mountains"] as const;
+export const BORDER_GROUND: Record<(typeof BORDER_KINDS)[number], string> = {
+  forest: "thicket",
+  rocks: "scree",
+  mountains: "scree",
+};
+/** The blocked value inside an impassable area (a mountain range): bodies cannot go there,
+ *  but it is no border band, so its own ground and scatter show. */
+export const MASSIF = BORDER_KINDS.length + 1;
+/** How far either side of a road an impassable area is left open, metres: a road through a
+ *  range is its pass. */
+export const PASS_CLEAR = 2.5;
+
+export interface EdgeInfo {
+  /** The maps across this edge, each over its stretch of it (metres along the edge): one in a
+   *  square grid, two where the maps are laid like bricks (each side then meets two maps, so
+   *  no more than three maps ever meet at a point). Empty at the rim of the world. */
+  neighbours: Neighbour[];
+  /** What fills the border band: "forest", "rocks", "sea", or "none". */
+  border: string;
+  /** Open stretches along the edge, metres from its start (x or y = 0). */
+  gaps: [number, number][];
+}
+
+/** A map across an edge, and the stretch of the edge it lies along (metres from its start). */
+export interface Neighbour {
+  to: string;
+  from: number;
+  until: number;
+}
+
+/** The map across an edge at a point along it, or null. */
+export function neighbourAt(info: EdgeInfo, along: number): string | null {
+  return info.neighbours.find((n) => along >= n.from && along <= n.until)?.to ?? null;
+}
+
+export interface Door {
+  /** Where a body stands to go through, metres, and the direction that walks in. */
+  x: number;
+  y: number;
+  inX: number;
+  inY: number;
+  /** The map it leads to, and where in that map the body arrives. */
+  to: string;
+  arrive: Pt;
+  /** A world flag (talk.ts) it stays shut without, and what the player is told then. */
+  needs?: string;
+  shut?: string;
+}
+
+export interface CompiledMap {
+  id: string;
+  name: string;
+  /** An interior: no edges or neighbours; the dark outside its floor blocks movement. */
+  interior?: boolean;
+  /** An interior's floor outline (the whole square if left out). */
+  floor?: Pt[];
+  size: number;
+  /** World position of the map's (0, 0), metres. */
+  origin: Pt;
+  seed: number;
+  /** Ground material names; a ground or road value is an index into this list. */
+  materials: string[];
+  /** Ground areas; an impassable one (a mountain range) blocks movement except along roads. */
+  areas: { outline: Pt[]; ground: number; impassable?: boolean }[];
+  roads: { points: Pt[]; width: number; ground: number; ruts?: boolean }[];
+  rivers: River[];
+  lakes: Lake[];
+  swamps: Swamp[];
+  /** Walkable deck rectangles (docks and bridges), metres; they cover the water under them. */
+  decks: Deck[];
+  hills: { center: Pt; radius: Pt; height: number }[];
+  edges: Record<Edge, EdgeInfo>;
+  /** Asset ids that props refer to by index. */
+  propAssets: string[];
+  /** Props, four numbers each: asset index, variant index, x, y (metres). */
+  props: number[];
+  /** Props with an id (they can change state, or doors refer to them): their index in the
+   *  prop list, the id, and a starting state. */
+  /** Props with an id: their state, and for a signpost what it says. */
+  named: { prop: number; id: string; state?: string; sign?: string }[];
+  /** Doors that lead somewhere: building doors, cave mouths, and an interior's way out. */
+  doors: Door[];
+  /** Named spots ([[spot]], and every placed prop with an id): where people's days put them
+   *  (schedule.ts). */
+  spots: Record<string, Pt>;
+  /** The way someone seated on a spot faces (a facing: "sw"), where a spot gives one. */
+  faces?: Record<string, string>;
+  /** variant: a colour variant of the kind's sheet for the whole group (random per body
+   *  when absent). */
+  /** person: who this one is, for talking (src/people/). */
+  spawns: {
+    kind: string; count: number; at: Pt; spread: number; variant?: string; person?: string;
+    /** How far each wanders from where it was put (metres; the kind's own if left out). */
+    wander?: number;
+    /** What each does when it stops (animation events); the kind's own if left out. */
+    acts?: string[];
+    /** A spot (a burrow placed with an id) they go to ground in out of their hours. */
+    den?: string;
+    /** Hours this group keeps instead of its kind's (defs.ts, Activity), and whether out of
+     *  them it is simply gone (as a wisp is) rather than resting. Monsters only. */
+    active?: "day" | "night" | "twilight" | "always";
+    vanishes?: boolean;
+    /** Monsters: spawns naming the same pack run as one band, such as a chief and its
+     *  warriors of other kinds (ai.ts, Pack). */
+    pack?: string;
+  }[];
+  start: Pt;
+}
+
+/** What every water feature shares: the ground painted along its bank. */
+export interface Banked {
+  /** Material of the bank (index into materials), or -1 to keep the ground as it is. */
+  bank: number;
+  /** How far the bank material reaches from the water, metres. */
+  bankWidth: number;
+  /** What kind of water it is to fish, and so which fish bite (FISH in rpg.ts). */
+  fish?: Waters;
+  /** Its name, shown when the player starts fishing it ("Ashford Lake"). */
+  name?: string;
+}
+
+export interface River extends Banked {
+  /** Centre line, smoothed, about a metre apart, in flow order. */
+  points: Pt[];
+  widths: number[];
+  /** Depth on the centre line, metres. */
+  depth: number;
+  /** Current, metres per second. */
+  flow: number;
+}
+
+export interface Lake extends Banked {
+  outline: Pt[];
+  /** Depth in the middle, metres. */
+  depth: number;
+}
+
+export interface Swamp extends Banked {
+  outline: Pt[];
+  /** Share of the swamp under standing water, 0 to 1. */
+  share: number;
+  /** Dry, grassy clearings inside the swamp: no pools, no mud. */
+  islands?: Pt[][];
+}
+
+/** A walkable deck: its bounding box, and for a bridge at an angle its centre line from
+ *  (ax, ay) to (bx, by) and half its walkable width (a dock is just its box). */
+export interface Deck {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  ax?: number;
+  ay?: number;
+  bx?: number;
+  by?: number;
+  half?: number;
+}
+
+/** How far a point is outside a deck, metres (0 or less: on it). */
+export function deckDistance(d: Deck, x: number, y: number): number {
+  if (d.half === undefined) return Math.max(d.x0 - x, x - d.x1, d.y0 - y, y - d.y1);
+  const dx = d.bx! - d.ax!, dy = d.by! - d.ay!;
+  const len = Math.hypot(dx, dy) || 1;
+  const t = ((x - d.ax!) * dx + (y - d.ay!) * dy) / len;
+  const s = Math.abs(((x - d.ax!) * dy - (y - d.ay!) * dx) / len);
+  return Math.max(-t, t - len, s - d.half);
+}
+
+export interface Fields {
+  n: number;
+  water: Float32Array;
+  depth: Float32Array;
+  flowX: Float32Array;
+  flowY: Float32Array;
+  waterId: Uint8Array;
+  ground: Uint8Array;
+  road: Uint8Array;
+  rut: Uint8Array;
+  relief: Float32Array;
+  blocked: Uint8Array;
+}
+
+// ------------------------------------------------------------------ geometry
+
+/** Catmull-Rom smoothing: a polyline through the points, about `step` metres apart. Extra
+ *  values per point (widths) are interpolated along with it. */
+export function smooth(points: Pt[], step = 1, values?: number[]): { points: Pt[]; values: number[] } {
+  if (points.length < 3) return { points: points.slice(), values: values ? values.slice() : [] };
+  const outP: Pt[] = [];
+  const outV: number[] = [];
+  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))];
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    const steps = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const c = (a: number, b: number, d: number, e: number) =>
+        0.5 * (2 * b + (-a + d) * t + (2 * a - 5 * b + 4 * d - e) * t2 + (-a + 3 * b - 3 * d + e) * t3);
+      outP.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])]);
+      if (values) outV.push(values[i] + (values[i + 1] - values[i]) * t);
+    }
+  }
+  outP.push(points[points.length - 1]);
+  if (values) outV.push(values[values.length - 1]);
+  return { points: outP, values: outV };
+}
+
+/** A closed outline smoothed the same way, about `step` metres apart, then pushed in and out
+ *  along its normals by up to `jitter` metres of smooth noise, so a shore is not a polygon. */
+export function smoothClosed(points: Pt[], step: number, jitter: number, seed: number): Pt[] {
+  const n = points.length;
+  if (n < 3) return points.slice();
+  const ring = [points[n - 1], ...points, points[0], points[1]];
+  const out: Pt[] = [];
+  for (let i = 1; i <= n; i++) {
+    const part = smooth([ring[i - 1], ring[i], ring[i + 1], ring[i + 2]], step).points;
+    // The middle stretch, ring[i] to ring[i + 1], without its last point (the next starts there).
+    const start = part.findIndex((p) => p[0] === ring[i][0] && p[1] === ring[i][1]);
+    const end = part.findIndex((p, k) => k > start && p[0] === ring[i + 1][0] && p[1] === ring[i + 1][1]);
+    out.push(...part.slice(Math.max(0, start), end < 0 ? undefined : end));
+  }
+  if (jitter <= 0) return out;
+  let along = 0;
+  return out.map((p, i) => {
+    const a = out[(i + out.length - 1) % out.length];
+    const b = out[(i + 1) % out.length];
+    along += Math.hypot(p[0] - a[0], p[1] - a[1]);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const push = (fbm(along / 9, 0.5, seed, 2) - 0.5) * 2 * jitter;
+    return [p[0] + ((b[1] - a[1]) / len) * push, p[1] - ((b[0] - a[0]) / len) * push] as Pt;
+  });
+}
+
+/** Distance from p to segment ab, and how far along it (0..1) the nearest point lies. */
+export function segmentDistance(px: number, py: number, a: Pt, b: Pt): { d: number; t: number } {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len2 = dx * dx + dy * dy;
+  let t = len2 > 0 ? ((px - a[0]) * dx + (py - a[1]) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return { d: Math.hypot(px - (a[0] + dx * t), py - (a[1] + dy * t)), t };
+}
+
+export function insidePolygon(x: number, y: number, poly: Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * insidePolygon for many points, row by row: the polygon's crossings of a row (constant y) are
+ * found and sorted once, and each point along it is then a step through them. Gives exactly
+ * insidePolygon's answer (the same crossing arithmetic), at rows x edges instead of points x
+ * edges. Fastest when points come along a row with x increasing, as eachSample visits them;
+ * any order still answers correctly.
+ */
+export class PolygonScan {
+  private readonly xs: number[] = [];
+  private y = NaN;
+  private lastX = -Infinity;
+  /** Crossings at or left of lastX. */
+  private passed = 0;
+
+  constructor(private readonly poly: Pt[]) {}
+
+  inside(x: number, y: number): boolean {
+    if (y !== this.y) this.row(y);
+    if (x < this.lastX) this.passed = 0;
+    this.lastX = x;
+    const xs = this.xs;
+    while (this.passed < xs.length && xs[this.passed] <= x) this.passed++;
+    // insidePolygon flips once for every crossing right of x (x < crossing).
+    return ((xs.length - this.passed) & 1) === 1;
+  }
+
+  private row(y: number): void {
+    const poly = this.poly;
+    const xs = this.xs;
+    xs.length = 0;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i];
+      const [xj, yj] = poly[j];
+      if (yi > y !== yj > y) xs.push(((xj - xi) * (y - yi)) / (yj - yi) + xi);
+    }
+    xs.sort((a, b) => a - b);
+    this.y = y;
+    this.lastX = -Infinity;
+    this.passed = 0;
+  }
+}
+
+function bounds(points: Pt[], pad: number) {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of points) {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  }
+  return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+}
+
+/** Visit the field samples inside a box (metres), clipped to the field. */
+function eachSample(n: number, box: ReturnType<typeof bounds>, visit: (k: number, x: number, y: number) => void) {
+  const i0 = Math.max(0, Math.floor(box.x0 * RES));
+  const j0 = Math.max(0, Math.floor(box.y0 * RES));
+  const i1 = Math.min(n - 1, Math.ceil(box.x1 * RES));
+  const j1 = Math.min(n - 1, Math.ceil(box.y1 * RES));
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) visit(j * n + i, i / RES, j / RES);
+  }
+}
+
+// -------------------------------------------------------------------- fields
+
+export function buildFields(m: CompiledMap): Fields {
+  const n = m.size * RES + 1;
+  const count = n * n;
+  const ground = new Uint8Array(count);
+  const road = new Uint8Array(count).fill(NO_ROAD);
+  const rut = new Uint8Array(count).fill(255);
+  const relief = new Float32Array(count);
+  const blocked = new Uint8Array(count);
+
+  const w = buildWater(m, n);
+  const water = w.water;
+  // Ground areas, later ones on top; then roads on top of everything.
+  for (const area of m.areas) {
+    const scan = new PolygonScan(area.outline);
+    eachSample(n, bounds(area.outline, 0), (k, x, y) => {
+      if (scan.inside(x, y)) ground[k] = area.ground;
+    });
+  }
+  // Ruts follow a smooth union of every rutted road's centre line, so where two roads meet
+  // the tracks curve round the corner as carts turn, instead of crossing.
+  const rutDist = new Map<number, { d: number; track: number }>();
+  const RUT_JOIN = 1.6;
+  for (const r of m.roads) {
+    // Distance to the road's whole centre line (the nearest of its segments), so the ruts
+    // follow it smoothly: a single segment's distance rings round its ends.
+    // Distances measured past the road's two ends are rounded caps: ruts stop there rather
+    // than curling round the end.
+    const centre = new Map<number, { d: number; cap: boolean }>();
+    const last = r.points.length - 2;
+    for (let s = 0; s <= last; s++) {
+      const a = r.points[s];
+      const b = r.points[s + 1];
+      eachSample(n, bounds([a, b], r.width / 2), (k, x, y) => {
+        const { d, t } = segmentDistance(x, y, a, b);
+        if (d >= r.width / 2) return;
+        road[k] = r.ground;
+        const cap = (s === 0 && t <= 0) || (s === last && t >= 1);
+        if (d < (centre.get(k)?.d ?? Infinity)) centre.set(k, { d, cap });
+      });
+    }
+    if (!r.ruts) continue;
+    // Two wheel ruts, a cart's track apart, either side of the centre line.
+    const track = Math.min(0.7, r.width * 0.23);
+    for (const [k, { d, cap }] of centre) {
+      if (cap) continue;
+      const old = rutDist.get(k);
+      if (!old) {
+        rutDist.set(k, { d, track });
+        continue;
+      }
+      const h = Math.max(RUT_JOIN - Math.abs(old.d - d), 0) / RUT_JOIN;
+      rutDist.set(k, { d: Math.min(old.d, d) - (h * h * RUT_JOIN) / 4, track: d < old.d ? track : old.track });
+    }
+  }
+  for (const [k, { d, track }] of rutDist) rut[k] = Math.round(Math.min(255, Math.abs(d - track) * 100));
+
+  // Relief: gentle rolling ground everywhere, plus the map's hills.
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) relief[j * n + i] = fbm(i / RES / 18, j / RES / 18, m.seed + 5) * 3;
+  }
+  for (const h of m.hills) {
+    const reach: Pt[] = [
+      [h.center[0] - h.radius[0], h.center[1] - h.radius[1]],
+      [h.center[0] + h.radius[0], h.center[1] + h.radius[1]],
+    ];
+    eachSample(n, bounds(reach, 0), (k, x, y) => {
+      const r = Math.hypot((x - h.center[0]) / h.radius[0], (y - h.center[1]) / h.radius[1]);
+      if (r < 1) relief[k] += h.height * (0.5 + 0.5 * Math.cos(Math.PI * r));
+    });
+  }
+
+  // An interior: everything outside its floor is blocked.
+  if (m.interior && m.floor) {
+    const scan = new PolygonScan(m.floor);
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) if (!scan.inside(i / RES, j / RES)) blocked[j * n + i] = 1;
+    }
+  }
+
+  // Impassable areas (mountain ranges): blocked, but for a strip along every road through
+  // them, which is the pass.
+  if (m.areas.some((a) => a.impassable)) {
+    for (const area of m.areas) {
+      if (!area.impassable) continue;
+      const scan = new PolygonScan(area.outline);
+      eachSample(n, bounds(area.outline, 0), (k, x, y) => {
+        if (scan.inside(x, y)) blocked[k] = MASSIF;
+      });
+    }
+    for (const r of m.roads) {
+      for (let s = 0; s < r.points.length - 1; s++) {
+        const a = r.points[s];
+        const b = r.points[s + 1];
+        const reach = r.width / 2 + PASS_CLEAR;
+        eachSample(n, bounds([a, b], reach), (k, x, y) => {
+          if (blocked[k] === MASSIF && segmentDistance(x, y, a, b).d < reach) blocked[k] = 0;
+        });
+      }
+    }
+  }
+
+  // The border band along closed parts of each edge, behind its wall's wandering line.
+  for (const edge of EDGES) {
+    const info = m.edges[edge];
+    const kind = BORDER_KINDS.indexOf(info.border as (typeof BORDER_KINDS)[number]);
+    if (kind < 0) continue;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const { inward, along } = edgeCoords(edge, i / RES, j / RES, m.size);
+        if (inward >= BAND + BAND_WANDER) continue;
+        if (inward >= bandLine(edge, along, m.seed) - BAND_BEHIND) continue;
+        if (info.gaps.some(([a, b]) => along >= a - BAND_BEHIND && along <= b + BAND_BEHIND)) continue;
+        if (!blocked[j * n + i]) blocked[j * n + i] = 1 + kind;
+      }
+    }
+  }
+  return { n, water, depth: w.depth, flowX: w.flowX, flowY: w.flowY, waterId: w.waterId, ground, road, rut, relief, blocked };
+}
+
+/**
+ * The water fields. Each feature is measured on its own first (its "own" distance), then
+ * joined to everything before it with a smooth minimum. A stamp per sample marks which
+ * feature its own distance belongs to, so only the samples near a feature are visited.
+ */
+function buildWater(m: CompiledMap, n: number) {
+  const count = n * n;
+  const water = new Float32Array(count).fill(WATER_REACH);
+  const depth = new Float32Array(count);
+  const flowX = new Float32Array(count);
+  const flowY = new Float32Array(count);
+  const waterId = new Uint8Array(count).fill(NO_WATER);
+  const own = new Float32Array(count);
+  const prior = new Float32Array(count);
+  const stamp = new Uint8Array(count).fill(NO_WATER);
+  const join = (a: number, b: number) => {
+    const h = Math.max(JOIN - Math.abs(a - b), 0) / JOIN;
+    return Math.min(a, b) - (h * h * JOIN) / 4;
+  };
+  /** Starts feature f's own distance at a sample, if it has not been visited for f yet. */
+  const touch = (k: number, f: number) => {
+    if (stamp[k] === f) return;
+    stamp[k] = f;
+    prior[k] = water[k];
+    own[k] = WATER_REACH;
+  };
+  let f = 0;
+
+  for (const river of m.rivers) {
+    for (let s = 0; s < river.points.length - 1; s++) {
+      const a = river.points[s];
+      const b = river.points[s + 1];
+      const wa = river.widths[s];
+      const wb = river.widths[s + 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const fx = ((b[0] - a[0]) / len) * river.flow;
+      const fy = ((b[1] - a[1]) / len) * river.flow;
+      eachSample(n, bounds([a, b], Math.max(wa, wb) / 2 + WATER_REACH), (k, x, y) => {
+        const { d, t } = segmentDistance(x, y, a, b);
+        const half = (wa + (wb - wa) * t) / 2;
+        const signed = d - half;
+        touch(k, f);
+        if (signed >= own[k]) return;
+        own[k] = signed;
+        water[k] = join(prior[k], signed);
+        if (signed < prior[k]) {
+          waterId[k] = f;
+          flowX[k] = fx;
+          flowY[k] = fy;
+        }
+        if (signed < 0) depth[k] = Math.max(depth[k], river.depth * Math.pow(Math.min(1, -signed / half), 0.6));
+      });
+    }
+    f++;
+  }
+
+  // Lakes: the distance to the shore from its edges, then the sign from an inside test.
+  for (const lake of m.lakes) {
+    const ring = [...lake.outline, lake.outline[0]];
+    for (let s = 0; s < ring.length - 1; s++) {
+      eachSample(n, bounds([ring[s], ring[s + 1]], WATER_REACH), (k, x, y) => {
+        touch(k, f);
+        own[k] = Math.min(own[k], segmentDistance(x, y, ring[s], ring[s + 1]).d);
+      });
+    }
+    const scan = new PolygonScan(lake.outline);
+    eachSample(n, bounds(lake.outline, WATER_REACH), (k, x, y) => {
+      touch(k, f);
+      const signed = scan.inside(x, y) ? -own[k] : own[k];
+      water[k] = join(prior[k], signed);
+      if (signed < prior[k]) {
+        waterId[k] = f;
+        flowX[k] = 0;
+        flowY[k] = 0;
+      }
+      if (signed < 0) depth[k] = Math.max(depth[k], Math.min(lake.depth, -signed * LAKE_SLOPE));
+    });
+    f++;
+  }
+
+  // Swamps: pools where noise dips below a level set by the share of water, kept a little in
+  // from the swamp's outline. Pools are always shallow.
+  for (const swamp of m.swamps) {
+    const islands = swamp.islands ?? [];
+    // The swamp's edge is its outline and the shores of its islands: pools keep back from both.
+    for (const outline of [swamp.outline, ...islands]) {
+      const ring = [...outline, outline[0]];
+      for (let s = 0; s < ring.length - 1; s++) {
+        eachSample(n, bounds([ring[s], ring[s + 1]], WATER_REACH), (k, x, y) => {
+          touch(k, f);
+          own[k] = Math.min(own[k], segmentDistance(x, y, ring[s], ring[s + 1]).d);
+        });
+      }
+    }
+    const level = 0.5 + (swamp.share - 0.5) * 0.28;
+    const scan = new PolygonScan(swamp.outline);
+    const islandScans = islands.map((i) => new PolygonScan(i));
+    eachSample(n, bounds(swamp.outline, 0), (k, x, y) => {
+      if (!scan.inside(x, y)) return;
+      if (islandScans.some((i) => i.inside(x, y))) return;
+      touch(k, f);
+      const edge = own[k];
+      const signed = Math.max((fbm(x / 7, y / 7, m.seed + 31, 3) - level) * 16, 2.5 - edge);
+      if (signed >= prior[k]) return;
+      water[k] = signed;
+      waterId[k] = f;
+      flowX[k] = 0;
+      flowY[k] = 0;
+      if (signed < 0) depth[k] = Math.max(depth[k], Math.min(SWAMP_DEPTH, -signed * 0.12));
+    });
+    f++;
+  }
+  for (let k = 0; k < count; k++) water[k] = Math.max(-WATER_REACH, Math.min(WATER_REACH, water[k]));
+  return { water, depth, flowX, flowY, waterId };
+}
+
+/** The water features in waterId order (rivers, lakes, swamps). */
+export function waterFeatures(m: CompiledMap): Banked[] {
+  return [...m.rivers, ...m.lakes, ...m.swamps];
+}
+
+/** Distance in from an edge, and position along it (from its x or y = 0 end). */
+export function edgeCoords(edge: Edge, x: number, y: number, size: number): { inward: number; along: number } {
+  switch (edge) {
+    case "nw":
+      return { inward: x, along: y };
+    case "se":
+      return { inward: size - x, along: y };
+    case "ne":
+      return { inward: y, along: x };
+    case "sw":
+      return { inward: size - y, along: x };
+  }
+}
+
+export /** A point given as distance in from an edge and position along it. */
+function fromEdge(edge: Edge, inward: number, along: number, size: number): Pt {
+  switch (edge) {
+    case "nw":
+      return [inward, along];
+    case "se":
+      return [size - inward, along];
+    case "ne":
+      return [along, inward];
+    case "sw":
+      return [along, size - inward];
+  }
+}
+
+/** Bilinear sample of a field at a world position (metres). */
+export function sample(values: Float32Array, n: number, x: number, y: number): number {
+  const fx = Math.min(Math.max(x * RES, 0), n - 1.001);
+  const fy = Math.min(Math.max(y * RES, 0), n - 1.001);
+  const i = Math.floor(fx);
+  const j = Math.floor(fy);
+  const tx = fx - i;
+  const ty = fy - j;
+  const a = values[j * n + i];
+  const b = values[j * n + i + 1];
+  const c = values[(j + 1) * n + i];
+  const d = values[(j + 1) * n + i + 1];
+  return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+}
+
+/** Nearest sample of an integer field. */
+export function nearest(values: Uint8Array, n: number, x: number, y: number): number {
+  const i = Math.min(n - 1, Math.max(0, Math.round(x * RES)));
+  const j = Math.min(n - 1, Math.max(0, Math.round(y * RES)));
+  return values[j * n + i];
+}

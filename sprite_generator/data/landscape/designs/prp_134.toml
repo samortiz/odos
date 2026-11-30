@@ -1,0 +1,25 @@
+# Meadowsweet: tall stalks with frothy cream heads. Standing.
+generator = "umbels"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+stem = "meadow_grass"
+leaf = "nettle"
+head = "blossom_white"
+
+[params]
+stems = [3, 5]
+height = [0.8, 1.15]
+spread = [0.15, 0.25]
+lean_deg = [3, 10]
+umbels_per_stem = [2, 3]
+umbel_radius = [0.06, 0.08]
+leaves = [6, 9]
+leaf_length = [0.2, 0.28]
+leaf_width = 0.08
+
+[states.grown]
+
+[states.picked]          # foraged: the flowers gathered
+drop_head = 1

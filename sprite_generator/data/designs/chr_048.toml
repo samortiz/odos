@@ -1,0 +1,57 @@
+# Forest troll: three metres, hunched and long-armed, gray-green hide like wet bark with moss
+# and lichen on the shoulders, a long drooping nose, small deep-set yellow eyes, tusks from the
+# lower jaw, stringy dark hair, a hide loincloth, and a young tree trunk for a club.
+body = "troll"
+
+[materials]
+skin = "#5e6e52"        # gray-green, like wet bark
+skin_dark = "#3e4a38"
+ear_inner = "#6e5a4a"
+eye = "#e0c040"         # small yellow eyes
+bone = "#d8ccaa"        # tusks
+hair = "#262420"
+moss = "#6a8a32"
+hide = "#6a5240"
+bark = "#5a4632"
+
+[[parts]]
+type = "ears"
+length = 0.12
+height = 0.07
+lift_deg = 10
+inner = "ear_inner"
+
+[[parts]]
+type = "face"
+eye = "eye"
+brow = "skin_dark"
+fang = "bone"
+nose = 2.3
+
+[[parts]]
+type = "hair"
+material = "hair"
+
+[[parts]]
+type = "moss"
+material = "moss"
+count = 9
+
+[[parts]]
+type = "loincloth"
+material = "hide"
+length = 0.42
+width = 1.0
+
+[[parts]]
+type = "club"
+material = "bark"
+wrap = "bark"
+knob = "bark"
+length = 1.4
+radius = 0.12
+
+[variants.stone]
+skin = "#7a7a72"
+skin_dark = "#5a5a54"
+moss = "#7a8a5a"

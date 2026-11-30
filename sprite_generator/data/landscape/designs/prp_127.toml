@@ -1,0 +1,17 @@
+# Ramsons: broad leaves spread low, white flower balls.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "iris_leaf"
+stem = "iris_leaf"
+head = "flower_white"
+
+[params]
+leaves = [6, 9]
+leaf_length = [0.2, 0.28]
+leaf_width = 0.08
+leaf_rise_deg = [15, 30]
+heads = [3, 5]
+head_height = [0.18, 0.26]
+head_size = 0.04

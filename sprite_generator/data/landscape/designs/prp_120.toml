@@ -1,0 +1,15 @@
+# Dwarf pillar: a squared granite column from the old hall, soot climbing it, standing whole.
+generator = "pillar"
+collision_radius = 0.5
+fade_behind = true
+
+[materials]
+stone = "dwarf_stone"
+trim = "dressed_stone"
+scorch = "soot"
+
+[params]
+height = [3.6, 4.0]
+width = [0.75, 0.85]
+broken = 0
+scorch = [2, 4]

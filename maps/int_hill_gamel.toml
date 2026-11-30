@@ -1,0 +1,54 @@
+# Gamel the hedger's shack at the end of the south road (place hill_gamel): a bed, his billhooks,
+# and not much else.
+interior = true
+name = "Gamel's Shack"
+size = 6
+seed = 6516
+floor = "floorboards"
+walls = "prp_014"
+start = [3, 4.6]
+
+[[door]]
+at = [3, 6]
+to = "hillcrest"
+place = "hill_gamel"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.6]
+yaw = 0
+
+[[place]]
+id = "gamel_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4, 2.4]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4, 3.3]
+yaw = 0
+
+[[place]]                       # billhooks and stakes
+asset = "prp_024"
+at = [5, 0.7]
+
+[[view]]
+name = "room"
+at = [3, 3]
+
+[[spot]]
+name = "home"
+at = [3.6, 4.4]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [3.6, 3.3]
+face = "ne"
+label = "at the table"

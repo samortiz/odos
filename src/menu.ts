@@ -1,0 +1,187 @@
+// The game menu, opened with Esc: resume, save to a slot, load a slot, start a new game, and
+// help. A DOM overlay over the canvas; the game is paused while it is open.
+
+import "./menu.css";
+
+/** Every control, for the menu's help page and the in-game help box. */
+export const CONTROLS: [keys: string, action: string][] = [
+  ["WASD / arrows", "move (Shift: walk)"],
+  ["Left click", "move, or attack an enemy (hold to repeat); talk to someone; open a gate or a chest; sleep in a bed (from 19:00)"],
+  ["Right click", "go there and swing; attack anything, animals too (a bow, or a charged staff or wand, shoots from where you stand)"],
+  ["Space / J", "swing, aimed at the nearest enemy (a bow, or a charged staff or wand, shoots at the mouse pointer)"],
+  ["F / Tab", "draw or sheathe your weapon"],
+  ["X", "get down from a horse (click a riding horse to get on, once you can ride)"],
+  ["C", "sneak: noticed from half as far (running: half again as far)"],
+  ["Left click", "with a trade and its tool: fish deep water, cut a tree, butcher or skin a carcass"],
+  ["Wheel, + / −", "zoom"],
+  ["M", "map of the land (not indoors); click a place to travel"],
+  ["I", "character panel: gear, bag, skills, spells, quests, party"],
+  ["L", "almanac: the people, wildlife, fish, items, skills, spells and recipes you know of"],
+  ["K", "cooking: cook dishes and brew potions from what you carry"],
+  ["H", "show or hide this help on screen"],
+  ["G", "debug overlay"],
+  ["1 – 8", "use that hotbar square: eat, drink, or cast (a spell with a target flies at the mouse pointer); in a conversation, 1 – 9 answer"],
+  ["Click a spell", "on the hotbar or in the book: then click its target (right click or Esc: put it away)"],
+  ["Esc", "this menu; ends a conversation, closes a chest or the map first"],
+];
+
+/** What one save slot holds, for listing. */
+export interface SlotInfo {
+  /** The name the player gave the save (absent in saves from before names). */
+  name?: string;
+  /** Null for an empty slot. */
+  summary: string | null;
+  /** When it was saved (ms since 1970). */
+  savedAt?: number;
+  /** Saved by another version of the game: shown, but it cannot be loaded. */
+  stale?: boolean;
+}
+
+/** What the menu needs from the game. */
+export interface MenuHost {
+  slots(): SlotInfo[];
+  save(slot: number, name: string): void;
+  /** A name for a new save, when the player gives none. */
+  defaultName(): string;
+  load(slot: number): void;
+  newGame(): void;
+}
+
+type Page = "main" | "save" | "load" | "help" | "new" | "name";
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+const when = (t: number) =>
+  new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export class Menu {
+  private readonly root: HTMLElement;
+  private page: Page = "main";
+  /** The slot being named on the "name" page. */
+  private naming = 0;
+  open = false;
+
+  constructor(private readonly host: MenuHost) {
+    this.root = document.createElement("div");
+    this.root.id = "menu";
+    this.root.style.display = "none";
+    document.body.append(this.root);
+    this.root.addEventListener("mousedown", (e) => {  // keep keys with the game, bar the name field
+      if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault();
+    });
+    this.root.addEventListener("keydown", (e) => {
+      if (this.page === "name" && e.key === "Enter") this.act("save", String(this.naming));
+    });
+    this.root.addEventListener("contextmenu", (e) => e.preventDefault());
+    this.root.addEventListener("click", (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
+      if (el && !el.classList.contains("off")) this.act(el.dataset.act!, el.dataset.slot);
+      else if (e.target === this.root) this.close();  // a click outside the box
+    });
+  }
+
+  show(): void {
+    this.open = true;
+    this.go("main");
+    this.root.style.display = "";
+  }
+
+  close(): void {
+    this.open = false;
+    this.root.style.display = "none";
+  }
+
+  /** Esc while open: back to the main page, or closed from there. */
+  back(): void {
+    if (this.page === "main") this.close();
+    else this.go(this.page === "name" ? "save" : "main");
+  }
+
+  private go(page: Page): void {
+    this.page = page;
+    this.root.innerHTML = `<div class="box">${this.html()}</div>`;
+    const field = this.root.querySelector<HTMLInputElement>("input");
+    if (field) {
+      field.focus();
+      field.select();
+    }
+  }
+
+  private act(act: string, slot?: string): void {
+    if (act === "resume") this.close();
+    else if (act === "page") this.go(slot as Page);
+    else if (act === "name") {
+      this.naming = +slot!;
+      this.go("name");
+    } else if (act === "save") {
+      const field = this.root.querySelector<HTMLInputElement>("input");
+      const name = field?.value.trim() || this.host.defaultName();
+      this.host.save(+slot!, name);
+      this.go("save");
+      this.flash(`Saved “${name}” to slot ${+slot! + 1}`);
+    } else if (act === "load") {
+      this.host.load(+slot!);
+      this.close();
+    } else if (act === "new") {
+      this.host.newGame();
+      this.close();
+    }
+  }
+
+  private flash(text: string): void {
+    const note = this.root.querySelector(".note");
+    if (note) note.textContent = text;
+  }
+
+  private html(): string {
+    const back = `<div class="btn back" data-act="page" data-slot="main">Back</div>`;
+    switch (this.page) {
+      case "main":
+        return `<h1>Odos</h1>
+          <div class="btn" data-act="resume">Resume</div>
+          <div class="btn" data-act="page" data-slot="save">Save game</div>
+          <div class="btn" data-act="page" data-slot="load">Load game</div>
+          <div class="btn" data-act="page" data-slot="new">New game</div>
+          <div class="btn" data-act="page" data-slot="help">Help</div>
+          <div class="hint">Esc to resume</div>`;
+      case "save":
+      case "load": {
+        const saving = this.page === "save";
+        const rows = this.host.slots().map((s, i) => {
+          const usable = saving || (s.summary && !s.stale);
+          const detail = !s.summary ? "Empty"
+            : `${s.name ? `<em>${esc(s.name)}</em>` : ""}${s.summary}<small>${s.stale ? "from an older version" : when(s.savedAt!)}</small>`;
+          return `<div class="btn slot${usable ? "" : " off"}" data-act="${saving ? "name" : "load"}" data-slot="${i}">
+            <b>${i + 1}</b><span>${detail}</span></div>`;
+        }).join("");
+        return `<h2>${saving ? "Save game" : "Load game"}</h2>${rows}
+          <div class="note">${saving ? "Choose a slot, then name the save." : "Loading leaves the game in progress unsaved."}</div>${back}`;
+      }
+      case "name": {
+        const s = this.host.slots()[this.naming];
+        const name = s.summary ? (s.name ?? "") : this.host.defaultName();
+        const warn = s.summary
+          ? `<p class="warn">Slot ${this.naming + 1} already holds ${s.name ? `“${esc(s.name)}”` : "a save"}
+             (${s.summary}, ${s.stale ? "from an older version" : `saved ${when(s.savedAt!)}`}).
+             Saving here overwrites it, and it cannot be got back.</p>`
+          : "";
+        return `<h2>Save to slot ${this.naming + 1}</h2>
+          <label class="field">Name<input type="text" maxlength="40" value="${esc(name)}" spellcheck="false"></label>
+          ${warn}
+          <div class="btn${s.summary ? " danger" : ""}" data-act="save" data-slot="${this.naming}">${s.summary ? "Overwrite and save" : "Save"}</div>
+          <div class="btn back" data-act="page" data-slot="save">Back</div>`;
+      }
+      case "new":
+        return `<h2>New game</h2>
+          <p>Start again as a new explorer, at the start, with the starting kit? The game in
+          progress is lost unless saved; save slots are kept.</p>
+          <div class="btn danger" data-act="new">Start a new game</div>${back}`;
+      case "help":
+        return `<h2>Help</h2>
+          <table>${CONTROLS.map(([k, a]) => `<tr><th>${k}</th><td>${a}</td></tr>`).join("")}</table>
+          <p class="small">Walk off a map where a road leaves it to go on; walk into a glowing doorway
+          to go inside. Monsters drop coins and gear. Gear in the panel's bag is worn with a click;
+          a chest opens in the panel, below the bag.</p>${back}`;
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Bulrush: straight dark stems with brown tufts. Standing.
+outline = false
+generator = "reeds"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+stem = "rush"
+head = "cattail"
+
+[params]
+stems = [10, 15]
+height = [1.0, 1.5]
+spread = [0.16, 0.28]
+lean_deg = [2, 8]
+heads = [3, 6]
+head_length = [0.06, 0.09]
+
+[states.grown]
+
+[states.picked]          # foraged: the heads pulled
+drop_head = 1

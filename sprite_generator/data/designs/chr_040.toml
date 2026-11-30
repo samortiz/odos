@@ -1,0 +1,36 @@
+# Adder: a short thick venomous snake, gray-brown with a bold dark zigzag down the back and
+# a dark V on the head, copper-red eyes with slit pupils, a pale belly, a black tongue.
+body = "adder"
+
+[materials]
+skin = "#8a7e6a"        # gray-brown
+pattern = "#2a2420"     # the dark zigzag and the V on the crown
+belly = "#c8bca0"       # pale belly scales
+eye = "#c0582a"         # copper-red
+tongue = "#26141a"
+
+[[parts]]
+type = "belly"
+material = "belly"
+
+[[parts]]
+type = "back_pattern"
+style = "zigzag"
+material = "pattern"
+waves = 6
+width_deg = 42
+swing_deg = 44
+
+[[parts]]
+type = "serpent_face"
+eye = "eye"
+
+[[parts]]
+type = "tongue"
+material = "tongue"
+
+# A melanistic adder: black all over, the zigzag only a shade darker.
+[variants.black]
+skin = "#2c2a2a"
+pattern = "#141216"
+belly = "#3a3634"

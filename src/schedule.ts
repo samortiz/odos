@@ -1,0 +1,245 @@
+// People's days: where each named person is at each hour, and how they get between places.
+//
+// A person's `day` (in their file in src/people/) is a list of stops, each from an hour until
+// the next stop's: a spot in a map ("vale_03/forge"), what they are doing there (for the
+// conversation conditions `at` and `hour`, talk.ts), how far they stray from it and what
+// they do when they stop, and whether they are asleep (the spot is then their bed, a placed
+// bed with an id). The last stop runs on past midnight into the first.
+//
+// Spots are named in the maps: [[spot]] entries, and every [[place]] with an id. The map
+// compiler writes every map's spots and its ways to other maps (doors, and gaps in its
+// edges) into world.json, so a person can walk out of one map toward another, and walk in
+// where someone coming from there would.
+
+import type { Pt } from "./mapdata";
+import { DEFS } from "./defs";
+import { PEOPLE } from "./people";
+
+/** One part of someone's day. */
+export interface Stop {
+  /** The hour it begins, 0 to 24; it lasts until the next stop begins. */
+  from: number;
+  /** Where: "<map>/<spot>". */
+  at: string;
+  /** What they are doing, for conversations (the `at` condition); the spot's name if left out,
+   *  or "asleep". */
+  doing?: string;
+  /** How far they stray from the spot, metres (0: stays put, as behind a bar). */
+  wander?: number;
+  /** What they do when they stop (animation states: "work", "talk"). */
+  acts?: string[];
+  /** Asleep in the bed the spot names. */
+  sleep?: boolean;
+  /** Seated on the spot (a stool, or a place on a bench), facing the spot's `face` or else
+   *  the nearest table. */
+  sit?: boolean;
+}
+
+/** What world.json knows about each map, for walking people between them. */
+export interface MapPlaces {
+  name: string;
+  /** Ways out: the map each leads to, and where in this map to walk to take it. */
+  links: { to: string; at: Pt }[];
+  spots: Record<string, Pt>;
+  /** What the almanac calls a spot ("the forge"); none: just the map's name. */
+  labels?: Record<string, string>;
+  /** A room (an interior), not a stretch of country. */
+  interior?: boolean;
+  /** Where each kind of creature is spawned in the map (defs.ts key: points), for quest marks. */
+  lairs?: Record<string, Pt[]>;
+}
+
+/** public/assets/maps/world.json, written by the map compiler. */
+export interface WorldIndex {
+  start: { map: string };
+  maps: Record<string, { name: string; origin: [number, number]; size: number }>;
+  overworld: {
+    image: string; step: number; originX: number; originY: number;
+    /** The names shown on the map (M): towns and a few great features, at world metres. */
+    labels?: { name: string; at: [number, number]; kind: "town" | "feature" | "water"; angle?: number }[];
+  };
+  places: Record<string, MapPlaces>;
+}
+
+/** The stop someone is at in an hour of the day (0 to 24). */
+export function stopAt(day: readonly Stop[], hour: number): Stop {
+  let now = day[day.length - 1];
+  for (const s of day) if (s.from <= hour) now = s;
+  return now;
+}
+
+/** The stop before this one (the last of the day before the first). */
+export function stopBefore(day: readonly Stop[], stop: Stop): Stop {
+  const i = day.indexOf(stop);
+  return day[(i - 1 + day.length) % day.length];
+}
+
+/** A stop's map and spot. */
+export function placeOf(stop: Stop): { map: string; spot: string } {
+  const slash = stop.at.indexOf("/");
+  return { map: stop.at.slice(0, slash), spot: stop.at.slice(slash + 1) };
+}
+
+/** What keeps someone's days: one `day`, the same every day, or a `round` of days kept one
+ *  after another and then over again (a pedlar's week on the road). */
+export interface Keeps {
+  day?: Stop[];
+  round?: Stop[][];
+}
+
+/** Every day someone keeps, in order (one, for those with a `day`; none for those without). */
+export function daysOf(p: Keeps): Stop[][] {
+  return p.round?.length ? p.round : p.day ? [p.day] : [];
+}
+
+/** Whether someone keeps days at all (and so is put in the maps by them). */
+export function keepsDays(p: Keeps): boolean {
+  return daysOf(p).length > 0;
+}
+
+/** All the stops of all someone's days. */
+export function stopsOf(p: Keeps): Stop[] {
+  return daysOf(p).flat();
+}
+
+/** Which day of their round a game clock falls in (0 for those with one day). */
+export function roundDay(p: Keeps, clock: number): number {
+  const n = daysOf(p).length;
+  return n ? (((Math.floor(clock / 24)) % n) + n) % n : 0;
+}
+
+/** Where someone is at a game clock (hours since the first midnight): today's stop, or, before
+ *  today's first, the last of the day before. */
+export function stopNow(p: Keeps, clock: number): Stop | null {
+  const days = daysOf(p);
+  if (!days.length) return null;
+  const i = roundDay(p, clock);
+  const today = days[i];
+  const hour = ((clock % 24) + 24) % 24;
+  if (hour < today[0].from) {
+    const before = days[(i - 1 + days.length) % days.length];
+    return before[before.length - 1];
+  }
+  return stopAt(today, hour);
+}
+
+/** The stop before this one in someone's days (the day before's last, before a day's first).
+ *  `day` is the index of the day of their round the stop is kept in (a round may keep the same
+ *  day more than once); found by looking when left out. */
+export function stopPrior(p: Keeps, stop: Stop, day?: number): Stop {
+  const days = daysOf(p);
+  const d = day ?? days.findIndex((ds) => ds.includes(stop));
+  if (d < 0 || !days[d]) return stop;
+  const i = days[d].indexOf(stop);
+  if (i > 0) return days[d][i - 1];
+  const before = days[(d - 1 + days.length) % days.length];
+  return before[before.length - 1];
+}
+
+/** Where someone is at a game clock and the stop they came from: today's stop, or before today's
+ *  first stop the day before's last (the night runs on). */
+export function stopAndPrior(p: Keeps, clock: number): { stop: Stop; prior: Stop } | null {
+  const days = daysOf(p);
+  if (!days.length) return null;
+  const t = roundDay(p, clock);
+  const hour = ((clock % 24) + 24) % 24;
+  const d = hour < days[t][0].from ? (t - 1 + days.length) % days.length : t;
+  const day = days[d];
+  const stop = d === t ? stopAt(day, hour) : day[day.length - 1];
+  return { stop, prior: stopPrior(p, stop, d) };
+}
+
+/** What someone is doing at a stop, as conversations test it. */
+export function doingAt(stop: Stop): string {
+  return stop.doing ?? (stop.sleep ? "asleep" : placeOf(stop).spot);
+}
+
+/** The way out of `from` that starts the shortest trip (fewest maps) to `to`, or null when
+ *  `to` cannot be reached (or is `from`). */
+export function wayOut(places: Record<string, MapPlaces>, from: string, to: string): Pt | null {
+  if (from === to || !places[from] || !places[to]) return null;
+  // Breadth first from `from`, remembering for every map reached the way out of `from` it
+  // was first reached through.
+  const first = new Map<string, Pt>();
+  const queue: string[] = [];
+  for (const l of places[from].links) {
+    if (first.has(l.to) || l.to === from) continue;
+    first.set(l.to, l.at);
+    queue.push(l.to);
+  }
+  while (queue.length) {
+    const m = queue.shift()!;
+    if (m === to) return first.get(m)!;
+    for (const l of places[m]?.links ?? []) {
+      if (l.to === from || first.has(l.to)) continue;
+      first.set(l.to, first.get(m)!);
+      queue.push(l.to);
+    }
+  }
+  return null;
+}
+
+/** Every person's day checked against the maps: real places, hours in order, a bed to
+ *  sleep in, and a way between each stop and the next. */
+export function checkDays(places: Record<string, MapPlaces>): string[] {
+  const errs: string[] = [];
+  for (const [id, p] of Object.entries(PEOPLE)) {
+    const days = daysOf(p);
+    if (!days.length) continue;
+    if (p.day && p.round) errs.push(`${id}: give a day or a round, not both`);
+    if (!p.looks || !DEFS[p.looks.kind as keyof typeof DEFS]) errs.push(`${id}: a day needs looks with a known kind`);
+    if (!stopsOf(p).some((s) => s.sleep)) errs.push(`${id}: never sleeps (no stop with sleep: true)`);
+    days.forEach((day, d) => {
+      const name = p.round ? `round[${d}]` : "day";
+      if (!day.length) errs.push(`${id}: an empty ${name}`);
+      day.forEach((s, i) => {
+        const where = `${id} ${name}[${i}]`;
+        if (!(s.from >= 0 && s.from < 24)) errs.push(`${where}: from ${s.from} is not an hour of the day`);
+        if (i > 0 && s.from <= day[i - 1].from) errs.push(`${where}: hours must rise through the day`);
+        if (s.sit && s.sleep) errs.push(`${where}: cannot sit and sleep at once`);
+        const { map, spot } = placeOf(s);
+        if (!places[map]) errs.push(`${where}: no map ${map}`);
+        else if (!places[map].spots[spot]) errs.push(`${where}: ${map} has no spot ${spot} (one of ${Object.keys(places[map].spots).join(", ")})`);
+        const prev = placeOf(stopPrior(p, s, d)).map;
+        if (places[map] && places[prev] && prev !== map && !wayOut(places, prev, map)) errs.push(`${where}: no way from ${prev} to ${map}`);
+      });
+    });
+  }
+  // Two people asleep in one bed (a couple would need a bigger bed).
+  const beds = new Map<string, string>();
+  for (const [id, p] of Object.entries(PEOPLE)) {
+    for (const s of stopsOf(p)) {
+      if (!s.sleep) continue;
+      const other = beds.get(s.at);
+      if (other && other !== id) errs.push(`${id}: sleeps in ${s.at}, which is ${other}'s bed`);
+      beds.set(s.at, id);
+    }
+  }
+  return errs;
+}
+
+/** Where a stop is, in words for the almanac: "The forge, Millbrook", "The Millbrook Arms, by
+ *  the fire", "Asleep, Osric's Cottage". */
+export function stopText(places: Record<string, MapPlaces>, stop: Stop): string {
+  const { map, spot } = placeOf(stop);
+  const p = places[map];
+  const name = p?.name ?? map;
+  const label = p?.labels?.[spot];
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  if (stop.sleep) return `Asleep, ${name}`;
+  if (!label) return name;
+  return p?.interior ? `${name}, ${label}` : `${cap(label)}, ${name}`;
+}
+
+/** An hour as a clock time: "06:00", "13:30". */
+export function hourText(hour: number): string {
+  const h = Math.floor(hour) % 24;
+  const m = Math.round((hour - Math.floor(hour)) * 60);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** Whose bed a placed bed is ("<map>/<id>"), if anyone sleeps in it. */
+export function bedOwner(at: string): string | null {
+  for (const [id, p] of Object.entries(PEOPLE)) if (stopsOf(p).some((s) => s.sleep && s.at === at)) return id;
+  return null;
+}

@@ -1,0 +1,13 @@
+# Sand in wind ripples, a few pebbles.
+generator = "sand_ground"
+
+[materials]
+sand = "sand"
+pebble = "pebble"
+
+[params]
+undulation = 0.05
+ripple_height = 0.014
+ripples = 14          # ripples across one swatch
+pebbles = 0.8
+pebble_size = 0.03

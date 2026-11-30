@@ -1,0 +1,85 @@
+# Riding horse: a lighter chestnut with a flaxen mane, white hind socks and star, saddled.
+body = "riding_horse"
+
+[materials]
+skin = "#8a4a26"        # chestnut
+fur_dark = "#6a3820"
+mane = "#d8c088"        # flaxen
+white = "#e8e2d4"
+hoof = "#3a3028"
+eye = "#2a1a12"
+ear_inner = "#6a4434"
+leather = "#5a3a24"
+cloth = "#3c5878"       # woad-blue saddle cloth
+metal = "#8a8a88"       # iron rings
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.85
+
+[[parts]]
+type = "head_stripes"
+style = "blaze"
+material = "white"
+width = 0.7
+
+[[parts]]
+type = "mane"
+material = "mane"
+style = "flat"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "socks"
+material = "white"
+legs = ["rear_l", "rear_r"]
+
+[[parts]]
+type = "saddle"
+material = "fur_dark"
+
+[[parts]]
+type = "beast_tail"
+material = "mane"
+style = "bushy"
+length = 0.75
+thickness = 0.09
+droop_deg = 70
+
+[[parts]]
+type = "riding_saddle"
+material = "leather"
+cloth = "cloth"
+girth = "leather"
+
+[[parts]]
+type = "bridle"
+material = "leather"
+metal = "metal"
+rein = "leather"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.bay]
+skin = "#6a3e24"
+fur_dark = "#4e2c1a"
+mane = "#221c18"
+
+[variants.grey]
+skin = "#9a968e"
+fur_dark = "#7a766e"
+mane = "#d8d4cc"
+
+[variants.black]
+skin = "#2e2a28"
+fur_dark = "#221e1c"
+mane = "#1a1716"
+cloth = "#7a2e26"

@@ -1,0 +1,37 @@
+# Red deer hind: tall and slender, warm red-brown with a cream rump and belly, no antlers.
+body = "deer_hind"
+
+[materials]
+skin = "#8a5232"        # warm red-brown
+cream = "#dcc8a4"       # rump patch and belly
+hoof = "#2e2620"
+eye = "#1a1210"
+ear_inner = "#d8c4ac"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 1.4
+
+[[parts]]
+type = "muzzle"
+material = "cream"
+
+[[parts]]
+type = "underbelly"
+material = "cream"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+material = "cream"
+length = 0.14
+thickness = 0.05
+droop_deg = 55

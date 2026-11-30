@@ -1,0 +1,23 @@
+# Dead snag: a bare, leaning trunk in swamps. Blocks movement at the trunk.
+generator = "snag"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.3
+fade_behind = true
+
+[materials]
+fungus = "fungus_cream"
+bark = "deadwood"
+
+[params]
+height = [3.0, 5.0]
+trunk_radius = [0.16, 0.26]
+lean_deg = [3, 14]
+limbs = [2, 5]
+limb_length = [0.8, 1.6]
+fungi = [2, 4]
+fungus_size = 0.12
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

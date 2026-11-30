@@ -1,0 +1,13 @@
+# Fern: low growth under trees and along shaded banks. Painted into the ground.
+generator = "fern"
+decor = true
+outline = false      # thin fronds: an outline would turn them to dark scribbles
+
+[materials]
+frond = "fern"
+
+[params]
+fronds = [6, 9]
+length = [0.45, 0.7]
+droop_deg = [55, 80]
+leaflet = [0.09, 0.13]

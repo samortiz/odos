@@ -1,0 +1,17 @@
+# Sea pinks: a grassy cushion with pink pompoms.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "fescue"
+head = "flower_pink"
+
+[params]
+radius = [0.12, 0.2]
+bits = [30, 40]
+bit_size = 0.03
+height = 0.06
+flat = 0.8
+heads = [6, 12]
+head_size = 0.03
+head_lift = 0.08

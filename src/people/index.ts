@@ -1,0 +1,284 @@
+// Everyone the player can talk to. A map names a person on its spawn (`person = "aldous"`,
+// count 1); townsfolk spawned without one get a nameless kind's conversation (townsfolk.ts),
+// remembered by map, spawn and place in the group.
+
+import { DEFS, type SheetKey } from "../defs";
+import { DEFAULT_TASTE, giftMatchKnown, reaction } from "../gifts";
+import { QUESTS } from "../quests";
+import { ITEMS } from "../rpg";
+import { noteWares } from "../shop";
+import { type PersonDef, checkConversation } from "../talk";
+import { stopsOf } from "../schedule";
+import { ailith } from "./ailith";
+import { aldous } from "./aldous";
+import { annot } from "./annot";
+import { bram } from "./bram";
+import { edwin } from "./edwin";
+import { gilbert } from "./gilbert";
+import { godric } from "./godric";
+import { hedda } from "./hedda";
+import { maud } from "./maud";
+import { osric } from "./osric";
+import { rafe } from "./rafe";
+import { tom } from "./tom";
+import { hob } from "./hob";
+import { kit } from "./kit";
+import { townsfolk } from "./townsfolk";
+// Hillcrest (src/people/hillcrest/): every household in the town.
+import { swithun } from "./hillcrest/swithun";
+import { elfleda } from "./hillcrest/elfleda";
+import { alric } from "./hillcrest/alric";
+import { rowena } from "./hillcrest/rowena";
+import { odo } from "./hillcrest/odo";
+import { baldric } from "./hillcrest/baldric";
+import { hawise } from "./hillcrest/hawise";
+import { tancred } from "./hillcrest/tancred";
+import { jory } from "./hillcrest/jory";
+import { wulfrun } from "./hillcrest/wulfrun";
+import { eadric } from "./hillcrest/eadric";
+import { gisela } from "./hillcrest/gisela";
+import { oswin } from "./hillcrest/oswin";
+import { roger } from "./hillcrest/roger";
+import { avice } from "./hillcrest/avice";
+import { hal } from "./hillcrest/hal";
+import { bennet } from "./hillcrest/bennet";
+import { joan } from "./hillcrest/joan";
+import { ranulf } from "./hillcrest/ranulf";
+import { emma } from "./hillcrest/emma";
+import { edric } from "./hillcrest/edric";
+import { lambert } from "./hillcrest/lambert";
+import { cuthred } from "./hillcrest/cuthred";
+import { alys } from "./hillcrest/alys";
+import { nell } from "./hillcrest/nell";
+import { ailward } from "./hillcrest/ailward";
+import { elgiva } from "./hillcrest/elgiva";
+import { leofwine } from "./hillcrest/leofwine";
+import { gunhild } from "./hillcrest/gunhild";
+import { ivo } from "./hillcrest/ivo";
+import { merewyn } from "./hillcrest/merewyn";
+import { lucy } from "./hillcrest/lucy";
+import { wybert } from "./hillcrest/wybert";
+import { tilda } from "./hillcrest/tilda";
+import { gamel } from "./hillcrest/gamel";
+// Aldermouth (src/people/aldermouth/): every household in the city and its fields.
+import { aelfgifu } from "./aldermouth/aelfgifu";
+import { aelred } from "./aldermouth/aelred";
+import { aethelstan } from "./aldermouth/aethelstan";
+import { agnes } from "./aldermouth/agnes";
+import { aldwin } from "./aldermouth/aldwin";
+import { alice } from "./aldermouth/alice";
+import { amice } from "./aldermouth/amice";
+import { ansel } from "./aldermouth/ansel";
+import { avelina } from "./aldermouth/avelina";
+import { aylmer } from "./aldermouth/aylmer";
+import { bartholomew } from "./aldermouth/bartholomew";
+import { beatrix } from "./aldermouth/beatrix";
+import { benedict } from "./aldermouth/benedict";
+import { bertrade } from "./aldermouth/bertrade";
+import { cecilia } from "./aldermouth/cecilia";
+import { cerdic } from "./aldermouth/cerdic";
+import { clarice } from "./aldermouth/clarice";
+import { dodda } from "./aldermouth/dodda";
+import { drogo } from "./aldermouth/drogo";
+import { edda } from "./aldermouth/edda";
+import { emmeline } from "./aldermouth/emmeline";
+import { ermengarde } from "./aldermouth/ermengarde";
+import { eustace } from "./aldermouth/eustace";
+import { fulk } from "./aldermouth/fulk";
+import { gerard } from "./aldermouth/gerard";
+import { gervase } from "./aldermouth/gervase";
+import { godgifu } from "./aldermouth/godgifu";
+import { hamon } from "./aldermouth/hamon";
+import { herbert } from "./aldermouth/herbert";
+import { herlewin } from "./aldermouth/herlewin";
+import { hildegard } from "./aldermouth/hildegard";
+import { hubert } from "./aldermouth/hubert";
+import { hugo } from "./aldermouth/hugo";
+import { ida } from "./aldermouth/ida";
+import { isabel } from "./aldermouth/isabel";
+import { jocelyn } from "./aldermouth/jocelyn";
+import { jordan } from "./aldermouth/jordan";
+import { juetta } from "./aldermouth/juetta";
+import { leofgar } from "./aldermouth/leofgar";
+import { margery } from "./aldermouth/margery";
+import { mariot } from "./aldermouth/mariot";
+import { muriel } from "./aldermouth/muriel";
+import { orabel } from "./aldermouth/orabel";
+import { osgod } from "./aldermouth/osgod";
+import { peter } from "./aldermouth/peter";
+import { petronel } from "./aldermouth/petronel";
+import { rainald } from "./aldermouth/rainald";
+import { robin } from "./aldermouth/robin";
+import { rohese } from "./aldermouth/rohese";
+import { roland } from "./aldermouth/roland";
+import { sibyl } from "./aldermouth/sibyl";
+import { simon } from "./aldermouth/simon";
+import { sweyn } from "./aldermouth/sweyn";
+import { tostig } from "./aldermouth/tostig";
+import { wace } from "./aldermouth/wace";
+import { walter } from "./aldermouth/walter";
+import { warin } from "./aldermouth/warin";
+import { wido } from "./aldermouth/wido";
+import { wulfwynn } from "./aldermouth/wulfwynn";
+import { wymar } from "./aldermouth/wymar";
+// Gullhaven (src/people/gullhaven/): every household in the village.
+import { ragna } from "./gullhaven/ragna";
+import { haldor } from "./gullhaven/haldor";
+import { osmund } from "./gullhaven/osmund";
+import { ysolde } from "./gullhaven/ysolde";
+import { ulf } from "./gullhaven/ulf";
+import { thora } from "./gullhaven/thora";
+import { ketil } from "./gullhaven/ketil";
+import { agatha } from "./gullhaven/agatha";
+import { godfrey } from "./gullhaven/godfrey";
+import { lettice } from "./gullhaven/lettice";
+import { aelfwine } from "./gullhaven/aelfwine";
+import { bryce } from "./gullhaven/bryce";
+import { matilda } from "./gullhaven/matilda";
+import { wilfred } from "./gullhaven/wilfred";
+import { rose } from "./gullhaven/rose";
+import { hugh } from "./gullhaven/hugh";
+// Ashford (src/people/ashford/): every household in the town.
+import { leofric } from "./ashford/leofric";
+import { edith } from "./ashford/edith";
+import { wenna } from "./ashford/wenna";
+import { ealdred } from "./ashford/ealdred";
+import { aldith } from "./ashford/aldith";
+import { thurstan } from "./ashford/thurstan";
+import { cuthbert } from "./ashford/cuthbert";
+import { mildred } from "./ashford/mildred";
+import { ivetta } from "./ashford/ivetta";
+import { elfric } from "./ashford/elfric";
+import { godwin } from "./ashford/godwin";
+import { juliana } from "./ashford/juliana";
+import { sigeric } from "./ashford/sigeric";
+import { ralf } from "./ashford/ralf";
+import { hamo } from "./ashford/hamo";
+import { cecily } from "./ashford/cecily";
+import { piers } from "./ashford/piers";
+import { gytha } from "./ashford/gytha";
+import { alnoth } from "./ashford/alnoth";
+import { oswy } from "./ashford/oswy";
+import { wulfstan } from "./ashford/wulfstan";
+import { hilda } from "./ashford/hilda";
+import { brand } from "./ashford/brand";
+import { sabine } from "./ashford/sabine";
+import { elinor } from "./ashford/elinor";
+import { cola } from "./ashford/cola";
+import { ebba } from "./ashford/ebba";
+import { tobin } from "./ashford/tobin";
+import { leof } from "./ashford/leof";
+import { ordric } from "./ashford/ordric";
+import { wynn } from "./ashford/wynn";
+import { dunstan } from "./ashford/dunstan";
+import { hereward } from "./ashford/hereward";
+import { edwy } from "./ashford/edwy";
+import { wystan } from "./wystan";
+// The country between (src/people/country/): lone dwellings, the Holly Bush, and travellers.
+import { aediva } from "./country/aediva";
+import { cuthwin } from "./country/cuthwin";
+import { cynric } from "./country/cynric";
+import { dudda } from "./country/dudda";
+import { hick } from "./country/hick";
+import { huna } from "./country/huna";
+import { leofrun } from "./country/leofrun";
+import { tibbe } from "./country/tibbe";
+import { wenlock } from "./country/wenlock";
+import { wigmund } from "./country/wigmund";
+import { wynflaed } from "./country/wynflaed";
+
+/** Everyone in each town, for their shops' prices (noteWares): no one pays more for a thing than
+ *  another shop in the same town would ask a friend for it, but towns price things differently,
+ *  so goods carried from one to another can turn a profit. */
+const TOWNSFOLK: Record<string, Record<string, PersonDef>> = {
+  millbrook: { aldous, osric, kit, maud, hedda, bram, hob, annot, wystan, gilbert, tom, rafe, edwin, godric, ailith },
+  ashford: { leofric, edith, wenna, ealdred, aldith, thurstan, cuthbert, mildred, ivetta, elfric, godwin, juliana, sigeric, ralf, hamo, cecily, piers, gytha, alnoth, oswy, wulfstan, hilda, brand, sabine, elinor, cola, ebba, tobin, leof, ordric, wynn, dunstan, hereward, edwy },
+  gullhaven: { ragna, haldor, osmund, ysolde, ulf, thora, ketil, agatha, godfrey, lettice, aelfwine, bryce, matilda, wilfred, rose, hugh },
+  hillcrest: { swithun, elfleda, alric, rowena, odo, baldric, hawise, tancred, jory, wulfrun, eadric, gisela, oswin, roger, avice, hal, bennet, joan, ranulf, emma, edric, lambert, cuthred, alys, nell, ailward, elgiva, leofwine, gunhild, ivo, merewyn, lucy, wybert, tilda, gamel },
+  aldermouth: { aelfgifu, aelred, aethelstan, agnes, aldwin, alice, amice, ansel, avelina, aylmer, bartholomew, beatrix, benedict, bertrade, cecilia, cerdic, clarice, dodda, drogo, edda, emmeline, ermengarde, eustace, fulk, gerard, gervase, godgifu, hamon, herbert, herlewin, hildegard, hubert, hugo, ida, isabel, jocelyn, jordan, juetta, leofgar, margery, mariot, muriel, orabel, osgod, peter, petronel, rainald, robin, rohese, roland, sibyl, simon, sweyn, tostig, wace, walter, warin, wido, wulfwynn, wymar },
+};
+
+/** Those in the country between, each on their own (a farm, a clearing, a barrow on the road). */
+const COUNTRYFOLK: Record<string, PersonDef> = { aediva, cuthwin, cynric, dudda, hick, huna, leofrun, tibbe, wenlock, wigmund, wynflaed };
+
+export const PEOPLE: Record<string, PersonDef> = { ...Object.assign({}, ...Object.values(TOWNSFOLK)), ...COUNTRYFOLK };
+
+for (const [town, folk] of Object.entries(TOWNSFOLK)) noteWares(town, Object.values(folk).flatMap((p) => (p.shop ? [p.shop] : [])));
+for (const [id, p] of Object.entries(COUNTRYFOLK)) if (p.shop) noteWares(id, [p.shop]);
+
+/** Who an NPC is to talk to: a named person, or a nameless townsperson of its kind (by a
+ *  stable key), or null for those who do not talk (animals, monsters). */
+export function personFor(kind: SheetKey, key: string, person?: string): { id: string; def: PersonDef } | null {
+  if (person && PEOPLE[person]) return { id: person, def: PEOPLE[person] };
+  const def = townsfolk(kind, key);
+  return def ? { id: key, def } : null;
+}
+
+/** Every graph's broken links and unknown items, for the map compiler and development. */
+export function checkPeople(): string[] {
+  const kinds = Object.keys(DEFS);
+  const errs: string[] = [];
+  for (const [id, p] of Object.entries(PEOPLE)) {
+    // What their day has them doing, for `at` conditions (doingAt in schedule.ts).
+    const doings = stopsOf(p).map((s) => s.doing ?? (s.sleep ? "asleep" : s.at.slice(s.at.indexOf("/") + 1)));
+    errs.push(...checkConversation(id, p.talk, kinds, doings));
+    if (p.day && !p.looks) errs.push(`${id}: has a day but no looks`);
+    // Letting a bed needs a bed to let.
+    const lets = Object.values(p.talk.nodes).some((n) => n.do?.lodge || n.options?.some((o) => o.do?.lodge || o.if?.lodged !== undefined));
+    if (lets && !p.lets) errs.push(`${id}: lets a bed (lodge, lodged) but has no lets`);
+    // An answer that opens a shop needs a shop, and the shop's goods must be real.
+    const shops = Object.values(p.talk.nodes).some((n) => n.options?.some((o) => o.shop));
+    if (shops && !p.shop) errs.push(`${id}: opens a shop but has no shop definition`);
+    for (const item of [...(p.shop?.sells ?? []).map((w) => w.item), ...(p.shop?.buys ?? []).map((b) => b.item)]) {
+      if (!ITEMS[item]) errs.push(`${id} shop: unknown item ${item}`);
+    }
+    // A taste names real items and groups.
+    for (const m of [...(p.gifts?.love ?? []), ...(p.gifts?.like ?? []), ...(p.gifts?.dislike ?? []), ...(p.gifts?.refuse ?? [])]) {
+      if (!giftMatchKnown(m)) errs.push(`${id} gifts: unknown item or group ${m}`);
+    }
+    // What a line tells of someone's tastes names a real person, items and groups, and it is
+    // true: what it says they love, like or dislike is what they do.
+    const effects = Object.values(p.talk.nodes).flatMap((n) => [n.do, ...(n.options ?? []).map((o) => o.do)]);
+    for (const e of effects) {
+      const t = e?.tastes;
+      if (!t) continue;
+      const who = t.who ?? id;
+      const def = PEOPLE[who];
+      if (!def) {
+        errs.push(`${id} tastes: unknown person ${who}`);
+        continue;
+      }
+      for (const r of ["love", "like", "neutral", "dislike", "refuse"] as const) {
+        for (const m of t[r] ?? []) {
+          if (!giftMatchKnown(m)) errs.push(`${id} tastes: unknown item or group ${m}`);
+          else if (!m.startsWith("@") && reaction(def.gifts ?? DEFAULT_TASTE, m) !== r) errs.push(`${id} tastes: says ${who} would ${r} ${m}, but they would not`);
+        }
+      }
+    }
+    // A tie names one of the people by id, or someone else by more than a bare word.
+    for (const t of p.ties ?? []) if (/^[a-z_]+$/.test(t.who) && !PEOPLE[t.who]) errs.push(`${id} ties: unknown person ${t.who}`);
+    // Only someone with a companion definition can join the party; their kit must be real.
+    const joins = Object.values(p.talk.nodes).some((n) => n.do?.join || n.options?.some((o) => o.do?.join));
+    if (joins && !p.companion) errs.push(`${id}: joins the party but has no companion definition`);
+    const c = p.companion;
+    for (const item of [...Object.values(c?.worn ?? {}), ...(c?.bag ?? []).map(([i]) => i)]) {
+      if (!ITEMS[item]) errs.push(`${id} companion: unknown item ${item}`);
+    }
+    // Someone paid has a `dues` node: where they start the talk when owed and unhappy.
+    if ((c?.wage || c?.share) && !p.talk.nodes.dues) errs.push(`${id} companion: paid, but no "dues" node to ask for their money`);
+    for (const [slot, item] of Object.entries(c?.worn ?? {})) {
+      if (ITEMS[item] && ITEMS[item].slot !== slot) errs.push(`${id} companion: ${item} is not worn in ${slot}`);
+    }
+  }
+  for (const kind of kinds) {
+    const p = townsfolk(kind as SheetKey, "check");
+    if (p) errs.push(...checkConversation(kind, p.talk, kinds));
+  }
+  for (const [id, q] of Object.entries(QUESTS)) {
+    for (const [step, s] of Object.entries(q.steps)) {
+      if (s.kill && !kinds.includes(s.kill[0])) errs.push(`quest ${id} ${step}: unknown kind ${s.kill[0]}`);
+      if (s.bring && !ITEMS[s.bring[0]]) errs.push(`quest ${id} ${step}: unknown item ${s.bring[0]}`);
+    }
+  }
+  return errs;
+}

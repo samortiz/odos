@@ -1,0 +1,195 @@
+# The Gull, Gullhaven's tavern facing the harbour (place gull_tavern): one long low room, the
+# bar of barrels, the fire, tables for the fishermen of an evening, and beds at the back for
+# Ragna, her son Haldor, and a traveller (the bed she lets by the night).
+interior = true
+name = "The Gull"
+size = 11
+seed = 6301
+floor = "flagstones"
+walls = "prp_015"
+start = [5.5, 9.6]
+
+[[door]]
+at = [5.5, 11]
+to = "gullhaven"
+place = "gull_tavern"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 5.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [5.4, 2]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [7, 2]
+yaw = 0
+
+[[place]]
+asset = "prp_023"
+at = [8.4, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [9.3, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [10.2, 0.6]
+
+[[place]]
+asset = "prp_022"
+at = [5, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [5.6, 3.2]
+
+[[place]]
+asset = "prp_025"
+at = [7, 3.2]
+
+[[place]]
+asset = "prp_025"
+at = [2.1, 4.6]
+
+[[place]]
+asset = "prp_025"
+at = [2.3, 6.6]
+
+[[place]]
+asset = "prp_017"
+at = [5, 7.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [5, 6.7]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [5, 8.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [8.6, 6.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [7.7, 6.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [9.5, 6.6]
+yaw = 90
+
+[[place]]
+id = "ragna_bed"
+asset = "prp_019"
+at = [1.15, 1]
+yaw = 0
+
+[[place]]
+id = "haldor_bed"
+asset = "prp_019"
+at = [1.15, 2.5]
+yaw = 0
+
+[[place]]                       # the spare: Ragna lets it by the night
+id = "spare_bed"
+asset = "prp_019"
+at = [3, 1]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [2.9, 0.45]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [5.5, 5.5]
+
+[[spot]]                        # Ragna, behind her barrels
+name = "bar"
+at = [6.2, 1]
+label = "behind the bar"
+
+[[spot]]
+name = "serving"
+at = [7, 4.5]
+label = "serving"
+
+[[spot]]
+name = "fireside"
+at = [2.1, 4.6]
+face = "se"
+label = "by the fire"
+
+[[spot]]
+name = "fire_b"
+at = [2.3, 6.6]
+face = "se"
+label = "by the fire"
+
+[[spot]]
+name = "bar_a"
+at = [5.6, 3.2]
+face = "ne"
+label = "at the bar"
+
+[[spot]]
+name = "bar_b"
+at = [7, 3.2]
+face = "ne"
+label = "at the bar"
+
+[[spot]]
+name = "long_table"
+at = [5.6, 6.7]
+face = "sw"
+label = "at the long table"
+
+[[spot]]
+name = "long_table_b"
+at = [4.4, 8.5]
+face = "ne"
+label = "at the long table"
+
+[[spot]]
+name = "side_table"
+at = [7.7, 6.3]
+face = "se"
+label = "at the side table"
+
+[[spot]]
+name = "side_table_b"
+at = [9.5, 6.9]
+face = "nw"
+label = "at the side table"
+
+[[spot]]
+name = "home"
+at = [4, 4.6]
+label = "at home"
+
+[[place]]                       # Hick the tinker's, on his nights in Gullhaven
+id = "hick_bed"
+asset = "prp_019"
+at = [1.15, 9.9]
+yaw = 0
+
+[[place]]                       # Wenlock the palmer's, on his way to and from the well
+id = "wenlock_bed"
+asset = "prp_019"
+at = [1.15, 8.3]
+yaw = 0

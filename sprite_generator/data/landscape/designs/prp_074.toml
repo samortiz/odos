@@ -1,0 +1,30 @@
+# Elder: open and upright, flat cream flower plates on top.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.5
+fade_behind = true
+
+[materials]
+bark = "grey_bark"
+leaves = "hazel_leaves"
+fruit = "blossom_white"
+
+[params]
+radius = [0.9, 1.2]
+height = [1.8, 2.6]
+clumps = [10, 14]
+clump_radius = [0.32, 0.42]
+stems = 6
+fruit = [6, 10]
+fruit_size = 0.13
+fruit_flat = 0.35
+fruit_top = 1
+
+[options]
+form = "vase"
+
+[states.grown]
+
+[states.picked]          # foraged: flowers and berries picked, the twigs stripped
+fruit = 0
+strip = 0.25

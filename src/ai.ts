@@ -1,0 +1,1844 @@
+// NPC behaviour: a small state machine layered on top of the character's
+// animation state machine.
+//
+//   idle ⇄ wander  — mill about near home (a pack awake at night roams together, further)
+//     ↓ player within aggroRadius (or we got hit)
+//   chase          — path towards the player, attack when in reach
+//     ↓ player dragged us past leashRadius from home
+//   return         — run home, healing; ignores the player until back
+//   hunt           — a predator awake and hungry: stalk prey, run it down, then stay by the kill
+//   lure           — a wisp (defs.ts, lures): seen from afar, it keeps ahead of the player,
+//                    drifting into bad ground, and turns to fight once they are in it
+//
+// Flying monsters (defs.ts, FlyerDef) run the same modes in the air (flyUpdate): a bat
+// darts in, bites and wheels away before coming again; a wyvern fights on the ground and, as
+// its blood runs, takes off to swoop from the sky for a while before it lands again.
+//
+// Creatures keep hours (defs.ts, Activity): awake, a monster notices the player from further
+// and chases further; resting, it hardly stirs and is slow to notice.
+
+import type { Character } from "./character";
+import type { Activity, AltAttack, HuntDef } from "./defs";
+import { SPELLS } from "./magic";
+import type { Vec2 } from "./iso";
+import type { GameMap } from "./map";
+
+/** How far away the player is noticed, as a share of the normal radius: sneaking halves
+ *  it, running (the opposite of crouching) makes it half again as far, and a potion of
+ *  shadows shortens it whatever they do. */
+/** How fast a monster mends heading home after a fight, share of max HP a second, unless its
+ *  def says (`mends`): from near death to whole in about twenty seconds. */
+const MENDS_HOME = 0.05;
+const NOTICE_SNEAKING = 0.5;
+const NOTICE_RUNNING = 1.5;
+function noticeScale(player: Character): number {
+  return player.veil * (player.sneaking ? NOTICE_SNEAKING * player.sneakScale : player.running ? NOTICE_RUNNING : 1);
+}
+
+type Mode = "idle" | "wander" | "chase" | "return" | "hunt" | "flee" | "lure";
+
+/** What the game needs from any NPC's brain. */
+export interface NpcBrain {
+  home: Vec2;
+  update(dt: number, player: Character, map: GameMap): void;
+  /** Called when this NPC is damaged. */
+  /** Damaged by `by` (the player, a companion...). */
+  provoke(by?: Character): void;
+  /** Whom its blows may land on besides the player: its prey, or whatever it is fighting
+   *  back against. */
+  readonly target?: Character | null;
+  /** Hunting just now: prey run from it. */
+  readonly hunting?: boolean;
+  /** The world beyond the player, given by the game. */
+  wild?: Wild | null;
+}
+
+/** A brain that can stop to talk: while `listening` is set it stands facing the player. */
+export interface Listener {
+  listening: { speaking: number } | null;
+  /** At ease enough to talk. */
+  readonly calm: boolean;
+}
+
+export function listens(b: NpcBrain): b is NpcBrain & Listener {
+  return "listening" in b;
+}
+
+// ------------------------------------------------------------------ the wild
+
+/** What a brain sees beyond the player (the game keeps it up to date): the hour, and the
+ *  creatures about (animals and monsters, not people, and none hidden in a den). */
+export interface Wild {
+  hour: number;
+  /** The player carries a light (a Will-o'-Wisp at the shoulder). */
+  lit?: boolean;
+  creatures(): readonly { c: Character; brain: NpcBrain }[];
+  /** The player and the party with them. */
+  side(): readonly Character[];
+}
+
+/** Whether a creature of this habit is up and about at an hour (see Activity in defs.ts). */
+export function awake(a: Activity | undefined, hour: number): boolean {
+  const h = ((hour % 24) + 24) % 24;
+  switch (a ?? "always") {
+    case "day":
+      return h >= 5.5 && h < 20.5;
+    case "night":
+      return h >= 19.5 || h < 6.5;
+    case "twilight":
+      return h < 10 || h >= 16.5;
+    default:
+      return true;
+  }
+}
+
+const gap = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Seconds a hunter stalks one quarry before giving it up; how near it creeps at a walk
+ *  before the rush; how near its kill it must be to eat; and how long it stays by it. */
+const STALK_TIME = 30;
+const RUSH_DIST = 3;
+const KILL_NEAR = 6;
+const FEED_TIME: [number, number] = [14, 28];
+
+/** A predator's hunt (defs.ts, HuntDef), for monsters and animals alike: when to look for
+ *  prey, which to go for, and when to give up or stop to eat. Moving is the brain's job. */
+class Hunt {
+  prey: Character | null = null;
+  /** The kill it is eating, for `feeding` more seconds. */
+  kill: Character | null = null;
+  feeding = 0;
+  private hungry: number;
+  private stalked = 0;
+  private look = 0;
+
+  constructor(readonly def: HuntDef, private readonly rng: () => number) {
+    this.hungry = def.every[0] * rng();
+  }
+
+  /** Hungry with nothing in sight: it ranges wider, to find some. */
+  get prowling(): boolean {
+    return this.hungry <= 0 && !this.prey && this.feeding <= 0;
+  }
+
+  /** Where a prowling hunter heads: near the closest prey on its range, wherever it is (it
+   *  knows its ground), but not so near that the quarry is put up before the stalk. */
+  scent(me: Character, home: Vec2, wild: Wild): Vec2 | null {
+    let best: Character | null = null;
+    let bestD = Infinity;
+    for (const { c } of wild.creatures()) {
+      if (!this.def.prey.includes(c.def.sheet) || !this.fair(me, c, home)) continue;
+      const d = gap(me.pos, c.pos);
+      if (d < bestD) {
+        best = c;
+        bestD = d;
+      }
+    }
+    if (!best) return null;
+    const a = this.rng() * Math.PI * 2;
+    const r = this.def.sight * (0.5 + this.rng() * 0.3);
+    return { x: best.pos.x + Math.cos(a) * r, y: best.pos.y + Math.sin(a) * r };
+  }
+
+  private within([lo, hi]: [number, number]): number {
+    return lo + (hi - lo) * this.rng();
+  }
+
+  private fair(me: Character, c: Character, home: Vec2): boolean {
+    return c.alive && c !== me && !c.flying && !c.hidden && gap(c.pos, home) <= this.def.range;
+  }
+
+  /** The prey to go for this frame, if any. `shared` is a packmate's quarry, joined in on. */
+  update(dt: number, me: Character, home: Vec2, wild: Wild, shared: Character | null = null): Character | null {
+    this.hungry -= dt;
+    this.look -= dt;
+    if (this.feeding > 0) {
+      this.feeding -= dt;
+      if (this.feeding <= 0) this.kill = null;
+      return null;
+    }
+    const p = this.prey;
+    if (p) {
+      this.stalked += dt;
+      if (!p.alive) {
+        // Down (by this one, a packmate, or anyone): eat if near it, else look again soon.
+        this.prey = null;
+        if (gap(p.pos, me.pos) < KILL_NEAR) {
+          this.kill = p;
+          this.feeding = this.within(FEED_TIME);
+          this.hungry = this.within(this.def.every);
+        } else this.hungry = Math.min(this.hungry, 3);
+        return null;
+      }
+      if (this.stalked > STALK_TIME || !this.fair(me, p, home) || gap(me.pos, p.pos) > this.def.sight * 1.8) {
+        this.drop();
+        return null;
+      }
+      return p;
+    }
+    if (this.look > 0) return null;
+    this.look = 0.8 + this.rng() * 0.6;
+    if (shared && this.fair(me, shared, home) && gap(me.pos, shared.pos) < this.def.sight * 1.5) return this.chase(shared);
+    if (this.hungry > 0) return null;
+    let best: Character | null = null;
+    let bestD = this.def.sight;
+    for (const { c } of wild.creatures()) {
+      if (!this.def.prey.includes(c.def.sheet) || !this.fair(me, c, home)) continue;
+      const d = gap(me.pos, c.pos);
+      if (d < bestD) {
+        best = c;
+        bestD = d;
+      }
+    }
+    return best ? this.chase(best) : null;
+  }
+
+  private chase(c: Character): Character {
+    this.prey = c;
+    this.stalked = 0;
+    return c;
+  }
+
+  /** Gives up the chase (it got away, or the hunter was frightened off or set upon). */
+  drop(): void {
+    if (!this.prey) return;
+    this.prey = null;
+    this.hungry = Math.max(this.hungry, 8 + this.rng() * 12);
+    this.look = 10;
+  }
+}
+
+/** A monster's or animal's tricks beyond its plain attack (defs.ts): its second attack (a
+ *  sting, a stomp, a pounce, a thrown rock), its charge, and its spells, each on its own timer. */
+export class Tactics {
+  private altWait = 0;
+  private chargeWait: number;
+  private readonly spellWait: number[];
+  /** Its further second attacks (defs.ts, alts), each on its own timer. */
+  private readonly altsWait: number[];
+
+  constructor(private readonly me: Character, private readonly rng: () => number) {
+    this.chargeWait = 0;
+    this.spellWait = (me.def.spells ?? []).map(() => 1 + rng() * 2);
+    this.altsWait = (me.def.alts ?? []).map((a) => a.every[0] * (0.3 + rng() * 0.5));
+  }
+
+  /** Seconds until an alt attack may come again: sooner when enraged (defs.ts, enrage). */
+  private again(a: AltAttack): number {
+    const me = this.me;
+    const e = me.def.enrage;
+    const wait = a.every[0] + this.rng() * (a.every[1] - a.every[0]);
+    return e && me.hp < me.maxHp * e.below ? wait / e.faster : wait;
+  }
+
+  tick(dt: number): void {
+    for (let i = 0; i < this.altsWait.length; i++) this.altsWait[i] -= dt;
+    this.altWait -= dt;
+    this.chargeWait -= dt;
+    for (let i = 0; i < this.spellWait.length; i++) this.spellWait[i] -= dt;
+  }
+
+  /** It casts spells with a bolt among them, so it fights from a distance. */
+  get caster(): number {
+    let range = 0;
+    for (const s of this.me.def.spells ?? []) if (SPELLS[s.spell].effect.kind === "bolt") range = Math.max(range, s.range);
+    return range;
+  }
+
+  /** Uses a trick on `t` if one is ready and fits; `band` is whom a healing spell may mend.
+   *  Returns true if it started one. */
+  use(t: Character, map: GameMap, band: Character[], crowd: (r: number) => number): boolean {
+    const me = this.me;
+    if (me.isAttacking || me.charging || !me.alive || me.stunned) return false;
+    const def = me.def;
+    const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
+    const d = Math.hypot(to.x, to.y);
+    const gap = d - me.radius - t.radius;
+    const melee = def.attack.range + me.radius + t.radius;
+    const clear = () => map.lineClear(me.pos, t.pos, 0.05);
+    // Spells: mend the worst hurt of its band, or a bolt at the foe.
+    (def.spells ?? []).forEach((s, i) => {
+      if (this.spellWait[i] > 0 || me.isAttacking) return;
+      const e = SPELLS[s.spell].effect;
+      const again = () => (this.spellWait[i] = s.every[0] + this.rng() * (s.every[1] - s.every[0]));
+      if (e.kind === "heal") {
+        let who: Character | null = null;
+        for (const c of [me, ...band]) {
+          if (!c.alive || c.hp >= c.maxHp * 0.75) continue;
+          if (Math.hypot(c.pos.x - me.pos.x, c.pos.y - me.pos.y) > s.range) continue;
+          if (!who || c.hp / c.maxHp < who.hp / who.maxHp) who = c;
+        }
+        if (who && me.tryCast(s, who, who === me ? to : { x: who.pos.x - me.pos.x, y: who.pos.y - me.pos.y })) again();
+      } else if (gap <= s.range && d > melee * 0.9 && clear() && me.tryCast(s, t, to)) again();
+    });
+    if (me.isAttacking) return true;
+    // A charge, from far enough to get going and near enough to aim true.
+    const ch = def.charge;
+    if (ch && this.chargeWait <= 0 && gap >= ch.from && gap <= ch.to && map.lineClear(me.pos, t.pos, me.radius)) {
+      if (me.tryCharge(ch, { x: to.x / d, y: to.y / d })) {
+        this.chargeWait = ch.every[0] + this.rng() * (ch.every[1] - ch.every[0]);
+        return true;
+      }
+    }
+    // Its further second attacks (a dragon's), each when ready and the foe placed for it.
+    const alts = def.alts ?? [];
+    for (let i = 0; i < alts.length; i++) {
+      if (this.altsWait[i] > 0) continue;
+      const a = alts[i];
+      if (!this.fits(a, t, to, d, melee, map, crowd)) continue;
+      if (me.tryAlt(a, to, 0)) {
+        this.altsWait[i] = this.again(a);
+        return true;
+      }
+    }
+    // Its second attack, when ready and the foe (or, for a crowd-breaker, foes) are placed for it.
+    const alt = def.alt;
+    if (!alt || this.altWait > 0) return false;
+    let fits: boolean;
+    let leap = 0;
+    if (alt.leap) {
+      fits = gap >= alt.leap.from && gap <= alt.leap.to && map.lineClear(me.pos, t.pos, me.radius);
+      leap = gap - alt.range * 0.5;
+    } else if (alt.when === "far") {
+      fits = d > melee + 1 && d <= alt.range + me.radius + t.radius && clear();
+    } else {
+      fits = d <= alt.range + me.radius + t.radius && (alt.when !== "crowded" || crowd(alt.range + me.radius) >= 2);
+    }
+    if (fits && me.tryAlt(alt, to, leap)) {
+      this.altWait = this.again(alt);
+      return true;
+    }
+    return false;
+  }
+
+  /** Whether the foe is placed for one of its further attacks (alts). */
+  private fits(a: AltAttack, t: Character, to: Vec2, d: number, melee: number, map: GameMap, crowd: (r: number) => number): boolean {
+    const me = this.me;
+    const reach = a.range + me.radius + t.radius;
+    if (d > reach) return false;
+    if (a.when === "behind") {
+      // Beside or behind it: outside the cone its jaws cover.
+      const ahead = d > 0.01 ? (to.x * me.aimDir.x + to.y * me.aimDir.y) / d : 1;
+      return ahead < Math.cos(Math.PI / 3);
+    }
+    if (a.when === "far") return d > melee + 1 && map.lineClear(me.pos, t.pos, 0.05);
+    if (a.when === "crowded") return crowd(a.range + me.radius) >= 2;
+    if (a.breath) return map.lineClear(me.pos, t.pos, 0.05);
+    return true;
+  }
+}
+
+/** Wolves of one spawn roam together at night: one of them picks where the pack heads next,
+ *  and what one hunts the rest join in on. */
+export interface Pack {
+  goal: Vec2 | null;
+  /** Seconds before the next goal, counted by whoever chose this one. */
+  timer: number;
+  owner: NpcBrain | null;
+  prey: Character | null;
+  /** Everyone in it, so one roused rouses the rest (Brain.rallied). */
+  members?: Brain[];
+}
+
+/** A pack member joins a packmate's fight within this many metres of it; when the leader
+ *  (a chief) is roused, the whole band comes from this much further. */
+const RALLY = 12;
+const RALLY_LEADER = 30;
+
+/** How far a monster runs when it breaks off a fight, metres, and for how long at most. */
+const FLEE_FAR = 14;
+const FLEE_TIME = 7;
+
+/** An archer between shots steps back from a foe nearer than this, metres. */
+const ARCHER_SPACE = 3;
+
+/** How far a pack roams from home at night, and how long it heads for one place, seconds. */
+const ROAM = 24;
+const ROAM_TIME: [number, number] = [14, 26];
+
+export class Brain implements NpcBrain {
+  mode: Mode = "idle";
+  wild: Wild | null = null;
+  /** Its pack (wolves of one spawn), if it runs with one. */
+  pack: Pack | null = null;
+  private timer = 0;
+  private path: Vec2[] | null = null;
+  private repath = 0;
+  /** Its second attack, charge and spells. */
+  private readonly tactics: Tactics;
+  private readonly hunt: Hunt | null;
+  /** Hours its day runs early or late, so a pack does not all wake on the stroke. */
+  private readonly lag: number;
+  /** Seconds spent leading the player on (lure mode). */
+  private lureTime = 0;
+  /** A flyer: seconds it keeps off after a strike, and where it wheels to meanwhile. */
+  private offFor = 0;
+  private offTo: Vec2 | null = null;
+  /** A flyer: seconds it scatters from fire. */
+  private scared = 0;
+  /** A ground flyer (a wyvern): how many of its takeOffAt shares it has flown at, and the
+   *  seconds of its flight still to go. */
+  private flights = 0;
+  private airLeft = 0;
+  private swoopWait = 2;
+  /** Coming down: on touching the ground it uses its landing attack (a dragon's slam). */
+  private landing = false;
+  /** Seconds before a flyer jinks to a new heading, and its jink. */
+  private jinkIn = 0;
+  private jink = 0;
+
+  constructor(
+    readonly self: Character,
+    public home: Vec2,
+    private readonly rng: () => number,
+  ) {
+    this.timer = 1 + rng() * 3;
+    this.hunt = self.def.hunts ? new Hunt(self.def.hunts, rng) : null;
+    this.lag = (rng() - 0.5) * 0.8;
+    this.tactics = new Tactics(self, rng);
+  }
+
+  /** Its spawn's own hours, over its kind's (the midden rats come out only at night, and
+   *  are gone by day). */
+  hours: { active?: Activity; vanishes?: boolean } = {};
+
+  /** Up and about at this hour (defs.ts, Activity). */
+  get up(): boolean {
+    return awake(this.hours.active ?? this.self.def.active, (this.wild?.hour ?? 12) - this.lag);
+  }
+
+  get hunting(): boolean {
+    return this.mode === "hunt";
+  }
+
+  get target(): Character | null {
+    return this.mode === "hunt" ? (this.hunt?.prey ?? null) : null;
+  }
+
+  /** Startled by fire near it (a fearful flyer, a bat): it scatters for a few seconds. */
+  startle(): void {
+    if (!this.self.def.flyer?.fearsFire || !this.self.alive) return;
+    if (this.scared <= 0) this.offTo = null;
+    this.scared = 3 + this.rng() * 2;
+  }
+
+  /** A floater (a wisp) goes over water and bog as over dry ground. */
+  private get over(): boolean {
+    return !!this.self.def.floats;
+  }
+
+  /** Called when this NPC is damaged, so it fights back even outside aggro range. (Prey
+   *  that turns on it, a goat butting back, does not take it off the hunt.) */
+  provoke(by?: Character): void {
+    if (by && by.faction !== "player") return;
+    if (this.mode !== "return") this.mode = "chase";
+    this.hunt?.drop();
+  }
+
+  update(dt: number, player: Character, map: GameMap): void {
+    const me = this.self;
+    me.moveDir = { x: 0, y: 0 };
+    if (!me.alive) return;
+
+    const def = me.def;
+    const up = this.up;
+    // Out of its hours one that vanishes (a wisp at dawn) is simply gone, and comes again at
+    // its home when they come round (fading in, as anything appearing does).
+    // A spawn told to vanish (rats slipping off into the midden at dawn) finishes a fight first.
+    if (def.vanishes || (this.hours.vanishes && (me.hidden || (this.mode !== "chase" && this.mode !== "flee")))) {
+      if (!up) {
+        if (!me.hidden) {
+          me.hidden = true;
+          me.pos = { ...this.home };
+          me.hp = me.maxHp;
+          this.mode = "idle";
+          this.path = null;
+        }
+        return;
+      }
+      if (me.hidden) {
+        me.hidden = false;
+        me.age = 0;
+      }
+    }
+    if (def.flyer) {
+      this.flyUpdate(dt, player, map);
+      return;
+    }
+    // Awake, it notices from further off and chases further; resting, it is slow to stir.
+    const aggro = def.aggroRadius * (up ? 1.4 : 0.6) * noticeScale(player);
+    const leash = def.leashRadius * (up ? 1.8 : 1);
+    const toPlayer = { x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y };
+    const distPlayer = Math.hypot(toPlayer.x, toPlayer.y);
+    const distHome = Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y);
+    this.timer -= dt;
+    this.repath -= dt;
+    this.tactics.tick(dt);
+    if (this.pack?.owner === this) this.pack.timer -= dt;
+    // Badly hurt, one that knows when it is beaten breaks off and runs.
+    if (this.mode === "chase" && def.flees && me.hp < me.maxHp * def.flees) {
+      this.mode = "flee";
+      this.timer = FLEE_TIME;
+      this.path = null;
+    }
+
+    if ((this.mode === "idle" || this.mode === "wander" || this.mode === "hunt") && player.alive && (distPlayer < aggro || this.rallied(distHome, leash))) {
+      this.hunt?.drop();
+      this.mode = "chase";
+      this.path = null;
+    }
+    // A lure is seen from afar, and leads on whoever sees it.
+    const lure = def.lures;
+    if (lure && (this.mode === "idle" || this.mode === "wander") && player.alive && !player.hidden
+      && distPlayer < lure.sight * noticeScale(player) && distHome < leash) {
+      this.mode = "lure";
+      this.lureTime = 0;
+      this.path = null;
+    }
+
+    switch (this.mode) {
+      case "idle":
+      case "wander": {
+        me.wantRun = false;
+        if (up && this.hunt && this.wild) {
+          const prey = this.hunt.update(dt, me, this.home, this.wild, this.pack?.prey ?? null);
+          if (prey) {
+            this.mode = "hunt";
+            if (this.pack) this.pack.prey = prey;
+            this.path = null;
+            break;
+          }
+          if (this.hunt.kill) {
+            this.byKill(this.hunt.kill, map);
+            break;
+          }
+        }
+        if (this.mode === "idle") {
+          if (this.timer <= 0) this.choose(map, up);
+        } else if (!this.follow() || this.timer <= 0) {
+          this.mode = "idle";
+          this.timer = up ? 1 + this.rng() * 3 : 4 + this.rng() * 8;
+        }
+        break;
+      }
+
+      case "hunt": {
+        const prey = this.hunt && this.wild ? this.hunt.update(dt, me, this.home, this.wild) : null;
+        if (!prey) {
+          this.mode = "idle";
+          this.timer = 0.5;
+          this.path = null;
+          break;
+        }
+        const d = Math.hypot(prey.pos.x - me.pos.x, prey.pos.y - me.pos.y);
+        // Creeps up at a walk, then rushes; once the quarry bolts, runs it down.
+        this.pursue(prey, map, d < RUSH_DIST || prey.wantRun);
+        break;
+      }
+
+      case "chase": {
+        if (!player.alive || distHome > leash) {
+          this.mode = "return";
+          this.path = null;
+          break;
+        }
+        // A stalker creeps up at a walk, unseen, and runs only at the last.
+        this.pursue(player, map, def.runWhenChasing && (!def.stalks || distPlayer < def.stalks));
+        break;
+      }
+
+      case "lure": {
+        this.leadOn(dt, player, map, distPlayer, distHome, aggro, leash);
+        break;
+      }
+
+      case "flee": {
+        me.wantRun = true;
+        if (!player.alive || distPlayer > FLEE_FAR || this.timer <= 0) {
+          this.mode = "return";
+          this.path = null;
+          break;
+        }
+        // Straight away from the player, or aside when that is blocked.
+        const away = { x: -toPlayer.x / (distPlayer || 1), y: -toPlayer.y / (distPlayer || 1) };
+        const tries = [away, { x: -away.y, y: away.x }, { x: away.y, y: -away.x }];
+        me.moveDir = tries.find((v) => map.isClear(me.pos.x + v.x, me.pos.y + v.y, me.radius)) ?? away;
+        break;
+      }
+
+      case "return": {
+        // Heading home it mends, unless it is one that never does (a golem).
+        if (!def.unmending) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * (def.mends ?? MENDS_HOME) * dt);
+        me.wantRun = true;
+        if (distHome < 0.5) {
+          this.mode = "idle";
+          this.timer = 1;
+          this.path = null;
+          break;
+        }
+        if (!this.path || this.repath <= 0) {
+          this.repath = 1;
+          this.path = map.findPath(me.pos, this.home, me.radius, this.over);
+        }
+        if (!this.follow()) this.repath = 0;
+        break;
+      }
+    }
+  }
+
+  /** A packmate near it is fighting the player (or its leader is, from further off). */
+  private rallied(distHome: number, leash: number): boolean {
+    if (!this.pack?.members || distHome > leash) return false;
+    const me = this.self;
+    return this.pack.members.some((b) => {
+      if (b === this || b.mode !== "chase" || !b.self.alive) return false;
+      const d = Math.hypot(b.self.pos.x - me.pos.x, b.self.pos.y - me.pos.y);
+      return d < (b.self.def.leader ? RALLY_LEADER : RALLY);
+    });
+  }
+
+  /** The pack's living leader, if it has one and it is not this one. */
+  private get leader(): Brain | null {
+    const l = this.pack?.members?.find((b) => b.self.def.leader && b.self.alive);
+    return l && l !== this ? l : null;
+  }
+
+  /** Somewhere to go while idle: by night with the pack, roaming; by day, a step or two
+   *  about where it lies up, now and then. A band with a chief keeps close about it. */
+  private choose(map: GameMap, up: boolean): void {
+    const me = this.self;
+    let goal: Vec2;
+    const pack = this.pack;
+    const leader = this.leader;
+    if (leader) {
+      const a = this.rng() * Math.PI * 2;
+      const r = 1.5 + this.rng() * 2.5;
+      goal = { x: leader.self.pos.x + Math.cos(a) * r, y: leader.self.pos.y + Math.sin(a) * r };
+    } else if (up && pack) {
+      if (!pack.goal || pack.timer <= 0) {
+        pack.goal = this.roamGoal(map);
+        pack.owner = this;
+        pack.timer = ROAM_TIME[0] + this.rng() * (ROAM_TIME[1] - ROAM_TIME[0]);
+      }
+      const a = this.rng() * Math.PI * 2;
+      const r = 1 + this.rng() * 2.5;
+      goal = { x: pack.goal.x + Math.cos(a) * r, y: pack.goal.y + Math.sin(a) * r };
+    } else {
+      const far = Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) > 6;
+      if (!up && !far && this.rng() < 0.6) {
+        this.timer = 5 + this.rng() * 8;
+        return;
+      }
+      const a = this.rng() * Math.PI * 2;
+      const r = up ? 2 + this.rng() * 8 : 0.5 + this.rng() * 1.5;
+      goal = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
+    }
+    this.path = map.isClear(goal.x, goal.y, me.radius, true, this.over) ? map.findPath(me.pos, goal, me.radius, this.over) : null;
+    this.mode = this.path ? "wander" : "idle";
+    this.timer = this.path ? 20 : 1 + this.rng() * 2;
+  }
+
+  /** A clear place within ROAM of home that can be walked to. */
+  private roamGoal(map: GameMap): Vec2 {
+    const smell = this.hunt?.prowling && this.wild ? this.hunt.scent(this.self, this.home, this.wild) : null;
+    if (smell && map.contains(smell.x, smell.y) && map.isClear(smell.x, smell.y, 0.6)) return smell;
+    for (let i = 0; i < 8; i++) {
+      const a = this.rng() * Math.PI * 2;
+      const roam = this.hunt?.prowling ? Math.max(ROAM, this.hunt.def.range * 0.8) : ROAM;
+      const r = roam * (0.3 + this.rng() * 0.7);
+      const g = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
+      if (map.contains(g.x, g.y) && map.isClear(g.x, g.y, 0.6) && map.findPath(this.self.pos, g, this.self.radius)) return g;
+    }
+    return { ...this.home };
+  }
+
+  /** Stays by its kill while it eats. */
+  private byKill(kill: Character, map: GameMap): void {
+    const me = this.self;
+    const d = Math.hypot(kill.pos.x - me.pos.x, kill.pos.y - me.pos.y);
+    this.mode = "idle";
+    if (d < 1.1) {
+      this.path = null;
+      me.face({ x: kill.pos.x - me.pos.x, y: kill.pos.y - me.pos.y });
+      return;
+    }
+    if (!this.path || this.repath <= 0) {
+      this.repath = 1;
+      this.path = map.lineClear(me.pos, kill.pos, me.radius) ? [{ ...kill.pos }] : map.findPath(me.pos, kill.pos, me.radius);
+    }
+    this.follow();
+  }
+
+  /** Goes for `t` and strikes when in reach. An archer shoots from where it stands once it
+   *  has a clear line, and between shots backs off from a foe that comes too close. */
+  private pursue(t: Character, map: GameMap, run: boolean): void {
+    const me = this.self;
+    const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
+    const d = Math.hypot(to.x, to.y);
+    if (me.charging) return;
+    const shot = me.def.attack.shot;
+    const casts = this.tactics.caster;
+    if ((shot || casts) && d > 0.01 && d < ARCHER_SPACE && me.cooldown > 0 && !me.isAttacking) {
+      const away = { x: me.pos.x - (to.x / d) * 0.8, y: me.pos.y - (to.y / d) * 0.8 };
+      if (map.isClear(away.x, away.y, me.radius)) {
+        me.wantRun = false;
+        me.moveDir = { x: -to.x / d, y: -to.y / d };
+        return;
+      }
+    }
+    // Its tricks: a second attack, a charge, a spell.
+    const band = (this.pack?.members ?? []).filter((b) => b !== this).map((b) => b.self);
+    if (this.tactics.use(t, map, band, (r) => this.crowd(r))) return;
+    const melee = me.def.attack.range + me.radius + t.radius;
+    // A caster stands off at spell's reach and waits for its spells; one close enough it strikes.
+    if (casts && d > melee * 0.9 && d <= casts * 0.8 && map.lineClear(me.pos, t.pos, 0.05)) {
+      if (!me.isAttacking) me.face(to);
+      return;
+    }
+    const reach = shot ? shot.range * 0.75 : melee;
+    if (d <= reach * 0.9 && (!shot || map.lineClear(me.pos, t.pos, 0.05))) {
+      // In reach: stop, face, and swing when the cooldown allows. Never turn mid-swing:
+      // committing to a direction is what makes the wind-up dodgeable.
+      if (!me.isAttacking) {
+        me.face(to);
+        if (me.cooldown <= 0) me.tryAttack(to);
+      }
+      return;
+    }
+    me.wantRun = run;
+    if (this.repath <= 0 || !this.path) {
+      this.repath = 0.4 + this.rng() * 0.2;
+      this.path = map.lineClear(me.pos, t.pos, me.radius, this.over) ? [{ ...t.pos }] : map.findPath(me.pos, t.pos, me.radius, this.over);
+    }
+    this.follow();
+  }
+
+  // ---------------------------------------------------------------- flyers
+
+  /** Flies toward a point (straight, over everything), jinking if it is erratic. Sends `fly`
+   *  to an always-flying creature (a bat) at rest. Returns the distance left. */
+  private flyTo(goal: Vec2, map: GameMap): number {
+    const me = this.self;
+    const f = me.def.flyer!;
+    const to = { x: goal.x - me.pos.x, y: goal.y - me.pos.y };
+    const d = Math.hypot(to.x, to.y);
+    if (d < 0.25) return d;
+    if (f.always && me.anim.state === "idle") me.anim.send("fly");
+    if (me.anim.state !== "fly") return d;
+    let a = Math.atan2(to.y, to.x);
+    if (f.erratic) a += this.jink;
+    const dir = { x: Math.cos(a), y: Math.sin(a) };
+    if (!map.contains(me.pos.x + dir.x, me.pos.y + dir.y)) {
+      me.moveDir = { x: to.x / d, y: to.y / d };
+    } else me.moveDir = dir;
+    return d;
+  }
+
+  /** Stops flying about: a bat hovers; a wyvern in the air keeps circling. */
+  private hover(): void {
+    const me = this.self;
+    if (me.def.flyer!.always && me.anim.state === "fly") me.anim.send("hover");
+  }
+
+  /** A flying monster's turn (see the modes above). */
+  private flyUpdate(dt: number, player: Character, map: GameMap): void {
+    const me = this.self;
+    const def = me.def;
+    const f = def.flyer!;
+    const up = this.up;
+    this.timer -= dt;
+    this.repath -= dt;
+    this.tactics.tick(dt);
+    this.offFor -= dt;
+    this.scared -= dt;
+    this.swoopWait -= dt;
+    this.jinkIn -= dt;
+    if (this.jinkIn <= 0) {
+      this.jinkIn = 0.25 + this.rng() * 0.4;
+      this.jink = (this.rng() * 2 - 1) * (f.erratic ?? 0);
+    }
+    if (me.isAttacking || me.charging) return;
+    const state = me.anim.state;
+    if (state === "land") this.landing = true;
+    if (state === "take_off" || state === "land") return;  // plays in place
+    const toPlayer = { x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y };
+    const dist = Math.hypot(toPlayer.x, toPlayer.y);
+    const distHome = Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y);
+    const aggro = def.aggroRadius * (up ? 1.4 : 0.6) * noticeScale(player);
+    const leash = def.leashRadius * (up ? 1.8 : 1);
+
+    // Fire about: scatter away from the player for a while.
+    if (this.scared > 0) {
+      if (!this.offTo) {
+        const a = Math.atan2(-toPlayer.y, -toPlayer.x) + (this.rng() - 0.5);
+        this.offTo = { x: me.pos.x + Math.cos(a) * 8, y: me.pos.y + Math.sin(a) * 8 };
+      }
+      if (this.flyTo(this.offTo, map) < 0.6) this.offTo = null;
+      return;
+    }
+    // Down again: the landing blow (a dragon's slam), at once.
+    if (this.landing && !me.flying) {
+      this.landing = false;
+      if (f.landing && me.tryAlt(f.landing, toPlayer, 0)) return;
+    }
+    // A wyvern's flights: it takes off as its blood runs (75%, 50%, 25%). Below groundBelow
+    // it stays down for good (a dragon at bay).
+    if (f.takeOffAt) {
+      const atBay = !!f.groundBelow && me.hp < me.maxHp * f.groundBelow;
+      if (atBay && me.flying) this.airLeft = 0;
+      const next = f.takeOffAt[this.flights];
+      if (next !== undefined && !atBay && me.hp < me.maxHp * next && !me.flying && me.anim.accepts("take_off")) {
+        this.flights++;
+        this.airLeft = f.airTime ?? 15;
+        this.swoopWait = 2;
+        this.mode = "chase";
+        me.anim.send("take_off");
+        return;
+      }
+      if (!me.flying) {
+        this.groundFight(dt, player, map, dist, distHome, aggro, leash);
+        return;
+      }
+      this.airLeft -= dt;
+      if (this.airLeft <= 0 && state === "fly") {
+        // Down again, somewhere it can stand.
+        if (map.isClear(me.pos.x, me.pos.y, me.radius)) {
+          me.anim.send("land");
+          return;
+        }
+        this.flyTo(player.pos, map);
+        return;
+      }
+      this.wheelAndSwoop(player, map, dist);
+      return;
+    }
+    // Always on the wing (a bat).
+    const leaves = f.shunsLight && this.wild?.lit;
+    if (this.mode === "chase" && (!player.alive || player.hidden || leaves || distHome > leash)) {
+      this.mode = "return";
+      this.offTo = null;
+    }
+    if ((this.mode === "idle" || this.mode === "wander") && player.alive && !player.hidden && !leaves && dist < aggro) {
+      this.mode = "chase";
+      this.offFor = 0;
+    }
+    if (this.mode === "chase") {
+      if (this.offFor > 0 && this.offTo) {
+        // Wheeling away after a bite, before it comes in again.
+        if (this.flyTo(this.offTo, map) < 0.6) this.offTo = null;
+        return;
+      }
+      const reach = def.attack.range + me.radius + player.radius;
+      if (dist <= reach * 0.9) {
+        this.hover();
+        me.face(toPlayer);
+        if (me.cooldown <= 0 && me.tryAttack(toPlayer)) {
+          const climb = f.climb ?? [1, 2];
+          this.offFor = climb[0] + this.rng() * (climb[1] - climb[0]);
+          const a = Math.atan2(-toPlayer.y, -toPlayer.x) + (this.rng() - 0.5) * 2;
+          const r = (f.wheel ?? 5) * (0.6 + this.rng() * 0.6);
+          this.offTo = { x: me.pos.x + Math.cos(a) * r, y: me.pos.y + Math.sin(a) * r };
+        }
+        return;
+      }
+      this.flyTo(player.pos, map);
+      return;
+    }
+    if (this.mode === "return") {
+      if (this.flyTo(this.home, map) < 1) {
+        this.mode = "idle";
+        this.timer = 1;
+      }
+      return;
+    }
+    // Flitting about home.
+    if (this.mode === "wander" && this.offTo) {
+      if (this.flyTo(this.offTo, map) < 0.6 || this.timer <= 0) {
+        this.offTo = null;
+        this.mode = "idle";
+        this.timer = 0.5 + this.rng() * 2;
+      }
+      return;
+    }
+    this.hover();
+    if (this.timer <= 0) {
+      const a = this.rng() * Math.PI * 2;
+      const r = 1 + this.rng() * (up ? 6 : 2);
+      const g = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
+      if (map.contains(g.x, g.y)) {
+        this.offTo = g;
+        this.mode = "wander";
+        this.timer = 4;
+      } else this.timer = 1;
+    }
+  }
+
+  /** A ground fighter between flights: the usual chase, strike and return. */
+  private groundFight(dt: number, player: Character, map: GameMap, dist: number, distHome: number, aggro: number, leash: number): void {
+    const me = this.self;
+    if ((this.mode === "idle" || this.mode === "wander") && player.alive && dist < aggro) this.mode = "chase";
+    if (this.mode === "chase") {
+      if (!player.alive || distHome > leash) {
+        this.mode = "return";
+        this.path = null;
+        return;
+      }
+      this.pursue(player, map, false);
+      return;
+    }
+    if (this.mode === "return") {
+      me.wantRun = false;
+      if (!me.def.unmending) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * 0.05 * dt);
+      if (distHome < 1) {
+        this.mode = "idle";
+        this.timer = 2;
+        this.path = null;
+        return;
+      }
+      if (!this.path || this.repath <= 0) {
+        this.repath = 1;
+        this.path = map.findPath(me.pos, this.home, me.radius);
+      }
+      if (!this.follow()) this.repath = 0;
+      return;
+    }
+    if (this.mode === "wander") {
+      if (!this.follow() || this.timer <= 0) {
+        this.mode = "idle";
+        this.timer = 3 + this.rng() * 5;
+      }
+      return;
+    }
+    if (this.timer <= 0) this.choose(map, this.up);
+  }
+
+  /** In the air (a wyvern): circles its foe out of reach, and swoops on them now and then. */
+  private wheelAndSwoop(player: Character, map: GameMap, dist: number): void {
+    const me = this.self;
+    const f = me.def.flyer!;
+    const sw = f.swoop;
+    const to = { x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y };
+    const gapTo = dist - me.radius - player.radius;
+    if (sw?.leap && this.swoopWait <= 0 && player.alive && gapTo >= sw.leap.from && gapTo <= sw.leap.to) {
+      if (me.tryAlt(sw, to, gapTo - sw.range * 0.5)) {
+        this.swoopWait = sw.every[0] + this.rng() * (sw.every[1] - sw.every[0]);
+        return;
+      }
+    }
+    // Round the foe at about seven metres: along the circle, drawn in or out to its radius.
+    const ring = 7;
+    const d = dist || 1;
+    const out = { x: -to.x / d, y: -to.y / d };
+    const along = { x: -out.y, y: out.x };
+    const pull = (d - ring) / ring;
+    const goal = { x: me.pos.x + along.x * 3 - out.x * pull * 3, y: me.pos.y + along.y * 3 - out.y * pull * 3 };
+    this.flyTo(goal, map);
+  }
+
+  /** How bad the ground is here for someone on foot, 0 to 1: deep water, bog, or near a mire
+   *  toad (or another lurking thing a wisp might lead you to). */
+  private badness(map: GameMap, p: Vec2): number {
+    if (!map.contains(p.x, p.y)) return 0;
+    let bad = map.depthAt(p.x, p.y) > 0.4 ? 1 : map.speedAt(p.x, p.y) < 0.8 ? 0.6 : 0;
+    for (const { c } of this.wild?.creatures() ?? []) {
+      if (c.alive && c.def.sheet === "mire_toad" && gap(c.pos, p) < 5) bad = Math.max(bad, 1);
+    }
+    return bad;
+  }
+
+  /** Leading the player astray (defs.ts, lures): keeps about `ahead` metres in front of them,
+   *  drifting toward worse ground and never far from home, until they are in it, come too
+   *  close, or it tires of the game; then it turns on them. */
+  private leadOn(dt: number, player: Character, map: GameMap, dist: number, distHome: number, aggro: number, leash: number): void {
+    const me = this.self;
+    const lure = me.def.lures!;
+    this.lureTime += dt;
+    me.wantRun = false;
+    if (!player.alive || player.hidden || dist > lure.sight * 1.6) {
+      this.mode = "idle";
+      this.timer = 1;
+      return;
+    }
+    if (distHome > leash) {
+      this.mode = "return";
+      this.path = null;
+      return;
+    }
+    if (dist < aggro || this.lureTime > lure.patience || this.badness(map, player.pos) >= 0.6) {
+      this.mode = "chase";
+      this.path = null;
+      return;
+    }
+    const to = { x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y };
+    if (dist > lure.ahead + 2) {
+      // Waits, bobbing, for them to come on.
+      me.face(to);
+      return;
+    }
+    // Away from the player, toward the worst ground about, and not too far from home.
+    if (this.repath <= 0 || !this.path) {
+      this.repath = 0.7;
+      const away = Math.atan2(-to.y, -to.x);
+      let best: Vec2 | null = null;
+      let bestScore = -Infinity;
+      for (let i = 0; i < 9; i++) {
+        const a = away + (i - 4) * 0.35;
+        const g = { x: me.pos.x + Math.cos(a) * 3, y: me.pos.y + Math.sin(a) * 3 };
+        if (!map.contains(g.x, g.y) || !map.isClear(g.x, g.y, me.radius, true, true)) continue;
+        const score = Math.cos(a - away) + this.badness(map, g) * 1.5 - Math.max(0, gap(g, this.home) - leash * 0.6) * 0.3
+          + this.rng() * 0.2;
+        if (score > bestScore) {
+          bestScore = score;
+          best = g;
+        }
+      }
+      this.path = best ? [best] : null;
+    }
+    if (!this.follow()) me.face(to);
+  }
+
+  /** How many of the player's side (the player and the party) are within `r` metres. */
+  private crowd(r: number): number {
+    const me = this.self;
+    const near = (c: Character) => c.alive && Math.hypot(c.pos.x - me.pos.x, c.pos.y - me.pos.y) <= r + c.radius;
+    return (this.wild?.side() ?? []).filter(near).length;
+  }
+
+  /** Steers along the current path. Returns false when there's nothing left to follow. */
+  private follow(): boolean {
+    const me = this.self;
+    while (this.path && this.path.length > 0) {
+      const wp = this.path[0];
+      const dx = wp.x - me.pos.x;
+      const dy = wp.y - me.pos.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 0.15) {
+        this.path.shift();
+        continue;
+      }
+      me.moveDir = { x: dx / d, y: dy / d };
+      return true;
+    }
+    this.path = null;
+    return false;
+  }
+}
+
+// ------------------------------------------------------------------ animals
+//
+// A neutral animal (defs.ts, AnimalDef):
+//
+//   idle → wander / act   — mill about near home, grazing or pecking now and then
+//     ↓ the player comes within fleeRadius (skittish), or it was hurt (any temperament, from
+//       any distance: an arrow from afar frightens it as much as a blow)
+//   flee                  — run away from the player (or whoever hurt it); birds take off and fly instead
+//   air                   — flying to a landing place, then land
+//   fight                 — hurt animals with an attack (not calm ones): chase and bite or
+//                           butt whoever hurt them for a while, then calm down
+//   hunt                  — a predator awake and hungry: stalk prey, run it down, stay by
+//                           the kill (prey run from a hunter as from the player)
+//
+// Animals never start a fight with the player. A hurt calm animal bolts for a few seconds;
+// a shy hunter (a fox) bolts too rather than fight.
+//
+// Animals keep hours (defs.ts, Activity). Out of them they rest: one with a den walks there
+// and goes to ground, hidden until its hours come round; others stand about near home,
+// hardly stirring, and notice the player from nearer.
+
+type AnimalMode = "idle" | "wander" | "act" | "flee" | "air" | "fight" | "hunt";
+
+/** Seconds a hurt animal stays frightened, and a defensive one stays angry. */
+const ALARM_TIME = 8;
+const FIGHT_TIME = 10;
+/** How far a fleeing animal runs before choosing again, and a frightened bird flies, metres. */
+const FLEE_DIST = 9;
+const FLIGHT_DIST = 14;
+/** How much nearer a resting animal lets the player come before it notices. */
+const DOZING = 0.6;
+/** Prey notice a hunter this far off (at least), and a hunter creeping at a walk from this
+ *  share of it. */
+const WARY = 6;
+const CREEPING = 0.55;
+
+export class AnimalBrain implements NpcBrain {
+  mode: AnimalMode = "idle";
+  private timer = 0;
+  private path: Vec2[] | null = null;
+  private repath = 0;
+  /** Seconds left of fright (after being hurt) or of anger (defensive animals). */
+  private alarm = 0;
+  private anger = 0;
+  /** Seconds it stays soothed (the Soothe Beast spell): no fear of the player, no anger. */
+  private soothed = 0;
+  /** Whoever hurt it last, run from while frightened. */
+  private scare: Character | null = null;
+  private flightGoal: Vec2 | null = null;
+  private act: string | null = null;
+  /** Set while the player talks with it: it stands, faces them, and gestures (the talk
+   *  state) for `speaking` seconds after each thing it says. */
+  listening: { speaking: number } | null = null;
+  /** The spawn's own habits, over the kind's: how far it wanders, and what it does. */
+  keep: { wander?: number; acts?: string[] } = {};
+  /** Somewhere to walk to first (a person's next spot, or the way out of the map): walked to
+   *  calmly, then cleared, and `arrived` set. */
+  goal: Vec2 | null = null;
+  arrived = false;
+  /** Seconds spent walking to the goal, and paths to it that could not be found. */
+  travelled = 0;
+  lost = 0;
+  /** Asleep (in bed): does nothing at all until woken. */
+  asleep = false;
+  /** Seated (on a stool or bench): stays put, and chats now and then if its acts include
+   *  talk; in conversation it talks seated. */
+  seated = false;
+  wild: Wild | null = null;
+  /** Where it goes to ground out of its hours (its spawn's den), and whether it is in there. */
+  den: Vec2 | null = null;
+  denned = false;
+  private toDen = false;
+  /** Whom it fights back against (whoever hurt it last; the player if nobody). */
+  foe: Character | null = null;
+  /** It has struck in this fight (defs.ts, strikes: it makes off once the strike is done). */
+  private struck = false;
+  private readonly hunt: Hunt | null;
+  /** Hours its day runs early or late, so its kind do not all stir on the stroke. */
+  private readonly lag: number;
+
+  constructor(
+    readonly self: Character,
+    public home: Vec2,
+    private readonly rng: () => number,
+  ) {
+    this.timer = 1 + rng() * 4;
+    this.hunt = self.def.hunts ? new Hunt(self.def.hunts, rng) : null;
+    this.lag = (rng() - 0.5) * 1.2;
+    this.tactics = new Tactics(self, rng);
+  }
+
+  /** Its second attack and charge, if it has them (a boar's charge). */
+  private readonly tactics: Tactics;
+
+  /** Up and about at this hour (defs.ts, Activity). */
+  get up(): boolean {
+    return awake(this.self.def.active, (this.wild?.hour ?? 12) - this.lag);
+  }
+
+  get hunting(): boolean {
+    return this.mode === "hunt";
+  }
+
+  get target(): Character | null {
+    if (this.mode === "fight") return this.foe;
+    return this.mode === "hunt" ? (this.hunt?.prey ?? null) : null;
+  }
+
+  /** Just spawned: out of its hours, it starts in its den. */
+  settle(): void {
+    if (this.den && !this.up) {
+      this.self.pos = { ...this.den };
+      this.goToGround();
+    }
+  }
+
+  private goToGround(): void {
+    // Wherever it slipped into cover, it comes out of its den next time.
+    if (this.den) this.self.pos = { ...this.den };
+    this.denned = true;
+    this.self.hidden = true;
+    this.toDen = false;
+    this.goal = null;
+    this.arrived = false;
+    this.path = null;
+    this.mode = "idle";
+    this.hunt?.drop();
+  }
+
+  /** Its hours have come: out of the den (fading in, as anything appearing does). */
+  private emerge(): void {
+    this.denned = false;
+    this.self.hidden = false;
+    this.self.age = 0;
+    this.mode = "idle";
+    this.timer = 1 + this.rng() * 3;
+  }
+
+  private get kind() {
+    return this.self.def.animal!;
+  }
+
+  /** Swimmers (ducks, otters) may wander, flee, and land on water too. */
+  private get swim(): boolean {
+    return this.kind.swims;
+  }
+
+  /** At ease: not frightened, fleeing, fighting or flying, so it will stop to talk. */
+  get calm(): boolean {
+    return this.alarm <= 0 && this.mode !== "flee" && this.mode !== "fight" && this.mode !== "air";
+  }
+
+  /** Fights back when it can, otherwise bolts, however far off whoever hurt it is. */
+  provoke(by?: Character): void {
+    this.soothed = 0;
+    this.hunt?.drop();
+    const shy = this.kind.temperament === "skittish" && !!this.self.def.hunts;
+    const canFight = this.kind.temperament !== "calm" && !shy && this.self.def.attack.damage[1] > 0;
+    if (canFight) {
+      this.anger = FIGHT_TIME;
+      this.mode = "fight";
+      this.foe = by ?? null;
+    } else {
+      this.alarm = ALARM_TIME;
+      this.scare = by ?? null;
+    }
+    this.path = null;
+  }
+
+  /** Calms it for a while (a spell): it stops fighting or running, and lets the player near. */
+  soothe(seconds: number): void {
+    this.soothed = seconds;
+    this.anger = 0;
+    this.alarm = 0;
+    this.scare = null;
+    if (this.mode === "fight" || this.mode === "flee") {
+      this.mode = "idle";
+      this.timer = 1;
+    }
+    this.path = null;
+  }
+
+  /** Sets off for somewhere: a new spot, or a way out. */
+  goTo(goal: Vec2): void {
+    this.goal = { ...goal };
+    this.arrived = false;
+    this.travelled = 0;
+    this.lost = 0;
+    this.path = null;
+    this.repath = 0;
+  }
+
+  update(dt: number, player: Character, map: GameMap): void {
+    const me = this.self;
+    me.moveDir = { x: 0, y: 0 };
+    me.precise = false;
+    if (!me.alive || this.asleep) return;
+    if (this.denned) {
+      if (this.up) this.emerge();
+      else return;
+    }
+    this.timer -= dt;
+    this.repath -= dt;
+    this.tactics.tick(dt);
+    if (me.charging) return;
+    this.alarm = Math.max(0, this.alarm - dt);
+    this.anger = Math.max(0, this.anger - dt);
+    this.soothed = Math.max(0, this.soothed - dt);
+    if (this.listening) this.listening.speaking -= dt;
+
+    const state = me.anim.state;
+    if (state === "take_off" || state === "land") return; // plays in place
+    if (state === "fly") {
+      this.fly(map);
+      return;
+    }
+    if (this.mode === "air") this.mode = "idle"; // landed
+
+    if (this.seated) {
+      this.sit();
+      return;
+    }
+    if (this.listening && this.alarm <= 0 && this.mode !== "fight") {
+      this.listen(player);
+      return;
+    }
+
+    const away = { x: me.pos.x - player.pos.x, y: me.pos.y - player.pos.y };
+    const dist = Math.hypot(away.x, away.y);
+    // One that keeps a den (a bear) goes for anyone who comes too near it while it is up.
+    const ground = me.def.territory;
+    if (ground && this.mode !== "fight" && this.alarm <= 0 && this.soothed <= 0 && this.up && player.alive && !player.hidden
+      && Math.hypot(player.pos.x - this.home.x, player.pos.y - this.home.y) < ground) {
+      this.provoke(player);
+    }
+    // An adder strikes at whoever treads too near it (a sneaking foot gets nearer).
+    const strikes = me.def.strikes;
+    if (strikes && this.mode !== "fight" && this.alarm <= 0 && this.soothed <= 0 && this.up && player.alive && !player.hidden
+      && dist < strikes * (player.sneaking ? 0.6 : 1)) {
+      this.provoke(player);
+      this.struck = false;
+    }
+    // Having struck, it slips away rather than fight on.
+    if (strikes && this.mode === "fight") {
+      if (me.isAttacking) this.struck = true;
+      else if (this.struck) {
+        this.struck = false;
+        this.alarm = ALARM_TIME;
+        this.scare = this.foe ?? player;
+        this.anger = 0;
+        this.mode = "idle";
+        this.foe = null;
+      }
+    }
+    // Badly hurt, it gives up the fight and makes off.
+    if (this.mode === "fight" && me.def.flees && me.hp < me.maxHp * me.def.flees) {
+      this.alarm = ALARM_TIME * 2;
+      this.scare = this.foe ?? player;
+      this.anger = 0;
+      this.mode = "idle";
+      this.foe = null;
+    }
+    if (this.mode === "fight") {
+      const foe = this.foe?.alive ? this.foe : player;
+      if (this.anger > 0 && foe.alive && !foe.hidden && Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) < me.def.leashRadius) {
+        this.fight(foe, map);
+        return;
+      }
+      this.mode = "idle";
+      this.foe = null;
+      this.timer = 1;
+    }
+
+    const up = this.up;
+    const hurt = this.alarm > 0;
+    // A hunter about: run from it (or fly), whatever the temperament.
+    const danger = hurt ? null : this.danger();
+    if (danger) {
+      const off = { x: me.pos.x - danger.pos.x, y: me.pos.y - danger.pos.y };
+      const d = Math.hypot(off.x, off.y);
+      if (this.kind.flies && me.anim.accepts("take_off")) {
+        this.flightGoal = this.landingPlace(map, off, d);
+        if (this.flightGoal) {
+          me.anim.send("take_off");
+          this.mode = "air";
+          return;
+        }
+      }
+      this.flee(map, off, d);
+      return;
+    }
+
+    const frightened = this.alarm > 0 || (this.kind.temperament === "skittish" && this.soothed <= 0);
+    // Once running it keeps going well past fleeRadius, so it does not stop and start at the edge.
+    // Hurt, it runs for as long as the fright lasts, from whoever hurt it, however far off.
+    // Resting, it lets the player come nearer.
+    const reach = this.kind.fleeRadius * (this.mode === "flee" ? 1.6 : noticeScale(player) * (up ? 1 : DOZING));
+    const threat = hurt && this.scare?.alive ? this.scare : player;
+    if (threat !== player) {
+      away.x = me.pos.x - threat.pos.x;
+      away.y = me.pos.y - threat.pos.y;
+    }
+    if (threat.alive && frightened && (hurt || dist < reach)) {
+      if (this.kind.flies && me.anim.accepts("take_off")) {
+        this.flightGoal = this.landingPlace(map, away, dist);
+        if (this.flightGoal) {
+          me.anim.send("take_off");
+          this.mode = "air";
+          return;
+        }
+      }
+      this.flee(map, away, dist);
+      return;
+    }
+    if (this.mode === "flee") {
+      this.mode = "idle";
+      this.path = null;
+      this.timer = 1 + this.rng() * 2;
+    }
+
+    me.wantRun = false;
+    if (this.den) {
+      if (up && this.toDen) {
+        // Its hours came round on the way home: back to it.
+        this.toDen = false;
+        this.goal = null;
+      } else if (!up && Math.hypot(me.pos.x - this.den.x, me.pos.y - this.den.y) < 1) {
+        // At the mouth (another may be in the way of the very spot): in it goes.
+        this.goToGround();
+        return;
+      } else if (!up && !this.goal) {
+        this.toDen = true;
+        this.goTo(this.den);
+      } else if (this.toDen && (this.lost > 4 || this.travelled > 90
+        || (me.stuckTime > 1 && Math.hypot(me.pos.x - this.den.x, me.pos.y - this.den.y) < 3))) {
+        // No way home to be found (or something in the way at the mouth): it slips into
+        // cover where it is.
+        this.goToGround();
+        return;
+      }
+    }
+    // Far out when its hours end, it lopes home rather than strolls.
+    if (this.toDen && this.den) me.wantRun = Math.hypot(me.pos.x - this.den.x, me.pos.y - this.den.y) > 10;
+    if (this.hunt && up && this.wild && !this.goal && this.soothed <= 0 && this.stalk(dt, map)) return;
+    if (this.mode === "hunt") {
+      this.mode = "idle";
+      this.path = null;
+      this.timer = 0.5;
+    }
+    if (this.goal) {
+      this.travel(map, dt);
+      return;
+    }
+    switch (this.mode) {
+      case "act":
+        // A one-shot (peck) ends by itself; a loop (graze) is stopped when its time is up.
+        if (me.anim.state !== this.act) this.mode = "idle";
+        else if (this.timer <= 0) {
+          me.anim.send("stop");
+          this.mode = "idle";
+          this.timer = 1 + this.rng() * 3;
+        }
+        break;
+      case "wander":
+        if (!this.follow() || this.timer <= 0) {
+          this.mode = "idle";
+          this.timer = 2 + this.rng() * 5;
+        }
+        break;
+      case "idle":
+        if (this.timer <= 0) this.choose(map);
+        break;
+    }
+  }
+
+  /** Seated: talking (the sit_talk state) while it speaks in conversation, or now and then
+   *  to the table when its acts include talk; otherwise sitting quietly. */
+  private sit(): void {
+    const me = this.self;
+    const state = me.anim.state;
+    const l = this.listening;
+    let talk: boolean;
+    if (l) talk = l.speaking > 0;
+    else {
+      if (this.timer <= 0) {
+        const chats = (this.keep.acts ?? []).includes("talk");
+        this.act = chats && state !== "sit_talk" && this.rng() < 0.55 ? "sit_talk" : "sit";
+        this.timer = this.act === "sit_talk" ? 3 + this.rng() * 5 : 2 + this.rng() * 6;
+      }
+      talk = this.act === "sit_talk";
+    }
+    if (talk && state === "sit") me.anim.send("talk");
+    else if (!talk && state === "sit_talk") me.anim.send("stop");
+  }
+
+  /** In conversation: stands facing the player, gesturing while it speaks. */
+  private listen(player: Character): void {
+    const me = this.self;
+    const l = this.listening!;
+    this.mode = "idle";
+    this.path = null;
+    this.timer = 2 + this.rng() * 2;
+    me.wantRun = false;
+    me.face({ x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y });
+    const state = me.anim.state;
+    if (l.speaking > 0) {
+      if (state !== "talk") me.anim.send(me.anim.accepts("talk") ? "talk" : "stop");
+    } else if (state === "talk" || state === "work" || state === this.act) {
+      me.anim.send("stop");
+    }
+  }
+
+  /** Something to do while calm: graze or peck, wander, take a short flight, or stand. */
+  private choose(map: GameMap): void {
+    const me = this.self;
+    const roll = this.rng();
+    if (!this.up && this.rng() < 0.75 && Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) < 6) {
+      // Resting: it mostly stands (or sits tight), and only shifts now and then.
+      this.mode = "idle";
+      this.timer = 6 + this.rng() * 10;
+      return;
+    }
+    const acts = (this.keep.acts ?? this.kind.acts).filter((a) => me.anim.accepts(a));
+    if (acts.length && roll < 0.45) {
+      this.act = acts[Math.floor(this.rng() * acts.length)];
+      me.anim.send(this.act);
+      this.mode = "act";
+      this.timer = 4 + this.rng() * 8;
+      return;
+    }
+    if (this.kind.flies && roll > 0.93 && me.anim.accepts("take_off")) {
+      const a = this.rng() * Math.PI * 2;
+      this.flightGoal = this.landingPlace(map, { x: Math.cos(a), y: Math.sin(a) }, 1, 6);
+      if (this.flightGoal) {
+        me.anim.send("take_off");
+        this.mode = "air";
+        return;
+      }
+    }
+    const wander = this.keep.wander;
+    if (wander !== undefined && wander <= 0) {
+      this.mode = "idle";
+      this.timer = 2 + this.rng() * 4;
+      return;
+    }
+    const a = this.rng() * Math.PI * 2;
+    let r = wander !== undefined ? this.rng() * wander : 1 + this.rng() * this.kind.wander;
+    if (!this.up) r = Math.min(r, 1.5);
+    else if (this.hunt?.prowling) r = this.hunt.def.range * (0.3 + this.rng() * 0.6);
+    const smell = this.up && this.hunt?.prowling && this.wild ? this.hunt.scent(me, this.home, this.wild) : null;
+    const goal = smell ?? { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
+    this.path = map.isClear(goal.x, goal.y, me.radius, true, this.swim)
+      ? map.findPath(me.pos, goal, me.radius, this.swim)
+      : null;
+    this.mode = this.path ? "wander" : "idle";
+    this.timer = this.path ? (this.hunt?.prowling ? 30 : 10) : 1 + this.rng() * 3;
+  }
+
+  /** Walks to the goal, finding the way again now and then (doors open and shut, bodies
+   *  get in the way); on reaching it, stands. */
+  private travel(map: GameMap, dt: number): void {
+    const me = this.self;
+    const goal = this.goal!;
+    this.travelled += dt;
+    const state = me.anim.state;
+    if (state === "talk" || state === "work" || state === this.act) me.anim.send("stop");
+    this.mode = "wander";
+    if (Math.hypot(goal.x - me.pos.x, goal.y - me.pos.y) < 0.35) {
+      this.goal = null;
+      this.arrived = true;
+      this.path = null;
+      this.mode = "idle";
+      this.timer = 1 + this.rng() * 2;
+      return;
+    }
+    if (!this.path || this.repath <= 0) {
+      this.repath = 4;
+      this.path = map.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : map.findPath(me.pos, goal, me.radius);
+      if (!this.path) this.lost++;
+    }
+    if (!this.follow()) this.repath = Math.min(this.repath, 1);
+  }
+
+  /** Runs away from the player along a path, choosing a new goal every second or so. */
+  private flee(map: GameMap, away: Vec2, dist: number): void {
+    const me = this.self;
+    me.wantRun = true;
+    if (this.mode !== "flee" || this.repath <= 0 || !this.path) {
+      this.mode = "flee";
+      this.repath = 0.8 + this.rng() * 0.4;
+      this.path = null;
+      const base = Math.atan2(away.y, away.x);
+      for (const turn of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
+        const a = base + turn + (this.rng() - 0.5) * 0.3;
+        const goal = { x: me.pos.x + Math.cos(a) * FLEE_DIST, y: me.pos.y + Math.sin(a) * FLEE_DIST };
+        if (!map.contains(goal.x, goal.y) || !map.isClear(goal.x, goal.y, me.radius, true, this.swim)) continue;
+        this.path = map.findPath(me.pos, goal, me.radius, this.swim);
+        if (this.path) break;
+      }
+    }
+    if (!this.follow() && dist > 0.01) {
+      // Cornered: at least turn away.
+      me.face(away);
+    }
+  }
+
+  /** A clear place to land roughly along `dir`, from which home can be walked back to. */
+  private landingPlace(map: GameMap, dir: Vec2, len: number, distance = FLIGHT_DIST): Vec2 | null {
+    const me = this.self;
+    const base = Math.atan2(dir.y, dir.x);
+    const ux = len > 0 ? 1 : 0;
+    for (let i = 0; i < 10; i++) {
+      const a = base + (this.rng() - 0.5) * (0.6 + i * 0.25) * ux;
+      const d = distance * (0.7 + this.rng() * 0.6);
+      const goal = { x: me.pos.x + Math.cos(a) * d, y: me.pos.y + Math.sin(a) * d };
+      if (!map.contains(goal.x, goal.y) || !map.isClear(goal.x, goal.y, me.radius, true, this.swim)) continue;
+      if (map.findPath(goal, this.home, me.radius, this.swim)) return goal;
+    }
+    return null;
+  }
+
+  private fly(map: GameMap): void {
+    const me = this.self;
+    const goal = this.flightGoal;
+    this.mode = "air";
+    if (!goal) {
+      me.anim.send("land");
+      return;
+    }
+    const dx = goal.x - me.pos.x;
+    const dy = goal.y - me.pos.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 0.4 || !map.contains(me.pos.x + dx / d, me.pos.y + dy / d)) {
+      if (map.isClear(me.pos.x, me.pos.y, me.radius, true, this.swim)) {
+        me.anim.send("land");
+        this.flightGoal = null;
+        this.timer = 2 + this.rng() * 3;
+      } else {
+        this.flightGoal = this.landingPlace(map, { x: dx || 1, y: dy }, 1, 4);
+      }
+      return;
+    }
+    me.moveDir = { x: dx / d, y: dy / d };
+  }
+
+  /** Chases whoever hurt it and bites or butts when in reach, as a monster does. */
+  private fight(foe: Character, map: GameMap): void {
+    this.pursue(foe, map, true);
+  }
+
+  /** Goes for `t` and strikes when in reach. */
+  private pursue(t: Character, map: GameMap, run: boolean): void {
+    const me = this.self;
+    const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
+    const reach = me.def.attack.range + me.radius + t.radius;
+    if (this.tactics.use(t, map, [], () => 1)) return;
+    if (Math.hypot(to.x, to.y) <= reach * 0.9) {
+      if (!me.isAttacking) {
+        me.face(to);
+        if (me.cooldown <= 0) me.tryAttack(to);
+      }
+      return;
+    }
+    me.wantRun = run;
+    if (this.repath <= 0 || !this.path) {
+      this.repath = 0.4 + this.rng() * 0.2;
+      this.path = map.lineClear(me.pos, t.pos, me.radius, this.swim)
+        ? [{ ...t.pos }]
+        : map.findPath(me.pos, t.pos, me.radius, this.swim);
+    }
+    this.follow();
+  }
+
+  /** Hunting (a predator in its hours): goes after prey, or stays by its kill. Returns false
+   *  when it has nothing to hunt just now. */
+  private stalk(dt: number, map: GameMap): boolean {
+    const me = this.self;
+    const h = this.hunt!;
+    const prey = h.update(dt, me, this.home, this.wild!);
+    if (prey) {
+      this.mode = "hunt";
+      const d = Math.hypot(prey.pos.x - me.pos.x, prey.pos.y - me.pos.y);
+      // Creeps up at a walk, then rushes; once the quarry bolts, runs it down.
+      this.pursue(prey, map, d < RUSH_DIST || prey.wantRun);
+      return true;
+    }
+    const kill = h.kill;
+    if (!kill) return false;
+    this.mode = "idle";
+    const to = { x: kill.pos.x - me.pos.x, y: kill.pos.y - me.pos.y };
+    if (Math.hypot(to.x, to.y) < me.radius + kill.radius + 0.3) {
+      this.path = null;
+      me.face(to);
+      return true;
+    }
+    if (this.repath <= 0 || !this.path) {
+      this.repath = 1;
+      this.path = map.lineClear(me.pos, kill.pos, me.radius, this.swim) ? [{ ...kill.pos }] : map.findPath(me.pos, kill.pos, me.radius, this.swim);
+    }
+    this.follow();
+    return true;
+  }
+
+  /** The nearest hunter after it, or hunting near it, close enough to run from. A hunter
+   *  creeping up at a walk is noticed only nearer. */
+  private danger(): Character | null {
+    const wild = this.wild;
+    if (!wild || this.soothed > 0) return null;
+    const me = this.self;
+    // Already running, it watches over its shoulder; resting, it is slow to look up.
+    const wary = Math.max(this.kind.fleeRadius, WARY) * (this.mode === "flee" ? 1.5 : this.up ? 1 : DOZING);
+    let best: Character | null = null;
+    let bestD = Infinity;
+    for (const { c, brain } of wild.creatures()) {
+      if (c === me || !brain.hunting || !c.alive) continue;
+      const hunts = c.def.hunts?.prey.includes(me.def.sheet);
+      if (!hunts) continue;
+      const d = Math.hypot(c.pos.x - me.pos.x, c.pos.y - me.pos.y);
+      const seen = wary * (c.wantRun || this.mode === "flee" ? 1 : CREEPING);
+      if (d < seen && d < bestD) {
+        best = c;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  private follow(): boolean {
+    const me = this.self;
+    while (this.path && this.path.length > 0) {
+      const wp = this.path[0];
+      const dx = wp.x - me.pos.x;
+      const dy = wp.y - me.pos.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 0.15) {
+        this.path.shift();
+        continue;
+      }
+      me.moveDir = { x: dx / d, y: dy / d };
+      return true;
+    }
+    this.path = null;
+    return false;
+  }
+}
+
+// ------------------------------------------------------------------ companions
+//
+// A member of the player's party (party.ts):
+//
+//   follow   — keep a few steps behind the player, running to catch up
+//     ↓ a foe near the player or near us (a monster, or an animal fighting back), or the
+//       one the player is attacking
+//   fight    — go for it and strike when in reach (with a bow, shoot from where we stand)
+//     ↓ it dies, or the player has gone too far: back to following
+//
+// Companions sneak when the player does, and put their weapon away after a fight.
+
+/** What a companion needs to know about the fight. */
+export interface CompanionSight {
+  /** Living characters hostile to the party. */
+  foes(): Character[];
+  /** What the player is attacking, if anything. */
+  focus(): Character | null;
+  /** Shoots with a bow: strikes from range rather than walking up. */
+  ranged(): boolean;
+}
+
+/** How far a companion keeps from the player, and how far it strays to fight, metres. */
+const FOLLOW_NEAR = 2.2;
+const FOLLOW_RUN = 5;
+const FIGHT_LEASH = 13;
+/** Foes this near the player, or the companion, are fought. */
+const GUARD_RADIUS = 7;
+/** Pause between a companion's blows, seconds (the player's weapons have no cooldown). */
+const SWING_PAUSE = 0.35;
+/** How near a bow-armed companion stands to shoot, metres. */
+const SHOOT_RANGE = 8;
+
+export class CompanionBrain implements NpcBrain, Listener {
+  home: Vec2;
+  target: Character | null = null;
+  listening: { speaking: number } | null = null;
+  private path: Vec2[] | null = null;
+  private repath = 0;
+  private pause = 0;
+
+  constructor(
+    readonly self: Character,
+    /** Its place in the line behind the player (0, 1, 2), so members do not bunch. */
+    public slot: number,
+    private readonly sight: CompanionSight,
+  ) {
+    this.home = { ...self.pos };
+  }
+
+  get calm(): boolean {
+    return !this.target;
+  }
+
+  /** Hurt: the nearest foe is fought (the next update picks it). */
+  provoke(): void {
+    this.repath = 0;
+  }
+
+  update(dt: number, player: Character, map: GameMap): void {
+    const me = this.self;
+    me.moveDir = { x: 0, y: 0 };
+    me.precise = false;
+    if (!me.alive) return;
+    this.repath -= dt;
+    this.pause -= dt;
+    if (this.listening) this.listening.speaking -= dt;
+    const toPlayer = Math.hypot(player.pos.x - me.pos.x, player.pos.y - me.pos.y);
+
+    this.target = this.chooseTarget(player, toPlayer);
+    if (this.listening && !this.target) {
+      me.face({ x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y });
+      return;
+    }
+    if (this.target) {
+      me.crouched = false;
+      this.fight(this.target, map);
+      return;
+    }
+    me.crouched = player.crouched;
+    // No fight: put the weapon away after a while.
+    if (me.armed && me.sinceCombat > 6 && me.anim.is("guard")) me.toggleWeapon();
+    this.follow(player, map, toPlayer);
+  }
+
+  private chooseTarget(player: Character, toPlayer: number): Character | null {
+    const me = this.self;
+    // Too far from the player to fight: catch up first. (With the player fallen, a companion
+    // still fights for itself.)
+    if (player.alive && toPlayer > FIGHT_LEASH) return null;
+    const focus = this.sight.focus();
+    const foes = this.sight.foes();
+    if (focus && focus.alive && foes.includes(focus)) return focus;
+    const t = this.target;
+    if (t && t.alive && foes.includes(t) && (!player.alive || Math.hypot(t.pos.x - player.pos.x, t.pos.y - player.pos.y) < FIGHT_LEASH)) return t;
+    let best: Character | null = null;
+    let bestD = Infinity;
+    for (const f of foes) {
+      const dMe = Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y);
+      const dPlayer = player.alive ? Math.hypot(f.pos.x - player.pos.x, f.pos.y - player.pos.y) : Infinity;
+      if (Math.min(dMe, dPlayer) > GUARD_RADIUS) continue;
+      if (dMe < bestD) {
+        bestD = dMe;
+        best = f;
+      }
+    }
+    return best;
+  }
+
+  private fight(t: Character, map: GameMap): void {
+    const me = this.self;
+    const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
+    const d = Math.hypot(to.x, to.y);
+    const ranged = this.sight.ranged();
+    const reach = ranged ? SHOOT_RANGE : me.attack.range + me.radius + t.radius;
+    if (d <= reach * 0.9 && (!ranged || map.lineClear(me.pos, t.pos, 0.05))) {
+      if (!me.isAttacking) {
+        me.face(to);
+        if (this.pause <= 0 && me.tryAttack(to)) this.pause = SWING_PAUSE + (ranged ? 0.6 : 0);
+      }
+      return;
+    }
+    me.wantRun = true;
+    if (this.repath <= 0 || !this.path) {
+      this.repath = 0.35;
+      this.path = map.lineClear(me.pos, t.pos, me.radius) ? [{ ...t.pos }] : map.findPath(me.pos, t.pos, me.radius);
+    }
+    this.walk();
+  }
+
+  /** Keeps to a spot a little behind the player, by its place in the line. */
+  private follow(player: Character, map: GameMap, toPlayer: number): void {
+    const me = this.self;
+    if (toPlayer < FOLLOW_NEAR && !this.path) return;
+    const back = player.aimDir;
+    const side = this.slot === 1 ? 1 : this.slot === 2 ? -1 : 0;
+    const spot = {
+      x: player.pos.x - back.x * (1.3 + (this.slot === 0 ? 0 : 0.6)) - back.y * side * 0.9,
+      y: player.pos.y - back.y * (1.3 + (this.slot === 0 ? 0 : 0.6)) + back.x * side * 0.9,
+    };
+    const goal = map.isClear(spot.x, spot.y, me.radius) ? spot : player.pos;
+    const dGoal = Math.hypot(goal.x - me.pos.x, goal.y - me.pos.y);
+    if (dGoal < 0.4 || (toPlayer < FOLLOW_NEAR && dGoal < 1.2)) {
+      this.path = null;
+      return;
+    }
+    me.wantRun = toPlayer > FOLLOW_RUN || player.running;
+    if (this.repath <= 0 || !this.path) {
+      this.repath = 0.5;
+      this.path = map.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : map.findPath(me.pos, goal, me.radius);
+    }
+    this.walk();
+  }
+
+  private walk(): boolean {
+    const me = this.self;
+    while (this.path && this.path.length > 0) {
+      const wp = this.path[0];
+      const dx = wp.x - me.pos.x;
+      const dy = wp.y - me.pos.y;
+      const d = Math.hypot(dx, dy);
+      if (d < (this.path.length === 1 ? 0.2 : 0.5)) {
+        this.path.shift();
+        continue;
+      }
+      me.moveDir = { x: dx / d, y: dy / d };
+      return true;
+    }
+    this.path = null;
+    return false;
+  }
+}

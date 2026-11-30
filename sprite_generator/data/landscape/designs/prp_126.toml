@@ -1,0 +1,17 @@
+# Wild strawberries: a low leafy mat with little red berries.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+head = "berry_red"
+
+[params]
+radius = [0.2, 0.32]
+bits = [22, 32]
+bit_size = 0.04
+height = 0.05
+flat = 0.5
+heads = [5, 9]
+head_size = 0.022
+head_lift = 0.01

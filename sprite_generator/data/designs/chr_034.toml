@@ -1,0 +1,45 @@
+# Goblin swordsman: a goblin warrior with a notched short sword taken from some traveller,
+# a battered round shield of planks, a ragged hide vest and a leather cap.
+extends = "chr_002"
+remove_parts = ["club"]
+
+[materials]
+hide = "#7a6247"        # ragged hide vest, paler than the belt leather
+iron = "#8c8a84"        # dull, rust-spotted iron
+rust = "#8a5a3a"
+shield_wood = "#7d5f3c"
+cap = "#4e3a2a"
+
+[[parts]]
+type = "vest"
+material = "hide"
+lacing = "leather"
+
+[[parts]]
+type = "helmet"
+material = "cap"
+rim = "leather"
+nasal = false
+lift = 0.25
+size = 0.88
+
+[[parts]]
+type = "bracer"
+material = "leather"
+strap = "bone"
+side = "right"
+
+[[parts]]
+type = "shield"
+material = "shield_wood"
+rim = "rust"
+boss = "iron"
+radius = 0.19
+
+[[parts]]
+type = "sword"
+material = "iron"
+guard = "rust"
+pommel = "rust"
+wrap = "leather"
+length = 0.42

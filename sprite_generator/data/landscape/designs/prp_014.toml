@@ -1,0 +1,14 @@
+# Plaster wall: one metre of interior wall, for the far sides of an interior.
+generator = "wall_section"
+collision_box = [1.0, 0.3]
+
+[materials]
+wall = "plaster"
+frame = "timber_frame"
+
+[params]
+height = 2.7
+thickness = 0.24
+
+[options]
+kind = "plaster"

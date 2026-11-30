@@ -1,0 +1,116 @@
+# Village Maid: a young woman with a long braid, in a madder-brown laced bodice over linen
+# shirt sleeves, and a long weld-yellow wool skirt.
+body = "humanoid"
+foot_material = "shoes"
+
+[materials]
+skin = "#ddaa86"
+hair = "#8a5a2e"        # chestnut
+linen = "#e6dcc4"
+bodice = "#6a3a34"
+skirt = "#ad923e"       # weld
+tie = "#b84a3a"         # a red ribbon on the braid
+shoes = "#4a3426"
+leather = "#6a4630"
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "short_hair"
+material = "hair"
+
+[[parts]]
+type = "braid"
+material = "hair"
+tie = "tie"
+
+[[parts]]
+type = "vest"
+material = "bodice"
+lacing = "linen"
+ragged = false
+
+[[parts]]
+type = "sleeves"
+material = "linen"
+
+[[parts]]
+type = "skirt"
+material = "skirt"
+length = 0.72
+flare = 1.2
+
+[[parts]]
+type = "hose"
+material = "skirt"
+
+[[parts]]
+type = "boots"
+material = "shoes"
+height = 0.18
+
+[variants.fair]
+hair = "#c4a462"
+skirt = "#5a6a44"
+
+[variants.dark]
+hair = "#2c201a"
+skirt = "#4c5c78"
+skin = "#b07a58"
+
+# More townsfolk colourings (dyed clothes, hair, skin), for many people from one sheet.
+
+[variants.woad_fair]
+skirt = "#4a5c78"
+bodice = "#84483a"
+hair = "#c4a462"
+
+[variants.russet_red]
+skirt = "#7a4a30"
+bodice = "#5e4c3c"
+hair = "#9a4a26"
+skin = "#d09272"
+
+[variants.green_black]
+skirt = "#4e6040"
+bodice = "#33302e"
+hair = "#1e1814"
+skin = "#b07a58"
+
+[variants.murrey_flaxen]
+skirt = "#6a3048"
+bodice = "#5e4c3c"
+hair = "#d8c48a"
+skin = "#ddb092"
+
+[variants.sky_chestnut]
+skirt = "#6a84a0"
+bodice = "#7a4a30"
+hair = "#7a3e22"
+
+[variants.tawny_brown]
+skirt = "#9a7040"
+bodice = "#4e6040"
+hair = "#6b4a2e"
+skin = "#8c5a3e"
+
+[variants.grey_dark]
+skirt = "#7a766c"
+bodice = "#6a3048"
+hair = "#3a2a20"
+skin = "#5e3a28"
+
+[variants.sanguine_fair]
+skirt = "#8e3a2c"
+bodice = "#33302e"
+hair = "#c4a462"
+
+[variants.weld_black]
+skirt = "#8a8248"
+bodice = "#4a5c78"
+hair = "#1e1814"
+skin = "#b07a58"

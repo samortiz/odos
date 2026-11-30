@@ -1,0 +1,134 @@
+// Quest marks: where the overworld map (game.ts, drawOverworld) shows that a quest wants the
+// player next. Worked out from what the quest's step asks, so new quests get marks without
+// any extra writing:
+//
+// - A step to go and talk to someone (no kills, nothing to bring), or one whose kills or
+//   things are done: the people whose conversations answer that step (an option or a start
+//   entry with `if: { quest: [<quest>, <step>] }`), where their day has them now.
+// - A step that asks for kills: the nearest places that kind (or its kin) is spawned, to the
+//   one who gave the quest (up to MAX_LAIRS of them, within LAIR_REACH).
+// - A step can name its places outright (`where`, quests.ts), which wins over both.
+//
+// A spot in an interior is marked at its building's door in the country outside. Standing
+// offers (a bounty) have no marks: they are wanted anywhere.
+
+import { DEFS } from "./defs";
+import { PEOPLE } from "./people";
+import { QUESTS } from "./quests";
+import { type MapPlaces, placeOf, stopNow } from "./schedule";
+import type { Cond, People, PersonDef } from "./talk";
+import { type Hero, ITEMS } from "./rpg";
+
+/** Spawn places marked for a kill step, at most, and how far from the giver they may be (m). */
+const MAX_LAIRS = 2;
+const LAIR_REACH = 500;
+
+export interface QuestMark {
+  /** World metres. */
+  x: number;
+  y: number;
+  quest: string;
+  title: string;
+  /** What is wanted there: "Talk to Maud", "Wolves". */
+  what: string;
+}
+
+type Pt = [number, number];
+
+/** A "<map>/<spot>" in world metres; a spot indoors is its building's door outside. */
+export function worldSpot(map: string, spot: string, places: Record<string, MapPlaces>, origins: Record<string, Pt>): Pt | null {
+  const at = places[map]?.spots[spot];
+  if (!at) return null;
+  return worldPoint(map, at, places, origins, 0);
+}
+
+function worldPoint(map: string, at: Pt, places: Record<string, MapPlaces>, origins: Record<string, Pt>, depth: number): Pt | null {
+  const origin = origins[map];
+  if (origin && !places[map]?.interior) return [at[0] + origin[0], at[1] + origin[1]];
+  if (depth > 3) return null;
+  // Indoors: the door leading in, in whichever map has one.
+  for (const [id, p] of Object.entries(places)) {
+    const door = p.links.find((l) => l.to === map);
+    if (door) {
+      const out = worldPoint(id, door.at, places, origins, depth + 1);
+      if (out) return out;
+    }
+  }
+  return null;
+}
+
+let answering: Map<string, Set<string>> | null = null;
+/** Who answers each quest step ("<quest>:<step>"): people whose talk tests for it. */
+function answerers(): Map<string, Set<string>> {
+  if (answering) return answering;
+  answering = new Map();
+  const note = (id: string, c: Cond | undefined) => {
+    const q = c?.quest;
+    if (!q) return;
+    const key = `${q[0]}:${q[1]}`;
+    if (!answering!.has(key)) answering!.set(key, new Set());
+    answering!.get(key)!.add(id);
+  };
+  for (const [id, p] of Object.entries(PEOPLE) as [string, PersonDef][]) {
+    for (const s of p.talk.start) note(id, s.if);
+    for (const node of Object.values(p.talk.nodes)) for (const o of node.options ?? []) note(id, o.if);
+  }
+  return answering;
+}
+
+/** Where someone is now, in world metres (their day's stop). */
+function personAt(id: string, clock: number, places: Record<string, MapPlaces>, origins: Record<string, Pt>): Pt | null {
+  const def = PEOPLE[id];
+  const stop = def?.day ? stopNow(def, clock) : null;
+  if (!stop) return null;
+  const { map, spot } = placeOf(stop);
+  return worldSpot(map, spot, places, origins);
+}
+
+/** Every mark for the quests under way. `party`: who travels with the player (no marks). */
+export function questMarks(
+  people: People, hero: Hero, places: Record<string, MapPlaces>, origins: Record<string, Pt>, party: (id: string) => boolean,
+): QuestMark[] {
+  const out: QuestMark[] = [];
+  for (const [q, st] of Object.entries(people.quests)) {
+    const def = QUESTS[q];
+    if (!def || def.standing || st.step === "done") continue;
+    const step = def.steps[st.step];
+    if (!step) continue;
+    const add = (at: Pt | null, what: string) => at && out.push({ x: at[0], y: at[1], quest: q, title: def.title, what });
+    const ready = people.ready(q, hero);
+    const who = [...(answerers().get(`${q}:${st.step}`) ?? [])].filter((id) => !party(id));
+    if (step.where?.length && !ready) {
+      for (const w of step.where) {
+        // "<map>/<spot>", or a whole stretch of country by its map ("gullhaven_downs_south").
+        const [map, spot] = w.split("/");
+        const size = (places[map] && origins[map]) ? 80 : 0;
+        add(spot ? worldSpot(map, spot, places, origins) : size ? [origins[map][0] + size, origins[map][1] + size] : null, step.bring ? ITEMS[step.bring[0]]?.name ?? "Here" : "Here");
+      }
+    } else if ((step.kill || (step.bring && step.lair)) && !ready) {
+      // The nearest lairs of that kind (or its kin) to whoever set the task.
+      const kind = step.kill?.[0] ?? step.lair!;
+      const kinds = new Set([kind, ...Object.entries(DEFS).filter(([, d]) => d.kin === kind).map(([k]) => k)]);
+      const from = who.map((id) => personAt(id, people.clock, places, origins)).find(Boolean) ?? null;
+      const lairs: Pt[] = [];
+      for (const [map, p] of Object.entries(places)) {
+        for (const [k, pts] of Object.entries(p.lairs ?? {})) {
+          if (!kinds.has(k)) continue;
+          // Indoors (a cave, a hall): marked at the way in.
+          for (const pt of pts) {
+            const at = worldPoint(map, pt, places, origins, 0);
+            if (at && !lairs.some((l) => Math.hypot(l[0] - at[0], l[1] - at[1]) < 20)) lairs.push(at);
+          }
+        }
+      }
+      const d = (a: Pt) => (from ? Math.hypot(a[0] - from[0], a[1] - from[1]) : 0);
+      lairs.sort((a, b) => d(a) - d(b));
+      // The nearest, and another only if it is not much further (wolves are everywhere).
+      const reach = lairs.length ? Math.min(LAIR_REACH, Math.max(60, d(lairs[0]) * 1.6)) : 0;
+      for (const at of lairs.filter((a) => d(a) <= reach).slice(0, MAX_LAIRS)) add(at, DEFS[kind as keyof typeof DEFS]?.name ?? kind);
+    } else if (!step.bring || ready) {
+      for (const id of who) add(personAt(id, people.clock, places, origins), `Talk to ${PEOPLE[id].name}`);
+    }
+  }
+  return out;
+}

@@ -1,0 +1,87 @@
+# Bennet the baker's by the square (place hill_bakery): the oven, the counter of loaves, his
+# bed and his wife Joan's.
+interior = true
+name = "Bennet's Bakehouse"
+size = 8
+seed = 6507
+floor = "flagstones"
+walls = "prp_014"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "hillcrest"
+place = "hill_bakery"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 5.6]
+yaw = 0
+
+[[place]]                       # the counter, its front to the door
+asset = "prp_154"
+at = [4.6, 3.3]
+yaw = 90
+
+[[place]]
+id = "bennet_bed"
+asset = "prp_019"
+at = [1.15, 1.2]
+yaw = 0
+
+[[place]]
+id = "joan_bed"
+asset = "prp_019"
+at = [1.15, 2.75]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 5.4]
+
+[[place]]
+asset = "prp_017"
+at = [6.5, 5.6]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [5.6, 5.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [5.2, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_023"
+at = [7.2, 0.7]
+
+[[place]]                       # flour
+asset = "prp_024"
+at = [7.3, 1.7]
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "oven"
+at = [4.6, 2.3]
+label = "at his oven"
+
+[[spot]]
+name = "home"
+at = [3.4, 5.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [5.6, 5.6]
+face = "se"
+label = "at the table"

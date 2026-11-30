@@ -1,0 +1,157 @@
+# Rushmere Fen, west: generated from the world plan (tools/world_build.py), cell 0,-2; origin 0, -320
+# in world.toml. Tune by hand from here.
+name = "Rushmere Fen, west"
+size = 160
+seed = 7302
+default_ground = "grass"
+scatter = "meadow"
+start = [80, 80]
+
+[edges]
+nw = { border = "rocks" }      # across: greyspine_north, greyspine
+se = { border = "forest" }      # across: rushmere_fen_east, wend_valley
+ne = { border = "forest" }      # across: hollin_wood
+sw = { border = "forest" }      # across: greyfells_east
+
+[[area]]
+outline = [[176, 154], [50.3, 11.4], [25.3, -15.2], [24.3, -16], [-1.7, -16], [-1.2, -10.9], [2, -2], [8.3, 8.9], [29.1, 37.8], [106, 132.8], [142.6, 176], [176, 176]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+[[area]]                        # stony ground at the foot of the Greyspine
+outline = [[90.1, 176], [47.9, 116.9], [38.1, 99.9], [10.7, 31.5], [-0.2, 16.4], [-16, -1.4], [-16, 16.2], [-4, 31], [3, 42.7], [23.5, 96.8], [32, 114], [44.3, 133.3], [75, 176]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # the Greyspine
+outline = [[27.3, 105.2], [3.5, 44], [-16, 43.2], [-16, 95.4], [2.3, 107.5], [23.3, 115.9], [39.3, 125.7]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyspine
+outline = [[-3.3, 32.1], [-15.9, 16.3], [-16, 16.2], [-16, 31.7]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyspine
+outline = [[60, 176], [44.2, 152.3], [33.4, 140.7], [16.5, 129.9], [-5.2, 121], [-16, 113.4], [-16, 176]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[swamp]]
+name = "Rushmere Fen"
+scatter = "rushmere_fen"
+outline = [[46.6, 32.4], [63.5, 50.8], [118, 103], [176, 162.9], [176, -16], [30, -16], [28, -2], [34, 14.6]]
+islands = [[[130.6, 100.6], [133, 104.3], [138.5, 103.8], [138.6, 97.5], [137.1, 95.6], [134.2, 94.8], [131.2, 98.8]], [[93, 40.6], [94.7, 38.6], [95.1, 32.3], [92.3, 30.3], [89.7, 29.9], [88.2, 31.6], [85.3, 31.4], [83.9, 34.2], [84.9, 37.7], [87.7, 39.5], [90.2, 39.6]], [[129.7, 61.1], [131.7, 60], [132.9, 57.7], [133.5, 55.2], [132.9, 52.8], [131.8, 51.1], [128.4, 50.2], [125.9, 51.2], [127.3, 57.1], [128.6, 58.2]]]   # grassy clearings in the marsh
+water = 0.4
+
+[[lake]]
+name = "Cold Tarn"
+outline = [[98, 57.2], [96.2, 51.6], [91.5, 46.9], [78, 43], [68.9, 44.9], [63.8, 47.4], [59.4, 52.3], [58, 58], [59.4, 63.7], [63.8, 68.6], [68.9, 71.1], [78, 73], [87.1, 71.1], [92.2, 68.6], [97, 63]]
+depth = 3
+
+[[hill]]
+center = [-19, 15]
+radius = 34
+height = 11.6
+
+[[hill]]
+center = [-19, 59]
+radius = 34
+height = 12
+
+[[hill]]
+center = [-19, 103]
+radius = 34
+height = 13
+
+[[hill]]
+center = [-19, 147]
+radius = 34
+height = 14.7
+
+[[hill]]
+center = [25, 103]
+radius = 34
+height = 14.9
+
+[[hill]]
+center = [25, 147]
+radius = 34
+height = 14.2
+
+[[hill]]
+center = [25, 191]
+radius = 34
+height = 15.6
+
+[[hill]]
+center = [69, 191]
+radius = 34
+height = 14.9
+
+[[view]]
+name = "start"
+at = [80, 80]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[111, 169], [109.6, 164.2], [109.5, 159.9], [106.7, 155.5], [102.4, 155.5], [99.7, 154.7], [94.5, 156.2], [91.1, 158.8], [94.2, 164.2], [101.5, 169], [107.4, 169.7]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[67.1, 115], [65.4, 105.1], [63.1, 101.9], [59.4, 98.1], [55.2, 98.3], [55.2, 103.3], [52.9, 107.7], [56.2, 115.5], [60.4, 115.9], [63.5, 115.1]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier hard). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "wisp"
+count = 3
+at = [103.6, 43.8]
+spread = 8
+
+[[spawn]]                       # a marsh-light deep in the fen
+kind = "wisp"
+at = [149.8, 131.6]
+spread = 1
+variant = "green"
+
+[[spawn]]
+kind = "mire_toad"
+count = 4
+at = [49.5, 8.6]
+spread = 6
+
+[[spawn]]
+kind = "duck"
+count = 3
+at = [149.9, 19.6]
+spread = 3
+
+[[spawn]]
+kind = "cave_bat"
+count = 8
+at = [147.3, 71.3]
+spread = 6
+
+[[spawn]]                       # brigands waylaying the Pass
+kind = "brigand"
+count = 2
+at = [42.2, 129.6]
+spread = 3
+pack = "pass_brigands"
+
+[[spawn]]
+kind = "brigand_crossbow"
+count = 2
+at = [42.2, 129.6]
+spread = 3
+pack = "pass_brigands"

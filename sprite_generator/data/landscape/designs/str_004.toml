@@ -1,0 +1,41 @@
+# Barn: tall board-clad walls, a long shingle roof, a firewood stack.
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 9]
+
+[materials]
+wall = "door_wood"
+frame = "timber_frame"
+stone = "rubble"
+roof = "shingle"
+door = "timber_frame"
+window = "window_dark"
+wood = "firewood"
+wall_alt = "door_wood_alt"
+mortar = "lime_mortar"
+stone_alt = "rubble_alt"
+roof_alt = "shingle_alt"
+roof_line = "timber_frame"
+
+[params]
+width = 5.4
+depth = 8.4
+storeys = 1
+storey_height = 3.6
+plinth = 0.2
+roof_pitch_deg = [42, 46]
+overhang = 0.5
+windows = 0
+door_width = 2.2      # a wide cart door
+
+[options]
+cladding = "boards"
+plinth_style = "rubble"
+kit = "timber"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "none"
+doors = [{ wall = "front", offset = 0.0 }]
+dressing = [{ type = "firewood", wall = "right", offset = 0.0 }]

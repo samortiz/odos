@@ -1,0 +1,55 @@
+# Blacksmith: a low stone smithy with a slate roof, a big forge chimney, a wide open door, an anvil on a stump outside and an anvil sign
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 8]
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_black"
+emblem = "pewter"
+emblem_alt = "pewter"
+
+[params]
+width = 5.4
+depth = 7.0
+storeys = 1
+storey_height = 2.9
+plinth = 0.3
+roof_pitch_deg = [34, 38]
+overhang = 0.45
+windows = 1
+door_width = 1.8
+
+[options]
+kit = "masonry"
+roof = "gable"
+roof_kind = "slate"
+chimney = "right"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.0 }]
+signs = [{ emblem = "anvil", offset = 1.3 }]
+dressing = [{ type = "anvil", wall = "front", offset = 2.4, out = 1.0 }, { type = "firewood", wall = "left", offset = 0.0 }]

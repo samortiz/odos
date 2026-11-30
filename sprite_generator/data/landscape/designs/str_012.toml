@@ -1,0 +1,49 @@
+# Shack: a one-room plank shack, low board walls on a few stones, a patched shingle roof, no chimney, firewood by the door
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [4, 5]
+
+[materials]
+wall = "door_wood"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "timber_frame"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+wall_alt = "door_wood_alt"
+
+[params]
+width = 3.0
+depth = 3.6
+storeys = 1
+storey_height = 2.25
+plinth = 0.15
+roof_pitch_deg = [32, 38]
+overhang = 0.35
+windows = 1
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "none"
+chimney_style = "rubble"
+plinth_style = "rubble"
+cladding = "boards"
+doors = [{ wall = "front", offset = 0.6 }]
+dressing = [{ type = "firewood", wall = "left", offset = 0.3 }]

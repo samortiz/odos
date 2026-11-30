@@ -1,0 +1,20 @@
+# Marsh orchid: strap leaves and a dense purple spike.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "iris_leaf"
+stem = "iris_leaf"
+spike = "foxglove"
+
+[params]
+leaves = [4, 6]
+leaf_length = [0.12, 0.18]
+leaf_width = 0.04
+leaf_rise_deg = [35, 55]
+spikes = [1, 2]
+spike_height = [0.3, 0.42]
+spike_length = 0.14
+bells = 9
+bell_size = 0.026
+taper = 0.4

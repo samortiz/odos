@@ -1,0 +1,69 @@
+# Wilfred the shepherd's stone cottage (place gull_wilfred): his bed and his daughter Rose's,
+# fleeces in the corner, a crook by the door.
+interior = true
+name = "Wilfred's Cottage"
+size = 7
+seed = 6308
+floor = "flagstones"
+walls = "prp_015"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "gullhaven"
+place = "gull_wilfred"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "wilfred_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "rose_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # fleeces
+asset = "prp_024"
+at = [5.6, 0.7]
+
+[[place]]
+asset = "prp_023"
+at = [6.3, 1.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"

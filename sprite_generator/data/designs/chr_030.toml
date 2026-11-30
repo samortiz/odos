@@ -1,0 +1,121 @@
+# Village Elder: an old man with a long white beard, in a knee-length undyed brown wool tunic
+# over dark grey wool hose (trousers, so he reads as a man, not in a dress), and a moss-green
+# hooded cloak with a linen-lined hood, a purse at his belt.
+body = "humanoid"
+foot_material = "shoes"
+
+[materials]
+skin = "#c9967a"
+hair = "#cfcac0"        # white-gray
+linen = "#d8ccb0"
+robe = "#6b5a46"        # undyed brown wool (the tunic)
+hose = "#4a4640"        # dark grey wool
+cloak = "#3f4c3a"       # moss green
+leather = "#5e4230"
+brass = "#b8963c"
+shoes = "#3a2a22"
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "beard"
+material = "hair"
+length = 1.25
+
+[[parts]]
+type = "hood"
+material = "cloak"
+lining = "linen"
+point = 0.8
+
+[[parts]]
+type = "tunic"
+material = "robe"
+
+[[parts]]
+type = "sleeves"
+material = "robe"
+
+[[parts]]
+type = "hose"
+material = "hose"
+
+[[parts]]
+type = "cloak"
+material = "cloak"
+clasp = "brass"
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "brass"
+
+[[parts]]
+type = "pouch"
+side = "right"
+material = "leather"
+tie = "brass"
+
+[[parts]]
+type = "boots"
+material = "shoes"
+height = 0.22
+
+[variants.woad]
+cloak = "#3b475e"
+
+[variants.madder]
+cloak = "#5e2e2a"
+skin = "#a06c50"
+
+# More townsfolk colourings (dyed clothes, hair, skin), for many people from one sheet.
+
+[variants.green_grey]
+cloak = "#4e6040"
+robe = "#5e4c3c"
+hair = "#8e8a84"
+
+[variants.sable_white]
+cloak = "#33302e"
+robe = "#7a766c"
+hair = "#d0ccc4"
+skin = "#b07a58"
+
+[variants.sky_white]
+cloak = "#6a84a0"
+robe = "#7a766c"
+hair = "#d0ccc4"
+skin = "#ddb092"
+
+[variants.russet_grey]
+cloak = "#7a4a30"
+robe = "#5e4c3c"
+hair = "#8e8a84"
+skin = "#d09272"
+
+[variants.murrey_white]
+cloak = "#6a3048"
+robe = "#33302e"
+hair = "#d0ccc4"
+
+[variants.tawny_grey]
+cloak = "#9a7040"
+robe = "#7a4a30"
+hair = "#8e8a84"
+skin = "#8c5a3e"
+
+[variants.woad_white2]
+cloak = "#4a5c78"
+robe = "#5e4c3c"
+hair = "#d0ccc4"
+skin = "#5e3a28"
+
+[variants.sanguine_grey]
+cloak = "#8e3a2c"
+robe = "#33302e"
+hair = "#8e8a84"
+skin = "#ddb092"

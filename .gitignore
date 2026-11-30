@@ -1,0 +1,9 @@
+node_modules
+dist
+.venv/
+__pycache__/
+*.pyc
+sprite_generator/output/characters/review/
+sprite_generator/output/landscape/review/
+sprite_generator/output/.landscape_pipeline.lock
+output/

@@ -1,0 +1,118 @@
+# The Eastwold, south: generated from the world plan (tools/world_build.py), cell 2,-2; origin 320, -320
+# in world.toml. Tune by hand from here.
+name = "The Eastwold, south"
+size = 160
+seed = 7376
+default_ground = "grass"
+scatter = "meadow"
+start = [44.9, 94.8]
+
+[edges]
+nw = { border = "forest" }      # across: rushmere_fen_east, wend_valley
+se = { border = "forest" }      # across: reedmere
+ne = { border = "forest" }      # across: eastwold_east
+sw = { border = "forest" }      # across: ashford
+
+[[area]]                        # the Eastwold
+outline = [[29.1, 43.9], [46, 48.2], [61.2, 49.9], [74, 49], [85.2, 44.8], [92, 37], [96, 27.5], [99, 15.8], [100, 3], [99, -10], [98, -16], [-16, -16], [-16, 22.9], [11.4, 37.4]]
+ground = "forest_floor"
+scatter = "eastwold"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[123, -16], [124, 0], [126, 30], [130, 60], [138, 82], [150, 98], [160, 108], [176, 122], [176, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [44.9, 94.8]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a stand of pines off the Eastwold
+outline = [[86.6, 78.6], [90.5, 80.1], [94.6, 80.7], [99.3, 80], [101.8, 76.2], [102.6, 72.6], [101.3, 69.5], [99.2, 67.4], [98.4, 62], [93.3, 62.5], [89, 64.5], [87.4, 68.4], [87.7, 71.6], [85.8, 74.8]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Eastwold
+outline = [[-9.5, 60.7], [-6.6, 61.7], [-1.6, 61.5], [1.6, 56.7], [1.1, 51.7], [-0.5, 48.2], [-3.9, 47.6], [-6, 45], [-9.7, 44.6], [-16, 50.6], [-15.8, 60], [-13.1, 62]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Eastwold
+outline = [[50.6, 81.2], [54.5, 81.2], [57.5, 77.5], [60.6, 69.2], [60.1, 64.9], [54, 58.7], [49.7, 63.4], [47.8, 67.7], [45, 70.5], [43.8, 74.6], [43.4, 79.5], [45.8, 83.4]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Eastwold
+outline = [[118.8, 49], [121, 46], [119.6, 41], [116.9, 36.9], [113.2, 36.5], [110.5, 33], [107.8, 33.7], [103.8, 38.4], [106.8, 47.5], [110.4, 49.5], [115.3, 48.5]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a copse
+outline = [[-16, 171.8], [-13.4, 166.2], [-13.3, 159.5], [-16, 154.5]]
+ground = "forest_floor"
+scatter = "mixed_wood"
+
+[[area]]                        # a copse
+outline = [[156.3, 170.6], [159.5, 167.5], [160.5, 162.2], [165, 155.2], [161.5, 148.4], [155.3, 148.7], [151.4, 147.6], [148, 150.3], [143.4, 151.4], [139.9, 156.8], [142.9, 163.4], [144.1, 169.6], [147.5, 175.3], [152.6, 172.1]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+# Small grassy clearings in the woods.
+
+[[area]]
+outline = [[58.9, 32], [72.2, 32], [74.2, 27], [72.8, 22.3], [69.2, 20.1], [66.6, 17.6], [62.3, 15.7], [58.8, 19], [56, 23]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[0, 3.7], [1.3, 7.8], [2.8, 10], [6.1, 10.6], [8.4, 8.3], [11.1, 6.5], [10.2, 3.9], [8.6, 2.2], [4, -0.1], [0.1, 0.3]]
+ground = "grass"
+scatter = "clearing"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [46.1, 76.8]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [99.8, 8.2]
+spread = 1
+
+[[spawn]]
+kind = "wild_boar"
+count = 3
+at = [8.7, 13.8]
+spread = 3
+
+[[spawn]]
+kind = "badger"
+at = [101.6, 76.7]
+spread = 1
+
+[[spawn]]                       # giant spiders in the deep of the wood
+kind = "spider"
+count = 2
+at = [54.1, 25.3]
+spread = 3
+
+[[spawn]]
+kind = "red_fox"
+at = [151.7, 151.4]
+spread = 1
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [145.2, 102.7]
+spread = 6

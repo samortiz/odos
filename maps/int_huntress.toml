@@ -1,0 +1,69 @@
+# Wystan's cottage at the meadow's edge in Millbrook (vale_03, place huntress): the old
+# soldier and his daughter Ailith, the huntress. Two beds, the hearth, a table, and hides and
+# barrels of salt meat wherever there is room.
+interior = true
+name = "Wystan's Cottage"
+size = 7
+seed = 5141
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "vale_03"
+place = "huntress"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]                       # Ailith's
+id = "ailith_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]                       # Wystan's, nearest the door
+id = "wystan_bed"
+asset = "prp_019"
+at = [1.15, 5.6]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [4.6, 3.6]
+
+[[place]]                       # salt meat
+asset = "prp_023"
+at = [5.6, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [6.4, 0.6]
+
+[[place]]
+asset = "prp_022"
+at = [3.0, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.8]
+label = "at home"
+
+[[spot]]                        # Wystan's stool at the table
+name = "stool"
+at = [4.6, 3.6]
+face = "ne"
+label = "at home, by the table"

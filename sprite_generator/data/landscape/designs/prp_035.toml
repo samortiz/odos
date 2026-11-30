@@ -1,0 +1,15 @@
+# Buttercups: a few yellow flowers among grass blades. Painted into the ground.
+generator = "flowers"
+decor = true
+outline = false
+
+[materials]
+stem = "grass"
+head = "flower_yellow"
+
+[params]
+blades = [5, 9]
+heads = [3, 6]
+height = [0.18, 0.3]
+spread = [0.1, 0.18]
+head_size = 0.03

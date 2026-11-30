@@ -1,0 +1,52 @@
+# THE SHARED LOOK: camera angle, toon lighting, outline, and material grain.
+#
+# Characters (pipeline.toml, render.toml) and landscape assets (landscape.toml) both read
+# this file, so they always match. Changing a value here affects every character and every
+# landscape asset the next time they are built:
+#
+#   .venv/bin/python scripts/build_character.py --all
+#   .venv/bin/python scripts/landscape_pipeline.py run --rebuild
+#
+# Each pipeline sets its own framing on top of this: characters use a fixed 128px frame
+# (render.toml [camera] ortho_scale and target_z); landscape assets size their frame to fit
+# the model at the same pixels per world unit.
+
+# ---------------------------------------------------------------------------
+# Camera: 30 degrees elevation and 45 degrees azimuth give a 2:1 isometric view.
+# ---------------------------------------------------------------------------
+[camera]
+elevation_deg = 30
+azimuth_deg = 45
+
+# ---------------------------------------------------------------------------
+# Toon lighting and outline
+# ---------------------------------------------------------------------------
+[light]
+direction = [-0.14, -0.71, 0.80]
+bands = [0.05, 0.42, 0.82]   # brightness cut-offs between the four colour bands
+
+[outline]
+color = "#1b1420"
+depth_threshold = 9       # lower values draw more interior lines
+
+# ---------------------------------------------------------------------------
+# Material texture: noise that roughens the colour bands on natural materials.
+# Landscape materials set their own grain in data/landscape/palette.toml.
+# ---------------------------------------------------------------------------
+[texture]
+scale = 20                # higher values make a finer weave
+
+[texture.strength]        # 0 is smooth; materials not listed stay smooth
+hair = 0.8
+cape = 0.55
+tunic = 0.55
+hose = 0.4
+linen = 0.25
+sack = 0.7
+leather = 0.35
+wood = 0.5
+mail = 0.95               # a coarse, busy grain that reads as rings
+
+[texture.stretch]         # scales the grain per axis; a low Z value makes vertical strands
+hair = [2.4, 2.4, 0.22]
+mail = [2.2, 2.2, 2.2]    # finer than cloth

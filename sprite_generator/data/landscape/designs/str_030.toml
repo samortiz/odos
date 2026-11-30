@@ -1,0 +1,59 @@
+# Bakery: a one-storey brick bakehouse with a tile roof and a tall brick chimney, loaves on the counter under a yellow awning, a loaf sign
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 8]
+
+[materials]
+wall = "brick"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "brick"
+chimney_alt = "brick_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "clay_tile"
+roof_alt = "clay_tile_alt"
+roof_line = "window_dark"
+masonry = "brick"
+masonry_alt = "brick_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_red"
+emblem = "bread"
+emblem_alt = "acorn"
+cloth = "awning_yellow"
+cloth_alt = "awning_cream"
+goods = "bread"
+goods_alt = "acorn"
+
+[params]
+width = 4.8
+depth = 6.6
+storeys = 1
+storey_height = 2.8
+plinth = 0.3
+roof_pitch_deg = [40, 44]
+overhang = 0.4
+windows = 1
+
+[options]
+kit = "masonry"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "left"
+chimney_style = "brick"
+plinth_style = "ashlar"
+masonry = "brick"
+doors = [{ wall = "front", offset = -1.9 }]
+signs = [{ emblem = "loaf", offset = -0.9 }]
+counters = [{ offset = 1.0, width = 2.0, wares = "loaf" }]
+awnings = [{ offset = 1.0, width = 2.4 }]

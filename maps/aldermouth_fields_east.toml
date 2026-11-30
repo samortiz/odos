@@ -1,0 +1,230 @@
+# Aldermouth fields, east: generated from the world plan (tools/world_build.py), cell -2,-2; origin -320, -320
+# in world.toml. Tune by hand from here.
+name = "Aldermouth fields, east"
+size = 160
+seed = 7228
+default_ground = "grass"
+scatter = "meadow"
+start = [89.6, 92.4]
+
+[edges]
+nw = { border = "forest" }      # across: aldermouth_fields_north, aldermouth_fields_west
+se = { border = "forest" }      # across: greyspine_north, greyspine
+ne = { border = "forest" }      # across: crowns
+sw = { border = "forest" }      # across: aldermouth
+
+[[area]]                        # Aldermouth fields
+outline = [[2.8, 120], [19, 118], [25.9, 115.9], [37.7, 108.9], [48, 98.5], [58.6, 84.4], [70.9, 66.1], [75.9, 56.1], [78.9, 45.9], [79, 36], [75.8, 25.6], [69.9, 14.4], [61.9, 3.1], [44.2, -16], [-16, -16], [-16, 118.1]]
+ground = "grass"
+scatter = "meadow"
+
+[[area]]                        # the Wealds
+outline = [[153.2, 161.8], [117.9, 176], [176, 176], [176, 157.7]]
+ground = "grass"
+scatter = "parkland"
+
+[[area]]                        # a field
+outline = [[-6, -2], [-6, 28], [16, 28], [16, -2]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[-6, 32], [-6, 62], [16, 62], [16, 32]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a field
+outline = [[-6, 66], [-6, 96], [16, 96], [16, 66]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[20, -2], [20, 28], [42, 28], [42, -2]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a field
+outline = [[20, 32], [20, 62], [42, 62], [42, 32]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[20, 66], [20, 96], [42, 96], [42, 66]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # a ploughed field
+outline = [[46, 32], [46, 62], [68, 62], [68, 32]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # stony ground at the foot of the Crowns
+outline = [[134.3, 33.7], [140.2, 33.2], [148.5, 29.6], [176, 0.9], [176, -16], [145, 16.9], [140.9, 20.3], [136.3, 21.9], [131, 21], [116.5, 10], [94.6, -16], [80.1, -16], [91, -0.6], [108.6, 19], [117.2, 26.6], [124.7, 31.2]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # the Crowns
+outline = [[140.9, 20.3], [175.2, -16], [94.6, -16], [116.5, 10], [131, 21], [136.3, 21.9]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[11.8, 176], [-9.2, 153.4], [-16, 146.5], [-16, 176]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[hill]]
+center = [101, -9]
+radius = 34
+height = 12.6
+
+[[hill]]
+center = [145, -9]
+radius = 34
+height = 13.6
+
+[[view]]
+name = "start"
+at = [89.6, 92.4]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[159.7, 85.3], [165.6, 83.7], [170.9, 85.1], [173.6, 80.5], [173.3, 75.7], [171.2, 72.4], [167.8, 71.5], [165.4, 69], [161.8, 70.2], [159.3, 73.2], [156.1, 75.9], [153.5, 80.6], [156.4, 83.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[109.4, 40.4], [106.8, 33.2], [105.7, 28.5], [100.8, 17.6], [95, 12.6], [90.5, 16.4], [89.3, 22], [87.5, 26.3], [90.5, 37.9], [95.1, 42.5], [106, 44.7]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[169.8, 163.3], [176, 164.1], [176, 150.3], [170.3, 153.8], [164.9, 159.7]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a copse
+outline = [[93.8, 166.7], [98.6, 162.6], [102.2, 158.2], [105, 153.4], [110.5, 146], [108.6, 139.5], [102.7, 138.9], [98.2, 137.4], [93, 140], [88.4, 144.3], [84.4, 150.3], [84.6, 156.7], [83.6, 164.3], [86.5, 170.7]]
+ground = "forest_floor"
+scatter = "mixed_wood"
+
+[[area]]                        # a copse
+outline = [[26.6, 129.9], [26.7, 125.7], [21.4, 122.9], [17.6, 118.2], [10.8, 115.1], [7.1, 118.8], [5.4, 122.4], [7.8, 129.8], [8.6, 134.9], [14.4, 138], [19.8, 137.5], [25.3, 137.6]]
+ground = "forest_floor"
+scatter = "mixed_wood"
+
+# ---- Farms ----------------------------------------------------------------------------------
+# Two farmsteads among the Aldermouth fields, each with a track down to the North Road.
+
+[[place]]                       # Osgod's farm: a cottage by the fields west of the road
+id = "ald_farm_a"
+asset = "str_001"
+at = [46.0, 98.0]
+facing = "se"
+door = { to = "int_ald_farm_a" }
+
+[[road]]                        # its track down to the North Road
+points = [[52, 101], [55, 110], [57, 119]]
+width = 1.2
+ground = "dirt"
+ruts = false
+
+[[place]]                       # Aylmer's farm: a cottage between the fields
+id = "ald_farm_b"
+asset = "str_014"
+at = [58.0, 66.0]
+facing = "sw"
+door = { to = "int_ald_farm_b" }
+
+[[place]]                       # the farm's barn
+asset = "str_004"
+at = [47.0, 66.0]
+facing = "sw"
+
+[[road]]                        # the farm track down to the North Road
+points = [[61.5, 72.5], [63, 90], [66, 104], [67, 111]]
+width = 1.2
+ground = "dirt"
+ruts = false
+
+[[spot]]
+name = "osgod_yard"
+at = [52, 98]
+label = "Osgod's yard"
+
+[[spot]]
+name = "osgod_field"
+at = [56, 106]
+label = "Osgod's field"
+
+[[spot]]
+name = "aylmer_yard"
+at = [58, 72]
+label = "Aylmer's yard"
+
+[[spot]]
+name = "aylmer_field"
+at = [68, 76]
+label = "Aylmer's field"
+
+[[spot]]
+name = "barn"
+at = [47, 71]
+label = "Aylmer's barn"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate; hard in pines at the foot; hard in the Wealds). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # the farm's hens
+kind = "hen"
+count = 4
+at = [55, 75]
+spread = 3
+
+[[spawn]]
+kind = "pig"
+count = 2
+at = [44, 74]
+spread = 2
+
+[[spawn]]
+kind = "sheep"
+count = 5
+at = [10.2, 8.2]
+spread = 5
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [75.2, 26.3]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [10.1, 107.8]
+spread = 10
+
+[[spawn]]
+kind = "goat"
+count = 3
+at = [151.5, 21.4]
+spread = 4
+
+[[spawn]]                       # a bear in the pines at the mountains' foot
+kind = "brown_bear"
+at = [108.6, 41.8]
+spread = 1
+
+[[spawn]]                       # hobgoblins down out of the Crowns, keeping to the pines
+kind = "hobgoblin"
+count = 3
+at = [96.5, 14.5]
+spread = 2
+pack = "crowns_patrol"

@@ -1,0 +1,150 @@
+/* The shop and gift windows (shop.ts, gifts.ts): over the middle of the game view, in the panel's colours. */
+
+.tradewin {
+  --ink: #f3ead0;
+  --dim: #a89a7c;
+  --gold: #ecd27a;
+  --line: #4a3a28;
+  --sq: #231b14;
+  position: fixed; z-index: 12;
+  transform: translate(-50%, -50%);
+  /* width and height follow the game view (shop.ts) */
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  padding: 12px 16px 8px;
+  background: linear-gradient(#211913f7, #17120df7);
+  border: 2px solid #5f4029; border-radius: 6px;
+  box-shadow: 0 10px 40px #000c, inset 0 0 0 1px #000;
+  color: var(--ink);
+  font: 13px/1.35 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  user-select: none;
+}
+.tradewin .dim { color: var(--dim); }
+.tradewin .good { color: #8fdc78; }
+.tradewin .bad { color: #ff7a64; }
+
+.tradewin header { display: flex; align-items: baseline; gap: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.tradewin .who b { font-variant: small-caps; letter-spacing: 0.05em; font-size: 22px; color: var(--gold); font-weight: normal; }
+.tradewin .who small { margin-left: 8px; color: var(--dim); font-size: 13px; }
+.tradewin .mood { font-variant: small-caps; letter-spacing: 0.05em; }
+.tradewin .mood small { font-variant: normal; letter-spacing: 0; color: var(--dim); margin-left: 4px; }
+.tradewin .purse { margin-left: auto; font: bold 14px monospace; }
+.tradewin .x { cursor: pointer; color: var(--dim); font-size: 16px; padding: 0 2px; }
+.tradewin .x:hover { color: var(--gold); }
+.tradewin .greet { margin: 6px 0 0; font-style: italic; color: #d8cdb2; }
+
+.tradewin .coins { white-space: nowrap; }
+.tradewin .coin {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 1px;
+  box-shadow: inset 0 -1px 0 #0006, 0 0 0 1px #000a; vertical-align: 0;
+}
+.tradewin .coin.gold { background: #e8c24a; }
+.tradewin .coin.silver { background: #c9ccc8; }
+.tradewin .coin.copper { background: #c47f5d; }
+
+.tradewin nav { display: flex; gap: 4px; margin: 8px 0 6px; }
+.tradewin .tab {
+  padding: 3px 12px; cursor: pointer; border: 1px solid var(--line); border-radius: 4px;
+  color: var(--dim); background: #1c150f;
+}
+.tradewin .tab:hover { color: var(--ink); }
+.tradewin .tab.on { color: var(--gold); border-color: #7a5a38; background: #2e241a; }
+
+.tradewin .cols {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 1fr 1fr 280px; gap: 12px;
+}
+.tradewin section { display: flex; flex-direction: column; min-height: 0; }
+.tradewin h3 {
+  margin: 0 0 4px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.06em;
+  font-size: 15px; color: var(--gold);
+}
+.tradewin h3 small { font-variant: normal; letter-spacing: 0; color: var(--dim); font-size: 11px; margin-left: 6px; }
+.tradewin .list {
+  flex: 1 1 auto; overflow-y: auto; min-height: 0;
+  background: #120e0a80; border: 1px solid var(--line); border-radius: 4px; padding: 3px;
+  scrollbar-width: thin; scrollbar-color: #5f4029 transparent;
+}
+.tradewin .empty { color: var(--dim); font-style: italic; margin: 10px 8px; }
+
+.tradewin .row {
+  display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 4px;
+  cursor: pointer; border: 1px solid transparent;
+}
+.tradewin .row:hover { background: #2a2018; }
+.tradewin .row.on { background: #33271c; border-color: #7a5a38; }
+.tradewin .row.off { opacity: 0.5; }
+.tradewin .row.off.on { opacity: 0.75; }
+.tradewin .ic {
+  position: relative; flex: 0 0 34px; height: 34px; box-sizing: border-box;
+  background: var(--sq); border: 1px solid var(--line); border-radius: 4px; box-shadow: inset 0 2px 4px #0008;
+  display: flex; align-items: center; justify-content: center;
+}
+.tradewin .ic svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 #000a); }
+.tradewin .qty {
+  position: absolute; right: 2px; bottom: 0;
+  font: bold 10px monospace; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.tradewin .nm { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.tradewin .nm b { font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tradewin .nm small { color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tradewin .nm .up { color: #8fdc78; font-style: normal; }
+.tradewin .pr { flex: 0 0 auto; font: bold 12px monospace; text-align: right; }
+.tradewin .pr.short { color: #ff7a64; }
+.tradewin .pr .no { font: italic 11px Georgia, serif; color: var(--dim); }
+
+.tradewin .detail {
+  overflow-y: auto; padding: 8px 10px;
+  background: #120e0a80; border: 1px solid var(--line); border-radius: 4px;
+  scrollbar-width: thin; scrollbar-color: #5f4029 transparent;
+}
+.tradewin .dhead { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.tradewin .big {
+  flex: 0 0 60px; height: 60px; box-sizing: border-box;
+  background: var(--sq); border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
+  display: flex; align-items: center; justify-content: center;
+}
+.tradewin .big svg { width: 46px; height: 46px; filter: drop-shadow(0 1px 0 #000a); }
+.tradewin .title { display: flex; flex-direction: column; }
+.tradewin .title b { font-weight: normal; font-size: 17px; color: var(--gold); }
+.tradewin .title small { color: var(--dim); }
+.tradewin .stats { margin: 4px 0; }
+.tradewin .text { margin: 6px 0; font-style: italic; color: #d8cdb2; }
+
+.tradewin .trade { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tradewin .each { margin-bottom: 6px; }
+.tradewin .qtyrow { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.tradewin .step {
+  width: 22px; height: 22px; line-height: 20px; text-align: center; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 3px; background: #1c150f; color: var(--ink);
+}
+.tradewin .step:hover { border-color: var(--gold); }
+.tradewin .qtyrow .n { min-width: 28px; text-align: center; font: bold 14px monospace; }
+.tradewin .qtyrow small { color: var(--dim); margin-left: 4px; }
+.tradewin .go {
+  padding: 7px 12px; cursor: pointer; text-align: center; font-size: 15px;
+  font-variant: small-caps; letter-spacing: 0.06em;
+  background: #3a2a1a; border: 1px solid #7a5a38; border-radius: 4px; color: var(--gold);
+}
+.tradewin .go:hover { background: #4a3622; border-color: var(--gold); }
+.tradewin .go.off { opacity: 0.4; cursor: default; }
+.tradewin .go.off:hover { background: #3a2a1a; border-color: #7a5a38; }
+.tradewin .why { margin-top: 4px; color: #ff9a84; font-size: 12px; font-style: italic; }
+
+.tradewin footer { margin-top: 6px; font-size: 12px; min-height: 16px; }
+
+/* A narrow game view: the lists side by side, the details under them. */
+.tradewin.narrow .cols { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(90px, 1fr) auto; }
+.tradewin.narrow .detail {
+  grid-column: 1 / 3; max-height: 260px;
+  display: grid; grid-template-columns: 1fr 210px; gap: 14px; align-items: start;
+}
+.tradewin.narrow .info { min-width: 0; }
+.tradewin.narrow .trade { margin-top: 0; padding-top: 0; border-top: 0; }
+.tradewin.narrow .greet { display: none; }
+
+/* The gift window (gifts.ts): the bag and the chosen item. */
+.tradewin.gift .cols { grid-template-columns: 1fr 280px; }
+.tradewin.gift.narrow .cols { grid-template-columns: 1fr; grid-template-rows: minmax(90px, 1fr) auto; }
+.tradewin.gift.narrow .detail { grid-column: 1; }
+.tradewin .known { font: italic 12px Georgia, serif; }

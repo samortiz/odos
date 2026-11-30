@@ -1,0 +1,14 @@
+# Floorboards: interiors. Boards run along world x; a few are a shade darker.
+generator = "plank_floor"
+
+[materials]
+board = "floorboard"
+board_dark = "floorboard_dark"
+joint = "floor_joint"
+
+[params]
+boards_per_period = 32   # rows across the swatch's repeat: about 21 cm boards
+board_min = 1.2
+board_max = 3.2
+gap = 0.018
+dark_share = 0.3

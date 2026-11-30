@@ -1,0 +1,61 @@
+# General Store: a two-storey timber-framed shop in ochre wash, a counter of wares under a red-and-cream striped awning, a sack sign, crates and sacks outside
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [7, 8]
+
+[materials]
+wall = "limewash_ochre"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "brick"
+chimney_alt = "brick_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "timber_frame"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_green"
+emblem = "burlap"
+emblem_alt = "paint_red"
+cloth = "awning_red"
+cloth_alt = "awning_cream"
+goods = "acorn"
+goods_alt = "berry_red"
+
+[params]
+width = 5.0
+depth = 7.2
+storeys = 2
+storey_height = 2.6
+plinth = 0.3
+jetty = 0.3
+roof_pitch_deg = [46, 50]
+overhang = 0.4
+windows = 2
+
+[options]
+kit = "mixed"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "right"
+chimney_style = "brick"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -2.2 }]
+signs = [{ emblem = "sack", offset = -1.0 }]
+counters = [{ offset = 1.0, width = 2.2, wares = "mixed" }]
+awnings = [{ offset = 1.0, width = 2.6 }]
+dressing = [{ type = "crates", wall = "front", offset = 3.0, out = 0.6 }, { type = "sacks", wall = "right", offset = 0.0, out = 0.45 }]

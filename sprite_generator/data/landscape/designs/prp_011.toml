@@ -1,0 +1,12 @@
+# Deck section: one metre of plank deck for docks and bridges, painted into the ground and
+# walked on. The map compiler lays one per metre along the deck.
+generator = "deck_section"
+deck = true
+
+[materials]
+plank = "weathered_timber"
+beam = "deadwood"
+
+[params]
+width = 3.0
+planks = 5

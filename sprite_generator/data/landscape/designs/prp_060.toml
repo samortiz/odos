@@ -1,0 +1,24 @@
+# Stump: sawn flat, roots spreading.
+generator = "stump"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.28
+
+[materials]
+fungus = "fungus_honey"
+bark = "oak_bark"
+cut = "cut_wood"
+
+[params]
+radius = [0.18, 0.32]
+height = [0.25, 0.5]
+roots = [4, 6]
+fungi = [3, 5]
+fungus_size = 0.09
+
+[options]
+kind = "cut"
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

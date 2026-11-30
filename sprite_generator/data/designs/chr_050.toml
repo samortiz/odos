@@ -1,0 +1,80 @@
+# Dragon: an ancient four-legged winged drake, heavy plated scales of deep oxblood red
+# darkening to near-black along the spine, a ridge of tall bone-coloured spines from crown to
+# tail, a broad wedge-shaped head with two long swept-back horns, molten-gold eyes, an ember
+# glow in the throat, a pale ochre plated belly, great leathery wings with oxblood membranes
+# on long finger bones, heavy clawed feet, and a long tail ending in a spade of bone.
+body = "dragon"
+
+[materials]
+skin = "#6a1e1a"        # deep oxblood scales
+saddle = "#2c1210"      # near-black along the spine
+belly = "#c49a5a"       # pale ochre plates
+wing = "#7a2420"        # oxblood membrane
+finger = "#4a1612"      # the long finger bones
+horn = "#d8ccb0"        # bone
+horn_tip = "#8a7c62"
+eye = "#ffc020"         # molten gold
+nose = "#3a2a22"
+claw = "#2a2420"
+ember = ["#ff6a10", "#ff9a28", "#ffc850", "#fff0a0"]   # coals showing through
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+nose = "nose"
+teeth = "horn"
+
+[[parts]]
+type = "saddle"
+material = "saddle"
+
+[[parts]]
+type = "belly_plates"
+material = "belly"
+
+[[parts]]
+type = "horns"
+style = "swept"
+material = "horn"
+tip = "horn_tip"
+length = 2.6
+thickness = 0.2
+
+[[parts]]
+type = "whip_tail"
+length = 2.6
+thickness = 0.34
+spade = "horn"
+
+[[parts]]
+type = "back_ridge"
+material = "horn"
+tip = "horn_tip"
+
+[[parts]]
+type = "dragon_wings"
+material = "wing"
+finger = "finger"
+span = 3.2
+chord = 1.7
+
+[[parts]]
+type = "claws"
+material = "claw"
+
+[[parts]]
+type = "ember_throat"
+material = "ember"
+
+# A younger forest dragon (for later), and a black one.
+[variants.green]
+skin = "#3e5a2a"
+saddle = "#1c2a14"
+wing = "#4a6a30"
+finger = "#2a3e1c"
+
+[variants.black]
+skin = "#262022"
+saddle = "#100c0e"
+wing = "#3a2e30"
+finger = "#1a1416"

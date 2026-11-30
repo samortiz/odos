@@ -1,0 +1,16 @@
+# Summer grass: a tall meadow tuft with seed heads.
+generator = "seed_grass"
+decor = true
+outline = false
+
+[materials]
+blade = "meadow_grass"
+head = "seed_head"
+
+[params]
+blades = [12, 18]
+stalks = [4, 7]
+height = [0.45, 0.7]
+spread = [0.08, 0.14]
+lean_deg = [15, 35]
+head_length = [0.07, 0.11]

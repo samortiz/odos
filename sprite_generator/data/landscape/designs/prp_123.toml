@@ -1,0 +1,12 @@
+# Bones of carried-off livestock, some scorched black: a horned skull, a rib cage, long bones.
+generator = "bones"
+decor = true
+
+[materials]
+bone = "old_bone"
+char = "charred_bone"
+
+[params]
+spread = [1.2, 1.6]
+ribs = [0, 1]
+long_bones = [3, 5]

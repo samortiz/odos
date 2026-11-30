@@ -1,0 +1,17 @@
+# Dandelions: a flat rosette with yellow heads.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+stem = "weed_leaf"
+head = "flower_yellow"
+
+[params]
+leaves = [7, 10]
+leaf_length = [0.14, 0.2]
+leaf_width = 0.05
+leaf_rise_deg = [8, 20]
+heads = [2, 4]
+head_height = [0.1, 0.18]
+head_size = 0.035

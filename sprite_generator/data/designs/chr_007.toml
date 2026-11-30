@@ -1,0 +1,61 @@
+# Farm dog: a shaggy brown-and-cream herding dog.
+body = "farm_dog"
+
+[materials]
+skin = "#6e4c30"        # walnut brown
+fur_light = "#e0d2b4"   # cream chest, muzzle, belly
+fur_dark = "#4a3222"    # darker saddle
+ear_inner = "#a07a68"
+eye = "#5a3418"
+claw = "#3a3430"
+teeth = "#e6dec6"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.9
+spread_deg = 25
+droop_deg = 55          # half-folded
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "ruff"
+material = "fur_light"
+size = 0.9
+
+[[parts]]
+type = "saddle"
+material = "fur_dark"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+tip = "fur_light"
+length = 0.36
+thickness = 0.055
+droop_deg = 45
+
+[[parts]]
+type = "claws"
+material = "claw"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.black_and_white]
+skin = "#2a2624"
+fur_dark = "#1e1b19"
+
+[variants.golden]
+skin = "#b88a4e"
+fur_dark = "#8a6436"

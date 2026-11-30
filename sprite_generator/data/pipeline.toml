@@ -1,0 +1,548 @@
+# CHARACTER PIPELINE: the list of characters in production and where each one is.
+#
+#   See status:   .venv/bin/python scripts/character_pipeline.py status
+#   Do the work:  .venv/bin/python scripts/character_pipeline.py run
+#
+# Fields
+#   name           Display name
+#   state          Where the character is in the pipeline (see below)
+#   prompt         Detailed description of the look; the design file is written from it
+#   animations     Animations this character needs, kept separate from the prompt
+#   sprite_sheet   The sheet's file name: <id>_<name>.png; its JSON takes the same name
+#   animation_set  The animations and states it uses, from render.toml
+#   last_result    Written by the pipeline
+#
+# States
+#   design     Write data/designs/<id>.toml from the prompt (kit parts only). run then
+#              checks it and moves to build
+#   build      run builds the sprite sheet into output/characters/final and the GIFs for
+#              checking it into output/characters/review/<id>, then moves to done
+#   done       Finished. To change it, edit the design and set state = "design" or "build"
+#
+# To add a character, copy this template and remove the leading # marks:
+#
+# [characters.chr_005]
+# name = "Goblin Shaman"
+# state = "design"
+# prompt = "Goblin shaman, green skin, bone-white face paint, ragged hide robe, hood with a long point, gnarled staff topped with a glowing green orb"
+# animations = ["idle", "walk", "attack with staff", "injured", "death"]
+# sprite_sheet = "chr_005_goblin_shaman.png"
+# animation_set = "goblin_club"
+# last_result = ""
+
+[characters.chr_001]
+name = "The Explorer"
+state = "done"
+prompt = "a weathered northern European wayfarer with medium brown hair and short beard, madder-red wool shoulder cape, woad-blue belted wool tunic with brass buttons and a linen hem, walnut wool hose with leather cross-garters, pointed leather turnshoes, a scabbarded sword, a drawstring purse, and a wooden back-frame carrying a tied hemp sack, rolled wool blanket"
+animations = ["idle", "walk", "run", "draw sword", "guard", "walk with sword", "run with sword", "sword swing", "sheathe sword", "injured", "death", "crouch", "sneak"]
+sprite_sheet = "chr_001_explorer.png"
+animation_set = "humanoid_sword"
+last_result = "Built final/chr_001_explorer.png; GIFs in review/chr_001_explorer/"
+
+[characters.chr_002]
+name = "Goblin"
+state = "done"
+prompt = "Goblin, green skin, wiry build, large pointed ears, wearing a ragged hide tunic, carrying one knobbly wooden club"
+animations = ["idle", "walk", "attack with club", "injured", "death"]
+sprite_sheet = "chr_002_goblin.png"
+animation_set = "goblin_club"
+last_result = "Built final/chr_002_goblin.png; GIFs in review/chr_002_goblin/"
+
+[characters.chr_003]
+name = "Gray Wolf"
+state = "done"
+prompt = "Gray wolf, lean four-legged hunter, weathered gray-brown fur with a darker saddle and tail tip, pale throat, belly, and muzzle, thick neck ruff, upright pointed ears, amber eyes, bushy drooping tail"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_003_gray_wolf.png"
+animation_set = "beast"
+last_result = "Built final/chr_003_gray_wolf.png; GIFs in review/chr_003_gray_wolf/"
+
+[characters.chr_004]
+name = "Giant Spider"
+state = "done"
+prompt = "Giant cave spider the size of a pony, eight long legs with high knees, dark brown chitin, large rounded abdomen with bone-pale chevron markings, paler bands at the leg joints, coarse bristles, red-glowing eyes, pale curved fangs"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_004_giant_spider.png"
+animation_set = "spider"
+last_result = "Built final/chr_004_giant_spider.png; GIFs in review/chr_004_giant_spider/"
+
+# ---------------------------------------------------------------------------------------
+# Neutral animals (chr_005 to chr_024): farm stock, pets, and wildlife that flee or
+# ignore the player rather than hunt them. Four-legged animals use the quadruped form and
+# the beast set. Birds name a "bird" animation set that does not exist yet: they wait in
+# design until an avian body form and its set are added to the kit.
+# ---------------------------------------------------------------------------------------
+
+[characters.chr_005]
+name = "Brown Hare"
+state = "done"
+prompt = "Wild brown hare, small and lean, tawny-brown coat flecked darker along the back, cream-white belly and throat, very long upright ears with black tips, large dark eyes set high on the head, short pale muzzle, long hind legs and short forelegs, short fluffy tail white underneath"
+animations = ["idle", "hop", "bolt away", "injured", "death"]
+sprite_sheet = "chr_005_brown_hare.png"
+animation_set = "hare"
+last_result = "Built final/chr_005_brown_hare.png; GIFs in review/chr_005_brown_hare/"
+
+[characters.chr_006]
+name = "Red Fox"
+state = "done"
+prompt = "Wild red fox, small slender wolf-like build, rust-orange coat with a darker saddle, white throat, chest, and muzzle, black lower legs, tall pointed ears with black backs, amber eyes, narrow snout, long bushy tail with a white tip"
+animations = ["idle", "walk", "run", "injured", "death"]
+sprite_sheet = "chr_006_red_fox.png"
+animation_set = "beast"
+last_result = "Built final/chr_006_red_fox.png; GIFs in review/chr_006_red_fox/"
+
+[characters.chr_007]
+name = "Farm Dog"
+state = "done"
+prompt = "Tame shaggy farm and herding dog, medium build, walnut-brown and cream coat with a darker saddle, pale chest and muzzle, half-folded ears, brown eyes, thick neck ruff, plumed tail carried low, a plain undyed leather collar"
+animations = ["idle", "walk", "run", "bark", "injured", "death"]
+sprite_sheet = "chr_007_farm_dog.png"
+animation_set = "beast"
+last_result = "Built final/chr_007_farm_dog.png; GIFs in review/chr_007_farm_dog/"
+
+[characters.chr_008]
+name = "Draft Horse"
+state = "done"
+prompt = "Tame heavy draft horse, tall deep-chested body on long sturdy legs, bay-brown coat with a black mane and tail, white blaze down the face, shaggy white feathering over the hooves, small upright ears, long head with a broad muzzle, plain leather halter with a brass ring"
+animations = ["idle", "walk", "trot", "gallop", "rear and kick", "injured", "death"]
+sprite_sheet = "chr_008_draft_horse.png"
+animation_set = "grazer"
+last_result = "Built final/chr_008_draft_horse.png; GIFs in review/chr_008_draft_horse/"
+
+[characters.chr_009]
+name = "Hen"
+state = "done"
+prompt = "Tame farmyard hen, plump round body on short yellow legs with clawed toes, speckled russet-brown feathers with cream edges, red comb and wattles, short yellow beak, folded wings, short upturned tail feathers"
+animations = ["idle", "walk", "peck the ground", "flap and run", "injured", "death"]
+sprite_sheet = "chr_009_hen.png"
+animation_set = "fowl"
+last_result = "Built final/chr_009_hen.png; GIFs in review/chr_009_hen/"
+
+[characters.chr_010]
+name = "Pig"
+state = "done"
+prompt = "Tame farm pig, barrel-shaped body on short legs, pinkish hide mottled with muddy gray-brown patches and sparse bristles, flat round snout, small eyes, floppy forward-folding ears, short thin curled tail, small hooves"
+animations = ["idle", "walk", "trot", "root in the dirt", "injured", "death"]
+sprite_sheet = "chr_010_pig.png"
+animation_set = "grazer"
+last_result = "Built final/chr_010_pig.png; GIFs in review/chr_010_pig/"
+
+[characters.chr_011]
+name = "Seagull"
+state = "done"
+prompt = "Wild harbor seagull, white head and body, pale ash-gray back and wings with black wingtips spotted white, stout yellow hooked beak with a red spot, pale yellow eyes, pink webbed feet"
+animations = ["idle", "walk", "peck", "take off", "fly", "land", "injured", "death"]
+sprite_sheet = "chr_011_seagull.png"
+animation_set = "bird"
+last_result = "Built final/chr_011_seagull.png; GIFs in review/chr_011_seagull/"
+
+[characters.chr_012]
+name = "Skylark"
+state = "done"
+prompt = "Wild skylark, small sparrow-sized songbird, streaked buff-brown back and wings, pale cream breast with fine dark streaks, short crest on the crown, thin pale beak, white edges on the tail"
+animations = ["idle", "hop", "peck", "take off", "fly", "land", "injured", "death"]
+sprite_sheet = "chr_012_skylark.png"
+animation_set = "bird"
+last_result = "Built final/chr_012_skylark.png; GIFs in review/chr_012_skylark/"
+
+[characters.chr_013]
+name = "Badger"
+state = "done"
+prompt = "Wild badger, low wide body on short powerful legs, grizzled silver-gray coat, black legs and underbelly, white head with two bold black stripes running from the nose over the eyes to the small rounded ears, long pointed snout, long digging claws, short thin tail"
+animations = ["idle", "walk", "run", "snap when cornered", "injured", "death"]
+sprite_sheet = "chr_013_badger.png"
+animation_set = "beast"
+last_result = "Built final/chr_013_badger.png; GIFs in review/chr_013_badger/"
+
+[characters.chr_014]
+name = "Skunk"
+state = "done"
+prompt = "Wild skunk, small low body on short legs, glossy black fur, thin white stripe on the forehead and two broad white stripes running down the back to the tail, small rounded ears, dark eyes, pointed snout, very large plumed black-and-white tail carried high"
+animations = ["idle", "walk", "run", "tail-raise spray", "injured", "death"]
+sprite_sheet = "chr_014_skunk.png"
+animation_set = "critter"
+last_result = "Built final/chr_014_skunk.png; GIFs in review/chr_014_skunk/"
+
+[characters.chr_015]
+name = "Goat"
+state = "done"
+prompt = "Tame nanny goat, wiry medium body on slender legs, shaggy cream-white coat with a walnut-brown saddle, short swept-back horns, sideways ears, amber eyes with bar pupils, chin beard, short upturned tail, small dark hooves, a rope collar with a small iron bell"
+animations = ["idle", "walk", "run", "head-butt", "injured", "death"]
+sprite_sheet = "chr_015_goat.png"
+animation_set = "horned"
+last_result = "Built final/chr_015_goat.png; GIFs in review/chr_015_goat/"
+
+[characters.chr_016]
+name = "Sheep"
+state = "done"
+prompt = "Tame sheep, round body in a thick undyed cream fleece, thin dark gray legs and face with no wool, sideways drooping ears, dark eyes, short tail, small dark hooves"
+animations = ["idle", "walk", "run", "graze", "injured", "death"]
+sprite_sheet = "chr_016_sheep.png"
+animation_set = "grazer"
+last_result = "Built final/chr_016_sheep.png; GIFs in review/chr_016_sheep/"
+
+[characters.chr_017]
+name = "Milk Cow"
+state = "done"
+prompt = "Tame milk cow, large heavy body on sturdy legs, red-brown coat with irregular cream patches, pale muzzle, short curved horns, sideways ears, dark eyes, long thin tail with a dark tuft, cloven hooves, a leather strap collar with a wooden bell"
+animations = ["idle", "walk", "trot", "graze", "injured", "death"]
+sprite_sheet = "chr_017_milk_cow.png"
+animation_set = "grazer"
+last_result = "Built final/chr_017_milk_cow.png; GIFs in review/chr_017_milk_cow/"
+
+[characters.chr_018]
+name = "Barn Cat"
+state = "done"
+prompt = "Tame barn cat, small lithe body, tabby coat of gray-brown with darker stripes and saddle, pale chest, belly, and muzzle, upright pointed ears, green eyes, long thin tail with dark rings and a dark tip"
+animations = ["idle", "walk", "run", "pounce", "injured", "death"]
+sprite_sheet = "chr_018_barn_cat.png"
+animation_set = "beast"
+last_result = "Built final/chr_018_barn_cat.png; GIFs in review/chr_018_barn_cat/"
+
+[characters.chr_019]
+name = "Donkey"
+state = "done"
+prompt = "Tame pack donkey, compact sturdy body on slim legs, dusty gray-brown coat with a dark stripe along the back, pale belly and muzzle, very long upright ears, short stiff dark mane, thin tail with a dark tuft, small hooves, plain leather halter"
+animations = ["idle", "walk", "trot", "kick", "injured", "death"]
+sprite_sheet = "chr_019_donkey.png"
+animation_set = "grazer"
+last_result = "Built final/chr_019_donkey.png; GIFs in review/chr_019_donkey/"
+
+[characters.chr_020]
+name = "Duck"
+state = "done"
+prompt = "Tame farm duck, plump body on short orange webbed feet, mallard-like drake colours: glossy green head, white neck ring, chestnut breast, gray-brown body, flat yellow-orange bill, short curled tail feathers"
+animations = ["idle", "waddle", "peck", "take off", "fly", "land", "injured", "death"]
+sprite_sheet = "chr_020_duck.png"
+animation_set = "waterbird"
+last_result = "Built final/chr_020_duck.png; GIFs in review/chr_020_duck/"
+
+[characters.chr_021]
+name = "Red Deer Hind"
+state = "done"
+prompt = "Wild red deer hind, tall slender body on long thin legs, warm red-brown coat, cream-buff rump patch and belly, large upright ears with pale insides, dark eyes, slender pale muzzle, short tail, small cloven hooves, no antlers"
+animations = ["idle", "walk", "run", "graze", "injured", "death"]
+sprite_sheet = "chr_021_red_deer_hind.png"
+animation_set = "deer"
+last_result = "Built final/chr_021_red_deer_hind.png; GIFs in review/chr_021_red_deer_hind/"
+
+[characters.chr_024]
+name = "River Otter"
+state = "done"
+prompt = "Wild river otter, long low sleek body on short legs, glossy dark walnut-brown fur, paler cream-gray throat and chest, small rounded ears, dark eyes, broad flat head with a blunt muzzle and whiskers, thick tapering tail"
+animations = ["idle", "walk", "run", "swim", "injured", "death"]
+sprite_sheet = "chr_024_river_otter.png"
+animation_set = "swimmer"
+last_result = "Built final/chr_024_river_otter.png; GIFs in review/chr_024_river_otter/"
+
+[characters.chr_025]
+name = "Riding Horse"
+state = "done"
+prompt = "Tame riding horse, lighter and finer-legged than the draft horse, chestnut coat with a flaxen mane and tail, white socks on the hind legs, white star on the forehead, small alert ears, refined head, a worn leather saddle with a woad-blue wool saddle cloth, leather bridle and reins with iron rings"
+animations = ["idle", "walk", "trot", "gallop", "rear", "injured", "death"]
+sprite_sheet = "chr_025_riding_horse.png"
+animation_set = "grazer"
+last_result = "Built final/chr_025_riding_horse.png; GIFs in review/chr_025_riding_horse/"
+
+[characters.chr_026]
+name = "Red Deer Stag"
+state = "done"
+prompt = "Wild red deer stag, tall powerful body on long legs, rich red-brown coat darker on the neck and legs, shaggy dark brown neck mane, cream-buff rump patch, large branching antlers with many tines, upright ears, dark eyes, short tail, cloven hooves"
+animations = ["idle", "walk", "run", "graze", "antler charge when cornered", "injured", "death"]
+sprite_sheet = "chr_026_red_deer_stag.png"
+animation_set = "deer_horned"
+last_result = "Built final/chr_026_red_deer_stag.png; GIFs in review/chr_026_red_deer_stag/"
+
+# ---------------------------------------------------------------------------------------
+# Townsfolk (chr_027 to chr_032): the people of Millbrook. Unarmed humans on the villager
+# set; each design lists colour variants so a village of them does not look cloned.
+# ---------------------------------------------------------------------------------------
+
+[characters.chr_027]
+name = "Farmer"
+state = "done"
+prompt = "Millbrook smallholder, weathered man with a short brown beard, low-crowned wide-brimmed straw hat with a leather band, faded woad-blue wool tunic over undyed linen shirt sleeves, walnut wool hose bound below the knee with linen, short leather turnshoes, a leather belt and drawstring purse"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+sprite_sheet = "chr_027_farmer.png"
+animation_set = "villager"
+last_result = "Built final/chr_027_farmer.png; GIFs in review/chr_027_farmer/"
+
+[characters.chr_028]
+name = "Goodwife"
+state = "done"
+prompt = "Millbrook housewife, a long woad-blue wool kirtle to the ankles with long sleeves and linen cuffs, a close white linen coif over her hair, an undyed linen apron tied at the waist, a small leather purse, low turnshoes"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+sprite_sheet = "chr_028_goodwife.png"
+animation_set = "villager"
+last_result = "Built final/chr_028_goodwife.png; GIFs in review/chr_028_goodwife/"
+
+[characters.chr_029]
+name = "Blacksmith"
+state = "done"
+prompt = "Village blacksmith, broad dark beard, short hair, heavy dark leather bib apron over a dark wool tunic, undyed linen sleeves cut short at the elbow, leather bracers with iron studs, a belt with an iron buckle, tall leather boots"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+sprite_sheet = "chr_029_blacksmith.png"
+animation_set = "villager"
+last_result = "Built final/chr_029_blacksmith.png; GIFs in review/chr_029_blacksmith/"
+
+[characters.chr_030]
+name = "Village Elder"
+state = "done"
+prompt = "Old man of the village, long white beard, knee-length undyed brown wool tunic over dark grey wool hose, moss-green wool cloak with a linen-lined pointed hood and a brass clasp, a leather belt and purse, soft low shoes"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+sprite_sheet = "chr_030_village_elder.png"
+animation_set = "villager"
+last_result = "Built final/chr_030_village_elder.png; GIFs in review/chr_030_village_elder/"
+
+[characters.chr_031]
+name = "Village Maid"
+state = "done"
+prompt = "Young village woman, chestnut hair in one long braid tied with a red ribbon, madder-brown wool bodice laced with linen, undyed linen shirt sleeves, long weld-yellow wool skirt to the ankles, low turnshoes"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+sprite_sheet = "chr_031_village_maid.png"
+animation_set = "villager"
+last_result = "Built final/chr_031_village_maid.png; GIFs in review/chr_031_village_maid/"
+
+[characters.chr_032]
+name = "Village Child"
+state = "done"
+prompt = "Village child of about eight, short tousled brown hair, short weld-yellow wool tunic with long sleeves, a plain leather belt, walnut wool hose, small leather turnshoes"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+sprite_sheet = "chr_032_village_child.png"
+animation_set = "villager"
+last_result = "Built final/chr_032_village_child.png; GIFs in review/chr_032_village_child/"
+
+[characters.chr_033]
+name = "Explorer Riding"
+state = "done"
+prompt = "the Explorer (chr_001) on horseback: seated in the saddle of the riding horse, reins in both hands, feet in the stirrups; the horse is the riding horse's own sheet, drawn under this one by the game"
+animations = ["standing idle", "sit the horse", "ride at a walk", "ride at a gallop"]
+sprite_sheet = "chr_033_explorer_riding.png"
+animation_set = "rider"
+last_result = ""
+
+# ---------------------------------------------------------------------------------------
+# More enemies: goblins with other weapons and their chief, the wolves' pack leader, and
+# spiders smaller and larger than the giant spider. Wolves and goblins also have colour
+# variants in their designs.
+# ---------------------------------------------------------------------------------------
+
+[characters.chr_034]
+name = "Goblin Swordsman"
+state = "done"
+prompt = "Goblin warrior, green skin, wiry build, large pointed ears, ragged hide vest over a leather loincloth, close leather cap, leather bracer on the sword arm, small battered round shield of planks with a rusty rim, a notched iron short sword"
+animations = ["idle", "walk", "sword slash", "injured", "death"]
+sprite_sheet = "chr_034_goblin_swordsman.png"
+animation_set = "goblin_sword"
+last_result = "Built final/chr_034_goblin_swordsman.png; GIFs in review/chr_034_goblin_swordsman/"
+
+[characters.chr_035]
+name = "Goblin Archer"
+state = "done"
+prompt = "Goblin archer, green skin, lean build, large pointed ears, walnut-brown wool hood with a long point, leather loincloth and belt, bare feet with shin wraps, leather bracer on the bow arm, a leather quiver of crow-fletched arrows on the back, a short wooden bow"
+animations = ["idle with bow", "walk", "draw and loose an arrow", "injured", "death"]
+sprite_sheet = "chr_035_goblin_archer.png"
+animation_set = "goblin_bow"
+last_result = "Built final/chr_035_goblin_archer.png; GIFs in review/chr_035_goblin_archer/"
+
+[characters.chr_036]
+name = "Goblin Chief"
+state = "done"
+prompt = "Goblin chief, big and heavy, a fifth taller than its warriors, green skin, large pointed ears, crested iron helm with a nasal and a gold spike, iron pauldrons with brass rivets, laced leather vest, madder-red cloak of rank with a gold clasp, hide loincloth, leather bracers, a great iron-bladed axe"
+animations = ["idle", "walk", "overhead axe blow", "injured", "death"]
+sprite_sheet = "chr_036_goblin_chief.png"
+animation_set = "goblin_club"
+last_result = "Built final/chr_036_goblin_chief.png; GIFs in review/chr_036_goblin_chief/"
+
+[characters.chr_037]
+name = "Wolf Chief"
+state = "done"
+prompt = "Pack leader wolf, a quarter bigger than a gray wolf and deep in the chest, charcoal fur with a darker saddle, a heavy silver ruff, silver muzzle and belly, upright ears, burning gold eyes, bushy tail"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_037_wolf_chief.png"
+animation_set = "beast"
+last_result = "Built final/chr_037_wolf_chief.png; GIFs in review/chr_037_wolf_chief/"
+
+[characters.chr_038]
+name = "Cave Spider"
+state = "done"
+prompt = "Cave spider the size of a cat, the giant spider's lesser kin, gray-brown chitin, pale spots on the abdomen, paler leg bands, bristles, amber-glowing eyes, pale fangs"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_038_cave_spider.png"
+animation_set = "spider"
+last_result = "Built final/chr_038_cave_spider.png; GIFs in review/chr_038_cave_spider/"
+
+[characters.chr_039]
+name = "Brood Mother"
+state = "done"
+prompt = "Enormous old spider, half again a giant spider's size, glossy black chitin, swollen abdomen marked with crimson chevrons, dark red leg bands, bristles, cluster of violet-glowing eyes, pale curved fangs"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_039_brood_mother.png"
+animation_set = "spider"
+last_result = "Built final/chr_039_brood_mother.png; GIFs in review/chr_039_brood_mother/"
+
+# ---------------------------------------------------------------------------------------
+# Phase 2 foes (TODO-odos.md): on the current kit with small additions.
+# ---------------------------------------------------------------------------------------
+
+[characters.chr_042]
+name = "Brown Bear"
+state = "done"
+prompt = "Brown bear, huge and heavy, shaggy dark brown coat paler and grizzled at the shoulders, a muscular shoulder hump, small rounded ears, a broad face with a long muzzle, small dark eyes, long pale claws"
+animations = ["idle", "walk", "run", "rear up and maul", "injured", "death"]
+sprite_sheet = "chr_042_brown_bear.png"
+animation_set = "bear"
+last_result = "Built final/chr_042_brown_bear.png; GIFs in review/chr_042_brown_bear/"
+
+[characters.chr_044]
+name = "Giant Rat"
+state = "done"
+prompt = "Giant rat the size of a terrier, mangy brown-gray fur with bald patches, long naked pink tail, pink ears and feet, yellow chisel teeth, beady red-black eyes"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_044_giant_rat.png"
+animation_set = "beast"
+last_result = "Built final/chr_044_giant_rat.png; GIFs in review/chr_044_giant_rat/"
+
+[characters.chr_046]
+name = "Giant Scorpion"
+state = "done"
+prompt = "Giant scorpion as long as a pony, sand-ochre armour plates with dark brown edges, two big crushing pincers held forward, eight legs, a segmented tail curled high over the back ending in a black barbed stinger, tiny black eyes"
+animations = ["idle", "walk", "run", "pincer snap", "sting", "injured", "death"]
+sprite_sheet = "chr_046_giant_scorpion.png"
+animation_set = "scorpion"
+last_result = "Built final/chr_046_giant_scorpion.png; GIFs in review/chr_046_giant_scorpion/"
+
+[characters.chr_049]
+name = "Ogre"
+state = "done"
+prompt = "Ogre, a huge fat brute of two and a half metres, pale yellowish skin, a big round belly over a broad leather belt with a brass buckle, a bald lumpy head with tiny ears, an underbite with two tusks, small piggy eyes, patched hide breeches, iron shackle cuffs on its wrists, carrying a great iron-studded wooden maul"
+animations = ["idle", "walk", "overhead smash", "stomp", "injured", "death"]
+sprite_sheet = "chr_049_ogre.png"
+animation_set = "brute"
+last_result = "Built final/chr_049_ogre.png; GIFs in review/chr_049_ogre/"
+
+[characters.chr_052]
+name = "Brigand Cutthroat"
+state = "done"
+prompt = "Brigand, a lean human outlaw in a patched dark green hooded cloak, a scarf over the lower face, a padded leather jerkin, worn wool hose, soft boots, and a long knife in each hand"
+animations = ["idle", "walk", "run", "stab", "dodge roll", "injured", "death"]
+sprite_sheet = "chr_052_brigand.png"
+animation_set = "brigand"
+last_result = "Built final/chr_052_brigand.png; GIFs in review/chr_052_brigand/"
+
+[characters.chr_053]
+name = "Brigand Crossbowman"
+state = "done"
+prompt = "Brigand crossbowman, a stocky human outlaw in a dented kettle hat, a padded gambeson, a woad-blue hood, leather bracers, a bolt case at the hip, and a heavy wooden crossbow with a steel prod"
+animations = ["idle", "walk", "run", "shoot", "reload", "injured", "death"]
+sprite_sheet = "chr_053_brigand_crossbowman.png"
+animation_set = "crossbow"
+last_result = "Built final/chr_053_brigand_crossbowman.png; GIFs in review/chr_053_brigand_crossbowman/"
+
+[characters.chr_054]
+name = "Hobgoblin Spearman"
+state = "done"
+prompt = "Hobgoblin, the goblins' bigger disciplined kin, man-height, red-orange skin, black hair in a topknot, a stern flat face, a lacquered oxblood leather cuirass, an iron cap, a tall oval shield painted with a black eye, and a long spear"
+animations = ["idle", "walk", "spear thrust", "injured", "death"]
+sprite_sheet = "chr_054_hobgoblin.png"
+animation_set = "spear"
+last_result = "Built final/chr_054_hobgoblin.png; GIFs in review/chr_054_hobgoblin/"
+
+[characters.chr_058]
+name = "Stone Golem"
+state = "done"
+prompt = "Stone golem, a hulking figure of rough fitted granite blocks, a small blocky head with two glowing amber rune-eyes, a glowing amber rune carved in the chest, mossy shoulders, huge fists of stone, and the stubs of broken iron bands around the arms"
+animations = ["idle", "walk", "overhead smash", "ground slam", "injured", "death"]
+sprite_sheet = "chr_058_stone_golem.png"
+animation_set = "brute"
+last_result = "Built final/chr_058_stone_golem.png; GIFs in review/chr_058_stone_golem/"
+
+[characters.chr_041]
+name = "Cougar"
+state = "done"
+prompt = "Mountain lion, long lean tawny cat with a small round head, black-tipped ears and tail tip, pale muzzle, chin and belly, heavy forelegs, a long thick tail held low, pale green-gold eyes"
+animations = ["idle", "walk", "run", "bite", "pounce", "injured", "death"]
+sprite_sheet = "chr_041_cougar.png"
+animation_set = "big_cat"
+last_result = "Built final/chr_041_cougar.png; GIFs in review/chr_041_cougar/"
+
+[characters.chr_043]
+name = "Wild Boar"
+state = "done"
+prompt = "Wild boar, wedge-shaped and heavy at the front, coarse bristly dark gray-brown coat with a stiff crest of bristles along the spine, long narrow snout with a flat pink-gray snout disc, small eyes, short upright ears, curved yellowish tusks, thin tail with a tuft"
+animations = ["idle", "walk", "trot", "run", "root in the dirt", "gore", "charge", "injured", "death"]
+sprite_sheet = "chr_043_wild_boar.png"
+animation_set = "boar"
+last_result = "Built final/chr_043_wild_boar.png; GIFs in review/chr_043_wild_boar/"
+
+[characters.chr_048]
+name = "Troll"
+state = "done"
+prompt = "Forest troll, three metres tall, hunched and long-armed with knuckles near the ground, gray-green hide like wet bark, patches of moss and lichen on the shoulders, a long drooping nose, small deep-set yellow eyes, tusks jutting from the lower jaw, stringy dark hair, a hide loincloth, and a whole young tree trunk as a club"
+animations = ["idle", "walk", "overhead smash", "throw a boulder", "injured", "death"]
+sprite_sheet = "chr_048_troll.png"
+animation_set = "troll"
+last_result = "Built final/chr_048_troll.png; GIFs in review/chr_048_troll/"
+
+[characters.chr_055]
+name = "Goblin Shaman"
+state = "done"
+prompt = "Goblin shaman, old and wizened, green skin, bone-white face paint, a ragged hide robe hung with feathers and small bones, a hood with a long point, a necklace of teeth, and a gnarled staff topped with a glowing green orb"
+animations = ["idle", "walk", "staff blow", "cast", "injured", "death"]
+sprite_sheet = "chr_055_goblin_shaman.png"
+animation_set = "shaman"
+last_result = "Built final/chr_055_goblin_shaman.png; GIFs in review/chr_055_goblin_shaman/"
+
+[characters.chr_047]
+name = "Mire Toad"
+state = "done"
+prompt = "Enormous warty mire toad the size of a calf, squat and wide, mottled olive and mud-brown skin with darker warts, a pale yellow throat, a wide mouth, bulging golden eyes with horizontal pupils, short thick forelegs and folded hind legs"
+animations = ["idle", "walk (hop)", "bite", "tongue", "injured", "death"]
+sprite_sheet = "chr_047_mire_toad.png"
+animation_set = "toad"
+last_result = "Built final/chr_047_mire_toad.png; GIFs in review/chr_047_mire_toad/"
+
+[characters.chr_040]
+name = "Adder"
+state = "done"
+prompt = "Adder, a short thick venomous snake about 0.7 m long, gray-brown with a bold dark zigzag down the back, a dark V on the head, copper-red eyes with slit pupils, a pale belly, and a flickering black tongue"
+animations = ["idle (coiled, tongue flicks)", "slither", "strike", "injured", "death"]
+sprite_sheet = "chr_040_adder.png"
+animation_set = "serpent"
+last_result = "Built final/chr_040_adder.png; GIFs in review/chr_040_adder/"
+
+[characters.chr_056]
+name = "Will-o'-the-Wisp"
+state = "done"
+prompt = "Will-o'-the-wisp, a small floating orb of pale blue-white witch-light with a brighter core, trailing faint motes, with no body at all"
+animations = ["idle (bob)", "drift", "flare (attack)", "cast", "injured (flicker)", "death (fade)"]
+sprite_sheet = "chr_056_wisp.png"
+animation_set = "wisp"
+last_result = "Built final/chr_056_wisp.png; GIFs in review/chr_056_wisp/"
+
+[characters.chr_045]
+name = "Cave Bat"
+state = "done"
+prompt = "Large cave bat with a 1 m wingspan, leathery dark brown wings with visible finger bones, a furry russet-brown body, big upright ears, a pug face, tiny bright eyes, pale fangs"
+animations = ["idle (hovering)", "fly", "bite in the air", "injured", "death (falling)"]
+sprite_sheet = "chr_045_cave_bat.png"
+animation_set = "bat"
+last_result = "Built final/chr_045_cave_bat.png; GIFs in review/chr_045_cave_bat/"
+
+[characters.chr_059]
+name = "Wyvern"
+state = "done"
+prompt = "Wyvern, a lean two-legged winged drake about five metres from snout to tail, scales of dull bronze-green fading to a pale cream belly, leathery wings of dark green membrane on long finger bones (its forelimbs), a long neck and narrow horned head with a row of spines down the back, burning orange eyes, and a long whip tail ending in a barbed venomous stinger"
+animations = ["idle", "walk", "bite", "tail sting", "take off", "fly", "swoop", "land", "injured", "death", "death in flight"]
+sprite_sheet = "chr_059_wyvern.png"
+animation_set = "wyvern"
+last_result = "Built final/chr_059_wyvern.png; GIFs in review/chr_059_wyvern/"
+
+[characters.chr_050]
+name = "Dragon"
+state = "done"
+prompt = "Dragon, an ancient four-legged winged drake some nine metres from snout to tail, heavy plated scales of deep oxblood red darkening to near-black along the spine, a ridge of tall bone-coloured spines from the crown to the tail, a broad wedge-shaped head with two long swept-back horns and a bony brow, molten-gold eyes, smoke curling from the nostrils and a dull ember glow in the throat, a pale ochre plated belly, great leathery wings with oxblood membranes on long finger bones, heavy clawed feet, and a long tail ending in a spade of bone"
+animations = ["idle", "walk", "bite", "claw swipe", "fire breath", "tail sweep", "rear and slam", "take off", "fly", "fire pass in flight", "land", "injured", "death", "death in flight"]
+sprite_sheet = "chr_050_dragon.png"
+animation_set = "dragon"
+last_result = "Built final/chr_050_dragon.png; GIFs in review/chr_050_dragon/"

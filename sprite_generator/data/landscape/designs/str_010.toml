@@ -1,0 +1,22 @@
+# Fell: a low, rounded hill of brown-grey rock, turf and heather on its tops, no snow.
+generator = "mountain"
+fade_behind = true
+
+[structure]
+footprint = [15, 13]
+inset = 1.0
+
+[materials]
+rock = "fell_rock"
+snow = "fell_turf"
+scree = "stone"
+cave = "cave_dark"
+
+[params]
+width = 14
+depth = 12
+height = [5, 7]
+peaks = 3
+roughness = [0.12, 0.17]
+snow_line = 0.3
+scree = 20

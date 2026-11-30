@@ -1,0 +1,256 @@
+# The Millbrook Arms (vale_03, place hall): the village alehouse, where Millbrook gathers of
+# an evening. A flagstone floor under stone walls; the bar along the north-east wall with the
+# tap barrels and shelves of cups behind it, the great hearth on the north-west wall, and
+# long tables. Maud keeps the bar (food, drink, a hot supper), Annot serves, old Wystan has
+# the seat by the fire, Gilbert the pedlar has a table and his pack, and the village drinks of
+# an evening. Who is in, and when, is each person's day (src/people/); the spots below are
+# where it puts them. The bar is a row of tables, open at both ends so the player can walk
+# round to Maud. A wooden stair against the north-west wall, in the west corner, goes up to the
+# chambers (int_hall_chambers), where the family and the lodgers sleep: walk to its foot to go up.
+interior = true
+name = "The Millbrook Arms"
+size = 16
+seed = 5202
+floor = "flagstones"
+walls = "prp_015"
+start = [8, 14.6]
+
+[[door]]
+at = [8, 16]
+to = "vale_03"
+place = "hall"
+
+[[door]]                        # the foot of the stair up to the chambers
+at = [0, 15.75]
+to = "int_hall_chambers"
+
+[[place]]                       # the stair: its foot in the west corner, rising along the wall to a landing at y 11.9
+asset = "prp_124"
+at = [0.55, 13.55]
+yaw = 90
+
+# ---- the bar --------------------------------------------------------------------------------
+
+[[place]]                       # the counter: three tables end to end
+asset = "prp_017"
+at = [9.4, 3.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [11.0, 3.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [12.6, 3.1]
+yaw = 0
+
+[[place]]                       # cups and jugs behind the bar
+asset = "prp_022"
+at = [9.2, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [11.0, 0.3]
+yaw = 90
+
+[[place]]                       # the tap barrels
+asset = "prp_023"
+at = [12.8, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [13.6, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [14.4, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [15.3, 1.2]
+
+[[place]]
+asset = "prp_023"
+at = [15.3, 2.1]
+
+[[place]]
+asset = "prp_024"
+at = [15.2, 3.4]
+
+[[place]]                       # stools along the bar
+asset = "prp_025"
+at = [10.2, 4.3]
+
+[[place]]
+asset = "prp_025"
+at = [11.8, 4.3]
+
+[[place]]
+asset = "prp_025"
+at = [13.3, 4.3]
+
+# ---- the hearth --------------------------------------------------------------------------
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 6.5]
+yaw = 0
+
+[[place]]                       # Wystan's stool, and one for whoever's buying
+asset = "prp_025"
+at = [2.1, 5.6]
+
+[[place]]
+asset = "prp_025"
+at = [2.3, 7.6]
+
+[[place]]                       # a shelf on the north-west wall
+asset = "prp_022"
+at = [0.3, 10.5]
+yaw = 0
+
+# ---- the tables -------------------------------------------------------------------------
+
+[[place]]                       # the long table by the wall
+asset = "prp_017"
+at = [4.6, 2.8]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 1.9]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.6999999999999997]
+yaw = 0
+
+[[place]]                       # the table by the door
+asset = "prp_017"
+at = [4.6, 11.4]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 10.5]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 12.3]
+yaw = 0
+
+[[place]]                       # Gilbert's table
+asset = "prp_017"
+at = [12.4, 11.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [12.4, 10.7]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [12.4, 12.5]
+yaw = 0
+
+[[place]]                       # the middle table, turned
+asset = "prp_017"
+at = [9.6, 7.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [8.7, 7.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [10.5, 7.6]
+yaw = 90
+
+[[place]]                       # Gilbert's pack
+asset = "prp_024"
+at = [13.9, 12.8]
+
+[[place]]                       # a stool or two pulled up by the fire
+asset = "prp_025"
+at = [5.0, 7.4]
+
+[[place]]
+asset = "prp_025"
+at = [6.0, 8.2]
+
+[[view]]
+name = "room"
+at = [8, 8]
+
+# ---- where folk sit and stand ----------------------------------------------------------------
+# A spot people sit on (their day says sit) is on the stool or bench itself, with `face` the
+# way they look; `label` is what the almanac calls it.
+
+[[spot]]                        # Maud, behind the bar
+name = "bar"
+at = [11, 1.9]
+label = "behind the bar"
+
+[[spot]]                        # Annot, serving: up and down in front of the bar
+name = "serving"
+at = [13.6, 5.2]
+label = "serving"
+
+[[spot]]                        # Wystan's stool by the fire, looking out over the room
+name = "fireside"
+at = [2.1, 5.6]
+face = "se"
+label = "by the fire"
+
+[[spot]]                        # the other stool by the fire (Edwin, of an afternoon)
+name = "fire_b"
+at = [2.3, 7.6]
+face = "se"
+label = "by the fire"
+
+[[spot]]                        # Gilbert, on the bench behind his table, his pack at his elbow
+name = "gilbert_table"
+at = [12.8, 10.7]
+face = "sw"
+label = "at his table"
+
+[[spot]]                        # Tom, keeping to the corner by the barrels
+name = "corner"
+at = [14.3, 5.6]
+label = "in the corner by the barrels"
+
+[[spot]]                        # Rafe, on the bench behind the door table, back to the wall
+name = "door_table"
+at = [5.3, 10.5]
+face = "sw"
+label = "at the table by the door"
+
+[[spot]]                        # the long table, its far bench: Aldous and Osric of an evening
+name = "long_table"
+at = [4.0, 1.9]
+face = "sw"
+label = "at the long table"
+
+[[spot]]
+name = "long_table_b"
+at = [5.2, 1.9]
+face = "sw"
+label = "at the long table"
+
+[[spot]]                        # the middle table's west bench: Bram
+name = "middle_table"
+at = [8.7, 7.3]
+face = "se"
+label = "at the middle table"
+
+[[view]]
+name = "stair"
+at = [2.5, 12.5]

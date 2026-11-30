@@ -1,0 +1,41 @@
+# Badger: low, wide, grizzled gray with a white striped face and black legs.
+body = "badger"
+
+[materials]
+skin = "#8a8680"        # grizzled silver-gray
+head = "#e6e0d2"        # white face
+legs = "#26221e"        # black legs
+stripe = "#26221e"      # the two face stripes
+belly = "#2e2a26"       # black underbelly
+ear_inner = "#4a4440"
+eye = "#1a1614"
+claw = "#c8bca0"        # pale digging claws
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "head_stripes"
+material = "stripe"
+
+[[parts]]
+type = "beast_ears"
+material = "head"
+inner = "ear_inner"
+length = 0.55
+
+[[parts]]
+type = "underbelly"
+material = "belly"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+length = 0.12
+thickness = 0.03
+droop_deg = 20
+
+[[parts]]
+type = "claws"
+material = "claw"

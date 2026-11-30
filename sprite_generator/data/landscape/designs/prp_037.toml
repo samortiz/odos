@@ -1,0 +1,31 @@
+# Silver birch: slim white trunk, light airy crown.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.15
+fade_behind = true
+
+[materials]
+scar = "birch_scar"
+bark = "birch_bark"
+leaves = "birch_leaves"
+mark = "birch_mark"
+
+[params]
+height = [3.2, 5.8]
+trunk_height = [1.4, 2.0]
+trunk_radius = [0.09, 0.13]
+lean_deg = [2, 10]
+limbs = [3, 4]
+limb_length = [0.6, 1.0]
+limb_rise_deg = [50, 70]
+crown_radius = [1.0, 1.4]
+clump_radius = [0.3, 0.4]
+clumps = [22, 30]
+marks = [14, 22]
+dark_base = [0.2, 0.4]
+
+[states.grown]
+
+[states.picked]          # foraged: bark peeled and the trunk tapped
+scars = 3
+scar_band = 1

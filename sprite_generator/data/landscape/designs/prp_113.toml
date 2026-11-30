@@ -1,0 +1,15 @@
+# Arrowhead: arrow leaves on stalks in the shallows.
+generator = "arrowhead"
+decor = true
+
+[materials]
+stem = "horsetail"
+leaf = "lily_pad"
+head = "flower_white"
+
+[params]
+leaves = [5, 8]
+height = [0.3, 0.5]
+spread = [0.12, 0.22]
+leaf_size = [0.1, 0.14]
+heads = [0, 1]

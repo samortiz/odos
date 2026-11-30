@@ -1,0 +1,59 @@
+# Goblin chief: a big, heavy goblin, a head taller than its warriors, in a crested iron helm,
+# iron pauldrons with brass rivets, a madder-red cloak of rank held with a gold clasp, a
+# studded leather vest, and a great bearded axe.
+extends = "chr_002"
+body = "goblin_chief"
+remove_parts = ["club"]
+
+[materials]
+iron = "#8f8d88"
+gold = "#e0b43a"        # rank: the brightest thing it owns
+cloak = "#8e2f2a"       # madder red
+hide = "#6a4a32"
+blade = "#b0aca2"
+
+[[parts]]
+type = "helmet"
+material = "iron"
+rim = "brass"
+crest = "gold"
+nasal = false
+lift = 0.22             # sits up on the big goblin head, clear of the eyes
+size = 0.92
+
+[[parts]]
+type = "pauldron"
+material = "iron"
+trim = "leather"
+rivet = "brass"
+
+[[parts]]
+type = "vest"
+material = "hide"
+lacing = "brass"
+ragged = false
+
+[[parts]]
+type = "cloak"
+material = "cloak"
+clasp = "gold"
+length = 0.8
+
+[[parts]]
+type = "loincloth"
+material = "hide"
+length = 0.26
+width = 0.85
+
+[[parts]]
+type = "bracer"
+material = "leather"
+strap = "brass"
+
+[[parts]]
+type = "axe"
+material = "wood"
+blade = "blade"
+wrap = "leather"
+length = 0.8
+head_size = 1.7

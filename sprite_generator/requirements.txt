@@ -1,0 +1,5 @@
+# Python side of the sprite pipeline (Blender runs the render scripts with its own Python).
+numpy
+pillow
+opencv-python-headless
+tomlkit

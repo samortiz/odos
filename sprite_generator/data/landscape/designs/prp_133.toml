@@ -1,0 +1,20 @@
+# Fat hen: mealy upright weed with seed clusters.
+generator = "leafy_stems"
+decor = true
+
+[materials]
+stem = "mullein_leaf"
+leaf = "mullein_leaf"
+head = "seed_head"
+
+[params]
+stems = [3, 5]
+height = [0.35, 0.55]
+spread = [0.12, 0.2]
+lean_deg = [3, 10]
+leaf_pairs = 4
+leaf_length = [0.08, 0.11]
+leaf_width = 0.06
+heads = [2, 4]
+head_size = 0.04
+head_rough = 0.45

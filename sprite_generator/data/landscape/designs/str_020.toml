@@ -1,0 +1,46 @@
+# Ochre Townhouse: a two-storey townhouse, a rubble ground floor under a jettied upper floor in yellow ochre, red tile roof
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 7]
+
+[materials]
+wall = "limewash_ochre"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+mortar = "lime_mortar"
+chimney = "brick"
+chimney_alt = "brick_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "clay_tile"
+roof_alt = "clay_tile_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+
+[params]
+width = 4.2
+depth = 6.2
+storeys = 2
+storey_height = 2.5
+plinth = 0.3
+jetty = 0.4
+roof_pitch_deg = [46, 50]
+overhang = 0.4
+windows = 2
+
+[options]
+kit = "mixed"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "right"
+chimney_style = "brick"
+plinth_style = "rubble"
+masonry = "rubble"
+ridge = "y"
+doors = [{ wall = "front", offset = -1.2 }]

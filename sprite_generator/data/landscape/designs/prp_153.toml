@@ -1,0 +1,11 @@
+# Bridge pier: the square stone pier at each end of a parapet.
+generator = "bridge_pier"
+
+[materials]
+stone = "rubble"
+stone_alt = "rubble_alt"
+trim = "dressed_stone"
+
+[params]
+width = 0.5
+height = 0.95

@@ -1,0 +1,79 @@
+# The dragon's lair: a burnt-out dwarf hall deep under the Greyspine, reached by its own gate
+# at the end of the dragon path (greyspine, place dragon_gate). Two rows of granite pillars,
+# some broken, give cover from the breath; the hoard is heaped at the back of the hall, and
+# the scorched bones of the livestock the dragon has carried off lie about the floor (animal
+# bones only). The dragon lies in the middle of the hall (src/defs.ts, dragon).
+interior = true
+name = "The Burnt Hall"
+size = 24
+seed = 5701
+floor = "flagstones"
+walls = "prp_015"
+outline = [[2, 2], [22, 2], [22, 22], [13, 22], [12.5, 24], [11.5, 24], [11, 22], [2, 22]]
+start = [12, 22.5]
+
+[[door]]                        # out through the dragon's gate, onto the Greyspine
+at = [12, 24]
+to = "greyspine"
+place = "dragon_gate"
+
+# ---- the pillars: two rows down the hall, a broken one in each --------------------------------
+[[place]]
+asset = "prp_120"
+at = [7, 7]
+[[place]]
+asset = "prp_120"
+at = [17, 7]
+variant = 1
+[[place]]
+asset = "prp_121"
+at = [7, 12]
+[[place]]
+asset = "prp_120"
+at = [17, 12]
+[[place]]
+asset = "prp_120"
+at = [7, 17]
+variant = 1
+[[place]]
+asset = "prp_121"
+at = [17, 17]
+variant = 1
+
+# ---- the hoard, heaped against the back wall ---------------------------------------------------
+[[place]]
+asset = "prp_122"
+at = [12, 4.6]
+[[place]]
+asset = "prp_122"
+at = [5, 4.5]
+variant = 1
+[[place]]
+asset = "prp_020"               # a dwarf chest the dragon never opened
+at = [19.5, 4]
+yaw = 90
+
+# ---- bones of carried-off livestock --------------------------------------------------------------
+[[place]]
+asset = "prp_123"
+at = [10, 15]
+[[place]]
+asset = "prp_123"
+at = [15, 19]
+variant = 1
+[[place]]
+asset = "prp_123"
+at = [4.5, 10]
+variant = 2
+[[place]]
+asset = "prp_123"
+at = [19.5, 14]
+
+[[spawn]]
+kind = "dragon"
+at = [12, 10]
+spread = 0
+
+[[view]]
+name = "hall"
+at = [12, 12]

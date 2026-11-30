@@ -1,0 +1,22 @@
+# Long Ridge: a long saw-toothed ridge of five peaks; impassable scenery.
+generator = "mountain"
+fade_behind = true
+
+[structure]
+footprint = [24, 12]
+inset = 1.0
+
+[materials]
+rock = "mountain_rock"
+snow = "snow"
+scree = "stone"
+cave = "cave_dark"
+
+[params]
+width = 23
+depth = 11
+height = [9, 11.5]
+peaks = 5
+roughness = [0.24, 0.32]
+snow_line = 0.62
+scree = 36

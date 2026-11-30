@@ -1,0 +1,54 @@
+# Healer: a barber-surgeon's and healer's house of rubble stone with a red tile roof, a brass basin sign and a red-and-white striped pole by the door, a bench for the waiting
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 7]
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "clay_tile"
+roof_alt = "clay_tile_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "flower_white"
+emblem = "gilt"
+emblem_alt = "gilt"
+
+[params]
+width = 4.8
+depth = 6.4
+storeys = 1
+storey_height = 2.8
+plinth = 0.3
+roof_pitch_deg = [40, 44]
+overhang = 0.4
+windows = 2
+
+[options]
+kit = "masonry"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "right"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.0 }]
+signs = [{ emblem = "basin", offset = 0.4 }]
+dressing = [{ type = "pole", wall = "front", offset = -2.0, out = 0.4 }, { type = "bench", wall = "front", offset = 1.8, out = 0.55 }]

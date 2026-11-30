@@ -1,0 +1,44 @@
+# Stone Cottage: a one-storey cottage of grey rubble stone with dressed quoins and a slate roof, a stone chimney
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 7]
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+
+[params]
+width = 4.6
+depth = 5.8
+storeys = 1
+storey_height = 2.7
+plinth = 0.3
+roof_pitch_deg = [40, 44]
+overhang = 0.4
+windows = 2
+
+[options]
+kit = "masonry"
+roof = "gable"
+roof_kind = "slate"
+chimney = "right"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = 1.0 }]

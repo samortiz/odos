@@ -1,0 +1,19 @@
+# Brood mother: an old spider grown huge in the deep places, half again a giant spider's size,
+# glossy black with a swollen abdomen marked down the back with crimson chevrons (an
+# hourglass would sit underneath, out of the camera's sight), dark red leg bands, and a
+# cluster of eyes that glow a sickly violet.
+extends = "chr_004"
+body = "brood_mother"
+
+[materials]
+skin = "#2a2329"
+marking = "#b3263a"     # crimson: the danger mark
+band = "#6e2a34"
+bristle = "#3a3038"
+eye = "#c45ae0"         # violet glow: something old and wrong
+fang = "#e0d6bc"
+
+[[parts]]
+type = "abdomen_pattern"
+material = "marking"
+style = "chevrons"

@@ -1,0 +1,15 @@
+# Forest floor: moss mounds, fallen leaves, twigs.
+generator = "forest_floor"
+
+[materials]
+moss = "forest_moss"
+litter = "leaf_litter"
+twig = "twig"
+
+[params]
+undulation = 0.05
+mounds = 9            # moss mounds per square metre
+mound_size = 0.14
+leaves = 55           # leaves per square metre
+leaf_size = 0.05
+twigs = 1.2           # twigs per square metre

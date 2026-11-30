@@ -1,0 +1,13 @@
+# Milestone: a carved stone post at the side of a road, every so many metres (roads set
+# milestones = <metres> in the map).
+generator = "milestone"
+collision_radius = 0.22
+
+[materials]
+stone = "dressed_stone"
+carve = "timber_frame"
+moss = "moss"
+
+[params]
+height = [0.75, 0.95]
+width = [0.32, 0.4]

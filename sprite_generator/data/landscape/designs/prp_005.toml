@@ -1,0 +1,27 @@
+# Pine: a Scots pine, a tall bare trunk under flat pads of needles on crooked boughs; blocks movement at the trunk; fades when a character is behind it.
+generator = "conifer"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.3
+fade_behind = true
+
+[materials]
+scar = "resin_wood"
+bark = "pine_bark"
+needles = "pine_needles"
+
+[options]
+form = "pine"
+
+[params]
+height = [7.0, 8.8]
+trunk_radius = [0.2, 0.26]
+crown_from = [0.5, 0.62]   # share of the height where the boughs begin
+boughs = [7, 9]
+pad_radius = [0.75, 0.95]   # each bough's flat pad of needles
+lean = [0.2, 0.5]   # metres the top stands off the foot
+
+[states.grown]
+
+[states.picked]          # foraged: the low boughs stripped of needles and the trunk blazed for resin
+scars = 3
+bare_tiers = 1

@@ -1,0 +1,53 @@
+# Mage's Tower: a slender tower of pale dressed stone, four storeys, a steep blue-grey slate pyramid roof; a gilt-and-blue star sign hangs by the door: a magic shop
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 5]
+
+[materials]
+wall = "dressed_stone"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate_alt"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+masonry = "dressed_stone"
+masonry_alt = "dressed_stone_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_blue"
+emblem = "arcane"
+emblem_alt = "gilt"
+
+[params]
+width = 4.2
+depth = 4.2
+storeys = 4
+storey_height = 2.5
+plinth = 0.3
+roof_pitch_deg = [60, 60]
+overhang = 0.4
+windows = 1
+
+[options]
+kit = "masonry"
+roof = "hip"
+roof_kind = "slate"
+chimney = "none"
+chimney_style = "rubble"
+plinth_style = "ashlar"
+masonry = "ashlar"
+doors = [{ wall = "front", offset = -0.6 }]
+signs = [{ emblem = "star", offset = 0.9 }]

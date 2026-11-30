@@ -1,0 +1,36 @@
+/* The conversation box (dialogue.ts): along the bottom of the game view, in the menu's colours. */
+
+#dialogue {
+  position: fixed; z-index: 10; bottom: 22px;
+  transform: translateX(-50%);
+  width: 620px; /* max-width follows the game view (dialogue.ts) */
+  box-sizing: border-box;
+  padding: 14px 18px 12px;
+  background: linear-gradient(#211913f2, #17120df2);
+  border: 2px solid #5f4029; border-radius: 6px;
+  box-shadow: 0 8px 30px #000a, inset 0 0 0 1px #000;
+  color: #f3ead0;
+  font: 15px/1.45 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  user-select: none;
+}
+#dialogue .who { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+#dialogue .who b { font-variant: small-caps; letter-spacing: 0.05em; font-size: 18px; color: #ecd27a; font-weight: normal; }
+#dialogue .who small { color: #a89a7c; font-size: 13px; }
+#dialogue .who .mood { margin-left: auto; font-size: 12px; font-variant: small-caps; letter-spacing: 0.06em; }
+#dialogue .giftbtn {
+  font-size: 12px; padding: 1px 8px; cursor: pointer; align-self: center;
+  border: 1px solid #5f4029; border-radius: 3px; color: #d8cdb2; background: #2a2018;
+}
+#dialogue .giftbtn:hover { border-color: #ecd27a; color: #fff6dc; }
+#dialogue .giftbtn.off { opacity: 0.45; }
+#dialogue .say { margin: 0 0 10px; color: #f3ead0; }
+#dialogue .reaction { margin: -4px 0 8px; font-size: 12px; font-style: italic; }
+#dialogue .opt {
+  display: flex; gap: 10px; padding: 4px 8px; margin: 1px -8px; border-radius: 4px; cursor: pointer;
+  color: #d8cdb2;
+}
+#dialogue .opt b { font: bold 13px monospace; color: #ecd27a; min-width: 12px; padding-top: 2px; }
+#dialogue .opt:hover { background: #33271c; color: #fff6dc; }
+#dialogue .opt.off { opacity: 0.45; cursor: default; }
+#dialogue .opt.off:hover { background: none; color: #d8cdb2; }
+#dialogue .opt small { color: #a89a7c; font-style: italic; }

@@ -1,0 +1,53 @@
+# Hen: plump speckled russet with a red comb and wattles and an upturned tail.
+body = "hen"
+
+[materials]
+skin = "#8a4e2a"        # russet brown
+wing = "#7a4424"
+wingtip = "#4e2c1a"
+tail = "#3a2418"
+breast = "#c08850"
+legs = "#d8b040"        # yellow legs
+beak = "#d8b450"
+comb = "#c8282a"
+eye = "#c8802a"
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "beak"
+material = "beak"
+
+[[parts]]
+type = "comb"
+material = "comb"
+size = 1.7
+
+[[parts]]
+type = "breast"
+material = "breast"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.white]
+skin = "#e6e0d2"
+wing = "#d8d2c4"
+wingtip = "#c8c0b0"
+tail = "#bdb5a5"
+breast = "#ece6da"
+
+[variants.black]
+skin = "#2a2624"
+wing = "#24201e"
+wingtip = "#1a1716"
+tail = "#1e1b19"
+breast = "#3a3532"
+
+[variants.speckled]
+skin = "#8a8478"
+wing = "#6e685e"
+wingtip = "#4a453e"
+tail = "#3a3632"
+breast = "#a8a296"

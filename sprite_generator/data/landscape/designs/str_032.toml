@@ -1,0 +1,60 @@
+# Armourer: a two-storey stone and timber shop, slate roof, a shield sign in pewter and red, crates of mail and plate by the door
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 8]
+
+[materials]
+wall = "whitewash"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_red"
+emblem = "pewter"
+emblem_alt = "paint_red"
+cloth = "awning_red"
+cloth_alt = "awning_cream"
+goods = "door_wood"
+goods_alt = "door_wood"
+
+[params]
+width = 5.4
+depth = 7.2
+storeys = 2
+storey_height = 2.6
+plinth = 0.3
+jetty = 0.3
+roof_pitch_deg = [44, 48]
+overhang = 0.4
+windows = 2
+door_width = 1.4
+
+[options]
+kit = "mixed"
+roof = "gable"
+roof_kind = "slate"
+chimney = "left"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.4 }]
+signs = [{ emblem = "shield", offset = 0.6 }]
+dressing = [{ type = "crates", wall = "front", offset = 2.4, out = 0.6 }, { type = "barrel", wall = "left", offset = 1.0 }]

@@ -1,0 +1,35 @@
+# Birch saplings: a clump of young white birches.
+generator = "sapling_clump"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.6
+fade_behind = true
+
+[materials]
+scar = "birch_scar"
+bark = "birch_bark"
+leaves = "birch_leaves"
+mark = "birch_mark"
+
+[params]
+count = [4, 6]
+spread = 0.9
+height = [1.8, 3.0]
+trunk_height = [0.8, 1.2]
+trunk_radius = [0.04, 0.055]
+lean_deg = [3, 10]
+limbs = [2, 3]
+limb_length = [0.3, 0.5]
+limb_rise_deg = [55, 70]
+crown_radius = [0.5, 0.7]
+clump_radius = [0.2, 0.26]
+clumps = [10, 14]
+marks = [4, 8]
+
+[options]
+kind = "broadleaf"
+
+[states.grown]
+
+[states.picked]          # foraged: bark peeled and the trunk tapped
+scars = 3
+scar_band = 1

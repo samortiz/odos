@@ -1,0 +1,29 @@
+# Oak: blocks movement at the trunk; fades when a character is behind it.
+generator = "broadleaf_tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.35
+fade_behind = true
+
+[materials]
+fruit = "acorn"
+bark = "oak_bark"
+leaves = "oak_leaves"
+
+[params]
+height = [5.8, 7.0]         # to the top of the crown
+trunk_height = [1.8, 2.4]   # where the main limbs split
+trunk_radius = [0.26, 0.34]
+lean_deg = [2, 7]
+limbs = [3, 5]
+limb_length = [1.5, 2.1]
+limb_rise_deg = [35, 55]    # limb angle up from horizontal
+crown_radius = [3.0, 3.5]
+clump_radius = [0.7, 0.95]
+clumps = [28, 36]
+fruit = [26, 36]
+fruit_size = 0.1
+
+[states.grown]
+
+[states.picked]          # foraged: its fruit, nuts or blossom gathered
+fruit = 0

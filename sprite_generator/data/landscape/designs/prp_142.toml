@@ -1,0 +1,17 @@
+# Pasqueflower: feathery leaves and violet cups.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "fescue"
+stem = "fescue"
+head = "foxglove"
+
+[params]
+leaves = [8, 12]
+leaf_length = [0.08, 0.12]
+leaf_width = 0.03
+leaf_rise_deg = [25, 45]
+heads = [2, 4]
+head_height = [0.1, 0.16]
+head_size = 0.045

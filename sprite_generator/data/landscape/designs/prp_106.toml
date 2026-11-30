@@ -1,0 +1,14 @@
+# Duckweed: tiny bright leaves on still water. Painted into the water.
+generator = "mat"
+decor = true
+outline = false
+
+[materials]
+leaf = "duckweed"
+
+[params]
+radius = [0.4, 0.7]
+bits = [90, 140]
+bit_size = 0.022
+height = 0.005
+flat = 0.3

@@ -1,0 +1,49 @@
+# Fisher's Shack: a weathered fisherman's shack of grey boards with a slate roof and a stovepipe chimney, barrels by the door
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [4, 5]
+
+[materials]
+wall = "weathered_timber"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+wall_alt = "door_wood_alt"
+
+[params]
+width = 3.4
+depth = 4.2
+storeys = 1
+storey_height = 2.3
+plinth = 0.15
+roof_pitch_deg = [30, 34]
+overhang = 0.35
+windows = 1
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "slate"
+chimney = "left"
+chimney_style = "rubble"
+plinth_style = "rubble"
+cladding = "boards"
+doors = [{ wall = "front", offset = -0.7 }]
+dressing = [{ type = "barrel", wall = "front", offset = 1.2 }]

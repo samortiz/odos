@@ -1,0 +1,17 @@
+# Sea kale: broad blue-grey leaves sprawled on the shingle.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "sea_kale"
+stem = "sea_kale"
+head = "flower_white"
+
+[params]
+leaves = [6, 9]
+leaf_length = [0.25, 0.38]
+leaf_width = 0.16
+leaf_rise_deg = [15, 35]
+heads = [4, 7]
+head_height = [0.2, 0.35]
+head_size = 0.045

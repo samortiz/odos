@@ -1,0 +1,1463 @@
+// The almanac: a window over the game with everything the player has found out (journal.ts),
+// so nothing has to be remembered. Opened with L or the panel's Almanac button; the game is
+// paused while it is open. Tabs for People, Wildlife, Items, Gear (arms and armour), Skills,
+// Spells and Food, which has tabs of its own: Foraged, Fish, Provisions (food and drink, and
+// dishes), Potions, Lore (how the kitchen goes, and the lore of the virtues people have told) and
+// Recipes (every mix that made something, and written recipes). Each tab is a list
+// (searchable, grouped) and the chosen entry beside it. Names in an entry are links to their
+// own entries (a shop's wares, who sells a thing, who teaches a skill), with Back to return.
+
+import "./almanac.css";
+import type { SpriteSheet } from "./assets";
+import { AILMENTS, DAMAGE_KINDS, DEFS, type DamageKind, type SheetKey } from "./defs";
+import { HINT_AT, type Reaction } from "./gifts";
+import { iconSvg } from "./icons";
+import { esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
+import { type Journal, type PersonEntry, agoText, placeText } from "./journal";
+import { PEOPLE, personFor } from "./people";
+import { QUESTS } from "./quests";
+import { FISH, type Hero, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed } from "./rpg";
+import {
+  MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOLS, SCHOOL_IDS, SPELLS, type School, type SpellId, cannotCast, meNeed, meRegen, schoolNeed, schoolsText,
+  spellNeeds, spellRank, spellSummary, spellSvg,
+} from "./magic";
+import { type Effect, type People, type PersonDef, opinionWord } from "./talk";
+import { hourOf } from "./daytime";
+import { DISHES, MADE_ITEMS, VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
+import { FORAGE_ITEMS, PLANTS } from "./forage";
+import { isIngredient, loreOf, signPhrase, signsOf } from "./recipes";
+import { signsHtml } from "./cooking";
+import type { RecipeEntry } from "./journal";
+import { worldToScreen } from "./iso";
+import { worldSpot } from "./questmarks";
+
+/** What the player learns of a foe's tricks by seeing them (Journal.saw). */
+const TRICKS: Record<string, string> = {
+  pounce: "Springs at you from several paces off. Step aside while it is in the air and it lands on nothing.",
+  charge: "Lowers its head and charges in a straight line. Dodge sideways and it thunders past; into a tree, and it is dazed.",
+  regen: "Its wounds knit even as you fight it: steel alone will not finish it.",
+  burn: "Fire stops its wounds knitting for a while.",
+  throw: "Throws rocks at whoever stays out of its reach.",
+  heal: "Mends the wounds of its band. Kill it first.",
+  cast: "Casts spells from behind its band.",
+  pull: "Its tongue snatches you from a few paces off and draws you in.",
+  venom: "Venom in its skin poisons a bare hand that strikes it.",
+  strike: "Lies still until you tread near, then strikes and slips away. Watch your feet in long grass, or go softly.",
+  lure: "Drifts ahead of you as you follow, always out of reach, deeper into the bog and the deep water. It turns on you there.",
+  blink: "Blinks out of sight when struck, and can't be hit again until it shows.",
+  swoop: "Takes to the air when badly hurt and dives on you out of the sky, talons first. Up there only arrows and spells can reach it.",
+  scatter: "Scatters from fire, and comes back once it has passed.",
+  breath: "Breathes fire in a broad cone, sweeping it side to side: its throat glows first. Get behind stone, or into water if you are burning.",
+  slam: "Comes down out of the air with a slam that knocks everyone near off their feet.",
+};
+import { type MapPlaces, type WorldIndex, daysOf, hourText, keepsDays, roundDay, stopNow, stopText } from "./schedule";
+
+/** What the almanac needs from the game. */
+export interface AlmanacHost {
+  hero: Hero;
+  people: People;
+  /** Sheets to draw someone or something from (null while they load). */
+  picture(kind: SheetKey, variant: string, person?: string): SpriteSheet[] | null;
+  /** A plant's picture (forage.ts, PLANTS: a landscape prop's name), as it stands unpicked:
+   *  its atlas and the rectangle in it, or null if there is none. */
+  plant(name: string): { image: HTMLImageElement; x: number; y: number; w: number; h: number } | null;
+  /** Is this person travelling with the player? */
+  inParty(id: string): boolean;
+  /** Every map's spots and names (world.json), for saying where people's days take them. */
+  places: Record<string, MapPlaces>;
+  /** The island map (M) and where each outdoor map lies, for showing where a place is; null
+   *  while its picture loads. */
+  island(): { image: HTMLImageElement; view: WorldIndex["overworld"]; maps: WorldIndex["maps"] } | null;
+  /** The player shut the window (✕). */
+  close(): void;
+  /** The hotbar was changed from here (to save the character). */
+  hotbarChanged(): void;
+}
+
+type FoodTab = "foraged" | "fish" | "provisions" | "potions" | "lore" | "recipes";
+type Tab = "people" | "quests" | "wildlife" | "items" | "gear" | "skills" | "spells" | FoodTab;
+/** The tabs along the top; Food stands for its own tabs (FOOD_TABS), shown in a row beneath. */
+const TABS: [Tab | "food", string][] = [
+  ["people", "People"], ["quests", "Quests"], ["wildlife", "Wildlife"], ["items", "Items"], ["gear", "Gear"], ["skills", "Skills"], ["spells", "Spells"], ["food", "Food"],
+];
+const FOOD_TABS: [FoodTab, string][] = [
+  ["foraged", "Foraged"], ["fish", "Fish"], ["provisions", "Provisions"], ["potions", "Potions"], ["lore", "Lore"], ["recipes", "Recipes"],
+];
+const isFoodTab = (t: string): t is FoodTab => FOOD_TABS.some(([f]) => f === t);
+/** Entries in the Food tabs: a food "i:<item>" (a dish or potion with its recipes, or a thing
+ *  gathered or bought), a recipe "r:<key>", a virtue's lore "v:<virtue>", and how the kitchen
+ *  goes (KITCHEN_ENTRY, under Lore). */
+const KITCHEN_ENTRY = "kitchen";
+/** The Spells tab's entry for the pool of magic energy itself; schools' entries are
+ *  "school:<id>". */
+const ME_ENTRY = "me";
+const SCHOOL_ENTRY = "school:";
+
+/** A row in the list. */
+interface Entry {
+  id: string;
+  group: string;
+  name: string;
+  sub: string;
+  /** An item icon, or a picture of someone. */
+  icon: string;
+  /** What the search box matches. */
+  find: string;
+}
+
+const REACTIONS: [Reaction | "bribe", string][] = [
+  ["love", "Loves"], ["like", "Likes"], ["neutral", "Takes politely"], ["dislike", "Dislikes"], ["refuse", "Won't take"], ["bribe", "Won't take (too costly)"],
+];
+/** How a gift went down, in the almanac's list of gifts given. */
+const GIFT_WORDS: Record<Reaction | "bribe", string> = {
+  love: "loved it", like: "liked it", neutral: "took it politely", dislike: "disliked it", refuse: "would not take it", bribe: "would not take it (too costly)",
+};
+/** What a taste's "@group" is called. */
+const GROUP_WORDS: Record<string, string> = {
+  drink: "drink", food: "bought food", fish: "fish", meat: "meat", hides: "hides", wood: "wood", herbs: "herbs and simples",
+  flowers: "flowers", berries: "berries and nuts", mushrooms: "mushrooms", trinkets: "rings and trinkets", trophies: "trophies of the kill",
+  weapons: "weapons", clothes: "clothes", any: "anything", arms: "arms", armour: "armour", provisions: "provisions", goods: "goods",
+};
+const TOOL_FOR: Partial<Record<SkillId, string>> = {
+  fishing: "a fishing rod", woodcutting: "an axe", butchery: "a skinning knife or a dagger", skinning: "a skinning knife or a dagger",
+};
+
+const coins = (copper: number) => `<span class="cn">${coinText(copper)}</span>`;
+/** A potion: a potion of a virtue, or any other flask (a healing potion, an antidote). */
+const isPotion = (id: string) => {
+  const d = ITEMS[id];
+  return !!d && (!!d.boon || (d.icon === "potion" && itemKind(d) === "provisions" && (!!d.cures || id.includes("potion"))));
+};
+/** Arms and armour: listed under Gear, not Items. */
+const isGear = (id: string) => !!ITEMS[id] && ["arms", "armour"].includes(itemKind(ITEMS[id]));
+const isFish = (id: string) => FISH.some((f) => f.id === id);
+/** The tab that lists an item. */
+const itemTab = (id: string): Tab => {
+  const d = ITEMS[id];
+  if (!d) return "items";
+  if (id in FORAGE_ITEMS) return "foraged";
+  if (isFish(id)) return "fish";
+  if (isPotion(id)) return "potions";
+  if (d.recipe) return "recipes";
+  if (isGear(id)) return "gear";
+  if (d.dish || itemKind(d) === "provisions") return "provisions";
+  return "items";
+};
+const FOOD_ENTRY = "i:";
+/** An item's entry id in the tab that lists it. */
+const itemEntry = (id: string): string => {
+  const t = itemTab(id);
+  return t === "fish" ? `f:${id}` : t === "items" || t === "gear" ? id : FOOD_ENTRY + id;
+};
+/** A link to an entry. An item's link goes to whichever tab lists it. */
+const go = (tab: Tab, id: string, text: string) => {
+  const to = tab === "items" ? itemTab(id) : tab;
+  return `<a data-go="${to}:${esc(tab === "items" ? itemEntry(id) : id)}">${esc(text)}</a>`;
+};
+const pic = (kind: SheetKey, variant: string, person = "", cls = "pic") =>
+  `<canvas class="${cls}" data-pic="${kind}|${esc(variant)}|${esc(person)}"></canvas>`;
+const itemIcon = (id: string) => {
+  const d = ITEMS[id];
+  return d ? iconSvg(d.icon, d.tint) : "";
+};
+
+export class Almanac {
+  private readonly root: HTMLElement;
+  private readonly list: HTMLElement;
+  private readonly detail: HTMLElement;
+  private readonly search: HTMLInputElement;
+  private tab: Tab = "people";
+  /** The Food tab last looked at. */
+  private foodTab: FoodTab = "foraged";
+  /** The entry shown, per tab. */
+  private sel: Partial<Record<Tab, string>> = {};
+  private filter = "";
+  private history: { tab: Tab; id: string }[] = [];
+  /** The person whose conversations are shown (hidden behind a button otherwise). */
+  private talksOpen: string | null = null;
+  /** The place in someone's day shown on a small map ("<map>/<spot>"; clicked open). */
+  private whereOpen: string | null = null;
+  /** The entry the detail pane last showed. */
+  private detailShown = "";
+  private shown = "";
+  /** Some pictures were still loading: draw them again soon. */
+  private picsWaiting = 0;
+
+  constructor(private readonly host: AlmanacHost) {
+    const root = (this.root = document.createElement("div"));
+    root.id = "almanac";
+    root.className = "tradewin";
+    root.style.display = "none";
+    root.innerHTML = `
+      <header>
+        <div class="who"><b>Almanac</b><small>all you have seen and heard</small></div>
+        <span class="back" data-back="1" title="Back">‹ Back</span>
+        <input type="search" placeholder="Search…" spellcheck="false">
+        <span class="x" data-close="1" title="Close (L or Esc)">✕</span>
+      </header>
+      <nav></nav>
+      <div class="cols"><div class="list"></div><section class="detail"></section></div>
+      <footer><span class="dim">Click an entry to read it · names in an entry lead to their own · L or Esc closes</span></footer>`;
+    this.list = root.querySelector(".list")!;
+    this.detail = root.querySelector(".detail")!;
+    this.search = root.querySelector("input")!;
+    document.body.append(root);
+    root.addEventListener("mousedown", (e) => {
+      if (e.target !== this.search) e.preventDefault(); // keep keys with the game
+    });
+    root.addEventListener("contextmenu", (e) => e.preventDefault());
+    root.addEventListener("click", (e) => this.click(e));
+    // Typing in the search box is not playing: only Esc gets through to the game.
+    this.search.addEventListener("keydown", (e) => {
+      if (e.code !== "Escape") e.stopPropagation();
+      else this.search.blur();
+    });
+    this.search.addEventListener("input", () => (this.filter = this.search.value.trim().toLowerCase()));
+  }
+
+  get open(): boolean {
+    return this.root.style.display !== "none";
+  }
+
+  /** Opens the window, at an entry if one is given. */
+  show(tab?: Tab, id?: string): void {
+    this.root.style.display = "";
+    this.history = [];
+    this.shown = "";
+    if (tab) this.tab = tab;
+    if (id) this.sel[this.tab] = id;
+  }
+
+  hide(): void {
+    this.root.style.display = "none";
+    this.search.blur();
+  }
+
+  private get journal(): Journal {
+    return this.host.people.journal;
+  }
+
+  /** Keeps the window over the game view, and redraws it when what it shows has changed. */
+  update(canvas: HTMLCanvasElement, dt: number): void {
+    if (!this.open) return;
+    const r = canvas.getBoundingClientRect();
+    this.root.style.left = `${r.left + r.width / 2}px`;
+    this.root.style.top = `${r.top + r.height / 2}px`;
+    this.root.style.width = `${Math.min(1100, r.width - 24)}px`;
+    this.root.style.height = `${Math.min(760, r.height - 32)}px`;
+    this.root.classList.toggle("narrow", r.width < 720);
+    const h = this.host.hero;
+    const key = JSON.stringify([this.tab, this.sel[this.tab], this.talksOpen, this.whereOpen, this.filter, this.journal.version, h.skills, h.level, h.spells, h.maxMe, h.schools, h.worn.main,
+      this.host.people.quests, this.host.people.kills, this.history.length, r.width < 720]);
+    if (key !== this.shown) {
+      this.shown = key;
+      this.render();
+    } else if (this.picsWaiting > 0 && (this.picsWaiting -= dt) <= 0) this.drawPictures();
+  }
+
+  // ------------------------------------------------------------ drawing
+
+  private render(): void {
+    const entries = this.entries(this.tab);
+    const count = (t: Tab) => (t === this.tab ? entries.length : this.entries(t).length);
+    const food = isFoodTab(this.tab);
+    const sub = food ? `<div class="subnav">${FOOD_TABS.map(([t, name]) =>
+      `<span class="tab${t === this.tab ? " on" : ""}" data-tab="${t}">${name} <small>${count(t)}</small></span>`).join("")}</div>` : "";
+    this.root.querySelector("nav")!.innerHTML = TABS.map(([t, name]) => {
+      const on = t === "food" ? food : t === this.tab;
+      const n = t === "food" ? FOOD_TABS.reduce((a, [f]) => a + count(f), 0) : count(t);
+      return `<span class="tab${on ? " on" : ""}" data-tab="${t === "food" ? this.foodTab : t}">${name} <small>${n}</small></span>`;
+    }).join("") + sub;
+    this.root.querySelector<HTMLElement>(".back")!.classList.toggle("off", !this.history.length);
+
+    // The chosen entry must be one there is; else the first.
+    let id = this.sel[this.tab];
+    if (!id || !entries.some((e) => e.id === id)) id = this.sel[this.tab] = entries[0]?.id;
+
+    const shown = this.filter ? entries.filter((e) => e.find.includes(this.filter)) : entries;
+    let group = "";
+    let rows = "";
+    for (const e of shown) {
+      if (e.group !== group) {
+        group = e.group;
+        rows += `<h4>${esc(group)}</h4>`;
+      }
+      rows += `<div class="row${e.id === id ? " on" : ""}" data-row="${esc(e.id)}">
+        <div class="ic">${e.icon}</div>
+        <div class="nm"><b>${esc(e.name)}</b><small>${e.sub}</small></div></div>`;
+    }
+    const scroll = this.list.scrollTop;
+    this.list.innerHTML = rows || `<p class="empty">${this.filter ? "Nothing found." : EMPTY[this.tab]}</p>`;
+    this.list.scrollTop = scroll;
+    // The same entry redrawn (conversations shown or hidden) keeps its place; another starts
+    // at the top, with its conversations hidden.
+    const same = `${this.tab}:${id}` === this.detailShown;
+    this.detailShown = `${this.tab}:${id}`;
+    if (!same && this.talksOpen !== null && this.talksOpen !== id) this.talksOpen = null;
+    if (!same) this.whereOpen = null;
+    const top = this.detail.scrollTop;
+    this.detail.innerHTML = id ? this.detailHtml(this.tab, id) : `<p class="empty">${EMPTY[this.tab]}</p>`;
+    this.detail.scrollTop = same ? top : 0;
+    this.drawPictures();
+  }
+
+  private drawPictures(): void {
+    this.picsWaiting = 0;
+    for (const c of this.root.querySelectorAll<HTMLCanvasElement>("canvas[data-plant]")) {
+      if (c.dataset.drawn) continue;
+      const art = this.host.plant(c.dataset.plant!);
+      if (!art) continue;
+      drawPlant(c, art);
+      c.dataset.drawn = "1";
+    }
+    for (const c of this.root.querySelectorAll<HTMLCanvasElement>("canvas[data-mapat]")) {
+      if (c.dataset.drawn) continue;
+      const island = this.host.island();
+      if (!island) {
+        this.picsWaiting = 0.25;
+        continue;
+      }
+      const [map, spot] = c.dataset.mapat!.split("/");
+      const origins = Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
+      const at = worldSpot(map, spot, this.host.places, origins);
+      if (at) drawWhere(c, island, at);
+      c.dataset.drawn = "1";
+    }
+    for (const c of this.root.querySelectorAll<HTMLCanvasElement>("canvas[data-pic]")) {
+      if (c.dataset.drawn) continue;
+      const [kind, variant, person] = c.dataset.pic!.split("|");
+      const sheets = this.host.picture(kind as SheetKey, variant, person || undefined);
+      if (!sheets) {
+        this.picsWaiting = 0.25;
+        continue;
+      }
+      // People face the viewer; animals stand three-quarters on, which shows their shape.
+      drawPicture(c, sheets, person || !DEFS[kind as SheetKey]?.animal || kind === "adventurer" ? "s" : "sw");
+      c.dataset.drawn = "1";
+    }
+  }
+
+  // ------------------------------------------------------------ the lists
+
+  private entries(tab: Tab): Entry[] {
+    const j = this.journal;
+    const people = this.host.people;
+    switch (tab) {
+      case "people": {
+        return Object.entries(j.people)
+          .sort((a, b) => a[1].place.mapName.localeCompare(b[1].place.mapName) || b[1].seen - a[1].seen)
+          .map(([id, p]) => {
+            const m = people.all[id];
+            const mood = m && m.talks > 0 ? opinionWord(m.opinion) : null;
+            const state = m?.dead ? `<em class="bad">dead</em>` : this.host.inParty(id) ? `<em class="good">with you</em>`
+              : mood ? `<em style="color:${mood.color}">${mood.word}</em>` : `<em class="dim">not spoken to</em>`;
+            // Where they should be now, for those whose day the player knows.
+            const def = defOf(id, p);
+            const stop = def ? stopNow(def, people.clock) : null;
+            const now = stop && mood && !m?.dead && !this.host.inParty(id)
+              ? ` · <span class="dim">now: ${esc(stopText(this.host.places, stop))}</span>` : "";
+            return {
+              id, group: p.place.mapName, name: p.name, sub: `${esc(p.title ?? "")}${p.title ? " · " : ""}${state}${now}`,
+              icon: pic(p.kind, p.variant, id, "mini"), find: `${p.name} ${p.title ?? ""} ${p.place.mapName}`.toLowerCase(),
+            };
+          });
+      }
+      case "quests": {
+        // Under way, then standing offers, then done; in the order they were taken up.
+        const qs = this.host.people.quests;
+        const order = (q: string) => (qs[q].step === "done" ? 2 : QUESTS[q].standing ? 1 : 0);
+        return Object.keys(qs).filter((q) => QUESTS[q]).sort((a, b) => order(a) - order(b)).map((q) => {
+          const def = QUESTS[q];
+          const done = qs[q].step === "done";
+          const ready = !done && people.ready(q, this.host.hero);
+          return {
+            id: q, group: ["Under way", "Standing offers", "Done"][order(q)], name: def.title,
+            sub: ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : esc(def.giver),
+            icon: `<span class="glyph">${done ? "✓" : def.standing ? "⚑" : "!"}</span>`,
+            find: `${def.title} ${def.giver}`.toLowerCase(),
+          };
+        });
+      }
+      case "wildlife": {
+        return (Object.entries(j.creatures) as [SheetKey, NonNullable<Journal["creatures"][SheetKey]>][])
+          .map(([kind, c]) => {
+            const def = DEFS[kind];
+            const slain = people.kills[kind] ?? 0;
+            const where = Object.values(c.places).map((p) => p.mapName);
+            return {
+              id: kind, group: def.animal ? "Animals" : "Foes", name: def.name,
+              sub: `${slain ? `${slain} slain · ` : ""}${esc(where.join(", "))}`,
+              icon: pic(kind, c.variant, "", "mini"), find: `${def.name} ${where.join(" ")}`.toLowerCase(),
+            };
+          })
+          .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+      }
+      case "fish": {
+        const out: Entry[] = [];
+        for (const f of FISH) {
+          const caught = this.caught(f.id);
+          if (!caught && !j.items[f.id] && !this.heardOf(f.id).length) continue;
+          out.push({
+            id: `f:${f.id}`, group: "Fish", name: ITEMS[f.id].name, sub: caught ? `${caught} caught` : `<em class="dim">not caught yet</em>`,
+            icon: itemIcon(f.id), find: `${ITEMS[f.id].name} fish`.toLowerCase(),
+          });
+        }
+        for (const [key, w] of Object.entries(j.waters)) {
+          const n = Object.values(w.caught).reduce((a, b) => a + b, 0);
+          out.push({
+            id: `w:${key}`, group: "Waters fished", name: w.name, sub: `${w.kind} · ${esc(w.place.mapName)} · ${n} caught`,
+            icon: `<span class="glyph">≈</span>`, find: `${w.name} ${w.kind} ${w.place.mapName}`.toLowerCase(),
+          });
+        }
+        return out;
+      }
+      case "items":
+      case "gear": {
+        const order = ["arms", "armour", "provisions", "goods"];
+        const label: Record<string, string> = { arms: "Arms", armour: "Armour", provisions: "Provisions", goods: "Goods" };
+        return Object.keys(j.items)
+          .filter((id) => ITEMS[id] && itemTab(id) === tab)
+          .map((id) => {
+            const d = ITEMS[id];
+            const k = itemKind(d);
+            return { id, group: label[k], name: d.name, sub: esc(statSummary(d)), icon: itemIcon(id), find: `${d.name} ${kindName(d)}`.toLowerCase(), k };
+          })
+          .sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.name.localeCompare(b.name));
+      }
+      case "skills": {
+        const h = this.host.hero;
+        const groups = { weapons: "Weapons", body: "Body", trades: "Trades" };
+        const out: Entry[] = [];
+        for (const [id, def] of Object.entries(SKILLS) as [SkillId, (typeof SKILLS)[SkillId]][]) {
+          // As the panel lists them: a taught skill once taught, any other once practised.
+          const s = h.skills[id];
+          if (def.taughtBy || def.known ? s.level >= 1 : s.level > 1 || s.xp > 0) {
+            out.push({ id, group: groups[def.group], name: def.name, sub: `Level ${h.skills[id].level}`, icon: `<span class="glyph">✦</span>`, find: def.name.toLowerCase() });
+          }
+        }
+        for (const [id, offers] of Object.entries(j.offers) as [SkillId, Record<string, unknown>][]) {
+          if (h.knows(id)) continue;
+          const who = Object.keys(offers).map((p) => j.people[p]?.name ?? p);
+          out.push({
+            id, group: "Not learned yet", name: SKILLS[id].name, sub: `offered by ${esc(who.join(", "))}`,
+            icon: `<span class="glyph dim">✧</span>`, find: `${SKILLS[id].name} ${who.join(" ")}`.toLowerCase(),
+          });
+        }
+        return out;
+      }
+      case "spells": {
+        // The pool and the schools first, then the book (by school, easiest first), then
+        // spells only heard of: a scroll seen.
+        const h = this.host.hero;
+        const seen = (s: SpellId) => h.knowsSpell(s) || !!j.items[`scroll_${s}`];
+        const out: Entry[] = [{
+          id: ME_ENTRY, group: "Magic", name: "Magic energy", sub: `${h.maxMe} max ME`,
+          icon: `<span class="glyph me">◈</span>`, find: "magic energy me",
+        }];
+        for (const sc of SCHOOL_IDS) {
+          const st = h.schools[sc];
+          const of = (Object.keys(SPELLS) as SpellId[]).filter((s) => SPELLS[s].major === sc && seen(s)).length;
+          if (!of && st.xp === 0 && st.level <= 1) continue;
+          out.push({
+            id: SCHOOL_ENTRY + sc, group: "Schools", name: SCHOOLS[sc].name, sub: `Level ${st.level} · ${of} spell${of === 1 ? "" : "s"} known of`,
+            icon: `<span class="glyph" style="color:${SCHOOLS[sc].tint}">✦</span>`, find: `${SCHOOLS[sc].name} school`.toLowerCase(),
+          });
+        }
+        const ids = (Object.keys(SPELLS) as SpellId[]).sort((a, b) =>
+          SCHOOL_IDS.indexOf(SPELLS[a].major) - SCHOOL_IDS.indexOf(SPELLS[b].major) || spellRank(a) - spellRank(b) || SPELLS[a].name.localeCompare(SPELLS[b].name));
+        const rank = (s: SpellId) => `${SCHOOLS[SPELLS[s].major].name}${spellRank(s) > 1 ? ` ${spellRank(s)}` : ""}`;
+        for (const id of ids.filter((s) => h.knowsSpell(s))) {
+          const def = SPELLS[id];
+          const casts = j.spells[id]?.casts ?? 0;
+          const why = cannotCast(h, id, true);
+          out.push({
+            id, group: "In your book", name: def.name,
+            sub: `${rank(id)} · ${def.cost} ME${casts ? ` · cast ${casts}` : ""}${why ? ` · <em class="bad">can't cast yet</em>` : ""}`,
+            icon: spellSvg(id), find: `${def.name} ${schoolsText(id)}`.toLowerCase(),
+          });
+        }
+        for (const id of ids.filter((s) => !h.knowsSpell(s) && j.items[`scroll_${s}`])) {
+          const def = SPELLS[id];
+          out.push({
+            id, group: "Not in your book", name: def.name, sub: `${rank(id)} · a scroll seen`,
+            icon: `<span class="dimmed">${spellSvg(id)}</span>`, find: `${def.name} ${schoolsText(id)}`.toLowerCase(),
+          });
+        }
+        return out;
+      }
+      case "foraged":
+      case "provisions":
+      case "potions": {
+        // What has been come by, and (provisions and potions) every dish or potion a recipe is
+        // known for, one entry each with its recipes in it. Failed mixes are kept in the journal
+        // (the cooking window warns of them) but not listed.
+        const ids = new Set(Object.keys(j.items).filter((id) => ITEMS[id] && itemTab(id) === tab));
+        for (const r of Object.values(j.recipes)) if (r.result && ITEMS[r.result] && itemTab(r.result) === tab) ids.add(r.result);
+        const recipesFor = (id: string) => Object.values(j.recipes).filter((r) => r.result === id);
+        const group = (id: string) => {
+          const d = ITEMS[id];
+          if (tab === "foraged") return FORAGE_GROUPS[d.sort ?? d.icon] ?? "Other";
+          if (tab === "potions") return d.boon ? VIRTUES[d.boon.virtue].name : "Cures and healing";
+          return d.dish ? "Dishes" : "Food and drink";
+        };
+        const order = tab === "potions" ? ["Cures and healing", ...VIRTUE_IDS.map((v) => VIRTUES[v].name)]
+          : tab === "provisions" ? ["Dishes", "Food and drink"] : [...new Set(Object.values(FORAGE_GROUPS)), "Other"];
+        return [...ids].map((id) => {
+          const d = ITEMS[id];
+          const rs = recipesFor(id);
+          const sub = esc(statSummary(d)) + (rs.length ? ` · <em>${rs.length} recipe${rs.length === 1 ? "" : "s"}</em>` : "");
+          const parts = rs.flatMap((r) => r.items.map((i) => ITEMS[i]?.name ?? i));
+          return { id: FOOD_ENTRY + id, group: group(id), name: d.name, sub, icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${parts.join(" ")}`.toLowerCase() };
+        }).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name));
+      }
+      case "lore": {
+        const out: Entry[] = [{
+          id: KITCHEN_ENTRY, group: "The kitchen", name: "Cooking and brewing", sub: "how it goes",
+          icon: itemIcon("dish_stew"), find: "cooking brewing kitchen pot",
+        }];
+        for (const v of VIRTUE_IDS) {
+          const told = j.lore[v];
+          const brewed = Object.values(j.recipes).some((r) => r.result?.startsWith(`draught_${v}_`));
+          if (!told?.hue && !told?.nature && !brewed) continue;
+          const known = this.loreKnown(v).map(signPhrase);
+          out.push({
+            id: `v:${v}`, group: "Lore of the virtues", name: VIRTUES[v].name,
+            sub: known.length ? esc(known.join(" · ")) : `<em class="dim">nothing heard of it</em>`,
+            icon: `<span class="glyph" style="color:${VIRTUES[v].tint}">❖</span>`, find: `${VIRTUES[v].name} ${VIRTUES[v].draught} ${known.join(" ")}`.toLowerCase(),
+          });
+        }
+        return out;
+      }
+      case "recipes": {
+        // Every mix that made something, by what it made; then written recipes come by.
+        const out: Entry[] = Object.entries(j.recipes)
+          .filter(([, r]) => r.result && ITEMS[r.result])
+          .map(([key, r]) => {
+            const d = ITEMS[r.result!];
+            const parts = r.items.map((i) => ITEMS[i]?.name ?? i);
+            return {
+              id: `r:${key}`, group: r.mode === "brew" ? "Potions" : "Dishes", name: d.name, sub: esc(parts.join(", ")),
+              icon: itemIcon(r.result!), find: `${d.name} ${parts.join(" ")}`.toLowerCase(),
+            };
+          })
+          .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name) || a.sub.localeCompare(b.sub));
+        for (const id of Object.keys(j.items).filter((id) => ITEMS[id]?.recipe).sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name))) {
+          const d = ITEMS[id];
+          out.push({ id: FOOD_ENTRY + id, group: "Written recipes", name: d.name, sub: esc(kindName(d)), icon: itemIcon(id), find: d.name.toLowerCase() });
+        }
+        return out;
+      }
+    }
+  }
+
+  /** The signs the player has been told carry a virtue. */
+  private loreKnown(v: Virtue) {
+    const l = loreOf(this.host.people.seed)[v];
+    const told = this.journal.lore[v];
+    return [told?.hue ? l.hue : null, told?.nature ? l.nature : null].filter((x) => x !== null);
+  }
+
+  /** How cooking and brewing go. */
+  private kitchenHtml(): string {
+    const j = this.journal;
+    const made = Object.values(j.recipes).filter((r) => r.result).length;
+    const dishes = Object.values(DISHES).map((d) => d.name);
+    return `<div class="dhead"><div class="bigicon">${itemIcon("dish_stew")}</div><div class="title"><b>Cooking and brewing</b>
+        <small>${made} recipe${made === 1 ? "" : "s"} known</small></div></div>
+      <p class="text">Anything gathered, caught or butchered goes in the pot, and bread and cheese too: two to four
+        things at once (K, or Cooking in the panel). A mix that makes nothing is lost.</p>
+      <h3>Cooking</h3>
+      <p>A dish wants the right fare: meat, fish, roots, greens, fruit, nuts, grain, mushrooms, something sweet.
+        Meat and roots make a stew; berries and nuts a pudding. Poisons and things that are no food spoil the pot.
+        The dishes a cook knows: ${esc(dishes.join(", "))}.</p>
+      <h3>Brewing</h3>
+      <p>A potion wants a virtue: ${VIRTUE_IDS.map((v) => `<span style="color:${VIRTUES[v].tint}">${esc(VIRTUES[v].name.toLowerCase())}</span>`).join(", ")}.
+        What carries each is plain to see, if you know what to look for: a colour, and one thing more (what sort of
+        thing it is, where it grows, or when it is gathered). Wise folk differ, and what holds in these parts may
+        not hold elsewhere. Enough of one virtue, outweighing the rest twice over, makes its potion; more of it
+        makes a stronger one. Rare things are stronger.</p>
+      <p class="dim">Ask about: people who brew, cook, dye or hunt know a little of it. What they tell you is kept
+        here, under the virtues.</p>`;
+  }
+
+  /** A dish or potion in the Kitchen: the thing itself (if come by), and every recipe known
+   *  for it, with its ingredients. */
+  private foodHtml(id: string): string {
+    const j = this.journal;
+    const d = ITEMS[id];
+    if (!d) return "";
+    const keys = Object.keys(j.recipes).filter((k) => j.recipes[k].result === id);
+    const head = j.items[id] ? this.itemHtml(id, true)
+      : `<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
+          <small>${esc(kindName(d))} · not made yet</small></div></div>
+         <div class="stats">${statLines(d).join("")}</div><p class="text">${esc(d.text)}</p>`;
+    const recipes = keys.map((k, i) => this.recipeBody(k, keys.length > 1 ? i + 1 : 0)).join("");
+    return head + recipes;
+  }
+
+  /** One recipe: who it came from, how often made, and the ingredients with their signs. */
+  private recipeBody(key: string, n: number): string {
+    const j = this.journal;
+    const r: RecipeEntry | undefined = j.recipes[key];
+    if (!r?.result) return "";
+    const who = r.from === "tried" ? "found by trying" : r.from === "written" ? "from a written recipe" : j.people[r.from] ? `taught by ${go("people", r.from, j.people[r.from].name)}` : `taught by ${esc(r.from)}`;
+    const items = r.items.map((i) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
+      <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`).join("");
+    return `<h3>Recipe${n ? ` ${n}` : ""}</h3><p class="dim">${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</p><ul>${items}</ul>`;
+  }
+
+  private recipeHtml(key: string): string {
+    const j = this.journal;
+    const r: RecipeEntry | undefined = j.recipes[key];
+    const made = r?.result ? ITEMS[r.result] : null;
+    if (!r || !made) return "";
+    const who = r.from === "tried" ? "Found by trying" : r.from === "written" ? "From a written recipe" : j.people[r.from] ? `Taught by ${go("people", r.from, j.people[r.from].name)}` : `Taught by ${esc(r.from)}`;
+    const items = r.items.map((i) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
+      <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`).join("");
+    const head = `<div class="dhead"><div class="bigicon">${itemIcon(r.result!)}</div><div class="title"><b>${go("items", r.result!, made.name)}</b>
+          <small>${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</small></div></div>
+         <div class="stats">${statLines(made).join("")}</div>`;
+    return `${head}<h3>Ingredients</h3><ul>${items}</ul>`;
+  }
+
+  private virtueHtml(v: Virtue): string {
+    const j = this.journal;
+    const def = VIRTUES[v];
+    const l = loreOf(this.host.people.seed)[v];
+    const told = j.lore[v] ?? {};
+    const by = (pid: string) => (j.people[pid] ? go("people", pid, j.people[pid].name) : esc(pid));
+    const heard = (["hue", "nature"] as const).filter((h) => told[h]).map((h) =>
+      `<li>${esc(signPhrase(l[h]))} <span class="dim">— ${by(told[h]!)}</span></li>`).join("");
+    const signs = this.loreKnown(v);
+    const carry = Object.keys(j.items).filter((id) => ITEMS[id] && isIngredient(id) && signs.some((s) => signsOf(id).includes(s)))
+      .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
+    const potions = Object.entries(j.recipes).filter(([, r]) => r.result?.startsWith(`draught_${v}_`));
+    return `<div class="dhead"><div class="bigicon"><span class="glyph" style="color:${def.tint}">❖</span></div><div class="title"><b>${esc(def.name)}</b>
+        <small>Its draught: ${esc(def.draught)}</small></div></div>
+      <p>${esc(def.does(def.power[2], def.secs[2]))} (a plain potion; a thin one less, a strong one more).</p>
+      <h3>What you have heard carries it</h3>${heard ? `<ul>${heard}</ul>` : `<p class="dim">Nobody has told you.</p>`}
+      ${!told.hue || !told.nature ? `<p class="dim">${heard ? "There is more to it than that, by the sound of it." : ""} A colour, and one other sign.</p>` : ""}
+      ${carry.length ? `<h3>Things you know of that have it</h3><ul>${carry.map((id) => `<li class="it">${itemIcon(id)}${go("items", id, ITEMS[id].name)}</li>`).join("")}</ul>` : ""}
+      ${potions.length ? `<h3>Your recipes for it</h3><ul>${potions.map(([, r]) => `<li class="it">${itemIcon(r.result!)}${go("items", r.result!, ITEMS[r.result!].name)}</li>`).join("")}</ul>` : ""}`;
+  }
+
+  // ------------------------------------------------------------ entries
+
+  private detailHtml(tab: Tab, id: string): string {
+    switch (tab) {
+      case "people": return this.personHtml(id);
+      case "quests": return this.questHtml(id);
+      case "wildlife": return this.creatureHtml(id as SheetKey);
+      case "fish": return id.startsWith("w:") ? this.waterHtml(id.slice(2)) : this.fishHtml(id.slice(2));
+      case "items": case "gear": return this.itemHtml(id);
+      case "skills": return this.skillHtml(id as SkillId);
+      case "spells": return id === ME_ENTRY ? this.meHtml()
+        : id.startsWith(SCHOOL_ENTRY) ? this.schoolHtml(id.slice(SCHOOL_ENTRY.length) as School) : this.spellHtml(id as SpellId);
+      case "foraged": case "provisions": case "potions": case "lore": case "recipes":
+        return id === KITCHEN_ENTRY ? this.kitchenHtml()
+          : id.startsWith(FOOD_ENTRY) ? (id.slice(FOOD_ENTRY.length) in MADE_ITEMS ? this.foodHtml(id.slice(FOOD_ENTRY.length)) : this.itemHtml(id.slice(FOOD_ENTRY.length)))
+          : id.startsWith("v:") ? this.virtueHtml(id.slice(2) as Virtue) : this.recipeHtml(id.slice(2));
+    }
+  }
+
+  /** The pool of magic energy: how deep, and how it grows and refills. */
+  private meHtml(): string {
+    const h = this.host.hero;
+    const need = meNeed(h.maxMe);
+    const schools = SCHOOL_IDS.filter((sc) => this.entries("spells").some((e) => e.id === SCHOOL_ENTRY + sc));
+    return `<div class="dhead"><div class="bigicon"><span class="glyph me">◈</span></div><div class="title"><b>Magic energy</b>
+        <small>${h.maxMe} max ME${h.maxMe >= MAX_ME ? " (the most there is)" : ""} · ${Math.floor(h.me)} in hand now</small></div></div>
+      ${h.maxMe < MAX_ME ? `<div class="bar me"><i style="width:${(100 * h.meXp) / need}%"></i><span>${Math.floor(h.meXp)} / ${need} ME spent to ${h.maxMe + 1}</span></div>` : ""}
+      <p class="text">Every spell spends ME. Every point spent is practice, and the pool slowly deepens, so more can
+        be cast before resting. What a spell needs, and how hard it hits, comes from its school.</p>
+      <table class="kv">
+        <tr><th>Comes back</th><td>${meRegen(h.maxMe, true).toFixed(1)} ME a second in a fight, ${meRegen(h.maxMe, false).toFixed(1)} out of one; all of it in a night's sleep</td></tr>
+        ${schools.length ? `<tr><th>Schools</th><td>${schools.map((sc) => `${go("spells", SCHOOL_ENTRY + sc, SCHOOLS[sc].name)} ${h.schools[sc].level}`).join(" · ")}</td></tr>` : ""}
+      </table>`;
+  }
+
+  /** A school of magic: its level, what practice it wants, and its spells with the level each
+   *  needs. */
+  private schoolHtml(sc: School): string {
+    const h = this.host.hero;
+    const def = SCHOOLS[sc];
+    const st = h.schools[sc];
+    const need = schoolNeed(st.level);
+    const seen = (s: SpellId) => h.knowsSpell(s) || !!this.journal.items[`scroll_${s}`];
+    const all = (Object.keys(SPELLS) as SpellId[]).sort((a, b) => spellRank(a) - spellRank(b));
+    const major = all.filter((s) => SPELLS[s].major === sc && seen(s));
+    const minor = all.filter((s) => SPELLS[s].minor === sc && seen(s));
+    const row = (s: SpellId) => {
+      const lvl = spellRank(s);
+      const open = st.level >= lvl || SPELLS[s].major !== sc;
+      return `<li>${go("spells", s, SPELLS[s].name)} ${SPELLS[s].major === sc ? `<span class="${open ? "good" : "bad"}">${lvl > 1 ? `needs ${def.name} ${lvl}` : "needs nothing"}${open ? "" : ` (${lvl - st.level} more)`}</span>` : `<span class="dim">(${SCHOOLS[SPELLS[s].major].name})</span>`}
+        ${h.knowsSpell(s) ? "" : ` <span class="dim">· not in your book</span>`}</li>`;
+    };
+    return `<div class="dhead"><div class="bigicon"><span class="glyph" style="color:${def.tint}">✦</span></div><div class="title"><b>${def.name}</b>
+        <small>Level ${st.level}${st.level >= MAX_SCHOOL ? " (the most there is)" : ""}</small></div></div>
+      ${st.level < MAX_SCHOOL ? `<div class="bar"><i style="width:${(100 * st.xp) / need}%;background:${def.tint}"></i><span>${Math.floor(st.xp)} / ${need} to level ${st.level + 1}</span></div>` : ""}
+      <p class="text">${esc(def.text)}</p>
+      <table class="kv">
+        <tr><th>Grows by</th><td>Casting its spells: their cost in ME as practice, ${Math.round(MINOR_SHARE * 100)}% of it where it is the lesser school</td></tr>
+        <tr><th>Gives</th><td>Its spells hit, heal and last +${3 * (st.level - 1)}% more; +${st.level - 1}% where it is the lesser school</td></tr>
+      </table>
+      ${major.length ? `<h3>Its spells</h3><ul>${major.map(row).join("")}</ul>` : `<p class="dim">You know of none of its spells yet.</p>`}
+      ${minor.length ? `<h3>Spells that draw on it</h3><ul>${minor.map(row).join("")}</ul>` : ""}`;
+  }
+
+  private spellHtml(id: SpellId): string {
+    const j = this.journal;
+    const h = this.host.hero;
+    const def = SPELLS[id];
+    if (!def) return "";
+    const known = h.knowsSpell(id);
+    const e = j.spells[id];
+    const aim = { point: "Aimed at a spot: flies toward the mouse pointer", creature: "Aimed at a creature: whoever is under the pointer", self: "Cast on yourself" }[def.target];
+    const why = known ? cannotCast(h, id, true) : null;
+    const learned = !known ? `<span class="dim">Not in your book: read its scroll to learn it</span>`
+      : e?.from === "scroll" ? "From a scroll"
+      : e && e.from !== "start" ? `Taught by ${j.people[e.from] ? go("people", e.from, j.people[e.from].name) : esc(e.from)}`
+      : "Known from the start";
+    const scroll = `scroll_${id}`;
+    const out: string[] = [];
+    out.push(`<div class="dhead"><div class="bigicon${known ? "" : " dimmed"}">${spellSvg(id)}</div><div class="title"><b>${esc(def.name)}</b>
+        <small>${def.cost} ME${def.cooldown >= 1 ? ` · ${def.cooldown}s between casts` : ""}</small>
+        <div>${known ? (why ? `<span class="bad">${esc(why)}</span>` : `<span class="good">Ready to cast</span>`) : learned}</div></div></div>
+      <p class="text">${esc(def.text)}</p>
+      <table class="kv">
+        <tr><th>School</th><td>${go("spells", SCHOOL_ENTRY + def.major, SCHOOLS[def.major].name)}${def.minor ? `, drawing on ${go("spells", SCHOOL_ENTRY + def.minor, SCHOOLS[def.minor].name)}` : ""}</td></tr>
+        <tr><th>Does</th><td>${esc(spellSummary(h, id))}</td></tr>
+        <tr><th>Aim</th><td>${aim}</td></tr>
+        <tr><th>Needs</th><td>${spellNeeds(h, id).map((n) => `<span class="${n.ok ? "good" : "bad"}">${n.ok ? "✓" : "✗"} ${esc(n.text)}</span>`).join("<br>") || "Nothing: any caster can try it"}</td></tr>
+        ${known ? `<tr><th>Learned</th><td>${learned}</td></tr><tr><th>Cast</th><td>${e?.casts ? `${e.casts} time${e.casts === 1 ? "" : "s"}` : "Never yet"}</td></tr>` : ""}
+      </table>
+      <p class="dim">It grows stronger as its school does: see ${go("spells", SCHOOL_ENTRY + def.major, SCHOOLS[def.major].name)}.</p>`);
+    if (known) out.push(this.hotbarHtml({ kind: "spell", id }));
+    if (j.items[scroll]) out.push(`<h3>Its scroll</h3><ul><li class="it">${itemIcon(scroll)}${go("items", scroll, ITEMS[scroll].name)}</li></ul>${this.tradeHtml(scroll)}`);
+    return out.join("");
+  }
+
+  /** The hotbar's eight squares, to put a spell or an item in one with a click (the hotbar is
+   *  hidden while the almanac is open). Its own square, clicked again, empties it. */
+  private hotbarHtml(entry: HotbarEntry): string {
+    const bar = this.host.hero.hotbar;
+    const squares = bar.map((e, i) => {
+      const mine = e?.kind === entry.kind && e.id === entry.id;
+      const icon = !e ? "" : e.kind === "spell" ? (SPELLS[e.id] ? spellSvg(e.id) : "") : ITEMS[e.id] ? itemIcon(e.id) : "";
+      const what = !e ? "empty" : e.kind === "spell" ? SPELLS[e.id]?.name ?? "" : ITEMS[e.id]?.name ?? "";
+      const title = mine ? "Here: click to take it off the hotbar" : `Put it in square ${i + 1}${e ? ` (in place of ${what})` : ""}`;
+      return `<span class="hbsq${mine ? " mine" : ""}${e ? "" : " empty"}" data-hb="${i}" title="${esc(title)}">${icon}<b>${i + 1}</b></span>`;
+    }).join("");
+    const on = bar.some((e) => e?.kind === entry.kind && e.id === entry.id);
+    return `<h3>Hotbar</h3><div class="hbrow" data-hbkind="${entry.kind}" data-hbid="${esc(entry.id)}">${squares}</div>
+      <p class="dim">${on ? `On the hotbar: press its number to ${entry.kind === "spell" ? "cast it" : "use it"}.` : "Click a square to put it there."}</p>`;
+  }
+
+  /** A person's likes and dislikes, and the gifts given them. */
+  private tastesHtml(id: string, name: string, def: ReturnType<typeof defOf>): string {
+    const j = this.journal;
+    const m = this.host.people.all[id];
+    const t = j.tastes[id];
+    const taste = def?.gifts;
+    const by = (from: string) => from === id ? "said so" : `told by ${j.people[from] ? go("people", from, j.people[from].name) : esc(PEOPLE[from]?.name ?? from)}`;
+    const hintFrom = t?.hint ?? (taste?.hint && m && m.opinion >= HINT_AT ? id : undefined);
+    const hint = taste?.hint && hintFrom
+      ? `<p>${hintFrom === id ? `${esc(name)} has let slip` : `${by(hintFrom)}`}: <i>${esc(taste.hint)}</i></p>` : "";
+    const thing = (x: string) => x.startsWith("@") ? `<i>${esc(GROUP_WORDS[x.slice(1)] ?? x.slice(1))}</i>`
+      : ITEMS[x] ? go("items", x, ITEMS[x].name) : esc(x);
+    const tried = m?.gifts ?? {};
+    const rows = REACTIONS.map(([r, label]) => {
+      const given = Object.entries(tried).filter(([, x]) => x === r).map(([item]) => `${thing(item)} <span class="dim">(given)</span>`);
+      const told = Object.entries(t?.told ?? {}).filter(([x, e]) => e.r === r && tried[x] === undefined)
+        .map(([x, e]) => `${thing(x)} <span class="dim">(${by(e.from)})</span>`);
+      const all = [...given, ...told];
+      return all.length ? `<li><b>${label}:</b> ${all.join(", ")}</li>` : "";
+    }).join("");
+    const log = [...(t?.gifts ?? [])].reverse().map((g) => {
+      const word = g.r === "raw" ? "would not take it (still angry)" : GIFT_WORDS[g.r];
+      const moved = g.by > 0 ? `<span class="good">+${g.by}</span>` : g.by < 0 ? `<span class="bad">${g.by}</span>` : `<span class="dim">±0</span>`;
+      return `<li class="it">${itemIcon(g.item)}${thing(g.item)} <span class="dim">— ${word},</span> ${moved} <span class="dim">· ${agoText(j.clock, g.at)}</span></li>`;
+    }).join("");
+    if (!hint && !rows && !log) {
+      return `<h3>Likes and dislikes</h3><p class="dim">You don't know yet what ${esc(name)} likes. Ask about, or try a gift.</p>`;
+    }
+    return `<h3>Likes and dislikes</h3>${hint}${rows ? `<ul>${rows}</ul>` : ""}${log ? `<h5>Gifts given</h5><ul>${log}</ul>` : ""}`;
+  }
+
+  private personHtml(id: string): string {
+    const j = this.journal;
+    const p = j.people[id];
+    if (!p) return "";
+    const def = defOf(id, p);
+    const m = this.host.people.all[id];
+    const met = !!m && m.talks > 0;
+    const mood = m ? opinionWord(m.opinion) : null;
+    const out: string[] = [];
+
+    const status = m?.dead ? `<span class="bad">Dead, by your hand.</span>`
+      : this.host.inParty(id) ? `<span class="good">Travelling with you.</span>`
+      : `Last seen ${esc(placeText(p.place))}, ${agoText(j.clock, p.seen)}.`;
+    out.push(`<div class="dhead">${pic(p.kind, p.variant, id, "big")}<div class="title"><b>${esc(p.name)}</b>
+      <small>${esc(p.title ?? "")}</small>
+      <div>${met && mood ? `<span style="color:${mood.color}">${mood.word}</span> <span class="dim">towards you · ${m.talks} talk${m.talks === 1 ? "" : "s"}</span>` : `<span class="dim">You have not spoken yet.</span>`}</div>
+      <div class="where">${status}</div></div></div>`);
+
+    // Family and neighbours, once they have talked.
+    if (met && def?.ties?.length) {
+      const ties = def.ties.map((t) => {
+        const known = PEOPLE[t.who];
+        const name = known ? (j.people[t.who] ? go("people", t.who, known.name) : esc(known.name)) : esc(t.who);
+        return `<li>${name} <span class="dim">— ${esc(t.is)}</span></li>`;
+      });
+      out.push(`<h3>Family and neighbours</h3><ul>${ties.join("")}</ul>`);
+    }
+
+    // Their day: where to find them at each hour, once they have talked (folk tell you their
+    // round soon enough), with where they should be now picked out.
+    if (def && keepsDays(def) && !m?.dead) {
+      if (!met) out.push(`<h3>Their day</h3><p class="dim">Talk with ${esc(p.name)} to learn where to find them through the day.</p>`);
+      else {
+        const clock = this.host.people.clock;
+        const days = daysOf(def);
+        const today = roundDay(def, clock);
+        const day = days[today];
+        const now = stopNow(def, clock)!;
+        // Each place is a link: clicked, a small map shows where it is (a room, by its door).
+        const rows = day.map((s, i) => {
+          const next = day[(i + 1) % day.length];
+          const here = s === now;
+          const text = esc(stopText(this.host.places, s));
+          const open = this.whereOpen === s.at;
+          const place = this.findable(s.at) ? `<a data-where="${esc(s.at)}" title="Show on the map"${open ? ` class="on"` : ""}>${text}</a>` : text;
+          return `<li${here ? ` class="now"` : ""}><span class="hrs">${hourText(s.from)}–${hourText(next.from)}</span>
+            ${place}${here ? ` <span class="good">· now</span>` : ""}</li>${open ? `<li class="wheremap">${this.whereHtml(s.at)}</li>` : ""}`;
+        });
+        const lead = this.host.inParty(id) ? `Travelling with you; otherwise, at ${hourText(hourOf(clock))}:`
+          : `At ${hourText(hourOf(clock))}, look for them:`;
+        const round = days.length > 1 ? ` They keep a round of ${days.length} days; today is day ${today + 1} of it.` : "";
+        out.push(`<h3>Their day</h3><p>${lead} <b>${esc(stopText(this.host.places, now))}</b>.${round}</p><ul class="day">${rows.join("")}</ul>`);
+      }
+    }
+
+    // Quests from them, as far as they have gone.
+    const quests = [...(personQuests()[id] ?? [])].filter((q) => this.host.people.quests[q]);
+    if (quests.length) {
+      out.push(`<h3>Quests</h3><ul>${quests.map((q) => `<li>${this.questText(q)}</li>`).join("")}</ul>`);
+    }
+
+    // What they teach.
+    const teaches = (Object.entries(j.offers) as [SkillId, Record<string, { text: string; price: number | null }>][])
+      .filter(([, o]) => o[id]);
+    if (teaches.length) {
+      out.push(`<h3>Teaches</h3><ul>${teaches.map(([s, o]) => `<li>${go("skills", s, SKILLS[s].name)}
+        ${o[id].price !== null ? `for ${coins(o[id].price!)}` : `<span class="dim">(price not asked)</span>`}
+        ${this.host.hero.knows(s) ? `<span class="dim">· learned</span>` : ""}</li>`).join("")}</ul>`);
+    }
+
+    // Their wares and what they buy, at the prices last seen.
+    const sells = Object.entries(j.items).filter(([, e]) => e.sells[id]).map(([item, e]) => [item, e.sells[id]] as const);
+    const buys = Object.entries(j.items).filter(([, e]) => e.buys[id]).map(([item, e]) => [item, e.buys[id]] as const);
+    const kinds = j.shops[id]?.kinds ?? [];
+    if (sells.length || buys.length || kinds.length) {
+      const row = ([item, pr]: readonly [string, { each: number }]) =>
+        `<li class="it">${itemIcon(item)}${go("items", item, ITEMS[item].name)} <span class="pr">${coins(pr.each)}</span></li>`;
+      out.push(`<h3>Trade</h3><div class="two">
+        <div><h5>Sells</h5>${sells.length ? `<ul>${sells.map(row).join("")}</ul>` : `<p class="dim">Nothing you've seen.</p>`}</div>
+        <div><h5>Buys</h5>${kinds.length ? `<p>${esc(kindsText(kinds))}</p>` : ""}${buys.length ? `<ul>${buys.map(row).join("")}</ul>` : kinds.length ? "" : `<p class="dim">Nothing you've seen.</p>`}</div>
+      </div>${j.shops[id] ? `<p class="dim small">Prices when you last traded, ${agoText(j.clock, j.shops[id].at)}; they change with what ${esc(p.name)} thinks of you.</p>` : ""}`);
+    }
+
+    // Their likes and dislikes, as far as the player has found out: what they let slip, what
+    // others (or they) have said, and how every gift went down. Kept once learned.
+    out.push(this.tastesHtml(id, p.name, def));
+
+    // Every conversation, the latest first: behind a button, as it grows long.
+    if (p.log.length) {
+      const open = this.talksOpen === id;
+      out.push(`<button class="talks-btn" data-talks="${esc(id)}">${open ? "▾ Hide" : "▸ Show"} conversations <small>${p.log.length}</small></button>`);
+    }
+    if (p.log.length && this.talksOpen === id) {
+      const talks = [...p.log].reverse().map((t, i) => {
+        const lines = t.lines.map(([who, text]) => who === "you" ? `<p class="you">— ${esc(text)}</p>`
+          : who === "note" ? `<p class="note">${esc(text)}</p>` : `<p class="them">“${esc(text)}”</p>`).join("");
+        return `<div class="talk"><div class="when">${p.log.length - i}. ${esc(t.where)} · ${agoText(j.clock, t.at)}</div>${lines}</div>`;
+      });
+      out.push(talks.join(""));
+    }
+    return out.join("");
+  }
+
+  /** Can a "<map>/<spot>" be shown on the island map (out of doors, or indoors with a door out)? */
+  private findable(at: string): boolean {
+    const island = this.host.island();
+    const [map, spot] = at.split("/");
+    if (!island) return !!this.host.places[map]?.spots[spot];
+    const origins = Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
+    return !!worldSpot(map, spot, this.host.places, origins);
+  }
+
+  /** A small map of where a "<map>/<spot>" is, and in words: a room is shown by its door. */
+  private whereHtml(at: string): string {
+    const [map, spot] = at.split("/");
+    const p = this.host.places[map];
+    const island = this.host.island();
+    let outside = "";
+    if (island) {
+      const origins = Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
+      const w = worldSpot(map, spot, this.host.places, origins);
+      const m = w && Object.values(island.maps).find((m) => w[0] >= m.origin[0] && w[1] >= m.origin[1] && w[0] <= m.origin[0] + m.size && w[1] <= m.origin[1] + m.size);
+      if (m) outside = m.name;
+    }
+    const label = p?.labels?.[spot];
+    const name = p?.interior ? `${p.name}${outside && outside !== p.name ? `, in ${outside}` : ""}` : `${label ? `${label.charAt(0).toUpperCase()}${label.slice(1)}, ` : ""}${p?.name ?? map}`;
+    return `<canvas class="mapat" data-mapat="${esc(at)}"></canvas>
+      <div class="dim">${esc(name)}${p?.interior ? " (marked at its door)" : ""} · the gold pin</div>`;
+  }
+
+  private creatureHtml(kind: SheetKey): string {
+    const j = this.journal;
+    const c = j.creatures[kind];
+    if (!c) return "";
+    const def = DEFS[kind];
+    const slain = this.host.people.kills[kind] ?? 0;
+    const a = def.animal;
+    const temper = !a ? "Hostile: attacks on sight, from some way off."
+      : a.temperament === "skittish" ? (def.attack.range > 0 ? "Wild and shy: runs from you, but fights back if hurt." : "Wild and shy: runs from you.")
+      : a.temperament === "calm" ? "Tame: pays you no mind, and bolts if hurt."
+      : "Leaves you be, but fights back if hurt.";
+    const out: string[] = [];
+    out.push(`<div class="dhead">${pic(kind, c.variant, "", "big")}<div class="title"><b>${esc(def.name)}</b>
+      <small>${temper}</small>
+      <div>${slain ? `You have slain ${slain}.` : `<span class="dim">You have not killed one.</span>`}${slain ? ` <span class="dim">Health about ${def.maxHp}${def.xp ? ` · ${def.xp} XP` : ""}.</span>` : ""}</div></div></div>`);
+    const places = Object.values(c.places).sort((x, y) => y.seen - x.seen);
+    out.push(`<h3>Where it has been seen</h3><ul>${places.map((p) => `<li>${esc(placeText(p))} <span class="dim">· ${agoText(j.clock, p.seen)}</span></li>`).join("")}</ul>`);
+    // What you have learnt the hard way: what it leaves in you, and how it takes your blows.
+    if (c.inflicts?.length) {
+      out.push(`<h3>What it has done to you</h3><ul>${c.inflicts.map((a) =>
+        `<li><b style="color:${AILMENTS[a].tint}">${AILMENTS[a].name}</b> <span class="dim">· ${esc(AILMENTS[a].text)}</span></li>`).join("")}</ul>`);
+    }
+    if (c.tricks?.length) {
+      out.push(`<h3>What you have seen it do</h3><ul>${c.tricks.filter((t) => TRICKS[t]).map((t) => `<li>${esc(TRICKS[t])}</li>`).join("")}</ul>`);
+    }
+    const resists = Object.entries(c.resists ?? {}) as [DamageKind, number][];
+    if (resists.length) {
+      const how = (m: number) => m <= 0 ? "unharmed by" : m < 0.75 ? "shrugs off" : m < 1 ? "is a little proof against" : m > 1.25 ? "is weak to" : "is a little hurt more by";
+      out.push(`<h3>How it takes your blows</h3><ul>${resists.sort((a, b) => a[1] - b[1]).map(([k, m]) =>
+        `<li>It ${how(m)} ${DAMAGE_KINDS[k].what} <span class="dim">(${Math.round(m * 100)}% harm)</span></li>`).join("")}</ul>`);
+    }
+    // What it has given: loot, meat and hides.
+    for (const [label, prefix] of [["Loot it has dropped", "Loot"], ["Butchered, it gave", "Butchery"], ["Skinned, it gave", "Skinning"]] as const) {
+      const src = `${prefix}: ${def.name}`;
+      const items = Object.entries(j.items).filter(([, e]) => e.sources[src]);
+      if (items.length) {
+        out.push(`<h3>${label}</h3><ul>${items.map(([item, e]) => `<li class="it">${itemIcon(item)}${go("items", item, ITEMS[item].name)} <span class="dim">× ${e.sources[src]}</span></li>`).join("")}</ul>`);
+      }
+    }
+    if (def.carcass && !Object.values(j.items).some((e) => e.sources[`Butchery: ${def.name}`] || e.sources[`Skinning: ${def.name}`])) {
+      out.push(`<p class="dim">Its carcass would give something to a butcher or a skinner.</p>`);
+    }
+    return out.join("");
+  }
+
+  private fishHtml(id: string): string {
+    const j = this.journal;
+    const d = ITEMS[id];
+    if (!d) return "";
+    const out: string[] = [];
+    const caught = this.caught(id);
+    out.push(`<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
+      <small>${caught ? `You have caught ${caught}.` : "You have not caught one yet."}</small>
+      <div class="dim">Restores ${healText(d)} · worth ${coinText(d.value)}</div></div></div>
+      <p class="text">${esc(d.text)}</p>`);
+    const waters = Object.entries(j.waters).filter(([, w]) => w.caught[id]);
+    if (waters.length) {
+      out.push(`<h3>Where you have caught it</h3><ul>${waters.map(([key, w]) =>
+        `<li>${go("fish", `w:${key}`, w.name)} <span class="dim">(${w.kind}, ${esc(w.place.mapName)})</span> × ${w.caught[id]}</li>`).join("")}</ul>`);
+    }
+    const heard = this.heardOf(id);
+    if (heard.length) {
+      out.push(`<h3>What folk have said</h3>${heard.map((h) => `<p class="quote">“${esc(h.text)}” <span class="dim">— ${go("people", h.person, h.name)}</span></p>`).join("")}`);
+    }
+    if (isIngredient(id)) out.push(`<h3>For the pot</h3><p>${signsHtml(this.host.people, id)}</p>`);
+    out.push(this.tradeHtml(id));
+    return out.join("");
+  }
+
+  private waterHtml(key: string): string {
+    const w = this.journal.waters[key];
+    if (!w) return "";
+    const fish = Object.entries(w.caught).sort((a, b) => b[1] - a[1]);
+    return `<div class="dhead"><div class="bigicon"><span class="glyph">≈</span></div><div class="title"><b>${esc(w.name)}</b>
+        <small>A ${w.kind}, in ${esc(w.place.mapName)}</small></div></div>
+      <h3>What you have caught here</h3>${fish.length ? `<ul>${fish.map(([f, n]) => `<li class="it">${itemIcon(f)}${go("fish", `f:${f}`, ITEMS[f].name)} <span class="dim">× ${n}</span></li>`).join("")}</ul>` : `<p class="dim">Nothing yet.</p>`}`;
+  }
+
+  /** An item's entry; `bare` leaves out its recipes (the Kitchen shows them in full after). */
+  private itemHtml(id: string, bare = false): string {
+    const j = this.journal;
+    const d = ITEMS[id];
+    const e = j.items[id];
+    if (!d || !e) return "";
+    const out: string[] = [];
+    out.push(`<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
+      <small>${esc(kindName(d))}${FISH.some((f) => f.id === id) ? ` · ${go("fish", `f:${id}`, "fishing notes")}` : ""}</small>
+      <div class="dim">Worth ${coinText(d.value)}${this.host.hero.count(id) ? ` · you carry ${this.host.hero.count(id)}` : ""}</div></div></div>
+      <div class="stats">${statLines(d).join("")}</div>
+      <p class="text">${esc(d.text)}</p>`);
+    if (hotbarItem(id) && !bare) out.push(this.hotbarHtml({ kind: "item", id }));
+    // A foraged thing: the plants it came from (or, before any, the plants it is had from).
+    if (id in FORAGE_ITEMS) out.push(this.plantsHtml(id));
+    // For the pot: its signs, and the mixes it has gone into.
+    if (isIngredient(id)) {
+      out.push(`<h3>For the pot</h3><p>${signsHtml(this.host.people, id)}</p>`);
+      const used = Object.entries(j.recipes).filter(([, r]) => r.result && ITEMS[r.result] && r.items.includes(id));
+      if (used.length) {
+        out.push(`<ul>${used.map(([, r]) => `<li class="it">${itemIcon(r.result!)}${go("items", r.result!, ITEMS[r.result!].name)}</li>`).join("")}</ul>`);
+      }
+    }
+    const recipes = Object.entries(j.recipes).filter(([, r]) => r.result === id);
+    if (recipes.length && !bare) out.push(`<h3>Recipes</h3><ul>${recipes.map(([, r]) => `<li>${go("items", r.result!, r.items.map((i) => ITEMS[i]?.name ?? i).join(", "))}</li>`).join("")}</ul>`);
+    // Quests it belongs to.
+    const quests = Object.entries(questItems()).filter(([q, items]) => items.has(id) && this.host.people.quests[q]).map(([q]) => q);
+    if (quests.length) out.push(`<h3>Quests</h3><ul>${quests.map((q) => `<li>${this.questText(q)}</li>`).join("")}</ul>`);
+    else if (d.keep) out.push(`<p class="dim">Not yours to sell: someone will want this.</p>`);
+    // Where the player's have come from.
+    const sources = Object.entries(e.sources);
+    if (sources.length) {
+      out.push(`<h3>Where yours came from</h3><ul>${sources.map(([s, n]) => `<li>${this.sourceHtml(s)} <span class="dim">× ${n}</span></li>`).join("")}</ul>`);
+    }
+    out.push(this.tradeHtml(id));
+    return out.join("");
+  }
+
+  /** The plants a foraged thing comes from: a picture and the name of each. Those the player
+   *  has gathered it from, else every plant that gives it. */
+  private plantsHtml(id: string): string {
+    const from = Object.keys(this.journal.items[id]?.sources ?? {})
+      .map((s) => /^Foraging: (.*)$/.exec(s)?.[1]).filter((n): n is string => !!n && !!PLANTS[n]);
+    const gathered = from.length > 0;
+    const names = gathered ? from : Object.keys(PLANTS).filter((n) => PLANTS[n].parts.some((p) => p.item === id));
+    if (!names.length) return "";
+    const cards = names.map((n) => `<figure class="plant"><canvas data-plant="${esc(n)}"></canvas><figcaption>${esc(n)}</figcaption></figure>`).join("");
+    return `<h3>${gathered ? "Gathered from" : "Comes from"}</h3><div class="plants">${cards}</div>`;
+  }
+
+  /** Who sells and buys a thing, at what was last seen. */
+  private tradeHtml(id: string): string {
+    const j = this.journal;
+    const e = j.items[id];
+    const d = ITEMS[id];
+    const who = (pid: string) => (j.people[pid] ? go("people", pid, j.people[pid].name) : esc(pid));
+    const where = (pid: string) => (j.people[pid] ? ` <span class="dim">· ${esc(j.people[pid].place.mapName)}</span>` : "");
+    const sells = Object.entries(e?.sells ?? {}).sort((a, b) => a[1].each - b[1].each);
+    const buys = Object.entries(e?.buys ?? {}).sort((a, b) => b[1].each - a[1].each);
+    // Shops that buy whole kinds of things, where this one's price has not been seen.
+    const kindBuyers = d.keep ? [] : Object.entries(j.shops)
+      .filter(([pid, s]) => !e?.buys[pid] && (s.kinds.includes("any") || s.kinds.includes(itemKind(d))))
+      .map(([pid]) => pid);
+    if (!sells.length && !buys.length && !kindBuyers.length) return `<h3>Trade</h3><p class="dim">You don't know anyone who trades in it.</p>`;
+    const list = (rows: [string, { each: number; at: number }][]) =>
+      `<ul>${rows.map(([pid, pr]) => `<li>${who(pid)} ${coins(pr.each)}${where(pid)} <span class="dim">· ${agoText(j.clock, pr.at)}</span></li>`).join("")}</ul>`;
+    return `<h3>Trade</h3><div class="two">
+      <div><h5>Sold by</h5>${sells.length ? list(sells) : `<p class="dim">No one you know.</p>`}</div>
+      <div><h5>Bought by</h5>${buys.length ? list(buys) : ""}${kindBuyers.length ? `<ul>${kindBuyers.map((pid) => `<li>${who(pid)} <span class="dim">(price not seen)</span>${where(pid)}</li>`).join("")}</ul>` : ""}${!buys.length && !kindBuyers.length ? `<p class="dim">No one you know.</p>` : ""}</div>
+    </div>`;
+  }
+
+  private skillHtml(id: SkillId): string {
+    const j = this.journal;
+    const def = SKILLS[id];
+    const h = this.host.hero;
+    const s = h.skills[id];
+    const out: string[] = [];
+    const offers = Object.entries(j.offers[id] ?? {});
+    if (h.knows(id)) {
+      const need = skillNeed(s.level);
+      const teacher = j.learned[id];
+      out.push(`<div class="dhead"><div class="bigicon"><span class="glyph">✦</span></div><div class="title"><b>${esc(def.name)}</b>
+        <small>Level ${s.level}${s.level >= 50 ? " (the most there is)" : ""}</small></div></div>
+        ${s.level < 50 ? `<div class="bar"><i style="width:${(100 * s.xp) / need}%"></i><span>${Math.floor(s.xp)} / ${need} to level ${s.level + 1}</span></div>` : ""}
+        <table class="kv">
+          <tr><th>Now</th><td>${esc(def.effect(s.level))}</td></tr>
+          ${s.level < 50 ? `<tr><th>At level ${s.level + 1}</th><td>${esc(def.effect(s.level + 1))}</td></tr>` : ""}
+          <tr><th>Grows by</th><td>${esc(def.train)}</td></tr>
+          ${TOOL_FOR[id] ? `<tr><th>Needs</th><td>${esc(TOOL_FOR[id]!)}</td></tr>` : ""}
+          ${def.lessons ? `<tr><th>Lessons</th><td>${esc(def.lessons)}</td></tr>` : ""}
+          ${teacher ? `<tr><th>Taught by</th><td>${j.people[teacher] ? go("people", teacher, j.people[teacher].name) : esc(teacher)}</td></tr>` : ""}
+        </table>`);
+      if (id === "fishing") {
+        const n = Object.values(j.waters).reduce((a, w) => a + Object.values(w.caught).reduce((x, y) => x + y, 0), 0);
+        out.push(`<p>${n} fish landed in ${Object.keys(j.waters).length} water${Object.keys(j.waters).length === 1 ? "" : "s"}. See the ${go("fish", Object.keys(j.waters)[0] ? `w:${Object.keys(j.waters)[0]}` : "", "Fish")} tab.</p>`);
+      }
+    } else {
+      out.push(`<div class="dhead"><div class="bigicon"><span class="glyph dim">✧</span></div><div class="title"><b>${esc(def.name)}</b>
+        <small>Not learned yet</small></div></div>`);
+    }
+    if (offers.length) {
+      out.push(`<h3>${!def.taughtBy ? "Who gives lessons" : h.knows(id) ? "Also offered by" : "Who will teach it"}</h3>${offers.map(([pid, o]) => {
+        const p = j.people[pid];
+        return `<div class="offer"><b>${p ? go("people", pid, p.name) : esc(pid)}</b>${p?.title ? ` <span class="dim">${esc(p.title)}</span>` : ""}
+          <div>${o.price !== null ? `For ${coins(o.price)}` : `<span class="dim">Price not asked yet</span>`} <span class="dim">· “${esc(o.text.replace(/^Ask: “|”$/g, ""))}”</span></div>
+          ${p ? `<div class="dim">Last seen ${esc(placeText(p.place))}, ${agoText(j.clock, p.seen)}.</div>` : ""}</div>`;
+      }).join("")}`);
+    }
+    return out.join("");
+  }
+
+  // ------------------------------------------------------------ helpers
+
+  /** A quest: who gave it, what to do now (with its count), or how it ended, and the people,
+   *  creatures and things it concerns. */
+  private questHtml(q: string): string {
+    const def = QUESTS[q];
+    const st = this.host.people.quests[q];
+    if (!def || !st) return "";
+    const h = this.host.hero;
+    const people = this.host.people;
+    const j = this.journal;
+    const done = st.step === "done";
+    const step = done ? undefined : def.steps[st.step];
+    const p = done ? null : people.progress(q, h);
+    const ready = !!p && p.got >= p.need;
+    const givers = Object.entries(personQuests()).filter(([pid, set]) => set.has(q) && j.people[pid]).map(([pid]) => pid);
+    const from = givers.length ? givers.map((pid) => go("people", pid, j.people[pid].name)).join(", ") : esc(giverName(def));
+    const out: string[] = [];
+    out.push(`<div class="dhead"><div class="bigicon"><span class="glyph">${done ? "✓" : def.standing ? "⚑" : "!"}</span></div><div class="title"><b>${esc(def.title)}</b>
+      <small>${esc(def.giver)}</small>
+      <div>${done ? `<span class="good">Done</span>` : ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : def.standing ? "A standing offer" : "Under way"}</div></div></div>`);
+    out.push(`<p class="text">${esc(done ? def.done ?? "" : step?.text ?? "")}</p>`);
+    if (p) {
+      out.push(`<div class="qbar${ready ? " ready" : ""}"><i style="width:${(100 * p.got) / p.need}%"></i><span>${esc(step?.label ?? (step?.bring ? "Found" : "Slain"))} ${p.got} / ${p.need}</span></div>`);
+    }
+    const rows = [`<tr><th>Given by</th><td>${from}</td></tr>`];
+    const kill = step?.kill?.[0];
+    if (kill && j.creatures[kill as SheetKey]) rows.push(`<tr><th>To kill</th><td>${go("wildlife", kill, DEFS[kill as SheetKey].name)}</td></tr>`);
+    const items = [...(questItems()[q] ?? [])].filter((i) => ITEMS[i] && j.items[i]);
+    if (items.length) rows.push(`<tr><th>Things</th><td>${items.map((i) => `${itemIcon(i)} ${go(itemTab(i), itemEntry(i), ITEMS[i].name)}`).join("<br>")}</td></tr>`);
+    out.push(`<table class="kv">${rows.join("")}</table>`);
+    return out.join("");
+  }
+
+  private questText(q: string): string {
+    const def = QUESTS[q];
+    const st = this.host.people.quests[q];
+    if (!def || !st) return "";
+    const text = st.step === "done" ? `<span class="good">Done.</span> ${esc(def.done ?? "")}` : esc(def.steps[st.step]?.text ?? "");
+    return `<b>${go("quests", q, def.title)}</b>${def.standing ? ` <span class="dim">(standing offer)</span>` : ""}<br><span class="small">${text}</span>`;
+  }
+
+  /** A source line, with its creature or person linked. */
+  private sourceHtml(s: string): string {
+    const m = /^(Loot|Butchery|Skinning|Given by|Fishing): (.*)$/.exec(s) ?? /^(Given by) (.*)$/.exec(s);
+    if (!m) return esc(s);
+    const [, how, what] = m;
+    if (how === "Given by") {
+      const pid = Object.keys(this.journal.people).find((id) => this.journal.people[id].name === what);
+      return `Given by ${pid ? go("people", pid, what) : esc(what)}`;
+    }
+    if (how === "Fishing") {
+      const key = Object.keys(this.journal.waters).find((k) => this.journal.waters[k].name === what);
+      return `Fishing in ${key ? go("fish", `w:${key}`, what) : esc(what)}`;
+    }
+    const kind = (Object.keys(DEFS) as SheetKey[]).find((k) => DEFS[k].name === what);
+    const name = kind && this.journal.creatures[kind] ? go("wildlife", kind, what) : esc(what);
+    return `${how === "Loot" ? "Dropped by" : how === "Butchery" ? "Butchered from" : "Skinned from"} ${name}`;
+  }
+
+  /** How many of a fish the player has landed. */
+  private caught(id: string): number {
+    return Object.values(this.journal.waters).reduce((n, w) => n + (w.caught[id] ?? 0), 0);
+  }
+
+  /** What people have said of a fish: each sentence naming it, and who said it. */
+  private heardOf(id: string): { person: string; name: string; text: string }[] {
+    const re = fishWords(id);
+    const out: { person: string; name: string; text: string }[] = [];
+    const seen = new Set<string>();
+    for (const [pid, p] of Object.entries(this.journal.people)) {
+      for (const t of p.log) {
+        for (const [who, text] of t.lines) {
+          if (who !== "them" || !re.test(text)) continue;
+          for (const s of text.split(/(?<=[.!?…])\s+/)) {
+            if (!re.test(s) || seen.has(s)) continue;
+            seen.add(s);
+            out.push({ person: pid, name: p.name, text: s });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ actions
+
+  private click(e: MouseEvent): void {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-hb],[data-where]");
+    if (!el) return;
+    if (el.dataset.close) this.host.close();
+    else if (el.dataset.hb) {
+      const row = el.closest<HTMLElement>("[data-hbkind]")!;
+      const entry = { kind: row.dataset.hbkind, id: row.dataset.hbid } as HotbarEntry;
+      const bar = this.host.hero.hotbar;
+      const i = +el.dataset.hb;
+      const was = bar.findIndex((x) => x?.kind === entry.kind && x.id === entry.id);
+      if (was >= 0) bar[was] = null;  // one square each: putting it in another moves it
+      if (was !== i) bar[i] = entry;
+      this.host.hotbarChanged();
+      this.shown = "";
+    }
+    else if (el.dataset.where) this.whereOpen = this.whereOpen === el.dataset.where ? null : el.dataset.where;
+    else if (el.dataset.talks) this.talksOpen = this.talksOpen === el.dataset.talks ? null : el.dataset.talks;
+    else if (el.dataset.back) {
+      const prev = this.history.pop();
+      if (prev) {
+        this.tab = prev.tab;
+        if (isFoodTab(prev.tab)) this.foodTab = prev.tab;
+        this.sel[prev.tab] = prev.id;
+      }
+    } else if (el.dataset.tab) this.goTo(el.dataset.tab as Tab);
+    else if (el.dataset.row) this.goTo(this.tab, el.dataset.row);
+    else if (el.dataset.go) {
+      const i = el.dataset.go.indexOf(":");
+      this.goTo(el.dataset.go.slice(0, i) as Tab, el.dataset.go.slice(i + 1) || undefined);
+    }
+  }
+
+  /** To a tab, and an entry in it; the way back is remembered. */
+  private goTo(tab: Tab, id?: string): void {
+    const cur = this.sel[this.tab];
+    if (tab === this.tab && (id === undefined || id === cur)) return;
+    if (cur) this.history.push({ tab: this.tab, id: cur });
+    if (this.history.length > 50) this.history.shift();
+    this.tab = tab;
+    if (isFoodTab(tab)) this.foodTab = tab;
+    if (id !== undefined) this.sel[tab] = id;
+    // Leaving the search behind with the tab it was for.
+    if (this.filter) {
+      this.filter = "";
+      this.search.value = "";
+    }
+  }
+}
+
+/** The name a quest's giver goes by ("Aldous, reeve of Millbrook": Aldous). */
+const giverName = (def: { giver: string }) => def.giver.split(",")[0];
+
+const EMPTY: Record<Tab, string> = {
+  quests: "No quests yet. Talk to people: some of them will have work for you.",
+  people: "You haven't met anyone yet. Anyone you see is written down here.",
+  wildlife: "No creatures seen yet.",
+  items: "Nothing come across yet.",
+  gear: "No arms or armour come across yet.",
+  skills: "No skills yet.",
+  spells: "Your book is empty.",
+  foraged: "Nothing gathered yet. Plants you know how to pick give something when clicked.",
+  fish: "You know nothing of fish yet. Fish, or ask someone who does.",
+  provisions: "No food or drink come by yet.",
+  potions: "No potions come by yet.",
+  lore: "",
+  recipes: "No recipes yet. Cook or brew something that works (K), or be taught.",
+};
+
+/** Foraged goods' groups in the Foraged tab, by icon. */
+const FORAGE_GROUPS: Record<string, string> = {
+  herb: "Leaves and herbs", flower: "Flowers", berry: "Berries and fruit", nut: "Nuts and seeds", mushroom: "Mushrooms", root: "Roots",
+  bark: "Bark", sap: "Sap",
+};
+
+/** A person's definition: one of the people, or a nameless townsperson of their kind. */
+function defOf(id: string, p: PersonEntry): PersonDef | undefined {
+  return personFor(p.kind, id, PEOPLE[id] ? id : undefined)?.def;
+}
+
+function kindsText(kinds: string[]): string {
+  if (kinds.includes("any")) return "Buys anything at all, cheaply.";
+  const names: Record<string, string> = { arms: "arms", armour: "armour", provisions: "provisions", goods: "goods" };
+  return `Buys any ${kinds.map((k) => names[k] ?? k).join(" and ")}.`;
+}
+
+/** A regular expression for a fish's names, singular or plural ("eel", "eels", "sea bass"). */
+function fishWords(id: string): RegExp {
+  const f = FISH.find((x) => x.id === id);
+  const words = new Set<string>();
+  for (const n of [f?.name, ITEMS[id]?.name]) {
+    if (!n) continue;
+    const w = n.toLowerCase();
+    words.add(w.replace(/s$/, ""));
+    words.add(w.split(" ").at(-1)!.replace(/s$/, ""));
+  }
+  // "Brown Trout" is a trout, but "Sea bass" is not just any bass in a line about the sea.
+  const list = [...words].filter((w) => w.length > 2).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`\\b(${list.join("|")})(e?s)?\\b`, "i");
+}
+
+let questsBy: Record<string, Set<string>> | null = null;
+/** The quests each person's conversation starts or moves on. */
+function personQuests(): Record<string, Set<string>> {
+  if (questsBy) return questsBy;
+  questsBy = {};
+  for (const [id, p] of Object.entries(PEOPLE)) {
+    const set = new Set<string>();
+    for (const e of effects(p)) if (e.quest) set.add(e.quest[0]);
+    questsBy[id] = set;
+  }
+  return questsBy;
+}
+
+let itemsBy: Record<string, Set<string>> | null = null;
+/** The items each quest asks for, gives or takes. */
+function questItems(): Record<string, Set<string>> {
+  if (itemsBy) return itemsBy;
+  const out: Record<string, Set<string>> = {};
+  const add = (q: string, item: string | [string, number] | undefined) => {
+    if (item === undefined) return;
+    (out[q] ??= new Set()).add(typeof item === "string" ? item : item[0]);
+  };
+  for (const [q, def] of Object.entries(QUESTS)) for (const s of Object.values(def.steps)) if (s.bring) add(q, s.bring[0]);
+  // An answer and the node it leads to are one step of a conversation: a quest moved on there
+  // owns what is given or taken there.
+  for (const p of Object.values(PEOPLE)) {
+    for (const node of Object.values(p.talk.nodes)) {
+      for (const o of node.options ?? []) {
+        const next = o.goto ? p.talk.nodes[o.goto]?.do : undefined;
+        const both = [o.do, next].filter(Boolean) as Effect[];
+        const q = both.find((e) => e.quest)?.quest?.[0];
+        if (q) for (const e of both) {
+          add(q, e.give);
+          add(q, e.take);
+        }
+      }
+      if (node.do?.quest) {
+        add(node.do.quest[0], node.do.give);
+        add(node.do.quest[0], node.do.take);
+      }
+    }
+  }
+  return (itemsBy = out);
+}
+
+/** Every effect in a person's conversation. */
+function effects(p: PersonDef): Effect[] {
+  const out: Effect[] = [];
+  for (const node of Object.values(p.talk.nodes)) {
+    if (node.do) out.push(node.do);
+    for (const o of node.options ?? []) if (o.do) out.push(o.do);
+  }
+  return out;
+}
+
+/** Draws someone standing at ease, facing as asked, fitted to the canvas. */
+function drawPicture(canvas: HTMLCanvasElement, sheets: SpriteSheet[], facing: string): void {
+  const base = sheets[0];
+  const anims = base.meta.animations;
+  const initial = base.meta.state_machine.initial;
+  const key = [`${initial}_${facing}`, `idle_${facing}`, `${initial}_s`, "idle_s"].find((k) => anims[k])
+    ?? Object.keys(anims).find((k) => k.endsWith("_s"));
+  if (!key) return;
+  // The box the frame's pixels fill, over every sheet drawn.
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of sheets) {
+    const r = s.meta.animations[key]?.frames[0];
+    if (!r || r.w <= 1) continue;
+    x0 = Math.min(x0, r.ox ?? 0);
+    y0 = Math.min(y0, r.oy ?? 0);
+    x1 = Math.max(x1, (r.ox ?? 0) + r.w);
+    y1 = Math.max(y1, (r.oy ?? 0) + r.h);
+  }
+  if (!isFinite(x0)) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth || 40;
+  const ch = canvas.clientHeight || 50;
+  canvas.width = Math.round(cw * dpr);
+  canvas.height = Math.round(ch * dpr);
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  let scale = Math.min(canvas.width / (x1 - x0), canvas.height / (y1 - y0));
+  // Small creatures are not blown up past four times their size.
+  scale = Math.min(scale, 4 * dpr);
+  if (scale >= 1) scale = Math.floor(scale * 2) / 2;
+  const left = (canvas.width - (x1 - x0) * scale) / 2;
+  const top = canvas.height - (y1 - y0) * scale;
+  for (const s of sheets) {
+    const r = s.meta.animations[key]?.frames[0];
+    if (!r || r.w <= 1) continue;
+    ctx.drawImage(s.image, r.x, r.y, r.w, r.h,
+      Math.round(left + ((r.ox ?? 0) - x0) * scale), Math.round(top + ((r.oy ?? 0) - y0) * scale), r.w * scale, r.h * scale);
+  }
+}
+
+/** Metres of country round a place that its small map shows, each way. */
+const WHERE_REACH = 70;
+
+/** A piece of the island map round a world point (metres), with a pin at the point. */
+function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement; view: WorldIndex["overworld"] }, at: [number, number]): void {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round((canvas.clientWidth || 360) * dpr);
+  canvas.height = Math.round((canvas.clientHeight || 220) * dpr);
+  const ctx = canvas.getContext("2d")!;
+  const { image, view } = island;
+  // A world point on the island picture, in its pixels.
+  const px = (x: number, y: number) => {
+    const s = worldToScreen(x, y);
+    return { x: s.x / view.step + view.originX, y: s.y / view.step + view.originY };
+  };
+  const c = px(at[0], at[1]);
+  const span = px(at[0] + WHERE_REACH, at[1] - WHERE_REACH).x - px(at[0] - WHERE_REACH, at[1] + WHERE_REACH).x;
+  const k = canvas.width / span;
+  ctx.fillStyle = "#0c1218";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.setTransform(k, 0, 0, k, canvas.width / 2 - c.x * k, canvas.height / 2 - c.y * k);
+  ctx.drawImage(image, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // The names on the island map that fall in this piece of it.
+  ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+  for (const l of view.labels ?? []) {
+    const p = px(l.at[0], l.at[1]);
+    const x = canvas.width / 2 + (p.x - c.x) * k;
+    const y = canvas.height / 2 + (p.y - c.y) * k;
+    if (x < 0 || y < 0 || x > canvas.width || y > canvas.height) continue;
+    ctx.font = l.kind === "town" ? `bold ${12 * dpr}px serif` : `italic ${11 * dpr}px serif`;
+    ctx.lineWidth = 3 * dpr;
+    ctx.strokeStyle = "rgba(0,0,0,0.85)";
+    ctx.strokeText(l.name, x, y);
+    ctx.fillStyle = l.kind === "water" ? "#a8cdea" : l.kind === "town" ? "#f3ead0" : "#cfd8c0";
+    ctx.fillText(l.name, x, y);
+  }
+  // The pin: a gold head on a short staff, its foot at the place.
+  const x = canvas.width / 2;
+  const y = canvas.height / 2;
+  ctx.fillStyle = "rgba(0,0,0,0.5)";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 6 * dpr, 3 * dpr, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#1a1208";
+  ctx.lineWidth = 2 * dpr;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x, y - 18 * dpr);
+  ctx.stroke();
+  ctx.fillStyle = "#ffcf4a";
+  ctx.beginPath();
+  ctx.arc(x, y - 22 * dpr, 5 * dpr, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+/** Draws a plant (a landscape sprite) to fill a canvas, standing on its bottom edge. A small
+ *  plant is drawn at most twice its size, so it is not blown up into blocks: the rest of the
+ *  frame is left empty. */
+function drawPlant(canvas: HTMLCanvasElement, art: { image: HTMLImageElement; x: number; y: number; w: number; h: number }): void {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round((canvas.clientWidth || 96) * dpr);
+  canvas.height = Math.round((canvas.clientHeight || 96) * dpr);
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  const pad = 4 * dpr;
+  let scale = Math.min((canvas.width - 2 * pad) / art.w, (canvas.height - 2 * pad) / art.h);
+  scale = Math.min(scale, 2 * dpr);
+  const w = art.w * scale;
+  const h = art.h * scale;
+  ctx.drawImage(art.image, art.x, art.y, art.w, art.h, (canvas.width - w) / 2, canvas.height - pad - h, w, h);
+}

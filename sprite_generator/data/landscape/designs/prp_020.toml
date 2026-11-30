@@ -1,0 +1,24 @@
+# Chest: shut, or open with the lid thrown back (the game opens it while its contents show
+# in the panel).
+generator = "furniture"
+collision_box = [0.9, 0.55]
+default_state = "closed"
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "chest"
+
+[params]
+
+[states.closed]
+lid_deg = 0
+
+[states.open]
+lid_deg = 105

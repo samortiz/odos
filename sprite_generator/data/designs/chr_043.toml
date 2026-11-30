@@ -1,0 +1,61 @@
+# Wild boar: wedge-shaped and heavy at the front, coarse dark gray-brown bristly coat with a
+# stiff crest along the spine, a long snout with a flat pink-gray disc, short upright ears,
+# curved yellowish tusks, a thin tufted tail.
+body = "wild_boar"
+
+[materials]
+skin = "#5e544a"        # dark gray-brown
+crest = "#2c2622"       # the bristle crest along the back
+snout = "#8a7470"       # pink-gray disc
+tusk = "#e0d2a4"        # yellowish ivory
+hoof = "#3a302a"
+eye = "#140e0c"
+ear_inner = "#6a5650"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+nose = "snout"
+
+[[parts]]
+type = "snout"
+material = "snout"
+size = 1.1
+
+[[parts]]
+type = "tusks"
+material = "tusk"
+length = 1.15
+thickness = 0.12
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.75
+width = 1.1
+
+[[parts]]
+type = "mane"
+material = "crest"
+style = "brush"
+size = 1.6
+
+[[parts]]
+type = "saddle"
+material = "crest"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+tip = "crest"
+length = 0.2
+thickness = 0.014
+droop_deg = 70
+
+[variants.sandy]
+skin = "#7a6650"
+crest = "#4a3c30"

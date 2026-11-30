@@ -1,0 +1,16 @@
+# Hearth: a stone fireplace opening to +x, a fire burning.
+generator = "furniture"
+collision_box = [1.5, 1.3]
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "hearth"
+
+[params]

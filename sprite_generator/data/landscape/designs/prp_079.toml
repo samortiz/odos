@@ -1,0 +1,29 @@
+# Heather: a low wiry cushion with mauve flowers. Painted into the ground.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+decor = true
+
+[materials]
+bark = "twig"
+leaves = "heather"
+fruit = "heather_flower"
+
+[params]
+radius = [0.45, 0.7]
+height = [0.3, 0.45]
+clumps = [6, 9]
+clump_radius = [0.17, 0.24]
+spiky = 0.6
+stems = 0
+fruit = [26, 36]
+fruit_size = 0.065
+fruit_top = 1
+
+[options]
+form = "spread"
+
+[states.grown]
+
+[states.picked]          # foraged: flowers and berries picked, the twigs stripped
+fruit = 0
+strip = 0.25

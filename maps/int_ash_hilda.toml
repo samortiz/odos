@@ -1,0 +1,69 @@
+# Hilda the spinner's cottage on Ford Lane, Ashford (place ash_hilda): her wheel by the fire,
+# fleece in baskets, and her bed.
+interior = true
+name = "Hilda's Cottage"
+size = 7
+seed = 6111
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "ashford"
+place = "ash_hilda"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "hilda_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 1.6]
+
+[[place]]                       # fleece to spin
+asset = "prp_024"
+at = [5.6, 0.7]
+
+[[place]]
+asset = "prp_022"
+at = [3.2, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "wheel"
+at = [2.4, 1.6]
+face = "se"
+label = "at her wheel"

@@ -1,0 +1,67 @@
+// Sigeric, the weaponsmith on Market Street (int_ash_weaponsmith): swords, axes, daggers, bows
+// bought in from the bowyers of Hillcrest. His journeyman Ralf works the wheel. Rival of Godwin
+// the armourer next door; old friend of Dunstan, who carried his sword in the wars.
+
+import type { PersonDef } from "../../talk";
+
+export const sigeric: PersonDef = {
+  name: "Sigeric",
+  title: "weaponsmith",
+  ties: [{ who: "ralf", is: "journeyman" }, { who: "godwin", is: "rival (the armourer next door)" }, { who: "dunstan", is: "friend (carried his sword in the wars)" }],
+  looks: { kind: "blacksmith", variant: "grey_white" },
+  day: [
+    { from: 6, at: "int_ash_weaponsmith/home", doing: "home", wander: 1 },
+    { from: 7, at: "int_ash_weaponsmith/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 12, at: "int_ash_weaponsmith/supper", doing: "home", wander: 0.5 },
+    { from: 13, at: "int_ash_weaponsmith/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 18, at: "int_ash_inn/fireside", doing: "inn", sit: true, acts: ["talk"] },
+    { from: 21, at: "int_ash_weaponsmith/sigeric_bed", sleep: true },
+  ],
+  asleep: ["...temper... not too hot..."],
+  shop: {
+    name: "Sigeric's",
+    kinds: ["arms", "bows"],
+    say: [{ if: { opinion: 30 }, text: "You've earned a look at the good steel. Back here." }, "Good steel, honestly made. Every edge is mine; the bows come down from Hillcrest."],
+    sells: [
+      { item: "rondel_dagger" }, { item: "quarterstaff" }, { item: "arming_sword" }, { item: "bearded_axe" }, { item: "felling_axe" },
+      { item: "hunting_bow" }, { item: "green_shield", opinion: 10 }, { item: "bastard_sword", opinion: 30 }, { item: "greatsword", opinion: 45 },
+    ],
+    buysKinds: ["arms"],
+    share: 0.35,
+    buys: [{ item: "charcoal", each: 4 }],
+  },
+  gifts: {
+    love: ["yew_stave", "rune_stone"],
+    like: ["@weapons", "@wood", "ale"],
+    dislike: ["@flowers", "@clothes"],
+    say: { love: "{item}! Now that's a thing a craftsman can use." },
+    hint: "good yew, and old rune-stones. Flowers and finery are wasted on him.",
+  },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "No blade of mine goes in your hand." },
+      first: {
+        say: "Careful of the edge, it's just off the wheel. Sigeric, weaponsmith. I make swords and axes, and I buy back the ones that come home. Godwin next door will tell you armour's what matters. Godwin is wrong.",
+        options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }],
+      },
+      hub: {
+        say: [{ if: { at: "inn" }, text: "Sit, sit. Dunstan's telling the one about the river crossing again." }, { if: { opinion: 40 }, text: "My friend! What can I make you?" }, "What do you need?"],
+        options: [
+          { text: "Show me your blades. (Trade)", shop: true },
+          { text: "What's the best weapon for the roads?", goto: "advice" },
+          { text: "Tell me about Dunstan.", goto: "dunstan" },
+          { text: "Farewell." },
+        ],
+      },
+      advice: {
+        say: "West, in the Pines: a good sword and a shield. Goblins and brigands come close. East and north, wolves: something that reaches, an axe or a spear. Up the Pass: everything you can carry, and a bow for what flies.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      dunstan: {
+        say: "We went to the wars together, him with my sword and Godwin's mail. Came back with both, and a limp. He'll say the sword saved him. Godwin says the mail. I say Dunstan's thick skull, mostly.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+    },
+  },
+};

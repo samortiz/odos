@@ -1,0 +1,28 @@
+# Field maple: short and compact, a round dense crown.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.2
+fade_behind = true
+
+[materials]
+scar = "stripped_wood"
+bark = "oak_bark"
+leaves = "maple_leaves"
+
+[params]
+height = [2.8, 4.4]
+trunk_height = [1.0, 1.4]
+trunk_radius = [0.12, 0.17]
+lean_deg = [2, 8]
+limbs = [3, 5]
+limb_length = [0.8, 1.1]
+limb_rise_deg = [35, 50]
+crown_radius = [1.6, 2.1]
+clump_radius = [0.42, 0.55]
+clumps = [18, 24]
+clump_flat = 0.85
+
+[states.grown]
+
+[states.picked]          # foraged: bark peeled and the trunk tapped
+scars = 3

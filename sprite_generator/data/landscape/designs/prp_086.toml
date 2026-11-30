@@ -1,0 +1,13 @@
+# Tussock grass: a big arching clump. Standing; characters push through.
+generator = "grass_tuft"
+outline = false
+fade_behind = true
+
+[materials]
+blade = "meadow_grass"
+
+[params]
+blades = [40, 56]
+height = [0.6, 0.9]
+spread = [0.15, 0.24]
+lean_deg = [30, 55]

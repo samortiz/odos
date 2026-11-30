@@ -1,0 +1,21 @@
+# Box shrub: a small, tight, rounded heap.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.35
+
+[materials]
+bark = "oak_bark"
+leaves = "box_leaves"
+
+[params]
+radius = [0.4, 0.6]
+height = [0.6, 0.9]
+clumps = [10, 14]
+clump_radius = [0.24, 0.32]
+spiky = 0.4
+clump_flat = 0.9
+
+[states.grown]
+
+[states.picked]          # foraged: half its leaves cut
+strip = 0.5

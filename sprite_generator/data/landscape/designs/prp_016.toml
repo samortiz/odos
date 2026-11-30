@@ -1,0 +1,14 @@
+# Cave wall: one metre of interior wall, for the far sides of an interior.
+generator = "wall_section"
+collision_box = [1.0, 0.3]
+
+[materials]
+wall = "mountain_rock"
+frame = "mountain_rock"
+
+[params]
+height = 3.2
+thickness = 0.24
+
+[options]
+kind = "rock"

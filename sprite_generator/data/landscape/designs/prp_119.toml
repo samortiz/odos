@@ -1,0 +1,19 @@
+# Badger sett: a broad bank with two or three mouths and great heaps of spoil. Badgers keep
+# to it by day (src/defs.ts, den).
+generator = "burrow"
+
+[materials]
+earth = "root_earth"
+hole = "cave_dark"
+spoil = "dirt"
+roots = "oak_bark"
+grass = "grass"
+
+[params]
+width = [2.2, 2.7]
+height = [0.42, 0.55]
+mouth = [0.36, 0.44]
+mouths = [2, 3]
+spoil = [1.1, 1.5]
+roots = [2, 4]
+tufts = [3, 6]

@@ -1,0 +1,60 @@
+# Nanny goat: shaggy cream with a walnut saddle, swept-back horns, beard, and a bell collar.
+body = "goat"
+
+[materials]
+skin = "#d6ccb6"        # shaggy cream-white
+saddle = "#6e4c30"      # walnut-brown saddle
+horn = "#5e5244"
+hoof = "#2e2620"
+eye = "#c8902e"         # amber
+ear_inner = "#b89a88"
+rope = "#a08a5e"
+iron = "#5a5a58"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 1.0
+spread_deg = 75
+droop_deg = 25
+
+[[parts]]
+type = "horns"
+style = "swept"
+material = "horn"
+length = 2.2
+thickness = 0.24
+
+[[parts]]
+type = "saddle"
+material = "saddle"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+style = "bushy"
+length = 0.12
+thickness = 0.035
+droop_deg = -40
+
+[[parts]]
+type = "collar"
+material = "rope"
+bell = "iron"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.black]
+skin = "#2e2a26"
+saddle = "#4a3e34"
+
+[variants.brown]
+skin = "#8a6440"
+saddle = "#4e3420"

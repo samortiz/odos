@@ -1,0 +1,44 @@
+# Stone hall: the village's hall and alehouse. Rubble walls with dressed quoins, a slate
+# hip roof, a big chimney.
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [8, 10]
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+roof = "slate"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+mortar = "lime_mortar"
+chimney = "dressed_stone"
+chimney_alt = "dressed_stone_alt"
+stone_alt = "dressed_stone_alt"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+
+[params]
+width = 7.2
+depth = 9.2
+storeys = 1
+storey_height = 3.4
+plinth = 0.35
+roof_pitch_deg = [36, 40]
+overhang = 0.45
+windows = 3
+
+[options]
+masonry = "rubble"
+chimney_style = "ashlar"
+kit = "masonry"
+roof = "hip"
+roof_kind = "slate"
+chimney = "left"
+doors = [{ wall = "front", offset = 0.0 }]
+dressing = [{ type = "barrel", wall = "front", offset = 2.6 }, { type = "barrel", wall = "front", offset = 3.3 }]

@@ -1,0 +1,13 @@
+# Scree: loose broken rock, painted where a rock or mountain border blocks the way.
+generator = "dirt_ground"
+
+[materials]
+dirt = "scree_grit"
+pebble = "mountain_rock"
+
+[params]
+undulation = 0.1
+lumps = 30
+lump_size = 0.1
+pebbles = 45
+pebble_size = 0.11

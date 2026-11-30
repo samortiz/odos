@@ -1,0 +1,610 @@
+# SCATTER RULES: what grows where. A map names a rule for its open ground (scatter = "...")
+# and for each area and swamp; border bands (only at the rim of the world now: every edge
+# shared with another map is open) use border_<border> (forest, rocks, mountains), and their
+# inner edge, the 2.5 m next to the wall, border_<border>_edge. An impassable area (a
+# mountain range) uses its own rule, and <rule>_edge along its foot. What blocks the way
+# is the wall the compiler lays along the band's inner line: a chain of solid props
+# (bushes, brambles, young trees, boulders; WALL_ITEMS in tools/compile.ts) with no opening a
+# body could pass. These rules fill in behind it, and the band's ground is painted as thicket
+# or scree.
+#
+# Edge rules (edge = true) grow along water instead: rivers use river_bank and lakes
+# lake_bank unless they name another (scatter = "..." or "none"); the sea uses shore. They add
+# to whatever rule covers the ground there.
+#
+# Items: asset (landscape id), per_100m2 (how many per 100 square metres), spacing (solid
+# props: least distance to other solid props, metres), patch (clump into patches about this
+# many metres across), on_roads (allow on roads), water ([low, high] metres from the
+# waterline, negative in the water; without it an item keeps to dry ground), depth_max
+# (with water: no deeper than this, metres). Earlier rules and items place first.
+# base = "<rule>" grows everything that rule does, then the rule's own items: a named place
+# (the Saltwood, Gullhaven Downs) is its biome plus a plant found nowhere else. Every foraged
+# plant should keep to its biome or place, so each has something only it gives.
+#
+#   prp_001 grass tuft   prp_002 small rocks   prp_003 boulder   prp_004 oak   prp_005 pine
+#   prp_006 reeds        prp_007 cattails      prp_008 lily pads prp_009 sedge tussock
+#   prp_010 dead snag    prp_029 young oak     prp_030 young pine    prp_032 bush
+#   prp_033 fern         prp_034 low shrub     prp_035 buttercups    prp_036 daisies
+#
+#   Trees:  prp_037 silver birch  prp_038 birch clump  prp_039 elm      prp_040 field maple
+#           prp_041 ash           prp_042 beech        prp_043 lime     prp_044 rowan
+#           prp_045 hawthorn      prp_046 alder        prp_047 willow   prp_048 aspen
+#           prp_049 crab apple    prp_050 hazel        prp_051 holly    prp_052 spruce
+#           prp_053 fir           prp_054 larch        prp_055 juniper  prp_056 yew
+#   Dead wood: prp_057 dead oak   prp_058 dead pine    prp_059 dead birch
+#           prp_060 stump         prp_061 broken stump prp_062 mossy stump
+#           prp_066 fallen log    prp_067 mossy log    prp_068 uprooted tree  prp_069 birch log
+#           prp_070 fallen branch prp_071 sticks (both painted into the ground)
+#           prp_115 great log (5-6 m)  prp_116 fallen oak (7-8 m, crown and roots)
+#           prp_117 fallen pine (7-9 m)
+#   Young:  prp_063 birch saplings  prp_064 young thicket  prp_065 young spruces
+#   Plants: prp_082 summer grass  prp_083 dry grass  prp_084 wild oats  prp_085 fescue
+#           prp_086 tussock grass  prp_087 short grass  prp_088 dandelions  prp_089 plantain
+#           prp_090 dock  prp_091 nettles  prp_092 thistle  prp_093 cow parsley  prp_094 yarrow
+#           prp_095 clover  prp_096 foxglove  prp_097 mullein  prp_098 poppies  prp_099 cornflowers
+#           prp_100 bluebells  prp_101 moss cushion  prp_102 toadstools  prp_103 fly agaric
+#   Water:  prp_104 white water lily  prp_105 yellow pond lily  prp_106 duckweed  prp_107 water
+#           crowfoot  prp_108 common reed  prp_109 bulrush  prp_110 soft rush  prp_111 yellow
+#           flag  prp_112 horsetail  prp_113 arrowhead  prp_114 marsh marigold
+#   Found in one biome: prp_126 wild strawberries (clearing)  prp_127 ramsons (oak_wood)
+#           prp_128 chanterelles (pine_wood)  prp_129 lily of the valley (birch_wood)
+#           prp_130 cowslips (parkland)  prp_131 wild thyme (downs)  prp_132 corncockle (crops)
+#           prp_133 fat hen (furrows)  prp_134 meadowsweet (river_bank)  prp_135 sundew (swamp)
+#           prp_136 stonecrop (rocky)  prp_137 harebells, prp_138 roseroot (rocky_foot)
+#           prp_139 sea kale, prp_140 samphire (shore)
+#   Found in one named place: prp_141 sea pinks (gullhaven_downs)  prp_142 pasqueflower
+#           (hillcrest_downs)  prp_143 saltcap (saltwood)  prp_144 herb Paris (hollin_wood)
+#           prp_145 deadly nightshade (eastwold)  prp_146 marsh orchid (rushmere_fen)
+#           prp_147 cloudberry (pine_marsh)  prp_148 valerian (sallows)
+#   Shrubs: prp_072 bramble  prp_073 gorse  prp_074 elder  prp_075 holly bush  prp_076 juniper
+#           bush  prp_077 wild rose  prp_078 box  prp_081 spindle;  prp_079 heather and
+#           prp_080 bilberry are painted into the ground
+#
+# Playable ground uses mostly young trees (about 4 m), with a few full-grown ones (6-9 m),
+# so tall sprites do not hide the view. Woods mix several species (most 3-5 m) so they
+# read as woods rather than rows of one tree. Border forests can be tall.
+
+[rules.meadow]
+items = [
+  { asset = "prp_115", per_100m2 = 0.006, spacing = 12 },   # now and then an old trunk out in the open
+  { asset = "prp_004", per_100m2 = 0.025, spacing = 10 },
+  { asset = "prp_029", per_100m2 = 0.1, spacing = 7 },
+  { asset = "prp_032", per_100m2 = 0.35, spacing = 3, patch = 12 },
+  { asset = "prp_045", per_100m2 = 0.04, spacing = 6 },
+  { asset = "prp_040", per_100m2 = 0.03, spacing = 7 },
+  { asset = "prp_049", per_100m2 = 0.02, spacing = 8 },
+  { asset = "prp_044", per_100m2 = 0.02, spacing = 7 },
+  { asset = "prp_037", per_100m2 = 0.02, spacing = 7 },
+  { asset = "prp_073", per_100m2 = 0.12, spacing = 2.5, patch = 10 },
+  { asset = "prp_077", per_100m2 = 0.1, spacing = 2.5, patch = 10 },
+  { asset = "prp_072", per_100m2 = 0.08, spacing = 2.5, patch = 8 },
+  { asset = "prp_060", per_100m2 = 0.02, spacing = 3 },
+  { asset = "prp_003", per_100m2 = 0.25, spacing = 3 },
+  { asset = "prp_034", per_100m2 = 2.5, patch = 9 },
+  { asset = "prp_035", per_100m2 = 5, patch = 7 },
+  { asset = "prp_036", per_100m2 = 4, patch = 8 },
+  { asset = "prp_002", per_100m2 = 3 },
+  { asset = "prp_001", per_100m2 = 40, patch = 5 },
+  { asset = "prp_086", per_100m2 = 0.3, patch = 8 },
+  { asset = "prp_093", per_100m2 = 0.35, patch = 8 },
+  { asset = "prp_092", per_100m2 = 0.2, patch = 8 },
+  { asset = "prp_090", per_100m2 = 0.15 },
+  { asset = "prp_097", per_100m2 = 0.05 },
+  { asset = "prp_082", per_100m2 = 10, patch = 6 },
+  { asset = "prp_084", per_100m2 = 2, patch = 6 },
+  { asset = "prp_087", per_100m2 = 6, patch = 6 },
+  { asset = "prp_088", per_100m2 = 3, patch = 8 },
+  { asset = "prp_089", per_100m2 = 2, patch = 6 },
+  { asset = "prp_095", per_100m2 = 2, patch = 8 },
+  { asset = "prp_094", per_100m2 = 1.5, patch = 6 },
+  { asset = "prp_098", per_100m2 = 1.5, patch = 7 },
+  { asset = "prp_099", per_100m2 = 1, patch = 7 },
+]
+
+[rules.oak_wood]
+items = [
+  { asset = "prp_116", per_100m2 = 0.07, spacing = 6 },   # big fallen wood first, while there is room
+  { asset = "prp_115", per_100m2 = 0.1, spacing = 5 },
+  { asset = "prp_032", per_100m2 = 1.6, spacing = 1.6, patch = 6 },
+  { asset = "prp_004", per_100m2 = 0.5, spacing = 4 },
+  { asset = "prp_029", per_100m2 = 1.4, spacing = 2.6 },
+  { asset = "prp_030", per_100m2 = 0.3, spacing = 2.2 },
+  { asset = "prp_042", per_100m2 = 0.3, spacing = 3 },
+  { asset = "prp_039", per_100m2 = 0.2, spacing = 3 },
+  { asset = "prp_040", per_100m2 = 0.3, spacing = 2.6 },
+  { asset = "prp_041", per_100m2 = 0.25, spacing = 2.8 },
+  { asset = "prp_043", per_100m2 = 0.12, spacing = 3 },
+  { asset = "prp_050", per_100m2 = 0.35, spacing = 2.2 },
+  { asset = "prp_051", per_100m2 = 0.2, spacing = 2.2 },
+  { asset = "prp_037", per_100m2 = 0.2, spacing = 2.4 },
+  { asset = "prp_044", per_100m2 = 0.1, spacing = 2.6 },
+  { asset = "prp_045", per_100m2 = 0.1, spacing = 2.6 },
+  { asset = "prp_056", per_100m2 = 0.06, spacing = 3.5 },
+  { asset = "prp_057", per_100m2 = 0.05, spacing = 3.5 },
+  { asset = "prp_064", per_100m2 = 0.15, spacing = 2.5 },
+  { asset = "prp_063", per_100m2 = 0.06, spacing = 2.5 },
+  { asset = "prp_066", per_100m2 = 0.12, spacing = 2.5 },
+  { asset = "prp_067", per_100m2 = 0.1, spacing = 2.5 },
+  { asset = "prp_068", per_100m2 = 0.03, spacing = 4 },
+  { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
+  { asset = "prp_061", per_100m2 = 0.05, spacing = 2 },
+  { asset = "prp_075", per_100m2 = 0.3, spacing = 1.6, patch = 6 },
+  { asset = "prp_072", per_100m2 = 0.3, spacing = 1.8, patch = 6 },
+  { asset = "prp_074", per_100m2 = 0.12, spacing = 2 },
+  { asset = "prp_081", per_100m2 = 0.06, spacing = 2 },
+  { asset = "prp_070", per_100m2 = 1.5 },
+  { asset = "prp_071", per_100m2 = 2.5, patch = 5 },
+  { asset = "prp_080", per_100m2 = 1, patch = 5 },
+  { asset = "prp_033", per_100m2 = 14, patch = 6 },
+  { asset = "prp_034", per_100m2 = 4, patch = 5 },
+  { asset = "prp_003", per_100m2 = 0.5, spacing = 2 },
+  { asset = "prp_002", per_100m2 = 4 },
+  { asset = "prp_001", per_100m2 = 12, patch = 4 },
+  { asset = "prp_091", per_100m2 = 0.4, patch = 6 },
+  { asset = "prp_096", per_100m2 = 0.3, patch = 6 },
+  { asset = "prp_093", per_100m2 = 0.25, patch = 6 },
+  { asset = "prp_100", per_100m2 = 4, patch = 6 },
+  { asset = "prp_101", per_100m2 = 2 },
+  { asset = "prp_102", per_100m2 = 0.8, patch = 5 },
+  { asset = "prp_103", per_100m2 = 0.15 },
+  { asset = "prp_127", per_100m2 = 2, patch = 6 },               # ramsons: oak woods only
+]
+
+[rules.pine_wood]
+items = [
+  { asset = "prp_117", per_100m2 = 0.09, spacing = 6 },   # big fallen wood first, while there is room
+  { asset = "prp_115", per_100m2 = 0.04, spacing = 5 },
+  { asset = "prp_005", per_100m2 = 0.7, spacing = 2.8 },
+  { asset = "prp_030", per_100m2 = 2.4, spacing = 2.1 },
+  { asset = "prp_029", per_100m2 = 0.2, spacing = 2.6 },
+  { asset = "prp_052", per_100m2 = 0.9, spacing = 2.2 },
+  { asset = "prp_053", per_100m2 = 0.35, spacing = 2.4 },
+  { asset = "prp_054", per_100m2 = 0.3, spacing = 2.4 },
+  { asset = "prp_055", per_100m2 = 0.25, spacing = 1.8 },
+  { asset = "prp_037", per_100m2 = 0.25, spacing = 2.4 },
+  { asset = "prp_065", per_100m2 = 0.25, spacing = 2.5 },
+  { asset = "prp_058", per_100m2 = 0.12, spacing = 3 },
+  { asset = "prp_066", per_100m2 = 0.1, spacing = 2.5 },
+  { asset = "prp_067", per_100m2 = 0.08, spacing = 2.5 },
+  { asset = "prp_060", per_100m2 = 0.1, spacing = 2 },
+  { asset = "prp_061", per_100m2 = 0.08, spacing = 2 },
+  { asset = "prp_076", per_100m2 = 0.3, spacing = 1.8, patch = 6 },
+  { asset = "prp_080", per_100m2 = 3, patch = 6 },
+  { asset = "prp_079", per_100m2 = 1, patch = 6 },
+  { asset = "prp_071", per_100m2 = 3, patch = 5 },
+  { asset = "prp_070", per_100m2 = 1 },
+  { asset = "prp_032", per_100m2 = 1, spacing = 1.6, patch = 6 },
+  { asset = "prp_033", per_100m2 = 10, patch = 5 },
+  { asset = "prp_003", per_100m2 = 0.6, spacing = 2 },
+  { asset = "prp_002", per_100m2 = 3 },
+  { asset = "prp_001", per_100m2 = 6, patch = 4 },
+  { asset = "prp_096", per_100m2 = 0.15, patch = 6 },
+  { asset = "prp_101", per_100m2 = 3 },
+  { asset = "prp_102", per_100m2 = 0.6, patch = 5 },
+  { asset = "prp_103", per_100m2 = 0.2 },
+  { asset = "prp_083", per_100m2 = 3, patch = 5 },
+  { asset = "prp_128", per_100m2 = 0.5, patch = 6 },             # chanterelles: pine woods only
+]
+
+[rules.rocky]
+items = [
+  { asset = "prp_003", per_100m2 = 1.6, spacing = 2.5 },
+  { asset = "prp_030", per_100m2 = 0.6, spacing = 2.5 },
+  { asset = "prp_055", per_100m2 = 0.3, spacing = 2 },
+  { asset = "prp_044", per_100m2 = 0.08, spacing = 3 },
+  { asset = "prp_058", per_100m2 = 0.05, spacing = 4 },
+  { asset = "prp_076", per_100m2 = 0.4, spacing = 2, patch = 8 },
+  { asset = "prp_073", per_100m2 = 0.3, spacing = 2, patch = 8 },
+  { asset = "prp_079", per_100m2 = 3, patch = 6 },
+  { asset = "prp_002", per_100m2 = 8 },
+  { asset = "prp_001", per_100m2 = 15, patch = 4 },
+  { asset = "prp_097", per_100m2 = 0.1 },
+  { asset = "prp_092", per_100m2 = 0.2, patch = 6 },
+  { asset = "prp_083", per_100m2 = 6, patch = 5 },
+  { asset = "prp_085", per_100m2 = 4, patch = 5 },
+  { asset = "prp_136", per_100m2 = 4, patch = 5 },             # stonecrop: rocky ground only
+]
+
+[rules.clearing]
+items = [
+  { asset = "prp_060", per_100m2 = 0.15, spacing = 2 },
+  { asset = "prp_077", per_100m2 = 0.1, spacing = 2.5, patch = 8 },
+  { asset = "prp_071", per_100m2 = 1.5, patch = 5 },
+  { asset = "prp_034", per_100m2 = 1.5, patch = 6 },
+  { asset = "prp_035", per_100m2 = 3, patch = 5 },
+  { asset = "prp_002", per_100m2 = 2 },
+  { asset = "prp_001", per_100m2 = 10, patch = 3 },
+  { asset = "prp_091", per_100m2 = 0.5, patch = 5 },
+  { asset = "prp_090", per_100m2 = 0.3 },
+  { asset = "prp_088", per_100m2 = 3, patch = 6 },
+  { asset = "prp_089", per_100m2 = 3, patch = 6 },
+  { asset = "prp_087", per_100m2 = 6, patch = 5 },
+  { asset = "prp_083", per_100m2 = 3, patch = 5 },
+  { asset = "prp_126", per_100m2 = 1.2, patch = 5 },             # wild strawberries: clearings only
+]
+
+[rules.border_forest_edge]
+items = [
+  { asset = "prp_032", per_100m2 = 28, spacing = 1.15 },
+  { asset = "prp_075", per_100m2 = 6, spacing = 1.2 },
+  { asset = "prp_072", per_100m2 = 5, spacing = 1.3 },
+  { asset = "prp_050", per_100m2 = 1, spacing = 1.6 },
+  { asset = "prp_030", per_100m2 = 4, spacing = 1.8 },
+  { asset = "prp_005", per_100m2 = 2, spacing = 2 },
+]
+
+[rules.border_forest]
+items = [
+  { asset = "prp_116", per_100m2 = 0.15, spacing = 4 },
+  { asset = "prp_117", per_100m2 = 0.2, spacing = 4 },
+  { asset = "prp_032", per_100m2 = 6, spacing = 1.4 },
+  { asset = "prp_005", per_100m2 = 6, spacing = 1.9 },
+  { asset = "prp_052", per_100m2 = 3, spacing = 1.9 },
+  { asset = "prp_004", per_100m2 = 2.5, spacing = 2.6 },
+  { asset = "prp_042", per_100m2 = 1, spacing = 2.4 },
+  { asset = "prp_037", per_100m2 = 0.8, spacing = 2 },
+  { asset = "prp_003", per_100m2 = 1, spacing = 1.8 },
+  { asset = "prp_001", per_100m2 = 15 },
+]
+
+[rules.border_rocks_edge]
+items = [
+  { asset = "prp_003", per_100m2 = 30, spacing = 1.2 },
+  { asset = "prp_002", per_100m2 = 20 },
+]
+
+[rules.border_rocks]
+items = [
+  { asset = "prp_003", per_100m2 = 10, spacing = 1.5 },
+  { asset = "prp_005", per_100m2 = 2, spacing = 2.5 },
+  { asset = "prp_002", per_100m2 = 10 },
+]
+
+[rules.birch_wood]          # light open birch wood on poor ground: bracken, heather, bilberry
+items = [
+  { asset = "prp_116", per_100m2 = 0.03, spacing = 7 },
+  { asset = "prp_037", per_100m2 = 2.2, spacing = 2.2 },
+  { asset = "prp_038", per_100m2 = 0.5, spacing = 2.6 },
+  { asset = "prp_063", per_100m2 = 0.3, spacing = 2.4 },
+  { asset = "prp_048", per_100m2 = 0.2, spacing = 2.4 },
+  { asset = "prp_044", per_100m2 = 0.2, spacing = 2.4 },
+  { asset = "prp_030", per_100m2 = 0.3, spacing = 2.2 },
+  { asset = "prp_055", per_100m2 = 0.15, spacing = 2 },
+  { asset = "prp_059", per_100m2 = 0.12, spacing = 3 },
+  { asset = "prp_069", per_100m2 = 0.15, spacing = 2.4 },
+  { asset = "prp_060", per_100m2 = 0.08, spacing = 2 },
+  { asset = "prp_073", per_100m2 = 0.3, spacing = 2, patch = 8 },
+  { asset = "prp_033", per_100m2 = 12, patch = 6 },
+  { asset = "prp_080", per_100m2 = 4, patch = 6 },
+  { asset = "prp_079", per_100m2 = 2, patch = 6 },
+  { asset = "prp_071", per_100m2 = 2, patch = 5 },
+  { asset = "prp_002", per_100m2 = 2 },
+  { asset = "prp_001", per_100m2 = 12, patch = 4 },
+  { asset = "prp_096", per_100m2 = 0.2, patch = 6 },
+  { asset = "prp_101", per_100m2 = 1.5 },
+  { asset = "prp_103", per_100m2 = 0.3 },
+  { asset = "prp_100", per_100m2 = 2, patch = 6 },
+  { asset = "prp_129", per_100m2 = 4, patch = 4 },               # lily of the valley: birch woods only
+]
+
+[rules.mixed_wood]          # everything in the lowland wood together, none dominant
+items = [
+  { asset = "prp_116", per_100m2 = 0.04, spacing = 6 },
+  { asset = "prp_117", per_100m2 = 0.03, spacing = 6 },
+  { asset = "prp_115", per_100m2 = 0.06, spacing = 5 },
+  { asset = "prp_004", per_100m2 = 0.15, spacing = 4 },
+  { asset = "prp_029", per_100m2 = 0.5, spacing = 2.6 },
+  { asset = "prp_042", per_100m2 = 0.4, spacing = 2.8 },
+  { asset = "prp_039", per_100m2 = 0.3, spacing = 2.8 },
+  { asset = "prp_041", per_100m2 = 0.3, spacing = 2.8 },
+  { asset = "prp_040", per_100m2 = 0.4, spacing = 2.6 },
+  { asset = "prp_043", per_100m2 = 0.2, spacing = 3 },
+  { asset = "prp_037", per_100m2 = 0.4, spacing = 2.2 },
+  { asset = "prp_052", per_100m2 = 0.35, spacing = 2.2 },
+  { asset = "prp_030", per_100m2 = 0.3, spacing = 2.2 },
+  { asset = "prp_053", per_100m2 = 0.15, spacing = 2.4 },
+  { asset = "prp_054", per_100m2 = 0.15, spacing = 2.4 },
+  { asset = "prp_050", per_100m2 = 0.4, spacing = 2.2 },
+  { asset = "prp_051", per_100m2 = 0.25, spacing = 2.2 },
+  { asset = "prp_056", per_100m2 = 0.08, spacing = 3.5 },
+  { asset = "prp_044", per_100m2 = 0.15, spacing = 2.6 },
+  { asset = "prp_064", per_100m2 = 0.2, spacing = 2.5 },
+  { asset = "prp_065", per_100m2 = 0.1, spacing = 2.5 },
+  { asset = "prp_057", per_100m2 = 0.05, spacing = 3.5 },
+  { asset = "prp_058", per_100m2 = 0.04, spacing = 3.5 },
+  { asset = "prp_066", per_100m2 = 0.12, spacing = 2.5 },
+  { asset = "prp_067", per_100m2 = 0.1, spacing = 2.5 },
+  { asset = "prp_068", per_100m2 = 0.03, spacing = 4 },
+  { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
+  { asset = "prp_032", per_100m2 = 0.8, spacing = 1.6, patch = 6 },
+  { asset = "prp_075", per_100m2 = 0.25, spacing = 1.6, patch = 6 },
+  { asset = "prp_072", per_100m2 = 0.3, spacing = 1.8, patch = 6 },
+  { asset = "prp_074", per_100m2 = 0.12, spacing = 2 },
+  { asset = "prp_081", per_100m2 = 0.06, spacing = 2 },
+  { asset = "prp_078", per_100m2 = 0.1, spacing = 1.6 },
+  { asset = "prp_033", per_100m2 = 12, patch = 6 },
+  { asset = "prp_034", per_100m2 = 3, patch = 5 },
+  { asset = "prp_080", per_100m2 = 1, patch = 5 },
+  { asset = "prp_070", per_100m2 = 1.5 },
+  { asset = "prp_071", per_100m2 = 2.5, patch = 5 },
+  { asset = "prp_003", per_100m2 = 0.4, spacing = 2 },
+  { asset = "prp_002", per_100m2 = 3 },
+  { asset = "prp_001", per_100m2 = 10, patch = 4 },
+  { asset = "prp_091", per_100m2 = 0.4, patch = 6 },
+  { asset = "prp_096", per_100m2 = 0.3, patch = 6 },
+  { asset = "prp_093", per_100m2 = 0.25, patch = 6 },
+  { asset = "prp_100", per_100m2 = 4, patch = 6 },
+  { asset = "prp_101", per_100m2 = 2 },
+  { asset = "prp_102", per_100m2 = 0.8, patch = 5 },
+  { asset = "prp_103", per_100m2 = 0.15 },
+]
+
+# ---- open country beyond the vale (the island's wider maps) ---------------------------------
+
+[rules.parkland]            # the Wealds: meadow with trees standing about in ones and twos
+items = [
+  { asset = "prp_004", per_100m2 = 0.12, spacing = 9 },
+  { asset = "prp_042", per_100m2 = 0.05, spacing = 9 },
+  { asset = "prp_039", per_100m2 = 0.04, spacing = 9 },
+  { asset = "prp_029", per_100m2 = 0.25, spacing = 6, patch = 14 },
+  { asset = "prp_030", per_100m2 = 0.12, spacing = 6, patch = 14 },
+  { asset = "prp_005", per_100m2 = 0.04, spacing = 8 },
+  { asset = "prp_045", per_100m2 = 0.08, spacing = 5 },
+  { asset = "prp_050", per_100m2 = 0.08, spacing = 4, patch = 10 },
+  { asset = "prp_032", per_100m2 = 0.4, spacing = 3, patch = 12 },
+  { asset = "prp_072", per_100m2 = 0.12, spacing = 2.5, patch = 8 },
+  { asset = "prp_066", per_100m2 = 0.02, spacing = 5 },
+  { asset = "prp_003", per_100m2 = 0.15, spacing = 3 },
+  { asset = "prp_033", per_100m2 = 1.2, patch = 9 },
+  { asset = "prp_034", per_100m2 = 2, patch = 9 },
+  { asset = "prp_100", per_100m2 = 1, patch = 8 },
+  { asset = "prp_035", per_100m2 = 4, patch = 7 },
+  { asset = "prp_036", per_100m2 = 3, patch = 8 },
+  { asset = "prp_002", per_100m2 = 2 },
+  { asset = "prp_001", per_100m2 = 30, patch = 5 },
+  { asset = "prp_082", per_100m2 = 8, patch = 6 },
+  { asset = "prp_087", per_100m2 = 6, patch = 6 },
+  { asset = "prp_095", per_100m2 = 2, patch = 8 },
+  { asset = "prp_130", per_100m2 = 1.5, patch = 7 },             # cowslips: parkland only
+]
+
+[rules.downs]               # open chalk downs: short turf, gorse and juniper, few trees
+items = [
+  { asset = "prp_045", per_100m2 = 0.03, spacing = 8 },
+  { asset = "prp_055", per_100m2 = 0.06, spacing = 5 },
+  { asset = "prp_073", per_100m2 = 0.35, spacing = 2.5, patch = 12 },
+  { asset = "prp_076", per_100m2 = 0.15, spacing = 2.5, patch = 10 },
+  { asset = "prp_003", per_100m2 = 0.12, spacing = 3 },
+  { asset = "prp_002", per_100m2 = 2.5 },
+  { asset = "prp_087", per_100m2 = 16, patch = 6 },
+  { asset = "prp_085", per_100m2 = 6, patch = 6 },
+  { asset = "prp_001", per_100m2 = 22, patch = 5 },
+  { asset = "prp_095", per_100m2 = 3, patch = 8 },
+  { asset = "prp_094", per_100m2 = 2, patch = 6 },
+  { asset = "prp_088", per_100m2 = 2, patch = 8 },
+  { asset = "prp_079", per_100m2 = 1.5, patch = 7 },
+  { asset = "prp_036", per_100m2 = 2, patch = 8 },
+  { asset = "prp_131", per_100m2 = 1.2, patch = 6 },             # wild thyme: downs only
+]
+
+[rules.crops]               # a sown field round Aldermouth: oats standing thick, poppies at the edges
+items = [
+  { asset = "prp_084", per_100m2 = 40, patch = 3 },
+  { asset = "prp_083", per_100m2 = 10, patch = 4 },
+  { asset = "prp_098", per_100m2 = 1.5, patch = 6 },
+  { asset = "prp_099", per_100m2 = 1, patch = 6 },
+  { asset = "prp_132", per_100m2 = 2, patch = 6 },             # corncockle: crops only
+]
+
+[rules.furrows]             # ploughed ground, weeds coming through
+items = [
+  { asset = "prp_002", per_100m2 = 1.5 },
+  { asset = "prp_089", per_100m2 = 1.5, patch = 6 },
+  { asset = "prp_001", per_100m2 = 3, patch = 4 },
+  { asset = "prp_133", per_100m2 = 1.5, patch = 5 },             # fat hen: ploughland only
+]
+
+# ---- along water -------------------------------------------------------------------------
+
+[rules.river_bank]          # moving water: a ragged fringe of reeds, rushes, and flags along
+edge = true                 # both banks, broken by gaps and stones, wetland herbs behind it
+items = [
+  { asset = "prp_046", per_100m2 = 0.35, spacing = 3, water = [1.2, 6] },
+  { asset = "prp_047", per_100m2 = 0.12, spacing = 4, water = [1, 5] },
+  # The fringe at the waterline: dense, in clumps with gaps between, so the edge is never a
+  # clean line. Tall reeds stand in the slack shallows, rushes and sedge on the wet bank.
+  { asset = "prp_006", per_100m2 = 90, patch = 5, water = [-0.7, 0.6], depth_max = 0.45 },
+  { asset = "prp_108", per_100m2 = 42, patch = 7, water = [-0.6, 0.8], depth_max = 0.45 },
+  { asset = "prp_007", per_100m2 = 17.5, patch = 4, water = [-0.5, 0.4], depth_max = 0.4 },
+  { asset = "prp_111", per_100m2 = 10, patch = 4, water = [-0.4, 0.8], depth_max = 0.35 },
+  { asset = "prp_113", per_100m2 = 8, patch = 4, water = [-0.8, 0], depth_max = 0.35 },
+  { asset = "prp_110", per_100m2 = 40, patch = 4, water = [-0.2, 1.8] },
+  { asset = "prp_009", per_100m2 = 45, patch = 4, water = [0, 2.5] },
+  { asset = "prp_114", per_100m2 = 12, patch = 3, water = [-0.1, 1.5] },
+  { asset = "prp_112", per_100m2 = 9, patch = 4, water = [0.3, 3] },
+  { asset = "prp_002", per_100m2 = 5, water = [-0.4, 1.2] },
+  { asset = "prp_107", per_100m2 = 4, patch = 5, water = [-3, -0.5] },
+  # Behind it, the damp bank: ferns, tussocks, nettles, dock, and long grass.
+  { asset = "prp_033", per_100m2 = 8, patch = 4, water = [1, 4] },
+  { asset = "prp_032", per_100m2 = 1.5, spacing = 2, water = [2, 6] },
+  { asset = "prp_034", per_100m2 = 3, patch = 4, water = [1.2, 5] },
+  { asset = "prp_086", per_100m2 = 6, patch = 5, water = [0.6, 3] },
+  { asset = "prp_091", per_100m2 = 2.5, patch = 4, water = [1, 4] },
+  { asset = "prp_090", per_100m2 = 1.5, water = [0.8, 4] },
+  { asset = "prp_093", per_100m2 = 2, patch = 5, water = [1.5, 5] },
+  { asset = "prp_001", per_100m2 = 45, patch = 3, water = [0.5, 4] },
+  { asset = "prp_134", per_100m2 = 1.5, patch = 4, water = [1, 4] },   # meadowsweet: river banks only
+]
+
+[rules.lake_bank]           # still water: thick reed beds, cattails, lily pads further out
+edge = true
+items = [
+  { asset = "prp_047", per_100m2 = 0.25, spacing = 4, water = [1, 5] },
+  { asset = "prp_046", per_100m2 = 0.2, spacing = 3, water = [1.5, 6] },
+  { asset = "prp_006", per_100m2 = 85, patch = 7, water = [-1.4, 0.5], depth_max = 0.55 },
+  { asset = "prp_108", per_100m2 = 35, patch = 7, water = [-1.2, 0.5], depth_max = 0.55 },
+  { asset = "prp_007", per_100m2 = 28, patch = 6, water = [-1, 0.4], depth_max = 0.5 },
+  { asset = "prp_109", per_100m2 = 12, patch = 5, water = [-1, 0.3], depth_max = 0.5 },
+  { asset = "prp_111", per_100m2 = 10, patch = 5, water = [-0.3, 0.8] },
+  { asset = "prp_113", per_100m2 = 10, patch = 5, water = [-0.9, 0.1], depth_max = 0.4 },
+  { asset = "prp_110", per_100m2 = 30, patch = 4, water = [-0.1, 1.8] },
+  { asset = "prp_009", per_100m2 = 30, patch = 4, water = [0.3, 3] },
+  { asset = "prp_114", per_100m2 = 10, patch = 4, water = [0, 1.5] },
+  { asset = "prp_112", per_100m2 = 6, patch = 4, water = [0.4, 3] },
+  { asset = "prp_008", per_100m2 = 7, patch = 6, water = [-7, -1.4] },
+  { asset = "prp_104", per_100m2 = 3, patch = 6, water = [-7, -1.5] },
+  { asset = "prp_105", per_100m2 = 2, patch = 6, water = [-6, -1.2] },
+  { asset = "prp_106", per_100m2 = 5, patch = 6, water = [-4, -0.3] },
+  { asset = "prp_086", per_100m2 = 3, patch = 5, water = [0.8, 3] },
+  { asset = "prp_001", per_100m2 = 24, patch = 3, water = [0.6, 4] },
+]
+
+[rules.swamp]               # mud and pools: tussocks, reeds in the water, dead trees
+items = [
+  { asset = "prp_010", per_100m2 = 0.9, spacing = 4, water = [-2, 8] },
+  { asset = "prp_059", per_100m2 = 0.3, spacing = 3, water = [-1, 8] },
+  { asset = "prp_046", per_100m2 = 0.12, spacing = 4, water = [0.5, 12] },
+  { asset = "prp_067", per_100m2 = 0.12, spacing = 3, water = [0.3, 12] },
+  { asset = "prp_061", per_100m2 = 0.15, spacing = 2, water = [-0.5, 12] },
+  { asset = "prp_003", per_100m2 = 0.2, spacing = 3 },
+  { asset = "prp_006", per_100m2 = 8, patch = 5, water = [-1.5, 0.4] },
+  { asset = "prp_007", per_100m2 = 5, patch = 4, water = [-1.2, 0.3] },
+  { asset = "prp_008", per_100m2 = 5, patch = 4, water = [-6, -0.8] },
+  { asset = "prp_009", per_100m2 = 22, patch = 5, water = [0.1, 12] },
+  { asset = "prp_001", per_100m2 = 8, patch = 4 },
+  { asset = "prp_109", per_100m2 = 3, patch = 5, water = [-1.2, 0.3] },
+  { asset = "prp_113", per_100m2 = 2, patch = 4, water = [-0.8, 0.2] },
+  { asset = "prp_106", per_100m2 = 6, patch = 6, water = [-6, -0.2] },
+  { asset = "prp_110", per_100m2 = 6, patch = 5, water = [0, 10] },
+  { asset = "prp_112", per_100m2 = 3, patch = 5, water = [0.3, 10] },
+  { asset = "prp_114", per_100m2 = 2, patch = 4, water = [0, 3] },
+  { asset = "prp_135", per_100m2 = 1, patch = 4, water = [0.2, 3] },    # sundew: swamps only
+]
+
+[rules.shore]               # the sea's edge: sea kale on the shingle, samphire at the tide line
+edge = true
+items = [
+  { asset = "prp_140", per_100m2 = 4, patch = 4, water = [-0.2, 1] },
+  { asset = "prp_139", per_100m2 = 1.5, patch = 5, water = [2, 6] },
+]
+
+[rules.town]                # yards and squares in a town: trodden, a few weeds, no trees or bushes
+items = [
+  { asset = "prp_002", per_100m2 = 1.5 },
+  { asset = "prp_001", per_100m2 = 6, patch = 4 },
+  { asset = "prp_087", per_100m2 = 3, patch = 5 },
+  { asset = "prp_089", per_100m2 = 0.6 },
+  { asset = "prp_088", per_100m2 = 0.5 },
+  { asset = "prp_090", per_100m2 = 0.2 },
+]
+
+# ---- mountains -------------------------------------------------------------------------------
+#   str_005 mountain   str_007 rock outcrop (structures: spacing keeps them apart, and nothing
+#   else grows inside their footprints)
+
+[rules.border_mountains_edge]
+items = [
+  { asset = "str_007", per_100m2 = 3, spacing = 3.5 },
+  { asset = "prp_003", per_100m2 = 26, spacing = 1.2 },
+  { asset = "prp_002", per_100m2 = 15 },
+]
+
+[rules.border_mountains]
+items = [
+  { asset = "str_005", per_100m2 = 2.5, spacing = 7 },
+  { asset = "str_007", per_100m2 = 2.5, spacing = 4 },
+  { asset = "prp_003", per_100m2 = 1, spacing = 1.8 },
+  { asset = "prp_002", per_100m2 = 8 },
+]
+
+# A mountain range (an area with impassable = true): the biggest masses first, then smaller
+# ones in the gaps between them, so the range reads as one wall of rock. Bodies cannot cross
+# it anyway (the area blocks), except along its roads, which are its passes.
+[rules.mountains]
+items = [
+  { asset = "str_011", per_100m2 = 1.2, spacing = 9 },
+  { asset = "str_009", per_100m2 = 1.0, spacing = 8 },
+  { asset = "str_005", per_100m2 = 2.5, spacing = 6 },
+  { asset = "str_008", per_100m2 = 2.0, spacing = 5 },
+  { asset = "str_010", per_100m2 = 1.0, spacing = 6 },
+  { asset = "str_007", per_100m2 = 3, spacing = 3 },
+  { asset = "prp_003", per_100m2 = 2, spacing = 1.8 },
+  { asset = "prp_002", per_100m2 = 8 },
+]
+
+# The rim of a range, where it meets open ground: fells and outcrops, and boulders between
+# them, so its foot is lined with rock.
+[rules.mountains_edge]
+items = [
+  { asset = "str_010", per_100m2 = 1.2, spacing = 5 },
+  { asset = "str_008", per_100m2 = 0.8, spacing = 5 },
+  { asset = "str_007", per_100m2 = 5, spacing = 2.5 },
+  { asset = "prp_003", per_100m2 = 26, spacing = 1.2 },
+  { asset = "prp_076", per_100m2 = 4, spacing = 1.5 },
+  { asset = "prp_002", per_100m2 = 15 },
+]
+
+[rules.rocky_foot]
+items = [
+  { asset = "str_007", per_100m2 = 0.12, spacing = 9 },
+  { asset = "prp_003", per_100m2 = 0.8, spacing = 2.5 },
+  { asset = "prp_030", per_100m2 = 0.4, spacing = 3 },
+  { asset = "prp_002", per_100m2 = 8 },
+  { asset = "prp_001", per_100m2 = 12, patch = 4 },
+  { asset = "prp_085", per_100m2 = 3, patch = 5 },
+  { asset = "prp_083", per_100m2 = 4, patch = 5 },
+  { asset = "prp_137", per_100m2 = 1, patch = 6 },               # harebells: the mountains' foot only
+  { asset = "prp_138", per_100m2 = 0.3, patch = 6 },             # roseroot: the mountains' foot only
+]
+
+# ---- named places ----------------------------------------------------------------------------
+# Each is a biome rule (base) with a plant that grows nowhere else on the island.
+
+[rules.gullhaven_downs]     # the salt downs above Gullhaven: sea pinks
+base = "downs"
+items = [
+  { asset = "prp_141", per_100m2 = 1.2, patch = 6 },
+]
+
+[rules.hillcrest_downs]     # the Hillcrest chalk: pasqueflower
+base = "downs"
+items = [
+  { asset = "prp_142", per_100m2 = 1, patch = 6 },
+]
+
+[rules.saltwood]            # the Saltwood: saltcaps
+base = "pine_wood"
+items = [
+  { asset = "prp_143", per_100m2 = 0.6, patch = 5 },
+]
+
+[rules.hollin_wood]         # Hollin Wood: holly under the pines, and herb Paris
+base = "pine_wood"
+items = [
+  { asset = "prp_075", per_100m2 = 0.3, spacing = 1.6, patch = 6 },
+  { asset = "prp_144", per_100m2 = 0.4, patch = 5 },
+]
+
+[rules.eastwold]            # the Eastwold: deadly nightshade in the dark
+base = "pine_wood"
+items = [
+  { asset = "prp_145", per_100m2 = 0.4, patch = 6 },
+]
+
+[rules.rushmere_fen]        # Rushmere Fen: marsh orchids
+base = "swamp"
+items = [
+  { asset = "prp_146", per_100m2 = 1, patch = 5, water = [0.3, 10] },
+]
+
+[rules.pine_marsh]          # the Pine Marsh: cloudberries in the moss
+base = "swamp"
+items = [
+  { asset = "prp_147", per_100m2 = 1.5, patch = 5, water = [0.3, 10] },
+]
+
+[rules.sallows]             # the Sallows, a willow carr: valerian
+base = "swamp"
+items = [
+  { asset = "prp_148", per_100m2 = 1.6, patch = 5, water = [0.5, 10] },
+]

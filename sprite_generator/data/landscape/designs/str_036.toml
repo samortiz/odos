@@ -1,0 +1,59 @@
+# Bowyer: a narrow timber shop with a shingle roof, staves and bundles of arrows on the counter, a bow sign
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 7]
+
+[materials]
+wall = "whitewash"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_black"
+emblem = "door_wood"
+emblem_alt = "pewter"
+cloth = "awning_yellow"
+cloth_alt = "awning_cream"
+goods = "cut_wood"
+goods_alt = "door_wood"
+
+[params]
+width = 4.4
+depth = 6.2
+storeys = 2
+storey_height = 2.4
+plinth = 0.3
+jetty = 0.25
+roof_pitch_deg = [46, 50]
+overhang = 0.4
+windows = 2
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "none"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.8 }]
+signs = [{ emblem = "bow", offset = -0.7 }]
+counters = [{ offset = 1.0, width = 1.8, wares = "bundle" }]
+awnings = [{ offset = 1.0, width = 2.2 }]

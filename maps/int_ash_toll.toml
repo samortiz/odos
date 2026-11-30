@@ -1,0 +1,68 @@
+# Wulfstan the toll-keeper's townhouse on Ford Lane, Ashford (place ash_toll): his bed, the
+# toll-box, and a tally of every cart since Lammas.
+interior = true
+name = "The Toll-House"
+size = 8
+seed = 6110
+floor = "floorboards"
+walls = "prp_014"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "ashford"
+place = "ash_toll"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "wulfstan_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # the toll-box
+asset = "prp_020"
+at = [5.6, 0.45]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 1.6]
+
+[[place]]
+asset = "prp_023"
+at = [7.3, 0.7]
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"

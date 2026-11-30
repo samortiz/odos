@@ -1,0 +1,37 @@
+# Willow: a small dome of silvery leaves on slender limbs, with many thin whips arching over
+# and hanging in smooth curtains nearly to the ground.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.25
+fade_behind = true
+outline = false            # no dark lines round each whip: the curtain reads soft and light
+
+[materials]
+scar = "stripped_wood"
+bark = "oak_bark"
+leaves = "willow_leaves"
+
+[params]
+height = [3.4, 5.0]
+trunk_height = [1.4, 1.9]
+trunk_radius = [0.18, 0.24]
+lean_deg = [3, 12]
+limbs = [4, 5]
+limb_length = [1.0, 1.4]
+limb_rise_deg = [35, 55]
+crown_radius = [1.8, 2.3]
+clump_radius = [0.26, 0.32]
+clumps = [4, 5]
+clump_flat = 0.62
+leaf_rough = 0.08
+whips = [110, 130]
+whip_radius = 0.04
+hang_to = [0.25, 0.6]
+
+[options]
+crown = "weeping"
+
+[states.grown]
+
+[states.picked]          # foraged: bark peeled and the trunk tapped
+scars = 3

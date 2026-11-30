@@ -1,0 +1,56 @@
+# Inn: a large two-storey inn, stone ground floor and whitewashed timber upper floor, long shingle roof, a gilded tankard sign, barrels and a bench by the door
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [8, 11]
+
+[materials]
+wall = "whitewash"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "brick"
+chimney_alt = "brick_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "timber_frame"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_red"
+emblem = "gilt"
+emblem_alt = "flower_white"
+
+[params]
+width = 6.4
+depth = 10.0
+storeys = 2
+storey_height = 2.7
+plinth = 0.3
+jetty = 0.3
+roof_pitch_deg = [44, 48]
+overhang = 0.45
+windows = 3
+door_width = 1.4
+
+[options]
+kit = "mixed"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "right"
+chimney_style = "brick"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = 0.0 }]
+signs = [{ emblem = "tankard", offset = 1.8 }]
+dressing = [{ type = "barrel", wall = "front", offset = -2.2 }, { type = "barrel", wall = "front", offset = -2.9 }, { type = "bench", wall = "front", offset = 3.2, out = 0.6 }]

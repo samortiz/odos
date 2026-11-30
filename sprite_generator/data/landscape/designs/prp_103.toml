@@ -1,0 +1,16 @@
+# Fly agaric: scarlet white-spotted caps.
+generator = "toadstools"
+decor = true
+
+[materials]
+stem = "mushroom_stem"
+cap = "fly_agaric"
+spot = "mushroom_stem"
+
+[params]
+count = [1, 3]
+spread = 0.15
+height = [0.1, 0.17]
+cap_radius = [0.06, 0.08]
+cap_flat = 0.45
+spots = [7, 10]

@@ -1,0 +1,70 @@
+# The Mage's Tower at the end of Quay Street (place ald_tower): Aelfgifu the mage's study, scrolls
+# and staves for sale, and her bed and her apprentice Wido's.
+interior = true
+name = "The Mage's Tower"
+size = 6
+seed = 6715
+floor = "flagstones"
+walls = "prp_015"
+start = [3, 4.6]
+
+[[door]]
+at = [3, 6]
+to = "aldermouth"
+place = "ald_tower"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.6]
+yaw = 0
+
+[[place]]
+id = "aelfgifu_bed"
+asset = "prp_019"
+at = [1.15, 3.6]
+yaw = 0
+
+[[place]]
+id = "wido_bed"
+asset = "prp_019"
+at = [1.15, 5.1]
+yaw = 0
+
+[[place]]                       # the counter, its front to the door
+asset = "prp_154"
+at = [4.2, 3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [3.6, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [5.4, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [5.6, 5.4]
+yaw = 0
+
+[[view]]
+name = "room"
+at = [3, 3]
+
+[[spot]]
+name = "counter"
+at = [4.2, 2]
+label = "in her study"
+
+[[spot]]
+name = "home"
+at = [3.4, 4.8]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [3.4, 4.8]
+label = "at home"

@@ -1,0 +1,39 @@
+# Fallen oak: a whole wind-thrown oak, root plate torn up, crown of forked limbs on the
+# ground with a few clumps of dead leaves still on.
+generator = "log"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_box = [6.4, 0.8]
+fade_behind = true
+
+[materials]
+fungus = "fungus_sulphur"
+bark = "oak_bark"
+cut = "cut_wood"
+moss = "moss"
+earth = "root_earth"
+leaves = "dead_leaves"
+
+[params]
+length = [6.4, 8.0]
+radius = [0.34, 0.44]
+taper = 0.5
+bend = 0.3
+root_plate = [3.0, 3.5]
+branches = [6, 8]
+branch_length = [2.0, 2.8]
+branch_levels = 3
+branch_spread = 0.4
+leaf_clumps = 2
+leaf_size = 0.13
+leaf_chance = 0.4
+stubs = [3, 5]
+stub_length = 0.45
+moss = [2, 4]
+sink = 0.05
+fungi = [3, 5]
+fungus_size = 0.15
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

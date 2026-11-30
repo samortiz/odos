@@ -1,0 +1,17 @@
+# Cowslips: a low rosette and yellow nodding heads.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+stem = "weed_leaf"
+head = "flower_yellow"
+
+[params]
+leaves = [6, 8]
+leaf_length = [0.1, 0.15]
+leaf_width = 0.055
+leaf_rise_deg = [10, 25]
+heads = [2, 4]
+head_height = [0.15, 0.22]
+head_size = 0.035

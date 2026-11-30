@@ -1,0 +1,16 @@
+# Weapon Rack: blades and spears standing in a frame against a wall
+generator = "furniture"
+collision_box = [0.3, 1.7]
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "pewter"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "rack"
+
+[params]

@@ -1,0 +1,16 @@
+# Bench.
+generator = "furniture"
+collision_box = [1.5, 0.35]
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "bench"
+
+[params]

@@ -1,0 +1,427 @@
+# Millbrook: a village south of Ashford Vale. The lane comes down from the Ash bridge into a
+# cobbled square with the stone hall (the Millbrook Arms) on its west side, houses to the
+# north, a well, and a barn with a fenced paddock to the east. West of the village the lane
+# climbs to a cave under the mountains that wall off the north-west. Mountains go on far
+# edges only (nw, ne): on a near edge they would stand between the camera and the village.
+#
+# Structures ([[place]] with a str_ asset): `at` is the footprint's north corner (smallest x
+# and y) and `facing` turns the front, with its door, to the se (+x), sw (+y), or straight
+# s (the footprint turned 45 degrees; `at` is then the corner of the box around it). A door
+# leads to an interior with `door = { to = "<interior map>" }`; the interior names the place
+# (by id) its way out comes back to. Footprints: cottage 5x6, townhouse 5x7, hall 8x10,
+# barn 6x9 (x by y facing se; swapped facing sw), cave mountain 14x12 (faces se only).
+name = "Millbrook"
+size = 160
+seed = 4303
+default_ground = "grass"
+scatter = "meadow"
+start = [92, 20]
+
+[edges]
+ne = { border = "forest" }      # neighbour: vale_01
+nw = { border = "mountains" }   # across: greyfells, greyfells_coast (open: the border only shows at the rim)
+se = { border = "forest" }      # across: pine_marsh, saltwood
+sw = { border = "forest" }      # across: saltwood_west
+
+# ---- the village ---------------------------------------------------------------------------
+
+[[area]]                        # trodden ground around the houses
+outline = [[60, 24], [110, 22], [118, 34], [114, 62], [64, 66], [56, 48]]
+ground = "dirt"
+scatter = "clearing"
+
+[[area]]                        # the square (after the trodden ground, so on top)
+outline = [[78, 36], [100, 35], [104, 46], [100, 56], [80, 57], [76, 47]]
+ground = "cobbles"
+
+[[area]]                        # the paddock
+outline = [[118, 36], [134, 36], [134, 54], [118, 54]]
+ground = "grass"
+scatter = "clearing"
+
+[[place]]                       # the reeve's house: Aldous, in the old stone hall on the square
+id = "townhouse"
+asset = "str_003"
+at = [66, 37]
+facing = "se"
+door = { to = "int_townhouse" }
+
+[[place]]                       # the Millbrook Arms: two storeys, the taproom below and the
+id = "hall"                     # chambers above (int_hall, int_hall_chambers)
+asset = "str_002"
+at = [80, 26]
+facing = "sw"
+door = { to = "int_hall" }
+
+[[place]]                       # Hedda's cottage, north of the square
+id = "cottage_a"
+asset = "str_001"
+at = [97, 26]
+facing = "sw"
+door = { to = "int_cottage" }
+
+[[place]]                       # Osric the smith's cottage, with the forge in its yard
+id = "smithy"
+asset = "str_001"
+at = [106, 25]
+facing = "sw"
+variant = 1
+door = { to = "int_smithy" }
+
+[[place]]                       # the forge yard: the quench barrel and the scrap
+asset = "prp_023"
+at = [102.6, 34.2]
+
+[[place]]
+asset = "prp_024"
+at = [101.8, 35.4]
+
+[[place]]                       # Wystan and his daughter Ailith, at the meadow's edge
+id = "huntress"
+asset = "str_001"
+at = [80, 62]
+facing = "sw"
+door = { to = "int_huntress" }
+
+[[place]]                       # Bram's cottage (Bram and his son Hob), its door facing straight south
+id = "cottage_b"
+asset = "str_001"
+at = [63, 52]
+facing = "s"
+variant = 1
+door = { to = "int_cottage_b" }
+
+[[place]]
+id = "barn"
+asset = "str_004"
+at = [108, 40]
+facing = "se"
+
+[[place]]
+asset = "prp_028"               # the well
+at = [90, 46]
+
+[[place]]
+asset = "prp_023"
+at = [77.5, 49.5]
+
+[[place]]
+asset = "prp_024"
+at = [78.2, 50.6]
+
+[[fence]]                       # the paddock
+from = [118, 36.5]
+to = [134, 36.5]
+
+[[fence]]
+from = [134, 36.5]
+to = [134, 54.5]
+
+[[fence]]
+from = [118, 54.5]
+to = [134, 54.5]
+
+[[fence]]
+from = [118, 36.5]
+to = [118, 43.5]
+
+[[fence]]
+from = [118, 46.5]
+to = [118, 54.5]
+
+[[place]]                       # the paddock gate: click it to open or shut it
+id = "paddock_gate"
+asset = "prp_027"
+at = [118, 45]
+yaw = 90
+state = "shut"
+
+# ---- toward the mountains --------------------------------------------------------------------
+
+[[area]]                        # stony ground at the foot of the mountains
+outline = [[16, 34], [52, 38], [58, 66], [50, 104], [16, 110]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[place]]                       # the mountain with the cave, at the end of the lane
+id = "cave_mountain"
+asset = "str_006"
+at = [17, 66]
+facing = "se"
+door = { to = "int_cave" }
+
+[[place]]
+asset = "str_007"
+at = [34, 52]
+
+[[place]]
+asset = "str_007"
+at = [32, 86]
+variant = 2
+
+[[hill]]
+center = [36, 72]
+radius = [22, 34]
+height = 6
+
+[[hill]]
+center = [130, 80]
+radius = 18
+height = 5
+
+[[place]]
+id = "fox_earth"
+asset = "prp_118"
+at = [77, 18]
+yaw = 315
+
+[[view]]
+name = "fox_earth"
+at = [78, 19]
+
+[[view]]
+name = "lane_exit"              # the lane leaving for Ashford Vale through the ne edge
+at = [92, 10]
+
+[[view]]
+name = "square"
+at = [86, 42]
+
+[[view]]
+name = "paddock"
+at = [120, 46]
+
+[[view]]
+name = "cave"
+at = [33, 74]
+
+[[view]]
+name = "mountains"
+at = [22, 40]
+
+# ---- where people go (src/people/: each person's day names these spots) --------------------
+
+[[spot]]                        # Aldous holds forth by the well
+name = "square"
+at = [88, 43]
+label = "the square"
+
+[[spot]]                        # drawing water, and the gossip that goes with it
+name = "well"
+at = [91.5, 48]
+label = "the well"
+
+[[spot]]                        # Gilbert's pack, laid out on the cobbles
+name = "market"
+at = [84, 47.5]
+label = "his pack in the square"
+
+[[spot]]                        # the children's corner of the square
+name = "play"
+at = [85, 40]
+label = "playing in the square"
+
+[[spot]]                        # Osric's anvil, in the yard below his house
+name = "forge"
+at = [104.5, 35.5]
+label = "the forge"
+
+[[spot]]                        # where Rafe has his axe ground and talks shop with Osric
+name = "forge_yard"
+at = [102, 37.5]
+label = "the forge yard"
+
+[[spot]]                        # Hob at the paddock gate
+name = "paddock"
+at = [115.5, 45]
+label = "the paddock gate"
+
+[[spot]]                        # Tom leaning on the paddock fence, watching the horses
+name = "fence"
+at = [116.5, 51]
+label = "the paddock fence"
+
+[[spot]]                        # Bram's pigs and his strip below the barn
+name = "pigs"
+at = [100, 57]
+label = "the pigs below the barn"
+
+[[spot]]                        # Ailith's drying racks, beside her father's house
+name = "hides"
+at = [77.5, 66]
+label = "her drying racks by the meadow"
+
+[[place]]                       # the bench by Wystan's door
+asset = "prp_018"
+at = [85.2, 68.4]
+yaw = 0
+
+[[spot]]                        # Wystan on the bench by his door, in the sun
+name = "porch"
+at = [85.2, 68.4]
+face = "sw"
+label = "the bench by his door"
+
+[[area]]                        # the crags: bare stone and scree up past the brook, with an old
+outline = [[12, 14], [33, 14], [34, 21], [24, 29], [12, 31]]   # nest of torn-up sticks, long empty
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[place]]                       # an outcrop beside the nest
+asset = "str_007"
+at = [28, 17]
+variant = 1
+
+[[place]]                       # the old nest: torn-up sticks ringed with boulders, empty
+asset = "prp_071"
+at = [22, 23]
+
+[[place]]
+asset = "prp_071"
+at = [20, 24]
+variant = 1
+
+[[place]]
+asset = "prp_003"
+at = [19, 21]
+
+[[place]]
+asset = "prp_003"
+at = [24, 21]
+variant = 2
+
+[[view]]
+name = "nest"
+at = [22, 23]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[176, 161.5], [176, 137.7], [172.4, 136.6], [169.1, 139.6], [167.2, 143.8], [168.7, 148.9], [168.2, 158.7], [171.4, 163]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[175.6, 115.1], [176, 115.1], [176, 103.1], [173.8, 104.6], [172.7, 108.4], [174.9, 110.3], [174.4, 112.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[22.3, 123], [17.9, 121], [15.3, 117.5], [10.1, 114.4], [4.9, 116.8], [1.7, 120.6], [2.4, 125], [3.5, 128.5], [3.5, 133.3], [8.6, 134.9], [13.7, 135.8], [19, 135], [21.7, 131.1], [23.3, 127.1]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[72.7, 106.6], [78.3, 107.8], [81.9, 102.5], [81.9, 96.4], [78.2, 88.4], [71.1, 82.9], [66.5, 85.8], [62.5, 89.8], [60.4, 95.5], [65.8, 103.6]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[-14.2, 46.2], [-10.5, 44.7], [-9.4, 40.6], [-10.4, 36.2], [-14.2, 34.7], [-16, 35.5], [-16, 48]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[20.2, -5.2], [23.1, -6.3], [23.5, -10.1], [25.3, -13.7], [24.7, -16], [13.8, -16], [10.6, -14.5], [9.8, -10.1], [12.4, -7], [17.7, -5]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[-14.5, 98.7], [-8.8, 97.9], [-4.7, 99.3], [-0.4, 97.4], [1.4, 93.5], [4.4, 90.1], [6.4, 84.9], [2.5, 81.3], [-1.9, 78.7], [-7.1, 82.4], [-9.8, 85], [-15.7, 85.4], [-16, 85.9], [-16, 96.6]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a birch copse
+outline = [[104.3, 176], [105, 170.1], [100.4, 166.7], [94.1, 167.6], [89.3, 169.1], [85.9, 171.5], [84.8, 174.8], [85, 176]]
+ground = "forest_floor"
+scatter = "birch_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier safe). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # in the paddock: saddled, for riding (Wat teaches it)
+kind = "riding_horse"
+count = 2
+at = [124, 41]
+spread = 2.5
+
+[[spawn]]
+kind = "draft_horse"
+at = [129, 49]
+spread = 1.5
+
+[[spawn]]
+kind = "donkey"
+at = [123, 51]
+spread = 1
+
+[[spawn]]                       # about the village
+kind = "hen"
+count = 6
+at = [93, 33]
+spread = 3
+
+[[spawn]]
+kind = "farm_dog"
+at = [86, 48]
+spread = 1
+
+[[spawn]]                       # in the wood above the village: after the hens at dusk, and chased off by the dog
+kind = "red_fox"
+at = [78, 21]
+spread = 2
+den = "fox_earth"
+
+[[spawn]]                       # by the barn
+kind = "barn_cat"
+at = [106, 53]
+spread = 1
+
+[[spawn]]
+kind = "pig"
+count = 2
+at = [100, 58]
+spread = 2
+
+[[spawn]]                       # on the meadow
+kind = "milk_cow"
+count = 3
+at = [84, 82]
+spread = 5
+
+[[spawn]]
+kind = "sheep"
+count = 6
+at = [104, 76]
+spread = 5
+
+[[spawn]]                       # among the rocks below the mountains
+kind = "goat"
+count = 3
+at = [46, 46]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [70, 112]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [110, 96]
+spread = 8
+
+[[spawn]]                       # rats behind the barn, at the midden (Bram's quest, "Rats at the Midden"): out only at night
+kind = "giant_rat"
+count = 4
+at = [112, 58]
+spread = 2
+active = "night"
+vanishes = true
+
+[[spawn]]                       # a lone wolf, after the sheep (Aldous's quest, "A Wolf at the Flock")
+kind = "wolf"
+at = [120, 110]
+spread = 2

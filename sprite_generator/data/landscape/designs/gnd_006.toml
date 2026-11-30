@@ -1,0 +1,13 @@
+# Mud: dark wet earth for swamps and marsh, lumpy with a few stones.
+generator = "dirt_ground"
+
+[materials]
+dirt = "mud"
+pebble = "pebble"
+
+[params]
+undulation = 0.07
+lumps = 60            # soft clods per square metre
+lump_size = 0.08
+pebbles = 1.5
+pebble_size = 0.03

@@ -1,0 +1,47 @@
+# Ochre Cottage: a one-storey timber-framed cottage washed in yellow ochre, thick thatch, a rubble chimney
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 7]
+
+[materials]
+wall = "limewash_ochre"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "thatch"
+roof_alt = "thatch_alt"
+roof_line = "thatch_shadow"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+
+[params]
+width = 4.4
+depth = 5.6
+storeys = 1
+storey_height = 2.6
+plinth = 0.3
+roof_pitch_deg = [50, 54]
+overhang = 0.55
+windows = 2
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "thatch"
+chimney = "right"
+chimney_style = "rubble"
+plinth_style = "rubble"
+doors = [{ wall = "front", offset = -0.9 }]
+dressing = [{ type = "firewood", wall = "right", offset = 0.5 }]

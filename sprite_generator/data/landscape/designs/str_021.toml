@@ -1,0 +1,44 @@
+# Watchtower: a square watchtower of rough grey stone, four storeys tall, narrow windows, a steep slate pyramid roof
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 5]
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+
+[params]
+width = 4.0
+depth = 4.0
+storeys = 4
+storey_height = 2.5
+plinth = 0.4
+roof_pitch_deg = [52, 52]
+overhang = 0.35
+windows = 1
+
+[options]
+kit = "masonry"
+roof = "hip"
+roof_kind = "slate"
+chimney = "none"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = 0.0 }]

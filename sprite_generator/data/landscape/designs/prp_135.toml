@@ -1,0 +1,17 @@
+# Sundew: a little red rosette on the moss.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "sundew"
+head = "flower_white"
+
+[params]
+radius = [0.1, 0.16]
+bits = [12, 18]
+bit_size = 0.03
+height = 0.03
+flat = 0.5
+heads = [1, 3]
+head_size = 0.015
+head_lift = 0.06

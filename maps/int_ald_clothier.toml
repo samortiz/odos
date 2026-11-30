@@ -1,0 +1,88 @@
+# Amice the clothier's on the High Street (place ald_clothier): fine cloth from Hillcrest wool and
+# silk off the ships, and her husband Rainald's tailoring bench.
+interior = true
+name = "Amice's"
+size = 8
+seed = 6703
+floor = "floorboards"
+walls = "prp_014"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "aldermouth"
+place = "ald_clothier"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 5.6]
+yaw = 0
+
+[[place]]                       # the counter, its front to the door
+asset = "prp_154"
+at = [4.6, 3.3]
+yaw = 90
+
+[[place]]
+id = "amice_bed"
+asset = "prp_019"
+at = [1.15, 1.2]
+yaw = 0
+
+[[place]]
+id = "rainald_bed"
+asset = "prp_019"
+at = [1.15, 2.75]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 5.4]
+
+[[place]]
+asset = "prp_017"
+at = [6.5, 5.6]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [5.6, 5.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [5.2, 0.3]
+yaw = 90
+
+[[place]]                       # bolts of cloth
+asset = "prp_024"
+at = [7.3, 0.7]
+
+[[place]]
+asset = "prp_017"
+at = [7.2, 3.6]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "counter"
+at = [4.6, 2.3]
+label = "behind the counter"
+
+[[spot]]
+name = "home"
+at = [3.4, 5.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [5.6, 5.6]
+face = "se"
+label = "at the table"

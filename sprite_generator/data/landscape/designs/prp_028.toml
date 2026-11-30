@@ -1,0 +1,12 @@
+# Well: the village well, a stone ring under a little roof.
+generator = "well"
+collision_radius = 1.0
+
+[materials]
+stone = "rubble"
+timber = "timber_frame"
+roof = "shingle"
+metal = "iron"
+
+[params]
+radius = 0.75

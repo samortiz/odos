@@ -1,0 +1,20 @@
+# Will-o'-the-wisp: a small floating orb of pale blue-white witch-light with a brighter
+# core, trailing faint motes, and no body at all. Its colours run from pale to white so the
+# lit side reads as light; its outline is a deep blue rather than black.
+body = "wisp"
+
+[materials]
+skin = ["#8cc4f0", "#b8dcfa", "#e0f2ff", "#ffffff"]
+mote = ["#6aa6e0", "#94c4f0", "#c4e2fa", "#eef8ff"]
+ink = "#22406e"
+
+[[parts]]
+type = "trail"
+material = "mote"
+count = 3
+
+# Marsh-light: a sickly yellow-green.
+[variants.green]
+skin = ["#9ed080", "#c4e6a0", "#e6f8c8", "#fbfff0"]
+mote = ["#7ab868", "#a2d488", "#cae9b0", "#f0fbe0"]
+ink = "#2c5230"

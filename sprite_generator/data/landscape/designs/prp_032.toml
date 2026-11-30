@@ -1,0 +1,14 @@
+# Bush: a low, dense bush. Blocks movement; lines the edge of thicket (unwalkable ground) so
+# the boundary is something solid, and dots open ground.
+generator = "bush"
+collision_radius = 0.5
+
+[materials]
+leaves = "bush_leaves"
+bark = "oak_bark"
+
+[params]
+radius = [0.6, 0.9]
+height = [0.9, 1.35]
+clumps = [7, 11]
+clump_radius = [0.34, 0.48]

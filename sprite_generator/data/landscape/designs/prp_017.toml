@@ -1,0 +1,16 @@
+# Table, with a jug.
+generator = "furniture"
+collision_box = [1.6, 0.85]
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "table"
+
+[params]

@@ -1,0 +1,18 @@
+# Water crowfoot: a floating mat starred with white. Painted into the water.
+generator = "mat"
+decor = true
+outline = false
+
+[materials]
+leaf = "lily_pad"
+head = "flower_white"
+
+[params]
+radius = [0.35, 0.55]
+bits = [40, 60]
+bit_size = 0.03
+height = 0.008
+flat = 0.3
+heads = [10, 18]
+head_size = 0.025
+head_lift = 0.01

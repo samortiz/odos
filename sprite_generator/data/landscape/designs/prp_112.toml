@@ -1,0 +1,15 @@
+# Horsetail: jointed stems with whorls of needles.
+generator = "horsetail"
+decor = true
+outline = false
+
+[materials]
+stem = "horsetail"
+
+[params]
+stems = [6, 10]
+height = [0.3, 0.5]
+spread = [0.12, 0.22]
+lean_deg = [2, 12]
+whorls = [5, 7]
+needle_length = [0.06, 0.09]

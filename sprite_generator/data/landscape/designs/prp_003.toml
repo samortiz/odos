@@ -1,0 +1,18 @@
+# Boulder: blocks movement.
+generator = "rock"
+collision_radius = 0.55
+
+[materials]
+stone = "stone"
+moss = "moss"
+
+[params]
+size = [1.0, 1.6]
+squash = [0.55, 0.75]
+roughness = [0.16, 0.24]
+facets = [1, 2]
+relax = [0, 1]           # rounding passes: 0 leaves a seed angular
+smooth_share = [0.0, 0.8]   # share of faces shaded smooth; the rest stay crisp
+sink = 0.18
+moss = [0.35, 0.8]
+pieces = 1

@@ -1,0 +1,117 @@
+# Hillcrest Downs, west: generated from the world plan (tools/world_build.py), cell -1,-4; origin -160, -720
+# in world.toml. Tune by hand from here.
+name = "Hillcrest Downs, west"
+size = 160
+seed = 7263
+default_ground = "grass"
+scatter = "meadow"
+start = [80, 80]
+
+[edges]
+nw = { border = "forest" }      # across: north_coast
+se = { border = "forest" }      # across: hillcrest_downs_north, hillcrest
+ne = { border = "sea" }
+sw = { border = "forest" }      # across: crowns_east
+
+[[area]]                        # Hillcrest Downs
+outline = [[62.8, 176], [157.5, 176], [163.2, 168.1], [169.1, 154.6], [172.9, 148.9], [176, 146.9], [176, 48.4], [154.8, 40.5], [131.5, 35.7], [112, 37], [94.9, 46.6], [78.3, 63.6], [63.5, 85.1], [51.7, 108.1], [44.1, 129.7], [42, 147], [47.5, 161]]
+ground = "grass"
+scatter = "hillcrest_downs"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[-16, 112], [0, 98], [18, 84], [32, 66], [44, 48], [56, 32], [70, 22], [89.3, 14.9], [118.8, 15.6], [150.2, 20.2], [176, 27.1], [176, -16], [-16, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[hill]]
+center = [70.4, 115.8]
+radius = 23.9
+height = 6.6
+
+[[hill]]
+center = [182.7, 88.4]
+radius = 28.3
+height = 5.7
+
+[[hill]]
+center = [105.8, 69.6]
+radius = 27.9
+height = 7.1
+
+[[hill]]
+center = [145.6, 157.1]
+radius = 26.6
+height = 6.6
+
+[[hill]]
+center = [91, 174]
+radius = 19.9
+height = 5.2
+
+[[hill]]
+center = [53.7, 156.4]
+radius = 18.5
+height = 7.1
+
+[[hill]]
+center = [143, 67.6]
+radius = 26.3
+height = 9.1
+
+[[hill]]
+center = [112.6, 145.4]
+radius = 24.1
+height = 7.6
+
+[[hill]]
+center = [140.7, 104.4]
+radius = 24.5
+height = 7
+
+[[view]]
+name = "start"
+at = [80, 80]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a copse
+outline = [[7.8, 165.7], [7, 158.2], [0.8, 152.3], [-7.9, 156], [-16, 158.9], [-16, 176], [1.4, 176], [6.9, 172]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "brown_bear"
+at = [135.6, 145.4]
+spread = 1
+
+[[spawn]]                       # hobgoblins over the downs from the Crowns
+kind = "hobgoblin"
+count = 3
+at = [117.2, 39.6]
+spread = 2
+pack = "west_downs_hobs"
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [44.6, 130.1]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [96.8, 100.9]
+spread = 10
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [47.7, 48.3]
+spread = 6

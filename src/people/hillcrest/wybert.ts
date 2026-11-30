@@ -1,0 +1,43 @@
+// Wybert, forester (int_hill_forester): rides Hollin Wood, south of Hillcrest, for the lord's
+// deer and timber, and finds Ailward his yew. A pack has taken to following travellers there
+// (quest "hollin_wolves").
+
+import type { PersonDef } from "../../talk";
+
+export const wybert: PersonDef = {
+  name: "Wybert",
+  title: "forester",
+  ties: [{ who: "ailward", is: "finds him yew" }, { who: "godric", is: "a fellow woodsman (in Greystone Pines)" }],
+  looks: { kind: "farmer", variant: "walnut" },
+  day: [
+    { from: 6, at: "hollin_wood/forester_ride", doing: "wood", wander: 5, acts: ["work"] },
+    { from: 16, at: "int_hill_forester/home", doing: "home", wander: 1 },
+    { from: 18, at: "int_hill_inn/window_table", doing: "inn", sit: true, acts: ["talk"] },
+    { from: 21, at: "int_hill_forester/wybert_bed", sleep: true },
+  ],
+  asleep: ["...the hart... upwind..."],
+  gifts: { love: ["dish_stew", "prime_venison"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "venison, or a hunter's stew." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Stay out of my wood." },
+      first: { say: [{ if: { at: "wood" }, text: "Quiet. You'll scare the deer. Wybert, forester. This is Hollin Wood, and I keep it." }, "Wybert. Forester of Hollin Wood."], options: [{ text: "Any trouble in the wood?", goto: "wolves" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      hub: {
+        say: "What is it?",
+        options: [
+          { text: "Any trouble in the wood?", if: { noQuest: "hollin_wolves" }, goto: "wolves" },
+          { text: "I've killed three of the wolves.", if: { quest: ["hollin_wolves", "kill"], questReady: "hollin_wolves" }, goto: "wolves_done" },
+          { text: "About the wolves...", if: { quest: ["hollin_wolves", "kill"] }, goto: "wolves_remind" },
+          { text: "Farewell." },
+        ],
+      },
+      wolves: { say: "A pack, bold as brass, following travellers on the Hill Road through the wood. They've not killed anyone yet. Yet. Kill three of them and the rest'll learn.", options: [{ text: "I'll hunt them.", do: { quest: ["hollin_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },
+      wolves_remind: { say: "Hollin Wood, south of the town. Three.", options: [{ text: "Something else.", goto: "hub" }] },
+      wolves_done: {
+        say: "Three! Here: my spare bow, and fifty copper. You shoot like a forester.",
+        do: { quest: ["hollin_wolves", "done"], world: "hollin_wolves_killed", give: "hunting_bow", coins: 50, opinion: 20, xp: 40 },
+        options: [{ text: "Thank you.", goto: "hub" }],
+      },
+    },
+  },
+};

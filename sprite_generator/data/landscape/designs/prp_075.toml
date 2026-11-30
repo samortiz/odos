@@ -1,0 +1,25 @@
+# Holly bush: dense and dark, red berries.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.45
+
+[materials]
+bark = "grey_bark"
+leaves = "holly_leaves"
+fruit = "berry_red"
+
+[params]
+radius = [0.5, 0.8]
+height = [1.0, 1.6]
+clumps = [8, 12]
+clump_radius = [0.3, 0.4]
+clump_flat = 1.0
+spiky = 0.4
+fruit = [12, 18]
+fruit_size = 0.075
+
+[states.grown]
+
+[states.picked]          # foraged: flowers and berries picked, the twigs stripped
+fruit = 0
+strip = 0.25

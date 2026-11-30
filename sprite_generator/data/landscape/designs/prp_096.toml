@@ -1,0 +1,27 @@
+# Foxglove: a tall spire of pink-purple bells. Standing.
+generator = "rosette"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+leaf = "weed_leaf"
+stem = "weed_leaf"
+spike = "foxglove"
+
+[params]
+leaves = [6, 9]
+leaf_length = [0.28, 0.38]
+leaf_width = 0.11
+leaf_rise_deg = [20, 40]
+spikes = [1, 3]
+spike_height = [0.8, 1.3]
+spike_length = 0.5
+bells = 12
+bell_size = 0.04
+taper = 0.5
+
+[states.grown]
+
+[states.picked]          # foraged: the flower spikes stripped and some leaves picked
+drop_spike = 1
+strip = 0.3

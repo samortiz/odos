@@ -1,0 +1,115 @@
+# Goodwife: a Millbrook housewife in a long woad wool kirtle with linen cuffs, a white linen
+# coif over her hair, and an undyed linen apron tied at the waist.
+body = "humanoid"
+foot_material = "shoes"
+
+[materials]
+skin = "#d4a07e"
+hair = "#5a3a26"        # brows; the coif hides the rest
+linen = "#e0d6bc"
+dress = "#4f5f78"       # woad
+tie = "#a89c80"
+leather = "#6a4630"
+shoes = "#463024"
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "hood"           # a close linen coif
+material = "linen"
+point = 0
+crown = true
+
+[[parts]]
+type = "robe"
+material = "dress"
+
+[[parts]]
+type = "sleeves"
+material = "dress"
+cuff = "linen"
+
+[[parts]]
+type = "hose"           # so a leg in the robe's split reads as robe
+material = "dress"
+
+[[parts]]
+type = "apron"
+material = "linen"
+tie = "tie"
+flare = 1.7
+
+[[parts]]
+type = "boots"
+material = "shoes"
+height = 0.18
+
+[[parts]]
+type = "pouch"
+side = "left"
+material = "leather"
+tie = "tie"
+
+[variants.madder]
+dress = "#7d3a32"
+
+[variants.green]
+dress = "#55613a"
+skin = "#c48a68"
+
+[variants.walnut]
+dress = "#6a5040"
+skin = "#8a5a40"
+hair = "#221814"
+
+# More townsfolk colourings (dyed clothes, hair, skin), for many people from one sheet.
+
+[variants.russet_fair]
+dress = "#7a4a30"
+hair = "#c4a462"
+
+[variants.sky_red]
+dress = "#6a84a0"
+hair = "#9a4a26"
+skin = "#d09272"
+
+[variants.grey_black]
+dress = "#7a766c"
+hair = "#1e1814"
+skin = "#b07a58"
+
+[variants.murrey_grey]
+dress = "#6a3048"
+hair = "#8e8a84"
+
+[variants.tawny_chestnut]
+dress = "#9a7040"
+hair = "#7a3e22"
+skin = "#8c5a3e"
+
+[variants.woad_white]
+dress = "#4a5c78"
+hair = "#d0ccc4"
+
+[variants.sable_flaxen]
+dress = "#33302e"
+hair = "#d8c48a"
+skin = "#ddb092"
+
+[variants.sanguine_dark]
+dress = "#8e3a2c"
+hair = "#3a2a20"
+skin = "#5e3a28"
+
+[variants.weld_brown]
+dress = "#8a8248"
+hair = "#6b4a2e"
+
+[variants.green_black]
+dress = "#4e6040"
+hair = "#1e1814"
+skin = "#b07a58"

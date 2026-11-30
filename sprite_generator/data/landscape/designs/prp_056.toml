@@ -1,0 +1,33 @@
+# Yew: several red-brown stems under one broad, very dark crown.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.35
+fade_behind = true
+
+[materials]
+fruit = "berry_red"
+bark = "yew_bark"
+leaves = "yew_needles"
+
+[params]
+stems = [2, 3]
+stem_spread = 0.15
+stem_splay_deg = [12, 22]
+height = [3.0, 4.6]
+trunk_height = [0.8, 1.2]
+trunk_radius = [0.14, 0.2]
+lean_deg = 4
+limbs = [4, 5]
+limb_length = [0.8, 1.1]
+limb_rise_deg = [25, 40]
+crown_radius = [1.5, 2.0]
+clump_radius = [0.42, 0.55]
+clumps = [16, 22]
+crown_base = [0.6, 0.9]
+fruit = [10, 16]
+fruit_size = 0.06
+
+[states.grown]
+
+[states.picked]          # foraged: its fruit, nuts or blossom gathered
+fruit = 0

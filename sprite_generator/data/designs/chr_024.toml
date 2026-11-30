@@ -1,0 +1,37 @@
+# River otter: long, low, and sleek, with a thick tapering tail.
+body = "otter"
+
+[materials]
+skin = "#4a3624"        # glossy dark walnut brown
+fur_light = "#a89a88"   # cream-gray throat and chest
+ear_inner = "#3a2a1e"
+eye = "#141010"
+claw = "#2a2420"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.35
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+length = 0.34
+thickness = 0.04
+droop_deg = 12
+
+[[parts]]
+type = "claws"
+material = "claw"

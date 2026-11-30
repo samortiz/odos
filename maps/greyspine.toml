@@ -1,0 +1,249 @@
+# The Greyspine: generated from the world plan (tools/world_build.py), cell -1,-1; origin -160, -240
+# in world.toml. Tune by hand from here.
+name = "The Greyspine"
+size = 160
+seed = 7266
+default_ground = "grass"
+scatter = "meadow"
+start = [90.8, 39.9]
+
+[edges]
+nw = { border = "forest" }      # across: aldermouth_fields_east, aldermouth
+se = { border = "rocks" }      # across: rushmere_fen_west, greyfells_east
+ne = { border = "rocks" }      # across: greyspine_north
+sw = { border = "forest" }      # across: grey_mere
+
+[[area]]                        # the Wealds
+outline = [[104.1, 146.4], [106, 135], [104.1, 124.7], [99.1, 115.2], [91.8, 106.6], [83.1, 98.9], [65, 87], [47, 80], [26.8, 77.4], [5, 79], [-16, 85], [-16, 176], [89.4, 176], [99, 159.1]]
+ground = "grass"
+scatter = "parkland"
+
+[[area]]                        # stony ground at the foot of the Greyfells
+outline = [[159.7, 107.8], [150.9, 109], [143.6, 111.4], [136.5, 115.4], [126, 124], [115.1, 137.7], [100.7, 161.8], [90.4, 176], [105.4, 176], [129.2, 138.3], [143.7, 125], [153.6, 120.6], [159.4, 119.8], [176, 121.7], [176, 109.4]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # the Greyfells
+outline = [[153.6, 120.6], [143.7, 125], [129.2, 138.3], [105.4, 176], [176, 176], [176, 121.7], [166, 120]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # stony ground at the foot of the Greyspine
+outline = [[111.9, 147.6], [123.3, 148], [142.7, 141.8], [147.2, 141.9], [176, 152.5], [176, 139.3], [149, 130], [141.3, 129.7], [122, 136], [115.4, 136.1], [108, 133], [99.4, 126.1], [80.8, 106], [72.4, 107.9], [66.9, 107.7], [80.7, 124.3], [91.9, 135.5], [101.4, 143]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # stony ground at the foot of the Greyspine
+outline = [[47.9, 56.4], [37.9, 31.8], [32, 9.2], [31.6, -7.1], [36.2, -16], [22.1, -16], [19.7, -9.2], [19, 0.2], [22.9, 23.4], [31.2, 48.3], [36.9, 61.2], [49.3, 83.2], [52.7, 78.3], [58, 74.5]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # the Greyspine
+outline = [[122, 136], [141.3, 129.7], [149, 130], [176, 139.3], [176, 49.7], [156.4, 41.9], [140.3, 31.2], [129.4, 43.3], [122.4, 46.8], [118.6, 47], [114.5, 45.4], [105.2, 35.1], [99.5, 43.4], [93.3, 47], [85.9, 45.4], [79.1, 38.5], [73.6, 41.5], [65.2, 42.4], [71.2, 69], [79.9, 70.6], [85.6, 73.1], [91.1, 78], [94.2, 84.2], [95, 91.3], [93.3, 98.2], [89.4, 103.9], [82.8, 108.4], [99.4, 126.1], [108, 133], [115.4, 136.1]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyspine
+outline = [[59.8, 70.7], [53.2, 42.3], [41.7, 42.1], [47.9, 56.4], [56.4, 71.9]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyspine
+outline = [[176, -2.8], [170.8, -16], [123.2, -16], [127, -3.3], [135.3, 9.3], [162.3, 27.5], [176, 32.9]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyspine
+outline = [[31.6, -7.1], [32, 9.2], [36.8, 28], [48.3, 28], [44.5, 12.3], [44, 1.3], [46.7, -7.7], [52.7, -16], [36.2, -16]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyspine
+outline = [[60.5, 28.3], [69.8, 27.7], [75.6, 23.5], [80.6, 22.9], [85.4, 24.8], [91.1, 30.8], [97.8, 21.9], [100.9, 19.8], [105.6, 18.9], [112.7, 22.2], [120.7, 32], [128.3, 23.6], [121.5, 17.3], [116.4, 10], [112.1, 1.3], [108.9, -10], [105.4, -16], [72.2, -16], [60.2, -7.2], [56.9, -2.4], [55.4, 2.5], [56.2, 12.4]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[lake]]
+name = "Glasswater"
+outline = [[92, 89], [89.8, 81.4], [84.8, 76.1], [79.1, 73.5], [68.8, 72], [58.9, 74.1], [53.5, 77.5], [49.4, 83.1], [48, 91], [50.2, 98.6], [55.2, 103.9], [60.9, 106.5], [71.2, 108], [81.1, 105.9], [86.5, 102.5], [90.6, 96.9]]
+depth = 3
+
+[[hill]]
+center = [105, 186]
+radius = 34
+height = 12.2
+
+[[hill]]
+center = [149, 142]
+radius = 34
+height = 10.6
+
+[[hill]]
+center = [149, 186]
+radius = 34
+height = 10.8
+
+[[hill]]
+center = [193, 142]
+radius = 34
+height = 14.2
+
+[[hill]]
+center = [53, -21]
+radius = 34
+height = 12.4
+
+[[hill]]
+center = [53, 23]
+radius = 34
+height = 11.9
+
+[[hill]]
+center = [97, -21]
+radius = 34
+height = 12.7
+
+[[hill]]
+center = [97, 23]
+radius = 34
+height = 14.9
+
+[[hill]]
+center = [97, 67]
+radius = 34
+height = 12.4
+
+[[hill]]
+center = [97, 111]
+radius = 34
+height = 15.9
+
+[[hill]]
+center = [141, -21]
+radius = 34
+height = 12
+
+[[hill]]
+center = [141, 23]
+radius = 34
+height = 13
+
+[[hill]]
+center = [141, 67]
+radius = 34
+height = 14.7
+
+[[hill]]
+center = [141, 111]
+radius = 34
+height = 12.8
+
+[[hill]]
+center = [185, 23]
+radius = 34
+height = 14.9
+
+[[hill]]
+center = [185, 67]
+radius = 34
+height = 14.2
+
+[[hill]]
+center = [185, 111]
+radius = 34
+height = 15.6
+
+[[view]]
+name = "start"
+at = [90.8, 39.9]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[86.5, 158.3], [89.1, 154.3], [88.8, 149.6], [89.4, 145.8], [87.4, 142.6], [84.5, 141.3], [81.7, 139.1], [77.7, 138.4], [74.2, 141], [72.4, 145.7], [75.8, 149.9], [78.2, 151.8], [79.1, 155.9], [82.3, 158]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[-0.3, 5.3], [5.6, 3.7], [10.9, 5.1], [13.6, 0.5], [13.3, -4.3], [11.2, -7.6], [7.8, -8.5], [5.4, -11], [1.8, -9.8], [-0.7, -6.8], [-3.9, -4.1], [-6.5, 0.6], [-3.6, 3.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[15.5, 83.8], [18.9, 85.8], [23.9, 83.9], [33.9, 78.2], [35.7, 67.8], [31, 65.4], [20.4, 69.4], [15.6, 70.4], [10.3, 73.8], [4.9, 79.7], [9.8, 83.3]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[54.4, 114], [54.8, 110.6], [52.7, 106.3], [48.2, 102.5], [43.5, 104.4], [40.2, 105.1], [37.6, 106.9], [36.5, 109.8], [37.5, 113.4], [39.7, 117.3], [49.3, 122.2], [52.2, 119.3], [52.5, 116]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+# ---- The dragon's gate ------------------------------------------------------------------
+# Where the dragon path ends (plan D4): the Burnt Hall's own way out, a cave mouth in a crag
+# of the Greyspine. The dragon lies within (int_dragon_lair).
+
+[[place]]                       # the dragon's gate: a dark cave mouth in the crag, facing the path
+id = "dragon_gate"
+asset = "str_006"
+at = [23, 29]
+facing = "se"
+door = { to = "int_dragon_lair" }
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # an ogre, and the goblins that follow it, out of fear more than love
+kind = "ogre"
+at = [79.2, 120.5]
+spread = 1
+pack = "ogre_raiders"
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [79.2, 120.5]
+spread = 2.5
+pack = "ogre_raiders"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [79.2, 120.5]
+spread = 1
+pack = "ogre_raiders"
+
+[[spawn]]
+kind = "goblin_archer"
+at = [79.2, 120.5]
+spread = 1
+pack = "ogre_raiders"
+
+[[spawn]]
+kind = "giant_scorpion"
+count = 3
+at = [113.6, 151.4]
+spread = 4
+
+[[spawn]]
+kind = "goat"
+count = 4
+at = [21.6, 9.6]
+spread = 4
+
+[[spawn]]
+kind = "adder"
+count = 2
+at = [46.5, 68.2]
+spread = 3
+
+[[spawn]]                       # on Glasswater
+kind = "duck"
+count = 3
+at = [8.4, 121.3]
+spread = 3

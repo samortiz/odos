@@ -1,0 +1,88 @@
+# Osmund the shipwright's shed (place gull_boatyard): ribs and strakes, coils of rope, pots of
+# pitch, the counter where he sells tackle, and his bed and his daughter Ysolde's in the loft corner.
+interior = true
+name = "Osmund's Boatyard"
+size = 9
+seed = 6302
+floor = "floorboards"
+walls = "prp_014"
+start = [4.5, 7.6]
+
+[[door]]
+at = [4.5, 9]
+to = "gullhaven"
+place = "gull_boatyard"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 6.4]
+yaw = 0
+
+[[place]]                       # the counter, its front to the door
+asset = "prp_154"
+at = [5, 3]
+yaw = 90
+
+[[place]]
+id = "osmund_bed"
+asset = "prp_019"
+at = [1.15, 1]
+yaw = 0
+
+[[place]]
+id = "ysolde_bed"
+asset = "prp_019"
+at = [1.15, 2.6]
+yaw = 0
+
+[[place]]                       # rope and pitch
+asset = "prp_024"
+at = [7.9, 0.7]
+
+[[place]]                       # pitch
+asset = "prp_023"
+at = [7, 0.6]
+
+[[place]]                       # nets to mend
+asset = "prp_024"
+at = [8.2, 1.7]
+
+[[place]]
+asset = "prp_017"
+at = [7.4, 6.4]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [6.5, 6.4]
+
+[[place]]
+asset = "prp_022"
+at = [4.2, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [4.5, 4.5]
+
+[[spot]]
+name = "counter"
+at = [5, 2]
+label = "behind his counter"
+
+[[spot]]
+name = "bench"
+at = [6.5, 6.4]
+face = "se"
+label = "at the net bench"
+
+[[spot]]
+name = "home"
+at = [3, 5.4]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [6.5, 6.4]
+face = "se"
+label = "at the table"

@@ -1,0 +1,13 @@
+# Moss cushion: a bright low lump of moss.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "moss_cushion"
+
+[params]
+radius = [0.2, 0.35]
+bits = [25, 40]
+bit_size = 0.05
+height = 0.06
+flat = 0.5

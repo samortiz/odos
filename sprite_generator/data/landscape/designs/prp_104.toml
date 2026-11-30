@@ -1,0 +1,14 @@
+# White water lily: broad pads and open white flowers. Painted into the water.
+generator = "lily_pads"
+decor = true
+outline = false
+
+[materials]
+pad = "lily_pad"
+flower = "lily_flower"
+
+[params]
+pads = [5, 9]
+pad_size = [0.32, 0.5]
+spread = [0.35, 0.6]
+flowers = [2, 3]

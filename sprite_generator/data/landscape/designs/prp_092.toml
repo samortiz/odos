@@ -1,0 +1,25 @@
+# Thistle: spiny grey-green stems with purple heads. Standing.
+generator = "leafy_stems"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stem = "thistle_leaf"
+leaf = "thistle_leaf"
+head = "thistle_flower"
+
+[params]
+stems = [2, 4]
+height = [0.6, 0.9]
+spread = [0.08, 0.15]
+lean_deg = [2, 10]
+leaf_pairs = [4, 5]
+leaf_length = [0.15, 0.2]
+leaf_width = 0.06
+heads = [2, 4]
+head_size = 0.045
+head_rough = 0.45
+
+[states.grown]
+
+[states.picked]          # foraged: the flower heads gathered
+drop_head = 1

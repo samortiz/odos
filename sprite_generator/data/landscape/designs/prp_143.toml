@@ -1,0 +1,16 @@
+# Saltcap: squat pale toadstools rimed with salt.
+generator = "toadstools"
+decor = true
+
+[materials]
+stem = "mushroom_stem"
+cap = "saltcap"
+spot = "foam"
+
+[params]
+count = [2, 4]
+spread = 0.14
+height = [0.06, 0.1]
+cap_radius = [0.05, 0.07]
+cap_flat = 0.5
+spots = [8, 12]

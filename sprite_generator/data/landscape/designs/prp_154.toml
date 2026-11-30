@@ -1,0 +1,16 @@
+# Counter: a shop counter with jars and a pair of scales on it; customers stand at its boarded front
+generator = "furniture"
+collision_box = [0.7, 2.2]
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "counter"
+
+[params]

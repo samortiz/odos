@@ -1,0 +1,29 @@
+# Larch: a loose, soft, light-green cone.
+generator = "conifer"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.2
+fade_behind = true
+
+[materials]
+scar = "resin_wood"
+bark = "pine_bark"
+needles = "larch_needles"
+
+[params]
+height = [4.5, 7.0]
+trunk_radius = [0.11, 0.16]
+first_tier = [1.0, 1.6]
+tiers = [5, 7]
+base_radius = [1.0, 1.4]
+top_radius = 0.2
+droop = [0.3, 0.45]
+ragged = [0.3, 0.45]
+spikes_per_m = 8
+fringe = [0.1, 0.18]
+sway = 0.08
+
+[states.grown]
+
+[states.picked]          # foraged: the low boughs stripped of needles and the trunk blazed for resin
+scars = 3
+bare_tiers = 1

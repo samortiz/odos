@@ -1,0 +1,25 @@
+# Bilberry: low bright leaves, blue-black berries. Painted into the ground.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+decor = true
+
+[materials]
+bark = "twig"
+leaves = "bilberry_leaves"
+fruit = "berry_black"
+
+[params]
+radius = [0.3, 0.45]
+height = [0.25, 0.4]
+clumps = [5, 8]
+clump_radius = [0.13, 0.18]
+spiky = 0.3
+stems = 2
+fruit = [8, 14]
+fruit_size = 0.035
+
+[states.grown]
+
+[states.picked]          # foraged: flowers and berries picked, the twigs stripped
+fruit = 0
+strip = 0.25

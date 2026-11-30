@@ -1,0 +1,13 @@
+# Bare dirt with pebbles.
+generator = "dirt_ground"
+
+[materials]
+dirt = "dirt"
+pebble = "pebble"
+
+[params]
+undulation = 0.05
+lumps = 45            # small clods per square metre
+lump_size = 0.07
+pebbles = 6           # pebbles per square metre
+pebble_size = 0.035

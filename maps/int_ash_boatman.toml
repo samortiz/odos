@@ -1,0 +1,75 @@
+# Hereward the boatman's house on the lake road, Ashford (place ash_boatman): his bed and
+# his son Edwy's, oars and rope along the wall.
+interior = true
+name = "Hereward's House"
+size = 7
+seed = 6118
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "ashford"
+place = "ash_boatman"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "hereward_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "edwy_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # rope and tackle
+asset = "prp_024"
+at = [5.6, 0.7]
+
+[[place]]
+asset = "prp_023"
+at = [6.3, 1.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"
+
+[[place]]                       # Hereward's brother Ulf's, when he walks up from Gullhaven
+id = "ulf_bed"
+asset = "prp_019"
+at = [5.9, 5.5]
+yaw = 0

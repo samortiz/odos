@@ -1,0 +1,82 @@
+# Brand the mason's brick house on Ford Lane, Ashford (place ash_mason): his bed, his wife
+# Sabine's, their girl Elinor's, and his tools in a crate.
+interior = true
+name = "Brand's House"
+size = 8
+seed = 6112
+floor = "floorboards"
+walls = "prp_014"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "ashford"
+place = "ash_mason"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "brand_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "sabine_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]                       # the girl's
+id = "elinor_bed"
+asset = "prp_019"
+at = [1.15, 7.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # his chisels and mallets
+asset = "prp_024"
+at = [7.3, 0.7]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [5.6, 0.45]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"
+
+[[place]]                       # Sabine's mother Elgiva's, when she comes down from Hillcrest
+id = "elgiva_bed"
+asset = "prp_019"
+at = [6.85, 5.5]
+yaw = 0

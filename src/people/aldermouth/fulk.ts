@@ -1,0 +1,63 @@
+// Fulk, innkeeper of the Anchor on Aldermouth square (int_ald_inn): tradesmen, the harbour and
+// the ships' crews drink here. Wife Petronel cooks and sells written recipes; daughter Avelina
+// serves. Lets the spare bed by the night.
+
+import type { PersonDef } from "../../talk";
+import { FISH } from "../../rpg";
+import { innNodes, innOptions, type InnTerms } from "../inn";
+import { buys, DISH_IDS } from "../trade";
+
+const INN: InnTerms = {
+  at: "bar", ale: 2, supper: 7, bed: 6,
+  say: {
+    ale: [{ if: { talks: 4 }, text: "Same again? You'll be a regular, and I'll have to be civil." }, "Aldermouth ale, and dearer than a village's: it's a city. Worth it."],
+    supper: [{ if: { opinion: 30 }, text: "Petronel's roast, with the good bread. On the house's best plate, for you." }, "A city supper: roast, bread, a cup of wine off Hugo's ships."],
+    bed: [{ if: { opinion: 40 }, text: "The bed by the window, and no charge. The Anchor's glad of you." }, "Six coppers a night, the bed by the window. City prices; city sheets."],
+    let: ["It's yours till morning. Up the stair in the corner, by the window."],
+    abed: ["By the window, up the stair. Paid till morning."],
+  },
+};
+
+export const fulk: PersonDef = {
+  name: "Fulk",
+  title: "innkeeper of the Anchor",
+  ties: [{ who: "petronel", is: "wife" }, { who: "avelina", is: "daughter" }, { who: "aethelstan", is: "friend" }, { who: "ragna", is: "trades news with her (the Gull, in Gullhaven)" }],
+  looks: { kind: "farmer", variant: "sable_grey" },
+  day: [{ from: 7, at: "int_ald_inn/bar", wander: 0.8, acts: ["work", "talk"] }, { from: 23, at: "int_ald_inn_chambers/fulk_bed", sleep: true }],
+  lets: "int_ald_inn_chambers/spare_bed",
+  asleep: ["...last orders... ships in..."],
+  shop: {
+    name: "The Anchor",
+    kinds: ["inn"],
+    say: ["Bread, cheese, a pie, wine off the ships. City fare."],
+    sells: [{ item: "ale", price: 2 }, { item: "cider", price: 3 }, { item: "mead", price: 7 }, { item: "bread", price: 3 }, { item: "cheese", price: 4 }, { item: "meat_pie", price: 6 }, { item: "dried_meat", price: 4 }],
+    buys: buys([...FISH.map((f) => f.id), "mutton", "pork", "beef", "venison"], 0.55).concat(buys(DISH_IDS, 0.7)),
+  },
+  gifts: { love: ["mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "The Anchor's shut to you." },
+      first: {
+        say: [
+          { if: { world: "pass_open" }, text: "Welcome to the Anchor! Fulk. Now the Pass is open, we get travellers from Ashford again. Ale, supper, a bed." },
+          "A traveller? Over the mountains? Then you're either very lucky or very hard. Fulk; the Anchor. Ale, supper, a bed.",
+        ],
+        options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
+      },
+      hub: {
+        say: [{ if: { hour: [19, 23] }, text: "The crews are in. Find a corner." }, { if: { opinion: 40 }, text: "My friend!" }, "What'll it be?"],
+        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Is there work in the city?", goto: "work" }, { text: "Farewell." }],
+      },
+      ...innNodes(INN),
+      news: {
+        say: [
+          { if: { world: "pass_open" }, text: "The Pass is open! Carts from Ashford for the first time in a year. Gervase is counting money again, and smiling." },
+          "The Pass is shut: a troll under the bridge and goblins on the top. A wyvern on the Crowns, taking the farms' cattle. And something worse under the Greyspine, if you believe Aelfgifu at the tower, and I do.",
+        ],
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      work: { say: "Aethelstan the port-reeve wants the Pass opened. Wymar at the harbour watch wants the wyvern dead. Bartholomew the armourer is mad about the stone thing on the Crowns. And Aelfgifu at the tower has a job nobody's taken.", options: [{ text: "Something else.", goto: "hub" }] },
+    },
+  },
+};

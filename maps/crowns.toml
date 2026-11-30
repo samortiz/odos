@@ -1,0 +1,153 @@
+# The Crowns: generated from the world plan (tools/world_build.py), cell -2,-3; origin -320, -480
+# in world.toml. Tune by hand from here.
+name = "The Crowns"
+size = 160
+seed = 7227
+default_ground = "grass"
+scatter = "meadow"
+start = [73.1, 96.6]
+
+[edges]
+nw = { border = "forest" }      # across: aldermouth_fields_north
+se = { border = "rocks" }      # across: crowns_east, greyspine_north
+ne = { border = "forest" }      # across: north_coast
+sw = { border = "forest" }      # across: aldermouth_fields_east
+
+[[area]]                        # Aldermouth fields
+outline = [[52.8, 152.4], [34, 136], [24.6, 130.9], [3.9, 124.9], [-16, 124.6], [-16, 176], [70.7, 176], [61.9, 163.1]]
+ground = "grass"
+scatter = "meadow"
+
+[[area]]                        # a field
+outline = [[16, 158], [-6, 158], [-6, 176], [16, 176]]
+ground = "grass"
+scatter = "crops"
+
+[[area]]                        # a ploughed field
+outline = [[42, 158], [20, 158], [20, 176], [42, 176]]
+ground = "dirt"
+scatter = "furrows"
+
+[[area]]                        # stony ground at the foot of the Crowns
+outline = [[161.5, 176], [176, 160.9], [176, 143.1], [145.8, 176]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # stony ground at the foot of the Crowns
+outline = [[164.6, 30.3], [161, 41.8], [176, 48.9], [176, 35.1]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # stony ground at the foot of the Crowns
+outline = [[66.5, 105.5], [67.7, 116.5], [73.2, 131.5], [83.2, 148.7], [91, 159.4], [105.7, 176], [123.3, 176], [108.2, 161.2], [88, 134], [79.2, 113.1], [78.4, 106.4], [80.3, 95.2], [67.2, 97.5]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # the Crowns
+outline = [[145.8, 176], [176, 143.1], [176, 48.9], [162, 42], [154.7, 40.4], [147.8, 40.4], [135, 44.5], [122, 52], [106.6, 63.4], [91.1, 78.2], [81, 93], [79, 99.8], [79.2, 113.1], [84.2, 126.8], [93.3, 142.2], [108.2, 161.2], [123.3, 176]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[-16, 104.4], [16, 99.5], [64, 98], [95.1, 92.1], [122, 82], [144.6, 64.2], [156, 50.5], [162.7, 38], [164.7, 20.7], [157.1, 1], [142.9, -16], [-16, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[hill]]
+center = [101, 107]
+radius = 34
+height = 13.2
+
+[[hill]]
+center = [101, 151]
+radius = 34
+height = 12.6
+
+[[hill]]
+center = [145, 63]
+radius = 34
+height = 14.7
+
+[[hill]]
+center = [145, 107]
+radius = 34
+height = 14.3
+
+[[hill]]
+center = [145, 151]
+radius = 34
+height = 13.6
+
+[[hill]]
+center = [189, 63]
+radius = 34
+height = 10.9
+
+[[hill]]
+center = [189, 107]
+radius = 34
+height = 10.4
+
+[[view]]
+name = "start"
+at = [73.1, 96.6]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[62, 132.1], [62.2, 129.8], [60.1, 127.3], [54.1, 122.6], [50.7, 122.8], [49.3, 125], [48.6, 127.4], [51.3, 130.2], [54.2, 135.8], [57.7, 136.7], [61, 136.9], [62.6, 134.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[174, 14.8], [170.5, 16.6], [172.8, 20.6], [173.7, 23.9], [176, 24.8], [176, 14.3]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # a stone golem standing guard on the Crowns, as it has since before Aldermouth was built
+kind = "stone_golem"
+at = [80.8, 126.5]
+spread = 1
+
+[[spawn]]
+kind = "ogre"
+at = [49.2, 125.2]
+spread = 1
+
+[[spawn]]
+kind = "hobgoblin"
+count = 3
+at = [96.5, 151.6]
+spread = 2
+pack = "crowns_hobs"
+
+[[spawn]]
+kind = "goat"
+count = 4
+at = [70.9, 100.5]
+spread = 4
+
+[[spawn]]
+kind = "brown_bear"
+at = [60.3, 136.8]
+spread = 1
+
+[[spawn]]
+kind = "sheep"
+count = 4
+at = [8.7, 150.3]
+spread = 5
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [12.6, 103.6]
+spread = 6

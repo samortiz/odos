@@ -1,0 +1,22 @@
+# Stair: a closed wooden flight up to the floor above, against a wall. Rises along +x to a
+# landing; the wall side is +y, the handrail on -y. Blocks; a door at its foot takes you up.
+generator = "furniture"
+collision_box = [3.4, 1.05]
+fade_behind = true
+
+[materials]
+wood = "door_wood"
+cloth = "timber_frame"
+stone = "door_wood"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "stair"
+
+[params]
+run = 3.4
+width = 1.0
+height = 2.6
+steps = 12

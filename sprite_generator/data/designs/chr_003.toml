@@ -1,0 +1,60 @@
+# Gray wolf: a lean four-legged hunter of the northern woods.
+body = "wolf"
+
+[materials]
+skin = "#7a766c"        # weathered gray-brown fur
+fur_light = "#c4bca8"   # pale throat, belly, and muzzle
+fur_dark = "#4a4641"    # darker saddle and tail tip
+ear_inner = "#9a7a68"
+eye = "#d89a2e"         # amber
+claw = "#3a3430"
+teeth = "#e6dec6"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "ruff"
+material = "skin"
+
+[[parts]]
+type = "saddle"
+material = "fur_dark"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+tip = "fur_dark"
+
+[[parts]]
+type = "claws"
+material = "claw"
+
+# Coat colour variants: the game picks one per wolf, so a pack is mixed.
+[variants.black]
+skin = "#3a3735"
+fur_light = "#6e6862"
+fur_dark = "#24211f"
+
+[variants.timber]
+skin = "#86643f"
+fur_light = "#cdb48c"
+fur_dark = "#54402a"
+
+[variants.snow]
+skin = "#c2bdb2"
+fur_light = "#ece7dc"
+fur_dark = "#9a948a"

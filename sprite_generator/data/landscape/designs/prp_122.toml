@@ -1,0 +1,17 @@
+# The hoard: a heap of coin with cups, plate, gems, a crown, and chests half sunk in it.
+generator = "hoard"
+collision_radius = 1.2
+
+[materials]
+gold = "hoard_gold"
+silver = "hoard_silver"
+gem = "gem_ruby"
+gem_alt = "gem_emerald"
+wood = "door_wood"
+trim = "iron"
+
+[params]
+radius = [1.4, 1.7]
+height = [0.5, 0.6]
+items = [18, 24]
+chests = [1, 2]

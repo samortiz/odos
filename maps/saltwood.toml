@@ -1,0 +1,141 @@
+# Saltwood: generated from the world plan (tools/world_build.py), cell 1,2; origin 160, 240
+# in world.toml. Tune by hand from here.
+name = "Saltwood"
+size = 160
+seed = 7343
+default_ground = "grass"
+scatter = "meadow"
+start = [73.1, 91.9]
+
+[edges]
+nw = { border = "forest" }      # across: vale_03, saltwood_west
+se = { border = "forest" }      # across: gullhaven_downs_west, saltwood_east
+ne = { border = "forest" }      # across: pine_marsh
+sw = { border = "forest" }      # across: saltwood_south
+
+[[area]]                        # Saltwood
+outline = [[67.6, 121.3], [98.6, 152.2], [126, 176], [176, 176], [176, 32.5], [150.7, 9.6], [136.9, 0], [124, -6], [111.9, -7.6], [100.4, -5.3], [89.7, -0.2], [79.8, 6.8], [47.9, 37.4], [41.4, 46.2], [36.7, 55.9], [35, 66.5], [37, 78], [43.6, 91.1], [54.2, 105.7]]
+ground = "forest_floor"
+scatter = "saltwood"
+
+[[swamp]]
+name = "Pine Marsh"
+scatter = "pine_marsh"
+outline = [[16, -8], [26.1, 5.8], [40, 16], [57.4, 22], [76, 24], [93.2, 21.2], [127.2, 11.5], [137.7, 7.2], [145.7, -0.1], [154.1, -16], [12.8, -16]]
+water = 0.4
+
+[[view]]
+name = "start"
+at = [73.1, 91.9]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[83.1, 161.5], [81.2, 155.6], [77, 150.2], [70.6, 146.7], [64.9, 150.4], [62, 153.3], [54.8, 153.3], [50.7, 158.3], [53.1, 165], [59.1, 169.6], [66.3, 168.6], [77.9, 171.1], [79.2, 165.7]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[50.8, 125.3], [50.8, 121.2], [49.3, 112.8], [46.1, 109.6], [38.1, 105.5], [37, 110.4], [37.2, 114.8], [41.6, 127.4], [45.8, 131]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[18.5, 79.5], [19, 74.6], [21.8, 71.6], [20.9, 66.7], [18.3, 63.5], [16.4, 57.8], [12.4, 56.6], [9.1, 59.6], [7.2, 63.8], [8.7, 68.9], [8.2, 78.7], [11.4, 83], [15.4, 81.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[15.6, 35.1], [18.7, 35], [22.2, 33.6], [25, 30.8], [28.4, 24.2], [25.9, 22.8], [23.1, 23], [21.3, 20.8], [17.6, 22.1], [13.8, 24.6], [12.7, 28.4], [14.9, 30.3], [14.4, 32.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+# Small grassy clearings in the woods.
+
+[[area]]
+outline = [[120.1, 137], [119.9, 135.1], [118.9, 133], [113.6, 131.1], [112.6, 132.8], [111, 133.4], [109.5, 134.9], [110.7, 137.2], [113.8, 138], [116, 137.6], [118.3, 138]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[99.4, 35], [101.3, 39.1], [106.6, 38.7], [109.9, 37.8], [111.9, 35], [110.4, 32.6], [107.6, 32.1], [105.9, 31], [102.9, 30.3], [100, 32.2]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[66.8, 68.1], [64.8, 65.2], [64.1, 62.9], [61.8, 61.2], [59.1, 61.3], [56.2, 60.8], [52.8, 64.7], [56.3, 66.9], [58.9, 67.4], [61.1, 69.6]]
+ground = "grass"
+scatter = "clearing"
+
+[[area]]
+outline = [[126.7, 80], [133.9, 83.1], [137.3, 80.8], [141.9, 79.6], [144.4, 74.7], [143.8, 69.7], [139.5, 68.2], [135.8, 69.3], [132, 67.4], [128, 70.4], [126.1, 75.2]]
+ground = "grass"
+scatter = "clearing"
+
+# ---- The swineherd ------------------------------------------------------------------------
+# Huna's cottage by the path through the Saltwood, where his pigs root for mast (src/people/country/).
+
+[[place]]                       # the swineherd's cottage
+id = "swineherd"
+asset = "str_012"
+at = [68.0, 80.0]
+facing = "sw"
+door = { to = "int_swineherd" }
+
+[[spot]]
+name = "pannage"
+at = [80, 70]
+label = "the swine-pasture in the Saltwood"
+
+[[spot]]
+name = "path"
+at = [56, 82.5]
+label = "the Saltwood path"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # Huna's pigs, at the mast
+kind = "pig"
+count = 4
+at = [80, 70]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [149.3, 139.2]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [143.6, 15.5]
+spread = 1
+
+[[spawn]]
+kind = "wild_boar"
+count = 3
+at = [66.3, 149.5]
+spread = 3
+
+[[spawn]]                       # giant spiders in the dark pines
+kind = "spider"
+count = 2
+at = [14.9, 27.2]
+spread = 3
+
+[[spawn]]
+kind = "red_fox"
+at = [148.1, 80.2]
+spread = 1
+
+[[spawn]]                       # a cougar lying up in the deep wood
+kind = "cougar"
+at = [10.2, 80.8]
+spread = 1
+
+[[spawn]]
+kind = "duck"
+count = 3
+at = [74.7, 10.8]
+spread = 3

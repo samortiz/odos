@@ -1,0 +1,47 @@
+# Edwin's hut above the dock on Ashford Lake (vale_01, place edwin_hut): one small room, a
+# bed, a hearth, and a barrel of salt for the catch.
+interior = true
+name = "Edwin's Hut"
+size = 6
+seed = 5151
+floor = "floorboards"
+walls = "prp_014"
+start = [3, 4.8]
+
+[[door]]
+at = [3, 6]
+to = "vale_01"
+place = "edwin_hut"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.6]
+yaw = 0
+
+[[place]]
+id = "edwin_bed"
+asset = "prp_019"
+at = [1.15, 4.6]
+yaw = 0
+
+[[place]]                       # salt for the catch
+asset = "prp_023"
+at = [5.3, 0.6]
+
+[[place]]
+asset = "prp_025"
+at = [3.6, 1.6]
+
+[[place]]
+asset = "prp_022"
+at = [3.0, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [3, 3]
+
+[[spot]]
+name = "home"
+label = "at home"
+at = [3.6, 3.2]

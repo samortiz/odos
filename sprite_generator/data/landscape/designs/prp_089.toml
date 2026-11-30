@@ -1,0 +1,20 @@
+# Plantain: ribbed rosette, dark seed spikes.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+stem = "weed_leaf"
+spike = "seed_head"
+
+[params]
+leaves = [6, 9]
+leaf_length = [0.15, 0.22]
+leaf_width = 0.045
+leaf_rise_deg = [15, 35]
+spikes = [3, 5]
+spike_height = [0.25, 0.35]
+spike_length = 0.05
+bells = 4
+bell_size = 0.02
+taper = 0.2

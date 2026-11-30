@@ -1,0 +1,43 @@
+# Wyvern: a lean two-legged winged drake, dull bronze-green scales fading to a pale cream
+# belly, wings of dark green membrane on long finger bones, a long neck and a narrow horned
+# head with spines down the back, burning orange eyes, and a whip tail ending in a barbed
+# venomous sting.
+body = "wyvern"
+
+[materials]
+skin = "#6c7844"        # dull bronze-green scales
+belly = "#d6caa4"       # pale cream belly
+wing = "#2e4630"        # dark green membrane
+finger = "#56623a"      # the long finger bones
+horn = "#3c3428"
+horn_tip = "#1c1812"
+legs = "#4e4a2e"
+eye = "#ff8a1e"         # burning orange
+sting = "#181410"
+
+[[parts]]
+type = "breast"
+material = "belly"
+
+[[parts]]
+type = "beak"           # the long narrow snout, in the head's own scales
+material = "skin"
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "horns"
+material = "horn"
+tip = "horn_tip"
+length = 1.8
+
+[[parts]]
+type = "spines"
+material = "horn"
+
+[[parts]]
+type = "tail_sting"
+material = "skin"
+barb = "sting"

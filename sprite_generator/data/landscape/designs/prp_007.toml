@@ -1,0 +1,21 @@
+# Cattails: reeds with brown seed heads on their own stalks.
+generator = "reeds"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+stem = "reed"
+head = "cattail"
+
+[params]
+stems = [10, 16]
+height = [1.0, 1.5]
+spread = [0.12, 0.24]
+lean_deg = [4, 16]
+heads = [3, 5]
+head_length = [0.16, 0.24]
+
+[states.grown]
+
+[states.picked]          # foraged: the cattails pulled
+drop_head = 1

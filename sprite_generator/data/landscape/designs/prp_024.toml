@@ -1,0 +1,16 @@
+# Crate, sometimes with a smaller one on top.
+generator = "furniture"
+collision_radius = 0.4
+
+[materials]
+wood = "door_wood"
+cloth = "wool"
+stone = "dressed_stone"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "crate"
+
+[params]

@@ -1,0 +1,24 @@
+# Wild rose: loose arching canes with pale pink flowers.
+generator = "canes"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.5
+
+[materials]
+bark = "yew_bark"
+leaves = "hawthorn_leaves"
+fruit = "blossom_pink"
+
+[params]
+canes = [5, 8]
+height = [0.9, 1.4]
+radius = [0.8, 1.2]
+mound = [3, 5]
+clump_radius = [0.18, 0.24]
+fruit = [10, 16]
+fruit_size = 0.06
+
+[states.grown]
+
+[states.picked]          # foraged: berries and hips picked, the canes stripped
+fruit = 0
+strip = 0.25

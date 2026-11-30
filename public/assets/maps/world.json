@@ -1,0 +1,10023 @@
+{
+ "start": {
+  "map": "vale_01"
+ },
+ "maps": {
+  "aldermouth": {
+   "name": "Aldermouth",
+   "origin": [
+    -320,
+    -160
+   ],
+   "size": 160
+  },
+  "aldermouth_fields_east": {
+   "name": "Aldermouth fields, east",
+   "origin": [
+    -320,
+    -320
+   ],
+   "size": 160
+  },
+  "aldermouth_fields_north": {
+   "name": "Aldermouth fields, north",
+   "origin": [
+    -480,
+    -400
+   ],
+   "size": 160
+  },
+  "aldermouth_fields_west": {
+   "name": "Aldermouth fields, west",
+   "origin": [
+    -480,
+    -240
+   ],
+   "size": 160
+  },
+  "ashford": {
+   "name": "Ashford",
+   "origin": [
+    320,
+    -160
+   ],
+   "size": 160
+  },
+  "crowns": {
+   "name": "The Crowns",
+   "origin": [
+    -320,
+    -480
+   ],
+   "size": 160
+  },
+  "crowns_east": {
+   "name": "The Crowns, east",
+   "origin": [
+    -160,
+    -560
+   ],
+   "size": 160
+  },
+  "east_coast": {
+   "name": "The east coast",
+   "origin": [
+    640,
+    160
+   ],
+   "size": 160
+  },
+  "eastwold_east": {
+   "name": "The Eastwold, east",
+   "origin": [
+    320,
+    -480
+   ],
+   "size": 160
+  },
+  "eastwold_north": {
+   "name": "The Eastwold, north",
+   "origin": [
+    160,
+    -560
+   ],
+   "size": 160
+  },
+  "eastwold_south": {
+   "name": "The Eastwold, south",
+   "origin": [
+    320,
+    -320
+   ],
+   "size": 160
+  },
+  "grey_mere": {
+   "name": "Grey Mere",
+   "origin": [
+    -160,
+    -80
+   ],
+   "size": 160
+  },
+  "greyfells": {
+   "name": "The Greyfells",
+   "origin": [
+    -160,
+    80
+   ],
+   "size": 160
+  },
+  "greyfells_coast": {
+   "name": "The coast below the Greyfells",
+   "origin": [
+    -160,
+    240
+   ],
+   "size": 160
+  },
+  "greyfells_east": {
+   "name": "The Greyfells, east",
+   "origin": [
+    0,
+    -160
+   ],
+   "size": 160
+  },
+  "greyspine": {
+   "name": "The Greyspine",
+   "origin": [
+    -160,
+    -240
+   ],
+   "size": 160
+  },
+  "greyspine_north": {
+   "name": "The Greyspine, north",
+   "origin": [
+    -160,
+    -400
+   ],
+   "size": 160
+  },
+  "gull_point": {
+   "name": "Gull Point",
+   "origin": [
+    640,
+    320
+   ],
+   "size": 160
+  },
+  "gullhaven": {
+   "name": "Gullhaven",
+   "origin": [
+    480,
+    400
+   ],
+   "size": 160
+  },
+  "gullhaven_downs_east": {
+   "name": "Gullhaven Downs, east",
+   "origin": [
+    480,
+    80
+   ],
+   "size": 160
+  },
+  "gullhaven_downs_north": {
+   "name": "Gullhaven Downs, north",
+   "origin": [
+    320,
+    0
+   ],
+   "size": 160
+  },
+  "gullhaven_downs_south": {
+   "name": "Gullhaven Downs, south",
+   "origin": [
+    480,
+    240
+   ],
+   "size": 160
+  },
+  "gullhaven_downs_west": {
+   "name": "Gullhaven Downs, west",
+   "origin": [
+    320,
+    160
+   ],
+   "size": 160
+  },
+  "hillcrest": {
+   "name": "Hillcrest",
+   "origin": [
+    0,
+    -640
+   ],
+   "size": 160
+  },
+  "hillcrest_coast": {
+   "name": "The coast below Hillcrest",
+   "origin": [
+    160,
+    -720
+   ],
+   "size": 160
+  },
+  "hillcrest_downs_north": {
+   "name": "Hillcrest Downs, north",
+   "origin": [
+    0,
+    -800
+   ],
+   "size": 160
+  },
+  "hillcrest_downs_west": {
+   "name": "Hillcrest Downs, west",
+   "origin": [
+    -160,
+    -720
+   ],
+   "size": 160
+  },
+  "hollin_wood": {
+   "name": "Hollin Wood",
+   "origin": [
+    0,
+    -480
+   ],
+   "size": 160
+  },
+  "north_coast": {
+   "name": "The north coast",
+   "origin": [
+    -320,
+    -640
+   ],
+   "size": 160
+  },
+  "pine_marsh": {
+   "name": "Pine Marsh",
+   "origin": [
+    160,
+    80
+   ],
+   "size": 160
+  },
+  "reedmere": {
+   "name": "Reedmere",
+   "origin": [
+    480,
+    -240
+   ],
+   "size": 160
+  },
+  "rushmere_fen_east": {
+   "name": "Rushmere Fen, east",
+   "origin": [
+    160,
+    -400
+   ],
+   "size": 160
+  },
+  "rushmere_fen_west": {
+   "name": "Rushmere Fen, west",
+   "origin": [
+    0,
+    -320
+   ],
+   "size": 160
+  },
+  "sallows": {
+   "name": "The Sallows",
+   "origin": [
+    480,
+    -80
+   ],
+   "size": 160
+  },
+  "saltwood": {
+   "name": "Saltwood",
+   "origin": [
+    160,
+    240
+   ],
+   "size": 160
+  },
+  "saltwood_coast": {
+   "name": "The coast by Saltwood",
+   "origin": [
+    320,
+    480
+   ],
+   "size": 160
+  },
+  "saltwood_east": {
+   "name": "Saltwood, east",
+   "origin": [
+    320,
+    320
+   ],
+   "size": 160
+  },
+  "saltwood_south": {
+   "name": "Saltwood, south",
+   "origin": [
+    160,
+    400
+   ],
+   "size": 160
+  },
+  "saltwood_west": {
+   "name": "Saltwood, west",
+   "origin": [
+    0,
+    320
+   ],
+   "size": 160
+  },
+  "vale_01": {
+   "name": "Ashford Vale",
+   "origin": [
+    0,
+    0
+   ],
+   "size": 160
+  },
+  "vale_02": {
+   "name": "Greystone Pines",
+   "origin": [
+    160,
+    -80
+   ],
+   "size": 160
+  },
+  "vale_03": {
+   "name": "Millbrook",
+   "origin": [
+    0,
+    160
+   ],
+   "size": 160
+  },
+  "wealds": {
+   "name": "The Wealds",
+   "origin": [
+    -320,
+    0
+   ],
+   "size": 160
+  },
+  "wend_valley": {
+   "name": "The Wend valley",
+   "origin": [
+    160,
+    -240
+   ],
+   "size": 160
+  }
+ },
+ "overworld": {
+  "image": "overworld.png",
+  "step": 12,
+  "originX": 1837.3523006912144,
+  "originY": 1580.5876863067551,
+  "labels": [
+   {
+    "name": "Aldermouth",
+    "at": [
+     -265,
+     -100
+    ],
+    "kind": "town"
+   },
+   {
+    "name": "Hillcrest",
+    "at": [
+     60,
+     -540
+    ],
+    "kind": "town"
+   },
+   {
+    "name": "Ashford",
+    "at": [
+     375,
+     -115
+    ],
+    "kind": "town"
+   },
+   {
+    "name": "Millbrook",
+    "at": [
+     86,
+     202
+    ],
+    "kind": "town"
+   },
+   {
+    "name": "Gullhaven",
+    "at": [
+     550,
+     445
+    ],
+    "kind": "town"
+   },
+   {
+    "name": "Meresend",
+    "at": [
+     30,
+     60
+    ],
+    "kind": "town"
+   },
+   {
+    "name": "the Crowns",
+    "at": [
+     -176,
+     -371
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Greyspine",
+    "at": [
+     -90,
+     -230
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Grey Mere",
+    "at": [
+     -40,
+     76
+    ],
+    "kind": "water"
+   },
+   {
+    "name": "Rushmere Fen",
+    "at": [
+     168,
+     -282
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Eastwold",
+    "at": [
+     307,
+     -388
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Saltwood",
+    "at": [
+     330,
+     365
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Reedmere",
+    "at": [
+     456,
+     -19
+    ],
+    "kind": "water"
+   },
+   {
+    "name": "the Greyfells",
+    "at": [
+     -60,
+     -20
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Hillcrest Downs",
+    "at": [
+     -9,
+     -601
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Gullhaven Downs",
+    "at": [
+     526,
+     241
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Aldermouth Fields",
+    "at": [
+     -324,
+     -278
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Gull Point",
+    "at": [
+     665,
+     345
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Pass",
+    "at": [
+     -10,
+     -212
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Hollin Wood",
+    "at": [
+     17,
+     -402
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Greystone Pines",
+    "at": [
+     234,
+     35
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "Pine Marsh",
+    "at": [
+     238,
+     167
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Sallows",
+    "at": [
+     517,
+     68
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Wealds",
+    "at": [
+     -154,
+     -53
+    ],
+    "kind": "feature"
+   },
+   {
+    "name": "the Ash",
+    "at": [
+     182,
+     136
+    ],
+    "kind": "water",
+    "angle": 40
+   },
+   {
+    "name": "the Mill Brook",
+    "at": [
+     44,
+     166
+    ],
+    "kind": "water",
+    "angle": -12
+   },
+   {
+    "name": "the Alder",
+    "at": [
+     -202,
+     -110
+    ],
+    "kind": "water",
+    "angle": 13
+   },
+   {
+    "name": "the Wend",
+    "at": [
+     245,
+     -124
+    ],
+    "kind": "water",
+    "angle": 28
+   },
+   {
+    "name": "the Grey",
+    "at": [
+     -136,
+     105
+    ],
+    "kind": "water",
+    "angle": 8
+   },
+   {
+    "name": "Glasswater",
+    "at": [
+     -112,
+     -122
+    ],
+    "kind": "water"
+   },
+   {
+    "name": "Cold Tarn",
+    "at": [
+     78,
+     -262
+    ],
+    "kind": "water"
+   }
+  ]
+ },
+ "places": {
+  "aldermouth": {
+   "name": "Aldermouth",
+   "links": [
+    {
+     "to": "int_ald_inn",
+     "at": [
+      58.5,
+      44.95
+     ]
+    },
+    {
+     "to": "int_ald_bank",
+     "at": [
+      69,
+      45.35
+     ]
+    },
+    {
+     "to": "int_ald_reeve",
+     "at": [
+      78.1,
+      45.449999999999996
+     ]
+    },
+    {
+     "to": "int_ald_vintner",
+     "at": [
+      83.3,
+      45.55
+     ]
+    },
+    {
+     "to": "int_ald_scrivener",
+     "at": [
+      91.3,
+      45.949999999999996
+     ]
+    },
+    {
+     "to": "int_ald_isabel",
+     "at": [
+      101.1,
+      45.449999999999996
+     ]
+    },
+    {
+     "to": "int_ald_tower",
+     "at": [
+      106.30000000000001,
+      46.05
+     ]
+    },
+    {
+     "to": "int_ald_fishmonger",
+     "at": [
+      40.25,
+      54.3
+     ]
+    },
+    {
+     "to": "int_ald_watch",
+     "at": [
+      34.05,
+      41
+     ]
+    },
+    {
+     "to": "int_ald_boatyard",
+     "at": [
+      50.05,
+      86.1
+     ]
+    },
+    {
+     "to": "int_ald_store",
+     "at": [
+      64.8,
+      85.05
+     ]
+    },
+    {
+     "to": "int_ald_apothecary",
+     "at": [
+      74,
+      85.35
+     ]
+    },
+    {
+     "to": "int_ald_clothier",
+     "at": [
+      82.8,
+      85.35
+     ]
+    },
+    {
+     "to": "int_ald_bakery",
+     "at": [
+      92.3,
+      85.45
+     ]
+    },
+    {
+     "to": "int_ald_weaponsmith",
+     "at": [
+      102.39999999999999,
+      85.75
+     ]
+    },
+    {
+     "to": "int_ald_armourer",
+     "at": [
+      111.6,
+      85.75
+     ]
+    },
+    {
+     "to": "int_ald_gerard",
+     "at": [
+      58.35,
+      94
+     ]
+    },
+    {
+     "to": "int_ald_tostig",
+     "at": [
+      60.75,
+      103.2
+     ]
+    },
+    {
+     "to": "int_ald_leofgar",
+     "at": [
+      61.25,
+      109.7
+     ]
+    },
+    {
+     "to": "int_ald_dodda",
+     "at": [
+      61.55,
+      114.9
+     ]
+    },
+    {
+     "to": "int_ald_butcher",
+     "at": [
+      69.1,
+      97.15
+     ]
+    },
+    {
+     "to": "int_ald_tanner",
+     "at": [
+      77.60000000000001,
+      96.65
+     ]
+    },
+    {
+     "to": "int_ald_healer",
+     "at": [
+      86.8,
+      97.15
+     ]
+    },
+    {
+     "to": "int_ald_bowyer",
+     "at": [
+      94.4,
+      97.45
+     ]
+    },
+    {
+     "to": "int_ald_herbalist",
+     "at": [
+      102.8,
+      97.45
+     ]
+    },
+    {
+     "to": "int_ald_wace",
+     "at": [
+      113.4,
+      97.45
+     ]
+    },
+    {
+     "to": "int_ald_margery",
+     "at": [
+      71.89999999999999,
+      108.25
+     ]
+    },
+    {
+     "to": "int_ald_carpenter",
+     "at": [
+      78,
+      108.45
+     ]
+    },
+    {
+     "to": "int_ald_miller",
+     "at": [
+      88.5,
+      108.05
+     ]
+    },
+    {
+     "to": "int_ald_ropemaker",
+     "at": [
+      94.69999999999999,
+      108.45
+     ]
+    },
+    {
+     "to": "int_ald_muriel",
+     "at": [
+      104.10000000000001,
+      108.45
+     ]
+    },
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      34.958697555895675,
+      1.5
+     ]
+    },
+    {
+     "to": "greyspine",
+     "at": [
+      158.5,
+      42
+     ]
+    },
+    {
+     "to": "grey_mere",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "wealds",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "aldermouth_fields_west",
+     "at": [
+      1.5,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "ald_inn": [
+     58.5,
+     41.2
+    ],
+    "ald_bank": [
+     69,
+     41.7
+    ],
+    "ald_reeve": [
+     77,
+     42.9
+    ],
+    "ald_vintner": [
+     84.5,
+     42.9
+    ],
+    "ald_scrivener": [
+     92.5,
+     42.9
+    ],
+    "ald_isabel": [
+     100,
+     42.9
+    ],
+    "ald_tower": [
+     106.9,
+     43.4
+    ],
+    "ald_fishmonger": [
+     37.5,
+     52.5
+    ],
+    "ald_watch": [
+     31.5,
+     41
+    ],
+    "ald_boatyard": [
+     47,
+     84.5
+    ],
+    "ald_store": [
+     67,
+     82
+    ],
+    "ald_apothecary": [
+     75.9,
+     82.5
+    ],
+    "ald_clothier": [
+     84.8,
+     82.5
+    ],
+    "ald_bakery": [
+     94.2,
+     82.5
+    ],
+    "ald_weaponsmith": [
+     103.6,
+     82.5
+    ],
+    "ald_armourer": [
+     113,
+     82.5
+    ],
+    "ald_gerard": [
+     55.5,
+     95
+    ],
+    "ald_tostig": [
+     58.5,
+     102.5
+    ],
+    "ald_leofgar": [
+     59,
+     109
+    ],
+    "ald_dodda": [
+     59.5,
+     115.5
+    ],
+    "ald_butcher": [
+     71,
+     94.2
+    ],
+    "ald_tanner": [
+     79.4,
+     93.7
+    ],
+    "ald_healer": [
+     87.8,
+     94.2
+    ],
+    "ald_bowyer": [
+     96.2,
+     94.7
+    ],
+    "ald_herbalist": [
+     104.6,
+     94.7
+    ],
+    "ald_wace": [
+     112.5,
+     94.7
+    ],
+    "ald_margery": [
+     71.3,
+     106.2
+    ],
+    "ald_carpenter": [
+     78.9,
+     105.7
+    ],
+    "ald_miller": [
+     87.5,
+     105.2
+    ],
+    "ald_ropemaker": [
+     95.6,
+     105.7
+    ],
+    "ald_muriel": [
+     103.2,
+     105.7
+    ],
+    "square": [
+     58,
+     63
+    ],
+    "market": [
+     60,
+     57
+    ],
+    "market_b": [
+     55,
+     55
+    ],
+    "market_c": [
+     64,
+     55
+    ],
+    "quay": [
+     84,
+     49.6
+    ],
+    "quay_b": [
+     99,
+     49.6
+    ],
+    "tower_steps": [
+     107,
+     48.6
+    ],
+    "harbour": [
+     41,
+     65
+    ],
+    "dock_a": [
+     36,
+     70
+    ],
+    "dock_b": [
+     31,
+     60
+    ],
+    "gate": [
+     44,
+     30
+    ],
+    "slip": [
+     54.5,
+     84.5
+    ],
+    "wash": [
+     50,
+     66
+    ],
+    "high_street": [
+     90,
+     90.2
+    ],
+    "back_lane": [
+     90,
+     100.6
+    ],
+    "mill_lane": [
+     88,
+     111.6
+    ]
+   },
+   "labels": {
+    "square": "the square in Aldermouth",
+    "market": "the market on Aldermouth square",
+    "market_b": "the market stalls by the Anchor",
+    "market_c": "the market by the bank",
+    "quay": "Quay Street",
+    "quay_b": "the far end of Quay Street",
+    "tower_steps": "the steps of the Mage's Tower",
+    "harbour": "the harbour",
+    "dock_a": "the south dock",
+    "dock_b": "the north dock",
+    "gate": "the North Road out of the city",
+    "slip": "the boatyard's slip",
+    "wash": "where the Alder meets the sea",
+    "high_street": "the High Street",
+    "back_lane": "Back Lane",
+    "mill_lane": "Mill Lane"
+   },
+   "lairs": {
+    "seagull": [
+     [
+      87,
+      152
+     ]
+    ],
+    "duck": [
+     [
+      90,
+      57
+     ]
+    ],
+    "farm_dog": [
+     [
+      60,
+      58
+     ]
+    ],
+    "barn_cat": [
+     [
+      71,
+      90
+     ]
+    ],
+    "riding_horse": [
+     [
+      67,
+      34
+     ]
+    ],
+    "draft_horse": [
+     [
+      68,
+      31
+     ]
+    ],
+    "hen": [
+     [
+      95,
+      116
+     ]
+    ],
+    "pig": [
+     [
+      80,
+      116
+     ]
+    ]
+   }
+  },
+  "aldermouth_fields_east": {
+   "name": "Aldermouth fields, east",
+   "links": [
+    {
+     "to": "int_ald_farm_a",
+     "at": [
+      51.25,
+      101.9
+     ]
+    },
+    {
+     "to": "int_ald_farm_b",
+     "at": [
+      60.6,
+      71.25
+     ]
+    },
+    {
+     "to": "crowns",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "greyspine_north",
+     "at": [
+      158.5,
+      38
+     ]
+    },
+    {
+     "to": "greyspine",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "aldermouth",
+     "at": [
+      34.958697555895675,
+      158.5
+     ]
+    },
+    {
+     "to": "aldermouth_fields_north",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "aldermouth_fields_west",
+     "at": [
+      1.5,
+      122
+     ]
+    }
+   ],
+   "spots": {
+    "ald_farm_a": [
+     48.5,
+     101
+    ],
+    "ald_farm_b": [
+     61.5,
+     68.5
+    ],
+    "osgod_yard": [
+     52,
+     98
+    ],
+    "osgod_field": [
+     56,
+     106
+    ],
+    "aylmer_yard": [
+     58,
+     72
+    ],
+    "aylmer_field": [
+     68,
+     76
+    ],
+    "barn": [
+     47,
+     71
+    ]
+   },
+   "labels": {
+    "osgod_yard": "Osgod's yard",
+    "osgod_field": "Osgod's field",
+    "aylmer_yard": "Aylmer's yard",
+    "aylmer_field": "Aylmer's field",
+    "barn": "Aylmer's barn"
+   },
+   "lairs": {
+    "hen": [
+     [
+      55,
+      75
+     ]
+    ],
+    "pig": [
+     [
+      44,
+      74
+     ]
+    ],
+    "sheep": [
+     [
+      10,
+      8
+     ]
+    ],
+    "brown_hare": [
+     [
+      75,
+      26
+     ]
+    ],
+    "skylark": [
+     [
+      10,
+      108
+     ]
+    ],
+    "goat": [
+     [
+      152,
+      21
+     ]
+    ],
+    "brown_bear": [
+     [
+      109,
+      42
+     ]
+    ],
+    "hobgoblin": [
+     [
+      97,
+      15
+     ]
+    ]
+   }
+  },
+  "aldermouth_fields_north": {
+   "name": "Aldermouth fields, north",
+   "links": [
+    {
+     "to": "crowns",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "aldermouth_fields_west",
+     "at": [
+      82,
+      158.5
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "sheep": [
+     [
+      119,
+      91
+     ]
+    ],
+    "milk_cow": [
+     [
+      146,
+      142
+     ]
+    ],
+    "brown_hare": [
+     [
+      147,
+      30
+     ]
+    ],
+    "skylark": [
+     [
+      79,
+      149
+     ]
+    ],
+    "seagull": [
+     [
+      73,
+      103
+     ]
+    ],
+    "wolf": [
+     [
+      98,
+      51
+     ]
+    ]
+   }
+  },
+  "aldermouth_fields_west": {
+   "name": "Aldermouth fields, west",
+   "links": [
+    {
+     "to": "aldermouth_fields_north",
+     "at": [
+      82,
+      1.5
+     ]
+    },
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      158.5,
+      40
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "sheep": [
+     [
+      149,
+      35
+     ]
+    ],
+    "brown_hare": [
+     [
+      94,
+      9
+     ]
+    ],
+    "skylark": [
+     [
+      128,
+      11
+     ]
+    ],
+    "seagull": [
+     [
+      151,
+      65
+     ]
+    ],
+    "red_fox": [
+     [
+      121,
+      35
+     ]
+    ],
+    "wolf": [
+     [
+      151,
+      11
+     ]
+    ]
+   }
+  },
+  "ashford": {
+   "name": "Ashford",
+   "links": [
+    {
+     "to": "int_ash_inn",
+     "at": [
+      64.5,
+      34.95
+     ]
+    },
+    {
+     "to": "int_ash_moot",
+     "at": [
+      52.65,
+      40.5
+     ]
+    },
+    {
+     "to": "int_ash_store",
+     "at": [
+      74.8,
+      40.55
+     ]
+    },
+    {
+     "to": "int_ash_bakery",
+     "at": [
+      84.69999999999999,
+      40.95
+     ]
+    },
+    {
+     "to": "int_ash_apothecary",
+     "at": [
+      93.8,
+      40.85
+     ]
+    },
+    {
+     "to": "int_ash_armourer",
+     "at": [
+      103.39999999999999,
+      41.25
+     ]
+    },
+    {
+     "to": "int_ash_weaponsmith",
+     "at": [
+      113.2,
+      41.25
+     ]
+    },
+    {
+     "to": "int_ash_butcher",
+     "at": [
+      121.6,
+      40.95
+     ]
+    },
+    {
+     "to": "int_ash_reeve",
+     "at": [
+      53.45,
+      14.4
+     ]
+    },
+    {
+     "to": "int_ash_carter",
+     "at": [
+      53.45,
+      21.1
+     ]
+    },
+    {
+     "to": "int_ash_toll",
+     "at": [
+      77.7,
+      61.25
+     ]
+    },
+    {
+     "to": "int_ash_hilda",
+     "at": [
+      85.9,
+      61.45
+     ]
+    },
+    {
+     "to": "int_ash_mason",
+     "at": [
+      92.3,
+      61.25
+     ]
+    },
+    {
+     "to": "int_ash_shepherd",
+     "at": [
+      101.1,
+      61.45
+     ]
+    },
+    {
+     "to": "int_ash_ebba",
+     "at": [
+      111.5,
+      61.050000000000004
+     ]
+    },
+    {
+     "to": "int_ash_fishmonger",
+     "at": [
+      61.7,
+      81.15
+     ]
+    },
+    {
+     "to": "int_ash_eel",
+     "at": [
+      70.8,
+      82.25
+     ]
+    },
+    {
+     "to": "int_ash_thatcher",
+     "at": [
+      78.1,
+      83.05
+     ]
+    },
+    {
+     "to": "int_ash_dunstan",
+     "at": [
+      87.9,
+      84.05
+     ]
+    },
+    {
+     "to": "int_ash_boatman",
+     "at": [
+      94.6,
+      84.95
+     ]
+    },
+    {
+     "to": "eastwold_south",
+     "at": [
+      58,
+      1.5
+     ]
+    },
+    {
+     "to": "reedmere",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "sallows",
+     "at": [
+      158.5,
+      101.12574345244897
+     ]
+    },
+    {
+     "to": "gullhaven_downs_north",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "wend_valley",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "vale_02",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {
+    "ash_inn": [
+     64.5,
+     31.2
+    ],
+    "ash_moot": [
+     48.5,
+     40.5
+    ],
+    "ash_store": [
+     77,
+     37.5
+    ],
+    "ash_bakery": [
+     86.6,
+     38
+    ],
+    "ash_apothecary": [
+     95.7,
+     38
+    ],
+    "ash_armourer": [
+     104.8,
+     38
+    ],
+    "ash_weaponsmith": [
+     114.4,
+     38
+    ],
+    "ash_butcher": [
+     123.5,
+     38
+    ],
+    "ash_reeve": [
+     50.7,
+     13.5
+    ],
+    "ash_carter": [
+     50.7,
+     22
+    ],
+    "ash_toll": [
+     76.5,
+     58.7
+    ],
+    "ash_hilda": [
+     85,
+     58.7
+    ],
+    "ash_mason": [
+     93.5,
+     58.2
+    ],
+    "ash_shepherd": [
+     102,
+     58.7
+    ],
+    "ash_ebba": [
+     110.5,
+     58.2
+    ],
+    "ash_fishmonger": [
+     63.5,
+     78.4
+    ],
+    "ash_eel": [
+     71.5,
+     80
+    ],
+    "ash_thatcher": [
+     79,
+     80.3
+    ],
+    "ash_dunstan": [
+     87,
+     81.3
+    ],
+    "ash_boatman": [
+     95.5,
+     82.2
+    ],
+    "square": [
+     58,
+     48
+    ],
+    "well": [
+     56.5,
+     48.2
+    ],
+    "market": [
+     64,
+     47.5
+    ],
+    "market_b": [
+     68,
+     41
+    ],
+    "market_c": [
+     59.5,
+     41.5
+    ],
+    "market_d": [
+     67,
+     51
+    ],
+    "play": [
+     61,
+     50.5
+    ],
+    "moot_steps": [
+     54.5,
+     40.5
+    ],
+    "toll": [
+     45,
+     66
+    ],
+    "dock": [
+     67,
+     92
+    ],
+    "dock_b": [
+     67,
+     97
+    ],
+    "reeds": [
+     88,
+     93
+    ],
+    "eel_traps": [
+     57,
+     91
+    ],
+    "pasture": [
+     138,
+     45
+    ],
+    "inn_yard": [
+     64,
+     23
+    ],
+    "works": [
+     48,
+     33
+    ],
+    "thatching": [
+     80,
+     69
+    ],
+    "dunstan_bench": [
+     87,
+     86
+    ],
+    "hilda_door": [
+     85,
+     63.6
+    ],
+    "ebba_door": [
+     110.5,
+     63.6
+    ]
+   },
+   "labels": {
+    "square": "the square in Ashford",
+    "well": "at the well",
+    "market": "in the market",
+    "market_b": "in the market",
+    "market_c": "in the market",
+    "market_d": "in the market",
+    "play": "playing on the square",
+    "moot_steps": "on the moot hall steps",
+    "toll": "at the toll bridge",
+    "dock": "on the dock",
+    "dock_b": "on the dock",
+    "reeds": "cutting reed by the mere",
+    "eel_traps": "at the eel traps",
+    "pasture": "with the flock on the downs",
+    "inn_yard": "in the Ford House yard",
+    "works": "at work on the moot hall",
+    "thatching": "thatching a roof",
+    "dunstan_bench": "on the bench by his door",
+    "hilda_door": "at Hilda's door",
+    "ebba_door": "at her door"
+   },
+   "lairs": {
+    "duck": [
+     [
+      107,
+      92
+     ]
+    ],
+    "hen": [
+     [
+      70,
+      60
+     ]
+    ],
+    "farm_dog": [
+     [
+      66,
+      50
+     ]
+    ],
+    "barn_cat": [
+     [
+      124,
+      46
+     ]
+    ],
+    "riding_horse": [
+     [
+      66,
+      21
+     ]
+    ],
+    "draft_horse": [
+     [
+      61,
+      20
+     ]
+    ],
+    "sheep": [
+     [
+      138,
+      48
+     ]
+    ],
+    "pig": [
+     [
+      118,
+      60
+     ]
+    ]
+   }
+  },
+  "crowns": {
+   "name": "The Crowns",
+   "links": [
+    {
+     "to": "north_coast",
+     "at": [
+      158,
+      1.5
+     ]
+    },
+    {
+     "to": "crowns_east",
+     "at": [
+      158.5,
+      4
+     ]
+    },
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "aldermouth_fields_north",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "stone_golem": [
+     [
+      81,
+      127
+     ]
+    ],
+    "ogre": [
+     [
+      49,
+      125
+     ]
+    ],
+    "hobgoblin": [
+     [
+      97,
+      152
+     ]
+    ],
+    "goat": [
+     [
+      71,
+      101
+     ]
+    ],
+    "brown_bear": [
+     [
+      60,
+      137
+     ]
+    ],
+    "sheep": [
+     [
+      9,
+      150
+     ]
+    ],
+    "seagull": [
+     [
+      13,
+      104
+     ]
+    ]
+   }
+  },
+  "crowns_east": {
+   "name": "The Crowns, east",
+   "links": [
+    {
+     "to": "hillcrest_downs_west",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "hillcrest",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "hollin_wood",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "greyspine_north",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "north_coast",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "crowns",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "wyvern": [
+     [
+      12,
+      117
+     ]
+    ],
+    "goat": [
+     [
+      58,
+      147
+     ]
+    ],
+    "brown_bear": [
+     [
+      23,
+      96
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      152,
+      112
+     ]
+    ],
+    "hobgoblin": [
+     [
+      106,
+      8
+     ]
+    ],
+    "seagull": [
+     [
+      8,
+      81
+     ]
+    ]
+   }
+  },
+  "east_coast": {
+   "name": "The east coast",
+   "links": [
+    {
+     "to": "gull_point",
+     "at": [
+      62,
+      158.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_east",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven_downs_south",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "seagull": [
+     [
+      56,
+      95
+     ]
+    ],
+    "brown_hare": [
+     [
+      10,
+      34
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      9,
+      150
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      62,
+      149
+     ]
+    ],
+    "red_fox": [
+     [
+      8,
+      81
+     ]
+    ],
+    "wolf": [
+     [
+      33,
+      122
+     ]
+    ]
+   }
+  },
+  "eastwold_east": {
+   "name": "The Eastwold, east",
+   "links": [
+    {
+     "to": "eastwold_south",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "eastwold_north",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "rushmere_fen_east",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brood_mother": [
+     [
+      30,
+      125
+     ]
+    ],
+    "cave_spider": [
+     [
+      30,
+      125
+     ]
+    ],
+    "spider": [
+     [
+      30,
+      125
+     ]
+    ],
+    "brown_bear": [
+     [
+      57,
+      51
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      99,
+      148
+     ]
+    ],
+    "wild_boar": [
+     [
+      9,
+      80
+     ]
+    ],
+    "seagull": [
+     [
+      97,
+      93
+     ]
+    ]
+   }
+  },
+  "eastwold_north": {
+   "name": "The Eastwold, north",
+   "links": [
+    {
+     "to": "hillcrest_coast",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "eastwold_east",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "rushmere_fen_east",
+     "at": [
+      29.804858462156194,
+      158.5
+     ]
+    },
+    {
+     "to": "hillcrest",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "hollin_wood",
+     "at": [
+      1.5,
+      130
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "wolf": [
+     [
+      128,
+      105
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      10,
+      136
+     ]
+    ],
+    "wild_boar": [
+     [
+      68,
+      73
+     ]
+    ],
+    "spider": [
+     [
+      74,
+      152
+     ]
+    ],
+    "brown_hare": [
+     [
+      9,
+      9
+     ]
+    ],
+    "skylark": [
+     [
+      85,
+      9
+     ]
+    ],
+    "seagull": [
+     [
+      122,
+      52
+     ]
+    ]
+   }
+  },
+  "eastwold_south": {
+   "name": "The Eastwold, south",
+   "links": [
+    {
+     "to": "eastwold_east",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "reedmere",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "ashford",
+     "at": [
+      58,
+      158.5
+     ]
+    },
+    {
+     "to": "rushmere_fen_east",
+     "at": [
+      1.5,
+      44.16850939513819
+     ]
+    },
+    {
+     "to": "wend_valley",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "red_deer_hind": [
+     [
+      46,
+      77
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      100,
+      8
+     ]
+    ],
+    "wild_boar": [
+     [
+      9,
+      14
+     ]
+    ],
+    "badger": [
+     [
+      102,
+      77
+     ]
+    ],
+    "spider": [
+     [
+      54,
+      25
+     ]
+    ],
+    "red_fox": [
+     [
+      152,
+      151
+     ]
+    ],
+    "seagull": [
+     [
+      145,
+      103
+     ]
+    ]
+   }
+  },
+  "grey_mere": {
+   "name": "Grey Mere",
+   "links": [
+    {
+     "to": "greyspine",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "vale_01",
+     "at": [
+      158.5,
+      88
+     ]
+    },
+    {
+     "to": "greyfells",
+     "at": [
+      84,
+      158.5
+     ]
+    },
+    {
+     "to": "aldermouth",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "wealds",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "duck": [
+     [
+      78,
+      143
+     ]
+    ],
+    "river_otter": [
+     [
+      83,
+      140
+     ]
+    ],
+    "brown_bear": [
+     [
+      62,
+      13
+     ]
+    ],
+    "hobgoblin": [
+     [
+      8,
+      84
+     ]
+    ],
+    "goat": [
+     [
+      55,
+      63
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      9,
+      33
+     ]
+    ]
+   }
+  },
+  "greyfells": {
+   "name": "The Greyfells",
+   "links": [
+    {
+     "to": "grey_mere",
+     "at": [
+      84,
+      1.5
+     ]
+    },
+    {
+     "to": "vale_01",
+     "at": [
+      158.5,
+      66
+     ]
+    },
+    {
+     "to": "vale_03",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "greyfells_coast",
+     "at": [
+      82,
+      158.5
+     ]
+    },
+    {
+     "to": "wealds",
+     "at": [
+      1.5,
+      44
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "goat": [
+     [
+      135,
+      101
+     ]
+    ],
+    "giant_scorpion": [
+     [
+      76,
+      146
+     ]
+    ],
+    "hobgoblin": [
+     [
+      143,
+      150
+     ]
+    ],
+    "adder": [
+     [
+      110,
+      138
+     ]
+    ],
+    "cougar": [
+     [
+      150,
+      123
+     ]
+    ],
+    "seagull": [
+     [
+      62,
+      131
+     ]
+    ]
+   }
+  },
+  "greyfells_coast": {
+   "name": "The coast below the Greyfells",
+   "links": [
+    {
+     "to": "greyfells",
+     "at": [
+      82,
+      1.5
+     ]
+    },
+    {
+     "to": "vale_03",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_west",
+     "at": [
+      158.5,
+      102
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "giant_scorpion": [
+     [
+      141,
+      34
+     ]
+    ],
+    "cougar": [
+     [
+      96,
+      8
+     ]
+    ],
+    "seagull": [
+     [
+      152,
+      88
+     ]
+    ],
+    "goat": [
+     [
+      127,
+      65
+     ]
+    ],
+    "adder": [
+     [
+      113,
+      34
+     ]
+    ]
+   }
+  },
+  "greyfells_east": {
+   "name": "The Greyfells, east",
+   "links": [
+    {
+     "to": "rushmere_fen_west",
+     "at": [
+      59.40616108597285,
+      1.5
+     ]
+    },
+    {
+     "to": "wend_valley",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "vale_02",
+     "at": [
+      158.5,
+      115
+     ]
+    },
+    {
+     "to": "vale_01",
+     "at": [
+      98,
+      158.5
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "wolf_chief": [
+     [
+      98,
+      31
+     ]
+    ],
+    "wolf": [
+     [
+      98,
+      31
+     ]
+    ],
+    "goat": [
+     [
+      108,
+      148
+     ]
+    ],
+    "adder": [
+     [
+      139,
+      88
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      152,
+      135
+     ]
+    ],
+    "duck": [
+     [
+      152,
+      34
+     ]
+    ],
+    "giant_scorpion": [
+     [
+      74,
+      8
+     ]
+    ]
+   }
+  },
+  "greyspine": {
+   "name": "The Greyspine",
+   "links": [
+    {
+     "to": "int_dragon_lair",
+     "at": [
+      35.736,
+      35
+     ]
+    },
+    {
+     "to": "greyspine_north",
+     "at": [
+      120,
+      1.5
+     ]
+    },
+    {
+     "to": "rushmere_fen_west",
+     "at": [
+      158.5,
+      35
+     ]
+    },
+    {
+     "to": "grey_mere",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "aldermouth",
+     "at": [
+      1.5,
+      122
+     ]
+    }
+   ],
+   "spots": {
+    "dragon_gate": [
+     30,
+     35
+    ]
+   },
+   "lairs": {
+    "ogre": [
+     [
+      79,
+      121
+     ]
+    ],
+    "goblin": [
+     [
+      79,
+      121
+     ]
+    ],
+    "goblin_swordsman": [
+     [
+      79,
+      121
+     ]
+    ],
+    "goblin_archer": [
+     [
+      79,
+      121
+     ]
+    ],
+    "giant_scorpion": [
+     [
+      114,
+      151
+     ]
+    ],
+    "goat": [
+     [
+      22,
+      10
+     ]
+    ],
+    "adder": [
+     [
+      47,
+      68
+     ]
+    ],
+    "duck": [
+     [
+      8,
+      121
+     ]
+    ]
+   }
+  },
+  "greyspine_north": {
+   "name": "The Greyspine, north",
+   "links": [
+    {
+     "to": "crowns_east",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "hollin_wood",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "rushmere_fen_west",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "greyspine",
+     "at": [
+      120,
+      158.5
+     ]
+    },
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      1.5,
+      118
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brigand": [
+     [
+      61,
+      18
+     ]
+    ],
+    "brigand_crossbow": [
+     [
+      61,
+      18
+     ]
+    ],
+    "goblin_chief": [
+     [
+      52,
+      118
+     ]
+    ],
+    "goblin": [
+     [
+      52,
+      118
+     ]
+    ],
+    "goblin_swordsman": [
+     [
+      52,
+      118
+     ]
+    ],
+    "goblin_archer": [
+     [
+      52,
+      118
+     ]
+    ],
+    "goblin_shaman": [
+     [
+      52,
+      118
+     ]
+    ],
+    "hobgoblin": [
+     [
+      52,
+      118
+     ]
+    ],
+    "troll": [
+     [
+      95,
+      127
+     ]
+    ],
+    "goat": [
+     [
+      130,
+      70
+     ]
+    ]
+   }
+  },
+  "gull_point": {
+   "name": "Gull Point",
+   "links": [
+    {
+     "to": "int_hermit_cell",
+     "at": [
+      33.1,
+      32.05
+     ]
+    },
+    {
+     "to": "east_coast",
+     "at": [
+      60,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_south",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {
+    "hermit_cell": [
+     32.5,
+     30
+    ],
+    "holy_well": [
+     35,
+     37
+    ],
+    "well": [
+     33,
+     38.8
+    ],
+    "garden": [
+     25,
+     34
+    ]
+   },
+   "labels": {
+    "well": "Saint Brannoc's well on Gull Point",
+    "garden": "the hermit's garden on Gull Point"
+   },
+   "lairs": {
+    "seagull": [
+     [
+      57,
+      14
+     ]
+    ],
+    "brown_hare": [
+     [
+      9,
+      105
+     ]
+    ],
+    "skylark": [
+     [
+      13,
+      45
+     ]
+    ],
+    "adder": [
+     [
+      48,
+      56
+     ]
+    ]
+   }
+  },
+  "gullhaven": {
+   "name": "Gullhaven",
+   "links": [
+    {
+     "to": "int_gull_ulf",
+     "at": [
+      76.5,
+      35.35
+     ]
+    },
+    {
+     "to": "int_gull_agatha",
+     "at": [
+      66.9,
+      34.75
+     ]
+    },
+    {
+     "to": "int_gull_chandler",
+     "at": [
+      56.6,
+      40.75
+     ]
+    },
+    {
+     "to": "int_gull_aelfwine",
+     "at": [
+      69.37799602617861,
+      60.36794551983978
+     ]
+    },
+    {
+     "to": "int_gull_bryce",
+     "at": [
+      85.29723484172112,
+      55.57002704785691
+     ]
+    },
+    {
+     "to": "int_gull_wilfred",
+     "at": [
+      85.5,
+      44.35
+     ]
+    },
+    {
+     "to": "int_gull_hugh",
+     "at": [
+      61.75,
+      62.2
+     ]
+    },
+    {
+     "to": "int_gull_tavern",
+     "at": [
+      85.4,
+      64.65
+     ]
+    },
+    {
+     "to": "int_gull_boatyard",
+     "at": [
+      68.9,
+      70.55
+     ]
+    },
+    {
+     "to": "gullhaven_downs_south",
+     "at": [
+      29.75656729601291,
+      1.5
+     ]
+    },
+    {
+     "to": "gull_point",
+     "at": [
+      158.5,
+      36
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      1.5,
+      36.62170624299805
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_coast",
+     "at": [
+      1.5,
+      90
+     ]
+    }
+   ],
+   "spots": {
+    "gull_ulf": [
+     75.5,
+     32.5
+    ],
+    "gull_agatha": [
+     66,
+     32
+    ],
+    "gull_chandler": [
+     57.5,
+     38
+    ],
+    "gull_aelfwine": [
+     68.28,
+     58.28
+    ],
+    "gull_bryce": [
+     83.99,
+     52.99
+    ],
+    "gull_wilfred": [
+     84.5,
+     41.5
+    ],
+    "gull_hugh": [
+     59.5,
+     61.5
+    ],
+    "gull_tavern": [
+     86,
+     61
+    ],
+    "gull_boatyard": [
+     70.5,
+     67.5
+    ],
+    "square": [
+     73,
+     48
+    ],
+    "well": [
+     71.5,
+     47.5
+    ],
+    "market": [
+     66,
+     42
+    ],
+    "green": [
+     67,
+     50
+    ],
+    "harbour": [
+     70,
+     75
+    ],
+    "dock_a": [
+     61,
+     84
+    ],
+    "dock_b": [
+     78,
+     82
+    ],
+    "dock_c": [
+     88,
+     82
+    ],
+    "slip": [
+     74.5,
+     74.5
+    ],
+    "salting": [
+     63,
+     61.5
+    ],
+    "downs": [
+     60,
+     14
+    ],
+    "cliffs": [
+     42,
+     10
+    ],
+    "tavern_bench": [
+     84,
+     66.5
+    ]
+   },
+   "labels": {
+    "square": "the square in Gullhaven",
+    "well": "at the well",
+    "market": "on the square",
+    "green": "playing on the square",
+    "harbour": "on the harbour shore",
+    "dock_a": "on the west dock",
+    "dock_b": "on the middle dock",
+    "dock_c": "on the east dock",
+    "slip": "at the slip, by the boat on the stocks",
+    "salting": "at his smoking racks",
+    "downs": "with the flock on the downs",
+    "cliffs": "on the cliff-top downs",
+    "tavern_bench": "outside the Gull"
+   },
+   "lairs": {
+    "seagull": [
+     [
+      131,
+      60
+     ]
+    ],
+    "hen": [
+     [
+      68,
+      33
+     ]
+    ],
+    "farm_dog": [
+     [
+      72,
+      50
+     ]
+    ],
+    "barn_cat": [
+     [
+      61,
+      66
+     ]
+    ],
+    "sheep": [
+     [
+      60,
+      13
+     ]
+    ],
+    "goat": [
+     [
+      88,
+      27
+     ]
+    ]
+   }
+  },
+  "gullhaven_downs_east": {
+   "name": "Gullhaven Downs, east",
+   "links": [
+    {
+     "to": "sallows",
+     "at": [
+      117,
+      1.5
+     ]
+    },
+    {
+     "to": "east_coast",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "gullhaven_downs_south",
+     "at": [
+      104.07859875931715,
+      158.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_north",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brown_hare": [
+     [
+      25,
+      100
+     ]
+    ],
+    "skylark": [
+     [
+      150,
+      151
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      106,
+      23
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      12,
+      21
+     ]
+    ],
+    "river_otter": [
+     [
+      60,
+      11
+     ]
+    ],
+    "brigand": [
+     [
+      97,
+      106
+     ]
+    ]
+   }
+  },
+  "gullhaven_downs_north": {
+   "name": "Gullhaven Downs, north",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "sallows",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven_downs_east",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "vale_02",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "pine_marsh",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brown_hare": [
+     [
+      132,
+      151
+     ]
+    ],
+    "skylark": [
+     [
+      151,
+      93
+     ]
+    ],
+    "duck": [
+     [
+      149,
+      50
+     ]
+    ],
+    "goblin": [
+     [
+      9,
+      75
+     ]
+    ],
+    "goblin_swordsman": [
+     [
+      9,
+      75
+     ]
+    ],
+    "red_fox": [
+     [
+      115,
+      118
+     ]
+    ]
+   }
+  },
+  "gullhaven_downs_south": {
+   "name": "Gullhaven Downs, south",
+   "links": [
+    {
+     "to": "gullhaven_downs_east",
+     "at": [
+      104.07859875931715,
+      1.5
+     ]
+    },
+    {
+     "to": "east_coast",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "gull_point",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "gullhaven",
+     "at": [
+      29.756567296012914,
+      158.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brown_hare": [
+     [
+      54,
+      73
+     ]
+    ],
+    "skylark": [
+     [
+      149,
+      14
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      144,
+      112
+     ]
+    ],
+    "red_fox": [
+     [
+      21,
+      149
+     ]
+    ],
+    "wolf": [
+     [
+      77,
+      10
+     ]
+    ]
+   }
+  },
+  "gullhaven_downs_west": {
+   "name": "Gullhaven Downs, west",
+   "links": [
+    {
+     "to": "gullhaven_downs_north",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_east",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven_downs_south",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "pine_marsh",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brown_hare": [
+     [
+      109,
+      151
+     ]
+    ],
+    "skylark": [
+     [
+      151,
+      17
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      10,
+      108
+     ]
+    ],
+    "wild_boar": [
+     [
+      46,
+      151
+     ]
+    ],
+    "adder": [
+     [
+      61,
+      40
+     ]
+    ]
+   }
+  },
+  "hillcrest": {
+   "name": "Hillcrest",
+   "links": [
+    {
+     "to": "int_hill_store",
+     "at": [
+      56.55,
+      41.2
+     ]
+    },
+    {
+     "to": "int_hill_weaponsmith",
+     "at": [
+      57.25,
+      49
+     ]
+    },
+    {
+     "to": "int_hill_armourer",
+     "at": [
+      57.25,
+      58
+     ]
+    },
+    {
+     "to": "int_hill_clothier",
+     "at": [
+      56.85,
+      67.4
+     ]
+    },
+    {
+     "to": "int_hill_apothecary",
+     "at": [
+      56.85,
+      75.60000000000001
+     ]
+    },
+    {
+     "to": "int_hill_butcher",
+     "at": [
+      56.95,
+      83.4
+     ]
+    },
+    {
+     "to": "int_hill_inn",
+     "at": [
+      71.5,
+      91.25
+     ]
+    },
+    {
+     "to": "int_hill_tower",
+     "at": [
+      78.25,
+      38.5
+     ]
+    },
+    {
+     "to": "int_hill_drover",
+     "at": [
+      78.25,
+      48.7
+     ]
+    },
+    {
+     "to": "int_hill_bowyer",
+     "at": [
+      78.45,
+      59.3
+     ]
+    },
+    {
+     "to": "int_hill_elgiva",
+     "at": [
+      77.85000000000001,
+      68.7
+     ]
+    },
+    {
+     "to": "int_hill_shepherd",
+     "at": [
+      78.25,
+      76.3
+     ]
+    },
+    {
+     "to": "int_hill_bakery",
+     "at": [
+      51.150000000000006,
+      94.9
+     ]
+    },
+    {
+     "to": "int_hill_reeve",
+     "at": [
+      51.45,
+      102.1
+     ]
+    },
+    {
+     "to": "int_hill_dairy",
+     "at": [
+      57.65,
+      110.9
+     ]
+    },
+    {
+     "to": "int_hill_forester",
+     "at": [
+      57.65,
+      120.4
+     ]
+    },
+    {
+     "to": "int_hill_tilda",
+     "at": [
+      57.65,
+      127.6
+     ]
+    },
+    {
+     "to": "int_hill_gamel",
+     "at": [
+      57.449999999999996,
+      136.4
+     ]
+    },
+    {
+     "to": "hillcrest_downs_north",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "hillcrest_coast",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "eastwold_north",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "hollin_wood",
+     "at": [
+      60,
+      158.5
+     ]
+    },
+    {
+     "to": "hollin_wood",
+     "at": [
+      104.92145593869733,
+      158.5
+     ]
+    },
+    {
+     "to": "hillcrest_downs_west",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "crowns_east",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {
+    "hill_store": [
+     53.5,
+     39
+    ],
+    "hill_weaponsmith": [
+     54,
+     47.8
+    ],
+    "hill_armourer": [
+     54,
+     56.6
+    ],
+    "hill_clothier": [
+     54,
+     65.4
+    ],
+    "hill_apothecary": [
+     54,
+     73.7
+    ],
+    "hill_butcher": [
+     54,
+     81.5
+    ],
+    "hill_inn": [
+     71.5,
+     87.5
+    ],
+    "hill_tower": [
+     75.7,
+     38.5
+    ],
+    "hill_drover": [
+     75.2,
+     47.5
+    ],
+    "hill_bowyer": [
+     75.7,
+     57.5
+    ],
+    "hill_elgiva": [
+     75.2,
+     67.5
+    ],
+    "hill_shepherd": [
+     75.7,
+     77.5
+    ],
+    "hill_bakery": [
+     48.2,
+     93
+    ],
+    "hill_reeve": [
+     48.7,
+     103
+    ],
+    "hill_dairy": [
+     54.9,
+     110
+    ],
+    "hill_forester": [
+     54.9,
+     119.5
+    ],
+    "hill_tilda": [
+     54.9,
+     128.5
+    ],
+    "hill_gamel": [
+     55.4,
+     137
+    ],
+    "square": [
+     63,
+     103
+    ],
+    "market": [
+     62,
+     95
+    ],
+    "market_b": [
+     58,
+     100
+    ],
+    "market_c": [
+     66,
+     101
+    ],
+    "play": [
+     57,
+     94
+    ],
+    "well": [
+     63,
+     99
+    ],
+    "crest": [
+     86,
+     38
+    ],
+    "gate": [
+     60,
+     31
+    ],
+    "downs": [
+     110,
+     60
+    ],
+    "pasture": [
+     105,
+     100
+    ],
+    "hives": [
+     66,
+     67
+    ],
+    "drove_yard": [
+     88,
+     95
+    ],
+    "hedges": [
+     66,
+     128
+    ],
+    "tilda_door": [
+     59.5,
+     128.5
+    ],
+    "fulling": [
+     40,
+     70
+    ]
+   },
+   "labels": {
+    "square": "the square in Hillcrest",
+    "market": "in the market",
+    "market_b": "in the market",
+    "market_c": "in the market",
+    "play": "playing on the square",
+    "well": "by the well",
+    "crest": "on the crest, watching the downs",
+    "gate": "at the north gate",
+    "downs": "with the flock on the downs",
+    "pasture": "with the cows on the pasture",
+    "hives": "at the hives",
+    "drove_yard": "in the drove yard",
+    "hedges": "laying the hedge",
+    "tilda_door": "at her door",
+    "fulling": "at the fulling trough"
+   },
+   "lairs": {
+    "hen": [
+     [
+      66,
+      108
+     ]
+    ],
+    "farm_dog": [
+     [
+      88,
+      92
+     ]
+    ],
+    "barn_cat": [
+     [
+      62,
+      80
+     ]
+    ],
+    "milk_cow": [
+     [
+      105,
+      103
+     ]
+    ],
+    "sheep": [
+     [
+      110,
+      62
+     ]
+    ],
+    "riding_horse": [
+     [
+      74,
+      95
+     ]
+    ],
+    "brown_hare": [
+     [
+      10,
+      11
+     ]
+    ],
+    "skylark": [
+     [
+      73,
+      10
+     ]
+    ],
+    "seagull": [
+     [
+      144,
+      12
+     ]
+    ]
+   }
+  },
+  "hillcrest_coast": {
+   "name": "The coast below Hillcrest",
+   "links": [
+    {
+     "to": "eastwold_north",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "hillcrest",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "seagull": [
+     [
+      40,
+      137
+     ]
+    ],
+    "brown_hare": [
+     [
+      9,
+      115
+     ]
+    ],
+    "skylark": [
+     [
+      10,
+      151
+     ]
+    ],
+    "adder": [
+     [
+      66,
+      150
+     ]
+    ]
+   }
+  },
+  "hillcrest_downs_north": {
+   "name": "Hillcrest Downs, north",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "hillcrest_downs_west",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brown_hare": [
+     [
+      37,
+      147
+     ]
+    ],
+    "skylark": [
+     [
+      9,
+      129
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      16,
+      151
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      61,
+      152
+     ]
+    ],
+    "seagull": [
+     [
+      105,
+      149
+     ]
+    ],
+    "red_fox": [
+     [
+      26,
+      134
+     ]
+    ],
+    "wolf": [
+     [
+      23,
+      144
+     ]
+    ]
+   }
+  },
+  "hillcrest_downs_west": {
+   "name": "Hillcrest Downs, west",
+   "links": [
+    {
+     "to": "hillcrest_downs_north",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "hillcrest",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "crowns_east",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "north_coast",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brown_bear": [
+     [
+      136,
+      145
+     ]
+    ],
+    "hobgoblin": [
+     [
+      117,
+      40
+     ]
+    ],
+    "brown_hare": [
+     [
+      45,
+      130
+     ]
+    ],
+    "skylark": [
+     [
+      97,
+      101
+     ]
+    ],
+    "seagull": [
+     [
+      48,
+      48
+     ]
+    ]
+   }
+  },
+  "hollin_wood": {
+   "name": "Hollin Wood",
+   "links": [
+    {
+     "to": "int_holly_bush",
+     "at": [
+      147.7,
+      28.35
+     ]
+    },
+    {
+     "to": "hillcrest",
+     "at": [
+      60,
+      1.5
+     ]
+    },
+    {
+     "to": "hillcrest",
+     "at": [
+      104.92145593869732,
+      1.5
+     ]
+    },
+    {
+     "to": "eastwold_north",
+     "at": [
+      158.5,
+      50
+     ]
+    },
+    {
+     "to": "rushmere_fen_east",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "rushmere_fen_west",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "crowns_east",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "greyspine_north",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {
+    "holly_bush": [
+     148.5,
+     25
+    ],
+    "forester_ride": [
+     80,
+     25
+    ],
+    "inn_yard": [
+     148.5,
+     28
+    ],
+    "hill_road": [
+     149,
+     39.5
+    ]
+   },
+   "labels": {
+    "forester_ride": "riding Hollin Wood",
+    "inn_yard": "the yard of the Holly Bush",
+    "hill_road": "the Hill Road by Hollin Wood"
+   },
+   "lairs": {
+    "farm_dog": [
+     [
+      148,
+      27
+     ]
+    ],
+    "draft_horse": [
+     [
+      152,
+      28
+     ]
+    ],
+    "wolf": [
+     [
+      11,
+      135
+     ]
+    ],
+    "cougar": [
+     [
+      30,
+      20
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      80,
+      86
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      10,
+      74
+     ]
+    ],
+    "wild_boar": [
+     [
+      67,
+      44
+     ]
+    ],
+    "badger": [
+     [
+      41,
+      105
+     ]
+    ],
+    "spider": [
+     [
+      11,
+      46
+     ]
+    ],
+    "mire_toad": [
+     [
+      145,
+      149
+     ]
+    ]
+   }
+  },
+  "int_ald_apothecary": {
+   "name": "Master Aelred's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "aelred_bed": [
+     1.15,
+     1.2
+    ],
+    "rohese_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_armourer": {
+   "name": "Bartholomew's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "bartholomew_bed": [
+     1.15,
+     1.2
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_bakery": {
+   "name": "Walter's Bakehouse",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "walter_bed": [
+     1.15,
+     1.2
+    ],
+    "emmeline_bed": [
+     1.15,
+     2.75
+    ],
+    "oven": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "oven": "at his oven",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_bank": {
+   "name": "Gervase's Bank",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "gervase_bed": [
+     1.15,
+     1.2
+    ],
+    "simon_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "ledgers": [
+     5.6,
+     5.6
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind his counter",
+    "ledgers": "at the ledgers",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_boatyard": {
+   "name": "Eustace's Boatyard",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "eustace_bed": [
+     1.15,
+     1.2
+    ],
+    "jocelyn_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_bowyer": {
+   "name": "Hamon's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "hamon_bed": [
+     1.15,
+     1.2
+    ],
+    "robin_bed": [
+     1.15,
+     2.75
+    ],
+    "bench": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "bench": "at his bench",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_butcher": {
+   "name": "Herbert's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "herbert_bed": [
+     1.15,
+     1.2
+    ],
+    "ida_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_carpenter": {
+   "name": "Hubert's Cottage",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "hubert_bed": [
+     1.15,
+     3.9
+    ],
+    "alice_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_clothier": {
+   "name": "Amice's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "amice_bed": [
+     1.15,
+     1.2
+    ],
+    "rainald_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_dodda": {
+   "name": "Dodda's Shack",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "dodda_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_farm_a": {
+   "name": "Osgod's Farmhouse",
+   "links": [
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "osgod_bed": [
+     1.15,
+     3.9
+    ],
+    "wulfwynn_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_farm_b": {
+   "name": "Aylmer's Farmhouse",
+   "links": [
+    {
+     "to": "aldermouth_fields_east",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "aylmer_bed": [
+     1.15,
+     3.9
+    ],
+    "edda_bed": [
+     1.15,
+     5.5
+    ],
+    "cerdic_bed": [
+     1.15,
+     7.1
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_fishmonger": {
+   "name": "Bertrade's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "bertrade_bed": [
+     1.15,
+     1.2
+    ],
+    "sweyn_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_gerard": {
+   "name": "Gerard's Cottage",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "gerard_bed": [
+     1.15,
+     3.9
+    ],
+    "mariot_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_healer": {
+   "name": "Ermengarde's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "ermengarde_bed": [
+     1.15,
+     1.2
+    ],
+    "juetta_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_herbalist": {
+   "name": "Godgifu's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "godgifu_bed": [
+     1.15,
+     1.2
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_inn": {
+   "name": "The Anchor",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      8,
+      16
+     ]
+    },
+    {
+     "to": "int_ald_inn_chambers",
+     "at": [
+      0,
+      15.75
+     ]
+    }
+   ],
+   "spots": {
+    "bar": [
+     11,
+     1.9
+    ],
+    "kitchen": [
+     2.6,
+     6.6
+    ],
+    "serving": [
+     13.6,
+     5.2
+    ],
+    "fireside": [
+     2.1,
+     5.6
+    ],
+    "fire_b": [
+     2.3,
+     7.6
+    ],
+    "long_table": [
+     4,
+     1.9
+    ],
+    "long_table_b": [
+     5.2,
+     1.9
+    ],
+    "long_table_c": [
+     4,
+     3.7
+    ],
+    "door_table": [
+     5.3,
+     10.5
+    ],
+    "door_table_b": [
+     4,
+     12.3
+    ],
+    "window_table": [
+     12.8,
+     10.7
+    ],
+    "window_table_b": [
+     12,
+     12.5
+    ],
+    "middle_table": [
+     8.7,
+     7.3
+    ],
+    "middle_table_b": [
+     10.5,
+     7.9
+    ],
+    "bar_a": [
+     10.2,
+     4.3
+    ],
+    "bar_b": [
+     11.8,
+     4.3
+    ],
+    "bar_c": [
+     13.3,
+     4.3
+    ],
+    "corner": [
+     14.3,
+     5.6
+    ]
+   },
+   "labels": {
+    "bar": "behind the bar",
+    "kitchen": "at the cooking fire",
+    "serving": "serving",
+    "fireside": "by the fire",
+    "fire_b": "by the fire",
+    "long_table": "at the long table",
+    "long_table_b": "at the long table",
+    "long_table_c": "at the long table",
+    "door_table": "at the table by the door",
+    "door_table_b": "at the table by the door",
+    "window_table": "at the window table",
+    "window_table_b": "at the window table",
+    "middle_table": "at the middle table",
+    "middle_table_b": "at the middle table",
+    "bar_a": "at the bar",
+    "bar_b": "at the bar",
+    "bar_c": "at the bar",
+    "corner": "in the corner by the barrels"
+   },
+   "interior": true
+  },
+  "int_ald_inn_chambers": {
+   "name": "The Chambers over the Anchor",
+   "links": [
+    {
+     "to": "int_ald_inn",
+     "at": [
+      9,
+      7.5
+     ]
+    }
+   ],
+   "spots": {
+    "fulk_bed": [
+     1.15,
+     7.4
+    ],
+    "petronel_bed": [
+     1.15,
+     5.8
+    ],
+    "avelina_bed": [
+     1.15,
+     4.2
+    ],
+    "spare_bed": [
+     5.6,
+     1
+    ]
+   },
+   "interior": true
+  },
+  "int_ald_isabel": {
+   "name": "Dame Isabel's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "isabel_bed": [
+     1.15,
+     3.9
+    ],
+    "orabel_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by the fire"
+   },
+   "interior": true
+  },
+  "int_ald_leofgar": {
+   "name": "Leofgar's Shack",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "leofgar_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_margery": {
+   "name": "Margery's Shack",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "margery_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_miller": {
+   "name": "The Mill House",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "ansel_bed": [
+     1.15,
+     3.9
+    ],
+    "cecilia_bed": [
+     1.15,
+     5.5
+    ],
+    "jordan_bed": [
+     1.15,
+     7.1
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_muriel": {
+   "name": "Muriel's Cottage",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "muriel_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "at her sewing, by the fire"
+   },
+   "interior": true
+  },
+  "int_ald_reeve": {
+   "name": "The Port-Reeve's House",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "aethelstan_bed": [
+     1.15,
+     3.9
+    ],
+    "hildegard_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by the fire"
+   },
+   "interior": true
+  },
+  "int_ald_ropemaker": {
+   "name": "Warin's Cottage",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "warin_bed": [
+     1.15,
+     3.9
+    ],
+    "beatrix_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_scrivener": {
+   "name": "Aldwin's House",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "aldwin_bed": [
+     1.15,
+     3.9
+    ],
+    "benedict_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "desk": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "desk": "at his writing desk"
+   },
+   "interior": true
+  },
+  "int_ald_store": {
+   "name": "Herlewin's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "herlewin_bed": [
+     1.15,
+     1.2
+    ],
+    "agnes_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_tanner": {
+   "name": "Drogo's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "drogo_bed": [
+     1.15,
+     1.2
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_tostig": {
+   "name": "Tostig's Shack",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "tostig_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_tower": {
+   "name": "The Mage's Tower",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "aelfgifu_bed": [
+     1.15,
+     3.6
+    ],
+    "wido_bed": [
+     1.15,
+     5.1
+    ],
+    "counter": [
+     4.2,
+     2
+    ],
+    "home": [
+     3.4,
+     4.8
+    ],
+    "supper": [
+     3.4,
+     4.8
+    ]
+   },
+   "labels": {
+    "counter": "in her study",
+    "home": "at home",
+    "supper": "at home"
+   },
+   "interior": true
+  },
+  "int_ald_vintner": {
+   "name": "Hugo's House",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "hugo_bed": [
+     1.15,
+     3.9
+    ],
+    "clarice_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_wace": {
+   "name": "Wace's Cottage",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "wace_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ald_watch": {
+   "name": "The Harbour Watch",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "wymar_bed": [
+     1.15,
+     3.6
+    ],
+    "peter_bed": [
+     1.15,
+     5.1
+    ],
+    "guardroom": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ],
+    "home": [
+     3,
+     4.6
+    ]
+   },
+   "labels": {
+    "guardroom": "in the guardroom",
+    "supper": "at the table",
+    "home": "off duty"
+   },
+   "interior": true
+  },
+  "int_ald_weaponsmith": {
+   "name": "Roland's",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "roland_bed": [
+     1.15,
+     1.2
+    ],
+    "sibyl_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_apothecary": {
+   "name": "Elfric's",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "elfric_bed": [
+     1.15,
+     1.2
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_armourer": {
+   "name": "Godwin's",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "godwin_bed": [
+     1.15,
+     1.2
+    ],
+    "juliana_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_bakery": {
+   "name": "Mildred's Bakehouse",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "mildred_bed": [
+     1.15,
+     1.2
+    ],
+    "ivetta_bed": [
+     1.15,
+     2.75
+    ],
+    "oven": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "oven": "at her oven",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_boatman": {
+   "name": "Hereward's House",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "hereward_bed": [
+     1.15,
+     3.9
+    ],
+    "edwy_bed": [
+     1.15,
+     5.5
+    ],
+    "ulf_bed": [
+     5.9,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_butcher": {
+   "name": "Hamo's",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "hamo_bed": [
+     1.15,
+     1.2
+    ],
+    "cecily_bed": [
+     1.15,
+     2.75
+    ],
+    "piers_bed": [
+     1.15,
+     4.3
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_carter": {
+   "name": "Oswy's Cottage",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "oswy_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_dunstan": {
+   "name": "Dunstan's Cottage",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "dunstan_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by his fire"
+   },
+   "interior": true
+  },
+  "int_ash_ebba": {
+   "name": "Ebba's Cottage",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "ebba_bed": [
+     1.15,
+     3.9
+    ],
+    "tobin_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by her fire"
+   },
+   "interior": true
+  },
+  "int_ash_eel": {
+   "name": "Leof's Shack",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "leof_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_fishmonger": {
+   "name": "Gytha's",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "gytha_bed": [
+     1.15,
+     1.2
+    ],
+    "alnoth_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_hilda": {
+   "name": "Hilda's Cottage",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "hilda_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "wheel": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "wheel": "at her wheel"
+   },
+   "interior": true
+  },
+  "int_ash_inn": {
+   "name": "The Ford House",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      8,
+      16
+     ]
+    },
+    {
+     "to": "int_ash_inn_chambers",
+     "at": [
+      0,
+      15.75
+     ]
+    }
+   ],
+   "spots": {
+    "bar": [
+     11,
+     1.9
+    ],
+    "kitchen": [
+     2.6,
+     6.6
+    ],
+    "serving": [
+     13.6,
+     5.2
+    ],
+    "fireside": [
+     2.1,
+     5.6
+    ],
+    "fire_b": [
+     2.3,
+     7.6
+    ],
+    "long_table": [
+     4,
+     1.9
+    ],
+    "long_table_b": [
+     5.2,
+     1.9
+    ],
+    "long_table_c": [
+     4,
+     3.7
+    ],
+    "door_table": [
+     5.3,
+     10.5
+    ],
+    "door_table_b": [
+     4,
+     12.3
+    ],
+    "window_table": [
+     12.8,
+     10.7
+    ],
+    "window_table_b": [
+     12,
+     12.5
+    ],
+    "middle_table": [
+     8.7,
+     7.3
+    ],
+    "middle_table_b": [
+     10.5,
+     7.9
+    ],
+    "bar_a": [
+     10.2,
+     4.3
+    ],
+    "bar_b": [
+     11.8,
+     4.3
+    ],
+    "bar_c": [
+     13.3,
+     4.3
+    ],
+    "corner": [
+     14.3,
+     5.6
+    ],
+    "stair_foot": [
+     2,
+     12.6
+    ]
+   },
+   "labels": {
+    "bar": "behind the bar",
+    "kitchen": "at the cooking fire",
+    "serving": "serving",
+    "fireside": "by the fire",
+    "fire_b": "by the fire",
+    "long_table": "at the long table",
+    "long_table_b": "at the long table",
+    "long_table_c": "at the long table",
+    "door_table": "at the table by the door",
+    "door_table_b": "at the table by the door",
+    "window_table": "at the window table",
+    "window_table_b": "at the window table",
+    "middle_table": "at the middle table",
+    "middle_table_b": "at the middle table",
+    "bar_a": "at the bar",
+    "bar_b": "at the bar",
+    "bar_c": "at the bar",
+    "corner": "in the corner by the barrels",
+    "stair_foot": "by the stair"
+   },
+   "interior": true
+  },
+  "int_ash_inn_chambers": {
+   "name": "The Chambers over the Ford House",
+   "links": [
+    {
+     "to": "int_ash_inn",
+     "at": [
+      9,
+      7.5
+     ]
+    }
+   ],
+   "spots": {
+    "leofric_bed": [
+     1.15,
+     7.4
+    ],
+    "edith_bed": [
+     1.15,
+     5.8
+    ],
+    "wenna_bed": [
+     1.15,
+     4.2
+    ],
+    "spare_bed": [
+     5.6,
+     1
+    ],
+    "hick_bed": [
+     1.15,
+     2.6
+    ],
+    "wenlock_bed": [
+     1.15,
+     1
+    ],
+    "dudda_bed": [
+     7.2,
+     1
+    ]
+   },
+   "interior": true
+  },
+  "int_ash_mason": {
+   "name": "Brand's House",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "brand_bed": [
+     1.15,
+     3.9
+    ],
+    "sabine_bed": [
+     1.15,
+     5.5
+    ],
+    "elinor_bed": [
+     1.15,
+     7.1
+    ],
+    "elgiva_bed": [
+     6.85,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_moot": {
+   "name": "Ashford Moot Hall",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      5,
+      10
+     ]
+    }
+   ],
+   "spots": {
+    "moot": [
+     5.8,
+     1.9
+    ],
+    "moot_b": [
+     4.2,
+     4.6
+    ]
+   },
+   "labels": {
+    "moot": "in the moot hall, hearing the town",
+    "moot_b": "at the moot hall"
+   },
+   "interior": true
+  },
+  "int_ash_reeve": {
+   "name": "The Reeve's House",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "ealdred_bed": [
+     1.15,
+     3.9
+    ],
+    "aldith_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by the fire"
+   },
+   "interior": true
+  },
+  "int_ash_shepherd": {
+   "name": "Cola's Cottage",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "cola_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_store": {
+   "name": "Thurstan's",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "thurstan_bed": [
+     1.15,
+     1.2
+    ],
+    "cuthbert_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_thatcher": {
+   "name": "Ordric's Cottage",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "ordric_bed": [
+     1.15,
+     3.9
+    ],
+    "wynn_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_toll": {
+   "name": "The Toll-House",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "wulfstan_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_ash_weaponsmith": {
+   "name": "Sigeric's",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "sigeric_bed": [
+     1.15,
+     1.2
+    ],
+    "ralf_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_cave": {
+   "name": "Cave under the Greyfells",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      8,
+      16
+     ]
+    }
+   ],
+   "spots": {
+    "cave_camp": [
+     3,
+     6
+    ]
+   },
+   "interior": true,
+   "lairs": {
+    "giant_rat": [
+     [
+      4,
+      8
+     ]
+    ],
+    "cave_spider": [
+     [
+      11,
+      9
+     ]
+    ],
+    "cave_bat": [
+     [
+      8,
+      5
+     ]
+    ]
+   }
+  },
+  "int_charcoal_hut": {
+   "name": "The Charcoal Burners' Hut",
+   "links": [
+    {
+     "to": "vale_02",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "cynric_bed": [
+     1.15,
+     3.9
+    ],
+    "leofrun_bed": [
+     5.6,
+     1
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_cottage": {
+   "name": "Hedda's Cottage",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "hedda_bed": [
+     1.15,
+     5.4
+    ],
+    "loom": [
+     5.7,
+     2.2
+    ]
+   },
+   "labels": {
+    "loom": "at her weaving"
+   },
+   "interior": true
+  },
+  "int_cottage_b": {
+   "name": "Bram's Cottage",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      7,
+      3.5
+     ]
+    }
+   ],
+   "spots": {
+    "bram_bed": [
+     3.2,
+     0.65
+    ],
+    "hob_bed": [
+     1.15,
+     6.2
+    ],
+    "home": [
+     4.6,
+     3
+    ]
+   },
+   "labels": {
+    "home": "at home"
+   },
+   "interior": true
+  },
+  "int_dragon_lair": {
+   "name": "The Burnt Hall",
+   "links": [
+    {
+     "to": "greyspine",
+     "at": [
+      12,
+      24
+     ]
+    }
+   ],
+   "spots": {},
+   "interior": true,
+   "lairs": {
+    "dragon": [
+     [
+      12,
+      10
+     ]
+    ]
+   }
+  },
+  "int_edwin": {
+   "name": "Edwin's Hut",
+   "links": [
+    {
+     "to": "vale_01",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "edwin_bed": [
+     1.15,
+     4.6
+    ],
+    "home": [
+     3.6,
+     3.2
+    ]
+   },
+   "labels": {
+    "home": "at home"
+   },
+   "interior": true
+  },
+  "int_godric": {
+   "name": "Godric's Hut",
+   "links": [
+    {
+     "to": "vale_02",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "godric_bed": [
+     1.15,
+     4.6
+    ],
+    "home": [
+     3.6,
+     3.6
+    ]
+   },
+   "labels": {
+    "home": "at home"
+   },
+   "interior": true
+  },
+  "int_gull_aelfwine": {
+   "name": "Aelfwine's Shack",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "aelfwine_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_gull_agatha": {
+   "name": "Agatha's Cottage",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "agatha_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "at her simples, by the fire"
+   },
+   "interior": true
+  },
+  "int_gull_boatyard": {
+   "name": "Osmund's Boatyard",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      4.5,
+      9
+     ]
+    }
+   ],
+   "spots": {
+    "osmund_bed": [
+     1.15,
+     1
+    ],
+    "ysolde_bed": [
+     1.15,
+     2.6
+    ],
+    "counter": [
+     5,
+     2
+    ],
+    "bench": [
+     6.5,
+     6.4
+    ],
+    "home": [
+     3,
+     5.4
+    ],
+    "supper": [
+     6.5,
+     6.4
+    ]
+   },
+   "labels": {
+    "counter": "behind his counter",
+    "bench": "at the net bench",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_gull_bryce": {
+   "name": "The Harbourmaster's",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "bryce_bed": [
+     1.15,
+     3.9
+    ],
+    "matilda_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by the fire"
+   },
+   "interior": true
+  },
+  "int_gull_chandler": {
+   "name": "The Chandlery",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "godfrey_bed": [
+     1.15,
+     3.9
+    ],
+    "lettice_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "counter": [
+     5.6,
+     3.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "counter": "behind his counter"
+   },
+   "interior": true
+  },
+  "int_gull_hugh": {
+   "name": "Hugh's Shack",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "hugh_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_gull_tavern": {
+   "name": "The Gull",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      5.5,
+      11
+     ]
+    }
+   ],
+   "spots": {
+    "ragna_bed": [
+     1.15,
+     1
+    ],
+    "haldor_bed": [
+     1.15,
+     2.5
+    ],
+    "spare_bed": [
+     3,
+     1
+    ],
+    "hick_bed": [
+     1.15,
+     9.9
+    ],
+    "wenlock_bed": [
+     1.15,
+     8.3
+    ],
+    "bar": [
+     6.2,
+     1
+    ],
+    "serving": [
+     7,
+     4.5
+    ],
+    "fireside": [
+     2.1,
+     4.6
+    ],
+    "fire_b": [
+     2.3,
+     6.6
+    ],
+    "bar_a": [
+     5.6,
+     3.2
+    ],
+    "bar_b": [
+     7,
+     3.2
+    ],
+    "long_table": [
+     5.6,
+     6.7
+    ],
+    "long_table_b": [
+     4.4,
+     8.5
+    ],
+    "side_table": [
+     7.7,
+     6.3
+    ],
+    "side_table_b": [
+     9.5,
+     6.9
+    ],
+    "home": [
+     4,
+     4.6
+    ]
+   },
+   "labels": {
+    "bar": "behind the bar",
+    "serving": "serving",
+    "fireside": "by the fire",
+    "fire_b": "by the fire",
+    "bar_a": "at the bar",
+    "bar_b": "at the bar",
+    "long_table": "at the long table",
+    "long_table_b": "at the long table",
+    "side_table": "at the side table",
+    "side_table_b": "at the side table",
+    "home": "at home"
+   },
+   "interior": true
+  },
+  "int_gull_ulf": {
+   "name": "Ulf's Cottage",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "ulf_bed": [
+     1.15,
+     3.9
+    ],
+    "thora_bed": [
+     1.15,
+     5.5
+    ],
+    "ketil_bed": [
+     1.15,
+     7.1
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "door": [
+     4,
+     6.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "door": "selling fish at her door"
+   },
+   "interior": true
+  },
+  "int_gull_wilfred": {
+   "name": "Wilfred's Cottage",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "wilfred_bed": [
+     1.15,
+     3.9
+    ],
+    "rose_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hall": {
+   "name": "The Millbrook Arms",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      8,
+      16
+     ]
+    },
+    {
+     "to": "int_hall_chambers",
+     "at": [
+      0,
+      15.75
+     ]
+    }
+   ],
+   "spots": {
+    "bar": [
+     11,
+     1.9
+    ],
+    "serving": [
+     13.6,
+     5.2
+    ],
+    "fireside": [
+     2.1,
+     5.6
+    ],
+    "fire_b": [
+     2.3,
+     7.6
+    ],
+    "gilbert_table": [
+     12.8,
+     10.7
+    ],
+    "corner": [
+     14.3,
+     5.6
+    ],
+    "door_table": [
+     5.3,
+     10.5
+    ],
+    "long_table": [
+     4,
+     1.9
+    ],
+    "long_table_b": [
+     5.2,
+     1.9
+    ],
+    "middle_table": [
+     8.7,
+     7.3
+    ]
+   },
+   "labels": {
+    "bar": "behind the bar",
+    "serving": "serving",
+    "fireside": "by the fire",
+    "fire_b": "by the fire",
+    "gilbert_table": "at his table",
+    "corner": "in the corner by the barrels",
+    "door_table": "at the table by the door",
+    "long_table": "at the long table",
+    "long_table_b": "at the long table",
+    "middle_table": "at the middle table"
+   },
+   "interior": true
+  },
+  "int_hall_chambers": {
+   "name": "The Chambers over the Arms",
+   "links": [
+    {
+     "to": "int_hall",
+     "at": [
+      9,
+      7.5
+     ]
+    }
+   ],
+   "spots": {
+    "maud_bed": [
+     1.15,
+     7.4
+    ],
+    "annot_bed": [
+     1.15,
+     5.8
+    ],
+    "tom_bed": [
+     1.15,
+     4.2
+    ],
+    "gilbert_bed": [
+     1.15,
+     2.6
+    ],
+    "rafe_bed": [
+     1.15,
+     1
+    ],
+    "spare_bed": [
+     5.6,
+     1
+    ],
+    "hick_bed": [
+     7.4,
+     1
+    ],
+    "wenlock_bed": [
+     7.4,
+     3.3
+    ]
+   },
+   "interior": true
+  },
+  "int_hermit_cell": {
+   "name": "Brother Cuthwin's Cell",
+   "links": [
+    {
+     "to": "gull_point",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "cuthwin_bed": [
+     1.15,
+     3.9
+    ],
+    "wenlock_bed": [
+     5.6,
+     1
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ],
+    "prayer": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "prayer": "at his prayers"
+   },
+   "interior": true
+  },
+  "int_hill_apothecary": {
+   "name": "Gisela's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "gisela_bed": [
+     1.15,
+     1.2
+    ],
+    "oswin_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_armourer": {
+   "name": "Tancred's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "tancred_bed": [
+     1.15,
+     1.2
+    ],
+    "jory_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_bakery": {
+   "name": "Bennet's Bakehouse",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "bennet_bed": [
+     1.15,
+     1.2
+    ],
+    "joan_bed": [
+     1.15,
+     2.75
+    ],
+    "oven": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "oven": "at his oven",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_bowyer": {
+   "name": "Ailward's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "ailward_bed": [
+     1.15,
+     1.2
+    ],
+    "bench": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "bench": "at his bench",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_butcher": {
+   "name": "Roger's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "roger_bed": [
+     1.15,
+     1.2
+    ],
+    "avice_bed": [
+     1.15,
+     2.75
+    ],
+    "hal_bed": [
+     1.15,
+     4.3
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_clothier": {
+   "name": "Wulfrun's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "wulfrun_bed": [
+     1.15,
+     1.2
+    ],
+    "eadric_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_dairy": {
+   "name": "Merewyn's Cottage",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "merewyn_bed": [
+     1.15,
+     3.9
+    ],
+    "lucy_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_drover": {
+   "name": "Cuthred's House",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "cuthred_bed": [
+     1.15,
+     3.9
+    ],
+    "alys_bed": [
+     1.15,
+     5.5
+    ],
+    "nell_bed": [
+     1.15,
+     7.1
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_elgiva": {
+   "name": "Elgiva's House",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "elgiva_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by her fire"
+   },
+   "interior": true
+  },
+  "int_hill_forester": {
+   "name": "Wybert's Cottage",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "wybert_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_gamel": {
+   "name": "Gamel's Shack",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "gamel_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_inn": {
+   "name": "The Shepherd's Rest",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      8,
+      16
+     ]
+    },
+    {
+     "to": "int_hill_inn_chambers",
+     "at": [
+      0,
+      15.75
+     ]
+    }
+   ],
+   "spots": {
+    "bar": [
+     11,
+     1.9
+    ],
+    "kitchen": [
+     2.6,
+     6.6
+    ],
+    "serving": [
+     13.6,
+     5.2
+    ],
+    "fireside": [
+     2.1,
+     5.6
+    ],
+    "fire_b": [
+     2.3,
+     7.6
+    ],
+    "long_table": [
+     4,
+     1.9
+    ],
+    "long_table_b": [
+     5.2,
+     1.9
+    ],
+    "long_table_c": [
+     4,
+     3.7
+    ],
+    "door_table": [
+     5.3,
+     10.5
+    ],
+    "door_table_b": [
+     4,
+     12.3
+    ],
+    "window_table": [
+     12.8,
+     10.7
+    ],
+    "window_table_b": [
+     12,
+     12.5
+    ],
+    "middle_table": [
+     8.7,
+     7.3
+    ],
+    "middle_table_b": [
+     10.5,
+     7.9
+    ],
+    "bar_a": [
+     10.2,
+     4.3
+    ],
+    "bar_b": [
+     11.8,
+     4.3
+    ],
+    "bar_c": [
+     13.3,
+     4.3
+    ],
+    "corner": [
+     14.3,
+     5.6
+    ]
+   },
+   "labels": {
+    "bar": "behind the bar",
+    "kitchen": "at the cooking fire",
+    "serving": "serving",
+    "fireside": "by the fire",
+    "fire_b": "by the fire",
+    "long_table": "at the long table",
+    "long_table_b": "at the long table",
+    "long_table_c": "at the long table",
+    "door_table": "at the table by the door",
+    "door_table_b": "at the table by the door",
+    "window_table": "at the window table",
+    "window_table_b": "at the window table",
+    "middle_table": "at the middle table",
+    "middle_table_b": "at the middle table",
+    "bar_a": "at the bar",
+    "bar_b": "at the bar",
+    "bar_c": "at the bar",
+    "corner": "in the corner by the barrels"
+   },
+   "interior": true
+  },
+  "int_hill_inn_chambers": {
+   "name": "The Chambers over the Shepherd's Rest",
+   "links": [
+    {
+     "to": "int_hill_inn",
+     "at": [
+      9,
+      7.5
+     ]
+    }
+   ],
+   "spots": {
+    "swithun_bed": [
+     1.15,
+     7.4
+    ],
+    "elfleda_bed": [
+     1.15,
+     5.8
+    ],
+    "alric_bed": [
+     1.15,
+     4.2
+    ],
+    "spare_bed": [
+     5.6,
+     1
+    ],
+    "dudda_bed": [
+     1.15,
+     2.6
+    ],
+    "hick_bed": [
+     1.15,
+     1
+    ]
+   },
+   "interior": true
+  },
+  "int_hill_reeve": {
+   "name": "The Reeve's House",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "ranulf_bed": [
+     1.15,
+     3.9
+    ],
+    "emma_bed": [
+     1.15,
+     5.5
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by the fire"
+   },
+   "interior": true
+  },
+  "int_hill_shepherd": {
+   "name": "Leofwine's House",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "leofwine_bed": [
+     1.15,
+     3.9
+    ],
+    "gunhild_bed": [
+     1.15,
+     5.5
+    ],
+    "ivo_bed": [
+     1.15,
+     7.1
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_store": {
+   "name": "Rowena's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "rowena_bed": [
+     1.15,
+     1.2
+    ],
+    "odo_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_hill_tilda": {
+   "name": "Tilda's Cottage",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "tilda_bed": [
+     1.15,
+     3.9
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ],
+    "hearth": [
+     2.4,
+     1.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table",
+    "hearth": "by her fire"
+   },
+   "interior": true
+  },
+  "int_hill_tower": {
+   "name": "The Watchtower",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "edric_bed": [
+     1.15,
+     3.6
+    ],
+    "lambert_bed": [
+     1.15,
+     5.1
+    ],
+    "guardroom": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ],
+    "home": [
+     3,
+     4.6
+    ]
+   },
+   "labels": {
+    "guardroom": "in the guardroom",
+    "supper": "at the table",
+    "home": "off duty"
+   },
+   "interior": true
+  },
+  "int_hill_weaponsmith": {
+   "name": "Baldric's",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "baldric_bed": [
+     1.15,
+     1.2
+    ],
+    "hawise_bed": [
+     1.15,
+     2.75
+    ],
+    "counter": [
+     4.6,
+     2.3
+    ],
+    "home": [
+     3.4,
+     5.6
+    ],
+    "supper": [
+     5.6,
+     5.6
+    ]
+   },
+   "labels": {
+    "counter": "behind the counter",
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_holly_bush": {
+   "name": "The Holly Bush",
+   "links": [
+    {
+     "to": "hollin_wood",
+     "at": [
+      8,
+      16
+     ]
+    },
+    {
+     "to": "int_holly_bush_chambers",
+     "at": [
+      0,
+      15.75
+     ]
+    }
+   ],
+   "spots": {
+    "bar": [
+     11,
+     1.9
+    ],
+    "kitchen": [
+     2.6,
+     6.6
+    ],
+    "serving": [
+     13.6,
+     5.2
+    ],
+    "fireside": [
+     2.1,
+     5.6
+    ],
+    "fire_b": [
+     2.3,
+     7.6
+    ],
+    "long_table": [
+     4,
+     1.9
+    ],
+    "long_table_b": [
+     5.2,
+     1.9
+    ],
+    "long_table_c": [
+     4,
+     3.7
+    ],
+    "door_table": [
+     5.3,
+     10.5
+    ],
+    "door_table_b": [
+     4,
+     12.3
+    ],
+    "window_table": [
+     12.8,
+     10.7
+    ],
+    "window_table_b": [
+     12,
+     12.5
+    ],
+    "middle_table": [
+     8.7,
+     7.3
+    ],
+    "middle_table_b": [
+     10.5,
+     7.9
+    ],
+    "bar_a": [
+     10.2,
+     4.3
+    ],
+    "bar_b": [
+     11.8,
+     4.3
+    ],
+    "bar_c": [
+     13.3,
+     4.3
+    ],
+    "corner": [
+     14.3,
+     5.6
+    ]
+   },
+   "labels": {
+    "bar": "behind the bar",
+    "kitchen": "at the cooking fire",
+    "serving": "serving",
+    "fireside": "by the fire",
+    "fire_b": "by the fire",
+    "long_table": "at the long table",
+    "long_table_b": "at the long table",
+    "long_table_c": "at the long table",
+    "door_table": "at the table by the door",
+    "door_table_b": "at the table by the door",
+    "window_table": "at the window table",
+    "window_table_b": "at the window table",
+    "middle_table": "at the middle table",
+    "middle_table_b": "at the middle table",
+    "bar_a": "at the bar",
+    "bar_b": "at the bar",
+    "bar_c": "at the bar",
+    "corner": "in the corner by the barrels"
+   },
+   "interior": true
+  },
+  "int_holly_bush_chambers": {
+   "name": "The Chambers over the Holly Bush",
+   "links": [
+    {
+     "to": "int_holly_bush",
+     "at": [
+      9,
+      7.5
+     ]
+    }
+   ],
+   "spots": {
+    "wigmund_bed": [
+     1.15,
+     7.4
+    ],
+    "aediva_bed": [
+     1.15,
+     5.8
+    ],
+    "tibbe_bed": [
+     1.15,
+     4.2
+    ],
+    "dudda_road_bed": [
+     1.15,
+     2.6
+    ],
+    "hick_road_bed": [
+     1.15,
+     1
+    ],
+    "spare_bed": [
+     5.6,
+     1
+    ],
+    "elgiva_road_bed": [
+     7.2,
+     1
+    ]
+   },
+   "interior": true
+  },
+  "int_huntress": {
+   "name": "Wystan's Cottage",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "ailith_bed": [
+     1.15,
+     3.9
+    ],
+    "wystan_bed": [
+     1.15,
+     5.6
+    ],
+    "home": [
+     4.2,
+     4.8
+    ],
+    "stool": [
+     4.6,
+     3.6
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "stool": "at home, by the table"
+   },
+   "interior": true
+  },
+  "int_meresend_home": {
+   "name": "Your Cottage",
+   "links": [
+    {
+     "to": "vale_01",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "home_bed": [
+     1.15,
+     5.4
+    ],
+    "home_chest": [
+     1.2,
+     4
+    ],
+    "home_chest_b": [
+     5.6,
+     0.45
+    ]
+   },
+   "interior": true
+  },
+  "int_smithy": {
+   "name": "Osric's Cottage",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      3.5,
+      7
+     ]
+    }
+   ],
+   "spots": {
+    "kit_bed": [
+     1.15,
+     3.9
+    ],
+    "osric_bed": [
+     1.15,
+     5.6
+    ],
+    "home": [
+     4.2,
+     4.6
+    ],
+    "supper": [
+     4.2,
+     3.5
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at his dinner"
+   },
+   "interior": true
+  },
+  "int_swineherd": {
+   "name": "Huna's Cottage",
+   "links": [
+    {
+     "to": "saltwood",
+     "at": [
+      3,
+      6
+     ]
+    }
+   ],
+   "spots": {
+    "huna_bed": [
+     1.15,
+     3.9
+    ],
+    "wynflaed_bed": [
+     5.6,
+     1
+    ],
+    "home": [
+     3.6,
+     4.4
+    ],
+    "supper": [
+     3.6,
+     3.3
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "supper": "at the table"
+   },
+   "interior": true
+  },
+  "int_townhouse": {
+   "name": "The Reeve's House",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      4,
+      8
+     ]
+    }
+   ],
+   "spots": {
+    "aldous_bed": [
+     1.15,
+     6.4
+    ],
+    "home": [
+     4.8,
+     4.8
+    ],
+    "reckoning": [
+     6.6,
+     2.4
+    ]
+   },
+   "labels": {
+    "home": "at home",
+    "reckoning": "at the hundred's reckoning"
+   },
+   "interior": true
+  },
+  "north_coast": {
+   "name": "The north coast",
+   "links": [
+    {
+     "to": "hillcrest_downs_west",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "crowns_east",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "crowns",
+     "at": [
+      154,
+      158.5
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "ogre": [
+     [
+      142,
+      80
+     ]
+    ],
+    "wolf_chief": [
+     [
+      149,
+      148
+     ]
+    ],
+    "wolf": [
+     [
+      149,
+      148
+     ]
+    ],
+    "seagull": [
+     [
+      151,
+      24
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      112,
+      54
+     ]
+    ],
+    "brown_hare": [
+     [
+      128,
+      118
+     ]
+    ]
+   }
+  },
+  "pine_marsh": {
+   "name": "Pine Marsh",
+   "links": [
+    {
+     "to": "vale_02",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_north",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "saltwood",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "vale_01",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "vale_03",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "duck": [
+     [
+      36,
+      38
+     ]
+    ],
+    "river_otter": [
+     [
+      146,
+      139
+     ]
+    ],
+    "mire_toad": [
+     [
+      26,
+      150
+     ]
+    ],
+    "wisp": [
+     [
+      114,
+      62
+     ]
+    ],
+    "cave_bat": [
+     [
+      67,
+      102
+     ]
+    ],
+    "wild_boar": [
+     [
+      150,
+      9
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      12,
+      89
+     ]
+    ]
+   }
+  },
+  "reedmere": {
+   "name": "Reedmere",
+   "links": [
+    {
+     "to": "sallows",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "eastwold_south",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "ashford",
+     "at": [
+      1.5,
+      122
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "duck": [
+     [
+      67,
+      140
+     ]
+    ],
+    "river_otter": [
+     [
+      8,
+      46
+     ]
+    ],
+    "seagull": [
+     [
+      41,
+      90
+     ]
+    ],
+    "brown_hare": [
+     [
+      10,
+      142
+     ]
+    ],
+    "skylark": [
+     [
+      40,
+      123
+     ]
+    ],
+    "red_fox": [
+     [
+      43,
+      151
+     ]
+    ]
+   }
+  },
+  "rushmere_fen_east": {
+   "name": "Rushmere Fen, east",
+   "links": [
+    {
+     "to": "eastwold_north",
+     "at": [
+      29.804858462156194,
+      1.5
+     ]
+    },
+    {
+     "to": "eastwold_east",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "eastwold_south",
+     "at": [
+      158.5,
+      124.16850939513819
+     ]
+    },
+    {
+     "to": "wend_valley",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "hollin_wood",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "rushmere_fen_west",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "brigand": [
+     [
+      94,
+      14
+     ]
+    ],
+    "mire_toad": [
+     [
+      32,
+      152
+     ]
+    ],
+    "duck": [
+     [
+      130,
+      115
+     ]
+    ],
+    "wisp": [
+     [
+      12,
+      59
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      78,
+      72
+     ]
+    ]
+   }
+  },
+  "rushmere_fen_west": {
+   "name": "Rushmere Fen, west",
+   "links": [
+    {
+     "to": "hollin_wood",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "rushmere_fen_east",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "wend_valley",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "greyfells_east",
+     "at": [
+      59.40616108597284,
+      158.5
+     ]
+    },
+    {
+     "to": "greyspine_north",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "greyspine",
+     "at": [
+      1.5,
+      115
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "wisp": [
+     [
+      104,
+      44
+     ],
+     [
+      150,
+      132
+     ]
+    ],
+    "mire_toad": [
+     [
+      50,
+      9
+     ]
+    ],
+    "duck": [
+     [
+      150,
+      20
+     ]
+    ],
+    "cave_bat": [
+     [
+      147,
+      71
+     ]
+    ],
+    "brigand": [
+     [
+      42,
+      130
+     ]
+    ],
+    "brigand_crossbow": [
+     [
+      42,
+      130
+     ]
+    ]
+   }
+  },
+  "sallows": {
+   "name": "The Sallows",
+   "links": [
+    {
+     "to": "reedmere",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_east",
+     "at": [
+      117,
+      158.5
+     ]
+    },
+    {
+     "to": "ashford",
+     "at": [
+      1.5,
+      21.125743452448972
+     ]
+    },
+    {
+     "to": "gullhaven_downs_north",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "duck": [
+     [
+      74,
+      120
+     ]
+    ],
+    "river_otter": [
+     [
+      9,
+      125
+     ]
+    ],
+    "mire_toad": [
+     [
+      43,
+      148
+     ]
+    ],
+    "wisp": [
+     [
+      89,
+      151
+     ]
+    ],
+    "cave_bat": [
+     [
+      43,
+      118
+     ]
+    ],
+    "brown_hare": [
+     [
+      77,
+      8
+     ]
+    ],
+    "seagull": [
+     [
+      13,
+      32
+     ]
+    ]
+   }
+  },
+  "saltwood": {
+   "name": "Saltwood",
+   "links": [
+    {
+     "to": "int_swineherd",
+     "at": [
+      71.1,
+      84.05
+     ]
+    },
+    {
+     "to": "pine_marsh",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "saltwood_south",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "vale_03",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_west",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {
+    "swineherd": [
+     70.5,
+     82
+    ],
+    "pannage": [
+     80,
+     70
+    ],
+    "path": [
+     56,
+     82.5
+    ]
+   },
+   "labels": {
+    "pannage": "the swine-pasture in the Saltwood",
+    "path": "the Saltwood path"
+   },
+   "lairs": {
+    "pig": [
+     [
+      80,
+      70
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      149,
+      139
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      144,
+      16
+     ]
+    ],
+    "wild_boar": [
+     [
+      66,
+      150
+     ]
+    ],
+    "spider": [
+     [
+      15,
+      27
+     ]
+    ],
+    "red_fox": [
+     [
+      148,
+      80
+     ]
+    ],
+    "cougar": [
+     [
+      10,
+      81
+     ]
+    ],
+    "duck": [
+     [
+      75,
+      11
+     ]
+    ]
+   }
+  },
+  "saltwood_coast": {
+   "name": "The coast by Saltwood",
+   "links": [
+    {
+     "to": "saltwood_east",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven",
+     "at": [
+      158.5,
+      4
+     ]
+    },
+    {
+     "to": "saltwood_south",
+     "at": [
+      1.5,
+      6
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "seagull": [
+     [
+      101,
+      18
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      36,
+      9
+     ]
+    ],
+    "wild_boar": [
+     [
+      121,
+      9
+     ]
+    ],
+    "goblin": [
+     [
+      107,
+      8
+     ]
+    ],
+    "goblin_archer": [
+     [
+      107,
+      8
+     ]
+    ]
+   }
+  },
+  "saltwood_east": {
+   "name": "Saltwood, east",
+   "links": [
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "gullhaven_downs_south",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven",
+     "at": [
+      158.5,
+      116.62170624299807
+     ]
+    },
+    {
+     "to": "gullhaven",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "saltwood_coast",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "saltwood",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_south",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "red_deer_hind": [
+     [
+      64,
+      9
+     ]
+    ],
+    "wild_boar": [
+     [
+      120,
+      150
+     ]
+    ],
+    "spider": [
+     [
+      9,
+      137
+     ]
+    ],
+    "cougar": [
+     [
+      79,
+      86
+     ]
+    ],
+    "brown_hare": [
+     [
+      151,
+      26
+     ]
+    ],
+    "red_fox": [
+     [
+      109,
+      9
+     ]
+    ]
+   }
+  },
+  "saltwood_south": {
+   "name": "Saltwood, south",
+   "links": [
+    {
+     "to": "saltwood",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "saltwood_east",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_coast",
+     "at": [
+      158.5,
+      92
+     ]
+    },
+    {
+     "to": "saltwood_west",
+     "at": [
+      1.5,
+      40
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "red_deer_hind": [
+     [
+      124,
+      41
+     ]
+    ],
+    "wild_boar": [
+     [
+      76,
+      11
+     ]
+    ],
+    "spider": [
+     [
+      147,
+      9
+     ]
+    ],
+    "seagull": [
+     [
+      9,
+      63
+     ]
+    ],
+    "badger": [
+     [
+      151,
+      67
+     ]
+    ]
+   }
+  },
+  "saltwood_west": {
+   "name": "Saltwood, west",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "saltwood",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood_south",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "greyfells_coast",
+     "at": [
+      1.5,
+      18
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "red_deer_hind": [
+     [
+      103,
+      13
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      111,
+      106
+     ]
+    ],
+    "brown_hare": [
+     [
+      23,
+      41
+     ]
+    ],
+    "skylark": [
+     [
+      148,
+      55
+     ]
+    ],
+    "seagull": [
+     [
+      63,
+      77
+     ]
+    ],
+    "red_fox": [
+     [
+      92,
+      90
+     ]
+    ],
+    "badger": [
+     [
+      85,
+      14
+     ]
+    ]
+   }
+  },
+  "vale_01": {
+   "name": "Ashford Vale",
+   "links": [
+    {
+     "to": "int_meresend_home",
+     "at": [
+      25.25,
+      46.9
+     ]
+    },
+    {
+     "to": "int_edwin",
+     "at": [
+      78.1,
+      108.25
+     ]
+    },
+    {
+     "to": "greyfells_east",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "vale_02",
+     "at": [
+      158.5,
+      36
+     ]
+    },
+    {
+     "to": "pine_marsh",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "vale_03",
+     "at": [
+      94.72721177412731,
+      158.5
+     ]
+    },
+    {
+     "to": "grey_mere",
+     "at": [
+      1.5,
+      8
+     ]
+    },
+    {
+     "to": "greyfells",
+     "at": [
+      1.5,
+      144
+     ]
+    }
+   ],
+   "spots": {
+    "meresend_home": [
+     22.5,
+     46
+    ],
+    "fork_sign": [
+     97.3,
+     108.2
+    ],
+    "adder_hole": [
+     88,
+     70
+    ],
+    "fox_earth": [
+     57,
+     27
+    ],
+    "badger_sett": [
+     146,
+     62
+    ],
+    "edwin_hut": [
+     79,
+     105.5
+    ],
+    "meresend": [
+     30,
+     60
+    ],
+    "dock": [
+     72.5,
+     116
+    ],
+    "hunting": [
+     118,
+     96
+    ]
+   },
+   "labels": {
+    "meresend": "Meresend",
+    "dock": "the dock on Ashford Lake",
+    "hunting": "the pine stand"
+   },
+   "lairs": {
+    "hen": [
+     [
+      24,
+      48
+     ]
+    ],
+    "seagull": [
+     [
+      22,
+      42
+     ]
+    ],
+    "duck": [
+     [
+      76,
+      104
+     ]
+    ],
+    "river_otter": [
+     [
+      150,
+      135
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      30,
+      90
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      34,
+      84
+     ]
+    ],
+    "brown_hare": [
+     [
+      80,
+      62
+     ]
+    ],
+    "skylark": [
+     [
+      96,
+      58
+     ]
+    ],
+    "adder": [
+     [
+      86,
+      68
+     ]
+    ],
+    "red_fox": [
+     [
+      60,
+      30
+     ]
+    ],
+    "badger": [
+     [
+      142,
+      64
+     ]
+    ],
+    "wild_boar": [
+     [
+      84,
+      26
+     ]
+    ]
+   }
+  },
+  "vale_02": {
+   "name": "Greystone Pines",
+   "links": [
+    {
+     "to": "int_godric",
+     "at": [
+      66.1,
+      61.25
+     ]
+    },
+    {
+     "to": "int_charcoal_hut",
+     "at": [
+      124.1,
+      74.05
+     ]
+    },
+    {
+     "to": "wend_valley",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "ashford",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "gullhaven_downs_north",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "pine_marsh",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "greyfells_east",
+     "at": [
+      1.5,
+      35
+     ]
+    },
+    {
+     "to": "vale_01",
+     "at": [
+      1.5,
+      116
+     ]
+    }
+   ],
+   "spots": {
+    "badger_sett": [
+     128,
+     27
+    ],
+    "fox_earth": [
+     90,
+     70
+    ],
+    "godric_hut": [
+     67,
+     58.5
+    ],
+    "bear_den": [
+     138,
+     22
+    ],
+    "adder_hole": [
+     118,
+     54
+    ],
+    "charcoal_hut": [
+     123.5,
+     72
+    ],
+    "felling": [
+     52,
+     72
+    ],
+    "clamps": [
+     122.5,
+     77.5
+    ],
+    "old_road": [
+     96,
+     65.5
+    ]
+   },
+   "labels": {
+    "felling": "the woodpile in the clearing",
+    "clamps": "the charcoal clamps in Greystone Pines",
+    "old_road": "the Old Road through Greystone Pines"
+   },
+   "lairs": {
+    "goblin": [
+     [
+      72,
+      82
+     ]
+    ],
+    "goblin_swordsman": [
+     [
+      73,
+      83
+     ]
+    ],
+    "goblin_archer": [
+     [
+      70,
+      85
+     ]
+    ],
+    "goblin_shaman": [
+     [
+      69,
+      86
+     ]
+    ],
+    "wolf": [
+     [
+      118,
+      46
+     ]
+    ],
+    "spider": [
+     [
+      104,
+      118
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      110,
+      134
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      116,
+      128
+     ]
+    ],
+    "skunk": [
+     [
+      100,
+      76
+     ]
+    ],
+    "river_otter": [
+     [
+      38,
+      128
+     ]
+    ],
+    "duck": [
+     [
+      66,
+      120
+     ]
+    ],
+    "badger": [
+     [
+      124,
+      30
+     ]
+    ],
+    "brown_hare": [
+     [
+      96,
+      58
+     ]
+    ],
+    "red_fox": [
+     [
+      92,
+      72
+     ]
+    ],
+    "brigand": [
+     [
+      30,
+      74
+     ]
+    ],
+    "cougar": [
+     [
+      108,
+      32
+     ]
+    ],
+    "wild_boar": [
+     [
+      94,
+      136
+     ]
+    ],
+    "mire_toad": [
+     [
+      64,
+      128
+     ]
+    ],
+    "adder": [
+     [
+      116,
+      50
+     ]
+    ],
+    "wisp": [
+     [
+      66,
+      126
+     ]
+    ],
+    "cave_bat": [
+     [
+      62,
+      122
+     ]
+    ]
+   }
+  },
+  "vale_03": {
+   "name": "Millbrook",
+   "links": [
+    {
+     "to": "int_townhouse",
+     "at": [
+      74.15,
+      42
+     ]
+    },
+    {
+     "to": "int_hall",
+     "at": [
+      84.7,
+      31.05
+     ]
+    },
+    {
+     "to": "int_cottage",
+     "at": [
+      99.1,
+      31.25
+     ]
+    },
+    {
+     "to": "int_smithy",
+     "at": [
+      108.1,
+      30.25
+     ]
+    },
+    {
+     "to": "int_huntress",
+     "at": [
+      82.1,
+      67.25
+     ]
+    },
+    {
+     "to": "int_cottage_b",
+     "at": [
+      68.19723484172113,
+      58.47002704785692
+     ]
+    },
+    {
+     "to": "int_cave",
+     "at": [
+      29.736,
+      72
+     ]
+    },
+    {
+     "to": "vale_01",
+     "at": [
+      94.72721177412731,
+      1.5
+     ]
+    },
+    {
+     "to": "pine_marsh",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "saltwood",
+     "at": [
+      158.5,
+      120
+     ]
+    },
+    {
+     "to": "saltwood_west",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "greyfells",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "greyfells_coast",
+     "at": [
+      1.5,
+      120
+     ]
+    }
+   ],
+   "spots": {
+    "townhouse": [
+     70,
+     42
+    ],
+    "hall": [
+     83.5,
+     28.5
+    ],
+    "cottage_a": [
+     100,
+     28.5
+    ],
+    "smithy": [
+     109,
+     27.5
+    ],
+    "huntress": [
+     83,
+     64.5
+    ],
+    "cottage_b": [
+     66.89,
+     55.89
+    ],
+    "barn": [
+     111,
+     44.5
+    ],
+    "paddock_gate": [
+     118,
+     45
+    ],
+    "cave_mountain": [
+     24,
+     72
+    ],
+    "fox_earth": [
+     77,
+     18
+    ],
+    "square": [
+     88,
+     43
+    ],
+    "well": [
+     91.5,
+     48
+    ],
+    "market": [
+     84,
+     47.5
+    ],
+    "play": [
+     85,
+     40
+    ],
+    "forge": [
+     104.5,
+     35.5
+    ],
+    "forge_yard": [
+     102,
+     37.5
+    ],
+    "paddock": [
+     115.5,
+     45
+    ],
+    "fence": [
+     116.5,
+     51
+    ],
+    "pigs": [
+     100,
+     57
+    ],
+    "hides": [
+     77.5,
+     66
+    ],
+    "porch": [
+     85.2,
+     68.4
+    ]
+   },
+   "labels": {
+    "square": "the square",
+    "well": "the well",
+    "market": "his pack in the square",
+    "play": "playing in the square",
+    "forge": "the forge",
+    "forge_yard": "the forge yard",
+    "paddock": "the paddock gate",
+    "fence": "the paddock fence",
+    "pigs": "the pigs below the barn",
+    "hides": "her drying racks by the meadow",
+    "porch": "the bench by his door"
+   },
+   "lairs": {
+    "riding_horse": [
+     [
+      124,
+      41
+     ]
+    ],
+    "draft_horse": [
+     [
+      129,
+      49
+     ]
+    ],
+    "donkey": [
+     [
+      123,
+      51
+     ]
+    ],
+    "hen": [
+     [
+      93,
+      33
+     ]
+    ],
+    "farm_dog": [
+     [
+      86,
+      48
+     ]
+    ],
+    "red_fox": [
+     [
+      78,
+      21
+     ]
+    ],
+    "barn_cat": [
+     [
+      106,
+      53
+     ]
+    ],
+    "pig": [
+     [
+      100,
+      58
+     ]
+    ],
+    "milk_cow": [
+     [
+      84,
+      82
+     ]
+    ],
+    "sheep": [
+     [
+      104,
+      76
+     ]
+    ],
+    "goat": [
+     [
+      46,
+      46
+     ]
+    ],
+    "brown_hare": [
+     [
+      70,
+      112
+     ]
+    ],
+    "skylark": [
+     [
+      110,
+      96
+     ]
+    ],
+    "giant_rat": [
+     [
+      112,
+      58
+     ]
+    ],
+    "wolf": [
+     [
+      120,
+      110
+     ]
+    ]
+   }
+  },
+  "wealds": {
+   "name": "The Wealds",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      82,
+      1.5
+     ]
+    },
+    {
+     "to": "grey_mere",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "greyfells",
+     "at": [
+      158.5,
+      118
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "goblin_chief": [
+     [
+      135,
+      30
+     ]
+    ],
+    "goblin": [
+     [
+      135,
+      30
+     ]
+    ],
+    "goblin_archer": [
+     [
+      135,
+      30
+     ]
+    ],
+    "goblin_swordsman": [
+     [
+      135,
+      30
+     ]
+    ],
+    "goblin_shaman": [
+     [
+      135,
+      30
+     ]
+    ],
+    "red_deer_hind": [
+     [
+      92,
+      15
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      143,
+      65
+     ]
+    ],
+    "wild_boar": [
+     [
+      111,
+      56
+     ]
+    ],
+    "brown_bear": [
+     [
+      151,
+      40
+     ]
+    ],
+    "seagull": [
+     [
+      148,
+      112
+     ]
+    ]
+   }
+  },
+  "wend_valley": {
+   "name": "The Wend valley",
+   "links": [
+    {
+     "to": "rushmere_fen_east",
+     "at": [
+      80,
+      1.5
+     ]
+    },
+    {
+     "to": "eastwold_south",
+     "at": [
+      158.5,
+      40
+     ]
+    },
+    {
+     "to": "ashford",
+     "at": [
+      158.5,
+      122
+     ]
+    },
+    {
+     "to": "vale_02",
+     "at": [
+      80,
+      158.5
+     ]
+    },
+    {
+     "to": "rushmere_fen_west",
+     "at": [
+      1.5,
+      40
+     ]
+    },
+    {
+     "to": "greyfells_east",
+     "at": [
+      1.5,
+      122
+     ]
+    }
+   ],
+   "spots": {},
+   "lairs": {
+    "red_deer_hind": [
+     [
+      114,
+      140
+     ]
+    ],
+    "red_deer_stag": [
+     [
+      147,
+      18
+     ]
+    ],
+    "river_otter": [
+     [
+      10,
+      111
+     ]
+    ],
+    "mire_toad": [
+     [
+      41,
+      11
+     ]
+    ],
+    "wolf": [
+     [
+      110,
+      67
+     ]
+    ],
+    "wild_boar": [
+     [
+      144,
+      93
+     ]
+    ],
+    "red_fox": [
+     [
+      56,
+      148
+     ]
+    ],
+    "brown_hare": [
+     [
+      73,
+      102
+     ]
+    ]
+   }
+  }
+ }
+}

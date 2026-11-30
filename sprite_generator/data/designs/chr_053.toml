@@ -1,0 +1,53 @@
+# Brigand crossbowman: a stocky outlaw in a dented kettle hat, a padded gambeson, a woad-blue
+# hood, leather bracers, a bolt case at the hip, and a heavy wooden crossbow with a steel prod.
+extends = "chr_052"
+remove_parts = ["sword", "off_dagger", "face_scarf", "vest", "sleeves"]
+
+[materials]
+hood = "#3e4c62"        # woad blue
+hood_lining = "#2c3648"
+gambeson = "#a89a7a"    # undyed padded linen
+wood = "#7a5a3a"
+linen = "#d8ccae"
+
+[[parts]]
+type = "helmet"
+material = "iron"
+rim = "iron"
+nasal = false
+brim = 1.5
+
+[[parts]]
+type = "tunic"
+material = "gambeson"
+hem = "leather"
+
+[[parts]]
+type = "sleeves"
+material = "gambeson"
+
+[[parts]]
+type = "bracer"
+material = "leather"
+strap = "iron"
+
+[[parts]]
+type = "pouch"
+side = "right"
+material = "leather"
+tie = "iron"
+
+[[parts]]
+type = "crossbow"
+material = "wood"
+prod = "iron"
+string = "linen"
+
+[variants.madder]
+hood = "#6e3a30"
+hood_lining = "#4a2a24"
+
+[variants.walnut]
+hood = "#5a4634"
+hood_lining = "#3e3024"
+skin = "#8c5a3e"

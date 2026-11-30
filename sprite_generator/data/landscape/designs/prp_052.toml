@@ -1,0 +1,29 @@
+# Spruce: a dense, dark, narrow cone right down to the ground, its tiers hung with drooping branchlets.
+generator = "conifer"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.25
+fade_behind = true
+
+[materials]
+scar = "resin_wood"
+bark = "oak_bark"
+needles = "spruce_needles"
+
+[params]
+height = [3.0, 6.5]
+trunk_radius = [0.1, 0.18]
+first_tier = [0.15, 0.35]   # the skirt sweeps the ground
+tiers = [8, 11]
+base_radius = [1.1, 1.7]
+top_radius = 0.15
+droop = [0.3, 0.45]
+ragged = [0.2, 0.3]
+spikes_per_m = 11   # many narrow boughs to a tier
+fringe = [0.25, 0.4]   # branchlets hanging from each tier's edge
+sway = 0.06
+
+[states.grown]
+
+[states.picked]          # foraged: the low boughs stripped of needles and the trunk blazed for resin
+scars = 3
+bare_tiers = 2

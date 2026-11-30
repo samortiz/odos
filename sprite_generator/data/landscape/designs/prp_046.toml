@@ -1,0 +1,31 @@
+# Alder: dark, conical, the tree of riverbanks.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.18
+fade_behind = true
+
+[materials]
+scar = "stripped_wood"
+bark = "grey_bark"
+leaves = "alder_leaves"
+
+[params]
+height = [4.0, 6.0]
+trunk_height = [1.0, 1.4]
+trunk_radius = [0.12, 0.17]
+lean_deg = [1, 6]
+limbs = [5, 6]
+limb_length = [0.8, 1.1]
+limb_rise_deg = [30, 45]
+crown_radius = [1.3, 1.7]
+clump_radius = [0.38, 0.48]
+clumps = [22, 28]
+crown_base = [1.1, 1.5]
+
+[options]
+crown = "cone"
+
+[states.grown]
+
+[states.picked]          # foraged: bark peeled and the trunk tapped
+scars = 3

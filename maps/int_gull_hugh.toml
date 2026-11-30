@@ -1,0 +1,58 @@
+# Hugh the salter's shack down toward the harbour (place gull_hugh): one bed, barrels of salt
+# and brine, and the smoke of his racks in everything.
+interior = true
+name = "Hugh's Shack"
+size = 6
+seed = 6309
+floor = "floorboards"
+walls = "prp_014"
+start = [3, 4.6]
+
+[[door]]
+at = [3, 6]
+to = "gullhaven"
+place = "gull_hugh"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.6]
+yaw = 0
+
+[[place]]
+id = "hugh_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4, 2.4]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4, 3.3]
+yaw = 0
+
+[[place]]                       # brine
+asset = "prp_023"
+at = [5, 0.6]
+
+[[place]]                       # salt
+asset = "prp_023"
+at = [5.3, 1.5]
+
+[[view]]
+name = "room"
+at = [3, 3]
+
+[[spot]]
+name = "home"
+at = [3.6, 4.4]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [3.6, 3.3]
+face = "ne"
+label = "at the table"

@@ -1,0 +1,19 @@
+# Roseroot: stout waxy stems with yellow heads.
+generator = "leafy_stems"
+decor = true
+
+[materials]
+stem = "sea_kale"
+leaf = "sea_kale"
+head = "flower_yellow"
+
+[params]
+stems = [5, 8]
+height = [0.18, 0.28]
+spread = [0.1, 0.16]
+lean_deg = [5, 20]
+leaf_pairs = 4
+leaf_length = [0.06, 0.08]
+leaf_width = 0.04
+heads = [3, 6]
+head_size = 0.035

@@ -1,0 +1,27 @@
+# Mullein: grey felt leaves, a stout yellow spike. Standing.
+generator = "rosette"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+leaf = "mullein_leaf"
+stem = "mullein_leaf"
+spike = "flower_yellow"
+
+[params]
+leaves = [7, 10]
+leaf_length = [0.32, 0.44]
+leaf_width = 0.15
+leaf_rise_deg = [15, 35]
+spikes = 1
+spike_height = [1.0, 1.5]
+spike_length = 0.55
+bells = 14
+bell_size = 0.045
+taper = 0.4
+
+[states.grown]
+
+[states.picked]          # foraged: the flower spike stripped and some leaves picked
+drop_spike = 1
+strip = 0.35

@@ -1,0 +1,65 @@
+# Osric the smith's cottage in Millbrook (vale_03, place smithy), above his forge yard. He and
+# his boy Kit; Kit's mother died bearing him. Two beds, a hearth, a table, and iron
+# everywhere it shouldn't be.
+interior = true
+name = "Osric's Cottage"
+size = 7
+seed = 5131
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "vale_03"
+place = "smithy"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]                       # Kit's
+id = "kit_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "osric_bed"
+asset = "prp_019"
+at = [1.15, 5.6]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # scrap iron he means to sort
+asset = "prp_024"
+at = [6.3, 0.7]
+
+[[place]]
+asset = "prp_023"
+at = [5.5, 0.6]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]                        # at the table, on the bench: dinner
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at his dinner"

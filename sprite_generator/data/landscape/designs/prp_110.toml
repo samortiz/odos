@@ -1,0 +1,13 @@
+# Soft rush: a tight clump of thin upright dark stems.
+generator = "grass_tuft"
+decor = true
+outline = false
+
+[materials]
+blade = "rush"
+
+[params]
+blades = [30, 44]
+height = [0.5, 0.8]
+spread = [0.06, 0.11]
+lean_deg = [6, 20]

@@ -1,0 +1,45 @@
+# Townhouse: stone ground floor, a jettied timber upper floor, shingle roof, a chimney.
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 7]
+
+[materials]
+wall = "whitewash"
+frame = "timber_frame"
+stone = "rubble"
+roof = "shingle"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+mortar = "lime_mortar"
+chimney = "brick"
+chimney_alt = "brick_alt"
+roof_alt = "shingle_alt"
+roof_line = "timber_frame"
+
+[params]
+width = 4.0
+depth = 6.2
+storeys = 2
+storey_height = 2.5
+plinth = 0.25
+jetty = 0.4
+roof_pitch_deg = [46, 50]
+overhang = 0.4
+windows = 2
+
+[options]
+masonry = "rubble"
+chimney_style = "brick"
+plinth_style = "rubble"
+kit = "mixed"
+roof = "gable"
+roof_kind = "shingle"
+ridge = "y"
+chimney = "left"
+doors = [{ wall = "front", offset = 1.2 }]
+dressing = [{ type = "barrel", wall = "front", offset = -1.6 }]

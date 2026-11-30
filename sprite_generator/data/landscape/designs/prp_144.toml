@@ -1,0 +1,18 @@
+# Herb Paris: four leaves in a cross, one black berry.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "nettle"
+stem = "weed_leaf"
+head = "berry_black"
+
+[params]
+leaves = 4
+leaf_length = [0.1, 0.13]
+leaf_width = 0.07
+leaf_rise_deg = [8, 18]
+leaf_droop = 0.1
+heads = 1
+head_height = [0.18, 0.22]
+head_size = 0.045

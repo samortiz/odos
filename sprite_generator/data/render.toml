@@ -1,0 +1,2307 @@
+# RENDER SETTINGS: the technical settings shared by every character.
+#
+# Each character's entry (name, state, sprite sheet, animation set) lives in pipeline.toml.
+# The camera angle, light, outline, and grain shared with the landscape are in look.toml.
+# Changing a value here affects every character the next time it is built.
+# See README.md for what to run.
+
+# ---------------------------------------------------------------------------
+# Sprite output
+# ---------------------------------------------------------------------------
+[sprite]
+size = 128                # final frame size in pixels
+render_size = 512         # Blender render size before reducing to pixel art
+# Screen compass, clockwise from facing the viewer; the sheet rows follow this order.
+directions = ["s", "sw", "w", "nw", "n", "ne", "e", "se"]
+
+# ---------------------------------------------------------------------------
+# Character framing. The camera angle, light, outline, and material grain are shared with
+# the landscape assets and live in look.toml.
+# ---------------------------------------------------------------------------
+[camera]
+ortho_scale = 2.35        # world units visible across the frame
+target_z = 0.92           # height the camera looks at
+
+# ---------------------------------------------------------------------------
+# Follow-through on loose gear
+# ---------------------------------------------------------------------------
+[follow]
+pack_gain = 170
+tail_gain = 450           # loose gear on the head (unused while the Explorer has no hood)
+max_pack_deg = 9
+max_tail_deg = 24
+
+# ---------------------------------------------------------------------------
+# Animation library and sets: which clips a character gets.
+# ---------------------------------------------------------------------------
+[animation]
+library = "assets/quaternius_ual1/UAL1_Standard.glb"
+
+# Each set is a character's animation collection and its state machine.
+#   on    = events a looping state accepts, as event = "next state"
+#   next  = where a one-shot animation goes when it finishes (it ignores events until then)
+#   loop  = false marks a one-shot animation
+#   mode  = how it is built: locomotion (default), armed, draw, sheathe, or combat
+#   terminal = true for a one-shot that never ends, such as death
+#   travel = 0 to 1, shortens how far a combat animation moves across the floor
+# Sheet rows follow this order, and idle must come first.
+[animation_sets.humanoid_sword]
+initial = "idle"
+
+[animation_sets.humanoid_sword.animations.idle]
+action = "Idle_Loop"
+frames = 6
+stance = "exploring"
+on = { walk = "walk", run = "run", draw = "draw", crouch = "crouch", hurt = "hurt", die = "death", fish = "fish", kneel = "kneel", sit = "sit" }
+
+[animation_sets.humanoid_sword.animations.walk]
+action = "Walk_Loop"
+frames = 8
+stance = "exploring"
+on = { stop = "idle", run = "run", draw = "draw", crouch = "crouch_walk", hurt = "hurt", die = "death" }
+
+[animation_sets.humanoid_sword.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+stance = "exploring"
+on = { stop = "idle", walk = "walk", draw = "draw", crouch = "crouch_walk", hurt = "hurt", die = "death" }
+
+[animation_sets.humanoid_sword.animations.draw]
+action = "Sword_Idle"
+frames = 8
+mode = "draw"
+duration = 0.8
+loop = false
+stance = "transition"
+next = "guard"
+
+[animation_sets.humanoid_sword.animations.guard]
+action = "Sword_Idle"
+frames = 6
+mode = "combat"
+stance = "combat"
+on = { walk = "walk_armed", run = "run_armed", attack = "swing", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed", chop = "chop", stab = "stab", punch = "punch", staff = "guard_staff", bow = "guard_bow", greatsword = "guard_greatsword" }
+
+[animation_sets.humanoid_sword.animations.walk_armed]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "guard", run = "run_armed", attack = "swing", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.run_armed]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "guard", walk = "walk_armed", attack = "swing", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.swing]
+action = "Sword_Attack"
+frames = 12
+mode = "combat"
+loop = false
+stance = "combat"
+next = "guard"
+
+# One attack per kind of weapon. The game picks a weapon's states by aliasing (src/defs.ts,
+# WEAPONS): with an axe, "swing" plays chop; with a staff, "guard" plays guard_staff. The
+# events from guard here only make each state reachable for the state machine's checks.
+# Keys are in arm lengths from the shoulder, facing -Y, the weapon side at -X (see
+# Combat.strike in scripts/sword.py).
+[animation_sets.humanoid_sword.animations.chop]          # axe: up over the head, then down
+action = "Sword_Attack"
+frames = 12
+mode = "strike"
+loop = false
+stance = "combat"
+next = "guard"
+keys = [[0.28, [-0.25, 0.2, 0.85], [0, 0.6, 0.8]],
+        [0.42, [-0.2, -0.1, 0.9], [0, -0.25, 1.0]],
+        [0.52, [-0.15, -0.8, 0.05], [0, -0.95, -0.3]],
+        [0.62, [-0.1, -0.55, -0.45], [0, -0.5, -0.85]]]
+
+[animation_sets.humanoid_sword.animations.stab]          # dagger: drawn back to the hip, thrust
+action = "Sword_Idle"
+frames = 10
+mode = "strike"
+loop = false
+stance = "combat"
+next = "guard"
+keys = [[0.15, [-0.35, 0.1, -0.5], [0, -1, 0.3]],
+        [0.38, [0.0, -0.99, -0.1], [0.1, -1, -0.05]],
+        [0.52, [0.0, -0.95, -0.1], [0.1, -1, -0.05]],
+        [0.78, [-0.3, -0.3, -0.55], [0, -1, 0.4]]]
+
+[animation_sets.humanoid_sword.animations.guard_staff]   # staff: held near the butt in both
+action = "Sword_Idle"                                    # hands, low at the weapon hip, the
+frames = 6                                               # long end raised toward the foe
+mode = "strike"
+hold = true
+keys = [[0, [0.05, -0.5, -0.8], [0.15, -0.8, 0.55]], [1, [0.05, -0.5, -0.8], [0.15, -0.8, 0.55]]]
+two_hands = 0.16
+stance = "combat"
+on = { walk = "walk_armed", run = "run_armed", attack = "staff_swing", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.staff_swing]   # held at the end: drawn back past the
+action = "Sword_Attack"                                  # weapon shoulder, then swept round
+frames = 12                                              # at full stretch across the front
+mode = "strike"
+loop = false
+hold = true
+keys = [[0.0, [0.05, -0.5, -0.8], [0.15, -0.8, 0.55]],
+        [0.28, [-0.3, -0.05, -0.2], [-0.8, 0.55, 0.05]],
+        [0.46, [-0.05, -0.85, -0.3], [-0.45, -0.9, 0.05]],
+        [0.58, [0.3, -0.85, -0.35], [0.45, -0.9, 0.0]],
+        [0.74, [0.6, -0.4, -0.45], [0.95, 0.05, -0.1]],
+        [1.0, [0.05, -0.5, -0.8], [0.15, -0.8, 0.55]]]
+two_hands = 0.16
+stance = "combat"
+next = "guard_staff"
+
+[animation_sets.humanoid_sword.animations.guard_greatsword]   # two-handed sword: both fists on the
+action = "Sword_Idle"                                         # long grip before the belly, the
+frames = 6                                                    # blade raised forward
+mode = "strike"
+hold = true
+keys = [[0, [0.3, -0.55, -0.7], [0.1, -0.55, 0.85]], [1, [0.3, -0.55, -0.7], [0.1, -0.55, 0.85]]]
+two_hands = 0.13
+stance = "combat"
+on = { walk = "walk_armed", run = "run_armed", attack = "greatsword_swing", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.greatsword_swing]   # up over the weapon shoulder, then
+action = "Sword_Attack"                                       # a long diagonal cut down across
+frames = 12                                                   # the front, ending low on the
+mode = "strike"                                               # off side
+loop = false
+hold = true
+duration = 1.05
+keys = [[0.0, [0.3, -0.55, -0.7], [0.1, -0.55, 0.85]],
+        [0.3, [-0.05, -0.2, 0.15], [-0.35, 0.75, 0.55]],
+        [0.48, [0.15, -0.9, -0.05], [0.1, -0.95, 0.3]],
+        [0.6, [0.4, -0.75, -0.45], [0.55, -0.7, -0.45]],
+        [0.76, [0.6, -0.35, -0.7], [0.75, 0.1, -0.65]],
+        [1.0, [0.3, -0.55, -0.7], [0.1, -0.55, 0.85]]]
+two_hands = 0.13
+stance = "combat"
+next = "guard_greatsword"
+
+[animation_sets.humanoid_sword.animations.guard_bow]     # bow held low and upright at the side
+action = "Sword_Idle"
+frames = 6
+mode = "strike"
+hold = true
+keys = [[0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]], [1, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
+stance = "combat"
+on = { walk = "walk_armed", run = "run_armed", attack = "shoot", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.shoot]         # raise the bow, draw, loose, lower
+action = "Sword_Idle"
+frames = 12
+mode = "strike"
+loop = false
+hold = true
+duration = 1.2
+keys = [[0.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]],
+        [0.25, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [0.75, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [1.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
+off_keys = [[0.0, [0.25, -0.1, -0.9]],
+            [0.25, [-0.72, -0.88, 0.06]],
+            [0.5, [-0.5, -0.2, 0.2]],
+            [0.58, [-0.5, -0.18, 0.2]],
+            [0.65, [-0.35, 0.1, 0.28]],
+            [1.0, [0.25, -0.1, -0.9]]]
+stance = "combat"
+next = "guard_bow"
+
+[animation_sets.humanoid_sword.animations.punch]         # bare hands
+action = "Punch_Cross"
+frames = 8
+mode = "combat"
+loop = false
+stance = "combat"
+next = "guard"
+
+[animation_sets.humanoid_sword.animations.sheathe]
+action = "Sword_Idle"
+frames = 8
+mode = "sheathe"
+duration = 0.8
+loop = false
+stance = "transition"
+next = "idle"
+
+# Hit and death, once with the sword in its scabbard and once with it drawn, so the sword
+# stays where it was. weapon = "sheathed" keeps a scabbarded weapon out of the hand.
+[animation_sets.humanoid_sword.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+weapon = "sheathed"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.humanoid_sword.animations.hurt_armed]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "guard"
+
+[animation_sets.humanoid_sword.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+weapon = "sheathed"
+loop = false
+terminal = true
+travel = 0.25       # shortens the fall so the body stays inside the frame
+fit = true          # and centres the fallen body over its ground point
+stance = "dead"
+
+[animation_sets.humanoid_sword.animations.death_armed]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+fit = true
+stance = "dead"
+
+# Trades (src/game.ts): fishing, with a rod held out in both hands (the "rod" layer shows it),
+# and kneeling to butcher or skin a carcass.
+[animation_sets.humanoid_sword.animations.fish]
+action = "Idle_Loop"
+frames = 8
+mode = "strike"
+hold = true
+duration = 2.4
+keys = [[0.0, [0.12, -0.62, -0.42], [0.08, -0.62, 0.78]],
+        [0.5, [0.12, -0.64, -0.38], [0.08, -0.68, 0.73]],
+        [1.0, [0.12, -0.62, -0.42], [0.08, -0.62, 0.78]]]
+two_hands = 0.3
+stance = "working"
+on = { stop = "idle", walk = "walk", run = "run", draw = "draw", hurt = "hurt", die = "death" }
+
+[animation_sets.humanoid_sword.animations.kneel]
+action = "Fixing_Kneeling"
+span = [0.2, 0.8]   # the kneeling middle of the clip: it starts and ends standing
+frames = 8
+weapon = "sheathed"
+stance = "working"
+on = { stop = "idle", walk = "walk", run = "run", draw = "draw", hurt = "hurt", die = "death" }
+
+# Seated on a stool or bench (companions at the Arms), quiet or talking; the sword stays sheathed.
+[animation_sets.humanoid_sword.animations.sit]
+action = "Sitting_Idle_Loop"
+frames = 6
+stance = "resting"
+on = { stand = "idle", talk = "sit_talk", walk = "walk", run = "run", draw = "draw", hurt = "hurt", die = "death" }
+
+[animation_sets.humanoid_sword.animations.sit_talk]
+action = "Sitting_Talking_Loop"
+frames = 8
+stance = "resting"
+on = { stop = "sit", stand = "idle", walk = "walk", run = "run", draw = "draw", hurt = "hurt", die = "death" }
+
+# Sneaking (C): crouched, slow and quiet. Animals notice and monsters aggro from half as far.
+# Drawing the sword or running stands up.
+[animation_sets.humanoid_sword.animations.crouch]
+action = "Crouch_Idle_Loop"
+frames = 6
+stance = "sneaking"
+on = { walk = "crouch_walk", run = "run", stand = "idle", draw = "draw", hurt = "hurt", die = "death" }
+
+[animation_sets.humanoid_sword.animations.crouch_walk]
+action = "Crouch_Fwd_Loop"
+frames = 8
+stance = "sneaking"
+on = { stop = "crouch", walk = "crouch_walk", run = "run", stand = "walk", draw = "draw", hurt = "hurt", die = "death" }
+
+# The explorer on horseback (chr_033). The game plays the ride states over the horse's own
+# sheet, frame for frame with the horse's idle, walk and run (8 frames each, like these).
+# seat is the hips' place (x, forward is -y, height), feet the stirrups (out, forward of the
+# seat, height), hands the reins (out, forward, up from the hips), all in metres; see
+# Combat.ride in scripts/sword.py. Standing idle comes first, as every set needs it.
+[animation_sets.rider]
+initial = "idle"
+
+[animation_sets.rider.animations.idle]
+action = "Idle_Loop"
+frames = 6
+stance = "exploring"
+on = { ride = "ride" }
+
+[animation_sets.rider.animations.ride]          # sitting the horse at a stand
+action = "Idle_Loop"
+frames = 6
+mode = "ride"
+seat = [0, -0.11, 1.74]
+feet = [0.3, -0.12, 1.12]
+hands = [0.1, -0.42, 0.03]
+lean_deg = 3
+duration = 2.4
+stance = "riding"
+on = { walk = "ride_walk", run = "ride_run", stop = "idle" }
+
+[animation_sets.rider.animations.ride_walk]     # at a walk: a gentle rock, twice a stride
+action = "Idle_Loop"
+frames = 8
+mode = "ride"
+seat = [0, -0.11, 1.74]
+feet = [0.3, -0.12, 1.12]
+hands = [0.1, -0.43, 0.04]
+lean_deg = 5
+bob = 0.025
+bobs = 2
+duration = 1.38
+stance = "riding"
+on = { stop = "ride", run = "ride_run" }
+
+[animation_sets.rider.animations.ride_run]      # at a gallop: up out of the saddle, leaning in
+action = "Idle_Loop"
+frames = 8
+mode = "ride"
+seat = [0, -0.14, 1.78]
+feet = [0.3, -0.1, 1.12]
+hands = [0.1, -0.5, 0.08]
+lean_deg = 24
+bob = 0.06
+bobs = 1
+duration = 0.69
+stance = "riding"
+on = { stop = "ride", walk = "ride_walk" }
+
+[animation_sets.goblin_club]
+initial = "idle"
+
+[animation_sets.goblin_club.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_club.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_club.animations.attack]
+action = "Punch_Cross"   # the body's step into the blow; the club arm is generated
+frames = 12
+mode = "smash"           # overhead club blow: up over the head, then down in front
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.goblin_club.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.goblin_club.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25       # shortens the fall so the body stays inside the frame
+stance = "dead"
+
+# Townsfolk: unarmed humans who go about the village. talk and work are idle acts (the game
+# plays one now and then, then sends stop); run is for fleeing.
+[animation_sets.villager]
+initial = "idle"
+
+[animation_sets.villager.animations.idle]
+action = "Idle_Loop"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", talk = "talk", work = "work", sit = "sit", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.walk]
+action = "Walk_Loop"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.talk]   # chatting, with hand gestures
+action = "Idle_Talking_Loop"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.work]   # kneeling to mend or tend something on the ground
+action = "Fixing_Kneeling"
+span = [0.2, 0.8]
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.sit]    # seated on a stool or bench (the seat is the game's prop)
+action = "Sitting_Idle_Loop"
+frames = 6
+stance = "calm"
+on = { stand = "idle", talk = "sit_talk", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.sit_talk]   # seated, talking with gestures
+action = "Sitting_Talking_Loop"
+frames = 8
+stance = "calm"
+on = { stop = "sit", stand = "idle", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.villager.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+fit = true          # centres the fallen body over its ground point
+stance = "dead"
+
+# ---------------------------------------------------------------------------
+# Palettes: four colour bands per material, dark to light.
+# ---------------------------------------------------------------------------
+# Four-legged beasts. Motions are generated by scripts/quadruped.py, not taken from the
+# humanoid library, so every animation uses mode = "procedural" and names a motion as its
+# action: idle, walk, trot, gallop, bite, flinch, or collapse.
+[animation_sets.beast]
+initial = "idle"
+
+[animation_sets.beast.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "prowling"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.beast.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "prowling"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.beast.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.beast.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.beast.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.beast.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Grazing animals (horses, cattle, sheep, pigs, deer): no attack, and a graze loop.
+[animation_sets.grazer]
+initial = "idle"
+
+[animation_sets.grazer.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", trot = "trot", run = "run", graze = "graze", hurt = "hurt", die = "death" }
+
+[animation_sets.grazer.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", trot = "trot", run = "run", graze = "graze", hurt = "hurt", die = "death" }
+
+[animation_sets.grazer.animations.trot]
+action = "trot"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.grazer.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", trot = "trot", hurt = "hurt", die = "death" }
+
+[animation_sets.grazer.animations.graze]
+action = "graze"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", trot = "trot", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.grazer.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.grazer.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Horned grazers (goats, stags): the grazer set plus a head-butt when cornered.
+[animation_sets.horned]
+initial = "idle"
+
+[animation_sets.horned.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", trot = "trot", run = "run", graze = "graze", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.horned.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", trot = "trot", run = "run", graze = "graze", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.horned.animations.trot]
+action = "trot"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.horned.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", trot = "trot", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.horned.animations.graze]
+action = "graze"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", trot = "trot", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.horned.animations.attack]
+action = "butt"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.horned.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.horned.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Small wild animals that only flee: no attack.
+# Deer: as grazer and horned, but they run with a long bounding leap ("spring").
+[animation_sets.deer]
+initial = "idle"
+
+[animation_sets.deer.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", trot = "trot", run = "run", graze = "graze", hurt = "hurt", die = "death" }
+
+[animation_sets.deer.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", trot = "trot", run = "run", graze = "graze", hurt = "hurt", die = "death" }
+
+[animation_sets.deer.animations.trot]
+action = "trot"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.deer.animations.run]
+action = "spring"
+mode = "procedural"
+frames = 12
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", trot = "trot", hurt = "hurt", die = "death" }
+
+[animation_sets.deer.animations.graze]
+action = "graze"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", trot = "trot", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.deer.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.deer.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Horned grazers (goats, stags): the grazer set plus a head-butt when cornered.
+
+[animation_sets.deer_horned]
+initial = "idle"
+
+[animation_sets.deer_horned.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", trot = "trot", run = "run", graze = "graze", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.deer_horned.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", trot = "trot", run = "run", graze = "graze", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.deer_horned.animations.trot]
+action = "trot"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.deer_horned.animations.run]
+action = "spring"
+mode = "procedural"
+frames = 12
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", trot = "trot", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.deer_horned.animations.graze]
+action = "graze"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", trot = "trot", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.deer_horned.animations.attack]
+action = "butt"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.deer_horned.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.deer_horned.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Small wild animals that only flee: no attack.
+
+[animation_sets.critter]
+initial = "idle"
+
+[animation_sets.critter.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.critter.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.critter.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", hurt = "hurt", die = "death" }
+
+[animation_sets.critter.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.critter.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Birds (avian bodies). bird flies: take_off leads to the fly loop, land returns to the
+# ground, and a bird killed in flight falls (death_flying). fowl stays on the ground.
+[animation_sets.bird]
+initial = "idle"
+
+[animation_sets.bird.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", peck = "peck", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.bird.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", peck = "peck", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.bird.animations.run]
+action = "run"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.bird.animations.peck]
+action = "peck"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "calm"
+next = "idle"
+
+[animation_sets.bird.animations.take_off]
+action = "take_off"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "flying"
+next = "fly"
+
+[animation_sets.bird.animations.fly]
+action = "fly"
+mode = "procedural"
+frames = 8
+stance = "flying"
+on = { land = "land", die = "death_flying" }
+
+[animation_sets.bird.animations.land]
+action = "land"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "flying"
+next = "idle"
+
+[animation_sets.bird.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.bird.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "dead"
+terminal = true
+
+[animation_sets.bird.animations.death_flying]
+action = "fall"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "dead"
+terminal = true
+
+[animation_sets.fowl]
+initial = "idle"
+
+[animation_sets.fowl.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", peck = "peck", hurt = "hurt", die = "death" }
+
+[animation_sets.fowl.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", peck = "peck", hurt = "hurt", die = "death" }
+
+[animation_sets.fowl.animations.run]
+action = "run"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", hurt = "hurt", die = "death" }
+
+[animation_sets.fowl.animations.peck]
+action = "peck"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "calm"
+next = "idle"
+
+[animation_sets.fowl.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.fowl.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "dead"
+terminal = true
+
+# Water animals. swim plays while the game has the body in water: "swim" enters it from the
+# ground states, "leave" returns to idle on reaching land. The game draws a swimmer sunk to
+# its body's float_depth, so only the floating part shows.
+[animation_sets.waterbird]
+initial = "idle"
+
+[animation_sets.waterbird.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", peck = "peck", take_off = "take_off", swim = "swim", hurt = "hurt", die = "death" }
+
+[animation_sets.waterbird.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", peck = "peck", take_off = "take_off", swim = "swim", hurt = "hurt", die = "death" }
+
+[animation_sets.waterbird.animations.run]
+action = "run"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", take_off = "take_off", swim = "swim", hurt = "hurt", die = "death" }
+
+[animation_sets.waterbird.animations.swim]
+action = "swim"
+mode = "procedural"
+frames = 8
+stance = "swimming"
+on = { swim = "swim", stop = "swim", leave = "idle", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.waterbird.animations.peck]
+action = "peck"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "calm"
+next = "idle"
+
+[animation_sets.waterbird.animations.take_off]
+action = "take_off"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "flying"
+next = "fly"
+
+[animation_sets.waterbird.animations.fly]
+action = "fly"
+mode = "procedural"
+frames = 8
+stance = "flying"
+on = { land = "land", die = "death_flying" }
+
+[animation_sets.waterbird.animations.land]
+action = "land"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "flying"
+next = "idle"
+
+[animation_sets.waterbird.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.waterbird.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "dead"
+terminal = true
+
+[animation_sets.waterbird.animations.death_flying]
+action = "fall"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "dead"
+terminal = true
+
+[animation_sets.swimmer]
+initial = "idle"
+
+[animation_sets.swimmer.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", swim = "swim", hurt = "hurt", die = "death" }
+
+[animation_sets.swimmer.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", swim = "swim", hurt = "hurt", die = "death" }
+
+[animation_sets.swimmer.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", swim = "swim", hurt = "hurt", die = "death" }
+
+[animation_sets.swimmer.animations.swim]
+action = "swim"
+mode = "procedural"
+frames = 8
+stance = "swimming"
+on = { swim = "swim", stop = "swim", leave = "idle", hurt = "hurt", die = "death" }
+
+[animation_sets.swimmer.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.swimmer.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "dead"
+terminal = true
+
+# Hares: a leaping, bounding run.
+[animation_sets.hare]
+initial = "idle"
+
+[animation_sets.hare.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.hare.animations.walk]
+action = "hop"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.hare.animations.run]
+action = "bound"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", hurt = "hurt", die = "death" }
+
+[animation_sets.hare.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.hare.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "dead"
+terminal = true
+
+# Eight-legged arachnids. Motions come from scripts/arachnid.py: idle, walk, scuttle, bite,
+# flinch, or collapse.
+[animation_sets.spider]
+initial = "idle"
+
+[animation_sets.spider.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "lurking"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.spider.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.spider.animations.run]
+action = "scuttle"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.spider.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.spider.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.spider.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# Goblins with other weapons. Same states and events as goblin_club, so the game drives them
+# alike; only the attack (and the archer's stance) differs.
+[animation_sets.goblin_sword]
+initial = "idle"
+
+[animation_sets.goblin_sword.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_sword.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_sword.animations.attack]
+action = "Sword_Attack"
+frames = 12
+mode = "combat"
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.goblin_sword.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.goblin_sword.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+stance = "dead"
+
+# The archer: the explorer's bow shot (keys in arm lengths, so they fit a goblin). Idle must
+# be a locomotion or armed clip, since combat clips are fitted to its stance.
+[animation_sets.goblin_bow]
+initial = "idle"
+
+[animation_sets.goblin_bow.animations.idle]   # bow held upright in the weapon hand
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_bow.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_bow.animations.attack]   # raise the bow, draw, loose, lower
+action = "Sword_Idle"
+frames = 12
+mode = "strike"
+loop = false
+hold = true
+duration = 1.2
+keys = [[0.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]],
+        [0.25, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [0.75, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [1.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
+off_keys = [[0.0, [0.25, -0.1, -0.9]],
+            [0.25, [-0.72, -0.88, 0.06]],
+            [0.5, [-0.5, -0.2, 0.2]],
+            [0.58, [-0.5, -0.18, 0.2]],
+            [0.65, [-0.35, 0.1, 0.28]],
+            [1.0, [0.25, -0.1, -0.9]]]
+stance = "attacking"
+next = "idle"
+
+[animation_sets.goblin_bow.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.goblin_bow.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+stance = "dead"
+
+# ---------------------------------------------------------------------------------------
+# Phase 2 foes (TODO-odos.md). Every set keeps the monsters' events (walk, stop, attack, hurt,
+# die); a second attack has an event named after its state (sting, stomp), and the game sends
+# it for the creature's `alt` attack (src/defs.ts).
+# ---------------------------------------------------------------------------------------
+
+# The bear: the beast set with a rearing maul for its attack.
+[animation_sets.bear]
+initial = "idle"
+
+[animation_sets.bear.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "prowling"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.bear.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "prowling"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.bear.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.bear.animations.attack]
+action = "rear"
+mode = "procedural"
+frames = 14
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.bear.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.bear.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The scorpion: the spider set, the pincers' snap as its attack, and a sting.
+[animation_sets.scorpion]
+initial = "idle"
+
+[animation_sets.scorpion.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "lurking"
+on = { walk = "walk", run = "run", attack = "attack", sting = "sting", hurt = "hurt", die = "death" }
+
+[animation_sets.scorpion.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", run = "run", attack = "attack", sting = "sting", hurt = "hurt", die = "death" }
+
+[animation_sets.scorpion.animations.run]
+action = "scuttle"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", sting = "sting", hurt = "hurt", die = "death" }
+
+[animation_sets.scorpion.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.scorpion.animations.sting]
+action = "sting"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.scorpion.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.scorpion.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The brigand cutthroat: a knife in each hand, a stab, and a roll aside (the game moves the
+# body; the clip plays in place).
+[animation_sets.brigand]
+initial = "idle"
+
+[animation_sets.brigand.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", run = "run", attack = "attack", dodge = "dodge", hurt = "hurt", die = "death" }
+
+[animation_sets.brigand.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", run = "run", attack = "attack", dodge = "dodge", hurt = "hurt", die = "death" }
+
+[animation_sets.brigand.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", dodge = "dodge", hurt = "hurt", die = "death" }
+
+[animation_sets.brigand.animations.attack]   # drawn back to the hip, thrust
+action = "Sword_Idle"
+frames = 10
+mode = "strike"
+loop = false
+stance = "attacking"
+next = "idle"
+keys = [[0.15, [-0.35, 0.1, -0.5], [0, -1, 0.3]],
+        [0.38, [0.0, -0.99, -0.1], [0.1, -1, -0.05]],
+        [0.52, [0.0, -0.95, -0.1], [0.1, -1, -0.05]],
+        [0.78, [-0.3, -0.3, -0.55], [0, -1, 0.4]]]
+
+[animation_sets.brigand.animations.dodge]
+action = "Roll"
+frames = 10
+mode = "combat"
+loop = false
+travel = 0.05
+stance = "reacting"
+next = "idle"
+
+[animation_sets.brigand.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.brigand.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+stance = "dead"
+
+# The crossbowman: raise the crossbow to the shoulder and loose, then a long reload, the
+# crossbow pointed down and the cord cranked back at the waist.
+[animation_sets.crossbow]
+initial = "idle"
+
+[animation_sets.crossbow.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.crossbow.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.crossbow.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.crossbow.animations.attack]
+action = "Sword_Idle"
+frames = 10
+mode = "strike"
+loop = false
+duration = 1.0
+keys = [[0.0, [-0.3, -0.45, -0.45], [0, -0.6, 0.8]],
+        [0.35, [-0.15, -0.6, -0.05], [0, -1, 0.04]],
+        [1.0, [-0.15, -0.6, -0.05], [0, -1, 0.04]]]
+hold = true
+two_hands = -0.3
+stance = "attacking"
+next = "reload"
+
+[animation_sets.crossbow.animations.reload]
+action = "Sword_Idle"
+frames = 12
+mode = "strike"
+loop = false
+duration = 2.4
+keys = [[0.0, [-0.15, -0.6, -0.05], [0, -1, 0.04]],
+        [0.15, [-0.2, -0.45, -0.75], [0, -0.35, -1]],
+        [0.85, [-0.2, -0.45, -0.75], [0, -0.35, -1]],
+        [1.0, [-0.3, -0.45, -0.45], [0, -0.6, 0.8]]]
+off_keys = [[0.0, [0.2, -0.4, -0.6]],
+            [0.2, [0.15, -0.35, -0.55]],
+            [0.35, [0.25, -0.5, -0.4]],
+            [0.5, [0.15, -0.35, -0.55]],
+            [0.65, [0.25, -0.5, -0.4]],
+            [0.8, [0.15, -0.35, -0.55]],
+            [1.0, [0.2, -0.4, -0.6]]]
+hold = true
+stance = "reloading"
+next = "idle"
+
+[animation_sets.crossbow.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.crossbow.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+stance = "dead"
+
+# The hobgoblin spearman: the spear held in both hands, and a long thrust.
+[animation_sets.spear]
+initial = "idle"
+
+[animation_sets.spear.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.spear.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.spear.animations.attack]   # levelled, drawn back, driven forward at full stretch
+action = "Sword_Idle"
+frames = 12
+mode = "strike"
+loop = false
+duration = 1.0
+keys = [[0.0, [-0.3, -0.35, -0.5], [0, -1, 0.2]],
+        [0.3, [-0.3, 0.05, -0.45], [0, -1, 0.1]],
+        [0.48, [-0.1, -1.0, -0.15], [0, -1, 0.0]],
+        [0.6, [-0.1, -0.98, -0.15], [0, -1, 0.0]],
+        [1.0, [-0.3, -0.35, -0.5], [0, -1, 0.2]]]
+two_hands = 0.38
+stance = "attacking"
+next = "idle"
+
+[animation_sets.spear.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.spear.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25
+stance = "dead"
+
+# Brutes (the ogre, the stone golem): the goblin's overhead smash, and a stamp that shakes the
+# ground round them.
+[animation_sets.brute]
+initial = "idle"
+
+[animation_sets.brute.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", stomp = "stomp", hurt = "hurt", die = "death" }
+
+[animation_sets.brute.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", stomp = "stomp", hurt = "hurt", die = "death" }
+
+[animation_sets.brute.animations.attack]
+action = "Punch_Cross"
+frames = 12
+mode = "smash"
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.brute.animations.stomp]
+action = "Jump_Land"
+frames = 10
+mode = "combat"
+loop = false
+travel = 0.05
+stance = "attacking"
+next = "idle"
+
+[animation_sets.brute.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.brute.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.2
+fit = true
+stance = "dead"
+
+# ---------------------------------------------------------------------------------------
+# Phase 3 foes (TODO-odos.md): monster tactics. A pounce, a charge and a cast are states the
+# game reaches by events of their own names (src/defs.ts, alt attacks and spells).
+# ---------------------------------------------------------------------------------------
+
+# The cougar: the beast set with a pounce. The pounce plays in place; the game carries the body
+# through the air.
+[animation_sets.big_cat]
+initial = "idle"
+
+[animation_sets.big_cat.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "prowling"
+on = { walk = "walk", run = "run", attack = "attack", pounce = "pounce", hurt = "hurt", die = "death" }
+
+[animation_sets.big_cat.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "prowling"
+on = { stop = "idle", run = "run", attack = "attack", pounce = "pounce", hurt = "hurt", die = "death" }
+
+[animation_sets.big_cat.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", pounce = "pounce", hurt = "hurt", die = "death" }
+
+[animation_sets.big_cat.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.big_cat.animations.pounce]
+action = "pounce"
+mode = "procedural"
+frames = 14
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.big_cat.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.big_cat.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+
+# The wild boar: the horned set (its gore is the butt) with a charge.
+[animation_sets.boar]
+initial = "idle"
+
+[animation_sets.boar.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "calm"
+on = { walk = "walk", trot = "trot", run = "run", graze = "graze", attack = "attack", charge = "charge", hurt = "hurt", die = "death" }
+
+[animation_sets.boar.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", trot = "trot", run = "run", graze = "graze", attack = "attack", charge = "charge", hurt = "hurt", die = "death" }
+
+[animation_sets.boar.animations.trot]
+action = "trot"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", run = "run", attack = "attack", charge = "charge", hurt = "hurt", die = "death" }
+
+[animation_sets.boar.animations.run]
+action = "gallop"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", trot = "trot", attack = "attack", charge = "charge", hurt = "hurt", die = "death" }
+
+[animation_sets.boar.animations.graze]
+action = "graze"
+mode = "procedural"
+frames = 8
+stance = "calm"
+on = { stop = "idle", walk = "walk", trot = "trot", run = "run", attack = "attack", charge = "charge", hurt = "hurt", die = "death" }
+
+[animation_sets.boar.animations.attack]
+action = "butt"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+# A charge: head down, straight along its line at a run; the game ends it with stop, and a
+# boar that hits a tree is dazed (the game holds it in idle).
+[animation_sets.boar.animations.charge]
+action = "charge"
+mode = "procedural"
+frames = 8
+stance = "attacking"
+on = { stop = "idle", die = "death" }
+
+[animation_sets.boar.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.boar.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The troll: the brute's smash, and a rock heaved two-handed at whoever keeps out of reach.
+[animation_sets.troll]
+initial = "idle"
+
+[animation_sets.troll.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", throw = "throw", hurt = "hurt", die = "death" }
+
+[animation_sets.troll.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", throw = "throw", hurt = "hurt", die = "death" }
+
+[animation_sets.troll.animations.attack]
+action = "Punch_Cross"
+frames = 12
+mode = "smash"
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.troll.animations.throw]   # the club kept low; the off hand swings a rock up
+action = "Punch_Cross"                     # behind the head and heaves it forward
+frames = 10
+mode = "strike"
+loop = false
+duration = 1.1
+stance = "attacking"
+next = "idle"
+keys = [[0.0, [-0.3, 0.05, -0.9], [0, -0.4, -1]], [1.0, [-0.3, 0.05, -0.9], [0, -0.4, -1]]]
+hold = true
+off_keys = [[0.0, [0.3, -0.1, -0.85]],
+            [0.15, [0.3, 0.1, -0.5]],
+            [0.4, [0.15, 0.45, 0.75]],
+            [0.6, [0.1, -0.85, 0.35]],
+            [0.85, [0.25, -0.5, -0.55]],
+            [1.0, [0.3, -0.1, -0.85]]]
+
+[animation_sets.troll.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.troll.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.2
+fit = true
+stance = "dead"
+
+
+# The goblin shaman: the goblin's set with a cast, the staff's orb thrust at the foe.
+[animation_sets.shaman]
+initial = "idle"
+
+[animation_sets.shaman.animations.idle]
+action = "Idle_Loop"
+frames = 6
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { walk = "walk", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+
+[animation_sets.shaman.animations.walk]
+action = "Walk_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+
+[animation_sets.shaman.animations.attack]
+action = "Punch_Cross"   # the body's step into the blow; the club arm is generated
+frames = 12
+mode = "smash"           # overhead club blow: up over the head, then down in front
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.shaman.animations.cast]   # the staff raised high, then the orb thrust at the foe
+action = "Spell_Simple_Shoot"
+frames = 10
+mode = "strike"
+loop = false
+duration = 1.0
+stance = "attacking"
+next = "idle"
+keys = [[0.1, [-0.3, -0.2, -0.6], [0, -0.2, 1]],
+        [0.4, [-0.2, -0.45, 0.45], [0, -0.3, 1]],
+        [0.6, [-0.1, -0.85, 0.2], [0, -1, 0.7]],
+        [0.85, [-0.25, -0.5, -0.3], [0, -0.5, 1]]]
+off_keys = [[0.4, [0.3, -0.3, 0.1]], [0.6, [0.2, -0.8, 0.1]]]
+
+[animation_sets.shaman.animations.hurt]
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.shaman.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.25       # shortens the fall so the body stays inside the frame
+stance = "dead"
+
+# The mire toad: hops, bites, and gapes for its tongue (the game draws the tongue).
+[animation_sets.toad]
+initial = "idle"
+
+[animation_sets.toad.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "lurking"
+on = { walk = "walk", attack = "attack", tongue = "tongue", hurt = "hurt", die = "death" }
+
+[animation_sets.toad.animations.walk]
+action = "hop"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", attack = "attack", tongue = "tongue", hurt = "hurt", die = "death" }
+
+[animation_sets.toad.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.toad.animations.tongue]
+action = "tongue"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.toad.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.toad.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# A snake (form serpent): coiled at rest, slithering on the move (walk and run are the same
+# wave, the run played faster by the game), striking from the coil.
+[animation_sets.serpent]
+initial = "idle"
+
+[animation_sets.serpent.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "coiled"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.serpent.animations.walk]
+action = "slither"
+mode = "procedural"
+frames = 8
+stance = "moving"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.serpent.animations.run]
+action = "slither"
+mode = "procedural"
+frames = 8
+stance = "fleeing"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.serpent.animations.attack]
+action = "strike"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.serpent.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.serpent.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# A floating light (form floater): idle bobbing, drifting on the move, flaring to strike or
+# cast, guttering out in death.
+[animation_sets.wisp]
+initial = "idle"
+
+[animation_sets.wisp.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "hovering"
+on = { walk = "walk", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+
+[animation_sets.wisp.animations.walk]
+action = "drift"
+mode = "procedural"
+frames = 8
+stance = "drifting"
+on = { stop = "idle", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+
+[animation_sets.wisp.animations.attack]
+action = "flare"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.wisp.animations.cast]
+action = "flare"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "casting"
+next = "idle"
+
+[animation_sets.wisp.animations.hurt]
+action = "flicker"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.wisp.animations.death]
+action = "fade"
+mode = "procedural"
+frames = 10
+loop = false
+terminal = true
+stance = "dead"
+
+# A bat (avian, leather wings): always on the wing. Idle is hovering in place; moving it flies
+# (the game sends fly and hover); it bites in the air.
+[animation_sets.bat]
+initial = "idle"
+
+[animation_sets.bat.animations.idle]
+action = "hover"
+mode = "procedural"
+frames = 8
+stance = "flying"
+on = { fly = "fly", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.bat.animations.fly]
+action = "fly"
+mode = "procedural"
+frames = 8
+stance = "flying"
+on = { hover = "idle", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.bat.animations.attack]
+action = "bite_air"
+mode = "procedural"
+frames = 6
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.bat.animations.hurt]
+action = "flinch_air"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.bat.animations.death]
+action = "fall"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "dead"
+terminal = true
+
+# The wyvern: fights on the ground (bite, tail sting) and takes to the air to swoop.
+[animation_sets.wyvern]
+initial = "idle"
+
+[animation_sets.wyvern.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "combat"
+on = { walk = "walk", attack = "attack", sting = "sting", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.wyvern.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "combat"
+on = { stop = "idle", attack = "attack", sting = "sting", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.wyvern.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.wyvern.animations.sting]
+action = "sting"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.wyvern.animations.take_off]
+action = "take_off"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "flying"
+next = "fly"
+
+[animation_sets.wyvern.animations.fly]
+action = "fly"
+mode = "procedural"
+frames = 8
+stance = "flying"
+on = { land = "land", swoop = "swoop", die = "death_flying" }
+
+[animation_sets.wyvern.animations.swoop]
+action = "swoop"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "fly"
+
+[animation_sets.wyvern.animations.land]
+action = "land"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "flying"
+next = "idle"
+
+[animation_sets.wyvern.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.wyvern.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "dead"
+terminal = true
+
+[animation_sets.wyvern.animations.death_flying]
+action = "fall"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "dead"
+terminal = true
+
+# The dragon (a quadruped with dragon wings and a jointed tail): bites and claws, breathes
+# fire, sweeps its tail, rears and slams, and takes to the air to burn the ground in passes.
+[animation_sets.dragon]
+initial = "idle"
+
+[animation_sets.dragon.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 6
+stance = "combat"
+on = { walk = "walk", attack = "attack", claw = "claw", breath = "breath", tail = "tail", slam = "slam", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.dragon.animations.walk]
+action = "walk"
+mode = "procedural"
+frames = 8
+stance = "combat"
+on = { stop = "idle", attack = "attack", claw = "claw", breath = "breath", tail = "tail", slam = "slam", take_off = "take_off", hurt = "hurt", die = "death" }
+
+[animation_sets.dragon.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.dragon.animations.claw]
+action = "swipe"
+mode = "procedural"
+frames = 8
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.dragon.animations.breath]
+action = "breathe"
+mode = "procedural"
+frames = 14
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.dragon.animations.tail]
+action = "tail_sweep"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.dragon.animations.slam]
+action = "slam"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.dragon.animations.take_off]
+action = "take_off"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "flying"
+next = "fly"
+
+[animation_sets.dragon.animations.fly]
+action = "fly"
+mode = "procedural"
+frames = 8
+stance = "flying"
+on = { land = "land", strafe = "strafe", die = "death_flying" }
+
+[animation_sets.dragon.animations.strafe]
+action = "strafe"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "attacking"
+next = "fly"
+
+[animation_sets.dragon.animations.land]
+action = "land"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "flying"
+next = "idle"
+
+[animation_sets.dragon.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.dragon.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "dead"
+terminal = true
+
+[animation_sets.dragon.animations.death_flying]
+action = "fall"
+mode = "procedural"
+frames = 12
+loop = false
+stance = "dead"
+terminal = true

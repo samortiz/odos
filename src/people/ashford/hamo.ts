@@ -1,0 +1,67 @@
+// Hamo, the butcher on Market Street (int_ash_butcher): sells meat, and buys it, and hides, from
+// hunters. Married to Cecily, with a boy, Piers. Patient creditor of Ralf the journeyman.
+
+import type { PersonDef } from "../../talk";
+import { buys } from "../trade";
+
+const MEAT = ["hare_meat", "fowl", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat", "toad_legs"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "fleece", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt",
+  "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt"];
+const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
+
+export const hamo: PersonDef = {
+  name: "Hamo",
+  title: "butcher",
+  ties: [{ who: "cecily", is: "wife" }, { who: "piers", is: "son" }, { who: "ralf", is: "owed money by him" }, { who: "ailith", is: "buys from her (the huntress, in Millbrook)" }],
+  looks: { kind: "blacksmith", variant: "sable_red" },
+  day: [
+    { from: 5, at: "int_ash_butcher/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 12, at: "int_ash_butcher/supper", doing: "home", wander: 0.5 },
+    { from: 13, at: "int_ash_butcher/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 18, at: "int_ash_inn/middle_table_b", doing: "inn", sit: true, acts: ["talk"] },
+    { from: 21, at: "int_ash_butcher/hamo_bed", sleep: true },
+  ],
+  asleep: ["...hang it a week... then the knife..."],
+  shop: {
+    name: "Hamo's",
+    kinds: ["meat", "hides"],
+    say: [{ if: { opinion: 30 }, text: "Best cuts for you. And I'll pay top for good hides." }, "Meat sold, meat bought, hides bought. Bring me a carcass jointed clean and you'll get a fair price."],
+    sells: [{ item: "mutton" }, { item: "pork" }, { item: "beef" }, { item: "fowl" }, { item: "dried_meat" }, { item: "meat_pie", price: 6 }],
+    buys: [...buys(graded(MEAT), 0.75), ...buys(graded(HIDES), 0.7)],
+  },
+  gifts: {
+    love: ["prime_venison", "bear_pelt"],
+    like: ["@meat", "@hides", "ale"],
+    dislike: ["@flowers"],
+    say: { love: "{item}! You've a hunter's eye. That's a beauty." },
+    hint: "the best of the hunt: prime venison, a bear's pelt.",
+  },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Get out of my shop before I forget I've a cleaver in my hand." },
+      first: {
+        say: "Mind the block. Hamo, butcher. I sell meat, and I buy it: from hunters, and from anyone who can skin a deer without making a mess of it. Ailith from Millbrook brings me the best.",
+        options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }],
+      },
+      hub: {
+        say: [{ if: { at: "inn" }, text: "Sit down, sit down, I'm off my feet." }, { if: { opinion: 40 }, text: "My best hunter! What have you brought?" }, "What'll it be?"],
+        options: [
+          { text: "Let's trade. (Trade)", shop: true },
+          { text: "What sells best?", goto: "best" },
+          { text: "Does Ralf owe you money?", if: { met: true }, goto: "ralf" },
+          { text: "Farewell." },
+        ],
+      },
+      best: {
+        say: "Venison, prime, jointed clean: I'll pay you nearly what it's worth. Boar from the Pines. And hides: a whole bear pelt, if you've the stomach to take one, buys a cow.",
+        do: { tastes: { love: ["prime_venison", "bear_pelt"] } },
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      ralf: {
+        say: "Four shillings. He'll pay when he pays. I was young once, and I lost my wages at dice too, and old Godric's father let me work it off splitting wood. That's how you learn.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+    },
+  },
+};

@@ -1,0 +1,73 @@
+# The chambers over the Ford House (up the stair from int_ash_inn): Leofric's, Edith's and
+# Wenna's beds, and the spare by the window, let by the night (Leofric's `lets`).
+interior = true
+name = "The Chambers over the Ford House"
+size = 9
+seed = 6121
+floor = "floorboards"
+walls = "prp_014"
+start = [7.6, 7.5]
+
+[[door]]                        # the stair down to the taproom
+at = [9, 7.5]
+to = "int_ash_inn"
+
+[[place]]                       # the stairhead: walk in to go down
+asset = "prp_125"
+at = [7.75, 7.5]
+yaw = 0
+
+[[place]]
+id = "leofric_bed"
+asset = "prp_019"
+at = [1.15, 7.4]
+yaw = 0
+
+[[place]]
+id = "edith_bed"
+asset = "prp_019"
+at = [1.15, 5.8]
+yaw = 0
+
+[[place]]
+id = "wenna_bed"
+asset = "prp_019"
+at = [1.15, 4.2]
+yaw = 0
+
+[[place]]                       # the spare by the window: Leofric lets it by the night
+id = "spare_bed"
+asset = "prp_019"
+at = [5.6, 1]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [3.6, 0.45]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [4, 6.4]
+
+[[view]]
+name = "room"
+at = [4.5, 4.5]
+
+[[place]]                       # Hick the tinker's, on his nights in Ashford
+id = "hick_bed"
+asset = "prp_019"
+at = [1.15, 2.6]
+yaw = 0
+
+[[place]]                       # Wenlock the palmer's
+id = "wenlock_bed"
+asset = "prp_019"
+at = [1.15, 1.0]
+yaw = 0
+
+[[place]]                       # Dudda the wool-carter's, on his nights in Ashford
+id = "dudda_bed"
+asset = "prp_019"
+at = [7.2, 1.0]
+yaw = 90

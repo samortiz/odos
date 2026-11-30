@@ -1,0 +1,12 @@
+# Flagstones: halls and cellars, slabs in courses with mortar joints.
+generator = "flag_floor"
+
+[materials]
+slab = "flagstone"
+joint = "mortar"
+
+[params]
+courses_per_period = 9   # about 74 cm courses
+slab_min = 0.6
+slab_max = 1.3
+gap = 0.05

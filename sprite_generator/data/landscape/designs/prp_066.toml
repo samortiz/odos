@@ -1,0 +1,25 @@
+# Fallen log: a trunk lying along x with sawn ends and stubs.
+generator = "log"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_box = [2.5, 0.45]
+
+[materials]
+fungus = "fungus_tan"
+bark = "oak_bark"
+cut = "cut_wood"
+moss = "moss"
+
+[params]
+length = [2.0, 3.0]
+radius = [0.16, 0.24]
+bend = 0.15
+stubs = [3, 6]
+stub_length = 0.35
+moss = [0, 2]
+fungi = [3, 4]
+fungus_size = 0.11
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

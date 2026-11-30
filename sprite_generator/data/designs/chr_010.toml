@@ -1,0 +1,52 @@
+# Farm pig: pinkish hide mottled with muddy gray-brown, flat snout, floppy ears, curly tail.
+body = "pig"
+
+[materials]
+skin = "#c8968a"        # pinkish hide
+mud = "#7a6656"         # muddy patches
+snout = "#a86a64"
+hoof = "#5a4a42"
+eye = "#1e1614"
+ear_inner = "#b07a70"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+nose = "snout"
+
+[[parts]]
+type = "snout"
+material = "snout"
+size = 1.3
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 1.2
+spread_deg = 45
+droop_deg = 80
+
+[[parts]]
+type = "saddle"
+material = "mud"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+length = 0.12
+thickness = 0.012
+droop_deg = -30
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.black]
+skin = "#3a3432"
+mud = "#2a2422"
+
+[variants.ginger]
+skin = "#b8743e"
+mud = "#8a5430"

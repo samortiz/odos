@@ -1,0 +1,26 @@
+# Mossy stump: an old wide stump under cushions of moss.
+generator = "stump"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.4
+
+[materials]
+fungus = "fungus_tan"
+bark = "oak_bark"
+cut = "cut_wood"
+moss = "moss"
+
+[params]
+radius = [0.3, 0.45]
+height = [0.3, 0.6]
+roots = [5, 7]
+moss = [6, 9]
+fungi = [2, 4]
+fungus_size = 0.1
+
+[options]
+kind = "cut"
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

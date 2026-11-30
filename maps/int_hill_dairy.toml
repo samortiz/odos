@@ -1,0 +1,70 @@
+# Merewyn the dairywoman's cottage on the south road (place hill_dairy): cheeses on the shelves,
+# her bed and her daughter Lucy's.
+interior = true
+name = "Merewyn's Cottage"
+size = 7
+seed = 6513
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "hillcrest"
+place = "hill_dairy"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "merewyn_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "lucy_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [5, 0.3]
+yaw = 90
+
+[[place]]                       # the churn
+asset = "prp_023"
+at = [6.3, 0.6]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"

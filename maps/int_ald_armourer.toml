@@ -1,0 +1,82 @@
+# Master Bartholomew the armourer's on the High Street (place ald_armourer): plate fit for the
+# earl's household, and the old man's bed by the forge-fire.
+interior = true
+name = "Bartholomew's"
+size = 8
+seed = 6706
+floor = "flagstones"
+walls = "prp_015"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "aldermouth"
+place = "ald_armourer"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 5.6]
+yaw = 0
+
+[[place]]                       # the counter, its front to the door
+asset = "prp_154"
+at = [4.6, 3.3]
+yaw = 90
+
+[[place]]
+id = "bartholomew_bed"
+asset = "prp_019"
+at = [1.15, 1.2]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 5.4]
+
+[[place]]
+asset = "prp_017"
+at = [6.5, 5.6]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [5.6, 5.6]
+
+[[place]]
+asset = "prp_155"
+at = [3, 0.25]
+yaw = 90
+
+[[place]]
+asset = "prp_155"
+at = [5.4, 0.25]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [7.2, 1.9]
+yaw = 0
+
+[[place]]
+asset = "prp_023"
+at = [7.3, 0.7]
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "counter"
+at = [4.6, 2.3]
+label = "behind the counter"
+
+[[spot]]
+name = "home"
+at = [3.4, 5.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [5.6, 5.6]
+face = "se"
+label = "at the table"

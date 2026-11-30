@@ -1,0 +1,58 @@
+# Tanner: a rough timber workshop under shingle, a hide sign, a frame of hides drying in the yard and barrels of bark liquor
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [7, 7]
+
+[materials]
+wall = "weathered_timber"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "hide_tan"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_black"
+emblem = "hide_tan"
+emblem_alt = "door_wood"
+cloth = "awning_red"
+cloth_alt = "awning_cream"
+goods = "door_wood"
+goods_alt = "door_wood"
+
+[params]
+width = 4.8
+depth = 6.4
+storeys = 1
+storey_height = 2.8
+plinth = 0.2
+roof_pitch_deg = [40, 44]
+overhang = 0.45
+windows = 1
+
+[options]
+kit = "timber"
+cladding = "boards"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "none"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.8 }]
+signs = [{ emblem = "hide", offset = -0.6 }]
+dressing = [{ type = "hides", wall = "front", offset = 1.6, out = 1.2 }, { type = "barrel", wall = "left", offset = 1.2 }, { type = "barrel", wall = "left", offset = 0.4 }]

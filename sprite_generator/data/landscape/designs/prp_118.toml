@@ -1,0 +1,19 @@
+# Fox earth: a single mouth dug into a low bank, spoil fanned out before it. Foxes go to
+# ground here by day (src/defs.ts, den).
+generator = "burrow"
+
+[materials]
+earth = "root_earth"
+hole = "cave_dark"
+spoil = "dirt"
+roots = "oak_bark"
+grass = "grass"
+
+[params]
+width = [1.3, 1.6]
+height = [0.28, 0.36]
+mouth = [0.4, 0.46]
+mouths = 1
+spoil = [0.7, 1.0]
+roots = [1, 3]
+tufts = [2, 4]

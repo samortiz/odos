@@ -1,0 +1,58 @@
+// Master Bartholomew, armourer on the High Street (int_ald_armourer): the old master who taught
+// Osric of Millbrook, who taught Godwin and Tancred. Wants the stone guardian of the Crowns broken
+// (quest "stone_guardian"), to see what it guards.
+
+import type { PersonDef } from "../../talk";
+
+export const bartholomew: PersonDef = {
+  name: "Bartholomew",
+  title: "master armourer",
+  ties: [{ who: "osric", is: "his old apprentice (the smith, in Millbrook)" }, { who: "roland", is: "works beside him" }],
+  looks: { kind: "blacksmith", variant: "grey" },
+  day: [
+    { from: 6, at: "int_ald_armourer/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 12, at: "int_ald_armourer/supper", doing: "home", wander: 0.5 },
+    { from: 13, at: "int_ald_armourer/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 18, at: "int_ald_inn/fire_b", doing: "inn", sit: true, acts: ["talk"] },
+    { from: 21, at: "int_ald_armourer/bartholomew_bed", sleep: true },
+  ],
+  asleep: ["...Osric, the rivets, boy... the rivets..."],
+  shop: {
+    name: "Bartholomew's", kinds: ["armour"],
+    say: [{ if: { opinion: 30 }, text: "You've earned the black plate. Wear it well." }, "Plate fit for the earl's knights. Mail too, for those who can't afford better."],
+    sells: [{ item: "mail_coif" }, { item: "mail_shirt" }, { item: "mail_gauntlets" }, { item: "mail_chausses" }, { item: "steel_helm" }, { item: "plate_vambraces" },
+      { item: "plate_greaves" }, { item: "lacquered_cuirass" }, { item: "breastplate", opinion: 20 }, { item: "black_breastplate", opinion: 40 }],
+    buysKinds: ["armour"], share: 0.4, buys: [{ item: "charcoal", each: 5 }],
+  },
+  gifts: { love: ["dragon_scale", "chitin_plate"], like: ["@armour"], dislike: ["@flowers"], hint: "dragon scale, or strange plate to work." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Out of my shop." },
+      first: { say: "Bartholomew. I was making plate before your mother was born. Osric of Millbrook learned at this bench, and taught the two in Ashford and Hillcrest who think they're my equals.", options: [{ text: "Show me your armour. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }] },
+      hub: {
+        say: "Well?",
+        options: [
+          { text: "Show me your armour. (Trade)", shop: true },
+          { text: "Anything you need?", if: { noQuest: "stone_guardian" }, goto: "golem" },
+          { text: "The stone guardian is broken.", if: { quest: ["stone_guardian", "kill"], questReady: "stone_guardian" }, goto: "golem_done" },
+          { text: "About the golem...", if: { quest: ["stone_guardian", "kill"] }, goto: "golem_remind" },
+          { text: "Farewell." },
+        ],
+      },
+      golem: {
+        say: [
+          { if: { level: 7 }, text: "There's a stone man on the Crowns, north-east of the fields, that's stood there since before the city. Dwarf-work. It kills whoever comes close. I want to know what it guards, and I want its stone. Steel just chips it; a hammer, a mace, a staff: crushing blows tell. Break it, and I'll make you the best plate of my life." },
+          "There's a thing on the Crowns no one comes back from. Come back when you'd be a loss to the city.",
+        ],
+        options: [{ text: "I'll break it.", if: { level: 7 }, do: { quest: ["stone_guardian", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
+      },
+      golem_remind: { say: "On the Crowns, among the stony ground. Crushing blows. It doesn't heal; wear it down.", options: [{ text: "Something else.", goto: "hub" }] },
+      golem_done: {
+        say: "Broken! Here: the black breastplate, the best I've made in forty years. And three silver. And when you've a moment, tell me everything it was guarding.",
+        do: { quest: ["stone_guardian", "done"], world: "golem_broken", give: "black_breastplate", coins: 300, opinion: 30, xp: 220 },
+        options: [{ text: "Thank you, Master.", goto: "hub" }],
+      },
+    },
+  },
+};

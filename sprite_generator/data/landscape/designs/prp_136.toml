@@ -1,0 +1,17 @@
+# Stonecrop: a fleshy mat with bright yellow stars.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "samphire"
+head = "flower_yellow"
+
+[params]
+radius = [0.15, 0.25]
+bits = [30, 45]
+bit_size = 0.025
+height = 0.03
+flat = 0.7
+heads = [10, 16]
+head_size = 0.018
+head_lift = 0.01

@@ -1,0 +1,386 @@
+# Hillcrest: generated from the world plan (tools/world_build.py), cell 0,-4; origin 0, -640
+# in world.toml. Tune by hand from here.
+name = "Hillcrest"
+size = 160
+seed = 7300
+default_ground = "grass"
+scatter = "meadow"
+start = [60, 100]
+
+[edges]
+nw = { border = "forest" }      # across: hillcrest_downs_west, crowns_east
+se = { border = "forest" }      # across: hillcrest_coast, eastwold_north
+ne = { border = "forest" }      # across: hillcrest_downs_north
+sw = { border = "forest" }      # across: hollin_wood
+
+[[area]]                        # Hillcrest Downs
+outline = [[-5.8, 100.4], [3.2, 88.1], [9.1, 74.6], [12.9, 68.9], [18.8, 65.1], [28, 64], [42.9, 67.8], [55.1, 72.9], [57.2, 67.2], [60.4, 64.4], [73, 64.1], [77, 67.6], [78, 72.8], [82.7, 76.1], [84, 81], [96.2, 81.9], [100, 86.1], [100.5, 93.2], [123.5, 101.6], [133, 101], [134.8, 92.5], [131.5, 78.1], [123.9, 60], [113, 40.7], [99.7, 22.6], [85, 8], [67, -4.8], [48.1, -16], [-16, -16], [-16, 117.9]]
+ground = "grass"
+scatter = "hillcrest_downs"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[99.3, -16], [140.9, 7.1], [176, 28.8], [176, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[hill]]
+center = [22.7, 8.4]
+radius = 28.3
+height = 5.7
+
+[[hill]]
+center = [115.3, 64.2]
+radius = 26
+height = 6.8
+
+[[hill]]
+center = [-14.4, 77.1]
+radius = 26.6
+height = 6.6
+
+[[hill]]
+center = [73.6, 17.8]
+radius = 29.1
+height = 5.7
+
+[[hill]]
+center = [-17, -12.4]
+radius = 26.3
+height = 9.1
+
+[[hill]]
+center = [28.7, 51.5]
+radius = 24.1
+height = 6.3
+
+[[hill]]
+center = [68.3, 55.7]
+radius = 18.2
+height = 7.1
+
+[[hill]]
+center = [-19.3, 24.4]
+radius = 24.5
+height = 7
+
+[[hill]]
+center = [129.3, 99.2]
+radius = 18.1
+height = 8.5
+
+[[hill]]
+center = [60, 100]
+radius = 46
+height = 7
+
+# ---- Hillcrest ------------------------------------------------------------------------
+# The High Street's shops run north up the crest from the square, houses on Back Lane
+# behind them and down the south road. Fronts face their streets from the far side.
+# Laid out by tools/town_layout.py: change it there, then write.
+
+[[road]]                        # town: the High Street: the shops
+points = [[60, 90], [60, 34]]
+width = 3.5
+ground = "cobbles"
+
+[[road]]                        # town: Back Lane
+points = [[80, 34], [80, 100], [68, 100]]
+width = 2
+ground = "dirt"
+
+[[area]]                        # Hillcrest: the yards about the houses
+outline = [[44, 32], [86, 32], [86, 104], [72, 106], [68, 140], [48, 140], [44, 104]]
+ground = "dirt"
+scatter = "town"
+
+[[area]]                        # Hillcrest: the square
+outline = [[52, 88], [70, 88], [70, 104], [52, 104]]
+ground = "cobbles"
+scatter = "town"
+
+[[place]]                       # Rowena's, the general store
+id = "hill_store"
+asset = "str_025"
+at = [50.0, 35.0]
+facing = "se"
+door = { to = "int_hill_store" }
+
+[[place]]                       # Baldric the weaponsmith's
+id = "hill_weaponsmith"
+asset = "str_033"
+at = [51.0, 43.8]
+facing = "se"
+door = { to = "int_hill_weaponsmith" }
+
+[[place]]                       # Tancred the armourer's
+id = "hill_armourer"
+asset = "str_032"
+at = [51.0, 52.6]
+facing = "se"
+door = { to = "int_hill_armourer" }
+
+[[place]]                       # Wulfrun the clothier's
+id = "hill_clothier"
+asset = "str_027"
+at = [51.0, 61.4]
+facing = "se"
+door = { to = "int_hill_clothier" }
+
+[[place]]                       # Gisela the apothecary's
+id = "hill_apothecary"
+asset = "str_028"
+at = [51.0, 70.2]
+facing = "se"
+door = { to = "int_hill_apothecary" }
+
+[[place]]                       # Roger the butcher's
+id = "hill_butcher"
+asset = "str_034"
+at = [51.0, 78.0]
+facing = "se"
+door = { to = "int_hill_butcher" }
+
+[[place]]                       # the Shepherd's Rest, Hillcrest's inn, on the square
+id = "hill_inn"
+asset = "str_023"
+at = [66.0, 83.5]
+facing = "sw"
+door = { to = "int_hill_inn" }
+
+[[place]]                       # the watchtower on the crest: the town watch
+id = "hill_tower"
+asset = "str_021"
+at = [73.2, 36.0]
+facing = "se"
+door = { to = "int_hill_tower" }
+
+[[place]]                       # Cuthred the drover's
+id = "hill_drover"
+asset = "str_017"
+at = [72.2, 44.0]
+facing = "se"
+door = { to = "int_hill_drover" }
+
+[[place]]                       # Ailward the bowyer's
+id = "hill_bowyer"
+asset = "str_036"
+at = [73.2, 54.0]
+facing = "se"
+door = { to = "int_hill_bowyer" }
+
+[[place]]                       # Mother Elgiva's, the beekeeper
+id = "hill_elgiva"
+asset = "str_020"
+at = [72.2, 64.0]
+facing = "se"
+door = { to = "int_hill_elgiva" }
+
+[[place]]                       # Leofwine the shepherd's
+id = "hill_shepherd"
+asset = "str_002"
+at = [73.2, 74.0]
+facing = "se"
+door = { to = "int_hill_shepherd" }
+
+[[place]]                       # Bennet's bakery
+id = "hill_bakery"
+asset = "str_030"
+at = [45.2, 89.0]
+facing = "se"
+door = { to = "int_hill_bakery" }
+
+[[place]]                       # Ranulf the reeve's
+id = "hill_reeve"
+asset = "str_016"
+at = [46.2, 100.0]
+facing = "se"
+door = { to = "int_hill_reeve" }
+
+[[place]]                       # Merewyn the dairywoman's
+id = "hill_dairy"
+asset = "str_014"
+at = [52.4, 106.5]
+facing = "se"
+door = { to = "int_hill_dairy" }
+
+[[place]]                       # Wybert the forester's
+id = "hill_forester"
+asset = "str_001"
+at = [52.4, 116.5]
+facing = "se"
+door = { to = "int_hill_forester" }
+
+[[place]]                       # old Tilda's
+id = "hill_tilda"
+asset = "str_016"
+at = [52.4, 125.5]
+facing = "se"
+door = { to = "int_hill_tilda" }
+
+[[place]]                       # Gamel the hedger's shack
+id = "hill_gamel"
+asset = "str_012"
+at = [53.4, 134.5]
+facing = "se"
+door = { to = "int_hill_gamel" }
+
+[[place]]
+asset = "prp_028"
+at = [60, 100]
+
+[[view]]
+name = "town"
+at = [60, 100]
+
+[[spot]]
+name = "square"
+at = [63, 103]
+label = "the square in Hillcrest"
+
+[[view]]
+name = "start"
+at = [60, 100]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a birch copse
+outline = [[121.5, 140.1], [124.2, 136.7], [119.4, 131.8], [108.6, 123.5], [102.7, 123.1], [100.6, 126.8], [101.5, 131.4], [105, 135.6], [105.5, 139.7], [108.8, 146.4], [115.6, 149.1], [120.8, 148.3], [123.4, 145.2]]
+ground = "forest_floor"
+scatter = "birch_wood"
+
+# The Eastwold right up to the fen.
+
+[[area]]                        # the Eastwold grown down to the edge of Rushmere Fen
+outline = [[105, 168], [105, 176], [167.7, 176], [160.5, 171.2], [153.8, 168]]
+ground = "forest_floor"
+scatter = "eastwold"
+
+# ---- Hillcrest's spots: where its people's days take them (src/people/hillcrest/) --------------
+
+[[spot]]
+name = "market"
+at = [62, 95]
+label = "in the market"
+
+[[spot]]
+name = "market_b"
+at = [58, 100]
+label = "in the market"
+
+[[spot]]
+name = "market_c"
+at = [66, 101]
+label = "in the market"
+
+[[spot]]
+name = "play"
+at = [57, 94]
+label = "playing on the square"
+
+[[spot]]
+name = "well"
+at = [63, 99]
+label = "by the well"
+
+[[spot]]
+name = "crest"
+at = [86, 38]
+label = "on the crest, watching the downs"
+
+[[spot]]
+name = "gate"
+at = [60, 31]
+label = "at the north gate"
+
+[[spot]]
+name = "downs"
+at = [110, 60]
+label = "with the flock on the downs"
+
+[[spot]]
+name = "pasture"
+at = [105, 100]
+label = "with the cows on the pasture"
+
+[[spot]]
+name = "hives"
+at = [66, 67]
+label = "at the hives"
+
+[[spot]]
+name = "drove_yard"
+at = [88, 95]
+label = "in the drove yard"
+
+[[spot]]
+name = "hedges"
+at = [66, 128]
+label = "laying the hedge"
+
+[[spot]]
+name = "tilda_door"
+at = [59.5, 128.5]
+label = "at her door"
+
+[[spot]]
+name = "fulling"
+at = [40, 70]
+label = "at the fulling trough"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # hens about the south road
+kind = "hen"
+count = 5
+at = [66, 108]
+spread = 3
+
+[[spawn]]                       # Cuthred's dog, in the drove yard
+kind = "farm_dog"
+at = [88, 92]
+spread = 2
+
+[[spawn]]                       # the butcher's cat
+kind = "barn_cat"
+at = [62, 80]
+spread = 1
+
+[[spawn]]                       # Merewyn's cows on the pasture
+kind = "milk_cow"
+count = 3
+at = [105, 103]
+spread = 4
+
+[[spawn]]                       # Leofwine's flock on the downs east of the town
+kind = "sheep"
+count = 8
+at = [110, 62]
+spread = 6
+
+[[spawn]]                       # a drover's horse by the Shepherd's Rest
+kind = "riding_horse"
+at = [74, 95]
+spread = 1.5
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [10.2, 10.6]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 4
+at = [72.7, 10.2]
+spread = 10
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [144.4, 11.8]
+spread = 6

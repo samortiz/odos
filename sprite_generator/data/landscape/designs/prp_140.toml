@@ -1,0 +1,14 @@
+# Samphire: little jointed fleshy stems.
+generator = "horsetail"
+decor = true
+
+[materials]
+stem = "samphire"
+
+[params]
+stems = [8, 12]
+height = [0.12, 0.2]
+spread = [0.12, 0.2]
+lean_deg = 15
+whorls = 3
+needle_length = 0.05

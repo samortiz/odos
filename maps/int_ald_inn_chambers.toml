@@ -1,0 +1,55 @@
+# The chambers over the Anchor (up the stair from int_ald_inn): Fulk's, Petronel's and Avelina's
+# beds, and the spare by the window, let by the night (Fulk's `lets`).
+interior = true
+name = "The Chambers over the Anchor"
+size = 9
+seed = 6732
+floor = "floorboards"
+walls = "prp_014"
+start = [7.6, 7.5]
+
+[[door]]                        # the stair down to the taproom
+at = [9, 7.5]
+to = "int_ald_inn"
+
+[[place]]                       # the stairhead: walk in to go down
+asset = "prp_125"
+at = [7.75, 7.5]
+yaw = 0
+
+[[place]]
+id = "fulk_bed"
+asset = "prp_019"
+at = [1.15, 7.4]
+yaw = 0
+
+[[place]]
+id = "petronel_bed"
+asset = "prp_019"
+at = [1.15, 5.8]
+yaw = 0
+
+[[place]]
+id = "avelina_bed"
+asset = "prp_019"
+at = [1.15, 4.2]
+yaw = 0
+
+[[place]]                       # the spare by the window: Fulk lets it by the night
+id = "spare_bed"
+asset = "prp_019"
+at = [5.6, 1]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [3.6, 0.45]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [4, 6.4]
+
+[[view]]
+name = "room"
+at = [4.5, 4.5]

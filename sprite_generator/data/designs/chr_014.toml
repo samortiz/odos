@@ -1,0 +1,33 @@
+# Skunk: glossy black with two white stripes from the head down the back and a huge plumed tail.
+body = "skunk"
+
+[materials]
+skin = "#1e1c1c"        # glossy black
+white = "#e8e4da"
+eye = "#0e0c0c"
+ear_inner = "#3a3434"
+claw = "#c8bca0"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.5
+
+[[parts]]
+type = "back_stripes"
+material = "white"
+
+[[parts]]
+type = "beast_tail"
+tip = "white"
+length = 0.3
+thickness = 0.075
+droop_deg = -55
+
+[[parts]]
+type = "claws"
+material = "claw"

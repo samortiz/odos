@@ -1,0 +1,29 @@
+# Rowan: small and slim, red berry bunches on the crown.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.15
+fade_behind = true
+
+[materials]
+bark = "grey_bark"
+leaves = "rowan_leaves"
+fruit = "berry_red"
+
+[params]
+height = [2.6, 4.0]
+trunk_height = [1.1, 1.5]
+trunk_radius = [0.08, 0.12]
+lean_deg = [2, 9]
+limbs = [3, 4]
+limb_length = [0.6, 0.9]
+limb_rise_deg = [55, 70]
+crown_radius = [1.0, 1.4]
+clump_radius = [0.3, 0.4]
+clumps = [14, 20]
+fruit = [10, 16]
+fruit_size = 0.075
+
+[states.grown]
+
+[states.picked]          # foraged: berries or blossom gathered
+fruit = 0

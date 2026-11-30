@@ -1,0 +1,47 @@
+# Goblin shaman: old and wizened, bone-white face paint, a ragged hide robe hung with
+# feathers and small bones, a hood with a long point, a necklace of teeth, and a gnarled
+# staff topped with a glowing green orb.
+extends = "chr_002"
+remove_parts = ["club", "loincloth", "boots"]
+
+[materials]
+robe = "#6b5a3e"        # ragged hide
+robe_hem = "#4e402c"
+hood = "#5a4a34"
+hood_lining = "#3e3224"
+paint = "#e8e2d0"       # bone-white face paint
+orb = "#7be07a"         # glowing green
+
+[[parts]]
+type = "face"
+eye = "eye"
+brow = "paint"
+fang = "bone"
+
+[[parts]]
+type = "robe"
+material = "robe"
+hem = "robe_hem"
+
+[[parts]]
+type = "hose"
+material = "robe"
+
+[[parts]]
+type = "hood"
+material = "hood"
+lining = "hood_lining"
+point = 1.6
+
+[[parts]]
+type = "necklace"
+material = "bone"
+cord = "leather"
+
+[[parts]]
+type = "staff"
+material = "wood"
+wrap = "leather"
+orb = "orb"
+length = 1.0
+below = 0.3

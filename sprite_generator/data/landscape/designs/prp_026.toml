@@ -1,0 +1,10 @@
+# Fence: two metres of post and rail along x.
+generator = "fence"
+collision_box = [2.0, 0.16]
+
+[materials]
+timber = "weathered_timber"
+
+[params]
+length = 2.0
+height = [1.0, 1.1]

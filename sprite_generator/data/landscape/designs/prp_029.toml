@@ -1,0 +1,30 @@
+# Young oak: the common tree in playable ground, about head height to twice it, so it hides
+# little of the view. Full-grown oaks (prp_004) are the occasional tall one.
+generator = "broadleaf_tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.25
+fade_behind = true
+
+[materials]
+fruit = "acorn"
+bark = "oak_bark"
+leaves = "oak_leaves"
+
+[params]
+height = [3.4, 4.6]
+trunk_height = [1.3, 1.7]
+trunk_radius = [0.15, 0.21]
+lean_deg = [2, 9]
+limbs = [3, 4]
+limb_length = [0.9, 1.3]
+limb_rise_deg = [35, 55]
+crown_radius = [1.7, 2.2]
+clump_radius = [0.48, 0.62]
+clumps = [18, 24]
+fruit = [14, 20]
+fruit_size = 0.09
+
+[states.grown]
+
+[states.picked]          # foraged: its fruit, nuts or blossom gathered
+fruit = 0

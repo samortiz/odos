@@ -1,0 +1,32 @@
+// The towns, and what each must have: an inn, and the kinds of shop (SHOP_KINDS in shop.ts)
+// its people keep. The census (tools/census.ts, run by npm run maps) checks a town once its
+// `census` is on: every house has an interior, every bed there has a sleeper (or is let to
+// travellers), and the shops its people keep cover what it needs. A town is its map and the
+// interiors reached through its doors; a shop is in the town when its keeper's day takes them
+// there. Turn a town's census on when its people are written (TODO-odos.md, phases 3 to 6).
+
+import type { ShopKind } from "./shop";
+
+export interface TownDef {
+  name: string;
+  /** The outdoor map the town stands in. */
+  map: string;
+  /** Kinds of shop it must have. */
+  needs: ShopKind[];
+  /** How many other kinds of shop it must have besides. */
+  others?: number;
+  /** Checked by the census: its people are written. */
+  census: boolean;
+}
+
+/** Every kind of shop: what Aldermouth, the city, must have. */
+const EVERY: ShopKind[] = ["inn", "general", "arms", "armour", "bows", "potions", "herbs", "meat", "hides", "fish",
+  "recipes", "scrolls", "bakery", "clothes", "healer", "timber", "bank", "boats"];
+
+export const TOWNS: Record<string, TownDef> = {
+  millbrook: { name: "Millbrook", map: "vale_03", needs: ["inn", "arms", "armour", "general", "hides", "meat"], census: true },
+  ashford: { name: "Ashford", map: "ashford", needs: ["inn", "arms", "armour", "potions", "herbs", "meat", "recipes"], others: 2, census: true },
+  hillcrest: { name: "Hillcrest", map: "hillcrest", needs: ["inn", "arms", "armour", "potions", "herbs", "meat", "recipes"], others: 2, census: true },
+  gullhaven: { name: "Gullhaven", map: "gullhaven", needs: ["inn", "fish", "general", "herbs", "boats"], census: true },
+  aldermouth: { name: "Aldermouth", map: "aldermouth", needs: EVERY, census: true },
+};

@@ -1,0 +1,17 @@
+# Cloudberry: a low mat with amber berries.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+head = "berry_orange"
+
+[params]
+radius = [0.18, 0.28]
+bits = [14, 22]
+bit_size = 0.05
+height = 0.06
+flat = 0.45
+heads = [3, 6]
+head_size = 0.03
+head_lift = 0.03

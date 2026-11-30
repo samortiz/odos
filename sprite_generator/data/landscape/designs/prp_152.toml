@@ -1,0 +1,11 @@
+# Parapet: one metre of a stone bridge's low wall, along its sides.
+generator = "parapet"
+
+[materials]
+stone = "rubble"
+stone_alt = "rubble_alt"
+trim = "dressed_stone"
+
+[params]
+height = 0.75
+thickness = 0.32

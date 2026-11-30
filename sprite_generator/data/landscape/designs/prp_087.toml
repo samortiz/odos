@@ -1,0 +1,13 @@
+# Short grass: a wide, low patch.
+generator = "grass_tuft"
+decor = true
+outline = false
+
+[materials]
+blade = "grass"
+
+[params]
+blades = [30, 45]
+height = [0.08, 0.15]
+spread = [0.25, 0.4]
+lean_deg = [10, 35]

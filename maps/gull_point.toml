@@ -1,0 +1,85 @@
+# Gull Point: generated from the world plan (tools/world_build.py), cell 4,2; origin 640, 320
+# in world.toml. Tune by hand from here.
+name = "Gull Point"
+size = 160
+seed = 7454
+default_ground = "grass"
+scatter = "meadow"
+start = [44, 65.1]
+
+[edges]
+nw = { border = "forest" }      # across: gullhaven_downs_south, gullhaven
+se = { border = "sea" }
+ne = { border = "forest" }      # across: east_coast
+sw = { border = "sea" }
+
+[[area]]                        # Gullhaven Downs
+outline = [[16, 17], [40, 2], [52.9, -9.7], [57, -16], [-16, -16], [-16, 32.8]]
+ground = "grass"
+scatter = "gullhaven_downs"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[67.2, -16], [63.5, 25.9], [48.6, 60.7], [32.9, 84.2], [16, 105], [-0.6, 122.1], [-16, 134.5], [-16, 176], [176, 176], [176, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [44, 65.1]
+
+# ---- The hermitage ------------------------------------------------------------------------
+# Brother Cuthwin's cell on the downs above the point, and the holy well that pilgrims walk
+# to from Millbrook (src/people/country/).
+
+[[place]]                       # the hermit's cell
+id = "hermit_cell"
+asset = "str_012"
+at = [30.0, 28.0]
+facing = "sw"
+door = { to = "int_hermit_cell" }
+
+[[place]]                       # Saint Brannoc's well
+id = "holy_well"
+asset = "prp_028"
+at = [35.0, 37.0]
+
+[[spot]]
+name = "well"
+at = [33, 38.8]
+label = "Saint Brannoc's well on Gull Point"
+
+[[spot]]
+name = "garden"
+at = [25, 34]
+label = "the hermit's garden on Gull Point"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "seagull"
+count = 6
+at = [57.2, 13.5]
+spread = 8
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [8.5, 104.8]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [12.7, 45.2]
+spread = 10
+
+[[spawn]]                       # adders on the warm downs
+kind = "adder"
+count = 2
+at = [47.6, 56.3]
+spread = 3

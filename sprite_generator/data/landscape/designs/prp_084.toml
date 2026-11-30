@@ -1,0 +1,17 @@
+# Wild oats: stalks with nodding spikelets.
+generator = "seed_grass"
+decor = true
+outline = false
+
+[materials]
+blade = "meadow_grass"
+head = "dry_grass"
+
+[params]
+blades = [8, 12]
+stalks = [4, 6]
+height = [0.5, 0.8]
+spread = [0.08, 0.13]
+lean_deg = [12, 30]
+head_length = [0.1, 0.14]
+droop = 1

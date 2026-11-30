@@ -1,0 +1,14 @@
+# Lily pads: floating leaves on still water, painted into the ground.
+generator = "lily_pads"
+decor = true
+outline = false
+
+[materials]
+pad = "lily_pad"
+flower = "lily_flower"
+
+[params]
+pads = [3, 7]
+pad_size = [0.26, 0.42]   # across, metres
+spread = [0.25, 0.55]
+flowers = [0, 1]

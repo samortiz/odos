@@ -1,0 +1,25 @@
+# Valerian: tall stalks with pale pink heads. Standing.
+generator = "umbels"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+stem = "meadow_grass"
+leaf = "fern"
+head = "flower_pink"
+
+[params]
+stems = [2, 4]
+height = [0.8, 1.15]
+spread = [0.12, 0.2]
+lean_deg = [3, 10]
+umbels_per_stem = [2, 3]
+umbel_radius = [0.06, 0.08]
+leaves = [5, 8]
+leaf_length = [0.2, 0.28]
+leaf_width = 0.08
+
+[states.grown]
+
+[states.picked]          # foraged: the flowers gathered
+drop_head = 1

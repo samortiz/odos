@@ -1,0 +1,27 @@
+# Seagull: white with pale ash-gray wings and black tips, a yellow hooked beak with a red spot.
+body = "seagull"
+
+[materials]
+skin = "#e8e8e4"        # white head and body
+wing = "#a8b0b4"        # pale ash gray
+wingtip = "#22201e"     # black tips
+tail = "#e8e8e4"
+legs = "#d8a8a0"        # pink webbed feet
+beak = "#e0c040"
+spot = "#c03028"
+eye = "#e8dc90"
+edge = "#f0f0ec"        # white trailing edge
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "beak"
+style = "hooked"
+material = "beak"
+spot = "spot"
+
+[[parts]]
+type = "wing_bar"
+material = "edge"

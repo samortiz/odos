@@ -1,0 +1,65 @@
+# Hedda's cottage in Millbrook (vale_03, place cottage_a): one room with a hearth, a bed and a
+# table. Interiors are maps outside the world: a floor, walls along the far (north-west and
+# north-east) sides so the near sides never hide the room, furniture placed with [[place]]
+# (`yaw` 0 or 90 turns it), and a way out on the near edge.
+interior = true
+name = "Hedda's Cottage"
+size = 7
+seed = 5101
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]                        # out through the front door
+at = [3.5, 7]
+to = "vale_03"
+place = "cottage_a"
+
+[[place]]
+asset = "prp_021"               # hearth against the north-west wall
+at = [0.85, 2.6]
+yaw = 0
+
+[[place]]
+id = "hedda_bed"
+asset = "prp_019"               # bed, its head to the wall
+at = [1.15, 5.4]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.4, 2.8]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.4, 3.7]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [5.7, 2.2]
+
+[[place]]
+asset = "prp_022"               # shelf against the north-east wall
+at = [3.0, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [5.6, 0.45]
+yaw = 90
+
+[[place]]
+asset = "prp_023"
+at = [6.4, 0.6]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]                        # at her weaving, on the stool at the table's end
+name = "loom"
+at = [5.7, 2.2]
+face = "nw"
+label = "at her weaving"

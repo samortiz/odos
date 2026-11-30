@@ -1,0 +1,18 @@
+{
+ "atlases": [
+  "flora.json",
+  "interior.json",
+  "mountains.json",
+  "plants.json",
+  "rocks.json",
+  "shrubs.json",
+  "town.json",
+  "trees.json",
+  "village.json",
+  "waterfront.json",
+  "woodland.json"
+ ],
+ "ground": "ground.json",
+ "shadow_opacity": 0.35,
+ "pixels_per_world_unit": 54.468
+}

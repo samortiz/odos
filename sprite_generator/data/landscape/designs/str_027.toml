@@ -1,0 +1,57 @@
+# Clothier: a two-storey shop in rose wash with jettied upper floor and tile roof, bolts of dyed cloth on its counter under a blue striped awning, a shirt sign
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 8]
+
+[materials]
+wall = "limewash_pink"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "brick"
+chimney_alt = "brick_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "clay_tile"
+roof_alt = "clay_tile_alt"
+roof_line = "window_dark"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_blue"
+emblem = "flower_white"
+emblem_alt = "paint_red"
+cloth = "awning_blue"
+cloth_alt = "awning_cream"
+goods = "cloth_madder"
+goods_alt = "cloth_woad"
+
+[params]
+width = 4.6
+depth = 6.6
+storeys = 2
+storey_height = 2.5
+plinth = 0.3
+jetty = 0.35
+roof_pitch_deg = [46, 50]
+overhang = 0.4
+windows = 2
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "shingle"
+chimney = "left"
+chimney_style = "brick"
+plinth_style = "rubble"
+doors = [{ wall = "front", offset = -2.0 }]
+signs = [{ emblem = "shirt", offset = -0.9 }]
+counters = [{ offset = 0.9, width = 2.0, wares = "bolt" }]
+awnings = [{ offset = 0.9, width = 2.4 }]

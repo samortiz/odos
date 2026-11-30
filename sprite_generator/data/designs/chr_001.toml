@@ -1,0 +1,270 @@
+# The Explorer: a weathered northern wayfarer of the 1400s and the player character.
+# Colours are given as four hand-tuned toon bands (dark to light) instead of one base colour.
+body = "humanoid_explorer"
+foot_material = "shoes"
+
+[materials]
+skin = ["#8f4f3f", "#c47f5d", "#e8ad80", "#f7d0a6"]
+hair = ["#3a2820", "#5f4029", "#845c38", "#a97f50"]    # medium brown
+cape = ["#4d1b26", "#7a2b2c", "#a3412f", "#c7653f"]    # madder-dyed wool
+tunic = ["#1f2c44", "#2f4763", "#456a83", "#6f95a0"]   # woad-dyed wool
+linen = ["#8f8570", "#bdb093", "#dfd3b3", "#f3ead0"]   # undyed linen
+hose = ["#33282f", "#4f4039", "#6e5a49", "#8f7860"]    # walnut-dyed wool
+blanket = ["#35292a", "#52423b", "#715c4b", "#927a62"] # the rolled blanket: its own material, so
+                                                       # recolouring the hose (legs gear) leaves it be
+shoes = ["#211719", "#38241f", "#54362a", "#774e37"]
+leather = ["#38222a", "#5b3429", "#80502f", "#a8743f"]
+sack = ["#5f4f3a", "#857050", "#a9946c", "#cdb98e"]    # hemp
+wood = ["#33221f", "#553826", "#7a5433", "#9f7647"]
+brass = ["#6f4f22", "#a37b30", "#cda546", "#ecd27a"]
+iron = ["#2f3138", "#50545c", "#7a7f84", "#aeb3b0"]
+mail = ["#2a2e35", "#4b5159", "#737a82", "#a0a6aa"]    # riveted mail (layers only), strongly grained
+rune = ["#1e5c6e", "#2f93a0", "#62d0c4", "#c8fff0"]    # the small fantasy accent
+ink = ["#17121c", "#17121c", "#241b28", "#2f2433"]
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "short_hair"
+material = "hair"
+
+[[parts]]
+type = "beard"
+material = "hair"
+length = 0.5
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+hem = "linen"
+
+[[parts]]
+type = "sleeves"
+material = "tunic"
+cuff = "linen"
+
+[[parts]]
+type = "buttons"
+material = "brass"
+
+[[parts]]
+type = "hose"
+material = "hose"
+
+[[parts]]
+type = "wraps"
+material = "leather"
+bands = 2
+
+[[parts]]
+type = "boots"
+material = "shoes"
+trim = "leather"
+height = 0.25
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "brass"
+
+[[parts]]
+type = "pouch"
+side = "right"
+material = "leather"
+tie = "brass"
+
+
+[[parts]]
+type = "back_frame"
+material = "wood"
+sack = "sack"
+roll = "blanket"
+roll_core = "linen"
+cord = "leather"
+
+[[parts]]                       # built for the draw, sheathe and swing; drawn by the weapon
+type = "belt_sword"             # layers below instead, so the game can swap weapons
+hidden = true
+material = "iron"
+scabbard = "leather"
+wrap = "wood"
+pommel = "brass"
+gem = "rune"
+fuller = "linen"
+chape = "iron"
+locket = "brass"
+
+# ------------------------------------------------------------------ layered gear
+# Each layer is built on the same body and rendered as a sheet of its own
+# (chr_001_explorer__<name>.png), which the game draws over the base sheet when the matching
+# item is worn. Layers use the materials above; the game recolours a layer for items that
+# share its shape (a steel or a bronze kettle hat).
+
+[[layers]]
+name = "coif"            # a mail coif; the game recolours it for a leather one
+[[layers.parts]]
+type = "hood"
+material = "mail"
+point = 0
+crown = true
+
+[[layers]]
+name = "kettle_hat"
+[[layers.parts]]
+type = "helmet"
+material = "iron"
+nasal = false
+brim = 1.55
+
+[[layers]]
+name = "buckler"
+[[layers.parts]]
+type = "shield"
+material = "wood"
+rim = "iron"
+boss = "iron"
+radius = 0.17
+
+[[layers]]
+name = "round_shield"
+[[layers.parts]]
+type = "shield"
+material = "cape"
+rim = "iron"
+boss = "brass"
+radius = 0.27
+
+[[layers]]
+name = "bracers"
+[[layers.parts]]
+type = "bracer"
+material = "leather"
+strap = "brass"
+
+# Body armour, worn over the tunic. The game sorts overlapping layers (a shield in front of or
+# behind the chest) by their depth images.
+[[layers]]
+name = "hauberk"
+[[layers.parts]]
+type = "hauberk"
+material = "mail"
+hem = "brass"
+
+[[layers]]
+name = "breastplate"
+[[layers.parts]]
+type = "breastplate"
+material = "iron"
+trim = "iron"
+rivet = "brass"
+[[layers.parts]]                # the shoulder cape hides most of the cuirass; these show
+type = "pauldron"
+material = "iron"
+trim = "leather"
+rivet = "brass"
+
+# Weapons: each follows the hidden belt_sword's draw and sheathe, stowed at the hip (or on the
+# back) until drawn. The game shows the one in the main hand.
+[[layers]]
+name = "sword"
+[[layers.parts]]
+type = "worn_sword"
+material = "iron"
+scabbard = "leather"
+wrap = "wood"
+pommel = "brass"
+fuller = "linen"
+chape = "iron"
+locket = "brass"
+
+[[layers]]
+name = "dagger"
+[[layers.parts]]
+type = "worn_dagger"
+material = "iron"
+sheath = "leather"
+wrap = "wood"
+pommel = "brass"
+
+[[layers]]
+name = "axe"
+[[layers.parts]]
+type = "worn_axe"
+material = "wood"
+blade = "iron"
+wrap = "leather"
+
+[[layers]]
+name = "staff"
+[[layers.parts]]
+type = "worn_staff"
+material = "wood"
+wrap = "leather"
+shoe = "iron"
+
+[[layers]]
+name = "greatsword"      # two-handed, slung across the back
+[[layers.parts]]
+type = "worn_greatsword"
+material = "iron"
+guard = "iron"
+wrap = "leather"
+pommel = "brass"
+fuller = "linen"
+scabbard = "leather"
+
+[[layers]]
+name = "bow"
+[[layers.parts]]
+type = "worn_bow"
+material = "wood"
+grip = "leather"
+string = "linen"
+
+# Not a weapon: the fishing rod, held only in the fish state (nothing is stowed). The game
+# wears it in place of the weapon while fishing.
+[[layers]]
+name = "rod"
+[[layers.parts]]
+type = "worn_rod"
+material = "wood"
+cork = "leather"
+line = "linen"
+
+# More armour: a nasal helm, mail leggings, plate leg harness.
+[[layers]]
+name = "helm"
+[[layers.parts]]
+type = "helmet"
+material = "iron"
+rim = "iron"
+nasal = true
+
+[[layers]]
+name = "chausses"
+[[layers.parts]]
+type = "hose"
+material = "mail"
+fit = 1.24
+
+[[layers]]
+name = "greaves"
+[[layers.parts]]
+type = "leg_plates"
+material = "iron"
+trim = "iron"
+rivet = "brass"
+
+# The red shoulder cape: a layer so body armour can be worn without it (the game draws it
+# unless armour is in the body slot).
+[[layers]]
+name = "cape"
+[[layers.parts]]
+type = "shoulder_cape"
+material = "cape"
+clasp = "brass"
+gem = "rune"

@@ -1,0 +1,69 @@
+# Draft horse: heavy bay with a black mane, white blaze, and feathered hooves; halter only.
+body = "draft_horse"
+
+[materials]
+skin = "#6a3e24"        # bay brown
+mane = "#221c18"        # black
+white = "#e6e0d2"
+feather = "#ddd6c6"     # white feathering over the hooves
+hoof = "#463828"
+eye = "#1e1410"
+ear_inner = "#4a3022"
+leather = "#5a3a24"
+metal = "#b08a3a"       # brass ring
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.75
+
+[[parts]]
+type = "head_stripes"
+style = "blaze"
+material = "white"
+
+[[parts]]
+type = "mane"
+material = "mane"
+style = "flat"
+size = 1.15
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+feather = "feather"
+
+[[parts]]
+type = "socks"
+material = "mane"
+height = 0.6
+
+[[parts]]
+type = "beast_tail"
+material = "mane"
+length = 0.8
+thickness = 0.1
+droop_deg = 72
+
+[[parts]]
+type = "bridle"
+material = "leather"
+metal = "metal"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.black]
+skin = "#2a2624"
+mane = "#1a1716"
+
+[variants.chestnut]
+skin = "#8a4a26"
+mane = "#c8a060"
+
+[variants.grey]
+skin = "#a8a49c"
+mane = "#5a5650"

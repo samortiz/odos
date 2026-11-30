@@ -1,0 +1,19 @@
+# Signpost: a fingerpost where roads part, one arm for each way. Blocks at the post.
+# Arms at 0, 180 and 225 degrees: two along a road and one back up a path joining it
+# (the Meresend path meeting the Millbrook lane, vale_01). The map's yaw aims arm 0.
+generator = "signpost"
+collision_radius = 0.15
+
+[materials]
+timber = "weathered_timber"
+board = "cut_wood"
+stone = "dressed_stone"
+carve = "timber_frame"
+
+[params]
+height = [2.0, 2.15]
+arms = 3
+arm_0 = 0
+arm_1 = 180
+arm_2 = 225
+arm_length = 0.6

@@ -1,0 +1,28 @@
+# Fir: neat, stiff, level tiers in a regular blue-green cone.
+generator = "conifer"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.22
+fade_behind = true
+
+[materials]
+scar = "resin_wood"
+bark = "grey_bark"
+needles = "fir_needles"
+
+[params]
+height = [4.0, 7.0]
+trunk_radius = [0.12, 0.18]
+first_tier = [0.6, 1.0]
+tiers = [6, 8]
+base_radius = [1.1, 1.5]
+top_radius = 0.2
+droop = [0.1, 0.18]
+ragged = [0.08, 0.15]
+spikes_per_m = 9
+sway = 0.03
+
+[states.grown]
+
+[states.picked]          # foraged: the low boughs stripped of needles and the trunk blazed for resin
+scars = 3
+bare_tiers = 2

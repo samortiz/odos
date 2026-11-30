@@ -1,0 +1,22 @@
+# Massif: a broad, dark mountain block, the heart of a range; impassable scenery.
+generator = "mountain"
+fade_behind = true
+
+[structure]
+footprint = [20, 18]
+inset = 1.0
+
+[materials]
+rock = "dark_rock"
+snow = "snow"
+scree = "stone"
+cave = "cave_dark"
+
+[params]
+width = 19
+depth = 17
+height = [12, 15]
+peaks = 4
+roughness = [0.2, 0.27]
+snow_line = 0.5
+scree = 34

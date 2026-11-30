@@ -1,0 +1,59 @@
+# Fishmonger: a harbour fishmonger's of grey-blue washed boards with a slate roof, fish on the counter under a blue-and-cream awning, a fish sign, barrels
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 7]
+
+[materials]
+wall = "limewash_blue"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+wall_alt = "weathered_timber"
+sign = "paint_blue"
+emblem = "fish_silver"
+emblem_alt = "paint_black"
+cloth = "awning_blue"
+cloth_alt = "awning_cream"
+goods = "fish_silver"
+goods_alt = "fish_silver"
+
+[params]
+width = 4.4
+depth = 6.0
+storeys = 1
+storey_height = 2.6
+plinth = 0.3
+roof_pitch_deg = [36, 40]
+overhang = 0.4
+windows = 1
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "slate"
+chimney = "none"
+chimney_style = "rubble"
+plinth_style = "rubble"
+cladding = "boards"
+doors = [{ wall = "front", offset = -1.8 }]
+signs = [{ emblem = "fish", offset = -0.8 }]
+counters = [{ offset = 0.9, width = 2.0, wares = "fish" }]
+awnings = [{ offset = 0.9, width = 2.4 }]
+dressing = [{ type = "barrel", wall = "right", offset = 0.0 }]

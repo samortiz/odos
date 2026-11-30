@@ -1,0 +1,14 @@
+# Yellow pond lily: pads and small yellow flowers. Painted into the water.
+generator = "lily_pads"
+decor = true
+outline = false
+
+[materials]
+pad = "lily_pad"
+flower = "lily_yellow"
+
+[params]
+pads = [4, 7]
+pad_size = [0.28, 0.42]
+spread = [0.3, 0.5]
+flowers = [1, 3]

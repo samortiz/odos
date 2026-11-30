@@ -1,0 +1,14 @@
+# Chanterelles: golden funnel caps, low and flat.
+generator = "toadstools"
+decor = true
+
+[materials]
+stem = "chanterelle"
+cap = "chanterelle"
+
+[params]
+count = [3, 6]
+spread = 0.16
+height = [0.04, 0.07]
+cap_radius = [0.035, 0.05]
+cap_flat = 0.35

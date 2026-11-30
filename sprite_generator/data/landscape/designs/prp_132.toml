@@ -1,0 +1,19 @@
+# Corncockle: thin stems, purple flowers on top.
+generator = "leafy_stems"
+decor = true
+
+[materials]
+stem = "mullein_leaf"
+leaf = "mullein_leaf"
+head = "thistle_flower"
+
+[params]
+stems = [3, 5]
+height = [0.4, 0.6]
+spread = [0.12, 0.2]
+lean_deg = [4, 14]
+leaf_pairs = 3
+leaf_length = [0.07, 0.1]
+leaf_width = 0.025
+heads = [3, 5]
+head_size = 0.035

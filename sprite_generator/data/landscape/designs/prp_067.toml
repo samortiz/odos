@@ -1,0 +1,26 @@
+# Mossy log: rotting, half sunk, broken at one end, mossy.
+generator = "log"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_box = [2.1, 0.55]
+
+[materials]
+fungus = "fungus_tan"
+bark = "deadwood"
+cut = "cut_wood"
+moss = "moss"
+
+[params]
+length = [1.6, 2.6]
+radius = [0.2, 0.3]
+bend = 0.1
+stubs = [1, 3]
+moss = [6, 10]
+sink = 0.08
+broken_end = 1
+fungi = [3, 5]
+fungus_size = 0.11
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

@@ -1,0 +1,92 @@
+# Brigand cutthroat: a lean outlaw in a patched dark green hooded cloak, a scarf over the
+# lower face, a padded leather jerkin, worn wool hose, soft boots, and a long knife in each
+# hand. The crossbowman (chr_053) extends this one.
+body = "humanoid"
+foot_material = "boots"
+
+[materials]
+skin = "#c08a66"
+hair = "#3a2a20"
+eye = "#e0d4bc"
+hood = "#3d4a30"        # dark green, patched
+hood_lining = "#2e3826"
+scarf = "#6a5a46"
+jerkin = "#5e4430"
+hose = "#5a5048"
+boots = "#3e2c22"
+leather = "#4e3626"
+iron = "#9a988e"
+
+[[parts]]
+type = "face"
+eye = "eye"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "hood"
+material = "hood"
+lining = "hood_lining"
+point = 0.6
+
+[[parts]]
+type = "face_scarf"
+material = "scarf"
+
+[[parts]]
+type = "vest"
+material = "jerkin"
+lacing = "leather"
+ragged = false
+
+[[parts]]
+type = "sleeves"
+material = "hood"
+
+[[parts]]
+type = "hose"
+material = "hose"
+
+[[parts]]
+type = "boots"
+material = "boots"
+trim = "leather"
+height = 0.5
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "iron"
+
+[[parts]]
+type = "pouch"
+side = "left"
+material = "leather"
+tie = "scarf"
+
+[[parts]]
+type = "off_dagger"
+material = "iron"
+wrap = "leather"
+guard = "iron"
+
+[[parts]]
+type = "sword"
+material = "iron"
+guard = "iron"
+pommel = "iron"
+wrap = "leather"
+length = 0.3
+
+[variants.madder]
+hood = "#6e3a30"
+hood_lining = "#4a2a24"
+
+[variants.walnut]
+hood = "#5a4634"
+hood_lining = "#3e3024"
+skin = "#8c5a3e"
+
+[variants.woad]
+hood = "#3e4c62"
+hood_lining = "#2c3648"

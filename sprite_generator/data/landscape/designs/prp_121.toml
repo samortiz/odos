@@ -1,0 +1,15 @@
+# Broken dwarf pillar: snapped off part way up, its fallen blocks about the foot.
+generator = "pillar"
+collision_radius = 0.5
+
+[materials]
+stone = "dwarf_stone"
+trim = "dressed_stone"
+scorch = "soot"
+
+[params]
+height = [3.6, 4.0]
+width = [0.75, 0.85]
+broken = [0.3, 0.6]
+rubble = [2, 4]
+scorch = [1, 3]

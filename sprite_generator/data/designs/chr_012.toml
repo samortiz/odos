@@ -1,0 +1,27 @@
+# Skylark: a small streaked buff-brown songbird with a pale breast and a short crest.
+body = "skylark"
+
+[materials]
+skin = "#8a7050"        # streaked buff brown
+wing = "#6e5838"
+wingtip = "#4a3a28"
+breast = "#dcccac"      # pale cream breast
+legs = "#b89a80"
+beak = "#c8b090"
+eye = "#1a1410"
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "beak"
+material = "beak"
+
+[[parts]]
+type = "crest"
+material = "wing"
+
+[[parts]]
+type = "breast"
+material = "breast"

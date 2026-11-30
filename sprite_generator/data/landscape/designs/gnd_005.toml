@@ -1,0 +1,11 @@
+# Cobbles for roads: rounded stones packed into earth.
+generator = "cobble_ground"
+
+[materials]
+mortar = "mortar"
+stone = "cobble"
+
+[params]
+undulation = 0.006
+stones = 40           # stones per square metre
+stone_size = 0.095    # radius, metres (each varies by about a third)

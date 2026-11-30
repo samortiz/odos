@@ -1,0 +1,558 @@
+// The world map: built from a compiled map file (see mapdata.ts). A tile grid drives
+// pathfinding; walkability is tested against the smooth water depth, the border band, decks
+// and prop obstacles, so shorelines are organic instead of blocky.
+//
+// Water shallower than WADE_DEPTH can be waded, slowly; deeper water blocks. Docks and
+// bridges are deck rectangles that are walkable over any water. Ground sets the speed too:
+// roads are faster, mud slower (speedAt), and pathfinding weighs each cell by it.
+//
+// Props that block movement are blockers: circles (tree trunks, boulders, a mountain's feet)
+// and boxes (walls, fences, gates, buildings). They block the points inside them and mark
+// cells Blocked for pathfinding: a circle its centre's cell and every cell whose centre it
+// covers, a box every cell whose centre lies within BOX_REACH of it. A blocker can be removed again (a gate swinging open), so cells
+// count their blockers rather than being overwritten.
+
+import type { Vec2 } from "./iso";
+import { type CompiledMap, EDGES, deckDistance, MASSIF, type Edge, type Fields, NO_ROAD, NO_WATER, edgeCoords, nearest, neighbourAt, sample, waterFeatures } from "./mapdata";
+import type { Waters } from "./rpg";
+
+export enum Tile {
+  /** Water too deep to wade. */
+  Water = 0,
+  Grass = 1,
+  /** Dry ground holding a prop that blocks movement. */
+  Blocked = 2,
+  /** Shallow water: walkable, slowly. */
+  Wade = 3,
+}
+
+const passable = (t: Tile) => t === Tile.Grass || t === Tile.Wade;
+/** Passable for a swimmer (a duck, an otter): deep water too. */
+const swimmable = (t: Tile) => passable(t) || t === Tile.Water;
+
+export interface Circle {
+  kind: "circle";
+  x: number;
+  y: number;
+  r: number;
+}
+
+export interface Box {
+  kind: "box";
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** A box turned on the ground: centre, unit axis u (v is u turned a quarter), half sizes. */
+export interface TurnedBox {
+  kind: "turned";
+  x: number;
+  y: number;
+  ux: number;
+  uy: number;
+  hu: number;
+  hv: number;
+}
+
+export type Blocker = Circle | Box | TurnedBox;
+
+/** Is a point inside a turned box, grown by `grow` metres on every side? */
+function insideTurned(b: TurnedBox, x: number, y: number, grow = 0): boolean {
+  const dx = x - b.x;
+  const dy = y - b.y;
+  return Math.abs(dx * b.ux + dy * b.uy) < b.hu + grow && Math.abs(-dx * b.uy + dy * b.ux) < b.hv + grow;
+}
+
+/** A box blocks the cells whose centres are this close to it, metres. */
+const BOX_REACH = 0.45;
+
+/** Water shallower than this (metres deep) can be waded. */
+export const WADE_DEPTH = 0.5;
+/** Speed, as a share of normal, wading, on a road, and on ground materials named here. */
+const WADE_SPEED = 0.55;
+const ROAD_SPEED = 1.15;
+const GROUND_SPEED: Record<string, number> = { mud: 0.75 };
+/** The fastest ground, for an A* heuristic that never overestimates. */
+const FASTEST = ROAD_SPEED;
+/** How far past an open edge a body may step before the next map loads, metres. */
+const EXIT_REACH = 2;
+
+export { fbm, hash2, mulberry32, valueNoise } from "./noise";
+
+// ---------- map ----------
+
+export class GameMap {
+  readonly size: number;
+  readonly seed: number;
+  readonly tiles: Uint8Array;
+  /** Pathfinding cost per cell: 1 / its speed. */
+  private readonly costs: Float32Array;
+  readonly spawn: Vec2;
+  private readonly groundSpeed: number[];
+  /** Blockers to test points against, by cell: circles in their centre's cell, boxes in
+   *  every cell they overlap. */
+  private readonly blockers: Blocker[][];
+  /** How many blockers mark each cell Blocked. */
+  private readonly blockCount: Uint16Array;
+  /** The cells each blocker marked, to unmark when it is removed. */
+  private readonly marked = new Map<Blocker, { cells: number[]; tests: number[] }>();
+
+  constructor(
+    readonly data: CompiledMap,
+    readonly fields: Fields,
+  ) {
+    const size = data.size;
+    this.size = size;
+    this.seed = data.seed;
+    this.groundSpeed = data.materials.map((m) => GROUND_SPEED[m] ?? 1);
+    this.tiles = new Uint8Array(size * size);
+    this.costs = new Float32Array(size * size);
+    for (let ty = 0; ty < size; ty++) {
+      for (let tx = 0; tx < size; tx++) {
+        const x = tx + 0.5;
+        const y = ty + 0.5;
+        const k = ty * size + tx;
+        const deck = this.onDeck(x, y);
+        const depth = this.depthAt(x, y);
+        this.tiles[k] = deck
+          ? Tile.Grass
+          : depth >= WADE_DEPTH
+            ? Tile.Water
+            : this.bandAt(x, y)
+              ? Tile.Blocked
+              : depth > 0.05
+                ? Tile.Wade
+                : Tile.Grass;
+        this.costs[k] = 1 / this.speedAt(x, y);
+      }
+    }
+    this.spawn = { x: data.start[0], y: data.start[1] };
+    this.blockers = Array.from({ length: size * size }, () => []);
+    this.blockCount = new Uint16Array(size * size);
+  }
+
+  /** Signed distance to water, metres: negative in the water. */
+  waterAt(x: number, y: number): number {
+    return sample(this.fields.water, this.fields.n, x, y);
+  }
+
+  /** Water depth, metres (0 on land). */
+  depthAt(x: number, y: number): number {
+    return sample(this.fields.depth, this.fields.n, x, y);
+  }
+
+  /** The water nearest a point, to fish: what kind it is and its name; null far from any. */
+  watersAt(x: number, y: number): { kind: Waters; name: string } | null {
+    const id = nearest(this.fields.waterId, this.fields.n, x, y);
+    if (id === NO_WATER) return null;
+    const f = waterFeatures(this.data)[id];
+    const kind = f?.fish ?? "lake";
+    return { kind, name: f?.name ?? `the ${kind}` };
+  }
+
+  /** Is a point on a dock or bridge? */
+  onDeck(x: number, y: number): boolean {
+    for (const d of this.data.decks) {
+      if (x >= d.x0 && x <= d.x1 && y >= d.y0 && y <= d.y1 && deckDistance(d, x, y) <= 0) return true;
+    }
+    return false;
+  }
+
+  /** Walking speed here as a share of normal: slower wading and in mud, faster on roads. */
+  speedAt(x: number, y: number): number {
+    if (this.onDeck(x, y)) return 1;
+    if (this.depthAt(x, y) > 0.05) return WADE_SPEED;
+    const f = this.fields;
+    if (nearest(f.road, f.n, x, y) !== NO_ROAD) return ROAD_SPEED;
+    return this.groundSpeed[nearest(f.ground, f.n, x, y)] ?? 1;
+  }
+
+  private bandAt(x: number, y: number): boolean {
+    return nearest(this.fields.blocked, this.fields.n, x, y) > 0;
+  }
+
+  /** The open edge a point has stepped past (inside one of its gaps), and the map across it
+   *  there, or null. */
+  exitAt(x: number, y: number): { edge: Edge; to: string } | null {
+    for (const edge of EDGES) {
+      const info = this.data.edges[edge];
+      if (!info.neighbours.length) continue;
+      const { inward, along } = edgeCoords(edge, x, y, this.size);
+      if (inward >= 0 || inward < -EXIT_REACH) continue;
+      if (!info.gaps.some(([a, b]) => along >= a && along <= b)) continue;
+      const to = neighbourAt(info, along);
+      if (to) return { edge, to };
+    }
+    return null;
+  }
+
+  /** Is a point inside the map (not past an edge)? */
+  contains(x: number, y: number): boolean {
+    return x >= 0 && y >= 0 && x <= this.size && y <= this.size;
+  }
+
+  /** A circle that blocks movement, such as a tree trunk. */
+  addObstacle(x: number, y: number, r: number): Blocker {
+    const b: Circle = { kind: "circle", x, y, r };
+    // Tested in every cell it overlaps; it blocks its centre's cell (a trunk) and every cell
+    // whose centre it covers (a mountain's foot).
+    const tests: number[] = [];
+    const cells: number[] = [];
+    const centre = this.cellIndex(Math.floor(x), Math.floor(y));
+    for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) {
+      for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
+        const k = this.cellIndex(tx, ty);
+        if (k < 0) continue;
+        tests.push(k);
+        if (k === centre || (tx + 0.5 - x) ** 2 + (ty + 0.5 - y) ** 2 < r * r) cells.push(k);
+      }
+    }
+    this.register(b, tests, cells);
+    return b;
+  }
+
+  /** A box that blocks movement (a wall, a fence, a building's footprint), metres. */
+  addBox(x0: number, y0: number, x1: number, y1: number): Blocker {
+    const b: Box = { kind: "box", x0, y0, x1, y1 };
+    const tests: number[] = [];
+    const cells: number[] = [];
+    for (let ty = Math.floor(y0); ty <= Math.floor(y1); ty++) {
+      for (let tx = Math.floor(x0); tx <= Math.floor(x1); tx++) {
+        const k = this.cellIndex(tx, ty);
+        if (k >= 0) tests.push(k);
+      }
+    }
+    for (let ty = Math.floor(y0 - BOX_REACH); ty <= Math.floor(y1 + BOX_REACH); ty++) {
+      for (let tx = Math.floor(x0 - BOX_REACH); tx <= Math.floor(x1 + BOX_REACH); tx++) {
+        const cx = tx + 0.5;
+        const cy = ty + 0.5;
+        if (cx < x0 - BOX_REACH || cx > x1 + BOX_REACH || cy < y0 - BOX_REACH || cy > y1 + BOX_REACH) continue;
+        const k = this.cellIndex(tx, ty);
+        if (k >= 0) cells.push(k);
+      }
+    }
+    this.register(b, tests, cells);
+    return b;
+  }
+
+  /** A turned box that blocks movement (a building facing south). */
+  addTurnedBox(x: number, y: number, ux: number, uy: number, hu: number, hv: number): Blocker {
+    const b: TurnedBox = { kind: "turned", x, y, ux, uy, hu, hv };
+    const reach = Math.abs(ux) * hu + Math.abs(uy) * hv; // half the bounding box, each way
+    const reachY = Math.abs(uy) * hu + Math.abs(ux) * hv;
+    const tests: number[] = [];
+    const cells: number[] = [];
+    for (let ty = Math.floor(y - reachY - 1); ty <= Math.floor(y + reachY + 1); ty++) {
+      for (let tx = Math.floor(x - reach - 1); tx <= Math.floor(x + reach + 1); tx++) {
+        const k = this.cellIndex(tx, ty);
+        if (k < 0) continue;
+        // Test points in every cell the box might touch; block cells whose centre is near it.
+        if (insideTurned(b, tx + 0.5, ty + 0.5, 0.75)) tests.push(k);
+        if (insideTurned(b, tx + 0.5, ty + 0.5, BOX_REACH)) cells.push(k);
+      }
+    }
+    this.register(b, tests, cells);
+    return b;
+  }
+
+  /** Takes a blocker away again (a gate opening). */
+  removeBlocker(b: Blocker): void {
+    const m = this.marked.get(b);
+    if (!m) return;
+    for (const k of m.tests) this.blockers[k] = this.blockers[k].filter((o) => o !== b);
+    for (const k of m.cells) this.blockCount[k]--;
+    this.marked.delete(b);
+  }
+
+  private register(b: Blocker, tests: number[], cells: number[]): void {
+    for (const k of tests) this.blockers[k].push(b);
+    for (const k of cells) this.blockCount[k]++;
+    this.marked.set(b, { cells, tests });
+  }
+
+  private cellIndex(tx: number, ty: number): number {
+    return tx < 0 || ty < 0 || tx >= this.size || ty >= this.size ? -1 : ty * this.size + tx;
+  }
+
+  /** Blockers tested in a cell, for debug drawing. */
+  blockersIn(tx: number, ty: number): readonly Blocker[] {
+    const k = this.cellIndex(tx, ty);
+    return k < 0 ? [] : this.blockers[k];
+  }
+
+  private insideObstacle(x: number, y: number): boolean {
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    for (let ty = cy - 1; ty <= cy + 1; ty++) {
+      for (let tx = cx - 1; tx <= cx + 1; tx++) {
+        for (const o of this.blockersIn(tx, ty)) {
+          if (o.kind === "circle") {
+            if ((x - o.x) ** 2 + (y - o.y) ** 2 < o.r * o.r) return true;
+          } else if (o.kind === "turned") {
+            if (insideTurned(o, x, y)) return true;
+          } else if (x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Does something solid stand here to stop an arrow (a tree, a wall, a fence)? Water and
+   *  the open ground do not. */
+  blocksArrow(x: number, y: number): boolean {
+    return this.insideObstacle(x, y);
+  }
+
+  /** Can a body stand at this point? Past an edge only inside an exit gap. band = false
+   *  leaves the border band out, to test that the props walling it off hold by themselves. */
+  isWalkable(x: number, y: number, band = true, swim = false): boolean {
+    if (!this.contains(x, y)) return !swim && this.exitAt(x, y) !== null;
+    if (this.onDeck(x, y)) return !this.insideObstacle(x, y);
+    // A swimmer may go into water of any depth; walkers only wade the shallows.
+    return (swim || this.depthAt(x, y) < WADE_DEPTH) && !(band && this.bandAt(x, y)) && !this.insideObstacle(x, y);
+  }
+
+  /** Walkable with a little clearance around the point (for bodies with a radius). swim lets
+   *  a swimmer through deep water. */
+  isClear(x: number, y: number, r: number, band = true, swim = false): boolean {
+    return (
+      this.isWalkable(x, y, band, swim) &&
+      this.isWalkable(x + r, y, band, swim) &&
+      this.isWalkable(x - r, y, band, swim) &&
+      this.isWalkable(x, y + r, band, swim) &&
+      this.isWalkable(x, y - r, band, swim)
+    );
+  }
+
+  /** Is this point in the border band (behind a closed edge's wall)? */
+  inBand(x: number, y: number): boolean {
+    const v = nearest(this.fields.blocked, this.fields.n, x, y);
+    return v > 0 && v !== MASSIF;
+  }
+
+  /** Straight-line walkability test, sampled every 0.25 m. */
+  lineClear(a: Vec2, b: Vec2, r: number, swim = false): boolean {
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    const steps = Math.max(1, Math.ceil(d / 0.25));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      if (!this.isClear(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, r, true, swim)) return false;
+    }
+    return true;
+  }
+
+  /** The slowest ground along a straight line, sampled every half metre. */
+  private lineSpeed(a: Vec2, b: Vec2): number {
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
+    let slowest = Infinity;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      slowest = Math.min(slowest, this.speedAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
+    }
+    return slowest;
+  }
+
+  /** The nearest clear point to p, searching outward in rings. */
+  nearestClear(p: Vec2, r: number): Vec2 {
+    if (this.contains(p.x, p.y) && this.isClear(p.x, p.y, r)) return p;
+    for (let ring = 0.5; ring < 24; ring += 0.5) {
+      for (let a = 0; a < 16; a++) {
+        const q = { x: p.x + Math.cos((a / 16) * Math.PI * 2) * ring, y: p.y + Math.sin((a / 16) * Math.PI * 2) * ring };
+        if (this.contains(q.x, q.y) && this.isClear(q.x, q.y, r)) return q;
+      }
+    }
+    return { ...this.spawn };
+  }
+
+  tileAt(tx: number, ty: number): Tile {
+    if (tx < 0 || ty < 0 || tx >= this.size || ty >= this.size) return Tile.Water;
+    const k = ty * this.size + tx;
+    const t = this.tiles[k] as Tile;
+    return this.blockCount[k] > 0 && passable(t) ? Tile.Blocked : t;
+  }
+
+  /**
+   * A* over the tile grid (8-way, no corner cutting), followed by string
+   * pulling so paths are straight lines rather than tile staircases.
+   * Returns world-space waypoints, excluding the start, or null if unreachable.
+   *
+   * The grid is first searched only through cells whose centre has room for the body (its
+   * radius clear of every trunk, wall and fence), so the path does not lead into a gap too
+   * narrow to pass, where the walker would stick; if that finds no way, through any open cell.
+   */
+  findPath(from: Vec2, to: Vec2, radius: number, swim = false): Vec2[] | null {
+    return this.search(from, to, radius, swim, true) ?? this.search(from, to, radius, swim, false);
+  }
+
+  private search(from: Vec2, to: Vec2, radius: number, swim: boolean, roomy: boolean): Vec2[] | null {
+    const n = this.size;
+    // A swimmer can cross deep water (never past the map's edge, where tileAt says Water).
+    const tileOpen = (tx: number, ty: number) =>
+      tx >= 0 && ty >= 0 && tx < n && ty < n && (swim ? swimmable : passable)(this.tileAt(tx, ty));
+    // Room for the body at a cell's centre, worked out once a cell (0 unknown, 1 yes, 2 no).
+    const room = roomy ? new Uint8Array(n * n) : null;
+    let ends = [-1, -1];
+    const open = (tx: number, ty: number) => {
+      if (!tileOpen(tx, ty)) return false;
+      if (!room) return true;
+      const k = ty * n + tx;
+      if (k === ends[0] || k === ends[1]) return true;
+      if (!room[k]) room[k] = this.isClear(tx + 0.5, ty + 0.5, radius, true, swim) ? 1 : 2;
+      return room[k] === 1;
+    };
+    const sx = Math.floor(from.x);
+    const sy = Math.floor(from.y);
+    let gx = Math.floor(to.x);
+    let gy = Math.floor(to.y);
+    if (!tileOpen(gx, gy)) {
+      const near = this.nearestPassable(gx, gy);
+      if (!near) return null;
+      [gx, gy] = near;
+      to = { x: gx + 0.5, y: gy + 0.5 };
+    }
+    if (sx === gx && sy === gy) return [to];
+
+    const start = sy * n + sx;
+    const goal = gy * n + gx;
+    ends = [start, goal];  // the walker is already at one, and asked for the other
+    const g = new Float32Array(n * n).fill(Infinity);
+    const came = new Int32Array(n * n).fill(-1);
+    const closed = new Uint8Array(n * n);
+    const heap = new MinHeap();
+    const h = (i: number) => {
+      const dx = Math.abs((i % n) - gx);
+      const dy = Math.abs(Math.floor(i / n) - gy);
+      return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) / FASTEST;
+    };
+    g[start] = 0;
+    heap.push(start, h(start));
+    let found = false;
+    while (heap.size > 0) {
+      const cur = heap.pop();
+      if (cur === goal) {
+        found = true;
+        break;
+      }
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      const cx = cur % n;
+      const cy = Math.floor(cur / n);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (!open(nx, ny)) continue;
+          if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
+          const ni = ny * n + nx;
+          if (closed[ni]) continue;
+          const cost = g[cur] + (dx && dy ? Math.SQRT2 : 1) * (this.costs[cur] + this.costs[ni]) * 0.5;
+          if (cost < g[ni]) {
+            g[ni] = cost;
+            came[ni] = cur;
+            heap.push(ni, cost + h(ni));
+          }
+        }
+      }
+    }
+    if (!found) return null;
+
+    const cells: Vec2[] = [];
+    for (let c = goal; c !== start && c !== -1; c = came[c]) {
+      cells.push({ x: (c % n) + 0.5, y: Math.floor(c / n) + 0.5 });
+    }
+    cells.reverse();
+    cells[cells.length - 1] = to;
+
+    // String pulling: skip waypoints that have a clear straight line, as long as the line
+    // is not much slower than the cells it replaces (it must not cut through water or mud
+    // that A* went round; leaving a road for grass is fine).
+    const speeds = cells.map((c) => this.speedAt(c.x, c.y));
+    const out: Vec2[] = [];
+    let anchor = from;
+    let i = 0;
+    while (i < cells.length) {
+      let j = cells.length - 1;
+      const ok = (j: number) => {
+        let slowest = this.speedAt(anchor.x, anchor.y);
+        for (let k = i; k <= j; k++) slowest = Math.min(slowest, speeds[k]);
+        // A swimmer is not slowed by water, so only clearance matters for it.
+        return this.lineClear(anchor, cells[j], radius, swim) && (swim || this.lineSpeed(anchor, cells[j]) >= slowest * 0.85);
+      };
+      while (j > i && !ok(j)) j--;
+      out.push(cells[j]);
+      anchor = cells[j];
+      i = j + 1;
+    }
+    return out;
+  }
+
+  private nearestPassable(tx: number, ty: number): [number, number] | null {
+    for (let r = 1; r < 24; r++) {
+      let best: [number, number] | null = null;
+      let bestD = Infinity;
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          if (passable(this.tileAt(tx + dx, ty + dy))) {
+            const d = dx * dx + dy * dy;
+            if (d < bestD) {
+              bestD = d;
+              best = [tx + dx, ty + dy];
+            }
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+}
+
+class MinHeap {
+  private items: number[] = [];
+  private prio: number[] = [];
+  get size() {
+    return this.items.length;
+  }
+  push(item: number, p: number) {
+    const a = this.items;
+    const pr = this.prio;
+    a.push(item);
+    pr.push(p);
+    let i = a.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (pr[parent] <= pr[i]) break;
+      [a[i], a[parent]] = [a[parent], a[i]];
+      [pr[i], pr[parent]] = [pr[parent], pr[i]];
+      i = parent;
+    }
+  }
+  pop(): number {
+    const a = this.items;
+    const pr = this.prio;
+    const top = a[0];
+    const lastItem = a.pop()!;
+    const lastP = pr.pop()!;
+    if (a.length > 0) {
+      a[0] = lastItem;
+      pr[0] = lastP;
+      let i = 0;
+      for (;;) {
+        const l = i * 2 + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < a.length && pr[l] < pr[m]) m = l;
+        if (r < a.length && pr[r] < pr[m]) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+        [pr[i], pr[m]] = [pr[m], pr[i]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}

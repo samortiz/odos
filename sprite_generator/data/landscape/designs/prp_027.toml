@@ -1,0 +1,18 @@
+# Field gate: shut it blocks the way, open it does not. Clicking it nearby swings it.
+generator = "gate"
+collision_box = [2.6, 0.2]
+default_state = "shut"
+
+[materials]
+timber = "weathered_timber"
+
+[params]
+width = 2.4
+height = 1.15
+
+[states.shut]
+open_deg = 0
+
+[states.open]
+open_deg = 95
+blocks_movement = false

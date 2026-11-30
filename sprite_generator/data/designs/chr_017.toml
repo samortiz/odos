@@ -1,0 +1,80 @@
+# Milk cow: red-brown with cream patches, short curved horns, a collar and wooden bell.
+body = "cow"
+
+[materials]
+skin = "#7a3e26"        # red-brown
+cream = "#e2d6bc"       # patches and muzzle
+horn = "#d8ccb0"
+horn_tip = "#4a4038"
+hoof = "#2e2620"
+eye = "#1e1410"
+ear_inner = "#c09a88"
+tuft = "#3a2418"
+leather = "#5a3a24"
+wood = "#9a7444"        # wooden bell
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+nose = "ear_inner"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.9
+spread_deg = 85
+droop_deg = 10
+
+[[parts]]
+type = "horns"
+style = "curved"
+material = "horn"
+tip = "horn_tip"
+length = 1.7
+thickness = 0.22
+
+[[parts]]
+type = "muzzle"
+material = "cream"
+
+[[parts]]
+type = "head_stripes"
+style = "blaze"
+material = "cream"
+width = 1.3
+
+[[parts]]
+type = "underbelly"
+material = "cream"
+
+[[parts]]
+type = "patches"
+material = "cream"
+count = 8
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+tip = "tuft"
+length = 0.8
+thickness = 0.038
+droop_deg = 68
+
+[[parts]]
+type = "collar"
+material = "leather"
+bell = "wood"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.black]
+skin = "#2a2624"
+tuft = "#1a1716"
+
+[variants.dun]
+skin = "#a8865a"
+tuft = "#6a5236"

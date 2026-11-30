@@ -1,0 +1,367 @@
+# Ashford: generated from the world plan (tools/world_build.py), cell 2,-1; origin 320, -160
+# in world.toml. Tune by hand from here.
+name = "Ashford"
+size = 160
+seed = 7377
+default_ground = "grass"
+scatter = "meadow"
+start = [45.8, 60.9]
+
+[edges]
+nw = { border = "forest" }      # across: wend_valley, vale_02
+se = { border = "forest" }      # across: reedmere, sallows
+ne = { border = "forest" }      # across: eastwold_south
+sw = { border = "forest" }      # across: gullhaven_downs_north
+
+[[lake]]
+name = "Reedmere"
+outline = [[49.8, 100.2], [56.3, 106.6], [105, 142], [120.9, 165.8], [132.7, 176], [176, 176], [176, 116.5], [165.5, 112.3], [131.9, 102.8], [99.6, 96.7], [75.2, 95.2], [59, 95.6], [50, 98]]
+depth = 1.8
+
+[[dock]]                        # Ashford
+from = [67, 89]
+to = [67, 101]
+
+# ---- Ashford --------------------------------------------------------------------------
+# A small market town. Market Street's five shops run east from the square; houses face
+# Ford Lane and the lake road, with room about them.
+# Every front faces its street from the far side, so the doors show.
+# Laid out by tools/town_layout.py: change it there, then write.
+
+[[road]]                        # town: Market Street: the shops
+points = [[71, 44], [129.6, 44]]
+width = 3.5
+ground = "cobbles"
+
+[[road]]                        # town: Ford Lane
+points = [[52, 63], [117, 63]]
+width = 2
+ground = "dirt"
+
+[[area]]                        # Ashford: the yards about the houses
+outline = [[40, 6], [62, 6], [62, 24], [118, 24], [118, 93], [58, 89], [42, 62]]
+ground = "dirt"
+scatter = "town"
+
+[[area]]                        # Ashford: the square
+outline = [[55, 36], [71, 36], [71, 52], [55, 52]]
+ground = "cobbles"
+scatter = "town"
+
+[[place]]                       # the Ford House, Ashford's inn, on the square
+id = "ash_inn"
+asset = "str_023"
+at = [59.0, 27.2]
+facing = "sw"
+door = { to = "int_ash_inn" }
+
+[[place]]                       # the moot hall, on the square
+id = "ash_moot"
+asset = "str_003"
+at = [44.5, 35.5]
+facing = "se"
+door = { to = "int_ash_moot" }
+
+[[place]]                       # Thurstan's, the general store
+id = "ash_store"
+asset = "str_025"
+at = [73.0, 34.0]
+facing = "sw"
+door = { to = "int_ash_store" }
+
+[[place]]                       # Mildred's bakery
+id = "ash_bakery"
+asset = "str_030"
+at = [82.6, 35.0]
+facing = "sw"
+door = { to = "int_ash_bakery" }
+
+[[place]]                       # Elfric the apothecary's
+id = "ash_apothecary"
+asset = "str_028"
+at = [92.2, 35.0]
+facing = "sw"
+door = { to = "int_ash_apothecary" }
+
+[[place]]                       # Godwin the armourer's
+id = "ash_armourer"
+asset = "str_032"
+at = [100.8, 35.0]
+facing = "sw"
+door = { to = "int_ash_armourer" }
+
+[[place]]                       # Sigeric the weaponsmith's
+id = "ash_weaponsmith"
+asset = "str_033"
+at = [110.4, 35.0]
+facing = "sw"
+door = { to = "int_ash_weaponsmith" }
+
+[[place]]                       # Hamo the butcher's
+id = "ash_butcher"
+asset = "str_034"
+at = [120.0, 35.0]
+facing = "sw"
+door = { to = "int_ash_butcher" }
+
+[[place]]                       # Ealdred the reeve's house
+id = "ash_reeve"
+asset = "str_014"
+at = [48.2, 10.0]
+facing = "se"
+door = { to = "int_ash_reeve" }
+
+[[place]]                       # Oswy the carter's
+id = "ash_carter"
+asset = "str_016"
+at = [48.2, 19.0]
+facing = "se"
+door = { to = "int_ash_carter" }
+
+[[place]]                       # Wulfstan the toll-keeper's
+id = "ash_toll"
+asset = "str_002"
+at = [73.0, 56.2]
+facing = "sw"
+door = { to = "int_ash_toll" }
+
+[[place]]                       # Hilda the spinner's
+id = "ash_hilda"
+asset = "str_016"
+at = [82.0, 56.2]
+facing = "sw"
+door = { to = "int_ash_hilda" }
+
+[[place]]                       # Brand the mason's
+id = "ash_mason"
+asset = "str_017"
+at = [90.0, 55.2]
+facing = "sw"
+door = { to = "int_ash_mason" }
+
+[[place]]                       # Cola the shepherd's
+id = "ash_shepherd"
+asset = "str_001"
+at = [99.0, 56.2]
+facing = "sw"
+door = { to = "int_ash_shepherd" }
+
+[[place]]                       # old Ebba's
+id = "ash_ebba"
+asset = "str_015"
+at = [107.0, 55.2]
+facing = "sw"
+door = { to = "int_ash_ebba" }
+
+[[place]]                       # Gytha's, the fishmonger, by the dock
+id = "ash_fishmonger"
+asset = "str_031"
+at = [60.0, 75.9]
+facing = "sw"
+door = { to = "int_ash_fishmonger" }
+
+[[place]]                       # Leof the eel-catcher's shack
+id = "ash_eel"
+asset = "str_013"
+at = [69.0, 78.0]
+facing = "sw"
+door = { to = "int_ash_eel" }
+
+[[place]]                       # Ordric the thatcher's
+id = "ash_thatcher"
+asset = "str_001"
+at = [76.0, 77.8]
+facing = "sw"
+door = { to = "int_ash_thatcher" }
+
+[[place]]                       # Dunstan's
+id = "ash_dunstan"
+asset = "str_016"
+at = [84.0, 78.8]
+facing = "sw"
+door = { to = "int_ash_dunstan" }
+
+[[place]]                       # Hereward the boatman's
+id = "ash_boatman"
+asset = "str_014"
+at = [92.0, 79.7]
+facing = "sw"
+door = { to = "int_ash_boatman" }
+
+[[place]]
+asset = "prp_028"
+at = [55, 45]
+
+[[view]]
+name = "town"
+at = [55, 45]
+
+[[spot]]
+name = "square"
+at = [58, 48]
+label = "the square in Ashford"
+
+[[view]]
+name = "market_street"
+at = [88, 47]
+
+[[view]]
+name = "start"
+at = [45.8, 60.9]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a copse
+outline = [[-16, 11.8], [-13.4, 6.2], [-13.3, -0.5], [-16, -5.5]]
+ground = "forest_floor"
+scatter = "mixed_wood"
+
+[[area]]                        # a copse
+outline = [[156.3, 10.6], [159.5, 7.5], [160.5, 2.2], [165, -4.8], [161.5, -11.6], [155.3, -11.3], [151.4, -12.4], [148, -9.7], [143.4, -8.6], [139.9, -3.2], [142.9, 3.4], [144.1, 9.6], [147.5, 15.3], [152.6, 12.1]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+# ---- Ashford's people: the spots their days take them to -----------------------------
+# Where townsfolk stand about the town by day (schedule.ts); placed by hand.
+
+[[spot]]
+name = "well"
+at = [56.5, 48.2]
+label = "at the well"
+
+[[spot]]
+name = "market"
+at = [64, 47.5]
+label = "in the market"
+
+[[spot]]
+name = "market_b"
+at = [68, 41]
+label = "in the market"
+
+[[spot]]
+name = "market_c"
+at = [59.5, 41.5]
+label = "in the market"
+
+[[spot]]
+name = "market_d"
+at = [67, 51]
+label = "in the market"
+
+[[spot]]
+name = "play"
+at = [61, 50.5]
+label = "playing on the square"
+
+[[spot]]
+name = "moot_steps"
+at = [54.5, 40.5]
+label = "on the moot hall steps"
+
+[[spot]]
+name = "toll"
+at = [45, 66]
+label = "at the toll bridge"
+
+[[spot]]
+name = "dock"
+at = [67, 92]
+label = "on the dock"
+
+[[spot]]
+name = "dock_b"
+at = [67, 97]
+label = "on the dock"
+
+[[spot]]
+name = "reeds"
+at = [88, 93]
+label = "cutting reed by the mere"
+
+[[spot]]
+name = "eel_traps"
+at = [57, 91]
+label = "at the eel traps"
+
+[[spot]]
+name = "pasture"
+at = [138, 45]
+label = "with the flock on the downs"
+
+[[spot]]
+name = "inn_yard"
+at = [64, 23]
+label = "in the Ford House yard"
+
+[[spot]]
+name = "works"
+at = [48, 33]
+label = "at work on the moot hall"
+
+[[spot]]
+name = "thatching"
+at = [80, 69]
+label = "thatching a roof"
+
+[[spot]]
+name = "dunstan_bench"
+at = [87, 86]
+label = "on the bench by his door"
+
+[[spot]]
+name = "hilda_door"
+at = [85, 63.6]
+label = "at Hilda's door"
+
+[[spot]]
+name = "ebba_door"
+at = [110.5, 63.6]
+label = "at her door"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # on Reedmere below the town
+kind = "duck"
+count = 3
+at = [106.9, 91.5]
+spread = 3
+
+[[spawn]]                       # the town's hens, about Ford Lane
+kind = "hen"
+count = 5
+at = [70, 60]
+spread = 3
+
+[[spawn]]                       # the Ford House dog, on the square
+kind = "farm_dog"
+at = [66, 50]
+spread = 2
+
+[[spawn]]                       # the butcher's cat, at his back door
+kind = "barn_cat"
+at = [124, 46]
+spread = 1
+
+[[spawn]]                       # a traveller's horse in the Ford House yard
+kind = "riding_horse"
+at = [66, 21]
+spread = 1.5
+
+[[spawn]]                       # Oswy's carthorse
+kind = "draft_horse"
+at = [61, 20]
+spread = 1.5
+
+[[spawn]]                       # Cola's flock on the downs east of the town
+kind = "sheep"
+count = 6
+at = [138, 48]
+spread = 5
+
+[[spawn]]                       # Hamo's pigs, behind Ford Lane
+kind = "pig"
+count = 2
+at = [118, 60]
+spread = 2

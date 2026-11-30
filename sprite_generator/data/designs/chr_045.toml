@@ -1,0 +1,36 @@
+# Cave bat: a metre of leathery dark brown wing with the finger bones showing, a furry
+# russet-brown body, big upright ears, a pug face with a nose leaf, tiny bright eyes and pale
+# fangs.
+body = "cave_bat"
+
+[materials]
+skin = "#7a4a30"        # russet-brown fur
+wing = "#3c2c26"        # dark brown membrane
+finger = "#5e463a"      # the finger bones through it
+inner = "#a0705a"       # inside the ears
+eye = "#f0c848"         # tiny and bright
+fang = "#ece2cc"
+
+[[parts]]
+type = "bat_ears"
+inner = "inner"
+length = 1.4
+
+[[parts]]
+type = "nose_leaf"
+material = "inner"
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "fangs"
+material = "fang"
+
+# A pale bat from the deep caves.
+[variants.pale]
+skin = "#b0a090"
+wing = "#6c5e56"
+finger = "#8c7c70"
+inner = "#d0b0a0"

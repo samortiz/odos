@@ -1,0 +1,75 @@
+# Ansel the miller's stone house on Mill Lane (place ald_miller): flour in everything, his bed, his
+# wife Cecilia's, their son Jordan's.
+interior = true
+name = "The Mill House"
+size = 8
+seed = 6728
+floor = "flagstones"
+walls = "prp_015"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "aldermouth"
+place = "ald_miller"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "ansel_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "cecilia_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]                       # the boy's
+id = "jordan_bed"
+asset = "prp_019"
+at = [1.15, 7.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # sacks of flour
+asset = "prp_024"
+at = [7.3, 0.7]
+
+[[place]]
+asset = "prp_023"
+at = [6.4, 0.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"

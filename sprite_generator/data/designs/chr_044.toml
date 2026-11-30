@@ -1,0 +1,51 @@
+# Giant rat: a terrier-sized rat, mangy brown-gray with bald patches, a long naked pink tail,
+# pink ears and feet, yellow teeth, and beady eyes.
+body = "giant_rat"
+toe_material = "claw"
+
+[materials]
+skin = "#6b5d50"        # mangy brown-gray
+bald = "#8f7a70"        # bare skin showing through
+pink = "#c4948a"        # tail and ears
+ear_inner = "#d6a49a"
+eye = "#2a1010"
+claw = "#b88a80"
+teeth = "#e0c860"       # yellow chisel teeth
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+material = "pink"
+inner = "ear_inner"
+length = 0.6
+width = 1.5
+
+[[parts]]
+type = "patches"
+material = "bald"
+count = 5
+size = 0.5
+seed = 4
+
+[[parts]]
+type = "beast_tail"
+material = "pink"
+style = "thin"
+length = 0.5
+thickness = 0.03
+droop_deg = 18
+
+[[parts]]
+type = "claws"
+material = "claw"
+
+[variants.black]
+skin = "#33302d"
+bald = "#5a4e4a"
+
+[variants.piebald]
+bald = "#d8d0c4"        # white patches on the brown

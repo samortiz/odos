@@ -1,0 +1,1278 @@
+# BODY TYPES: measurements shared by the mannequin, kit model, rig, and foot locking.
+# Distances are world units. The Explorer's height is about 1.85.
+# camera_target_z (optional) aims the sprite camera lower for short bodies. It keeps the
+# same pixel scale, and each sheet's JSON anchor reflects it.
+
+[bodies.humanoid]
+hip_height = 0.82
+pelvis_drop = 0.03
+hip_half = 0.105
+thigh = 0.38
+shin = 0.33
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.18
+shoulder_up = 0.24
+shoulder_half = 0.262
+neck_up = 0.41
+head_radius = 0.18
+torso_half_width = 0.22
+torso_half_depth = 0.155
+upper_arm = 0.27
+forearm = 0.275
+arm_radius = 0.075
+thigh_radius = 0.1
+shin_radius = 0.07
+foot_length = 0.3
+foot_half_width = 0.075
+camera_target_z = 0.66   # low enough that a body lying flat stays in frame
+
+# The Explorer's body: the humanoid in a 160px frame at the same pixel scale, so a staff
+# held at its end or a two-handed sword at full stretch stays inside the cell.
+[bodies.humanoid_explorer]
+hip_height = 0.82
+pelvis_drop = 0.03
+hip_half = 0.105
+thigh = 0.38
+shin = 0.33
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.18
+shoulder_up = 0.24
+shoulder_half = 0.262
+neck_up = 0.41
+head_radius = 0.18
+torso_half_width = 0.22
+torso_half_depth = 0.155
+upper_arm = 0.27
+forearm = 0.275
+arm_radius = 0.075
+thigh_radius = 0.1
+shin_radius = 0.07
+foot_length = 0.3
+foot_half_width = 0.075
+camera_target_z = 0.66   # low enough that a body lying flat stays in frame
+frame_size = 160
+
+# The humanoid on horseback (the explorer's rider sheet): the same body in the riding
+# horse's bigger frame, framed like the horse so the two sheets share an anchor and the game
+# can draw the rider straight over the horse.
+[bodies.humanoid_rider]
+hip_height = 0.82
+pelvis_drop = 0.03
+hip_half = 0.105
+thigh = 0.38
+shin = 0.33
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.18
+shoulder_up = 0.24
+shoulder_half = 0.262
+neck_up = 0.41
+head_radius = 0.18
+torso_half_width = 0.22
+torso_half_depth = 0.155
+upper_arm = 0.27
+forearm = 0.275
+arm_radius = 0.075
+thigh_radius = 0.1
+shin_radius = 0.07
+foot_length = 0.3
+foot_half_width = 0.075
+camera_target_z = 1.05
+frame_size = 192
+
+# A human child of about eight, some 1.3 tall: shorter limbs and a larger head for its size.
+[bodies.child]
+hip_height = 0.57
+pelvis_drop = 0.02
+hip_half = 0.075
+thigh = 0.26
+shin = 0.225
+ankle = 0.068
+waist_up = 0.035
+chest_up = 0.125
+shoulder_up = 0.165
+shoulder_half = 0.18
+neck_up = 0.29
+head_radius = 0.155
+torso_half_width = 0.15
+torso_half_depth = 0.11
+upper_arm = 0.19
+forearm = 0.19
+arm_radius = 0.05
+thigh_radius = 0.068
+shin_radius = 0.048
+foot_length = 0.2
+foot_half_width = 0.052
+camera_target_z = 0.55
+
+# Short and wiry, with a large head, long arms, and big feet.
+[bodies.goblin]
+hip_height = 0.61
+pelvis_drop = 0.02
+hip_half = 0.09
+thigh = 0.27
+shin = 0.25
+ankle = 0.07
+waist_up = 0.035
+chest_up = 0.11
+shoulder_up = 0.17
+shoulder_half = 0.18
+neck_up = 0.25
+head_radius = 0.215
+torso_half_width = 0.155
+torso_half_depth = 0.115
+upper_arm = 0.23
+forearm = 0.23
+arm_radius = 0.05
+thigh_radius = 0.07
+shin_radius = 0.045
+foot_length = 0.27
+foot_half_width = 0.065
+camera_target_z = 0.62
+
+# QUADRUPEDS: form = "quadruped" builds a four-legged body and uses procedural animation
+# (mode = "procedural" in render.toml). Each leg is upper, lower, metapodial (pastern or
+# hock), and paw. The spine runs along the facing direction.
+[bodies.wolf]
+form = "quadruped"
+spine_height = 0.62       # height of the spine's centre
+body_half_length = 0.34   # spine centre to the shoulder and hip joints
+chest_radius = 0.165
+waist_radius = 0.115
+rump_radius = 0.13
+leg_spread = 0.085        # half the distance between left and right legs
+leg_drop = 0.05           # leg joints sit this far below the spine
+front_upper = 0.24
+front_lower = 0.24
+front_meta = 0.09
+rear_upper = 0.23
+rear_lower = 0.23
+rear_meta = 0.17
+leg_radius = 0.05
+thigh_radius = 0.085
+paw_radius = 0.05
+neck_length = 0.21
+neck_radius = 0.095
+head_radius = 0.13
+snout_length = 0.16
+camera_target_z = 0.48
+
+# Smaller four-legged animals. Motions scale with leg length, so short legs take short,
+# quick steps. camera_target_z is about three-quarters of spine_height.
+[bodies.fox]
+form = "quadruped"
+spine_height = 0.37
+body_half_length = 0.22
+chest_radius = 0.095
+waist_radius = 0.068
+rump_radius = 0.078
+leg_spread = 0.05
+leg_drop = 0.03
+front_upper = 0.14
+front_lower = 0.145
+front_meta = 0.055
+rear_upper = 0.135
+rear_lower = 0.14
+rear_meta = 0.10
+leg_radius = 0.028
+thigh_radius = 0.05
+paw_radius = 0.028
+neck_length = 0.12
+neck_radius = 0.055
+head_radius = 0.075
+snout_length = 0.11
+camera_target_z = 0.29
+
+[bodies.farm_dog]
+form = "quadruped"
+spine_height = 0.51
+body_half_length = 0.28
+chest_radius = 0.14
+waist_radius = 0.095
+rump_radius = 0.108
+leg_spread = 0.07
+leg_drop = 0.04
+front_upper = 0.195
+front_lower = 0.195
+front_meta = 0.075
+rear_upper = 0.19
+rear_lower = 0.19
+rear_meta = 0.14
+leg_radius = 0.042
+thigh_radius = 0.07
+paw_radius = 0.042
+neck_length = 0.17
+neck_radius = 0.08
+head_radius = 0.11
+snout_length = 0.12
+camera_target_z = 0.4
+
+[bodies.cat]
+form = "quadruped"
+spine_height = 0.26
+body_half_length = 0.15
+chest_radius = 0.07
+waist_radius = 0.055
+rump_radius = 0.065
+leg_spread = 0.035
+leg_drop = 0.02
+front_upper = 0.10
+front_lower = 0.10
+front_meta = 0.035
+rear_upper = 0.10
+rear_lower = 0.10
+rear_meta = 0.075
+leg_radius = 0.02
+thigh_radius = 0.036
+paw_radius = 0.022
+neck_length = 0.07
+neck_radius = 0.042
+head_radius = 0.062
+snout_length = 0.03
+camera_target_z = 0.2
+
+[bodies.badger]
+form = "quadruped"
+spine_height = 0.24
+body_half_length = 0.22
+chest_radius = 0.11
+waist_radius = 0.10
+rump_radius = 0.10
+leg_spread = 0.06
+leg_drop = 0.03
+front_upper = 0.085
+front_lower = 0.08
+front_meta = 0.03
+rear_upper = 0.08
+rear_lower = 0.08
+rear_meta = 0.05
+leg_radius = 0.03
+thigh_radius = 0.05
+paw_radius = 0.032
+neck_length = 0.06
+neck_radius = 0.07
+head_radius = 0.075
+snout_length = 0.09
+camera_target_z = 0.19
+
+[bodies.otter]
+form = "quadruped"
+spine_height = 0.2
+body_half_length = 0.25
+chest_radius = 0.085
+waist_radius = 0.08
+rump_radius = 0.08
+leg_spread = 0.05
+leg_drop = 0.025
+front_upper = 0.07
+front_lower = 0.07
+front_meta = 0.025
+rear_upper = 0.075
+rear_lower = 0.075
+rear_meta = 0.05
+leg_radius = 0.025
+thigh_radius = 0.045
+paw_radius = 0.03
+neck_length = 0.09
+neck_radius = 0.06
+head_radius = 0.065
+snout_length = 0.05
+camera_target_z = 0.16
+swim_speed = 0.75
+
+[bodies.hare]
+form = "quadruped"
+spine_height = 0.3
+body_half_length = 0.17
+chest_radius = 0.08
+waist_radius = 0.07
+rump_radius = 0.095
+leg_spread = 0.04
+leg_drop = 0.025
+front_upper = 0.12
+front_lower = 0.12
+front_meta = 0.04
+rear_upper = 0.13
+rear_lower = 0.14
+rear_meta = 0.12
+leg_radius = 0.022
+thigh_radius = 0.05
+paw_radius = 0.028
+neck_length = 0.06
+neck_radius = 0.055
+head_radius = 0.07
+snout_length = 0.05
+camera_target_z = 0.23
+spine_pitch_deg = 9       # rump higher than the shoulders
+
+# Large and small four-legged animals for the neutral wildlife and farm stock. Large ones
+# set frame_size: a bigger frame at the same pixel scale (192 px is 3.5 m across).
+[bodies.riding_horse]
+form = "quadruped"
+spine_height = 1.28
+body_half_length = 0.55
+chest_radius = 0.31
+waist_radius = 0.28
+rump_radius = 0.29
+leg_spread = 0.17
+leg_drop = 0.12
+front_upper = 0.36
+front_lower = 0.52
+front_meta = 0.26
+rear_upper = 0.4
+rear_lower = 0.42
+rear_meta = 0.34
+leg_radius = 0.065
+thigh_radius = 0.13
+paw_radius = 0.075
+neck_length = 0.72
+neck_radius = 0.15
+head_radius = 0.15
+snout_length = 0.34
+camera_target_z = 1.05
+frame_size = 192
+torso = "smooth"
+neck_style = "tapered"
+head_style = "equine"
+torso_width = 0.7
+torso_depth = 1.12
+neck_base = 1.65
+neck_tilt_deg = 46
+head_pitch_deg = 38
+leg_style = "horse"       # upright forearm and cannon, tapered upper legs
+hock_back = 0.12          # hind cannon nearly upright under the hock
+neck_lift = 0.19          # neck set on high, crest running into the withers
+head_width = 1.2
+head_depth = 1.1
+
+[bodies.draft_horse]
+form = "quadruped"
+spine_height = 1.38
+body_half_length = 0.6
+chest_radius = 0.38
+waist_radius = 0.35
+rump_radius = 0.36
+leg_spread = 0.2
+leg_drop = 0.13
+front_upper = 0.44
+front_lower = 0.5
+front_meta = 0.27
+rear_upper = 0.44
+rear_lower = 0.45
+rear_meta = 0.37
+leg_radius = 0.085
+thigh_radius = 0.16
+paw_radius = 0.095
+neck_length = 0.7
+neck_radius = 0.18
+head_radius = 0.16
+snout_length = 0.44
+camera_target_z = 1.1
+frame_size = 192
+torso = "smooth"
+neck_style = "tapered"
+head_style = "equine"
+torso_width = 0.76
+torso_depth = 1.12
+neck_base = 1.6
+neck_tilt_deg = 48
+head_pitch_deg = 38
+leg_style = "horse"       # upright forearm and cannon, tapered upper legs
+hock_back = 0.12          # hind cannon nearly upright under the hock
+neck_lift = 0.24          # neck set on high, crest running into the withers
+head_width = 1.4
+head_depth = 1.25
+
+[bodies.donkey]
+form = "quadruped"
+spine_height = 0.92
+body_half_length = 0.4
+chest_radius = 0.23
+waist_radius = 0.2
+rump_radius = 0.21
+leg_spread = 0.12
+leg_drop = 0.08
+front_upper = 0.3
+front_lower = 0.36
+front_meta = 0.17
+rear_upper = 0.3
+rear_lower = 0.32
+rear_meta = 0.25
+leg_radius = 0.045
+thigh_radius = 0.09
+paw_radius = 0.05
+neck_length = 0.46
+neck_radius = 0.1
+head_radius = 0.13
+snout_length = 0.3
+camera_target_z = 0.75
+frame_size = 160
+torso = "smooth"
+neck_style = "tapered"
+head_style = "equine"
+torso_width = 0.74
+torso_depth = 1.12
+neck_base = 1.7
+neck_tilt_deg = 46
+head_pitch_deg = 32
+leg_style = "horse"
+hock_back = 0.15
+
+[bodies.cow]
+form = "quadruped"
+spine_height = 1.12
+body_half_length = 0.6
+chest_radius = 0.36
+waist_radius = 0.38
+rump_radius = 0.33
+leg_spread = 0.2
+leg_drop = 0.12
+front_upper = 0.36
+front_lower = 0.44
+front_meta = 0.2
+rear_upper = 0.36
+rear_lower = 0.4
+rear_meta = 0.28
+leg_radius = 0.07
+thigh_radius = 0.14
+paw_radius = 0.08
+neck_length = 0.5
+neck_radius = 0.15
+head_radius = 0.17
+snout_length = 0.28
+camera_target_z = 0.9
+frame_size = 192
+torso = "smooth"
+neck_style = "tapered"
+head_style = "bovine"
+torso_width = 0.78
+torso_depth = 1.1
+neck_base = 1.7
+neck_tilt_deg = 60
+head_pitch_deg = 28
+head_width = 1.35
+head_depth = 1.12
+torso_square = 3.0              # a boxy barrel: square sections, a level back,
+torso_level = true
+rump_end = 0.92                 # and a rump cut square at the tail end
+torso_cap = 0.45
+leg_style = "horse"
+hock_back = 0.28
+
+[bodies.goat]
+form = "quadruped"
+spine_height = 0.6
+body_half_length = 0.3
+chest_radius = 0.15
+waist_radius = 0.14
+rump_radius = 0.13
+leg_spread = 0.08
+leg_drop = 0.05
+front_upper = 0.22
+front_lower = 0.25
+front_meta = 0.12
+rear_upper = 0.22
+rear_lower = 0.24
+rear_meta = 0.18
+leg_radius = 0.03
+thigh_radius = 0.07
+paw_radius = 0.035
+neck_length = 0.25
+neck_radius = 0.07
+head_radius = 0.09
+snout_length = 0.14
+camera_target_z = 0.5
+
+[bodies.sheep]
+form = "quadruped"
+spine_height = 0.6
+body_half_length = 0.3
+chest_radius = 0.18
+waist_radius = 0.16
+rump_radius = 0.18
+leg_spread = 0.08
+leg_drop = 0.05
+front_upper = 0.21
+front_lower = 0.22
+front_meta = 0.11
+rear_upper = 0.2
+rear_lower = 0.21
+rear_meta = 0.15
+leg_radius = 0.042
+thigh_radius = 0.085
+paw_radius = 0.04
+neck_length = 0.28
+neck_radius = 0.08
+head_radius = 0.11
+snout_length = 0.15
+camera_target_z = 0.5
+
+[bodies.pig]
+form = "quadruped"
+spine_height = 0.55
+body_half_length = 0.36
+chest_radius = 0.22
+waist_radius = 0.23
+rump_radius = 0.22
+leg_spread = 0.1
+leg_drop = 0.05
+front_upper = 0.2
+front_lower = 0.2
+front_meta = 0.08
+rear_upper = 0.2
+rear_lower = 0.2
+rear_meta = 0.12
+leg_radius = 0.04
+thigh_radius = 0.09
+paw_radius = 0.04
+neck_length = 0.12
+neck_radius = 0.15
+head_radius = 0.17
+snout_length = 0.24
+camera_target_z = 0.45
+
+[bodies.deer_hind]
+form = "quadruped"
+spine_height = 0.9
+body_half_length = 0.42
+chest_radius = 0.22
+waist_radius = 0.19
+rump_radius = 0.21
+leg_spread = 0.12
+leg_drop = 0.08
+front_upper = 0.37
+front_lower = 0.33
+front_meta = 0.18
+rear_upper = 0.3
+rear_lower = 0.32
+rear_meta = 0.25
+leg_radius = 0.04
+thigh_radius = 0.09
+paw_radius = 0.045
+neck_length = 0.45
+neck_radius = 0.07
+head_radius = 0.105
+snout_length = 0.2
+camera_target_z = 0.75
+frame_size = 160
+torso = "smooth"
+neck_style = "tapered"
+head_style = "cervine"
+torso_width = 0.72
+torso_depth = 1.1
+neck_base = 1.75
+neck_tilt_deg = 34
+head_pitch_deg = 22
+leg_style = "horse"
+hock_back = 0.22
+
+[bodies.deer_stag]
+form = "quadruped"
+spine_height = 1.02
+body_half_length = 0.46
+chest_radius = 0.27
+waist_radius = 0.22
+rump_radius = 0.23
+leg_spread = 0.13
+leg_drop = 0.09
+front_upper = 0.41
+front_lower = 0.37
+front_meta = 0.2
+rear_upper = 0.34
+rear_lower = 0.36
+rear_meta = 0.28
+leg_radius = 0.048
+thigh_radius = 0.11
+paw_radius = 0.05
+neck_length = 0.48
+neck_radius = 0.09
+head_radius = 0.115
+snout_length = 0.22
+camera_target_z = 0.9
+frame_size = 192
+torso = "smooth"
+neck_style = "tapered"
+head_style = "cervine"
+torso_width = 0.74
+torso_depth = 1.1
+neck_base = 1.8
+neck_tilt_deg = 36
+head_pitch_deg = 20
+leg_style = "horse"
+hock_back = 0.22
+
+[bodies.skunk]
+form = "quadruped"
+spine_height = 0.2
+body_half_length = 0.17
+chest_radius = 0.085
+waist_radius = 0.08
+rump_radius = 0.085
+leg_spread = 0.045
+leg_drop = 0.02
+front_upper = 0.07
+front_lower = 0.07
+front_meta = 0.025
+rear_upper = 0.075
+rear_lower = 0.075
+rear_meta = 0.045
+leg_radius = 0.022
+thigh_radius = 0.04
+paw_radius = 0.025
+neck_length = 0.06
+neck_radius = 0.055
+head_radius = 0.06
+snout_length = 0.06
+camera_target_z = 0.16
+
+# BIRDS: form = "avian" builds an egg-shaped body with a neck, head, tail fan, two wings
+# (shoulder and hand), and two legs (feathered upper, bare tarsus, four toes), animated by
+# scripts/kit/avian/motions.py. Lengths in metres; fly_height and fly_speed set flight.
+[bodies.hen]
+form = "avian"
+body_height = 0.22
+body_length = 0.17
+body_width = 0.11
+body_depth = 0.12
+hip_y = 0.03
+hip_drop = 0.04
+leg_upper = 0.11
+leg_lower = 0.1
+leg_radius = 0.009
+foot_length = 0.045
+leg_spread = 0.04
+neck_length = 0.12
+neck_radius = 0.04
+neck_tilt_deg = 15
+head_radius = 0.052
+beak_length = 0.025
+beak_radius = 0.011
+wing_length = 0.22
+wing_chord = 0.12
+tail_length = 0.12
+tail_width = 0.09
+tail_angle_deg = 45
+fly_height = 0.5
+fly_speed = 3.0
+camera_target_z = 0.2
+
+[bodies.seagull]
+form = "avian"
+body_height = 0.17
+body_length = 0.2
+body_width = 0.085
+body_depth = 0.085
+hip_y = 0.03
+hip_drop = 0.04
+leg_upper = 0.07
+leg_lower = 0.07
+leg_radius = 0.007
+foot_length = 0.05
+leg_spread = 0.035
+neck_length = 0.1
+neck_radius = 0.045
+neck_tilt_deg = 20
+head_radius = 0.05
+beak_length = 0.06
+beak_radius = 0.016
+wing_length = 0.62
+wing_chord = 0.16
+tail_length = 0.13
+tail_width = 0.09
+tail_angle_deg = 5
+fly_height = 1.0
+fly_speed = 4.5
+camera_target_z = 0.55
+webbed = true
+
+[bodies.skylark]
+form = "avian"
+body_height = 0.065
+body_length = 0.06
+body_width = 0.033
+body_depth = 0.035
+hip_y = 0.01
+hip_drop = 0.015
+leg_upper = 0.03
+leg_lower = 0.028
+leg_radius = 0.003
+foot_length = 0.022
+leg_spread = 0.012
+neck_length = 0.026
+neck_radius = 0.02
+neck_tilt_deg = 20
+head_radius = 0.022
+beak_length = 0.015
+beak_radius = 0.006
+wing_length = 0.16
+wing_chord = 0.06
+tail_length = 0.06
+tail_width = 0.035
+tail_angle_deg = 5
+fly_height = 1.0
+fly_speed = 4.0
+camera_target_z = 0.55
+
+[bodies.duck]
+form = "avian"
+body_height = 0.17
+body_length = 0.2
+body_width = 0.11
+body_depth = 0.09
+hip_y = 0.06
+hip_drop = 0.05
+leg_upper = 0.075
+leg_lower = 0.055
+leg_radius = 0.009
+foot_length = 0.045
+leg_spread = 0.05
+neck_length = 0.12
+neck_radius = 0.04
+neck_tilt_deg = 15
+head_radius = 0.052
+beak_length = 0.06
+beak_radius = 0.018
+wing_length = 0.4
+wing_chord = 0.14
+tail_length = 0.08
+tail_width = 0.08
+tail_angle_deg = 15
+fly_height = 1.0
+fly_speed = 4.0
+camera_target_z = 0.5
+webbed = true
+waddle_deg = 8
+swim_speed = 0.45
+
+# ARACHNIDS: form = "arachnid" builds an eight-legged body (cephalothorax, abdomen, fangs,
+# palps) animated by scripts/arachnid.py. Legs spread from the cephalothorax with their knees
+# high above the body.
+[bodies.giant_spider]
+form = "arachnid"
+body_height = 0.32        # height of the cephalothorax centre
+thorax_radius = 0.17
+abdomen_radius = 0.26
+leg_drop = 0.03           # leg joints sit this far below the cephalothorax centre
+femur = 0.36
+tibia = 0.42
+tarsus = 0.12
+outer_leg_scale = 1.12    # the front and back pairs are this much longer
+leg_radius = 0.03
+foot_reach = 0.6          # how far the feet stand from the body centre
+camera_target_z = 0.35
+
+# ---------------------------------------------------------------------------------------
+# Bigger and smaller kin of the enemies above.
+# ---------------------------------------------------------------------------------------
+
+# The goblin chief: a goblin grown big and heavy on the tribe's best share, about a fifth
+# taller than its warriors, with a head that grew a little less than the rest.
+[bodies.goblin_chief]
+hip_height = 0.74
+pelvis_drop = 0.025
+hip_half = 0.11
+thigh = 0.33
+shin = 0.3
+ankle = 0.085
+waist_up = 0.045
+chest_up = 0.14
+shoulder_up = 0.215
+shoulder_half = 0.23
+neck_up = 0.31
+head_radius = 0.235
+torso_half_width = 0.2
+torso_half_depth = 0.15
+upper_arm = 0.28
+forearm = 0.28
+arm_radius = 0.066
+thigh_radius = 0.09
+shin_radius = 0.058
+foot_length = 0.32
+foot_half_width = 0.078
+camera_target_z = 0.7
+
+# The pack leader: a wolf a quarter bigger than its pack, deep in the chest, in a 160px frame
+# so the bite's leap stays inside the cell.
+[bodies.wolf_chief]
+form = "quadruped"
+spine_height = 0.77
+body_half_length = 0.42
+chest_radius = 0.22
+waist_radius = 0.145
+rump_radius = 0.165
+leg_spread = 0.11
+leg_drop = 0.06
+front_upper = 0.3
+front_lower = 0.3
+front_meta = 0.11
+rear_upper = 0.29
+rear_lower = 0.29
+rear_meta = 0.21
+leg_radius = 0.065
+thigh_radius = 0.11
+paw_radius = 0.063
+neck_length = 0.25
+neck_radius = 0.125
+head_radius = 0.16
+snout_length = 0.19
+camera_target_z = 0.6
+frame_size = 160
+
+# A cave spider: the giant spider's lesser kin, half its size, the size of a cat. They
+# hunt in swarms. The legs are a little thicker than a true half so they read at 128px.
+[bodies.cave_spider]
+form = "arachnid"
+body_height = 0.16
+thorax_radius = 0.09
+abdomen_radius = 0.135
+leg_drop = 0.015
+femur = 0.18
+tibia = 0.21
+tarsus = 0.06
+outer_leg_scale = 1.12
+leg_radius = 0.019
+foot_reach = 0.3
+camera_target_z = 0.25
+
+# The brood mother: an old spider grown huge in the deep places, half again the giant
+# spider's size with a swollen abdomen, in a 192px frame (3.5 m across).
+[bodies.brood_mother]
+form = "arachnid"
+body_height = 0.5
+thorax_radius = 0.27
+abdomen_radius = 0.45
+leg_drop = 0.045
+femur = 0.56
+tibia = 0.65
+tarsus = 0.19
+outer_leg_scale = 1.12
+leg_radius = 0.048
+foot_reach = 0.94
+camera_target_z = 0.55
+frame_size = 192
+
+# ---------------------------------------------------------------------------------------
+# Phase 2 foes (TODO-odos.md).
+# ---------------------------------------------------------------------------------------
+
+# Giant rat: a terrier-sized rat, long and low like the otter.
+[bodies.giant_rat]
+form = "quadruped"
+spine_height = 0.23
+body_half_length = 0.24
+chest_radius = 0.09
+waist_radius = 0.085
+rump_radius = 0.1
+leg_spread = 0.055
+leg_drop = 0.03
+front_upper = 0.08
+front_lower = 0.08
+front_meta = 0.03
+rear_upper = 0.09
+rear_lower = 0.09
+rear_meta = 0.06
+leg_radius = 0.022
+thigh_radius = 0.05
+paw_radius = 0.028
+neck_length = 0.07
+neck_radius = 0.06
+head_radius = 0.068
+snout_length = 0.085
+camera_target_z = 0.2
+
+# Brown bear: huge and heavy on short thick legs, with a shoulder hump (the neck set on high).
+[bodies.brown_bear]
+form = "quadruped"
+spine_height = 0.8
+body_half_length = 0.52
+chest_radius = 0.33
+waist_radius = 0.3
+rump_radius = 0.3
+leg_spread = 0.17
+leg_drop = 0.1
+front_upper = 0.3
+front_lower = 0.28
+front_meta = 0.1
+rear_upper = 0.32
+rear_lower = 0.28
+rear_meta = 0.16
+leg_radius = 0.09
+thigh_radius = 0.16
+paw_radius = 0.1
+neck_length = 0.26
+neck_radius = 0.17
+head_radius = 0.23
+snout_length = 0.21
+neck_lift = 0.14
+leg_style = "horse"       # columns of muscle tapering to the paw, not a stack of balls
+hock_back = 0.2
+torso = "smooth"
+torso_width = 0.9
+torso_depth = 1.05
+camera_target_z = 0.75
+frame_size = 192
+
+# Giant scorpion: as long as a pony with its tail, low on eight legs, the abdomen a row of
+# flat plates (abdomen_style).
+[bodies.giant_scorpion]
+form = "arachnid"
+body_height = 0.26
+thorax_radius = 0.2
+abdomen_radius = 0.2
+abdomen_style = "segmented"
+leg_drop = 0.04
+femur = 0.27
+tibia = 0.3
+tarsus = 0.1
+outer_leg_scale = 0.95
+leg_radius = 0.03
+foot_reach = 0.5
+camera_target_z = 0.4
+frame_size = 160
+
+# Hobgoblin: man-height with a goblin's big head and long arms, in a 192px frame so the
+# spear's thrust stays in the cell.
+[bodies.hobgoblin]
+hip_height = 0.8
+pelvis_drop = 0.03
+hip_half = 0.105
+thigh = 0.37
+shin = 0.33
+ankle = 0.09
+waist_up = 0.05
+chest_up = 0.17
+shoulder_up = 0.24
+shoulder_half = 0.25
+neck_up = 0.38
+head_radius = 0.22
+torso_half_width = 0.21
+torso_half_depth = 0.15
+upper_arm = 0.29
+forearm = 0.29
+arm_radius = 0.068
+thigh_radius = 0.095
+shin_radius = 0.065
+foot_length = 0.3
+foot_half_width = 0.075
+camera_target_z = 0.8
+frame_size = 192
+
+# Ogre: a huge fat brute, about 2.3 m, broad and deep in the body on short thick legs.
+[bodies.ogre]
+hip_height = 0.92
+pelvis_drop = 0.04
+hip_half = 0.17
+thigh = 0.42
+shin = 0.4
+ankle = 0.11
+waist_up = 0.08
+chest_up = 0.24
+shoulder_up = 0.34
+shoulder_half = 0.43
+neck_up = 0.52
+head_radius = 0.24
+torso_half_width = 0.38
+torso_half_depth = 0.32
+upper_arm = 0.42
+forearm = 0.42
+arm_radius = 0.11
+thigh_radius = 0.16
+shin_radius = 0.12
+foot_length = 0.4
+foot_half_width = 0.11
+camera_target_z = 1.0
+frame_size = 192
+
+# Stone golem: a hulk of fitted blocks (the design's style = "stone"), very broad, with huge
+# forearms and a small head sunk between the shoulders.
+[bodies.golem]
+hip_height = 0.98
+pelvis_drop = 0.04
+hip_half = 0.2
+thigh = 0.44
+shin = 0.44
+ankle = 0.12
+waist_up = 0.08
+chest_up = 0.3
+shoulder_up = 0.42
+shoulder_half = 0.52
+neck_up = 0.5
+head_radius = 0.17
+torso_half_width = 0.46
+torso_half_depth = 0.32
+upper_arm = 0.48
+forearm = 0.5
+arm_radius = 0.14
+thigh_radius = 0.17
+shin_radius = 0.14
+foot_length = 0.42
+foot_half_width = 0.13
+camera_target_z = 1.05
+frame_size = 192
+
+# Cougar: a long, lean cat about 2.2 times the barn cat, with heavy forelegs and a small round
+# head, in a 160px frame so the pounce's stretch stays in the cell.
+[bodies.cougar]
+form = "quadruped"
+spine_height = 0.55
+body_half_length = 0.4
+chest_radius = 0.15
+waist_radius = 0.11
+rump_radius = 0.135
+leg_spread = 0.075
+leg_drop = 0.045
+front_upper = 0.22
+front_lower = 0.22
+front_meta = 0.075
+rear_upper = 0.22
+rear_lower = 0.22
+rear_meta = 0.16
+leg_radius = 0.048
+thigh_radius = 0.085
+paw_radius = 0.052
+neck_length = 0.15
+neck_radius = 0.088
+head_radius = 0.115
+snout_length = 0.06
+camera_target_z = 0.45
+frame_size = 160
+
+# Wild boar: the pig leaner and higher at the shoulder, wedge-shaped, heavy at the front.
+[bodies.wild_boar]
+form = "quadruped"
+spine_height = 0.5
+body_half_length = 0.36
+chest_radius = 0.22
+waist_radius = 0.17
+rump_radius = 0.15
+leg_spread = 0.09
+leg_drop = 0.05
+front_upper = 0.23
+front_lower = 0.23
+front_meta = 0.08
+rear_upper = 0.21
+rear_lower = 0.21
+rear_meta = 0.12
+leg_radius = 0.04
+thigh_radius = 0.085
+paw_radius = 0.04
+neck_length = 0.12
+neck_radius = 0.16
+head_radius = 0.16
+snout_length = 0.28
+spine_pitch_deg = 4
+camera_target_z = 0.42
+frame_size = 160
+
+# Forest troll: about 2.6 m, lanky, with arms long enough to bring the knuckles near the ground
+# and a small head for its size.
+[bodies.troll]
+hip_height = 1.1
+pelvis_drop = 0.04
+hip_half = 0.15
+thigh = 0.5
+shin = 0.48
+ankle = 0.12
+waist_up = 0.08
+chest_up = 0.28
+shoulder_up = 0.42
+shoulder_half = 0.4
+neck_up = 0.6
+head_radius = 0.19
+torso_half_width = 0.32
+torso_half_depth = 0.25
+upper_arm = 0.6
+forearm = 0.62
+arm_radius = 0.1
+thigh_radius = 0.13
+shin_radius = 0.1
+foot_length = 0.42
+foot_half_width = 0.11
+camera_target_z = 1.15
+frame_size = 192
+
+# Mire toad: the size of a calf, squat and wide, sitting with its front raised; short thick
+# forelegs, long hind legs folded under, and a broad, flat head (head_width, head_depth).
+[bodies.mire_toad]
+form = "quadruped"
+spine_height = 0.34
+body_half_length = 0.3
+chest_radius = 0.33
+waist_radius = 0.36
+rump_radius = 0.33
+torso = "smooth"
+torso_width = 1.3
+torso_depth = 0.72
+leg_spread = 0.3
+leg_drop = 0.1
+front_upper = 0.12
+front_lower = 0.12
+front_meta = 0.05
+rear_upper = 0.2
+rear_lower = 0.2
+rear_meta = 0.16
+leg_radius = 0.065
+thigh_radius = 0.13
+paw_radius = 0.075
+neck_length = 0.04
+neck_radius = 0.24
+neck_lift = 0.04
+head_radius = 0.27
+head_width = 1.45
+head_depth = 0.6
+snout_length = 0.05
+spine_pitch_deg = -8
+motion_scale = 1.0
+camera_target_z = 0.32
+frame_size = 160
+
+# ---------------------------------------------------------------------------------------
+# SERPENTS: form = "serpent" builds a legless body, one tapered tube along a spine of
+# pivots, with a rigid head, an opening jaw and a tongue (scripts/kit/serpent/). Motions lay
+# the spine along a coil, a travelling sine wave, or an S reared off the ground.
+# ---------------------------------------------------------------------------------------
+
+# The adder: short, thick and venomous, about 0.7 m from nose to tail tip. A little thicker
+# than life (radius 0.03 would be a 3-pixel line) so the zigzag reads at the game's scale.
+[bodies.adder]
+form = "serpent"
+length = 0.72
+radius = 0.036           # the thickest part of the body
+head_radius = 0.042      # a broad flat head, wider than the neck
+coil_radius = 0.035      # the open middle of the resting coil
+segments = 14
+neck = 0.6
+tail = 0.24              # a short tail, as an adder's is
+camera_target_z = 0.15
+
+# ---------------------------------------------------------------------------------------
+# FLOATERS: form = "floater" builds a body-less light: a glowing core held float_height
+# above the ground point, with motes circling it (scripts/kit/floater/).
+# ---------------------------------------------------------------------------------------
+
+# The will-o'-the-wisp: a small orb of witch-light floating a metre up.
+[bodies.wisp]
+form = "floater"
+float_height = 1.0
+core_radius = 0.085
+motes = 5
+mote_radius = 0.26
+orbit = 2.1
+drift_speed = 0.9
+camera_target_z = 0.75
+
+# ---------------------------------------------------------------------------------------
+# LEATHER-WINGED FLYERS: avian bodies with wing_style = "leather" (a membrane between three
+# long fingers) and no feathered tail (scripts/kit/avian/).
+# ---------------------------------------------------------------------------------------
+
+# The cave bat: a furry body the size of a fist on a wingspan of about a metre. It never
+# lands, so its legs stay tucked; it flies at head height.
+[bodies.cave_bat]
+form = "avian"
+wing_style = "leather"
+tail_style = "none"
+body_height = 0.06
+body_length = 0.07
+body_width = 0.048
+body_depth = 0.05
+hip_y = 0.04
+hip_drop = 0.02
+leg_upper = 0.03
+leg_lower = 0.03
+leg_radius = 0.006
+foot_length = 0.02
+leg_spread = 0.02
+neck_length = 0.015
+neck_radius = 0.03
+neck_tilt_deg = 40
+head_radius = 0.04
+beak_length = 0.01
+beak_radius = 0.01
+wing_length = 0.46
+wing_chord = 0.3
+tail_length = 0.02
+tail_width = 0.02
+tail_angle_deg = 0
+fly_height = 1.3
+fly_speed = 6.0
+camera_target_z = 0.85
+
+# The wyvern: a lean two-legged drake about five metres from snout to tail tip, its wings
+# its forelimbs (some 5 m across), a long neck and a long whip tail ending in a sting. A 384px
+# frame (7 m across) holds it from snout to sting side-on.
+[bodies.wyvern]
+form = "avian"
+wing_style = "leather"
+tail_style = "whip"
+tail_segments = 8
+tail_radius = 0.15
+tail_length = 2.2
+tail_width = 0.3
+tail_angle_deg = 0
+body_height = 1.05
+body_length = 0.8
+body_width = 0.4
+body_depth = 0.42
+hip_y = 0.22
+hip_drop = 0.22
+leg_upper = 0.5
+leg_lower = 0.5
+leg_radius = 0.07
+foot_length = 0.3
+leg_spread = 0.28
+neck_length = 1.0
+neck_radius = 0.16
+neck_tilt_deg = 42
+head_radius = 0.22
+beak_length = 0.34
+beak_radius = 0.12
+wing_length = 2.2
+wing_chord = 1.1
+fly_height = 2.2
+fly_speed = 6.0
+frame_size = 384
+camera_target_z = 1.7
+
+# ---------------------------------------------------------------------------------------
+# The dragon: an ancient four-legged drake some nine metres from snout to tail tip, with a
+# separate pair of great leather wings on its shoulders (dragon_wings) and a jointed tail
+# (whip_tail), both parts in scripts/kit/quadruped/dragon.py. A 512px frame (9.4 m across)
+# holds it side-on and in flight; the render size and depth range grow with it.
+# ---------------------------------------------------------------------------------------
+[bodies.dragon]
+form = "quadruped"
+spine_height = 1.5
+body_half_length = 1.15
+chest_radius = 0.58
+waist_radius = 0.48
+rump_radius = 0.52
+torso = "smooth"
+torso_width = 0.86
+torso_depth = 1.05
+leg_spread = 0.34
+leg_drop = 0.14
+front_upper = 0.58
+front_lower = 0.56
+front_meta = 0.22
+rear_upper = 0.56
+rear_lower = 0.56
+rear_meta = 0.4
+leg_radius = 0.13
+thigh_radius = 0.3
+paw_radius = 0.15
+neck_length = 1.35
+neck_radius = 0.22
+neck_style = "tapered"
+neck_base = 1.6
+neck_width = 0.8
+neck_tilt_deg = 38
+neck_lift = 0.2
+head_radius = 0.32
+snout_length = 0.55
+fly_height = 2.4
+fly_speed = 6.5
+frame_size = 512
+camera_target_z = 3.0   # high, so the frame holds its wings raised in flight

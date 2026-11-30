@@ -1,0 +1,273 @@
+# The Ford House, Ashford's inn on the square (place ash_inn): where the town drinks of an
+# evening and travellers on the Old Road and the Hill Road put up. Leofric keeps the bar, his
+# wife Edith the cooking fire, their Wenna serves. A stair in the west corner goes up to the
+# chambers (int_ash_inn_chambers): walk to its foot to go up. Laid out as the Millbrook Arms is.
+interior = true
+name = "The Ford House"
+size = 16
+seed = 6120
+floor = "flagstones"
+walls = "prp_015"
+start = [8, 14.6]
+
+[[door]]
+at = [8, 16]
+to = "ashford"
+place = "ash_inn"
+
+[[door]]                        # the foot of the stair up to the chambers
+at = [0, 15.75]
+to = "int_ash_inn_chambers"
+
+[[place]]                       # the stair up to the chambers
+asset = "prp_124"
+at = [0.55, 13.55]
+yaw = 90
+
+[[place]]
+asset = "prp_017"
+at = [9.4, 3.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [11, 3.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [12.6, 3.1]
+yaw = 0
+
+[[place]]
+asset = "prp_022"
+at = [9.2, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [11, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_023"
+at = [12.8, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [13.6, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [14.4, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [15.3, 1.2]
+
+[[place]]
+asset = "prp_024"
+at = [15.2, 2.6]
+
+[[place]]
+asset = "prp_025"
+at = [10.2, 4.3]
+
+[[place]]
+asset = "prp_025"
+at = [11.8, 4.3]
+
+[[place]]
+asset = "prp_025"
+at = [13.3, 4.3]
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 6.5]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.1, 5.6]
+
+[[place]]
+asset = "prp_025"
+at = [2.3, 7.6]
+
+[[place]]
+asset = "prp_022"
+at = [0.3, 10.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.8]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 1.9]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.7]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 11.4]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 10.5]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 12.3]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [12.4, 11.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [12.4, 10.7]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [12.4, 12.5]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [9.6, 7.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [8.7, 7.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [10.5, 7.6]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [8, 8]
+
+[[spot]]                        # Leofric
+name = "bar"
+at = [11, 1.9]
+label = "behind the bar"
+
+[[spot]]                        # Edith, at the fire with her pots
+name = "kitchen"
+at = [2.6, 6.6]
+label = "at the cooking fire"
+
+[[spot]]                        # Wenna, up and down in front of the bar
+name = "serving"
+at = [13.6, 5.2]
+label = "serving"
+
+[[spot]]
+name = "fireside"
+at = [2.1, 5.6]
+face = "se"
+label = "by the fire"
+
+[[spot]]
+name = "fire_b"
+at = [2.3, 7.6]
+face = "se"
+label = "by the fire"
+
+[[spot]]
+name = "long_table"
+at = [4, 1.9]
+face = "sw"
+label = "at the long table"
+
+[[spot]]
+name = "long_table_b"
+at = [5.2, 1.9]
+face = "sw"
+label = "at the long table"
+
+[[spot]]
+name = "long_table_c"
+at = [4, 3.7]
+face = "ne"
+label = "at the long table"
+
+[[spot]]
+name = "door_table"
+at = [5.3, 10.5]
+face = "sw"
+label = "at the table by the door"
+
+[[spot]]
+name = "door_table_b"
+at = [4, 12.3]
+face = "ne"
+label = "at the table by the door"
+
+[[spot]]
+name = "window_table"
+at = [12.8, 10.7]
+face = "sw"
+label = "at the window table"
+
+[[spot]]
+name = "window_table_b"
+at = [12, 12.5]
+face = "ne"
+label = "at the window table"
+
+[[spot]]
+name = "middle_table"
+at = [8.7, 7.3]
+face = "se"
+label = "at the middle table"
+
+[[spot]]
+name = "middle_table_b"
+at = [10.5, 7.9]
+face = "nw"
+label = "at the middle table"
+
+[[spot]]
+name = "bar_a"
+at = [10.2, 4.3]
+face = "ne"
+label = "at the bar"
+
+[[spot]]
+name = "bar_b"
+at = [11.8, 4.3]
+face = "ne"
+label = "at the bar"
+
+[[spot]]
+name = "bar_c"
+at = [13.3, 4.3]
+face = "ne"
+label = "at the bar"
+
+[[spot]]
+name = "corner"
+at = [14.3, 5.6]
+label = "in the corner by the barrels"
+
+[[spot]]                        # travellers stand about by the stair
+name = "stair_foot"
+at = [2.0, 12.6]
+label = "by the stair"

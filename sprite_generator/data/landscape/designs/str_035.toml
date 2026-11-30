@@ -1,0 +1,59 @@
+# Herbalist: a small thatched cottage-shop, herb bundles on the counter under a green awning, a sprig sign
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [5, 7]
+
+[materials]
+wall = "whitewash"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood"
+roof = "thatch"
+roof_alt = "thatch_alt"
+roof_line = "thatch_shadow"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_black"
+emblem = "herb_green"
+emblem_alt = "door_wood"
+cloth = "awning_green"
+cloth_alt = "awning_cream"
+goods = "herb_green"
+goods_alt = "bread"
+
+[params]
+width = 4.4
+depth = 6.2
+storeys = 1
+storey_height = 3.1
+plinth = 0.25
+roof_pitch_deg = [50, 55]
+overhang = 0.5
+windows = 1
+
+[options]
+kit = "timber"
+roof = "gable"
+roof_kind = "thatch"
+chimney = "right"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -1.8 }]
+signs = [{ emblem = "herb", offset = -0.7 }]
+counters = [{ offset = 1.0, width = 1.8, wares = "herbs" }]
+awnings = [{ offset = 1.0, width = 2.2 }]

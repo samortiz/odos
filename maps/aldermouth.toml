@@ -1,0 +1,462 @@
+# Aldermouth: generated from the world plan (tools/world_build.py), cell -2,-1; origin -320, -160
+# in world.toml. Tune by hand from here.
+name = "Aldermouth"
+size = 160
+seed = 7229
+default_ground = "grass"
+scatter = "meadow"
+start = [60.5, 83.2]
+
+[edges]
+nw = { border = "forest" }      # across: aldermouth_fields_west
+se = { border = "forest" }      # across: greyspine, grey_mere
+ne = { border = "forest" }      # across: aldermouth_fields_east
+sw = { border = "forest" }      # across: wealds
+
+[[area]]                        # the Wealds
+outline = [[153.2, 1.8], [112.4, 18.6], [116.7, 20.4], [119.2, 24.5], [124.9, 26.2], [127.7, 30.3], [127, 41.4], [123.7, 44.6], [119.2, 45.5], [116.5, 49.8], [126.7, 50.1], [131.6, 54.5], [132.2, 66.8], [130.7, 71], [132.2, 74.9], [132.2, 84.4], [131.2, 88.1], [128.6, 90.9], [120.1, 92.2], [119.7, 105.1], [116.2, 109.2], [110.9, 110.2], [110.8, 118.4], [108.7, 122.4], [103.6, 124.9], [81.2, 125.1], [80.8, 131.8], [77.6, 135.9], [73.9, 137.2], [63, 137], [60.8, 135.9], [56.9, 128.5], [56.8, 120.6], [53, 116.4], [52.5, 109.5], [48.6, 109], [46.2, 107.2], [53.6, 122.1], [61.3, 136.8], [83.2, 176], [176, 176], [176, -2.3]]
+ground = "grass"
+scatter = "parkland"
+
+[[area]]                        # the Wealds
+outline = [[29.6, 63.2], [34.3, 78.1], [39.1, 91.1], [39, 80.7], [35.7, 78.6], [34.1, 75.3], [34, 61.5], [29.8, 60.6]]
+ground = "grass"
+scatter = "parkland"
+
+[[area]]                        # the Wealds
+outline = [[76, 65.6], [84, 64.8], [86.2, 61], [90.1, 58.9], [107.8, 58.8], [108.4, 54.6], [110.8, 51.5], [100.5, 50.4], [96.5, 53.9], [90.2, 54.5], [85.5, 58.6], [76, 59]]
+ground = "grass"
+scatter = "parkland"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[2, 5.2], [-16, -13.5], [-16, 176], [83.2, 176], [41.7, 97.5], [27, 55], [23.3, 31.8]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[dock]]                        # Aldermouth
+from = [38, 70]
+to = [26, 70]
+
+[[dock]]                        # Aldermouth
+from = [33, 60]
+to = [21, 60]
+
+# ---- Aldermouth -----------------------------------------------------------------------
+# Streets run along the map's axes and every building stands on the far side of its street,
+# its front (and door) to the street: the High Street's shops south of the Alder, a row of
+# houses on each of Back Lane and Mill Lane behind them, and one row along Quay Street north
+# of the river, the Mage's Tower at its end. town: roads are
+# the town's own; the North Road and Bridge Street come from world.toml.
+# Laid out by tools/town_layout.py: change it there, then write.
+
+[[road]]                        # town: Bridge Street, on south past the High Street
+points = [[64, 102], [65, 114]]
+width = 2
+ground = "dirt"
+
+[[road]]                        # town: Quay Street, on from the square along the river
+points = [[69, 47.5], [111.6, 47.5]]
+width = 1.6
+ground = "cobbles"
+
+[[road]]                        # town: the High Street: the shops
+points = [[60, 88], [119.4, 88]]
+width = 2.5
+ground = "cobbles"
+
+[[road]]                        # town: Back Lane
+points = [[64, 99], [117.9, 99]]
+width = 2
+ground = "dirt"
+
+[[road]]                        # town: Mill Lane
+points = [[65, 110], [108.8, 110]]
+width = 2
+ground = "dirt"
+
+[[area]]                        # Aldermouth: the upper town's yards
+outline = [[36, 30], [115, 30], [115, 46], [36, 46]]
+ground = "dirt"
+scatter = "town"
+
+[[area]]                        # Aldermouth: the lower town's yards
+outline = [[52, 77], [114, 77], [114, 114], [64, 115], [54, 112]]
+ground = "dirt"
+scatter = "town"
+
+[[area]]                        # Aldermouth: the square
+outline = [[41, 46], [69, 46], [69, 64], [41, 64]]
+ground = "cobbles"
+scatter = "town"
+
+[[place]]                       # the Anchor, Aldermouth's inn
+id = "ald_inn"
+asset = "str_023"
+at = [53.0, 37.2]
+facing = "sw"
+door = { to = "int_ald_inn" }
+
+[[place]]                       # Gervase's bank
+id = "ald_bank"
+asset = "str_038"
+at = [65.0, 38.2]
+facing = "sw"
+door = { to = "int_ald_bank" }
+
+[[place]]                       # the port-reeve's house
+id = "ald_reeve"
+asset = "str_018"
+at = [74.0, 39.9]
+facing = "sw"
+door = { to = "int_ald_reeve" }
+
+[[place]]                       # Hugo the wine-merchant's
+id = "ald_vintner"
+asset = "str_020"
+at = [81.0, 39.9]
+facing = "sw"
+door = { to = "int_ald_vintner" }
+
+[[place]]                       # Aldwin the scrivener's
+id = "ald_scrivener"
+asset = "str_017"
+at = [89.0, 39.9]
+facing = "sw"
+door = { to = "int_ald_scrivener" }
+
+[[place]]                       # Dame Isabel's
+id = "ald_isabel"
+asset = "str_018"
+at = [97.0, 39.9]
+facing = "sw"
+door = { to = "int_ald_isabel" }
+
+[[place]]                       # the Mage's Tower
+id = "ald_tower"
+asset = "str_022"
+at = [104.4, 40.9]
+facing = "sw"
+door = { to = "int_ald_tower" }
+
+[[place]]                       # Bertrade the fishwife's, by the harbour
+id = "ald_fishmonger"
+asset = "str_031"
+at = [35.0, 49.0]
+facing = "se"
+door = { to = "int_ald_fishmonger" }
+
+[[place]]                       # the harbour watchtower
+id = "ald_watch"
+asset = "str_021"
+at = [29.0, 38.5]
+facing = "se"
+door = { to = "int_ald_watch" }
+
+[[place]]                       # Eustace's boatyard, on the shore below the river mouth
+id = "ald_boatyard"
+asset = "str_039"
+at = [42.0, 80.0]
+facing = "se"
+door = { to = "int_ald_boatyard" }
+
+[[place]]                       # Herlewin's, the general store
+id = "ald_store"
+asset = "str_025"
+at = [63.0, 78.5]
+facing = "sw"
+door = { to = "int_ald_store" }
+
+[[place]]                       # Master Aelred the apothecary's
+id = "ald_apothecary"
+asset = "str_028"
+at = [72.4, 79.5]
+facing = "sw"
+door = { to = "int_ald_apothecary" }
+
+[[place]]                       # Amice the clothier's
+id = "ald_clothier"
+asset = "str_027"
+at = [80.8, 79.5]
+facing = "sw"
+door = { to = "int_ald_clothier" }
+
+[[place]]                       # Walter's bakery
+id = "ald_bakery"
+asset = "str_030"
+at = [90.2, 79.5]
+facing = "sw"
+door = { to = "int_ald_bakery" }
+
+[[place]]                       # Roland the swordsmith's
+id = "ald_weaponsmith"
+asset = "str_033"
+at = [99.6, 79.5]
+facing = "sw"
+door = { to = "int_ald_weaponsmith" }
+
+[[place]]                       # Bartholomew the armourer's
+id = "ald_armourer"
+asset = "str_032"
+at = [109.0, 79.5]
+facing = "sw"
+door = { to = "int_ald_armourer" }
+
+[[place]]                       # Gerard the fisherman's
+id = "ald_gerard"
+asset = "str_015"
+at = [52.5, 91.5]
+facing = "se"
+door = { to = "int_ald_gerard" }
+
+[[place]]                       # Tostig the net-mender's
+id = "ald_tostig"
+asset = "str_013"
+at = [56.5, 100.0]
+facing = "se"
+door = { to = "int_ald_tostig" }
+
+[[place]]                       # Leofgar the eel-man's
+id = "ald_leofgar"
+asset = "str_013"
+at = [57.0, 106.5]
+facing = "se"
+door = { to = "int_ald_leofgar" }
+
+[[place]]                       # Dodda the ratcatcher's
+id = "ald_dodda"
+asset = "str_012"
+at = [57.5, 113.0]
+facing = "se"
+door = { to = "int_ald_dodda" }
+
+[[place]]                       # Herbert the butcher's
+id = "ald_butcher"
+asset = "str_034"
+at = [67.5, 91.2]
+facing = "sw"
+door = { to = "int_ald_butcher" }
+
+[[place]]                       # Drogo the tanner's
+id = "ald_tanner"
+asset = "str_040"
+at = [75.9, 90.2]
+facing = "sw"
+door = { to = "int_ald_tanner" }
+
+[[place]]                       # Ermengarde the barber-surgeon's
+id = "ald_healer"
+asset = "str_029"
+at = [84.3, 91.2]
+facing = "sw"
+door = { to = "int_ald_healer" }
+
+[[place]]                       # Hamon the bowyer's
+id = "ald_bowyer"
+asset = "str_036"
+at = [92.7, 92.2]
+facing = "sw"
+door = { to = "int_ald_bowyer" }
+
+[[place]]                       # Godgifu the herbalist's
+id = "ald_herbalist"
+asset = "str_035"
+at = [101.1, 92.2]
+facing = "sw"
+door = { to = "int_ald_herbalist" }
+
+[[place]]                       # Wace the lamplighter's
+id = "ald_wace"
+asset = "str_016"
+at = [109.5, 92.2]
+facing = "sw"
+door = { to = "int_ald_wace" }
+
+[[place]]                       # Margery the washerwoman's
+id = "ald_margery"
+asset = "str_012"
+at = [68.8, 104.2]
+facing = "sw"
+door = { to = "int_ald_margery" }
+
+[[place]]                       # Hubert the carpenter's
+id = "ald_carpenter"
+asset = "str_014"
+at = [75.4, 103.2]
+facing = "sw"
+door = { to = "int_ald_carpenter" }
+
+[[place]]                       # Ansel the miller's
+id = "ald_miller"
+asset = "str_015"
+at = [84.0, 102.2]
+facing = "sw"
+door = { to = "int_ald_miller" }
+
+[[place]]                       # Warin the rope-maker's
+id = "ald_ropemaker"
+asset = "str_001"
+at = [92.6, 103.2]
+facing = "sw"
+door = { to = "int_ald_ropemaker" }
+
+[[place]]                       # Muriel the seamstress's
+id = "ald_muriel"
+asset = "str_016"
+at = [100.2, 103.2]
+facing = "sw"
+door = { to = "int_ald_muriel" }
+
+[[place]]
+asset = "prp_028"
+at = [55, 60]
+
+[[view]]
+name = "town"
+at = [55, 60]
+
+[[spot]]
+name = "square"
+at = [58, 63]
+label = "the square in Aldermouth"
+
+[[view]]
+name = "start"
+at = [60.5, 83.2]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[169.8, 3.3], [176, 4.1], [176, -9.7], [170.3, -6.2], [164.9, -0.3]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a copse
+outline = [[93.8, 6.7], [98.6, 2.6], [102.2, -1.8], [105, -6.6], [110.5, -14], [109.9, -16], [88.7, -16], [88.4, -15.7], [84.4, -9.7], [84.6, -3.3], [83.6, 4.3], [86.5, 10.7]]
+ground = "forest_floor"
+scatter = "mixed_wood"
+
+[[spot]]
+name = "market"
+at = [60, 57]
+label = "the market on Aldermouth square"
+
+[[spot]]
+name = "market_b"
+at = [55, 55]
+label = "the market stalls by the Anchor"
+
+[[spot]]
+name = "market_c"
+at = [64, 55]
+label = "the market by the bank"
+
+[[spot]]
+name = "quay"
+at = [84, 49.6]
+label = "Quay Street"
+
+[[spot]]
+name = "quay_b"
+at = [99, 49.6]
+label = "the far end of Quay Street"
+
+[[spot]]
+name = "tower_steps"
+at = [107, 48.6]
+label = "the steps of the Mage's Tower"
+
+[[spot]]
+name = "harbour"
+at = [41, 65]
+label = "the harbour"
+
+[[spot]]
+name = "dock_a"
+at = [36, 70]
+label = "the south dock"
+
+[[spot]]
+name = "dock_b"
+at = [31, 60]
+label = "the north dock"
+
+[[spot]]
+name = "gate"
+at = [44, 30]
+label = "the North Road out of the city"
+
+[[spot]]
+name = "slip"
+at = [54.5, 84.5]
+label = "the boatyard's slip"
+
+[[spot]]
+name = "wash"
+at = [50, 66]
+label = "where the Alder meets the sea"
+
+[[spot]]
+name = "high_street"
+at = [90, 90.2]
+label = "the High Street"
+
+[[spot]]
+name = "back_lane"
+at = [90, 100.6]
+label = "Back Lane"
+
+[[spot]]
+name = "mill_lane"
+at = [88, 111.6]
+label = "Mill Lane"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # about the harbour
+kind = "seagull"
+count = 6
+at = [86.6, 151.7]
+spread = 6
+
+[[spawn]]                       # on the Alder below Quay Street
+kind = "duck"
+count = 3
+at = [90, 57]
+spread = 4
+
+[[spawn]]                       # the Anchor's dog, on the square
+kind = "farm_dog"
+at = [60, 58]
+spread = 2
+
+[[spawn]]                       # the butcher's cat, at his back door
+kind = "barn_cat"
+at = [71, 90]
+spread = 1
+
+[[spawn]]                       # travellers' horses in the Anchor's yard
+kind = "riding_horse"
+at = [67, 34]
+spread = 1.5
+
+[[spawn]]                       # Hugo's carthorse, waiting on the Pass
+kind = "draft_horse"
+at = [68, 31]
+spread = 1.5
+
+[[spawn]]                       # hens behind Mill Lane
+kind = "hen"
+count = 5
+at = [95, 116]
+spread = 3
+
+[[spawn]]                       # Herbert's pigs, behind Mill Lane
+kind = "pig"
+count = 2
+at = [80, 116]
+spread = 2

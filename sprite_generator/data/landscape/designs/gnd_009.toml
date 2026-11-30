@@ -1,0 +1,13 @@
+# Cave floor: dark grey grit and stones.
+generator = "dirt_ground"
+
+[materials]
+dirt = "cave_floor"
+pebble = "mountain_rock"
+
+[params]
+undulation = 0.06
+lumps = 50
+lump_size = 0.07
+pebbles = 8
+pebble_size = 0.05

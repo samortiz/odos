@@ -1,0 +1,69 @@
+# The chambers over the Holly Bush (up the stair from int_holly_bush): the family's beds, the beds
+# the road's regulars keep (Dudda the carter, Hick the tinker, old Elgiva of Hillcrest on her way to
+# her daughter's), and the spare by the window, let by the night (Wigmund's `lets`).
+interior = true
+name = "The Chambers over the Holly Bush"
+size = 9
+seed = 7707
+floor = "floorboards"
+walls = "prp_014"
+start = [7.6, 7.5]
+
+[[door]]                        # the stair down to the taproom
+at = [9, 7.5]
+to = "int_holly_bush"
+
+[[place]]                       # the stairhead: walk in to go down
+asset = "prp_125"
+at = [7.75, 7.5]
+yaw = 0
+
+[[place]]
+id = "wigmund_bed"
+asset = "prp_019"
+at = [1.15, 7.4]
+yaw = 0
+
+[[place]]
+id = "aediva_bed"
+asset = "prp_019"
+at = [1.15, 5.8]
+yaw = 0
+
+[[place]]
+id = "tibbe_bed"
+asset = "prp_019"
+at = [1.15, 4.2]
+yaw = 0
+
+[[place]]                       # Dudda the carter's, on his nights on the road
+id = "dudda_road_bed"
+asset = "prp_019"
+at = [1.15, 2.6]
+yaw = 0
+
+[[place]]                       # Hick the tinker's
+id = "hick_road_bed"
+asset = "prp_019"
+at = [1.15, 1]
+yaw = 0
+
+[[place]]                       # the spare by the window: Wigmund lets it by the night
+id = "spare_bed"
+asset = "prp_019"
+at = [5.6, 1]
+yaw = 90
+
+[[place]]                       # old Elgiva's, on her way to Ashford
+id = "elgiva_road_bed"
+asset = "prp_019"
+at = [7.2, 1]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [4, 6.4]
+
+[[view]]
+name = "room"
+at = [4.5, 4.5]

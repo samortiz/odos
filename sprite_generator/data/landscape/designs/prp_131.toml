@@ -1,0 +1,17 @@
+# Wild thyme: a flat mat with purple flowers.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "fescue"
+head = "heather_flower"
+
+[params]
+radius = [0.18, 0.3]
+bits = [35, 50]
+bit_size = 0.025
+height = 0.025
+flat = 0.5
+heads = [12, 20]
+head_size = 0.018
+head_lift = 0.01

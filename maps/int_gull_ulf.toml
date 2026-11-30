@@ -1,0 +1,84 @@
+# Ulf the fisherman's stone cottage on the north side of the square (place gull_ulf): his bed,
+# his wife Thora's, their boy Ketil's, and a barrel of salt herring she sells from the door.
+interior = true
+name = "Ulf's Cottage"
+size = 8
+seed = 6303
+floor = "flagstones"
+walls = "prp_015"
+start = [4, 6.6]
+
+[[door]]
+at = [4, 8]
+to = "gullhaven"
+place = "gull_ulf"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "ulf_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+id = "thora_bed"
+asset = "prp_019"
+at = [1.15, 5.5]
+yaw = 0
+
+[[place]]                       # the boy's
+id = "ketil_bed"
+asset = "prp_019"
+at = [1.15, 7.1]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]                       # salt herring
+asset = "prp_023"
+at = [5.6, 0.6]
+
+[[place]]
+asset = "prp_023"
+at = [6.5, 0.6]
+
+[[place]]                       # nets
+asset = "prp_024"
+at = [7.3, 1.5]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "door"
+at = [4, 6.6]
+label = "selling fish at her door"

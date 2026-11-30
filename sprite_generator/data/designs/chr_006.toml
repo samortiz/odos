@@ -1,0 +1,45 @@
+# Red fox: a small rust-red hunter with black stockings and a white-tipped brush.
+body = "fox"
+
+[materials]
+skin = "#b0582a"        # rust orange
+fur_light = "#e8dcc6"   # white throat, chest, muzzle
+fur_dark = "#7e3c20"    # darker saddle
+legs = "#2e2622"        # black stockings
+ear_inner = "#e0c8b0"
+eye = "#d8a02e"
+claw = "#2a2420"
+teeth = "#e6dec6"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 1.5
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "saddle"
+material = "fur_dark"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+tip = "fur_light"
+length = 0.38
+thickness = 0.06
+droop_deg = 25
+
+[[parts]]
+type = "claws"
+material = "claw"

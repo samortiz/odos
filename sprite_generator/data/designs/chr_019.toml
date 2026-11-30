@@ -1,0 +1,63 @@
+# Pack donkey: dusty gray-brown, very long ears, a short brush mane, plain halter.
+body = "donkey"
+
+[materials]
+skin = "#7c7062"        # dusty gray-brown
+fur_light = "#cfc6b6"   # pale belly and muzzle
+stripe = "#4a4038"      # dark dorsal stripe, mane, tail tuft
+hoof = "#3a3028"
+eye = "#1e1410"
+ear_inner = "#b8aa98"
+leather = "#5a3a24"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 2.0
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "mane"
+material = "stripe"
+style = "brush"
+
+[[parts]]
+type = "saddle"
+material = "stripe"
+
+[[parts]]
+type = "hooves"
+material = "hoof"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+tip = "stripe"
+length = 0.45
+thickness = 0.03
+droop_deg = 75
+
+[[parts]]
+type = "bridle"
+material = "leather"
+
+# Colour variants: each recolours the materials it lists; the game picks one per animal
+# (the base colours above count as one, "base").
+[variants.dark]
+skin = "#4a3e34"
+stripe = "#2a221c"
+
+[variants.pale]
+skin = "#b0a494"
+stripe = "#7a6e60"

@@ -1,0 +1,21 @@
+# Lily of the valley: upright broad leaves, short sprays of white bells.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "iris_leaf"
+stem = "iris_leaf"
+spike = "flower_white"
+
+[params]
+leaves = [5, 7]
+leaf_length = [0.12, 0.16]
+leaf_width = 0.07
+leaf_rise_deg = [35, 50]
+leaf_droop = 0.15
+spikes = [2, 3]
+spike_height = [0.24, 0.3]
+spike_length = 0.12
+bells = 5
+bell_size = 0.03
+taper = 0.3

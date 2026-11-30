@@ -1,0 +1,13 @@
+# Sticks: a scatter of small twigs. Painted into the ground.
+generator = "deadfall"
+decor = true
+
+[materials]
+bark = "twig"
+
+[params]
+sticks = [4, 7]
+length = [0.5, 0.9]
+radius = [0.022, 0.032]
+spread = 0.6
+fork_levels = 0

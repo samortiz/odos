@@ -1,0 +1,20 @@
+# Yarrow: flat off-white clusters on stiff stems.
+generator = "umbels"
+decor = true
+outline = false
+
+[materials]
+stem = "meadow_grass"
+leaf = "fern"
+head = "flower_white"
+
+[params]
+stems = [3, 5]
+height = [0.3, 0.5]
+spread = [0.08, 0.14]
+lean_deg = [3, 12]
+umbels_per_stem = 1
+umbel_radius = [0.04, 0.06]
+leaves = [4, 6]
+leaf_length = [0.1, 0.15]
+leaf_width = 0.04

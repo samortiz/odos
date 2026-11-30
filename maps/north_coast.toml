@@ -1,0 +1,73 @@
+# The north coast: generated from the world plan (tools/world_build.py), cell -2,-4; origin -320, -640
+# in world.toml. Tune by hand from here.
+name = "The north coast"
+size = 160
+seed = 7226
+default_ground = "grass"
+scatter = "meadow"
+start = [107, 80]
+
+[edges]
+nw = { border = "sea" }
+se = { border = "forest" }      # across: hillcrest_downs_west, crowns_east
+ne = { border = "sea" }
+sw = { border = "forest" }      # across: crowns
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[163.7, 176], [157.1, 161], [131.4, 130.3], [121.2, 113.3], [108.4, 85.5], [105, 67], [108, 52], [118, 40], [135, 28], [160, 18], [176, 12], [176, -16], [-16, -16], [-16, 176]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [107, 80]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a copse
+outline = [[167.8, 85.7], [167, 78.2], [160.8, 72.3], [146.9, 78], [141.4, 79.7], [132.7, 90.8], [138, 97.2], [145.4, 99.8], [151.9, 103.2], [158, 99.8], [161.7, 95.6], [166.9, 92]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # an ogre that lairs on the lonely north coast
+kind = "ogre"
+at = [142.4, 79.6]
+spread = 1
+
+[[spawn]]                       # a great pack on the north coast
+kind = "wolf_chief"
+at = [149.2, 147.7]
+spread = 1
+pack = "north_pack"
+
+[[spawn]]
+kind = "wolf"
+count = 4
+at = [149.2, 147.7]
+spread = 3
+pack = "north_pack"
+
+[[spawn]]
+kind = "seagull"
+count = 5
+at = [150.8, 24.1]
+spread = 8
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [111.5, 54.4]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [128.2, 118.3]
+spread = 8

@@ -1,0 +1,9 @@
+# The Explorer on horseback: the same model, gear layers and colours as chr_001, seated in the
+# riding horse's bigger frame (body humanoid_rider). The game draws the horse's own sheet
+# (chr_025) under this one, matching its facing and stride; the stand-in below hides the far
+# leg and whatever the horse's neck and head are in front of.
+extends = "chr_001"
+body = "humanoid_rider"
+
+[[parts]]
+type = "horse_stand_in"

@@ -1,0 +1,42 @@
+/* The cooking window (cooking.ts): ingredients, the pot, and the recipes known. Built on the
+   trade windows' look (shop.css). */
+
+.tradewin.cooking .cols { grid-template-columns: 1fr 300px 1fr; }
+/* The close button in the window's top right corner, not beside the title. */
+.tradewin.cooking .x { position: absolute; top: 6px; right: 10px; font-size: 18px; line-height: 1; }
+.tradewin.cooking .sign { white-space: nowrap; }
+.tradewin.cooking h5 {
+  margin: 6px 4px 2px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.06em; color: var(--dim);
+}
+.tradewin.cooking .potcol {
+  padding: 8px 10px; background: #120e0a80; border: 1px solid var(--line); border-radius: 4px; overflow-y: auto;
+}
+.tradewin.cooking .clear { margin-left: auto; float: right; cursor: pointer; color: var(--dim); font: italic 12px Georgia, serif; }
+.tradewin.cooking .clear:hover { color: var(--gold); }
+.tradewin.cooking .pot {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 4px;
+  padding: 10px; border-radius: 50% / 22%; background: radial-gradient(#2a2018, #0d0a07); border: 2px solid #3a2a1a;
+  box-shadow: inset 0 4px 12px #000c;
+}
+.tradewin.cooking .sq {
+  aspect-ratio: 1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--sq); border: 1px solid #7a5a38; border-radius: 4px; box-shadow: inset 0 2px 4px #0008;
+}
+.tradewin.cooking .sq:hover { border-color: var(--gold); }
+.tradewin.cooking .sq.empty { cursor: default; border-style: dashed; border-color: var(--line); background: transparent; }
+.tradewin.cooking .sq svg { width: 80%; height: 80%; filter: drop-shadow(0 1px 0 #000a); }
+.tradewin.cooking .potnames { margin: 4px 0 8px; min-height: 2.6em; font-size: 12px; }
+.tradewin.cooking .make { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tradewin.cooking .make small { display: block; margin-top: 3px; text-align: center; font-size: 11px; }
+.tradewin.cooking .go.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.tradewin.cooking .warn, .tradewin.cooking .made {
+  margin-top: 10px; padding: 6px 8px; border-radius: 4px; font-size: 12px; font-style: italic;
+}
+.tradewin.cooking .warn { color: #ffb09a; background: #3a1a1480; border: 1px solid #6a2a20; }
+.tradewin.cooking .warn b { font-style: normal; font-weight: normal; color: #ff9a84; }
+.tradewin.cooking .made { color: #b8e8a0; background: #1a2a1480; border: 1px solid #3a5a28; }
+.tradewin.cooking .lore { margin-top: 10px; font-size: 12px; color: var(--dim); }
+
+/* A narrow game view: the pot on top, the lists side by side under it. */
+.tradewin.cooking.narrow .cols { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(90px, 1fr); }
+.tradewin.cooking.narrow .potcol { grid-column: 1 / 3; grid-row: 1; max-height: 230px; }

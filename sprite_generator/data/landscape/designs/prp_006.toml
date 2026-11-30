@@ -1,0 +1,15 @@
+# Reeds: tall stems on slow banks and in the shallows. Standing (sorted with characters) but
+# no collision: characters push through them.
+generator = "reeds"
+fade_behind = true
+
+[materials]
+stem = "reed"
+head = "cattail"
+
+[params]
+stems = [14, 22]
+height = [0.9, 1.4]
+spread = [0.15, 0.28]
+lean_deg = [6, 22]
+heads = 0

@@ -1,0 +1,22 @@
+# Rock outcrop: a low craggy mass for hillsides and the foot of mountains, no snow.
+generator = "mountain"
+fade_behind = true
+
+[structure]
+footprint = [6, 5]
+inset = 1.0             # the collision box stops this far inside the footprint (a craggy foot)
+
+[materials]
+rock = "mountain_rock"
+snow = "snow"
+scree = "stone"
+cave = "cave_dark"
+
+[params]
+width = 5.4
+depth = 4.4
+height = [2.2, 3.4]
+peaks = 2
+roughness = [0.25, 0.32]
+snow_line = 2.0
+scree = 10

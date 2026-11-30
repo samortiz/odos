@@ -1,0 +1,28 @@
+# Wolf chief: the pack leader, a quarter bigger than its pack, charcoal with a grizzled ruff,
+# silver muzzle, scarred dark saddle, and eyes that burn gold: the pack follows those eyes.
+extends = "chr_003"
+body = "wolf_chief"
+
+[materials]
+skin = "#55524f"
+fur_light = "#bdb8ae"
+fur_dark = "#2a2827"
+eye = "#f2c43c"         # gold, brighter than its pack's
+ruff = "#6c6965"        # a grizzled mane, a shade paler than the coat
+
+[[parts]]
+type = "ruff"
+material = "ruff"
+size = 1.15
+
+[variants.white]
+ruff = "#e2ddd3"
+skin = "#cfcac0"
+fur_light = "#f0ece2"
+fur_dark = "#8c867c"
+
+[variants.black]
+ruff = "#45413e"
+skin = "#33302e"
+fur_light = "#77716a"
+fur_dark = "#1c1a19"

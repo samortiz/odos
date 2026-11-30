@@ -1,0 +1,248 @@
+/* The character panel (panel.ts): dark leather and parchment, matching the HUD's colours. */
+
+body { display: flex; }
+canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
+
+#panel {
+  --ink: #f3ead0;
+  --dim: #a89a7c;
+  --gold: #ecd27a;
+  --line: #4a3a28;
+  --sq: #231b14;
+  flex: 0 0 300px;
+  height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px 14px 10px;
+  background: linear-gradient(#211913, #17120d);
+  border-left: 2px solid #5f4029;
+  box-shadow: inset 1px 0 0 #000;
+  color: var(--ink);
+  font: 13px/1.35 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  user-select: none;
+  scrollbar-width: thin;
+  scrollbar-color: #5f4029 transparent;
+}
+#panel .dim, #tip .dim { color: var(--dim); }
+
+/* Gear: slots either side of the portrait. */
+#panel .gear { display: flex; justify-content: space-between; align-items: center; }
+#panel .slots { display: flex; flex-direction: column; gap: 5px; }
+#panel .portrait {
+  flex: 0 0 auto;
+  border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px;
+  background: radial-gradient(ellipse at 50% 70%, #3a2c1e 0%, #1a140e 70%);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+#panel .portrait canvas { display: block; image-rendering: pixelated; }
+
+#panel .sq {
+  position: relative;
+  width: 40px; height: 40px;
+  box-sizing: border-box;
+  background: var(--sq);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: inset 0 2px 4px #0008;
+  display: flex; align-items: center; justify-content: center;
+}
+#panel .sq svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 0 #000a); pointer-events: none; }
+#panel .sq.empty svg { opacity: 0.1; filter: none; }
+#panel .sq.full { cursor: pointer; }
+#panel .sq.full:hover { border-color: var(--gold); background: #2e241a; }
+#panel .sq.slot.full { border-color: #7a5a38; }
+#panel .qty {
+  position: absolute; right: 2px; bottom: 0;
+  font: bold 11px monospace; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+/* Name, level, bars, stats. */
+#panel .name { font-size: 19px; font-variant: small-caps; letter-spacing: 0.04em; margin-top: 10px; color: var(--gold); }
+#panel .sub { color: var(--dim); margin-bottom: 6px; }
+#panel .bar {
+  position: relative; height: 16px; margin: 4px 0;
+  background: #2a0d0d; border: 1px solid #000; border-radius: 3px; overflow: hidden;
+}
+#panel .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#d4554a, #9a2f28); transition: width 0.15s; }
+#panel .bar.low i { background: linear-gradient(#ff6a4a, #c43a20); }
+#panel .bar.xp { height: 10px; background: #1c1a10; }
+#panel .bar.xp i { background: linear-gradient(#ecd27a, #a37b30); }
+#panel .bar.xp span { display: none; }
+#panel .bar.xp:hover span { display: block; }
+#panel .bar.sk { height: 5px; margin: 3px 0; background: #10201f; }
+#panel .bar.sk i { background: #2f93a0; }
+#panel .bar span {
+  position: relative; display: block; text-align: center;
+  font: bold 11px/14px monospace; color: #fff; text-shadow: 0 0 2px #000;
+}
+#panel .bar.xp span { font-size: 9px; line-height: 9px; }
+#panel .stats { margin-bottom: 4px; }
+#panel .stat { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px solid #2c2219; }
+#panel .stat b { font-weight: normal; width: 62px; color: var(--dim); }
+#panel .stat em { font: bold 15px monospace; font-style: normal; width: 28px; }
+#panel .stat small { color: var(--dim); font-size: 11px; }
+
+/* Purse. */
+#panel .coins { display: flex; align-items: center; gap: 4px; padding: 8px 0 4px; font: bold 14px monospace; }
+#panel .coin {
+  display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-left: 8px;
+  box-shadow: inset -2px -2px 0 #0005, 0 0 0 1px #000;
+}
+#panel .coin:first-child { margin-left: 0; }
+#panel .coin.gold { background: #e6c04a; }
+#panel .coin.silver { background: #c4c8cc; }
+#panel .coin.copper { background: #b8673a; }
+
+/* An open chest, below the bag. */
+#panel .chest {
+  margin-top: 8px; padding: 6px 8px 8px; border: 1px solid #7a5a38; border-radius: 4px;
+  background: linear-gradient(#2c2117, #221a12);
+}
+#panel .chest-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+#panel .chest-head b { font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold); font-weight: normal; }
+#panel .chest .close { cursor: pointer; color: var(--dim); padding: 0 4px; }
+#panel .chest .close:hover { color: var(--ink); }
+#panel .chest .grid { display: grid; grid-template-columns: repeat(6, 38px); gap: 3px; justify-content: space-between; }
+#panel .chest .sq { width: 38px; height: 38px; }
+#panel .chest .sq svg { width: 28px; height: 28px; }
+
+/* Tabs, bag, skills. */
+#panel .tabs { display: flex; gap: 4px; margin-top: 8px; border-bottom: 1px solid var(--line); }
+#panel .tab {
+  padding: 4px 14px; cursor: pointer; color: var(--dim);
+  border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0;
+  font-variant: small-caps; letter-spacing: 0.05em;
+}
+#panel .tab.on { color: var(--gold); border-color: var(--line); background: #2a2018; margin-bottom: -1px; }
+#panel .bag { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between; padding-top: 8px; }
+#panel .bag .pouch-head {
+  grid-column: 1 / -1; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line);
+  color: var(--gold); font-variant: small-caps; letter-spacing: 0.05em; cursor: default;
+}
+#panel .bag .pouch-head small { color: var(--dim); font-variant: normal; letter-spacing: 0; margin-left: 4px; }
+#panel .bag .sq.pouch { background-color: #241c13; }
+/* Four rows show; the pouch scrolls past that (it grows a row at a time, rpg.ts tidyPouch). */
+#panel .bag .pouch-grid {
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between;
+  max-height: calc(4 * 40px + 3 * 4px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+#panel .skills { padding-top: 4px; }
+#panel .skill { padding: 6px 0; border-bottom: 1px solid #2c2219; }
+#panel .skill .row { display: flex; justify-content: space-between; }
+#panel .skill b { font-weight: normal; }
+#panel .skill em { font: bold 14px monospace; font-style: normal; color: #62d0c4; }
+#panel .skill small { font-size: 11px; }
+#panel .skill-group { margin: 10px 0 2px; font: bold 11px monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #a89c80; }
+#panel .skill-group:first-child { margin-top: 0; }
+#panel .tab.new::after { content: " •"; color: var(--gold); }
+#panel .quests { padding-top: 2px; }
+#panel .quests h4 {
+  margin: 10px 0 2px; font-weight: normal; font-size: 11px; color: var(--dim);
+  font-variant: small-caps; letter-spacing: 0.08em;
+}
+#panel .quest { padding: 6px 0 8px; border-bottom: 1px solid #2c2219; }
+#panel .quest b { display: block; font-weight: normal; color: var(--gold); }
+#panel .quest small { display: block; font-size: 11px; }
+#panel .quest p { margin: 4px 0 0; font-size: 12px; color: #d8cdb2; }
+#panel .bar.qk { margin-top: 6px; background: #1c1a10; }
+#panel .bar.qk i { background: linear-gradient(#c9a85a, #8a6a2c); }
+#panel .bar.qk.ready i { background: linear-gradient(#a9c77a, #5f8a3a); }
+#panel .quest p.next { color: #a9c77a; font-style: italic; }
+#panel .quest.done b { color: var(--dim); }
+#panel .quests .empty { font-size: 12px; margin: 10px 0; }
+#panel .btnrow { display: flex; gap: 6px; margin: 8px 0 2px; }
+#panel .btnrow .almanac-btn { flex: 1 1 0; margin: 0; }
+#panel .almanac-btn {
+  margin: 8px 0 2px; padding: 4px 0; text-align: center; cursor: pointer;
+  font-variant: small-caps; letter-spacing: 0.08em; color: #ecd27a;
+  background: linear-gradient(#2e241a, #1c150f); border: 1px solid #5f4029; border-radius: 4px;
+}
+#panel .almanac-btn:hover { border-color: #a07a4e; color: #fff2c0; }
+#panel .almanac-btn small { color: #8a7458; font: 10px monospace; margin-left: 6px; letter-spacing: 0; }
+#panel .hint { margin-top: 10px; color: #6e5a49; font: 10px monospace; text-align: right; }
+
+/* Tooltip. */
+#tip {
+  display: none; position: fixed; z-index: 10; max-width: 230px; pointer-events: none;
+  padding: 8px 10px; background: #1a140eee; border: 1px solid #7a5a38; border-radius: 4px;
+  box-shadow: 0 4px 12px #000a;
+  color: #f3ead0; font: 12px/1.4 "Palatino Linotype", Palatino, Georgia, serif;
+}
+#tip b { color: #ecd27a; font-size: 14px; }
+#tip p { margin: 6px 0; font-style: italic; color: #d8cdb2; }
+#tip .good { color: #8fdc78; }
+#tip .bad { color: #ff7a64; }
+#tip .hint2 { margin-top: 4px; color: #6e5a49; font-size: 11px; }
+
+@media (max-width: 700px) {
+  #panel { flex-basis: 260px; padding: 10px; }
+  #panel .bag, #panel .bag .pouch-grid { grid-template-columns: repeat(5, 40px); }
+}
+
+/* The party tab: a card per member, with their health, mood, terms and requests. */
+#panel .tab { padding: 4px 10px; }
+#panel .party { padding-top: 2px; }
+#panel .party .empty { font-size: 12px; margin: 10px 0; }
+#panel .member { padding: 8px 0 10px; border-bottom: 1px solid #2c2219; }
+#panel .member .row { display: flex; align-items: baseline; gap: 6px; }
+#panel .member .row b { font-weight: normal; color: var(--gold); font-size: 15px; font-variant: small-caps; letter-spacing: 0.04em; }
+#panel .member .row .mood { margin-left: auto; font-size: 12px; cursor: help; }
+#panel .member > small { display: block; font-size: 11px; margin-top: 2px; }
+#panel .member .bar { height: 13px; }
+#panel .member .bar span { line-height: 11px; font-size: 10px; }
+#panel .req {
+  display: flex; align-items: center; gap: 6px; margin-top: 5px; padding: 4px 6px;
+  background: #2a2018; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;
+}
+#panel .req > span:first-child { flex: 1; }
+#panel .req small { color: var(--dim); }
+#panel .req.late { border-color: #8a3a2c; }
+#panel .req.late small { color: #e0846f; }
+#panel .req.confirm { border-color: #7a5a38; }
+#panel .btns { display: flex; gap: 6px; margin-top: 6px; }
+#panel .btn {
+  padding: 2px 9px; cursor: pointer; border: 1px solid #7a5a38; border-radius: 3px;
+  background: linear-gradient(#3a2c1e, #2a2017); color: var(--ink); font-size: 12px; white-space: nowrap;
+}
+#panel .btn:hover { border-color: var(--gold); color: var(--gold); }
+#panel .btn.off { opacity: 0.4; cursor: default; }
+#panel .btn.off:hover { border-color: #7a5a38; color: var(--ink); }
+
+/* A member's open kit, below the bag. */
+#panel .kit .kstats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--dim); margin-bottom: 6px; }
+#panel .kit .kstats em { font: bold 12px monospace; font-style: normal; color: var(--ink); }
+#panel .kit .kstats .mood { margin-left: auto; }
+#panel .kit .grid.kslots { grid-template-columns: repeat(5, 38px); justify-content: start; gap: 3px 6px; margin-bottom: 6px; }
+#panel .kit .khint { font-size: 11px; margin: 6px 0 0; }
+
+/* Magic: the ME bar under HP, and the spell book (the Spells tab). */
+#panel .bar.me { height: 12px; background: #0f1430; }
+#panel .bar.me i { background: linear-gradient(#7d8dff, #4450b8); }
+#panel .bar.me span { font-size: 10px; line-height: 10px; }
+#panel .bar.sk.me { height: 5px; background: #12142a; }
+#panel .bar.sk.me i { background: #6f7fe6; }
+#panel .spells { padding-top: 4px; }
+#panel .skill.pool em { color: #9db4ff; }
+#panel .spell {
+  display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px;
+  border-bottom: 1px solid #2c2219; cursor: pointer; border-radius: 3px;
+}
+#panel .spell:hover { background: #2e241a; }
+#panel .spell .glyph {
+  flex: 0 0 34px; height: 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: var(--sq); border: 1px solid var(--line); border-radius: 4px;
+}
+#panel .spell .glyph svg { width: 26px; height: 26px; pointer-events: none; }
+#panel .spell .about { flex: 1; min-width: 0; }
+#panel .spell .row { display: flex; justify-content: space-between; }
+#panel .spell b { font-weight: normal; }
+#panel .spell em { font: bold 12px monospace; font-style: normal; color: #9db4ff; }
+#panel .spell small { display: block; font-size: 11px; }
+#panel .spell small.bad { color: #ff7a64; }
+#panel .spell.locked .glyph svg { opacity: 0.35; filter: grayscale(1); }
+#panel .tab { padding: 4px 7px; }
+#panel .skill.school { padding: 3px 0; }
+/* A charged staff or wand: charges left in the corner. */
+#panel .qty.charges { font-size: 9px; color: #d8ccff; }
+#panel .qty.spent { color: #8a7a64; }

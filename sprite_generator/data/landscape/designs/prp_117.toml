@@ -1,0 +1,33 @@
+# Fallen pine: a long straight pine trunk, root plate up, short dead branches near the top.
+generator = "log"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_box = [7.0, 0.55]
+fade_behind = true
+
+[materials]
+fungus = "fungus_tan"
+bark = "pine_bark"
+cut = "cut_wood"
+moss = "moss"
+earth = "root_earth"
+
+[params]
+length = [7.0, 9.0]
+radius = [0.24, 0.3]
+taper = 0.55
+bend = 0.12
+root_plate = [3.4, 4.0]
+branches = [9, 13]
+branch_length = [0.8, 1.3]
+branch_levels = 1
+branch_spread = 0.5
+stubs = [6, 10]
+stub_length = 0.3
+moss = [1, 2]
+fungi = [3, 5]
+fungus_size = 0.12
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

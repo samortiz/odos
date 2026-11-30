@@ -1,0 +1,31 @@
+# Ash: tall trunk, an open crown with sky through it.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.2
+fade_behind = true
+
+[materials]
+fruit = "ash_keys"
+bark = "grey_bark"
+leaves = "ash_leaves"
+
+[params]
+height = [4.0, 6.0]
+trunk_height = [1.8, 2.4]
+trunk_radius = [0.13, 0.18]
+lean_deg = [1, 6]
+limbs = [3, 4]
+limb_length = [1.1, 1.5]
+limb_rise_deg = [45, 60]
+crown_radius = [1.6, 2.1]
+clump_radius = [0.36, 0.46]
+clumps = [14, 20]
+clump_flat = 0.7
+fruit = [22, 30]
+fruit_size = 0.1
+fruit_flat = 0.7
+
+[states.grown]
+
+[states.picked]          # foraged: its fruit, nuts or blossom gathered
+fruit = 0

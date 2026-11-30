@@ -1,0 +1,31 @@
+# Elm: upswept limbs under a crown that widens toward the top.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.22
+fade_behind = true
+
+[materials]
+scar = "stripped_wood"
+bark = "grey_bark"
+leaves = "elm_leaves"
+
+[params]
+height = [4.0, 6.5]
+trunk_height = [1.6, 2.2]
+trunk_radius = [0.16, 0.22]
+lean_deg = [1, 6]
+limbs = [4, 5]
+limb_length = [1.2, 1.7]
+limb_rise_deg = [55, 70]
+crown_radius = [2.0, 2.6]
+clump_radius = [0.45, 0.58]
+clumps = [22, 30]
+crown_base = [2.2, 2.8]
+
+[options]
+crown = "vase"
+
+[states.grown]
+
+[states.picked]          # foraged: bark peeled and the trunk tapped
+scars = 3

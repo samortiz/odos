@@ -1,0 +1,48 @@
+# Brown bear: huge and heavy, a shaggy dark brown coat grizzled pale at the shoulders, a
+# shoulder hump, small round ears, a long muzzle, small dark eyes, and long pale claws.
+body = "brown_bear"
+
+[materials]
+skin = "#5a3d26"
+grizzle = "#6e5038"     # paler tips over the hump and back
+muzzle = "#77583c"
+ear_inner = "#3e2a1c"
+eye = "#140c08"
+nose = "#1a1210"
+claw = "#d4c8ac"
+teeth = "#e6dec6"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+nose = "nose"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.45
+width = 1.4
+
+[[parts]]
+type = "muzzle"
+material = "muzzle"
+
+[[parts]]                       # grizzled along the hump and back, not a ruff (which reads as a ball)
+type = "saddle"
+material = "grizzle"
+
+[[parts]]
+type = "beast_tail"
+style = "thin"
+length = 0.08
+thickness = 0.06
+
+[[parts]]
+type = "claws"
+material = "claw"
+
+[variants.black]
+skin = "#2c2622"
+grizzle = "#3e3530"
+muzzle = "#6a5444"

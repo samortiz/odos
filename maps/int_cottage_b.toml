@@ -1,0 +1,63 @@
+# Bram's cottage in Millbrook (vale_03, place cottage_b, whose door faces south): one room,
+# Bram's bed under the north-east wall, his son Hob's under the north-west, a hearth, a chest
+# and barrels.
+interior = true
+name = "Bram's Cottage"
+size = 7
+seed = 5111
+floor = "floorboards"
+walls = "prp_014"
+start = [5.6, 3.5]
+
+[[door]]                        # out through the front door
+at = [7, 3.5]
+to = "vale_03"
+place = "cottage_b"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 4.4]
+yaw = 0
+
+[[place]]
+id = "bram_bed"
+asset = "prp_019"
+at = [3.2, 0.65]
+yaw = 90
+
+[[place]]                       # Hob's
+id = "hob_bed"
+asset = "prp_019"
+at = [1.15, 6.2]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [3.4, 4.6]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [4.4, 4.2]
+
+[[place]]
+asset = "prp_020"
+at = [0.45, 1.3]
+yaw = 0
+
+[[place]]
+asset = "prp_023"
+at = [5.8, 0.6]
+
+[[place]]
+asset = "prp_024"
+at = [6.4, 1.4]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]                        # at home, by the table
+name = "home"
+at = [4.6, 3.0]
+label = "at home"

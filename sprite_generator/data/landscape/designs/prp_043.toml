@@ -1,0 +1,35 @@
+# Lime: a dense crown narrowing upward to a blunt point.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.2
+fade_behind = true
+
+[materials]
+fruit = "blossom_lime"
+bark = "grey_bark"
+leaves = "lime_leaves"
+
+[params]
+height = [4.5, 6.5]
+trunk_height = [1.2, 1.6]
+trunk_radius = [0.15, 0.2]
+lean_deg = [1, 4]
+limbs = [5, 6]
+limb_length = [1.0, 1.4]
+limb_rise_deg = [30, 45]
+crown_radius = [1.8, 2.3]
+clump_radius = [0.45, 0.56]
+clumps = [26, 34]
+crown_base = [1.3, 1.7]
+fruit = [24, 34]
+fruit_size = 0.085
+fruit_flat = 0.6
+fruit_top = 1
+
+[options]
+crown = "cone"
+
+[states.grown]
+
+[states.picked]          # foraged: its fruit, nuts or blossom gathered
+fruit = 0

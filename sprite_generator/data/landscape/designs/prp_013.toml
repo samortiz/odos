@@ -1,0 +1,10 @@
+# Piling: a round post in the water, at dock corners and as mooring posts.
+generator = "piling"
+
+[materials]
+timber = "deadwood"
+
+[params]
+height = 0.8
+radius = 0.11
+lean_deg = 4

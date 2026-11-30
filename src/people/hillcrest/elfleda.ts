@@ -1,0 +1,38 @@
+// Elfleda, Swithun's wife, cook of the Shepherd's Rest (int_hill_inn): sells written recipes for
+// the downs dishes she cooks, Hillcrest's recipe-seller.
+
+import type { PersonDef } from "../../talk";
+
+export const elfleda: PersonDef = {
+  name: "Elfleda",
+  title: "cook at the Shepherd's Rest",
+  ties: [{ who: "swithun", is: "husband" }, { who: "alric", is: "son" }, { who: "merewyn", is: "buys her cheese" }],
+  looks: { kind: "goodwife", variant: "sky_red" },
+  day: [
+    { from: 6, at: "int_hill_inn/kitchen", wander: 1, acts: ["work"] },
+    { from: 9, at: "hillcrest/market", doing: "market", wander: 3, acts: ["talk"] },
+    { from: 11, at: "int_hill_inn/kitchen", wander: 1, acts: ["work", "talk"] },
+    { from: 22, at: "int_hill_inn_chambers/elfleda_bed", sleep: true },
+  ],
+  asleep: ["...a pinch of thyme... no more..."],
+  shop: {
+    name: "Elfleda's Receipts",
+    kinds: ["recipes"],
+    say: ["The downs way of cooking. Read them by your fire."],
+    sells: [{ item: "recipe_dish_porridge" }, { item: "recipe_dish_mushroom_fry" }, { item: "recipe_dish_jam" }, { item: "recipe_dish_baked_fish" },
+      { item: "recipe_dish_pudding", opinion: 15 }, { item: "recipe_dish_trencher", opinion: 25 }],
+  },
+  gifts: { love: ["chicken_of_the_woods"], like: ["@mushrooms", "@herbs", "@berries"], dislike: ["@weapons"], hint: "mushrooms: chicken-of-the-woods above all." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Out of my kitchen." },
+      first: { say: "Elfleda; I cook here. If it's not mutton, it's mushrooms, and the mushrooms are better. I sell my receipts too, written fair.", options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      hub: {
+        say: [{ if: { at: "market" }, text: "Merewyn's cheese is good this week. What is it?" }, "Yes, love?"],
+        options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "What do you want from the woods?", goto: "woods" }, { text: "Farewell." }],
+      },
+      woods: { say: "Mushrooms! Chicken-of-the-woods off a dead oak in Hollin Wood: yellow shelves, eats like fowl. Bring me some and you'll eat free.", do: { tastes: { love: ["chicken_of_the_woods"] } }, options: [{ text: "Something else.", goto: "hub" }] },
+    },
+  },
+};

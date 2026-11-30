@@ -1,0 +1,130 @@
+# The Wealds: generated from the world plan (tools/world_build.py), cell -2,0; origin -320, 0
+# in world.toml. Tune by hand from here.
+name = "The Wealds"
+size = 160
+seed = 7230
+default_ground = "grass"
+scatter = "meadow"
+start = [107.6, 52.4]
+
+[edges]
+nw = { border = "sea" }
+se = { border = "forest" }      # across: grey_mere, greyfells
+ne = { border = "forest" }      # across: aldermouth
+sw = { border = "sea" }
+
+[[area]]                        # the Wealds
+outline = [[142.1, 67.6], [151, 64.1], [159.9, 58.8], [176, 45.3], [176, -16], [65.2, -16], [105.2, 52.3], [115, 62], [124.2, 67], [133.2, 68.7]]
+ground = "grass"
+scatter = "parkland"
+
+[[area]]                        # stony ground at the foot of the Greyfells
+outline = [[161.3, 48.7], [149.6, 71.3], [143.7, 91.7], [142.2, 104.5], [142.3, 108], [161, 135], [156.7, 124.1], [154.5, 113.9], [155.4, 94.6], [161, 75], [165.5, 64.9], [176, 48.7], [176, 29]]
+ground = "dirt"
+scatter = "rocky_foot"
+
+[[area]]                        # the Greyfells
+outline = [[157.7, 84.9], [154.2, 104.1], [154.5, 112.8], [176, 104.5], [176, 48.7], [165.5, 64.9]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[area]]                        # the Greyfells
+outline = [[161, 135], [176, 157.6], [176, 119.5], [157.7, 126.7]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[176, 156.6], [107.7, 56.5], [65.2, -16], [-16, -16], [-16, 176], [176, 176]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[hill]]
+center = [177, 78]
+radius = 34
+height = 15
+
+[[hill]]
+center = [177, 122]
+radius = 34
+height = 10.1
+
+[[view]]
+name = "start"
+at = [107.6, 52.4]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # pines at the foot of the mountains
+outline = [[145, 38.2], [148, 39.4], [155.3, 39.7], [161.6, 35.1], [162.1, 31.8], [159.3, 29.6], [155.9, 28.8], [148.8, 28.4], [143.8, 29.4], [142.7, 32.9], [143.3, 35.9]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier hard). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # a goblin war-band camped in the Wealds, with its chief
+kind = "goblin_chief"
+at = [135.2, 30.3]
+spread = 1
+pack = "wealds_band"
+
+[[spawn]]
+kind = "goblin"
+count = 3
+at = [135.2, 30.3]
+spread = 3
+pack = "wealds_band"
+
+[[spawn]]
+kind = "goblin_archer"
+count = 2
+at = [135.2, 30.3]
+spread = 3
+pack = "wealds_band"
+
+[[spawn]]
+kind = "goblin_swordsman"
+count = 2
+at = [135.2, 30.3]
+spread = 3
+pack = "wealds_band"
+
+[[spawn]]
+kind = "goblin_shaman"
+at = [135.2, 30.3]
+spread = 1
+pack = "wealds_band"
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 4
+at = [92.4, 14.5]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [143.3, 64.5]
+spread = 1
+
+[[spawn]]
+kind = "wild_boar"
+count = 4
+at = [111.4, 56.2]
+spread = 3
+
+[[spawn]]
+kind = "brown_bear"
+at = [151.1, 39.9]
+spread = 1
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [148.4, 111.8]
+spread = 6

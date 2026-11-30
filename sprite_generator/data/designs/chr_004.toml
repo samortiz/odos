@@ -1,0 +1,31 @@
+# Giant spider: a cave-dwelling hunter the size of a pony, with an unnatural glow in its eyes.
+body = "giant_spider"
+
+[materials]
+skin = "#3d302a"        # dark brown chitin
+marking = "#b8a684"     # bone-pale chevrons
+band = "#6b5543"        # paler rings at the leg joints
+bristle = "#57463a"
+eye = "#e2452b"         # glowing red: the creature's otherworldly accent
+fang = "#d9d0b8"
+
+[[parts]]
+type = "spider_eyes"
+material = "eye"
+
+[[parts]]
+type = "fangs"
+material = "fang"
+
+[[parts]]
+type = "abdomen_pattern"
+material = "marking"
+style = "chevrons"
+
+[[parts]]
+type = "leg_bands"
+material = "band"
+
+[[parts]]
+type = "bristles"
+material = "bristle"

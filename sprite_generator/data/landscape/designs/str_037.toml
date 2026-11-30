@@ -1,0 +1,59 @@
+# Tavern: a long low fisher's tavern of grey stone under thatch, a tankard sign, benches and barrels outside
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [7, 10]
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "door_wood"
+mortar = "lime_mortar"
+chimney = "rubble"
+chimney_alt = "rubble_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood"
+roof = "thatch"
+roof_alt = "thatch_alt"
+roof_line = "thatch_shadow"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+metal = "pewter"
+sack = "burlap"
+pole = "paint_red"
+pole_alt = "mushroom_stem"
+wood_alt = "door_wood_alt"
+sign = "paint_black"
+emblem = "pewter"
+emblem_alt = "door_wood"
+cloth = "awning_red"
+cloth_alt = "awning_cream"
+goods = "door_wood"
+goods_alt = "door_wood"
+
+[params]
+width = 6.2
+depth = 9.2
+storeys = 1
+storey_height = 3.2
+plinth = 0.3
+roof_pitch_deg = [48, 52]
+overhang = 0.5
+windows = 2
+door_width = 1.3
+
+[options]
+kit = "masonry"
+roof = "gable"
+roof_kind = "thatch"
+chimney = "left"
+chimney_style = "rubble"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = -0.6 }]
+signs = [{ emblem = "tankard", offset = 1.0 }]
+dressing = [{ type = "bench", wall = "front", offset = 2.8, out = 0.6 }, { type = "barrel", wall = "front", offset = -3.6 }, { type = "barrel", wall = "right", offset = 1.5 }]

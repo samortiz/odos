@@ -1,0 +1,27 @@
+# Giant scorpion: sand-ochre armour plates edged dark brown, two big crushing pincers held
+# forward, a segmented tail arched over the back ending in a black barbed sting.
+body = "giant_scorpion"
+
+[materials]
+skin = "#b08a4a"        # sand-ochre plates
+band = "#5e4026"        # dark edges at the joints
+claw = "#9a743c"
+sting = "#1c1616"
+eye = "#141010"
+
+[[parts]]
+type = "spider_eyes"
+material = "eye"
+
+[[parts]]
+type = "pincers"
+claw = "claw"
+size = 1.6
+
+[[parts]]
+type = "stinger_tail"
+sting = "sting"
+
+[[parts]]
+type = "leg_bands"
+material = "band"

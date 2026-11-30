@@ -1,0 +1,8 @@
+# Railing: one metre of post-and-rail along a bridge's sides.
+generator = "railing"
+
+[materials]
+timber = "weathered_timber"
+
+[params]
+height = 0.9

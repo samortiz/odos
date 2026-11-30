@@ -1,0 +1,37 @@
+// Ermengarde, barber-surgeon on Back Lane (int_ald_healer): sets bones, sews wounds, draws teeth;
+// sells cures and bandages. Her daughter Juetta is learning the work.
+
+import type { PersonDef } from "../../talk";
+import { buys, DRAUGHTS } from "../trade";
+
+export const ermengarde: PersonDef = {
+  name: "Ermengarde",
+  title: "barber-surgeon",
+  ties: [{ who: "juetta", is: "daughter" }, { who: "aelred", is: "buys his potions" }, { who: "wymar", is: "sews up his watchmen" }],
+  looks: { kind: "goodwife", variant: "sanguine_dark" },
+  day: [
+    { from: 7, at: "int_ald_healer/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 12, at: "int_ald_healer/supper", doing: "home", wander: 0.5 },
+    { from: 13, at: "int_ald_healer/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 19, at: "int_ald_healer/home", doing: "home", wander: 1 },
+    { from: 22, at: "int_ald_healer/ermengarde_bed", sleep: true },
+  ],
+  asleep: ["...hold him down... there..."],
+  shop: {
+    name: "Ermengarde's", kinds: ["healer"],
+    say: [{ if: { opinion: 20 }, text: "For you, the good salve, at cost." }, "Bandages, salves, cures. Sit down if you're bleeding; not on that, on the chair."],
+    markup: 1.2,
+    sells: [{ item: "linen_bandage" }, { item: "healing_draught" }, { item: "strong_healing_draught" }, { item: "great_healing_draught", opinion: 30 }, { item: "antidote" }, { item: "draught_vigour_1" }, { item: "draught_vigour_2", opinion: 10 }],
+    buys: [{ item: "spider_silk", each: 12 }, { item: "nettle_fibre", each: 3 }, ...buys(DRAUGHTS, 0.8)],
+  },
+  gifts: { love: ["spider_silk"], like: ["@herbs", "@drink"], dislike: ["@trophies"], hint: "spider silk; it makes the best stitches." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Bleed elsewhere." },
+      first: { say: "Ermengarde. Barber-surgeon. I've sewn up half the harbour watch and drawn teeth from the other half. Hurt? Sit.", options: [{ text: "Show me your cures. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      hub: { say: "Where does it hurt?", options: [{ text: "Show me your cures. (Trade)", shop: true }, { text: "Anything for the mountains?", goto: "advice" }, { text: "Farewell." }] },
+      advice: { say: "An antidote for every scorpion, and two for the wyvern. Bandages: more than you think. And if the troll gets hold of you, don't try to pull free; it's what it wants.", options: [{ text: "Something else.", goto: "hub" }] },
+    },
+  },
+};

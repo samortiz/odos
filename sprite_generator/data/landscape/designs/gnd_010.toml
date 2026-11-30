@@ -1,0 +1,16 @@
+# Thicket: dense undergrowth heaped over dark ground, painted where a forest border blocks
+# the way, so ground nobody can walk on never looks like open grass.
+generator = "forest_floor"
+
+[materials]
+moss = "thicket_floor"
+litter = "thicket_leaves"
+twig = "twig"
+
+[params]
+undulation = 0.18
+mounds = 34           # leafy heaps per square metre
+mound_size = 0.3
+leaves = 260
+leaf_size = 0.05
+twigs = 6

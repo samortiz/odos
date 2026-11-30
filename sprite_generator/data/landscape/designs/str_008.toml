@@ -1,0 +1,22 @@
+# Crag: one tall, sharp spire of rock with snow high on it; impassable scenery.
+generator = "mountain"
+fade_behind = true
+
+[structure]
+footprint = [11, 11]
+inset = 1.0
+
+[materials]
+rock = "crag_rock"
+snow = "snow"
+scree = "stone"
+cave = "cave_dark"
+
+[params]
+width = 10
+depth = 10
+height = [11, 13.5]
+peaks = 1
+roughness = [0.3, 0.38]
+snow_line = 0.58
+scree = 18

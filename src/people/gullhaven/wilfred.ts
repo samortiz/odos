@@ -1,0 +1,45 @@
+// Wilfred, shepherd of the Gullhaven downs (int_gull_wilfred): his flock grazes the salt downs
+// above the village. A pair of wolves has been at it (quest "downs_wolves"). Widower; his
+// daughter Rose keeps house.
+
+import type { PersonDef } from "../../talk";
+
+export const wilfred: PersonDef = {
+  name: "Wilfred",
+  title: "shepherd",
+  ties: [{ who: "rose", is: "daughter" }, { who: "cola", is: "brother shepherd (in Ashford)" }],
+  looks: { kind: "farmer", variant: "green_chestnut" },
+  day: [
+    { from: 5, at: "gullhaven/downs", doing: "flock", wander: 6, acts: ["work"] },
+    { from: 18, at: "int_gull_tavern/side_table_b", doing: "inn", sit: true, acts: ["talk"] },
+    { from: 21, at: "int_gull_wilfred/wilfred_bed", sleep: true },
+  ],
+  asleep: ["...come by... come by..."],
+  gifts: { love: ["wolf_pelt", "prime_wolf_pelt"], like: ["@drink", "@food"], dislike: ["@meat"], hint: "the pelt of a wolf that's had his sheep." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Keep off my downs." },
+      first: { say: [{ if: { at: "flock" }, text: "Mind the ewes. Wilfred. These are my downs, from the cliffs to the Salt Road." }, "Wilfred; shepherd."], options: [{ text: "Any trouble on the downs?", goto: "wolves" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      hub: {
+        say: [{ if: { at: "flock" }, text: "Counted them. Still two short." }, "What is it?"],
+        options: [
+          { text: "Any trouble on the downs?", if: { noQuest: "downs_wolves" }, goto: "wolves" },
+          { text: "The wolf pair is dead.", if: { quest: ["downs_wolves", "kill"], questReady: "downs_wolves" }, goto: "wolves_done" },
+          { text: "About the wolves...", if: { quest: ["downs_wolves", "kill"] }, goto: "wolves_remind" },
+          { text: "Farewell." },
+        ],
+      },
+      wolves: {
+        say: "A pair of wolves, on the downs south of the Salt Road. Two ewes this month, and they're getting bolder. Kill them both. My brother shepherd Cola, over at Ashford, says he's the same trouble.",
+        options: [{ text: "I'll hunt them.", do: { quest: ["downs_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
+      },
+      wolves_remind: { say: "The downs south of the Salt Road, among the pines. Two of them.", options: [{ text: "Something else.", goto: "hub" }] },
+      wolves_done: {
+        say: "Both! Rose, come here! ...She's made you something. Sea pinks, for luck. And forty copper from me.",
+        do: { quest: ["downs_wolves", "done"], world: "downs_wolves_killed", give: ["sea_pinks", 2], coins: 40, opinion: 20, xp: 30 },
+        options: [{ text: "Thank you both.", goto: "hub" }],
+      },
+    },
+  },
+};

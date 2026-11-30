@@ -1,0 +1,848 @@
+# LANDSCAPE PALETTE: the material ramps every landscape asset draws from.
+#
+# Each material is four toon bands, dark to light, or one base colour that the build expands
+# into four (as character materials do). grain roughens the bands with noise fixed to the
+# model (0 is smooth); grain_scale sets its size (higher is finer, in features per metre);
+# stretch scales the grain per axis.
+#
+# Follow the art direction in README.md: muted natural colours for the world, so characters
+# and magic stand out. Grass here matches the ground painted by src/terrain.ts.
+
+[materials.grass]
+ramp = ["#2f4f26", "#466e32", "#5f8a3a", "#7da24a"]
+grain = 0.25
+grain_scale = 30
+
+[materials.oak_leaves]
+ramp = ["#22391f", "#33532a", "#4a6f31", "#6a8c3e"]
+grain = 0.7
+grain_scale = 5
+
+[materials.oak_bark]
+ramp = ["#2e241d", "#45372b", "#5e4c3a", "#7a6650"]
+grain = 0.6
+grain_scale = 9
+stretch = [1.0, 1.0, 0.25]
+
+[materials.pine_needles]
+ramp = ["#16291f", "#21392a", "#2f4d35", "#456444"]
+grain = 0.65
+grain_scale = 7
+
+[materials.pine_bark]
+ramp = ["#33221c", "#4e3428", "#6a4934", "#876246"]
+grain = 0.55
+grain_scale = 9
+stretch = [1.0, 1.0, 0.3]
+
+[materials.stone]
+ramp = ["#3e3d42", "#5b5a5c", "#7c7a74", "#a19d91"]
+grain = 0.3
+grain_scale = 6
+
+[materials.moss]
+ramp = ["#33411f", "#485a25", "#61742d", "#7f8f3b"]
+grain = 0.5
+grain_scale = 12
+
+# Ground materials (gnd_ swatches). Ground has no grain: grain noise is not periodic, so it
+# would show seams where a swatch repeats. Texture comes from the geometry instead.
+
+[materials.soil]
+ramp = ["#262617", "#34331f", "#444228", "#575331"]
+
+[materials.forest_moss]
+ramp = ["#22311c", "#304327", "#40562d", "#566b37"]
+
+[materials.leaf_litter]
+ramp = ["#3b2a1b", "#573e26", "#73532e", "#8f6c3c"]
+
+[materials.twig]
+ramp = ["#2a2018", "#3e3024", "#544230", "#6c5840"]
+
+[materials.dirt]
+ramp = ["#4a3826", "#634b31", "#7d6140", "#977a52"]
+
+[materials.pebble]
+ramp = ["#4b4945", "#67645d", "#86827a", "#a6a196"]
+
+[materials.sand]
+ramp = ["#8f7f58", "#ab9a6c", "#c4b280", "#d8c898"]
+
+[materials.wet_sand]   # not built into a swatch; the game swaps it in for sand at the waterline
+ramp = ["#6a5f42", "#807352", "#968860", "#ab9d74"]
+
+[materials.cobble]
+ramp = ["#45423d", "#605c54", "#7d786c", "#9b9585"]
+
+[materials.mortar]
+ramp = ["#352a20", "#463829", "#594834", "#6e5b43"]
+
+[materials.mud]
+ramp = ["#2b241a", "#3a3022", "#4a3e2b", "#5d4f36"]
+
+# Water is painted by the game, not built into a swatch: the painter picks a band from depth
+# and ripple noise. Bands run dark to light as on every ramp.
+
+[materials.shallow_water]
+ramp = ["#2c6670", "#3a7b80", "#4b8d8c", "#6aa59c"]
+
+[materials.water]
+ramp = ["#1d4a5a", "#265866", "#316873", "#43808a"]
+
+[materials.deep_water]
+ramp = ["#13303f", "#18394a", "#1f4555", "#2b5766"]
+
+[materials.foam]
+ramp = ["#8fbfb4", "#a9d3c7", "#c2e2d8", "#dcefe8"]
+
+# Waterside plants and the waterfront kit.
+
+[materials.reed]
+ramp = ["#3a4a22", "#55642c", "#717c38", "#919648"]
+grain = 0.35
+grain_scale = 20
+
+[materials.cattail]
+ramp = ["#2d1d14", "#46301f", "#5f412a", "#7a5637"]
+grain = 0.3
+grain_scale = 30
+
+[materials.sedge]
+ramp = ["#3b4422", "#525c2b", "#6c7334", "#8a8c44"]
+grain = 0.3
+grain_scale = 30
+
+[materials.lily_pad]
+ramp = ["#1f3d22", "#2e5530", "#41703b", "#5a8a47"]
+
+[materials.lily_flower]
+ramp = ["#9c8a8c", "#c3b2b1", "#e0d3cc", "#f3ebe2"]
+
+[materials.deadwood]
+ramp = ["#2f2b28", "#46403a", "#615950", "#7f766a"]
+grain = 0.55
+grain_scale = 9
+stretch = [1.0, 1.0, 0.3]
+
+[materials.weathered_timber]
+ramp = ["#33291f", "#4c3e2f", "#675641", "#857157"]
+grain = 0.5
+grain_scale = 14
+stretch = [1.0, 0.25, 1.0]
+
+[materials.swamp_water]   # painted by the game in swamp pools: still, brown-green, murky
+ramp = ["#263428", "#324230", "#405239", "#546646"]
+
+# ---- Structures: the timber, masonry and roof kits --------------------------------------
+
+[materials.whitewash]          # daub between the timbers, limewashed and weathered
+ramp = ["#8c8577", "#aea592", "#c9bfa8", "#ddd3bb"]
+grain = 0.35
+grain_scale = 4
+
+[materials.timber_frame]       # old oak beams, near black
+ramp = ["#241b16", "#352820", "#4a382b", "#614a37"]
+grain = 0.45
+grain_scale = 10
+stretch = [1.0, 1.0, 0.3]
+
+[materials.thatch]
+ramp = ["#5d4a28", "#7f6735", "#9f8445", "#bba25a"]
+grain = 0.7
+grain_scale = 14
+stretch = [1.0, 1.0, 0.35]
+
+[materials.shingle]
+ramp = ["#352c26", "#4b3e33", "#625140", "#7b6750"]
+grain = 0.35
+grain_scale = 12
+stretch = [1.0, 1.0, 0.4]
+
+[materials.slate]
+ramp = ["#262a31", "#343a42", "#454c55", "#5c636b"]
+grain = 0.25
+grain_scale = 12
+
+[materials.rubble]             # rough stone walls
+ramp = ["#4a463f", "#635d53", "#7e776a", "#9a9282"]
+grain = 0.3
+grain_scale = 9
+
+[materials.dressed_stone]      # plinths, quoins, chimneys: paler, finer
+ramp = ["#5e594f", "#7a7467", "#968f80", "#b2ab99"]
+grain = 0.35
+grain_scale = 8
+
+[materials.door_wood]
+ramp = ["#2f2117", "#45301f", "#5c412a", "#765637"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.window_dark]
+ramp = ["#121318", "#1b1d24", "#262a33", "#353b45"]
+
+[materials.firewood]
+ramp = ["#3a2a1c", "#57402a", "#77593b", "#9a7a54"]
+grain = 0.4
+grain_scale = 16
+
+# Building pieces: a quarter or so of a wall's stones, bricks or boards and a roof's slates,
+# shingles or thatch take the "_alt" ramp, so the courses read as separate pieces.
+
+[materials.rubble_alt]         # browner field stones among the grey
+ramp = ["#4d4237", "#685a4b", "#857461", "#a18f79"]
+grain = 0.3
+grain_scale = 9
+
+[materials.dressed_stone_alt]
+ramp = ["#585448", "#726d60", "#8d8778", "#a8a190"]
+grain = 0.25
+grain_scale = 10
+
+[materials.lime_mortar]        # lime mortar in wall joints, paler than the stone
+ramp = ["#5f5a50", "#807a6c", "#a09888", "#bdb4a2"]
+grain = 0.2
+grain_scale = 12
+
+[materials.brick]              # soft-fired red brick, muted
+ramp = ["#4a2620", "#6a372b", "#8a4a37", "#a56247"]
+grain = 0.3
+grain_scale = 14
+
+[materials.brick_alt]          # darker, over-burnt bricks
+ramp = ["#3b2220", "#55302a", "#704136", "#8a5444"]
+grain = 0.3
+grain_scale = 14
+
+[materials.thatch_alt]         # older straw, greyed and mossy
+ramp = ["#4a3f2a", "#665839", "#83734b", "#9c8b5e"]
+grain = 0.6
+grain_scale = 14
+stretch = [1.0, 1.0, 0.35]
+
+[materials.thatch_shadow]      # the shade under each course of thatch
+ramp = ["#3e3019", "#57442a", "#6e5833", "#86703f"]
+
+[materials.shingle_alt]        # weathered, turning grey
+ramp = ["#3a322c", "#51463c", "#695b4c", "#837261"]
+grain = 0.35
+grain_scale = 12
+stretch = [1.0, 1.0, 0.4]
+
+[materials.slate_alt]          # a bluer, purpler slate
+ramp = ["#2c2a36", "#3e3b4b", "#53505f", "#6b6878"]
+grain = 0.25
+grain_scale = 12
+
+[materials.door_wood_alt]
+ramp = ["#2a1f17", "#3e2d20", "#54402c", "#6b5439"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.iron]
+ramp = ["#1c1d21", "#2b2d32", "#3d4047", "#55585f"]
+
+[materials.wool]               # bedding and cloth: undyed, a little warm
+ramp = ["#6e6552", "#8b8168", "#a69b7f", "#bdb397"]
+grain = 0.3
+grain_scale = 20
+
+[materials.fire]               # a hearth's glow: the one bright accent indoors
+ramp = ["#b3361a", "#e0661c", "#f5a22a", "#ffd65a"]
+
+[materials.plaster]            # interior walls
+ramp = ["#857b6a", "#a39883", "#bdb299", "#d0c6ac"]
+grain = 0.3
+grain_scale = 5
+
+# ---- Floors (ground swatches indoors) ------------------------------------------------------
+
+[materials.floorboard]
+ramp = ["#4a3624", "#5f4630", "#76593d", "#8d6e4c"]
+
+[materials.floorboard_dark]
+ramp = ["#3b2b1d", "#4e3a28", "#634b34", "#795e42"]
+
+[materials.floor_joint]
+ramp = ["#1d1510", "#271d16", "#31251c", "#3c2e23"]
+
+[materials.flagstone]
+ramp = ["#4d4a44", "#66625a", "#807b70", "#9a9487"]
+
+[materials.cave_floor]
+ramp = ["#2c2a27", "#3b3833", "#4b4740", "#5d584f"]
+
+# ---- The rock kit --------------------------------------------------------------------------
+
+[materials.mountain_rock]
+ramp = ["#383840", "#4f4e55", "#69676a", "#86837f"]
+grain = 0.45
+grain_scale = 2.5
+
+[materials.crag_rock]         # paler, colder rock for lone spires
+ramp = ["#3d4046", "#575a61", "#767880", "#9a9b9e"]
+grain = 0.5
+grain_scale = 2.2
+
+[materials.dark_rock]         # the dark heart of a range
+ramp = ["#26252b", "#36353c", "#4a4950", "#625f63"]
+grain = 0.45
+grain_scale = 2.8
+
+[materials.fell_rock]         # brown-grey rock of the low fells
+ramp = ["#3b352d", "#524a3e", "#6b6150", "#877b64"]
+grain = 0.45
+grain_scale = 2.5
+
+[materials.fell_turf]         # turf and heather on the fell tops
+ramp = ["#2f3a1f", "#435027", "#596731", "#727e3d"]
+grain = 0.55
+grain_scale = 6
+
+[materials.snow]
+ramp = ["#9aa7b8", "#bcc7d3", "#d9e1e8", "#eef3f6"]
+grain = 0.2
+grain_scale = 3
+
+[materials.cave_dark]
+ramp = ["#08070a", "#0d0c10", "#131217", "#1b1a20"]
+
+# ---- Undergrowth: what fills ground nobody can walk on --------------------------------------
+
+[materials.bush_leaves]
+ramp = ["#1d3219", "#2a4723", "#3b5d2b", "#527636"]
+grain = 0.6
+grain_scale = 7
+
+[materials.thicket_floor]      # the dark tangle under a forest edge (ground, no grain)
+ramp = ["#16220f", "#1f3016", "#2b401d", "#3a5226"]
+
+[materials.thicket_leaves]
+ramp = ["#22361a", "#304a22", "#41602a", "#557634"]
+
+[materials.scree_grit]         # loose broken rock below cliffs and mountains
+ramp = ["#3a3836", "#4c4945", "#605c56", "#77736b"]
+
+# ---- Low growth ------------------------------------------------------------------------------
+
+[materials.fern]
+ramp = ["#22391c", "#335227", "#486d31", "#628a3d"]
+
+[materials.flower_yellow]      # buttercups: a small bright accent in the meadow
+ramp = ["#8a6a12", "#b8901a", "#dcb52a", "#f2d65a"]
+
+[materials.flower_white]       # daisies and yarrow
+ramp = ["#8f8c80", "#b5b2a4", "#d6d3c4", "#eeebdd"]
+
+# ---- Woodland: tree species, dead wood, and shrubs -------------------------------------------
+# Kept muted and natural, but each species a little apart in hue so a mixed wood reads as
+# mixed: pale yellow-greens (birch, ash, larch), mid greens (elm, maple, lime), dark blue-greens
+# (alder, holly, yew, spruce), and silvery greys (willow, aspen). Fruit and blossom are the
+# small bright accents.
+
+[materials.birch_bark]          # chalky white, warm in the shade
+ramp = ["#77716a", "#a39d92", "#c9c3b5", "#e6e1d2"]
+grain = 0.3
+grain_scale = 10
+stretch = [1.0, 1.0, 0.4]
+
+[materials.birch_mark]          # the black dashes and the dark, cracked foot
+ramp = ["#1b1a1a", "#272524", "#363330", "#47433e"]
+
+[materials.birch_leaves]
+ramp = ["#3a4a1f", "#55692b", "#728837", "#93a548"]
+grain = 0.75
+grain_scale = 9
+
+[materials.grey_bark]           # ash, elm, alder, aspen: smooth to finely ridged grey
+ramp = ["#2f2d2a", "#46433e", "#5f5b54", "#7b766c"]
+grain = 0.5
+grain_scale = 9
+stretch = [1.0, 1.0, 0.3]
+
+[materials.beech_bark]          # smooth, pale silver-grey
+ramp = ["#45464a", "#62636a", "#818288", "#a2a2a3"]
+grain = 0.25
+grain_scale = 6
+
+[materials.elm_leaves]
+ramp = ["#213820", "#30502b", "#436a34", "#5b8340"]
+grain = 0.7
+grain_scale = 6
+
+[materials.maple_leaves]
+ramp = ["#28401f", "#3a5a29", "#517634", "#6d9140"]
+grain = 0.7
+grain_scale = 6
+
+[materials.ash_leaves]          # light and feathery
+ramp = ["#33471f", "#4a6329", "#647f33", "#829c41"]
+grain = 0.8
+grain_scale = 8
+
+[materials.beech_leaves]        # fresh, slightly yellow
+ramp = ["#2f4519", "#456223", "#5f7f2c", "#7f9c3a"]
+grain = 0.65
+grain_scale = 6
+
+[materials.lime_leaves]
+ramp = ["#2a431e", "#3c5e28", "#557a33", "#71963f"]
+grain = 0.7
+grain_scale = 6
+
+[materials.rowan_leaves]
+ramp = ["#2b3f1c", "#3e5826", "#557330", "#708e3c"]
+grain = 0.8
+grain_scale = 9
+
+[materials.hawthorn_leaves]
+ramp = ["#1f361b", "#2d4d25", "#40672e", "#58803a"]
+grain = 0.75
+grain_scale = 9
+
+[materials.alder_leaves]        # dark, a little blue
+ramp = ["#17301f", "#22442a", "#315c35", "#457442"]
+grain = 0.65
+grain_scale = 6
+
+[materials.willow_leaves]       # silvery grey-green
+ramp = ["#3a4632", "#535f45", "#6e7a59", "#8e9872"]
+grain = 0.75
+grain_scale = 10
+stretch = [1.0, 1.0, 0.45]
+
+[materials.aspen_leaves]        # pale, faintly yellow, trembling
+ramp = ["#3c4a24", "#566630", "#73823c", "#949f50"]
+grain = 0.8
+grain_scale = 9
+
+[materials.apple_leaves]
+ramp = ["#2a3f1f", "#3c5829", "#537233", "#6d8c40"]
+grain = 0.7
+grain_scale = 7
+
+[materials.hazel_leaves]
+ramp = ["#2c421d", "#405e27", "#577a31", "#73963e"]
+grain = 0.7
+grain_scale = 6
+
+[materials.holly_leaves]        # near black-green, glossy highlights
+ramp = ["#0f2218", "#183424", "#244a31", "#3f6b4a"]
+grain = 0.6
+grain_scale = 10
+
+[materials.spruce_needles]
+ramp = ["#132620", "#1d372c", "#294a39", "#3b5f48"]
+grain = 0.65
+grain_scale = 8
+
+[materials.fir_needles]         # blue-green
+ramp = ["#142425", "#1f3735", "#2c4b47", "#40625a"]
+grain = 0.6
+grain_scale = 8
+
+[materials.larch_needles]       # soft fresh green
+ramp = ["#2f4520", "#45602a", "#5e7c33", "#7c9940"]
+grain = 0.75
+grain_scale = 10
+
+[materials.juniper]             # grey blue-green, prickly
+ramp = ["#1c2b26", "#2a3d34", "#3b5244", "#526a57"]
+grain = 0.8
+grain_scale = 12
+
+[materials.yew_needles]         # the darkest green in the wood
+ramp = ["#0e1c15", "#16291e", "#21392a", "#304d38"]
+grain = 0.6
+grain_scale = 9
+
+[materials.yew_bark]            # flaking red-brown
+ramp = ["#3a1f18", "#562e22", "#74412d", "#93573b"]
+grain = 0.6
+grain_scale = 10
+stretch = [1.0, 1.0, 0.35]
+
+[materials.cut_wood]            # sawn or broken heartwood, weathered pale
+ramp = ["#6b5236", "#8a6d48", "#a8895c", "#c4a675"]
+grain = 0.4
+grain_scale = 25
+
+[materials.root_earth]          # earth clinging to a torn-up root plate
+ramp = ["#2a2117", "#3b2f21", "#4f402c", "#655338"]
+grain = 0.5
+grain_scale = 12
+
+[materials.berry_red]           # rowan, holly, haws
+ramp = ["#5a1414", "#86201b", "#b03524", "#d4553a"]
+
+[materials.berry_black]         # blackberries, bilberries
+ramp = ["#151020", "#221a33", "#332848", "#4c3d66"]
+
+[materials.blossom_white]       # hawthorn, elder
+ramp = ["#8d8a7b", "#b4b09c", "#d6d1ba", "#efead4"]
+
+[materials.blossom_pink]        # crab apple, wild rose
+ramp = ["#8a5560", "#b07580", "#cf98a0", "#e8bcc0"]
+
+[materials.bramble_leaves]
+ramp = ["#1b2f1b", "#294526", "#3a5d30", "#50763b"]
+grain = 0.7
+grain_scale = 9
+
+[materials.gorse]               # dark and spiny
+ramp = ["#1a2b1a", "#273d22", "#37512b", "#4b6634"]
+grain = 0.85
+grain_scale = 14
+
+[materials.box_leaves]          # small, tight, light
+ramp = ["#2d431c", "#415e26", "#587a2f", "#76963c"]
+grain = 0.85
+grain_scale = 14
+
+[materials.heather]             # brown-green stems under the bloom
+ramp = ["#2a2a1f", "#3b3b2a", "#4f4f36", "#666443"]
+grain = 0.8
+grain_scale = 16
+
+[materials.heather_flower]      # muted mauve
+ramp = ["#4a2f45", "#674260", "#87597c", "#a67798"]
+grain = 0.4
+grain_scale = 20
+
+[materials.bilberry_leaves]
+ramp = ["#22391e", "#33522a", "#476d34", "#5f8840"]
+grain = 0.8
+grain_scale = 14
+
+[materials.spindle_leaves]      # autumn: rusty red and orange
+ramp = ["#4a1d15", "#6e2c1c", "#934126", "#b65d33"]
+grain = 0.7
+grain_scale = 8
+
+[materials.dead_leaves]         # a dead branch's last brown leaves
+ramp = ["#3a2716", "#563a20", "#73502b", "#906838"]
+grain = 0.7
+grain_scale = 9
+
+# ---- Small plants: grasses, weeds and wildflowers, water plants ------------------------------
+# Leaves stay near the ground's greens so patches sit in the turf; flowers are small bright
+# accents in muted wildflower colours.
+
+[materials.meadow_grass]        # taller summer grass, a touch yellower than the turf
+ramp = ["#3a5226", "#527033", "#6c8b3e", "#8ba54e"]
+grain = 0.25
+grain_scale = 30
+
+[materials.dry_grass]           # sun-bleached straw
+ramp = ["#6b5a2e", "#8a7740", "#a99554", "#c6b26c"]
+grain = 0.25
+grain_scale = 30
+
+[materials.fescue]              # fine blue-grey tussock grass
+ramp = ["#33463e", "#4a5f55", "#62796c", "#7f9586"]
+grain = 0.25
+grain_scale = 30
+
+[materials.seed_head]           # ripening grass heads
+ramp = ["#5a4a2c", "#78653c", "#97824f", "#b49f66"]
+grain = 0.3
+grain_scale = 30
+
+[materials.weed_leaf]           # broad leaves of dandelion, plantain, clover
+ramp = ["#28411f", "#3a5a2a", "#4f7535", "#699043"]
+grain = 0.35
+grain_scale = 20
+
+[materials.dock_leaf]           # big coarse leaves, a little dull
+ramp = ["#2b3e1e", "#3f5628", "#557033", "#6f8a3f"]
+grain = 0.35
+grain_scale = 15
+
+[materials.dock_seed]           # rusty seed spikes of dock and sorrel
+ramp = ["#4e2316", "#6e331f", "#8e4629", "#ac5e37"]
+grain = 0.3
+grain_scale = 25
+
+[materials.nettle]              # dark, toothed
+ramp = ["#1d3219", "#2a4623", "#3a5e2d", "#4e7638"]
+grain = 0.4
+grain_scale = 20
+
+[materials.thistle_leaf]        # grey-green and spiny
+ramp = ["#2e3f2f", "#435743", "#5a7058", "#768b70"]
+grain = 0.4
+grain_scale = 20
+
+[materials.thistle_flower]      # muted magenta
+ramp = ["#4f1f43", "#6f2d5c", "#904076", "#ad5a90"]
+
+[materials.foxglove]            # pink-purple bells
+ramp = ["#5b2348", "#7d3463", "#a04a7f", "#c16a9c"]
+
+[materials.mullein_leaf]        # thick grey felt
+ramp = ["#3e4a3a", "#566350", "#717e68", "#8f9a84"]
+grain = 0.3
+grain_scale = 15
+
+[materials.flower_red]          # field poppies
+ramp = ["#6a1712", "#92231a", "#b83424", "#d6503a"]
+
+[materials.flower_blue]         # cornflowers
+ramp = ["#1f2f6a", "#2c4290", "#3e5ab0", "#5a78c8"]
+
+[materials.bluebell]            # violet-blue
+ramp = ["#2c2560", "#3d3580", "#51489c", "#6a62b5"]
+
+[materials.flower_pink]         # clover heads, yarrow's blush
+ramp = ["#7a4a5c", "#9a6276", "#b77e90", "#d09ca9"]
+
+[materials.moss_cushion]        # bright cushion moss
+ramp = ["#2d4417", "#41601f", "#587e28", "#739b35"]
+grain = 0.5
+grain_scale = 25
+
+[materials.duckweed]            # tiny bright floating leaves
+ramp = ["#3a5a1c", "#4f7624", "#67922e", "#83ad3b"]
+
+[materials.lily_yellow]         # yellow pond lily
+ramp = ["#806210", "#a8831a", "#cca52a", "#e6c650"]
+
+[materials.rush]                # soft rush and bulrush: dark, glossy
+ramp = ["#1b3020", "#27442b", "#365a37", "#4a7246"]
+grain = 0.3
+grain_scale = 30
+
+[materials.reed_plume]          # feathery purple-brown reed heads
+ramp = ["#3e2b2c", "#594040", "#765956", "#93746c"]
+grain = 0.4
+grain_scale = 25
+
+[materials.iris_leaf]           # blue-green swords
+ramp = ["#1f3a2c", "#2d523b", "#3f6c4b", "#57885f"]
+
+[materials.horsetail]
+ramp = ["#2a4220", "#3c5c2b", "#517836", "#6a9343"]
+
+[materials.toadstool_cap]       # brown woodland caps
+ramp = ["#4a2c19", "#6a4024", "#8a5832", "#a87444"]
+grain = 0.2
+grain_scale = 20
+
+[materials.fly_agaric]          # the one red toadstool
+ramp = ["#6a1410", "#951e16", "#ba2e1e", "#d84a32"]
+
+[materials.mushroom_stem]       # pale stems and spots
+ramp = ["#8f8775", "#b0a892", "#cec6ae", "#e6dfc8"]
+
+# ---- foraging: what is there to gather, and the marks left once it is gone -----------------
+
+[materials.stripped_wood]       # pale inner wood where bark was peeled or a tap cut
+ramp = ["#7a6248", "#a68a64", "#c8ae84", "#e2cda4"]
+grain = 0.35
+grain_scale = 30
+stretch = [1.0, 1.0, 0.3]
+
+[materials.resin_wood]          # a conifer's blaze, weeping amber resin
+ramp = ["#6a4418", "#9a6828", "#c8923e", "#e8bc68"]
+grain = 0.3
+grain_scale = 28
+stretch = [1.0, 1.0, 0.3]
+
+[materials.berry_blue]          # juniper: blue-black with a dusty bloom
+ramp = ["#1c2236", "#2e3a56", "#4a5a7c", "#7486a4"]
+
+[materials.blossom_lime]        # lime flowers: pale yellow-green, hanging in sprays
+ramp = ["#7a7a3a", "#a4a452", "#c8c672", "#e4e29a"]
+
+[materials.catkin]              # hazel catkins: pale yellow lambs' tails
+ramp = ["#7a6a2e", "#a89040", "#ccb45a", "#e6d27e"]
+
+[materials.ash_keys]            # bunches of winged seeds, dried to pale tan
+ramp = ["#6a5a34", "#94804c", "#bca668", "#e0cc8e"]
+
+[materials.beech_mast]          # spiny husks, ripened to a bright russet
+ramp = ["#5a3418", "#8a5426", "#b8783a", "#dca058"]
+
+[materials.acorn]               # ripe acorns: golden brown, bright against the leaves
+ramp = ["#5a4418", "#8a6a28", "#b89440", "#e0bc62"]
+
+[materials.fungus_sulphur]      # chicken-of-the-woods: sulphur-yellow shelves on dead oak
+ramp = ["#8a4a12", "#c0721c", "#e0a030", "#f4cc5a"]
+grain = 0.3
+grain_scale = 40
+
+[materials.fungus_cream]        # birch polypore and tinder fungus: pale, felted
+ramp = ["#7a6e5a", "#a89a80", "#cec2a6", "#ece2c8"]
+grain = 0.25
+grain_scale = 40
+
+[materials.fungus_tan]          # turkey-tail brackets: banded fawn with a pale rim
+ramp = ["#4a3a2c", "#7a6046", "#a8885e", "#d4b88a"]
+grain = 0.45
+grain_scale = 55
+
+[materials.fungus_honey]        # honey fungus clumps round a stump
+ramp = ["#6a4418", "#9a6624", "#c88c36", "#e8b45a"]
+grain = 0.25
+grain_scale = 40
+
+[materials.birch_scar]          # birch peeled: the inner bark shows orange-red against the white
+ramp = ["#5a2a16", "#86401f", "#ae5a2e", "#cc7a44"]
+grain = 0.3
+grain_scale = 30
+stretch = [1.0, 1.0, 0.3]
+
+[materials.chanterelle]         # chanterelles: egg-yolk gold funnels in the pine needles
+ramp = ["#7a4c10", "#a87018", "#d09a2a", "#ecc252"]
+grain = 0.2
+grain_scale = 30
+
+[materials.saltcap]             # the Saltwood's toadstool: grey-white, crusted with salt
+ramp = ["#6e7478", "#9aa0a2", "#c4c8c8", "#eef0ec"]
+grain = 0.5
+grain_scale = 60
+
+[materials.berry_orange]        # cloudberries: amber-orange, like a raspberry of the bog
+ramp = ["#7a3a10", "#a85a1a", "#d07e2a", "#eca44a"]
+
+[materials.sundew]              # sundew: small leaves red with sticky hairs
+ramp = ["#4a1616", "#6e2220", "#92382c", "#b4583e"]
+grain = 0.4
+grain_scale = 50
+
+[materials.sea_kale]            # sea kale and roseroot: thick waxy blue-grey leaves
+ramp = ["#2e4448", "#44605f", "#5e7c78", "#7e9a94"]
+grain = 0.2
+grain_scale = 15
+
+[materials.samphire]            # marsh samphire: glassy jointed stems, bright and fleshy
+ramp = ["#2c4a1c", "#3f6826", "#568630", "#73a23e"]
+
+# ---- towns: wall washes, clay tile, and shop fronts ------------------------------------------
+
+[materials.limewash_ochre]      # daub washed with yellow ochre
+ramp = ["#6e5a34", "#94794a", "#b89a62", "#d2b77e"]
+grain = 0.3
+grain_scale = 12
+
+[materials.limewash_pink]       # a faded rose wash
+ramp = ["#6e4c48", "#946862", "#b6877e", "#cfa59a"]
+grain = 0.3
+grain_scale = 12
+
+[materials.limewash_blue]       # a cool grey-blue wash, the fishermen's colour
+ramp = ["#4a5660", "#66747e", "#84929a", "#a4b0b4"]
+grain = 0.3
+grain_scale = 12
+
+[materials.clay_tile]           # red clay roof tiles
+ramp = ["#4e2218", "#723222", "#94462e", "#b05e3e"]
+grain = 0.25
+grain_scale = 20
+
+[materials.clay_tile_alt]       # older, darker tiles among them
+ramp = ["#3e1e18", "#5a2a20", "#76392a", "#8e4c36"]
+grain = 0.25
+grain_scale = 20
+
+[materials.paint_red]           # sign boards and shutters
+ramp = ["#4a1612", "#6a2018", "#8a2e20", "#a8402c"]
+
+[materials.paint_green]
+ramp = ["#1c3424", "#284a32", "#366244", "#487a56"]
+
+[materials.paint_blue]
+ramp = ["#1c2840", "#283a5a", "#364e74", "#4a668e"]
+
+[materials.paint_black]
+ramp = ["#16161a", "#222228", "#303038", "#42424a"]
+
+[materials.gilt]                # gilded emblems: the brightest thing on a street
+ramp = ["#6a4810", "#9a7020", "#c89c3a", "#ecc868"]
+
+[materials.pewter]              # iron brackets and pewter tankards
+ramp = ["#2e3034", "#46494e", "#62666a", "#828588"]
+
+[materials.awning_red]
+ramp = ["#5a1a16", "#7e2820", "#a03a2c", "#bc5440"]
+
+[materials.awning_cream]
+ramp = ["#7a7058", "#a29676", "#c6b994", "#e0d4b0"]
+
+[materials.awning_green]
+ramp = ["#22402c", "#30583c", "#42724e", "#5a8c64"]
+
+[materials.awning_blue]
+ramp = ["#22304e", "#30446a", "#445c88", "#5e78a2"]
+
+[materials.awning_yellow]
+ramp = ["#7a5c14", "#a07c22", "#c49c36", "#dcbc56"]
+
+[materials.burlap]              # sacks
+ramp = ["#5a4a30", "#7a6644", "#9a845a", "#b8a276"]
+grain = 0.5
+grain_scale = 40
+
+[materials.bread]               # loaves on the counter
+ramp = ["#6a3a14", "#945420", "#b87432", "#d4964e"]
+
+[materials.potion_glass]        # bottles: green glass
+ramp = ["#1a3a2e", "#285a40", "#3a7c56", "#5aa070"]
+
+[materials.potion_violet]       # and violet
+ramp = ["#2e1e46", "#442c64", "#5e4084", "#7c5ca4"]
+
+[materials.raw_meat]            # joints on a butcher's counter
+ramp = ["#4a1418", "#6e2024", "#943430", "#b45646"]
+
+[materials.hide_tan]            # hides drying on a tanner's frame
+ramp = ["#4e3420", "#6e4c30", "#8e6842", "#ae885a"]
+
+[materials.herb_green]          # herb bundles on a herbalist's counter
+ramp = ["#203a1c", "#2e5226", "#426c32", "#5c8844"]
+
+[materials.fish_silver]
+ramp = ["#3a4a54", "#5a6c76", "#7e9098", "#a8b8bc"]
+
+[materials.cloth_madder]        # bolts of dyed cloth
+ramp = ["#4a1a22", "#6a2632", "#8a3844", "#a84e58"]
+
+[materials.cloth_woad]
+ramp = ["#1e2a44", "#2c3c60", "#3e5280", "#566c9c"]
+
+[materials.arcane]              # a mage's star: pale blue, faintly bright
+ramp = ["#3a5a8a", "#5a82b4", "#82acd8", "#b4d4f0"]
+
+# ---- a dragon's lair ---------------------------------------------------------------------
+[materials.hoard_gold]          # heaped coin and plate: the only bright thing in the dark
+ramp = ["#6a4210", "#a06e1e", "#d4a236", "#f6dc78"]
+grain = 0.85
+grain_scale = 70
+
+[materials.hoard_silver]
+ramp = ["#545860", "#7c828c", "#a8aeb6", "#dde2e6"]
+
+[materials.gem_ruby]
+ramp = ["#5a0c14", "#8e1622", "#c82a34", "#ff6a6a"]
+
+[materials.gem_emerald]
+ramp = ["#0c3a22", "#156038", "#22904e", "#5ad08a"]
+
+[materials.old_bone]            # weathered bone, yellowed
+ramp = ["#7a7060", "#9c907a", "#bcb098", "#d8ceb6"]
+grain = 0.2
+grain_scale = 20
+
+[materials.charred_bone]        # scorched black and brown
+ramp = ["#1a1614", "#2e2620", "#4a3c30", "#6a5a48"]
+
+[materials.soot]                # soot on stone, climbing a pillar
+ramp = ["#141214", "#1e1b1c", "#2a2627", "#363132"]
+
+[materials.dwarf_stone]         # the hall's dressed granite, dark with age
+ramp = ["#34343a", "#4a4a50", "#62626a", "#7e7e84"]
+grain = 0.3
+grain_scale = 8

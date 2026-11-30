@@ -1,0 +1,13 @@
+# Low shrub: knee-high growth you can walk through. Painted into the ground.
+generator = "bush"
+decor = true
+
+[materials]
+leaves = "bush_leaves"
+bark = "oak_bark"
+
+[params]
+radius = [0.3, 0.45]
+height = [0.4, 0.6]
+clumps = [4, 6]
+clump_radius = [0.18, 0.26]

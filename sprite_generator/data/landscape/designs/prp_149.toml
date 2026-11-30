@@ -1,0 +1,12 @@
+# Bridge deck: one metre of a timber bridge's plank deck, painted into the ground and walked
+# on. The map compiler lays one per metre along the bridge, at the yaw nearest its line.
+generator = "deck_section"
+deck = true
+
+[materials]
+plank = "weathered_timber"
+beam = "timber_frame"
+
+[params]
+width = 3.0
+planks = 6

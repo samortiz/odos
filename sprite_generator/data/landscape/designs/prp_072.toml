@@ -1,0 +1,24 @@
+# Bramble: arching canes around a heaped middle, blackberries.
+generator = "canes"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.7
+
+[materials]
+bark = "yew_bark"
+leaves = "bramble_leaves"
+fruit = "berry_black"
+
+[params]
+canes = [6, 9]
+height = [0.7, 1.1]
+radius = [1.0, 1.5]
+mound = [4, 6]
+clump_radius = [0.2, 0.28]
+fruit = [10, 16]
+fruit_size = 0.065
+
+[states.grown]
+
+[states.picked]          # foraged: berries and hips picked, the canes stripped
+fruit = 0
+strip = 0.25

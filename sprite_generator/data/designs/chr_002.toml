@@ -1,0 +1,72 @@
+# Goblin. Other goblins can start from this one with extends = "chr_002".
+body = "goblin"
+foot_material = "boots"
+toe_material = "claw"
+
+[materials]
+skin = "#6f8a26"
+skin_dark = "#536a1b"
+ear_inner = "#cf8f7c"
+eye = "#d0643a"
+bone = "#e4d9bd"
+claw = "#d6ccb0"
+leather = "#5e4230"
+boots = "#6b4426"
+brass = "#c9a43a"
+wood = "#9a7444"        # lifted for readability at 128px
+
+[[parts]]
+type = "ears"
+length = 0.23
+height = 0.1
+lift_deg = 12
+inner = "ear_inner"
+
+[[parts]]
+type = "face"
+eye = "eye"
+brow = "skin_dark"
+fang = "bone"
+
+[[parts]]
+type = "hair"
+material = "skin_dark"
+
+[[parts]]
+type = "loincloth"
+material = "leather"
+length = 0.2
+width = 0.78
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "brass"
+
+[[parts]]
+type = "boots"
+material = "boots"
+trim = "boots"
+height = 0.6
+
+[[parts]]
+type = "club"
+material = "wood"
+wrap = "leather"
+knob = "brass"
+length = 0.6
+radius = 0.055
+
+# Skin colour variants: goblins of one band are not all one green. The game picks one per
+# goblin; the sword, bow and chief designs extend this one and inherit them.
+[variants.mossy]
+skin = "#5a7a34"
+skin_dark = "#435c25"
+
+[variants.sallow]
+skin = "#8a8a3a"
+skin_dark = "#6a6a2a"
+
+[variants.ashen]
+skin = "#6e7d5e"
+skin_dark = "#535e47"

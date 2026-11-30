@@ -1,0 +1,55 @@
+/* The Esc menu (menu.ts): a box over the darkened game, in the panel's colours. */
+
+#menu {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(8, 10, 12, 0.62);
+  color: #f3ead0;
+  font: 14px/1.4 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  user-select: none;
+}
+#menu .box {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
+  padding: 20px 24px 18px;
+  background: linear-gradient(#211913, #17120d);
+  border: 2px solid #5f4029; border-radius: 6px;
+  box-shadow: 0 10px 40px #000c, inset 0 0 0 1px #000;
+}
+#menu h1, #menu h2 {
+  margin: 0 0 14px; text-align: center; font-weight: normal;
+  font-variant: small-caps; letter-spacing: 0.08em; color: #ecd27a;
+}
+#menu h1 { font-size: 30px; }
+#menu h2 { font-size: 21px; }
+#menu .btn {
+  margin: 6px 0; padding: 9px 14px; cursor: pointer;
+  background: #2a2018; border: 1px solid #4a3a28; border-radius: 4px;
+  text-align: center; font-size: 16px;
+}
+#menu .btn:hover { border-color: #ecd27a; background: #33271c; }
+#menu .btn.off { opacity: 0.45; cursor: default; }
+#menu .btn.off:hover { border-color: #4a3a28; background: #2a2018; }
+#menu .btn.back { margin-top: 14px; background: none; border-color: transparent; color: #a89a7c; }
+#menu .btn.back:hover { color: #f3ead0; border-color: #4a3a28; }
+#menu .btn.danger { border-color: #7a2b2c; }
+#menu .btn.danger:hover { background: #3a1a18; border-color: #c8423a; }
+#menu .slot { display: flex; align-items: center; gap: 14px; text-align: left; }
+#menu .slot b { font: bold 18px monospace; color: #ecd27a; width: 18px; }
+#menu .slot span { display: flex; flex-direction: column; }
+#menu .slot small { color: #a89a7c; font-size: 12px; }
+#menu .hint, #menu .note { margin-top: 10px; text-align: center; color: #6e5a49; font-size: 12px; min-height: 16px; }
+#menu .note { color: #a89a7c; }
+#menu p { color: #d8cdb2; }
+#menu p.small { font-size: 12px; color: #a89a7c; }
+#menu table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#menu th { text-align: left; white-space: nowrap; padding: 3px 12px 3px 0; color: #ecd27a; font: 12px monospace; vertical-align: top; }
+#menu td { padding: 3px 0; border-bottom: 1px solid #2c2219; }
+#menu .slot em { font-style: normal; color: #ecd27a; }
+#menu .field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; color: #a89a7c; font-size: 12px; }
+#menu .field input {
+  padding: 8px 10px; font: 16px "Palatino Linotype", Palatino, Georgia, serif; color: #f3ead0;
+  background: #120e0a; border: 1px solid #4a3a28; border-radius: 4px; outline: none;
+}
+#menu .field input:focus { border-color: #ecd27a; }
+#menu p.warn { color: #ff9a7a; background: #2e1612; border: 1px solid #7a2b2c; border-radius: 4px; padding: 8px 10px; font-size: 13px; }

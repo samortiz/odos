@@ -1,0 +1,15 @@
+# Common reed: tall stems with nodding feathery plumes. Standing; characters push through.
+generator = "plume_reeds"
+fade_behind = true
+
+[materials]
+stem = "reed"
+head = "reed_plume"
+
+[params]
+stems = [10, 16]
+height = [1.4, 2.0]
+spread = [0.18, 0.3]
+lean_deg = [4, 16]
+plume_length = [0.22, 0.32]
+plume_share = 0.7

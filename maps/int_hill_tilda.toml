@@ -1,0 +1,70 @@
+# Old Tilda's cottage on the south road (place hill_tilda): her bed, her cat's cushion, and
+# eighty years of Hillcrest.
+interior = true
+name = "Tilda's Cottage"
+size = 7
+seed = 6515
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "hillcrest"
+place = "hill_tilda"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "tilda_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 1.6]
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_020"
+at = [5.6, 0.45]
+yaw = 90
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "hearth"
+at = [2.4, 1.6]
+face = "se"
+label = "by her fire"

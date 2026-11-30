@@ -1,0 +1,15 @@
+# Stone bridge deck: one metre of a stone bridge's flagged roadway, painted into the ground
+# and walked on, with its masonry sides showing over the water.
+generator = "stone_deck"
+deck = true
+
+[materials]
+stone = "flagstone"
+stone_alt = "rubble_alt"
+mortar = "lime_mortar"
+trim = "dressed_stone"
+
+[params]
+width = 3.0
+courses = 2
+side_depth = 0.5

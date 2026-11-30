@@ -1,0 +1,25 @@
+# Cow parsley: white lacy plates on tall stalks. Standing.
+generator = "umbels"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+fade_behind = true
+
+[materials]
+stem = "meadow_grass"
+leaf = "fern"
+head = "flower_white"
+
+[params]
+stems = [3, 5]
+height = [0.7, 1.1]
+spread = [0.15, 0.25]
+lean_deg = [4, 14]
+umbels_per_stem = [2, 3]
+umbel_radius = [0.07, 0.1]
+leaves = [6, 9]
+leaf_length = [0.2, 0.3]
+leaf_width = 0.09
+
+[states.grown]
+
+[states.picked]          # foraged: the seed heads cut
+drop_head = 1

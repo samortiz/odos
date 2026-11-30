@@ -1,0 +1,27 @@
+# Great log: an old trunk, long down, as thick as a man is tall at the waist.
+generator = "log"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_box = [4.6, 0.9]
+
+[materials]
+fungus = "fungus_tan"
+bark = "oak_bark"
+cut = "cut_wood"
+moss = "moss"
+
+[params]
+length = [4.6, 6.0]
+radius = [0.38, 0.5]
+bend = 0.25
+stubs = [4, 7]
+stub_length = 0.6
+moss = [4, 8]
+sink = 0.07
+broken_end = [0, 1]
+fungi = [4, 6]
+fungus_size = 0.14
+
+[states.grown]
+
+[states.picked]          # foraged: the fungi cut away
+fungi = 0

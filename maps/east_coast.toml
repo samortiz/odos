@@ -1,0 +1,70 @@
+# The east coast: generated from the world plan (tools/world_build.py), cell 4,1; origin 640, 160
+# in world.toml. Tune by hand from here.
+name = "The east coast"
+size = 160
+seed = 7453
+default_ground = "grass"
+scatter = "meadow"
+start = [57.8, 89.2]
+
+[edges]
+nw = { border = "forest" }      # across: gullhaven_downs_east, gullhaven_downs_south
+se = { border = "sea" }
+ne = { border = "sea" }
+sw = { border = "forest" }      # across: gull_point
+
+[[area]]                        # Gullhaven Downs
+outline = [[47.4, 155.7], [56.6, 145.1], [58.6, 139.1], [59.1, 131.4], [55.8, 107.5], [47.2, 73.9], [40.3, 55.2], [31, 36.3], [19, 18], [-9.7, -16], [-16, -16], [-16, 176], [17.8, 176], [29.6, 169.4]]
+ground = "grass"
+scatter = "gullhaven_downs"
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[-16, 14], [0, 23], [20, 34], [38, 50], [52, 72], [61.3, 98], [67.1, 141.1], [65.7, 176], [176, 176], [176, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [57.8, 89.2]
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "seagull"
+count = 5
+at = [56.2, 94.6]
+spread = 8
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [9.5, 33.8]
+spread = 8
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [8.8, 149.6]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [62.2, 148.8]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [8.4, 81.3]
+spread = 1
+
+[[spawn]]                       # a pack hunting the deer on the downs
+kind = "wolf"
+count = 3
+at = [33.4, 122.4]
+spread = 3
+pack = "coast_wolves"

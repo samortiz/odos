@@ -1,0 +1,44 @@
+# Brown hare: long ears, long hind legs, a short white-bottomed tail.
+body = "hare"
+
+[materials]
+skin = "#8a6a44"        # tawny brown
+fur_light = "#d8ccb0"   # cream belly and throat
+fur_dark = "#5e4630"    # darker flecked back
+ear_tip = "#2a2420"
+ear_inner = "#b08a78"
+eye = "#3a2416"
+claw = "#4a3c30"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 2.7
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "saddle"
+material = "fur_dark"
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+material = "fur_light"
+style = "bushy"
+length = 0.08
+thickness = 0.035
+droop_deg = -20
+
+[[parts]]
+type = "claws"
+material = "claw"

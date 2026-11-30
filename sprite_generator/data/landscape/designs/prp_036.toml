@@ -1,0 +1,15 @@
+# Daisies: a few white flowers among grass blades. Painted into the ground.
+generator = "flowers"
+decor = true
+outline = false
+
+[materials]
+stem = "grass"
+head = "flower_white"
+
+[params]
+blades = [5, 9]
+heads = [3, 7]
+height = [0.15, 0.26]
+spread = [0.1, 0.2]
+head_size = 0.028

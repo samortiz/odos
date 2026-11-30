@@ -1,0 +1,44 @@
+# Goblin archer: a lean skulker with a short horn-and-wood bow, a quiver of crow-fletched
+# arrows on its back, a walnut-brown hood with a long point, and shin wraps for creeping.
+extends = "chr_002"
+remove_parts = ["club", "boots"]
+foot_material = "skin"
+
+[materials]
+hood = "#6a5038"        # walnut-dyed wool: brown, so it stands off the green skin
+hood_lining = "#45342a"
+bow_wood = "#a07a46"    # pale, to read against the hood and skin
+linen = "#d8cfb4"
+fletch = "#2e2a2c"      # crow feathers
+wrap = "#7a6a52"
+
+[[parts]]
+type = "hood"
+material = "hood"
+lining = "hood_lining"
+point = 1.2
+
+[[parts]]
+type = "wraps"
+material = "wrap"
+
+[[parts]]
+type = "bracer"
+material = "leather"
+strap = "bone"
+side = "left"
+
+[[parts]]
+type = "quiver"
+material = "leather"
+strap = "leather"
+fletch = "fletch"
+
+[[parts]]
+type = "bow"
+material = "bow_wood"
+grip = "leather"
+string = "linen"
+length = 1.05
+radius = 0.028
+bend = 0.13

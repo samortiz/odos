@@ -1,0 +1,13 @@
+# Sedge tussock: a dense hummock of coarse grass in marsh and on wet banks.
+generator = "grass_tuft"
+decor = true
+outline = false
+
+[materials]
+blade = "sedge"
+
+[params]
+blades = [26, 40]
+height = [0.35, 0.55]
+spread = [0.12, 0.22]
+lean_deg = [20, 45]

@@ -1,0 +1,86 @@
+# Saltwood, west: generated from the world plan (tools/world_build.py), cell 0,2; origin 0, 320
+# in world.toml. Tune by hand from here.
+name = "Saltwood, west"
+size = 160
+seed = 7306
+default_ground = "grass"
+scatter = "meadow"
+start = [80, 80]
+
+[edges]
+nw = { border = "forest" }      # across: greyfells_coast
+se = { border = "forest" }      # across: saltwood, saltwood_south
+ne = { border = "forest" }      # across: vale_03
+sw = { border = "sea" }
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[176, 151.8], [134.1, 134.2], [106.6, 119.4], [69.9, 94.1], [33.7, 62.7], [-16, 9.9], [-16, 176], [176, 176]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [80, 80]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a stand of pines off the Saltwood
+outline = [[176, 1.5], [176, -16], [167.3, -16], [168.7, -11.1], [168.2, -1.3], [171.4, 3]]
+ground = "forest_floor"
+scatter = "pine_wood"
+
+[[area]]                        # a birch copse
+outline = [[104.3, 14.4], [105, 10.1], [100.4, 6.7], [94.1, 7.6], [89.3, 9.1], [85.9, 11.5], [84.8, 14.8], [85.5, 18.1], [92.3, 23.7], [98.4, 26.7], [103.8, 24], [105.6, 20.2], [104.3, 16.9]]
+ground = "forest_floor"
+scatter = "birch_wood"
+
+[[area]]                        # a birch copse
+outline = [[116.6, 101.4], [115.7, 95.8], [113.7, 90.4], [108, 88.3], [103.6, 84.4], [98.9, 85.6], [95.1, 87.6], [88.3, 89.3], [89.8, 96.2], [94.9, 101.3], [100, 103.8], [104.3, 103.8], [109.8, 108], [116, 107.4]]
+ground = "forest_floor"
+scatter = "birch_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier safe). Change maps/creatures.toml, not this.
+
+[[spawn]]                       # in the birch copses
+kind = "red_deer_hind"
+count = 3
+at = [102.7, 13.4]
+spread = 3
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [111.4, 106.1]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [22.5, 40.9]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [147.7, 54.9]
+spread = 8
+
+[[spawn]]                       # along the shore
+kind = "seagull"
+count = 4
+at = [62.5, 76.8]
+spread = 6
+
+[[spawn]]
+kind = "red_fox"
+at = [91.5, 90.3]
+spread = 1
+
+[[spawn]]
+kind = "badger"
+at = [85.2, 13.9]
+spread = 1

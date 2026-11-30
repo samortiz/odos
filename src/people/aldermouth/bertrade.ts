@@ -1,0 +1,32 @@
+// Bertrade, fishwife by the harbour (int_ald_fishmonger): sells and buys fish. Sister of Thora in
+// Gullhaven. Married to Sweyn, who fishes the north coast and wants the ogre there dead.
+
+import type { PersonDef } from "../../talk";
+import { FISH } from "../../rpg";
+import { buys } from "../trade";
+
+export const bertrade: PersonDef = {
+  name: "Bertrade",
+  title: "fishwife",
+  ties: [{ who: "sweyn", is: "husband" }, { who: "thora", is: "sister (in Gullhaven)" }],
+  looks: { kind: "goodwife", variant: "madder" },
+  day: [
+    { from: 5, at: "int_ald_fishmonger/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 12, at: "int_ald_fishmonger/supper", doing: "home", wander: 0.5 },
+    { from: 13, at: "int_ald_fishmonger/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
+    { from: 18, at: "int_ald_fishmonger/home", doing: "home", wander: 1 },
+    { from: 21, at: "int_ald_fishmonger/bertrade_bed", sleep: true },
+  ],
+  asleep: ["...a penny the pound..."],
+  shop: { name: "Bertrade's", kinds: ["fish"], markup: 1.1, say: ["Off the boats this morning. I buy too."],
+    sells: [{ item: "mackerel" }, { item: "flounder" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }], buys: buys(FISH.map((f) => f.id), 0.75) },
+  gifts: { love: ["salmon"], like: ["@fish", "@flowers"], dislike: ["@weapons"], hint: "a salmon." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "Not a fish for you." },
+      first: { say: "Bertrade; fish. My sister Thora sells it in Gullhaven, and swears hers is fresher. It isn't.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      hub: { say: "Buying or selling?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
+    },
+  },
+};

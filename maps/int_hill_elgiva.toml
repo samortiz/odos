@@ -1,0 +1,74 @@
+# Mother Elgiva the beekeeper's house on Back Lane (place hill_elgiva): honey jars, wax, her bed;
+# her skeps stand behind the house.
+interior = true
+name = "Elgiva's House"
+size = 7
+seed = 6511
+floor = "floorboards"
+walls = "prp_014"
+start = [3.5, 5.6]
+
+[[door]]
+at = [3.5, 7]
+to = "hillcrest"
+place = "hill_elgiva"
+
+[[place]]
+asset = "prp_021"
+at = [0.85, 1.9]
+yaw = 0
+
+[[place]]
+id = "elgiva_bed"
+asset = "prp_019"
+at = [1.15, 3.9]
+yaw = 0
+
+[[place]]
+asset = "prp_017"
+at = [4.6, 2.6]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 3.5]
+yaw = 0
+
+[[place]]
+asset = "prp_022"
+at = [3, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [5, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 1.6]
+
+[[place]]                       # honey
+asset = "prp_023"
+at = [6.3, 0.6]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.2, 4.6]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [4.2, 3.5]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "hearth"
+at = [2.4, 1.6]
+face = "se"
+label = "by her fire"

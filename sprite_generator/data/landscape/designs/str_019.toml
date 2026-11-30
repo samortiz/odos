@@ -1,0 +1,44 @@
+# Merchant's House: a wealthy merchant's two-storey house of dressed ashlar with a slate hip roof and a tall stone chimney
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [7, 8]
+
+[materials]
+wall = "dressed_stone"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+mortar = "lime_mortar"
+chimney = "dressed_stone"
+chimney_alt = "dressed_stone_alt"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "slate"
+roof_alt = "slate_alt"
+roof_line = "window_dark"
+masonry = "dressed_stone"
+masonry_alt = "dressed_stone_alt"
+
+[params]
+width = 5.6
+depth = 7.4
+storeys = 2
+storey_height = 2.7
+plinth = 0.3
+roof_pitch_deg = [36, 40]
+overhang = 0.45
+windows = 3
+
+[options]
+kit = "masonry"
+roof = "hip"
+roof_kind = "slate"
+chimney = "right"
+chimney_style = "ashlar"
+plinth_style = "ashlar"
+masonry = "ashlar"
+doors = [{ wall = "front", offset = 0.0 }]

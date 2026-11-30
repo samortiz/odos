@@ -1,0 +1,24 @@
+# Gorse: a spiny dark mound covered in yellow flowers.
+generator = "shrub"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.5
+
+[materials]
+bark = "oak_bark"
+leaves = "gorse"
+fruit = "flower_yellow"
+
+[params]
+radius = [0.6, 0.9]
+height = [0.8, 1.2]
+clumps = [8, 12]
+clump_radius = [0.3, 0.4]
+spiky = 1.0
+fruit = [36, 48]
+fruit_size = 0.07
+
+[states.grown]
+
+[states.picked]          # foraged: flowers and berries picked, the twigs stripped
+fruit = 0
+strip = 0.25

@@ -1,0 +1,33 @@
+# Hazel: a fan of thin stems from one stool.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.35
+fade_behind = true
+
+[materials]
+fruit = "catkin"
+bark = "oak_bark"
+leaves = "hazel_leaves"
+
+[params]
+stems = [4, 6]
+stem_spread = 0.25
+stem_splay_deg = [14, 26]
+height = [2.4, 3.6]
+trunk_height = [1.0, 1.5]
+trunk_radius = [0.05, 0.07]
+lean_deg = 5
+limbs = [2, 3]
+limb_length = [0.4, 0.7]
+limb_rise_deg = [55, 70]
+crown_radius = [0.7, 1.0]
+clump_radius = [0.32, 0.42]
+clumps = [8, 12]
+fruit = [18, 26]
+fruit_size = 0.07
+fruit_flat = 1.8
+
+[states.grown]
+
+[states.picked]          # foraged: its fruit, nuts or blossom gathered
+fruit = 0

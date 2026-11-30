@@ -1,0 +1,137 @@
+/* The almanac (almanac.ts): the shop window's frame and colours (shop.css, .tradewin), a list
+   on the left and the chosen entry on the right. */
+
+#almanac { z-index: 14; }
+#almanac header { align-items: center; }
+#almanac .back { cursor: pointer; color: var(--dim); margin-left: auto; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; }
+#almanac .back:hover { color: var(--gold); }
+#almanac .back.off { visibility: hidden; }
+#almanac input[type="search"] {
+  width: 200px; padding: 3px 8px; font: inherit; color: var(--ink);
+  background: #120e0a; border: 1px solid var(--line); border-radius: 4px; outline: none;
+}
+#almanac input[type="search"]:focus { border-color: #7a5a38; }
+#almanac nav .tab small { color: var(--dim); font-size: 11px; }
+/* The Food tab's own tabs, in a row under the top ones. */
+#almanac nav { flex-wrap: wrap; }
+#almanac nav .subnav {
+  flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; padding: 4px 0 0 12px;
+  border-top: 1px solid var(--line);
+}
+#almanac nav .subnav .tab { padding: 2px 10px; font-size: 13px; }
+
+#almanac .cols { grid-template-columns: 300px 1fr; }
+#almanac.narrow .cols { grid-template-columns: 200px 1fr; }
+#almanac.narrow input[type="search"] { width: 110px; }
+#almanac .list h4 {
+  margin: 8px 6px 2px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.06em;
+  color: var(--gold); font-size: 13px; border-bottom: 1px solid var(--line);
+}
+#almanac .list h4:first-child { margin-top: 2px; }
+#almanac .nm small em { font-style: normal; }
+#almanac .ic canvas.mini { width: 30px; height: 32px; }
+#almanac .glyph { font-size: 20px; color: var(--gold); }
+#almanac .glyph.dim { color: var(--dim); }
+
+#almanac .detail { padding: 10px 14px; }
+#almanac .detail canvas.big {
+  flex: 0 0 auto; width: 96px; height: 120px;
+  background: radial-gradient(ellipse at 50% 85%, #3a2c1e, #1a140e 70%);
+  border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
+}
+#almanac .bigicon {
+  flex: 0 0 60px; height: 60px; box-sizing: border-box;
+  background: var(--sq); border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
+  display: flex; align-items: center; justify-content: center;
+}
+#almanac .bigicon svg { width: 46px; height: 46px; filter: drop-shadow(0 1px 0 #000a); }
+#almanac .dhead { gap: 14px; align-items: flex-start; }
+#almanac .title b { font-size: 22px; }
+#almanac .title > div { margin-top: 3px; }
+#almanac .where { color: #d8cdb2; }
+#almanac h3 { margin: 14px 0 4px; border-bottom: 1px solid var(--line); }
+#almanac h5 { margin: 4px 0; font-weight: normal; color: var(--dim); font-variant: small-caps; letter-spacing: 0.05em; font-size: 13px; }
+#almanac ul { margin: 2px 0; padding-left: 18px; }
+#almanac li { margin: 2px 0; }
+#almanac li.it { list-style: none; margin-left: -18px; display: flex; align-items: center; gap: 6px; }
+#almanac li.it svg { width: 20px; height: 20px; flex: 0 0 20px; }
+#almanac li .pr { margin-left: auto; padding-right: 8px; }
+#almanac .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#almanac.narrow .two { grid-template-columns: 1fr; }
+#almanac .cn { font: bold 12px monospace; color: #e8c88a; }
+#almanac .small { font-size: 12px; }
+#almanac p { margin: 4px 0; }
+#almanac a { color: #9fc8d8; cursor: pointer; text-decoration: none; border-bottom: 1px dotted #9fc8d860; }
+#almanac a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+#almanac .quote { font-style: italic; color: #d8cdb2; }
+#almanac .quote .dim { font-style: normal; }
+
+#almanac .talk { margin: 6px 0 10px; padding: 6px 10px; background: #0e0b0880; border-left: 2px solid var(--line); border-radius: 0 4px 4px 0; }
+#almanac .talk .when { font-size: 11px; color: var(--dim); font-variant: small-caps; letter-spacing: 0.05em; margin-bottom: 3px; }
+#almanac .talk p { margin: 3px 0; }
+#almanac .talk .them { color: #e8dfc6; }
+#almanac .talk .you { color: var(--gold); padding-left: 18px; }
+#almanac .talk .note { color: var(--dim); font-style: italic; font-size: 12px; padding-left: 18px; }
+
+#almanac .bar {
+  position: relative; height: 14px; margin: 8px 0; background: #2a2018; border: 1px solid var(--line); border-radius: 3px; overflow: hidden;
+}
+#almanac .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#5fb8ac, #3d8a80); }
+#almanac .bar span { position: relative; display: block; text-align: center; font: 10px/14px monospace; color: #fff; text-shadow: 0 0 2px #000; }
+#almanac table.kv { border-collapse: collapse; margin: 4px 0; width: auto; }
+#almanac table.kv th { text-align: left; font-weight: normal; color: var(--dim); padding: 2px 14px 2px 0; vertical-align: top; white-space: nowrap; }
+#almanac table.kv td { padding: 2px 0; }
+#almanac .offer { margin: 6px 0; padding: 6px 10px; background: #0e0b0880; border: 1px solid var(--line); border-radius: 4px; }
+#almanac footer { padding-top: 6px; font-size: 12px; }
+
+#almanac ul.day { list-style: none; padding-left: 0; }
+#almanac ul.day li { padding: 1px 4px; }
+#almanac ul.day li.now { background: rgba(236, 210, 122, 0.12); border-radius: 3px; }
+#almanac ul.day .hrs { display: inline-block; min-width: 7.5em; color: #b9ad8e; font-variant-numeric: tabular-nums; }
+
+/* Spells (the Spells tab): glyphs in the list and the entry, dimmed when not in the book. */
+#almanac .ic svg { width: 28px; height: 28px; }
+#almanac .dimmed svg { opacity: 0.4; filter: grayscale(1); }
+#almanac .glyph.me { color: #9db4ff; }
+#almanac .bar.me i { background: linear-gradient(#7d8dff, #4450b8); }
+
+/* The button that shows or hides a person's conversations. */
+#almanac .talks-btn {
+  display: block; margin: 14px 0 6px; padding: 5px 12px; cursor: pointer;
+  font: inherit; font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold);
+  background: #2a2018; border: 1px solid var(--line); border-radius: 4px;
+}
+#almanac .talks-btn:hover { background: #3a2c1e; border-color: var(--gold); }
+#almanac .talks-btn small { color: var(--dim); margin-left: 4px; }
+
+/* A foraged thing's plants: a picture of each, named. */
+#almanac .plants { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 8px; }
+#almanac figure.plant { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#almanac figure.plant canvas {
+  width: 96px; height: 96px;
+  background: radial-gradient(ellipse at 50% 85%, #2e3a22, #141a0e 70%);
+  border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
+}
+#almanac figure.plant figcaption { font-size: 12px; color: var(--ink); }
+
+/* The hotbar's squares on a spell's or a potion's page: click one to put it there. */
+#almanac .hbrow { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+#almanac .hbsq { position: relative; width: 38px; height: 38px; border: 1px solid #5a4a36; border-radius: 4px; background: #1e1812;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#almanac .hbsq:hover { border-color: #d8b878; }
+#almanac .hbsq.mine { border-color: #e8c060; box-shadow: 0 0 0 1px #e8c060 inset; background: #3a2e1c; }
+#almanac .hbsq svg { width: 28px; height: 28px; }
+#almanac .hbsq.empty { opacity: 0.6; }
+#almanac .hbsq b { position: absolute; left: 2px; top: 0; font: bold 10px monospace; color: #c8b890; }
+
+/* A quest's count. */
+#almanac .qbar { position: relative; height: 16px; margin: 6px 0 10px; border: 1px solid #5a4a36; border-radius: 3px; background: #1c1a10; overflow: hidden; }
+#almanac .qbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#b89a50, #7a6030); }
+#almanac .qbar.ready i { background: linear-gradient(#8fcf6a, #4f8a34); }
+#almanac .qbar span { position: relative; display: block; text-align: center; font: 11px/16px monospace; color: #f4ead0; }
+#almanac ul.day li.wheremap { padding: 4px 4px 8px; }
+#almanac ul.day li.wheremap canvas.mapat {
+  display: block; width: 100%; max-width: 460px; height: 240px;
+  border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
+}
+#almanac ul.day a.on { color: var(--gold); border-bottom-color: var(--gold); }

@@ -1,0 +1,444 @@
+# THE WORLD: where each outdoor map sits, and the features that cross between maps.
+#
+# Coordinates are world metres. Game x runs down-right on screen (se) and y down-left (sw).
+# A map's origin is the world position of its (0, 0) corner; maps that touch edge to edge
+# are neighbours, and walking off the shared edge (through a gap) loads the other map.
+# Roads and rivers here are drawn once in world coordinates and every map gets its part, so
+# they continue across map edges. A road that crosses a shared edge opens a gap in the
+# border band there.
+#
+# The island was laid out from a hand-drawn map: output/plan/world_plan.png shows the plan
+# (tools/world_plan.py), and tools/world_build.py scaffolded the maps from it.
+#
+# Compile with: npm run maps
+
+start = { map = "vale_01" }
+
+# The maps are laid like bricks: every other column of maps is shifted half a map toward
+# -y (up-right on screen), so no more than three maps meet at any point.
+
+[maps.hillcrest_downs_north]
+origin = [0, -800]
+
+[maps.north_coast]
+origin = [-320, -640]
+
+[maps.hillcrest_downs_west]
+origin = [-160, -720]
+
+[maps.hillcrest]
+origin = [0, -640]
+
+[maps.hillcrest_coast]
+origin = [160, -720]
+
+[maps.crowns]
+origin = [-320, -480]
+
+[maps.crowns_east]
+origin = [-160, -560]
+
+[maps.hollin_wood]
+origin = [0, -480]
+
+[maps.eastwold_north]
+origin = [160, -560]
+
+[maps.eastwold_east]
+origin = [320, -480]
+
+[maps.aldermouth_fields_north]
+origin = [-480, -400]
+
+[maps.aldermouth_fields_east]
+origin = [-320, -320]
+
+[maps.greyspine_north]
+origin = [-160, -400]
+
+[maps.rushmere_fen_west]
+origin = [0, -320]
+
+[maps.rushmere_fen_east]
+origin = [160, -400]
+
+[maps.eastwold_south]
+origin = [320, -320]
+
+[maps.aldermouth_fields_west]
+origin = [-480, -240]
+
+[maps.aldermouth]
+origin = [-320, -160]
+
+[maps.greyspine]
+origin = [-160, -240]
+
+[maps.greyfells_east]
+origin = [0, -160]
+
+[maps.wend_valley]
+origin = [160, -240]
+
+[maps.ashford]
+origin = [320, -160]
+
+[maps.reedmere]
+origin = [480, -240]
+
+[maps.wealds]
+origin = [-320, 0]
+
+[maps.grey_mere]
+origin = [-160, -80]
+
+[maps.vale_01]
+origin = [0, 0]
+
+[maps.vale_02]
+origin = [160, -80]
+
+[maps.gullhaven_downs_north]
+origin = [320, 0]
+
+[maps.sallows]
+origin = [480, -80]
+
+[maps.greyfells]
+origin = [-160, 80]
+
+[maps.vale_03]
+origin = [0, 160]
+
+[maps.pine_marsh]
+origin = [160, 80]
+
+[maps.gullhaven_downs_west]
+origin = [320, 160]
+
+[maps.gullhaven_downs_east]
+origin = [480, 80]
+
+[maps.east_coast]
+origin = [640, 160]
+
+[maps.greyfells_coast]
+origin = [-160, 240]
+
+[maps.saltwood_west]
+origin = [0, 320]
+
+[maps.saltwood]
+origin = [160, 240]
+
+[maps.saltwood_east]
+origin = [320, 320]
+
+[maps.gullhaven_downs_south]
+origin = [480, 240]
+
+[maps.gull_point]
+origin = [640, 320]
+
+[maps.saltwood_south]
+origin = [160, 400]
+
+[maps.saltwood_coast]
+origin = [320, 480]
+
+[maps.gullhaven]
+origin = [480, 400]
+
+# Names on the overworld map (M): the towns, the great features, the woods and fens, and the
+# rivers and lakes. at is world metres; kind is "town", "feature" (the default) or "water"
+# (blue: rivers and lakes). angle (screen degrees, clockwise) runs a river's name along it, at
+# a stretch of the river where it reads clear.
+[[label]]
+name = "Aldermouth"
+at = [-265, -100]
+kind = "town"
+
+[[label]]
+name = "Hillcrest"
+at = [60, -540]
+kind = "town"
+
+[[label]]
+name = "Ashford"
+at = [375, -115]
+kind = "town"
+
+[[label]]
+name = "Millbrook"
+at = [86, 202]
+kind = "town"
+
+[[label]]
+name = "Gullhaven"
+at = [550, 445]
+kind = "town"
+
+[[label]]
+name = "Meresend"
+at = [30, 60]
+kind = "town"
+
+[[label]]
+name = "the Crowns"
+at = [-176, -371]
+
+[[label]]
+name = "the Greyspine"
+at = [-90, -230]
+
+[[label]]
+name = "Grey Mere"
+at = [-40, 76]
+kind = "water"
+
+[[label]]
+name = "Rushmere Fen"
+at = [168, -282]
+
+[[label]]
+name = "the Eastwold"
+at = [307, -388]
+
+[[label]]
+name = "Saltwood"
+at = [330, 365]
+
+[[label]]
+name = "the Reedmere"
+at = [456, -19]
+kind = "water"
+
+# The other great features: ranges, downs and farmland.
+[[label]]
+name = "the Greyfells"
+at = [-60, -20]
+
+[[label]]
+name = "Hillcrest Downs"
+at = [-9, -601]
+
+[[label]]
+name = "Gullhaven Downs"
+at = [526, 241]
+
+[[label]]
+name = "Aldermouth Fields"
+at = [-324, -278]
+
+[[label]]
+name = "Gull Point"
+at = [665, 345]
+
+# The way over the Greyspine.
+[[label]]
+name = "the Pass"
+at = [-10, -212]
+
+# Woods and fens.
+[[label]]
+name = "Hollin Wood"
+at = [17, -402]
+
+[[label]]
+name = "Greystone Pines"
+at = [234, 35]
+
+[[label]]
+name = "Pine Marsh"
+at = [238, 167]
+
+[[label]]
+name = "the Sallows"
+at = [517, 68]
+
+[[label]]
+name = "the Wealds"
+at = [-154, -53]
+
+# Rivers and the small lakes.
+[[label]]
+name = "the Ash"
+at = [182, 136]
+kind = "water"
+angle = 40
+
+[[label]]
+name = "the Mill Brook"
+at = [44, 166]
+kind = "water"
+angle = -12
+
+[[label]]
+name = "the Alder"
+at = [-202, -110]
+kind = "water"
+angle = 13
+
+[[label]]
+name = "the Wend"
+at = [245, -124]
+kind = "water"
+angle = 28
+
+[[label]]
+name = "the Grey"
+at = [-136, 105]
+kind = "water"
+angle = 8
+
+[[label]]
+name = "Glasswater"
+at = [-112, -122]
+kind = "water"
+
+[[label]]
+name = "Cold Tarn"
+at = [78, -262]
+kind = "water"
+
+# Interiors (cottages, halls, caves) are maps too, but outside the world: they set
+# interior = true and are reached through doors, so they are not placed here.
+
+# the North Road
+[[road]]
+points = [[-265, -100], [-275, -126], [-284, -152], [-282, -183], [-250, -212], [-215, -240], [-185, -268], [-160, -282], [-140, -292], [-120, -300], [-90, -320], [-45, -345], [0, -360], [30, -390], [50, -430], [60, -480], [62, -510], [60, -540]]
+width = 4
+ground = "dirt"
+milestones = 80
+
+# the Hill Road
+[[road]]
+points = [[60, -540], [78, -514], [96, -490], [116, -469], [138, -451], [160, -430], [178, -413], [196, -393], [214, -373], [238, -345], [258, -319], [280, -298], [305, -283], [328, -272], [345, -262], [365, -225], [377, -185], [378, -160], [376, -135], [375, -115]]
+width = 3.5
+ground = "dirt"
+milestones = 80
+
+# the Pass
+[[road]]
+points = [[-120, -300], [-85, -292], [-60, -275], [-45, -255], [-40, -240], [-30, -225], [-10, -212], [0, -205], [22, -196], [42, -182], [58, -162], [72, -142], [98, -128], [118, -100], [140, -70], [160, -45], [185, -25], [205, -12], [225, -4]]
+width = 2.5
+ground = "dirt"
+
+# the Salt Road: out of Ashford's square, down the Reedmere's east shore, over the Wend where
+# it leaves the mere, round the south of the Reedmere and the Sallows, and down the downs to
+# Gullhaven
+[[road]]
+points = [[375, -113], [369, -103], [367.5, -93], [370, -82], [378, -77], [395, -75], [420, -72], [445, -67], [470, -61], [496, -56], [510, -56], [519, -56], [533, -56], [545, -50], [558, -34], [570, -12], [582, 15], [592, 45], [597, 80], [597, 120], [593, 170], [586, 230], [571, 290], [547, 345], [517, 390], [493, 422], [480, 440], [510, 446], [550, 445]]
+width = 3
+ground = "dirt"
+milestones = 80
+
+# Bridge Street
+[[road]]
+points = [[-262, -100], [-260, -80], [-256, -58]]
+width = 3
+ground = "cobbles"
+ruts = false
+
+# the Old Road
+[[road]]
+points = [[97, 84], [99, 72], [108, 62], [124, 58], [140, 48], [160, 36], [180, 20], [202, 6], [225, -4], [255, -14], [290, -28], [320, -40], [340, -48], [352, -70], [362, -92], [372, -110]]
+width = 3.5
+ground = "dirt"
+milestones = 60
+
+# the lane to Millbrook
+[[road]]
+points = [[97, 84], [99, 100], [100, 116], [100, 129], [98, 141], [95, 158], [93, 176], [92, 188], [91, 196], [92, 216], [76, 220], [58, 226], [40, 232], [33, 232]]
+width = 2.2
+ground = "dirt"
+milestones = 80
+
+# the Saltwood path, on to Gullhaven where the Salt Road comes in
+[[road]]
+points = [[88, 203], [105, 220], [125, 245], [145, 265], [160, 280], [186, 300], [214, 320], [250, 340], [300, 352], [320, 360], [345, 370], [390, 375], [437, 355], [440, 380], [455, 418], [480, 440]]
+width = 1.2
+ground = "dirt"
+ruts = false
+
+# the Meresend path: from the clearing (and the player's door) straight south to the lane to
+# Millbrook, just above the stone bridge, so a new player's first road leads to Millbrook
+[[road]]
+points = [[25, 46], [28, 53], [31, 60], [43, 58], [60, 72], [80, 89], [99, 106]]
+width = 1.2
+ground = "dirt"
+ruts = false
+
+# the dragon path
+[[road]]
+points = [[-26, -212], [-40, -200], [-55, -214], [-68, -200], [-80, -210], [-90, -205], [-116, -205], [-122, -205]]
+width = 1.2
+ground = "dirt"
+ruts = false
+
+# Rivers are listed in flow order, from source to mouth: water runs down from the high
+# ground to the lakes, and out of them to the sea.
+
+# The Ash comes down out of Pine Marsh, north-west through the pines, and west into the lake
+# in Ashford Vale.
+[[river]]
+name = "the Ash"
+points = [[212, 175], [204, 151], [190, 139], [170, 131], [150, 129], [130, 126], [110, 121], [90, 124], [66, 120]]
+width = [3.5, 4, 4, 4.5, 4.5, 4.5, 4.5, 4.5, 5]
+
+# The Mill Brook rises under the mountains above Millbrook, runs across the meadow's north
+# corner, and down through the wood into the lake. Narrow enough to ford.
+[[river]]
+name = "the Mill Brook"
+points = [[4, 196], [16, 194], [28, 190], [38, 182], [44, 172], [47, 160], [51, 150], [54, 140], [56, 129]]
+width = [0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.5, 1.6, 1.8]
+
+[[river]]
+name = "the Alder"
+points = [[62, -266], [40, -275], [15, -280], [0, -282], [-25, -282], [-55, -275], [-80, -266], [-100, -255], [-110, -240], [-108, -220], [-100, -195], [-94, -168]]
+width = [1.6, 1.8, 1.9, 2.1, 2.3, 2.5, 2.6, 2.8, 3, 3.2, 3.3, 3.5]
+
+[[river]]
+name = "the Alder"
+points = [[-110, -146], [-135, -135], [-160, -125], [-190, -115], [-220, -105], [-245, -95], [-270, -88], [-295, -86], [-310, -88], [-328, -90]]
+width = [4.5, 4.7, 4.8, 5, 5.2, 5.3, 5.5, 5.7, 5.8, 6]
+
+[[river]]
+name = "the Wend"
+points = [[125, -128], [140, -124], [160, -120], [200, -125], [250, -126], [290, -122], [320, -120], [340, -112], [352, -95], [366, -78], [384, -60]]
+width = [1.2, 1.5, 1.8, 2, 2.3, 2.6, 2.9, 3.2, 3.4, 3.7, 4]
+
+[[river]]
+name = "the Wend"
+points = [[502, -28], [520, -48], [540, -70], [556, -92], [570, -112], [580, -127]]
+width = [5, 5.2, 5.4, 5.6, 5.8, 6]
+
+[[river]]
+name = "the Grey"
+points = [[-62, 60], [-90, 70], [-112, 92], [-135, 108], [-160, 118], [-185, 130], [-201, 138]]
+width = [5, 5.2, 5.3, 5.5, 5.7, 5.8, 6]
+
+[[bridge]]                      # the Pass over the Alder, a timber bridge on the way up
+from = [-61.9, -278.8]
+to = [-55.9, -268.4]
+kind = "wood"
+
+[[bridge]]                      # Bridge Street over the Alder, the town's stone bridge
+from = [-261, -96]
+to = [-261, -87]
+kind = "stone"
+
+[[bridge]]                      # the Old Road over the Wend, stone, by Ashford
+from = [356.3, -80.9]
+to = [362.3, -91.3]
+kind = "stone"
+
+[[bridge]]                      # the Salt Road over the Wend, where it leaves the Reedmere
+from = [520, -56]
+to = [534, -56]
+kind = "wood"
+
+[[bridge]]                      # the dragon path over the Alder, a plank footbridge
+from = [-109, -205]
+to = [-97, -205]
+kind = "wood"

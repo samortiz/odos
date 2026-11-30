@@ -1,0 +1,48 @@
+// Dunstan, an old soldier on the lake road (int_ash_dunstan): went to the wars with Sigeric's
+// sword and Godwin's mail and came back with both. Sits on the bench by his door telling the
+// children stories, and by the Ford House fire telling everyone else.
+
+import type { PersonDef } from "../../talk";
+
+export const dunstan: PersonDef = {
+  name: "Dunstan",
+  title: "old soldier",
+  ties: [{ who: "sigeric", is: "friend (his sword)" }, { who: "godwin", is: "friend (his mail)" }, { who: "wystan", is: "fought beside him once (the old soldier in Millbrook)" }, { who: "piers", is: "tells him stories" }],
+  looks: { kind: "village_elder", variant: "russet_grey" },
+  day: [
+    { from: 7, at: "int_ash_dunstan/hearth", doing: "home", sit: true },
+    { from: 9, at: "ashford/dunstan_bench", doing: "bench", wander: 0.5, acts: ["talk"] },
+    { from: 12, at: "int_ash_dunstan/supper", doing: "home", wander: 0.5 },
+    { from: 14, at: "ashford/dunstan_bench", doing: "bench", wander: 0.5, acts: ["talk"] },
+    { from: 18, at: "int_ash_inn/fire_b", doing: "inn", sit: true, acts: ["talk"] },
+    { from: 22, at: "int_ash_dunstan/dunstan_bed", sleep: true },
+  ],
+  asleep: ["...hold the ford... hold..."],
+  gifts: { love: ["mead", "kettle_hat"], like: ["@drink", "@weapons"], dislike: ["@flowers"], hint: "mead, and an old soldier's hat." },
+  talk: {
+    start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
+    nodes: {
+      cold: { say: "I've killed better than you. Move along." },
+      first: {
+        say: "Sit, sit, there's room on the bench. Dunstan. Twenty years under the banner, three sieges, and never a wound that didn't heal, thanks to Godwin's mail. Or Sigeric's sword. They'll tell you which.",
+        options: [{ text: "Tell me about the wars.", goto: "wars" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
+      },
+      hub: {
+        say: [{ if: { at: "inn" }, text: "Leofric! The good stuff for my friend." }, "Well?"],
+        options: [{ text: "Tell me about the wars.", goto: "wars" }, { text: "Any advice for a fighter?", goto: "advice" }, { text: "Do you know Wystan of Millbrook?", goto: "wystan" }, { text: "Farewell." }],
+      },
+      wars: {
+        say: "We held the ford at Harrow for three days with forty men. The enemy had two hundred and a siege engine they couldn't get across the mud. I stood in the river up to my knees with Sigeric's sword and swung till I couldn't lift it. Sigeric says the sword saved me. Godwin says the mail. I say the mud.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      advice: {
+        say: "Never fight what you can walk round. Never walk round what'll follow you. Take more potions than you think you'll need. And if it's bigger than you, and it's got friends, come home and drink about it.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      wystan: {
+        say: "Wystan! The old devil. He was at Harrow Ford, in the archers. Eleven weeks, that siege. We ate the horses. Tell him Dunstan's still alive, and still owes him a drink, and isn't going to pay it.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+    },
+  },
+};

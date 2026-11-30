@@ -1,0 +1,12 @@
+# Meadow grass: low turf clumps, with taller blades.
+generator = "grass_ground"
+
+[materials]
+grass = "grass"
+
+[params]
+undulation = 0.03     # height of the ground's gentle waves, metres
+tufts = 30            # turf clumps per square metre
+tuft_size = 0.11      # clump radius, metres (each varies by about a third)
+blades = 10           # taller blades per square metre
+blade_height = 0.13

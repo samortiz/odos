@@ -1,0 +1,21 @@
+# Cave spider: the giant spider's lesser kin, the size of a cat, hunting in swarms. Gray-brown
+# with pale spots, banded legs, and amber eyes.
+extends = "chr_004"
+body = "cave_spider"
+
+[materials]
+skin = "#4e4038"
+marking = "#c9b98f"
+band = "#7a6450"
+bristle = "#605044"
+eye = "#e8902c"         # amber glow
+
+[[parts]]
+type = "abdomen_pattern"
+material = "marking"
+style = "spots"
+
+[variants.russet]
+skin = "#5e3a2a"
+band = "#8a5a3e"
+bristle = "#6e4634"

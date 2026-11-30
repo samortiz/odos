@@ -1,0 +1,13 @@
+# Grass tuft: decoration painted into the ground, no collision.
+generator = "grass_tuft"
+decor = true
+outline = false      # blades are one pixel wide; an outline would swamp them
+
+[materials]          # generator role = palette material
+blade = "grass"
+
+[params]             # a value, or [low, high] for each seed to pick from
+blades = [9, 15]
+height = [0.2, 0.36]
+spread = [0.07, 0.13]
+lean_deg = [12, 38]
