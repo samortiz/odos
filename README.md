@@ -1,6 +1,6 @@
 # Odos
 
-Isometric action game in TypeScript + Canvas 2D (no engine), built with Vite.
+Isometric RPG in TypeScript + Canvas 2D (no engine), built with Vite.
 
 ```
 npm install
