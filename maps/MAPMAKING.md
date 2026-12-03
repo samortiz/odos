@@ -1,8 +1,8 @@
 # Making maps for Odos
 
 The rules and patterns every map follows, so a new map area can be made quickly and fit the
-rest of the island. `README.md` (Maps) is the reference for the file format; this guide is
-about how we use it: what goes where, what things are called, and how to check the result.
+rest of the island. `docs/maps.md` is the reference for the file format and the compiler; this
+guide is about how we use it: what goes where, what things are called, and how to check the result.
 
 **Keep this guide current.** When map work settles a new rule, a new pattern, a new named
 place, plant, building or label, add it here in the same change. When a rule here turns out
@@ -25,7 +25,7 @@ wrong, fix it here. The tables below are the catalogue to reuse from.
    view (M).
 6. **Build it** (section 6): towns are laid out along streets with fronts to the street.
 7. **People it** (section 7): creatures and animals with `[[spawn]]`, people in `src/people/`.
-8. **Quests** (section 8) give directions from labelled features.
+8. **Quests** (section 8, and `docs/quests.md`) give directions from labelled features.
 9. **Check it** (section 9): `npm run maps`, look at the overview and close-ups, take an
    in-game screenshot.
 10. **Update this guide** with anything new.
@@ -75,21 +75,33 @@ mountain ranges.
 **Ground materials:** `grass`, `forest_floor`, `dirt`, `sand`, `mud`, `cobbles`, `thicket`,
 `scree` (see `GROUND_SWATCHES` in `src/mapdata.ts`).
 
-**Mountains.** A range is an area with `impassable = true` and `scatter = "mountains"`. Roads
-through a range are its passes (a strip along them stays open). The foot of a range is the
-walkable ground just outside it: an area with `scatter = "rocky_foot"`. The `mountains_edge`
-rule lines the inside of the range's wall and can't be reached, so nothing to forage goes
-there.
+**Mountains.** A range is an area with `impassable = true` and `scatter = "mountains"`; how the
+compiler walls it is in `docs/maps.md`. The rules: what stops the player must be rocks they can
+see, never bare blocked scree; roads through a range are its passes; the foot of a range is the
+walkable ground just outside it, an area with `scatter = "rocky_foot"`; the `mountains` rule grows
+roseroot on the open scree, and nothing to forage goes behind the wall (`mountains_edge`,
+`mountains_massif`), which can't be reached. A range narrower than about 25 m is open scree all
+through, with no wall: make it wider, or wall it with placed boulders, if it must block. A range is
+drawn in every map it covers, so its outline must agree across shared edges.
 
 **Hills** (`[[hill]]`) raise the ground; Hillcrest sits on them.
 
 **Rivers** are listed in flow order, source first. Water runs down from the high ground to the
-lakes and out of them to the sea. Width grows downstream. Give every river a `name` ("the Ash").
+lakes and out of them to the sea. Width grows downstream. Give every river a `name` ("Ash River").
 Rivers 2 m wide or narrower are fordable creeks. A river's banks take the `river_bank` edge
 rule.
 
 **Lakes** take `lake_bank` and have a `name`. The sea is a lake named "the sea" with
-`fish = "sea"` and `scatter = "shore"`. A sea border strip uses `shore` too.
+`fish = "sea"` and `scatter = "shore"`. A sea border strip uses `shore` too. The sea's sand bank
+is 2.2 m everywhere (one width per lake); a wider beach is a sand `[[area]]` (`# a wide beach`,
+`scatter = "beach"`) hugging a stretch of coast, about 9 m deep and tapering to nothing where the
+coast reaches the map's edge, so the neighbours still agree. Gull Point, the east coast, the
+Saltwood coast and the north coast have one.
+
+**A tarn in the mountains** (Cold Tarn, `rushmere_fen_west`): the lake sits in a stony basin
+(`rocky_foot`) under the range, with two arms of the range drawn round it (each at least 25 m
+across, so the compiler walls them), and placed crags and a fell closing the open side down to
+one gap about 12 m wide. Its river leaves by a gorge of its own.
 
 **Shores:**
 
@@ -97,15 +109,15 @@ rule.
 |---|---|---|
 | River | `river_bank`: reeds, rushes, flags, meadowsweet | mud |
 | Lake | `lake_bank`: reed beds, cattails, lilies | sand |
-| Sea | `shore`: samphire at the tide line, sea kale on the shingle | sand |
+| Sea | `shore`: barnacled rocks and sea boulders from the shallows up the sand, mussel and clam beds and wrack at the tide line, samphire, sea kale, sea beet and sea holly above it | sand |
 | Swamp | the `swamp` rule (or the place's own) | mud |
 
 **Crossings.** Bridges (`[[bridge]]` in `world.toml` for world rivers) go where roads cross
-rivers; give them a comment ("the Salt Road over the Wend"). Lay a bridge along its road,
+rivers; give them a comment ("the Salt Road over the Wend River"). Lay a bridge along its road,
 centred on the crossing, long enough that both ends are on land (the river's width and about
 4 m either side; more when the road crosses at a slant). The compiler turns it to the nearest
 15 degrees and routes the road straight over it, so the road meets both ends. Stone
-(`kind = "stone"`) for towns, old roads and the lane over the Ash; timber for tracks, passes
+(`kind = "stone"`) for towns, old roads and the lane over the Ash River; timber for tracks, passes
 and footpaths. Keep buildings a few metres clear of a bridge's ends. Docks go at fishing
 places and harbours.
 
@@ -132,11 +144,12 @@ foraged plant found nowhere else**, so each place has something only it gives.
 | `crops` | sown fields | Corncockle |
 | `furrows` | ploughed fields | Fat Hen |
 | `rocky` | stony open ground | Stonecrop |
-| `rocky_foot` | the walkable foot of a mountain range | Harebells, Roseroot |
+| `rocky_foot` | the walkable foot of a mountain range | Harebells, Roseroot (roseroot also on the open scree, `mountains`) |
 | `river_bank` (edge) | river banks | Meadowsweet |
 | `lake_bank` (edge) | lake shores | White Water Lily, Yellow Pond Lily |
 | `swamp` | swamps (default for `[[swamp]]`) | Sundew |
-| `shore` (edge) | the sea's edge | Sea Kale, Samphire |
+| `shore` (edge) | the sea's edge | Sea Kale, Samphire, Sea Beet, Sea Holly; shellfish and weed: Mussel Bed, Clam Bed, Bladderwrack, Barnacled Rock (mussels, periwinkles) |
+| `beach` | wide sand above the tide (`# a wide beach` areas) | (none of its own: marram tussocks, sea boulders, wrack and sea holly) |
 | `town` | town yards and squares: weeds and grass, no trees or bushes | (none) |
 
 **Named places** each have a rule that is their biome (`base = "<rule>"`) plus a plant found
@@ -154,7 +167,7 @@ nowhere else on the island:
 | the Sallows | `sallows` (swamp) | Valerian | swamps named the Sallows |
 
 Unclaimed named places that could get a plant of their own: Greystone Pines, the Wealds, the
-Greyfells, the Crowns, the Greyspine, Grey Mere, the Reedmere, Aldermouth Fields.
+Greyfells, the Crowns, the Greyspine, Grey Lake, Wend Lake, Aldermouth Fields.
 
 **Adding a plant:**
 
@@ -184,14 +197,25 @@ Greyfells, the Crowns, the Greyspine, Grey Mere, the Reedmere, Aldermouth Fields
 - Shore plants: `water = [-0.2, 1]` at the tide line, `[2, 6]` above it.
 - Adding items to a rule reshuffles that rule's later placements on every map. That's fine;
   roads and placed things don't move.
+- **Roads stay clear.** Scatter keeps every prop off the roads (`src/scatter.ts`): a tree,
+  boulder or log stands its collision radius (a log's half-width, all along it) plus 0.8 m from
+  the road's edge, and a standing tree or bush also keeps its whole spread (half its picture's width) off it,
+  so a path through a wood is a clear ride rather than a line under the trunks. Smaller plants
+  keep 0.3 m. Only an item with `on_roads = true` may grow on a road. Props placed by hand
+  (`[[place]]`) are not moved: keep trees and rocks placed there off the road yourself.
+- **Keep paths direct.** A path or road between places runs as straight as the ground lets it.
+  Bend it only for something in the way (water, a hill, a wood's edge, a building), not to
+  wander.
 
 ---
 
 ## 5. Naming
 
-**Style.** English country names with an old ring. Features usually take "the": the Ash, the
+**Style.** English country names with an old ring. Land features usually take "the": the
 Greyspine, the Sallows, the Wealds, the Eastwold. Settlements and some woods don't: Aldermouth,
-Gullhaven, Saltwood, Hollin Wood. No modern words, and nothing undead (see section 7).
+Gullhaven, Saltwood, Hollin Wood, Crownwood. Waters are named without "the", with a kind word:
+rivers "Ash River", creeks "Millbrook Creek", lakes "Grey Lake" (not "mere"); lines may still say
+"the Ash River" or "the lake". No modern words, and nothing undead (see section 7).
 
 **Map ids and names.** Ids are snake case after the place, plus a direction when a place spans
 maps: `saltwood_east`, `gullhaven_downs_north`. The `name` reads like the label:
@@ -202,26 +226,28 @@ people will be sent to. The labels are how players find places.
 
 | Kind | Style | Labels |
 |---|---|---|
-| `town` | bold | Aldermouth, Hillcrest, Ashford, Millbrook, Gullhaven, Meresend |
-| `feature` (default) | italic | the Crowns, the Greyspine, the Greyfells, the Pass, Rushmere Fen, the Eastwold, Saltwood, Hollin Wood, Greystone Pines, Pine Marsh, the Sallows, the Wealds, Hillcrest Downs, Gullhaven Downs, Aldermouth Fields, Gull Point |
-| `water` | blue italic; rivers set `angle` to run along them | Grey Mere, the Reedmere, Glasswater, Cold Tarn, the Ash, the Mill Brook, the Alder, the Wend, the Grey |
+| `town` | bold | Aldermouth, Hillcrest, Ashford, Millbrook, Gullhaven |
+| `feature` (default) | italic | the Crowns, the Greyspine, the Greyfells, the Pass, Rushmere Fen, the Eastwold, Saltwood, Hollin Wood, Crownwood, Greystone Pines, Pine Marsh, the Sallows, the Wealds, Hillcrest Downs, Gullhaven Downs, Aldermouth Fields, Gull Point |
+| `water` | blue italic; rivers set `angle` to run along them | Grey Lake, Wend Lake, Millbrook Lake, Glasswater, Cold Tarn, Ash River, Millbrook Creek, Alder River, Wend River, Grey River |
 
 **Placing labels.**
 - Put a label at the middle of its area across all the maps it covers.
 - Put a river's label on a straight stretch, with `angle` in screen degrees along it. A
   river's screen direction is `(dx - dy, (dx + dy) / 2)` for a world step (dx, dy).
 - Labels must not overlap. Check with a screenshot of the map view.
-- Don't label small things (a bridge, a cave): give directions to them from labels instead.
+- Don't label small things (a bridge, a cave, a clearing): give directions to them from labels
+  instead.
 
 **Signposts** (`prp_156`, a fingerpost with three arms) stand where roads part, beside the
 road, with an `id` and a `sign`: what clicking it says ("Millbrook: south, over the bridge ·
-Ashford: north, by the Old Road · Meresend: back up the path"). Its arm 0 points along +x at
+Ashford: north, by the Old Road · Grey Lake: back up the path"). Its arm 0 points along +x at
 yaw 0, and a yaw Y turns it to the game angle -Y (yaw 270 points arm 0 along +y); arm 1 is
 opposite, arm 2 at 225 degrees, so it fits a path joining a road. One stands at the fork of
-the Meresend path and the Millbrook lane (`vale_01`, `fork_sign`).
+the shore path and the Millbrook lane (`vale_01`, `fork_sign`).
 
 **Places named in the world:** the roads (the North Road, the Salt Road, the Old Road, the
-Hill Road, the Pass, the Meresend path), the bridges, and the spots people's days use
+Hill Road, the Pass, the path north, the dragon path, the shore path), the bridges, the clearing at
+the top of the Pass (see section 7), and the spots people's days use
 (`[[spot]]` with a `label` for the almanac: "the square in Ashford").
 
 ---
@@ -269,8 +295,9 @@ Hill Road, the Pass, the Meresend path), the bridges, and the spots people's day
 
 **What a town needs** is in `src/towns.ts`: its map and the kinds of shop it must have
 (`SHOP_KINDS` in `src/shop.ts`). `npm run maps` prints every town's census; once a town's
-`census` is on, it fails a house without an interior, a bed nobody sleeps in, or a missing kind
-of shop. It is on for every town (Millbrook, Ashford, Hillcrest, Gullhaven, Aldermouth); turn it
+`census` is on, it fails a house without an interior, a bed nobody sleeps in, a missing kind
+of shop, or a ware every town must sell to anyone (`TOWN_WARES`: plain arrows) that nobody there
+sells. It is on for every town (Millbrook, Ashford, Hillcrest, Gullhaven, Aldermouth); turn it
 on for a new town once its people are written. Barns need no interior.
 
 **`tools/town_layout.py`** lays out the towns. Each town is a plan of streets and rows
@@ -279,7 +306,7 @@ rivers, water, docks or each other; `write` puts the plan into the map. Aldermou
 Hillcrest are laid out there. A lived-in building gets an `id` with the town's prefix (`ash_`,
 `hill_`, `ald_`, `gull_`; `PREFIX` in the tool): give a row item as `(asset, note, id)` and the
 tool writes its `id` and its `door = { to = "int_<id>" }`. Its interior is `maps/int_<id>.toml`
-(a shop: `int_ash_store`; the inn's chambers `int_ash_inn_chambers`). Aldermouth has one row north of the Alder (the square, then
+(a shop: `int_ash_store`; the inn's chambers `int_ash_inn_chambers`). Aldermouth has one row north of the Alder River (the square, then
 Quay Street's houses with the Mage's Tower at the end) and a short block south of it: six
 shops on the High Street (general store, apothecary, clothier, bakery, weaponsmith,
 armourer), six on Back Lane (butcher, tanner, healer, bowyer, herbalist, a house), five houses on Mill
@@ -291,7 +318,7 @@ Street (general store, bakery, apothecary, armourer, weaponsmith, butcher), a fi
 lake road, and twelve houses about 2 m apart; its 34 people are in `src/people/ashford/`.
 Hillcrest's houses stand 3 m apart: the Shepherd's Rest on the square, six shops up the High
 Street (general store, weaponsmith, armourer, clothier, apothecary, butcher), the bakery and the
-reeve's by the square, the watchtower, a drover, the bowyer, the beekeeper and a shepherd on
+mayor's by the square, the watchtower, a drover, the bowyer, the beekeeper and a shepherd on
 Back Lane, and four houses down the south road; its 35 people are in `src/people/hillcrest/`.
 Gullhaven, a fishing village, is placed by hand in its map: a
 mix of stone, rose-washed, ochre and thatched cottages, with fishers' shacks toward the
@@ -299,7 +326,7 @@ harbour; vary a village's houses rather than repeating one. Its houses have ids 
 interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and Osmund's boatyard
 (str_039) stand by the harbour.
 - **Lone dwellings** stand by a road or path out in the country, each with an `id`, a door and its
-  own interior (`int_<id>`): the player's own cottage at Meresend (`vale_01`, `meresend_home`,
+  own interior (`int_<id>`): the player's own cottage on the shore of Grey Lake (`vale_01`, `player_home`,
   str_001, once Thurkil the fisher's; the game starts at its door: a bed nobody owns and two empty
   chests), the charcoal hut
   (`vale_02`, str_012), the Holly Bush wayside inn (`hollin_wood`, str_024, on the Hill Road),
@@ -352,29 +379,51 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
 **A new shop or house** is a design using the building generator's shop-front options:
 `signs` with an `emblem` from `EMBLEMS` in `kit/landscape/structures.py`, `counters` with
 `wares`, `awnings`, and `dressing`. Pick wall washes and roof colours from the palette's town
-section. The sprite README's building section lists them. Build with
+section; `sprite_generator/docs/landscape.md` (structure generators) lists them. Build with
 `yaws = [0, 270, 315]`, look at the review sheet (signs and doors must read), copy the
 atlases, and add it to the table above. A new trade emblem is a flat outline added to
 `EMBLEMS`.
 
 **Doors and interiors.** A building's `door = { to = "int_…" }` leads into an interior map,
-which must exist; the interior's `[[door]]` names the `place` it comes out at. Every lived-in
+which must exist; the interior's `[[door]]` names the `place` it comes out at. **The room is
+left the way the building is entered:** a building facing `se` has its room's door on the se
+side (`x = size`), one facing `sw` on the sw side (`y = size`); one facing `s` may use either.
+`npm run maps` fails a room whose door is on the wrong side. To fix one, move its door, or
+mirror the whole room across its diagonal (swap every x and y, turn yaws 0 and 90 into each
+other, but 0 and 270 for beds, chests and hearths; swap facings se/sw, ne/nw and e/w): its walls stay on the far sides and its furniture
+keeps its place by the door. Every building's door must be reachable: `npm run maps` warns
+when the ground straight out in front of a door is blocked (a prop, water, or the building's
+own dressing). A building whose design dresses a yard in front of its door (the boatyard,
+`str_039`) blocks only its walls and the boat (`collide = "parts"` in its design), so the yard
+can be crossed to the door. Every lived-in
 building has its interior (`int_<id>`), in the towns and out in the country; a house added
 later needs one too, or the census fails it. Interiors outside a town (`int_holly_bush`,
-`int_meresend_home`) come out at their place in the country map just the same.
+`int_player_home`) come out at their place in the country map just the same.
 
 **Interiors: the checklist.** Every house is enterable and every one is laid out by hand.
 Copy `int_cottage.toml` for the shape of the file. For each:
 - **Size from the footprint.** The room is about the footprint's size: 6 or 7 for a cottage or
   shack (5 × 6, 4 × 5), 8 for a townhouse or shop (6 × 7, 6 × 8), 9 to 10 for a merchant's
-  house or the bank, 12 to 16 for an inn's taproom. Most houses are one room, beds and all;
-  an inn has its chambers upstairs as a second interior, reached by a `prp_124` stair below and
-  a `prp_125` stairhead above (as at the Millbrook Arms and the Ford House).
+  house or the bank, 12 to 16 for an inn's taproom. A one-storey house is one room, beds and
+  all; a building of two storeys or more sleeps upstairs, in a second interior reached by a
+  `prp_124` stair below (its door point just past the stair's foot) and a `prp_125` stairhead
+  above, by the upper room's door: an inn's chambers (the Millbrook Arms, the Ford House), and
+  every shop in a two-storey building (str_025, 027, 028, 032, 034, 036, 038 and the Mage's
+  Tower), whose upper room is `int_<id>_upper` with the beds and chests, the shop below.
+  Moving a bed moves its sleeper's `day` stop in `src/people/`.
 - **Walls** on the far (north-west and north-east) sides only, so the near sides never hide the
   room: `prp_014` plaster for houses, `prp_015` stone for stone buildings and cellars. Floor
   `floorboards` (houses), `flagstones` (stone halls, shops with a stone floor).
 - **A hearth** (`prp_021`) against a far wall in every home and inn; none in a bank's counting
-  room or a shed.
+  room or a shed (the player's own cottage has none).
+- **Which way furniture faces.** A bed (head), hearth (fire) and chest (lock) take yaw 0
+  against the north-west wall (x ≈ 0) or yaw 270 against the north-east wall (y ≈ 0), never
+  90 (that faces the wall). A bed or hearth stands back to its wall: its box from about 0
+  (bed at x or y 1.0 to 1.15, hearth 0.85). Every chest has an `id`, so it opens.
+- **Room to walk.** The path grid is 1 m cells, and a cell within 0.45 m of a box is shut,
+  so an aisle needs a whole clear cell: furniture boxes at least about 1.9 m apart across a
+  cell, and two pieces 1.35 m apart may still shut the way. Leave the middle open, put tables
+  and benches along a wall, and keep every bed's side, seat, counter spot and door reachable.
 - **A bed for each member** (`prp_019`, each with an `id`: `<name>_bed`), head to a wall; a
   couple shares nothing (the census allows one sleeper a bed); children's beds too. An inn's
   spare beds are let (`lets`). The census fails a bed nobody sleeps in.
@@ -388,6 +437,10 @@ Copy `int_cottage.toml` for the shape of the file. For each:
   hearth, the work spot, a seat at the table; each with a `label` ("at her loom") when it is
   what the almanac should say.
 - **The way out** on the near edge, `start` just inside it, and a `[[view]]` of the room.
+- **`npm run maps` checks the room:** it fails furniture standing in a wall or out of the room,
+  two pieces in each other, a bed, chest or hearth at yaw 90, and a chest with no `id`; it
+  warns when a bed or hearth stands more than 0.3 m out from its wall, and when a spot or door
+  cannot be walked to from the room's `start`.
 
 ---
 
@@ -404,16 +457,17 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 - **Danger by region.** Each creature kind has a tier, and so does each map; a kind may live
   only in maps of its tier or above (`exception` says why not, as for Millbrook's lone wolf).
   - Safe (`vale_03` Millbrook, `vale_01` Ashford Vale, `saltwood_west`): farm stock, deer,
-    hares, foxes, badgers, birds, ducks, otters, adders, boar; rats only at the midden (out
+    hares, foxes, badgers, birds, ducks, otters, herons, beavers, adders, boar; rats only at the midden (out
     only at night) and in the cave.
   - Moderate: the road to Ashford (`vale_02`), Ashford and the east (`wend_valley`,
-    `reedmere`, `sallows`, the Eastwold and `rushmere_fen_east` along the Hill Road,
+    `wend_lake`, `sallows`, the Eastwold and `rushmere_fen_east` along the Hill Road,
     `hollin_wood`), the south (the Saltwood, Pine Marsh, the Gullhaven downs, Gullhaven, Gull
     Point, the east coast) and Hillcrest with its downs and coast. Wolves, goblin bands,
-    brigands, spiders, cougars, mire toads, wisps.
-  - Hard (the Greyfells and `greyfells_east`, Grey Mere, the Wealds, `rushmere_fen_west`, the
+    brigands, spiders, cougars, mire toads, wisps, giant leeches.
+  - Hard (the Greyfells and `greyfells_east`, Grey Lake, the Wealds, `rushmere_fen_west`, the
     deep Eastwold): goblin chiefs, hobgoblins, the wolf chief, bears, scorpions, brigand
-    crossbowmen, the brood mother.
+    crossbowmen, the brood mother, bog lurkers (one also deep in each of the Sallows and
+    Rushmere Fen east, whose fens are hard zones; Pine Marsh is a safe marsh, with none).
   - Hardest (the Greyspine, the Crowns, the north coast, `hillcrest_downs_west`): ogres, the
     stone golem, the wyvern, the troll, the dragon.
   - The Aldermouth farmland and the city are moderate, but the woods beside the fields are
@@ -422,20 +476,48 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   their comment): a spawn `in` a zone may be of the zone's tier. Use them for a dangerous wood
   beside safer farmland or a town.
 - **Lairs** follow the plan's red stars: the Crown bandits' toll gate and the goblin warren on
-  the Pass (`greyspine_north`, D1, D2), the troll under the Pass's bridge over the Alder (D3),
-  the dragon's gate at the end of the dragon path (`greyspine`, D4), the wolf pack at the Wend
+  the path north (`greyspine_north`, D1, D2), the troll under its bridge over the Alder River (D3),
+  the dragon's gate at the end of the dragon path (`greyspine`, D4), the wolf pack at the Wend River
   spring (`greyfells_east`, D5), the brigands raiding the Hill Road (`rushmere_fen_east`, D6),
   and the giant spiders' den deep in the Eastwold (`eastwold_east`, D7).
 - **Spread wildlife by habitat**, so no map has the whole list: deer and hares on downs and in
-  woods, boar and badgers in woods, ducks and otters on water, toads, wisps and bats in fens,
-  gulls on the coast, goats and scorpions on stony ground. Ten to twenty animals a map, and a
-  group or two of monsters at most outside lairs.
-- Neutral animals keep hours. Burrowing ones need a `den` (a burrow `[[place]]` id).
+  woods, boar and badgers in woods, pheasants in woods, field margins and downs, ducks and
+  otters on water, herons wading and beavers on mere and brook banks, toads, wisps, bats and
+  giant rats on the mud of every fen (ones and twos in a safe one, packs of four to six in a
+  hard one), and in the Pine Marsh (`pine_marsh`, a gentle fen though its tier is moderate)
+  every toad, wisp, bat and rat is a spawn of one, never a `count` or `pack`, so they come at
+  the player singly, giant leeches in fens (in nearly every pool of 15 m² or more: one to a pool in a moderate
+  swamp, two or three in a hard one; spawns are put in a pool's deepest spot, found from the
+  game's own water fields), bog lurkers in the deepest of them, gulls on the coast, goats and scorpions on
+  stony ground. About twenty to thirty animals a wild map (farm stock counts in towns), and a
+  group or two of monsters at most outside lairs. Where a shore is all mountain (Grey Lake),
+  `near = "water"` finds nothing: place the water birds by hand with `at`.
+- Neutral animals keep hours. Burrowing ones need a `den` (a burrow `[[place]]` id). Dens are
+  small and camouflaged, one for each ground: `prp_118` forest den (leaf litter and moss, under a
+  root), `prp_119` grass den (an overgrown hummock), `prp_164` rock den (a gap under boulders: also
+  the adder holes and the bear's den). Use the one that matches the ground round it. Beyond the
+  placed ones, the scatter rules put a few in meadows, downs, parkland, woods and rocky ground,
+  and frightened animals bolt into any with room (docs/combat.md).
+- Giant spiders outdoors get a lair (a rock den) and three ground webs round each spawn group from
+  the game, not the map: keep their spawns on open ground with room about them (`spins` in
+  `src/defs.ts`).
 - A monster spawn can keep its own hours: `active` (day, night, twilight, always) over its
   kind's, and `vanishes = true` to be gone out of them rather than resting (it finishes a
   fight first). Millbrook's midden rats are out only at night.
+- A spawn with `after = "<world flag>"` is not there until the flag is set (a quest's end sets
+  one): the rats and bats move into the cave under the Greyfells only once its spiders are
+  cleared (`cave_cleared`), so a new character's first fight is the four spiders alone, spread about the chamber.
 - Monsters keep off roads (unless they waylay them), 30 m from the start and 35 m from
   buildings; the tool sees to it.
+- **The clearing at the top of the Pass** (`greyspine`, about [133, 22]): dirt and gravel in the
+  middle of the Greyspine, where three ways meet: the Pass up from the south-east, the path north
+  over the Alder River to the North Road and Aldermouth, and the dragon path west down a valley
+  the range closes round, ending at the dragon's gate (`dragon_gate`, the only way in: a block of
+  the range seals the valley's west end behind it). Three dead-end cave mouths (`str_006`, places
+  `ambush_cave_1..3`) stand round its far side, and a spot `clearing_middle` marks its middle: the
+  goblin ambush uses them: `[[ambush]] pass_clearing` posts a goblin sentry in the middle; once he
+  sees you (or is struck), three goblins, two swordsmen, an archer, a hobgoblin and two trolls come
+  out of the caves in turn and close in from every side (docs/combat.md; format in docs/maps.md).
 
 **People.** Each named person is a file in `src/people/`:
 - `looks`, and `ties` (family, neighbours).
@@ -473,7 +555,8 @@ write:
 - **Shop** (if they keep one): `kinds` (SHOP_KINDS in `src/shop.ts`: what the census counts),
   wares (some kept for friends, `opinion`), what they buy, and what they say. An innkeeper
   uses `innOptions` and `innNodes` (`src/people/inn.ts`) and `lets` a bed. Recipes for sale are
-  `recipe_<dish or potion>` items, read like scrolls.
+  `recipe_<dish or potion>` items, read like scrolls. Someone who keeps the bank's strongbox
+  answers with `bank: true` (docs/people.md, Banks).
 - **Gifts:** `love`, `like`, `dislike` and `refuse`, with a `hint`; something in their lines
   tells the player one of them (`tastes`).
 - **Lines:** a first meeting, a hub that changes with the hour and `at` (what their day has
@@ -487,31 +570,14 @@ write:
 
 ## 8. Quests
 
-Quests are in `src/quests.ts`; conversations move them on with the `quest` effect.
+How to write quests (directions from labelled features, compass directions as on the map view,
+danger and level, the beast living where the text says, `lairsIn`) is in `docs/quests.md`; each
+town's quests are in `docs/world.md`. The rule that belongs to the maps:
 
-- **The first quest leads to Millbrook.** A new game starts at the player's door at Meresend
-  with "Down to Millbrook" (`millbrook`): the Meresend path runs south from the door straight
-  to the Millbrook lane above the stone bridge, so the first road a new player follows goes to
-  the starting town, not up the Old Road to Ashford. Keep that path's line if `vale_01` changes.
-- **Directions use labelled features.** Every place a quest sends the player is either
-  labelled on the map view or described from labels: "the bridge over the Ash, north-east of
-  Millbrook on the way to Meresend"; "the cave under the Greyfells, west of Millbrook where the
-  lane runs out". If a quest needs a place the map doesn't show, label the major feature it's
-  near, or name it from one. Don't label the small place itself.
-- **Compass directions are as on the map view:** north is up on screen. Measure them from the
-  labelled place to the target with the screen projection, not from the world axes.
-- **Keep the quest text and its people's lines saying the same thing.** If a quest's
-  directions change, change the giver's lines too (Aldous, Bram, Hedda and so on).
-- **Danger and level.** A quest sends the player no further than its giver's region's tier,
-  or one past it: Millbrook's are starters in safe country; Ashford's, Gullhaven's and
-  Hillcrest's mostly moderate, with one or two into hard country; Aldermouth's are the hardest.
-  A quest into country harder than the player is ready for is offered only from a level (the
-  `level` condition on the accepting answer, with a line telling them to come back), as
-  Ealdred's Wend spring (4), Edric's Crown bandits (5) and Aldermouth's (5 to 9: the dragon).
-- **The quest's beast must live where it says.** A `kill` step counts a kind (and its kin:
-  goblins for `goblin`, the wolf chief for `wolf`): check `maps/creatures.toml` puts that kind
-  in the map and area the text names, or fix it to a fixed point (`at`, as Aylmer's bear).
-- **Quests by town** are listed in README.md (each town's section).
+- **The first road leads to Millbrook.** A new game starts at the player's door on the shore of Grey Lake,
+  with no quest: the shore path runs south from the door straight to the Millbrook lane
+  above the stone bridge, so the first road a new player follows goes to the starting town,
+  not up the Old Road to Ashford. Keep that path's line if `vale_01` changes.
 
 ---
 
@@ -537,7 +603,7 @@ Look for:
 
 ## 10. Known gaps
 
-- Fishing lines (Edwin, Wystan, Gilbert) still describe the old geography: "Ashford lake", and
-  "the Ash mouth" where the river meets the sea. On the island the Ash ends in the small lake
-  by Millbrook, and only the Grey reaches the sea.
+- Fishing lines (Edwin, Wystan, Gilbert) still describe the old geography:
+  "the Ash mouth" where the river meets the sea. On the island the Ash River ends in the small lake
+  by Millbrook, and only the Grey River reaches the sea.
 - Nobody has played the towns' quests or the travellers' rounds through yet (TODO-odos.md).

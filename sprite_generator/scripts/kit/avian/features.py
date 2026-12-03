@@ -59,11 +59,14 @@ def part_comb(bird, spec):
 
 @part("crest")
 def part_crest(bird, spec):
-    """A short raised crest of feathers on the crown, as on a lark."""
+    """A short raised crest of feathers on the crown, as on a lark. back_deg lays it back
+    from upright toward the nape (a heron's plume trails behind the head at about 75)."""
     b, hr = bird.b, bird.body["head_radius"]
     head = bird.joints["head"]
     length = hr * spec.get("length", 0.8)
-    segment(b, head, (0, -hr * 0.1, hr * 0.75), (0, hr * 0.45, hr * 0.75 + length), hr * 0.32, hr * 0.05,
+    back = math.radians(spec.get("back_deg", 0))
+    tip = (0, hr * 0.45 + length * math.sin(back), hr * 0.75 + length * math.cos(back))
+    segment(b, head, (0, -hr * 0.1, hr * 0.75), tip, hr * 0.32, hr * 0.05,
             spec.get("material", "skin"), 0.45)
 
 

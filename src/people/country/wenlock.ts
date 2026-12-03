@@ -18,7 +18,7 @@ export const wenlock: PersonDef = {
     [{ from: 6, at: "ashford/well", doing: "ashford", wander: 2, acts: ["talk"] }, { from: 18, at: "int_ash_inn/corner", doing: "inn", wander: 0.5, acts: ["talk"] }, { from: 21, at: "int_ash_inn_chambers/wenlock_bed", sleep: true }],
   ],
   asleep: ["...Saint Brannoc, bring her home..."],
-  gifts: { love: ["dish_pottage", "sea_pinks"], like: ["@flowers", "@food"], dislike: ["@weapons", "@trophies"], hint: "sea pinks, for the well, and a bowl of green pottage." },
+  gifts: { love: ["green_pottage", "sea_pinks"], like: ["@flowers", "@food"], dislike: ["@weapons", "@trophies"], hint: "sea pinks, for the well, and a bowl of green pottage." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

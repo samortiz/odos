@@ -65,43 +65,116 @@ scatter = "clearing"
 
 [[spawn]]                       # the giant spiders' den, deep in the Eastwold (plan D7): a brood mother and her swarm
 kind = "brood_mother"
-at = [29.5, 125.3]
+at = [61.3, 114.6]
 spread = 1
 pack = "web_hollow"
 
 [[spawn]]
 kind = "cave_spider"
 count = 5
-at = [29.5, 125.3]
+at = [61.3, 114.6]
 spread = 3
 pack = "web_hollow"
 
 [[spawn]]
 kind = "spider"
 count = 2
-at = [29.5, 125.3]
+at = [61.3, 114.6]
 spread = 3
 pack = "web_hollow"
 
 [[spawn]]
 kind = "brown_bear"
-at = [57.4, 50.9]
+at = [56.4, 50.9]
 spread = 1
 
 [[spawn]]
 kind = "red_deer_hind"
 count = 3
-at = [99.2, 147.8]
+at = [8.3, 149.2]
 spread = 4
 
 [[spawn]]
 kind = "wild_boar"
 count = 3
-at = [9.1, 80.1]
+at = [8.5, 86.4]
 spread = 3
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [96.7, 92.9]
+at = [118.7, 143.3]
 spread = 6
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [83.8, 81.2]
+spread = 1
+
+[[spawn]]
+kind = "badger"
+at = [52.7, 65.5]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 2
+at = [67.3, 151.7]
+spread = 6
+
+[[spawn]]
+kind = "red_fox"
+at = [20.6, 119.7]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [15.3, 31.2]
+spread = 8
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [88.5, 125.5]
+spread = 3
+pack = "eastwold_east_fill0"
+
+[[spawn]]
+kind = "goblin_archer"
+at = [89.7, 126.3]
+spread = 2
+pack = "eastwold_east_fill0"
+
+[[spawn]]
+kind = "spider"
+count = 2
+at = [69.5, 145.5]
+spread = 3
+pack = "eastwold_east_fill1"
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [37.5, 146.5]
+spread = 4
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [31.5, 53.5]
+spread = 2.5
+pack = "eastwold_east_fill3"
+
+[[spawn]]
+kind = "brigand_crossbow"
+at = [32.7, 54.3]
+spread = 2
+pack = "eastwold_east_fill3"
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [108.5, 108.5]
+spread = 3
+pack = "eastwold_east_fill4"

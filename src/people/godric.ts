@@ -29,10 +29,10 @@ export const godric: PersonDef = {
     ],
     // The axe comes with a lesson first (the "offer" node).
     sells: [{ item: "felling_axe", price: 150, if: { knows: ["woodcutting", true] } }],
-    buys: buys(["firewood", "timber", "yew_stave"]),
+    buys: buys(["firewood", "sound_timber", "yew_stave"]),
   },
   gifts: {
-    love: ["dish_roast", "mead", "meat_pie", "beef", "prime_beef"],
+    love: ["herb_roast_meat", "flask_of_mead", "mutton_pie", "beef", "prime_beef"],
     like: ["@food", "@drink", "@meat"],
     dislike: ["@wood"],
     say: {
@@ -104,12 +104,12 @@ export const godric: PersonDef = {
         ],
         options: [
           { text: "Buy the felling axe and learn", buy: { item: "felling_axe", price: 150 }, do: { teach: "woodcutting", opinion: 4 }, goto: "lesson" },
-          { text: "Teach me with my own axe (15 copper)", if: { tool: "axe", coins: 15 }, do: { coins: -15, teach: "woodcutting", opinion: 2 }, goto: "lesson" },
+          { text: "Teach me with my own axe", if: { tool: "axe", coins: 15 }, do: { coins: -15, teach: "woodcutting", opinion: 2 }, goto: "lesson" },
           { text: "Not now.", goto: "hub" },
         ],
       },
       lesson: {
-        say: "Pick your tree, stand square to it, and let the axe do the work. You'll get firewood at first and not much else. When you know your trees you'll find sound timber in them, and a yew, if you're good, will give you staves for bows. Each tree gives a few loads before you should leave it be.",
+        say: "Axe in your hand, not hung on your belt: with empty hands you'll only be picking at the bark like a forager. Pick your tree, stand square to it, and let the axe do the work. You'll get firewood at first and not much else. When you know your trees you'll find sound timber in them, and a yew, if you're good, will give you staves for bows. Each tree gives a few loads before you should leave it be.",
         options: [{ text: "My thanks.", do: { opinion: 3 }, goto: "hub" }],
       },
       tips: {

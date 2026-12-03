@@ -22,6 +22,9 @@ export interface QuestStep {
   where?: string[];
   /** For a step that brings something a creature carries: the kind whose lairs to mark. */
   lair?: string;
+  /** The maps whose lairs are meant (map ids), when the quest names where the creatures are:
+   *  otherwise the nearest lairs to the giver are marked, which may be some other band. */
+  lairsIn?: string[];
 }
 
 export interface QuestDef {
@@ -36,29 +39,18 @@ export interface QuestDef {
 }
 
 export const QUESTS: Record<string, QuestDef> = {
-  // The first quest, given when a new game begins (Game.newGame): it sends the player down the
-  // Meresend path to Millbrook, the starting town, rather than off up the Old Road to Ashford.
-  millbrook: {
-    title: "Down to Millbrook",
-    giver: "Your own good sense",
-    steps: {
-      go: {
-        text: "You have taken the old fisher's cottage at Meresend, on Grey Mere, alone at the end of the mere. Millbrook is the place to begin: follow the path south from your door to the lane, cross the stone bridge over the Ash, and keep on south. Maud keeps the Millbrook Arms, the stone hall on the square; she knows everyone, and who has work.",
-      },
-    },
-    done: "You walked down to Millbrook and Maud made you welcome at the Arms, and told you who in the village has work.",
-  },
   cave: {
     title: "Spiders in the Cave",
-    giver: "Aldous, reeve of Millbrook",
+    giver: "Aldous, mayor of Millbrook",
     steps: {
       kill: {
-        text: "Cave spiders have swarmed in the cave under the Greyfells, west of Millbrook where the lane runs out, and the children dare each other to go in. Kill five of them, then go back to Aldous in the square.",
-        kill: ["cave_spider", 5],
+        text: "Four cave spiders have made a nest in the cave under the Greyfells, west of Millbrook where the lane runs out, and the children dare each other to go in. Kill all four, then go back to Aldous in Millbrook square.",
+        kill: ["cave_spider", 4],
+        lairsIn: ["int_cave"],
         label: "Cave spiders slain",
       },
     },
-    done: "You cleared the cave spiders out of the cave under the Greyfells, and Aldous paid you from the reeve's box.",
+    done: "You cleared the cave spiders out of the cave under the Greyfells, and Aldous paid you from the mayor's box and gave you the village's old sword from the mayor's chest.",
   },
   stone: {
     title: "The Boundary Stone",
@@ -75,7 +67,7 @@ export const QUESTS: Record<string, QuestDef> = {
     steps: {
       find: {
         text: "Annot's brother Tom camped in the cave under the Greyfells, west of Millbrook, and left their dead father's silver-rimmed drinking horn there when the spiders ran him off. Find it before Maud notices it is gone, and bring it to Annot.",
-        bring: ["drinking_horn", 1],
+        bring: ["silver_rimmed_horn", 1],
         label: "Horn found",
         where: ["int_cave/cave_camp"],
       },
@@ -84,23 +76,25 @@ export const QUESTS: Record<string, QuestDef> = {
   },
   flock: {
     title: "A Wolf at the Flock",
-    giver: "Aldous, reeve of Millbrook",
+    giver: "Aldous, mayor of Millbrook",
     steps: {
       kill: {
-        text: "A lone wolf has been at the sheep on the meadow south-east of Millbrook, taking a lamb at dusk and slinking off into the trees. Kill it, then tell Aldous: in the square by day, at the Arms of an evening.",
+        text: "A lone wolf has been at the sheep on the meadow south-west of Millbrook, taking a lamb at dusk and slinking off into the trees. Kill it, then tell Aldous: in Millbrook square by day, at the Arms of an evening.",
         kill: ["wolf", 1],
         label: "Wolf slain",
+        lairsIn: ["vale_03"],
       },
     },
-    done: "You killed the lone wolf that was taking Millbrook's lambs, and Aldous paid you from the reeve's box.",
+    done: "You killed the lone wolf that was taking Millbrook's lambs, and Aldous paid you from the mayor's box.",
   },
   rats: {
     title: "Rats at the Midden",
     giver: "Bram, farmer of Millbrook",
     steps: {
       kill: {
-        text: "Rats as big as cats are at the midden behind Millbrook's barn, and getting into Bram's feed. They come out only after dark. Kill four of them, then tell Bram: with his pigs below the barn by day, at the Arms of an evening. Mind their bites: rats carry filth fever.",
-        kill: ["giant_rat", 4],
+        text: "Rats as big as cats are at the midden behind Millbrook's barn, and getting into Bram's feed. They come out only after dark. Kill three of them, then tell Bram: with his pigs below the barn by day, at the Arms of an evening. Mind their bites: rats carry filth fever.",
+        kill: ["giant_rat", 3],
+        lairsIn: ["vale_03"],
         label: "Rats slain",
       },
     },
@@ -124,9 +118,10 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Wystan, by the hearth in the Millbrook Arms (from one in the afternoon)",
     steps: {
       kill: {
-        text: "Old Wystan wants the pack that runs in Greystone Pines, east over the Ash, thinned: five wolves, the torn-eared grey among them, or near enough. Then come back and tell him over an ale.",
-        kill: ["wolf", 5],
+        text: "Old Wystan wants the pack that runs in Greystone Pines, east over the Ash River, thinned: three wolves, the torn-eared grey among them, or near enough. Then come back and tell him over an ale.",
+        kill: ["wolf", 3],
         label: "Wolves slain",
+        lairsIn: ["vale_02"],
       },
     },
     done: "You thinned the wolves in the Pines, and Wystan gave you his old kettle hat from the wars.",
@@ -148,6 +143,7 @@ export const QUESTS: Record<string, QuestDef> = {
       kill: {
         text: "Brigands camp off the Old Road in Greystone Pines, west of Ashford, and rob the carts before they ever reach Wulfstan's bridge. Kill three of them, then tell Wulfstan: at the bridge by day, at the Ford House of an evening.",
         kill: ["brigand", 3],
+        lairsIn: ["vale_02"],
         label: "Brigands slain",
       },
     },
@@ -158,8 +154,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Cola, shepherd of Ashford",
     steps: {
       kill: {
-        text: "Wolves come down out of the Eastwold into the Wend valley, north of Ashford, and Cola has lost three ewes this month. Kill three wolves, then tell Cola: with his flock on the downs east of the town by day, at the Ford House of an evening.",
+        text: "Wolves come down off Rushmere Fen into the Wend valley, north of Ashford, and Cola has lost three ewes this month. Kill three wolves, then tell Cola: with his flock on the downs east of the town by day, at the Ford House of an evening.",
         kill: ["wolf", 3],
+        lairsIn: ["wend_valley"],
         label: "Wolves slain",
       },
     },
@@ -183,14 +180,15 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Gytha, fishwife of Ashford",
     steps: {
       kill: {
-        text: "Mire toads have come up out of the Sallows, the marsh south of Reedmere, and they are eating Gytha's man Alnoth out of his eel-grounds. Kill three, then tell Gytha at her counter on the lake road.",
+        text: "Mire toads have come up out of the Sallows, the marsh south of Wend Lake, and they are eating Gytha's man Alnoth out of his eel-grounds. Kill three, then tell Gytha at her counter on the lake road.",
         kill: ["mire_toad", 3],
+        lairsIn: ["sallows"],
         label: "Toads slain",
       },
     },
     done: "You killed the toads in the Sallows, and Gytha sells to you at a friend's price now.",
   },
-  hilda_letter: {
+  hildas_letter: {
     title: "A Letter for Hedda",
     giver: "Hilda, spinner of Ashford",
     steps: {
@@ -201,11 +199,12 @@ export const QUESTS: Record<string, QuestDef> = {
   },
   wend_spring: {
     title: "The Pack at the Wend Spring",
-    giver: "Ealdred, reeve of Ashford",
+    giver: "Ealdred, mayor of Ashford",
     steps: {
       kill: {
         text: "A great pack lairs at the Wend spring, up in the Greyfells north-west of Ashford where the Pass climbs toward the Greyspine, led by a wolf bigger than any Ealdred has seen. It is hard country. Kill the pack's leader, then tell Ealdred: at the moot hall by day, at the Ford House of an evening.",
         kill: ["wolf_chief", 1],
+        lairsIn: ["greyfells_east"],
         label: "Pack leader slain",
       },
     },
@@ -219,6 +218,7 @@ export const QUESTS: Record<string, QuestDef> = {
       kill: {
         text: "Goblins out of the Saltwood have been raiding the fish-racks and the boats drawn up on the shingle along the coast west of Gullhaven. Kill three of them, then tell Bryce: on the docks by day, at the Gull of an evening.",
         kill: ["goblin", 3],
+        lairsIn: ["saltwood_coast"],
         label: "Goblins slain",
       },
     },
@@ -229,7 +229,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Thora, a fisherman's wife of Gullhaven",
     steps: {
       bring: {
-        text: "Ulf is taking the boat out to the deep water off Gull Point, and Thora wants sea pinks for the sill, to bring him home: the old charm. Thrift grows on the salt downs above Gullhaven and nowhere else. Pick four and bring them to her, at her door on the north side of the square.",
+        text: "Ulf is taking the boat out to the deep water off Gull Point, and Thora wants sea pinks for the sill, to bring him home: the old charm. Thrift grows on Gullhaven Downs, the salt downs north-east of the village, and nowhere else. Pick four and bring them to her, at her door just east of Gullhaven square.",
         bring: ["sea_pinks", 4],
         where: ["gullhaven_downs_south"],
         label: "Sea pinks",
@@ -242,8 +242,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Ulf, fisherman of Gullhaven",
     steps: {
       kill: {
-        text: "Ulf's boy Ketil followed a stray dog into the Saltwood west of the village and came out white and shaking: giant spiders, nesting deep in the wood toward the south coast. Kill three, then tell Ulf: on the docks by day, at the Gull of an evening.",
+        text: "Ulf's boy Ketil followed a stray dog into the Saltwood, north-west of the village, and came out white and shaking: giant spiders, nesting deep in the wood toward the south-west coast. Kill three, then tell Ulf: on the docks by day, at the Gull of an evening.",
         kill: ["spider", 3],
+        lairsIn: ["saltwood", "saltwood_east", "saltwood_south"],
         label: "Spiders slain",
       },
     },
@@ -254,8 +255,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Wilfred, shepherd of Gullhaven",
     steps: {
       kill: {
-        text: "A pair of wolves has been at Wilfred's flock on the downs south of the Salt Road. Kill them both, then tell Wilfred: with his sheep on the downs above the village by day, at the Gull of an evening.",
+        text: "A pair of wolves has been at Wilfred's flock on Gullhaven Downs, between the village and Gull Point. Kill them both, then tell Wilfred: with his sheep on the downs above the village by day, at the Gull of an evening.",
         kill: ["wolf", 2],
+        lairsIn: ["gullhaven_downs_south"],
         label: "Wolves slain",
       },
     },
@@ -267,7 +269,7 @@ export const QUESTS: Record<string, QuestDef> = {
     steps: {
       bring: {
         text: "Osmund has a new boat on the stocks for Ulf and no sound timber left for her keel. Bring him four lengths of sound timber (a woodcutter's), at his boatyard by the harbour.",
-        bring: ["timber", 4],
+        bring: ["sound_timber", 4],
         label: "Sound timber",
       },
     },
@@ -279,8 +281,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Rowena, who keeps the store in Hillcrest",
     steps: {
       kill: {
-        text: "A brigand camp by the Rushmere fen, south-west of Hillcrest where the Hill Road skirts the fen, robs the carts bringing Rowena's stock up from Ashford. Kill four of them, then tell Rowena at her counter on the High Street.",
+        text: "A brigand camp south of Hillcrest, where the Hill Road runs between Rushmere Fen and the Eastwold, robs the carts bringing Rowena's stock up from Ashford. Kill four of them, then tell Rowena at her counter on the High Street.",
         kill: ["brigand", 4],
+        lairsIn: ["rushmere_fen_east"],
         label: "Brigands slain",
       },
     },
@@ -291,8 +294,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Wybert, forester of Hillcrest",
     steps: {
       kill: {
-        text: "A pack runs in Hollin Wood, south of Hillcrest where the Hill Road and the North Road meet, and has taken to following travellers. Kill three of them, then tell Wybert: in his cottage on the south road, or at the Shepherd's Rest of an evening.",
+        text: "A pack runs in Hollin Wood, south-west of Hillcrest along the North Road, and has taken to following travellers. Kill three of them, then tell Wybert: in his cottage on the south road, or at the Shepherd's Rest of an evening.",
         kill: ["wolf", 3],
+        lairsIn: ["hollin_wood"],
         label: "Wolves slain",
       },
     },
@@ -311,24 +315,25 @@ export const QUESTS: Record<string, QuestDef> = {
     done: "You brought Ailward yew, and he made you a bow from the best of it.",
   },
   downs_hobgoblins: {
-    title: "Hobgoblins on the West Downs",
+    title: "Hobgoblins on the Downs",
     giver: "Leofwine, shepherd of Hillcrest",
     steps: {
       kill: {
-        text: "Hobgoblins have come over the downs from the Crowns, west of Hillcrest, and they kill sheep for sport. It is hard country, close under the mountains. Kill three of them, then tell Leofwine: with his flock east of the town by day, at the Shepherd's Rest of an evening.",
+        text: "Hobgoblins have come onto Hillcrest Downs, north of the town, and they kill sheep for sport. It is hard country, far out on the downs, and they wear mail. Kill three of them, then tell Leofwine: with his flock east of the town by day, at the Shepherd's Rest of an evening.",
         kill: ["hobgoblin", 3],
+        lairsIn: ["hillcrest_downs_west"],
         label: "Hobgoblins slain",
       },
     },
-    done: "You killed the hobgoblins raiding the west downs, and Hillcrest's shepherds drank your health for a week.",
+    done: "You killed the hobgoblins raiding Hillcrest Downs, and Hillcrest's shepherds drank your health for a week.",
   },
-  brood_eye: {
+  brood_mothers_eye: {
     title: "The Brood Mother's Eye",
     giver: "Gisela, apothecary of Hillcrest",
     steps: {
       bring: {
         text: "Gisela wants a brood mother's eye for her father Oswin's failing sight: the old cure, if it works at all. A brood mother keeps a den of giant spiders deep in the Eastwold, east of the Hill Road. It is hard country. Bring her one eye, at her shop on the High Street.",
-        bring: ["brood_eye", 1],
+        bring: ["brood_mothers_eye", 1],
         label: "Brood mother's eye",
         lair: "brood_mother",
       },
@@ -340,26 +345,29 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Captain Edric of the Hillcrest watch",
     steps: {
       kill: {
-        text: "The Crown bandits keep a toll gate on the North Road where it crosses the top of the Pass, under the Crowns, south-west of Hillcrest. Their crossbowmen have killed two of Edric's watch. It is the hardest country on the island. Kill three of their crossbowmen, then report to Edric at the watchtower on the crest.",
+        text: "The Crown bandits keep a toll gate on the North Road under the Crowns, west of Hillcrest past Crownwood. Their crossbowmen have killed two of Edric's watch. It is the hardest country on the island. Kill three of their crossbowmen, then report to Edric at the watchtower on the crest.",
         kill: ["brigand_crossbow", 3],
+        lairsIn: ["greyspine_north"],
         label: "Crossbowmen slain",
       },
     },
-    done: "You broke the Crown bandits' crossbowmen at the top of the Pass, and Edric gave you the watch's thanks and a steel helm.",
+    done: "You broke the Crown bandits' crossbowmen at their toll gate under the Crowns, and Edric gave you the watch's thanks and a steel helm.",
   },
   // ---- Aldermouth ---------------------------------------------------------------------------
   open_pass: {
     title: "Open the Pass",
-    giver: "Aethelstan, port-reeve of Aldermouth",
+    giver: "Aethelstan, mayor of Aldermouth",
     steps: {
       troll: {
-        text: "The Pass over the Greyspine has been shut a year: a troll lairs under the bridge where it crosses the Alder, south-east of Aldermouth up the North Road and over the top. Kill it (it fears fire, the tales say), then report to Aethelstan: at his house on Quay Street by day, the Anchor of an evening.",
+        text: "The Pass over the Greyspine has been shut a year: a troll lairs under the bridge where the way up to the clearing at the top of the Pass crosses the Alder River, south of the North Road, east of Aldermouth. Kill it (it fears fire, the tales say), then report to Aethelstan: at his house on Quay Street by day, the Anchor of an evening.",
         kill: ["troll", 1],
+        lairsIn: ["greyspine_north"],
         label: "Troll slain",
       },
       warren: {
-        text: "The troll is dead. Now the goblin warren that waylays the Pass, near the top where the Pass meets the North Road: kill its chief, and the band will scatter. Then tell Aethelstan.",
+        text: "The troll is dead. Now the goblin warren that waylays the Pass, where the way up from the clearing at the top of the Pass meets the North Road: kill its chief, and the band will scatter. Then tell Aethelstan.",
         kill: ["goblin_chief", 1],
+        lairsIn: ["greyspine_north"],
         label: "Goblin chief slain",
       },
     },
@@ -372,6 +380,7 @@ export const QUESTS: Record<string, QuestDef> = {
       kill: {
         text: "A wyvern nests on the crags under the Crowns, east of the Aldermouth fields, and takes cattle from the farms. It fights on the ground, and when hurt it flies, and stings. Kill it, then report to Wymar at the harbour watchtower.",
         kill: ["wyvern", 1],
+        lairsIn: ["crowns_east"],
         label: "Wyvern slain",
       },
     },
@@ -384,6 +393,7 @@ export const QUESTS: Record<string, QuestDef> = {
       kill: {
         text: "A stone golem stands guard on the Crowns, as it has since before Aldermouth was built, and kills whoever comes near. Bartholomew wants to know what it guards, and swears it can be broken: steel only chips it; crushing blows tell. Break it, then tell him at his shop on the High Street.",
         kill: ["stone_golem", 1],
+        lairsIn: ["crowns"],
         label: "Golem broken",
       },
     },
@@ -394,8 +404,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Sweyn, fisherman of Aldermouth",
     steps: {
       kill: {
-        text: "An ogre lairs on the lonely north coast, north-east of Aldermouth past the fields, and smashes the boats the fishermen draw up there. A great wolf pack runs there too. Kill the ogre, then tell Sweyn at Bertrade's, by the harbour.",
+        text: "An ogre lairs on the lonely north coast, east of Aldermouth past the Crowns, north of Crownwood, and smashes the boats the fishermen draw up there. A great wolf pack runs there too. Kill the ogre, then tell Sweyn at Bertrade's, by the harbour.",
         kill: ["ogre", 1],
+        lairsIn: ["north_coast"],
         label: "Ogre slain",
       },
     },
@@ -406,8 +417,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Aelfgifu, the mage of Aldermouth",
     steps: {
       kill: {
-        text: "A dragon lies in the Burnt Hall, a dwarf hall under the Greyspine. Its gate is at the end of the dragon path, which leaves the Pass west over a footbridge across the Alder. It breathes fire: keep stone between you and it, and water puts out a burning cloak. Kill it, then tell Aelfgifu in the Mage's Tower. The dwarf-king's crown is said to lie in its hoard.",
+        text: "A dragon lies in the Burnt Hall, a dwarf hall under the Greyspine. Its gate is at the end of the dragon path, which runs west from the clearing at the top of the Pass, down a valley the mountains close round. It breathes fire: keep stone between you and it, and water puts out a burning cloak. Kill it, then tell Aelfgifu in the Mage's Tower. The dwarf-king's crown is said to lie in its hoard.",
         kill: ["dragon", 1],
+        lairsIn: ["int_dragon_lair"],
         label: "Dragon slain",
       },
     },
@@ -431,18 +443,19 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Aylmer, farmer in the Aldermouth fields",
     steps: {
       kill: {
-        text: "A brown bear lives in the pines at the foot of the mountains, above Aylmer's farm in the Aldermouth fields north of the city, and has taken two of his pigs. Kill it, then tell Aylmer at his farm.",
+        text: "A brown bear lives in the pines at the foot of the mountains, east of Aylmer's farm in the Aldermouth fields north-east of the city, and has taken two of his pigs. Kill it, then tell Aylmer at his farm.",
         kill: ["brown_bear", 1],
+        lairsIn: ["aldermouth_fields_east"],
         label: "Bear slain",
       },
     },
-    done: "You killed the bear above Aylmer's farm, and his children sleep sound again.",
+    done: "You killed the bear east of Aylmer's farm, and his children sleep sound again.",
   },
   bounty: {
     title: "Goblin Ears",
     giver: "Aldous, in Millbrook square",
     standing: true,
-    steps: { open: { text: "Aldous pays a bounty on goblin ears, five copper apiece: he is in Millbrook square by day and at the Arms of an evening. Goblins come down out of Greystone Pines, east over the Ash." } },
+    steps: { open: { text: "Aldous pays a bounty on goblin ears, five copper apiece: he is in Millbrook square by day and at the Arms of an evening. Goblins come down out of Greystone Pines, east over the Ash River." } },
   },
   silk: {
     title: "Thread for a Weaver",
@@ -462,4 +475,7 @@ export const QUESTS: Record<string, QuestDef> = {
 export interface QuestState {
   step: string;
   since?: number;
+  /** Abandoned by the player: out of the quest log and off the map until taken up again from
+   *  the almanac (or carried on in a conversation, which takes it up again). */
+  dropped?: boolean;
 }

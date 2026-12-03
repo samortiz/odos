@@ -1,15 +1,17 @@
-// The character panel on the right of the screen: portrait, worn gear, level, HP, attack,
-// defence, purse, and tabs for the bag, quests and the party. Plain DOM beside the game canvas. Each section is
-// redrawn only when what it shows changes.
+// The book's Bag and Party pages (book.ts). Bag: the character sheet (portrait, worn gear,
+// level, HP, attack, defence, purse) beside the bag, and an open chest or a companion's kit beside
+// that. Party: a card for each companion. Plain DOM; each section is redrawn only when what it
+// shows changes.
 //
-// Bag: click an item to wear it (or eat / drink it), right-click to drop it on the ground, drag to
-// move it or onto a gear slot. Gear: click a slot to take the item off.
-// An open chest shows below the bag: click an item in it to take it, click a bag item to put
+// Bag: click an item to wear it (or eat / drink it; arrows: shoot these next), right-click to
+// set it down on the map where the player then clicks (Shift: at their feet), drag to move it
+// or onto a gear slot. Gear: click a slot to take the item off.
+// An open chest shows beside the bag: click an item in it to take it, click a bag item to put
 // it in, or drag between the chest, the bag and the gear slots.
 //
 // Party: the people travelling with the player (party.ts), their health, mood, wages and
 // requests, and buttons to pay them, part ways, or open their gear and bag. An open kit shows
-// below the bag like a chest: click a bag item to give it, click theirs to take it back (they
+// beside the bag like a chest: click a bag item to give it, click theirs to take it back (they
 // mind), drag within it to change what they wear.
 
 import "./panel.css";
@@ -26,7 +28,7 @@ import { teachRecipe } from "./recipes";
 import { ITEM_DRAG } from "./hotbar";
 import { SPELLS } from "./magic";
 import {
-  type Hero, ITEMS, type Note, POUCH_ONLY, SLOT_NAMES, type Slot, type Stack, coinText, levelNeed,
+  BAG_EXTRA_MAX, type Hero, ITEMS, fitsSlot, type Note, POUCH_ONLY, SLOT_NAMES, type Slot, type Stack, coinText, levelNeed,
   splitCoins, transfer,
 } from "./rpg";
 
@@ -41,8 +43,12 @@ export interface PanelHost {
   heroChanged(): void;
   /** Takes a bag square out and drops it on the ground by the player (a note to show). */
   dropItem(index: number): Note | null;
+  /** Shuts the book to set a bag square down where the player chooses on the map. */
+  placeItem(index: number): Note | null;
+  /** Shuts the book to move the open chest (one of the player's own, `movable`). */
+  moveChest(): void;
   /** The chest the player has open, if any. */
-  chest: { title: string; items: (Stack | null)[] } | null;
+  chest: { title: string; items: (Stack | null)[]; movable: boolean } | null;
   /** Called after the panel changed the open chest's contents. */
   chestChanged(): void;
   closeChest(): void;
@@ -55,14 +61,12 @@ export interface PanelHost {
   /** The member whose gear and bag are open below the bag (in place of a chest). */
   readonly trading: string | null;
   setTrading(id: string | null): void;
-  /** Opens the almanac (everything the player has found out). */
-  openAlmanac(): void;
-  /** Opens the cooking window. */
-  openCooking(): void;
+  /** Turns the book to the Bag page (a companion's kit was opened from the Party page). */
+  showBag(): void;
 }
 
 const LEFT_SLOTS: Slot[] = ["head", "neck", "body", "legs", "feet"];
-const RIGHT_SLOTS: Slot[] = ["main", "off", "hands", "ring"];
+const RIGHT_SLOTS: Slot[] = ["main", "off", "hands", "ring", "ring2"];
 /** The portrait crop of the explorer's 160 x 160 cell, in sheet pixels. */
 const CROP = { x: 40, y: 18, w: 80, h: 100 };
 const PORTRAIT_SCALE = 2;
@@ -75,7 +79,10 @@ function squares(items: (Stack | null)[], kind: "bag" | "chest" | "kbag", hero?:
     const def = ITEMS[st.id];
     // A charged staff or wand shows its charges left (the hero's).
     const badge = st.qty > 1 ? `<span class="qty">${st.qty}</span>` : hero && def.charged ? chargeBadge(hero, st.id) : "";
-    return `<div class="sq full${cls}" data-${kind}="${i}" data-item="${st.id}" draggable="true">${iconSvg(def.icon, def.tint)}${badge}</div>`;
+    // The arrows the bow looses next are marked; so is a bag or chest giving squares.
+    const mark = hero && def.ammo && hero.nockable() === st.id && hero.bag.indexOf(st) === i ? `<span class="nocked" title="Your bow shoots these next">➶</span>`
+      : hero && def.holds ? `<span class="holds">+${def.holds}</span>` : "";
+    return `<div class="sq full${cls}" data-${kind}="${i}" data-item="${st.id}" draggable="true">${iconSvg(def.icon, def.tint)}${badge}${mark}</div>`;
   }).join("");
 }
 
@@ -95,60 +102,61 @@ function chargeBadge(hero: Hero, id: string): string {
   return `<span class="qty charges${left ? "" : " spent"}">${left}/${ITEMS[id].charged!.charges}</span>`;
 }
 
-type Tab = "bag" | "quests" | "party";
+export type PanelTab = "bag" | "party";
 
 /** A member's kit slots, in the panel's order. */
-const KIT_SLOTS: Slot[] = ["main", "off", "head", "body", "hands", "legs", "feet", "neck", "ring"];
+const KIT_SLOTS: Slot[] = ["main", "off", "head", "body", "hands", "legs", "feet", "neck", "ring", "ring2"];
 
 export class Panel {
   readonly root: HTMLElement;
   private readonly portrait: HTMLCanvasElement;
   private readonly tip: HTMLElement;
-  private readonly parts: Record<"slotsL" | "slotsR" | "head" | "stats" | "coins" | "chest" | "kit" | "bag" | "quests" | "party", HTMLElement>;
+  private readonly parts: Record<"slotsL" | "slotsR" | "head" | "stats" | "coins" | "chest" | "kit" | "side" | "bag" | "party", HTMLElement>;
+  private readonly bagView: HTMLElement;
   private keys: Record<string, string> = {};
-  private tab: Tab = "bag";
-  /** The quest log as last seen on its tab; the tab is marked when it has changed since. */
-  private questsSeen = "";
+  private tab: PanelTab = "bag";
   /** Portrait facing, turned by clicking the portrait. */
   private facing = 0;
   private time = 0;
   private drag: { from: "bag" | "chest" | "kbag"; index: number } | { from: "slot" | "kslot"; slot: Slot } | null = null;
-  /** The member whose kit the panel last showed. */
-  private kitShown: string | null = null;
   /** The member the player has asked to dismiss, awaiting a yes or no. */
   private confirm: string | null = null;
-  visible = true;
 
   constructor(private readonly host: PanelHost) {
-    const root = document.createElement("aside");
+    const root = document.createElement("div");
     root.id = "panel";
     root.innerHTML = `
-      <div class="gear">
-        <div class="slots" data-part="slotsL"></div>
-        <div class="portrait"><canvas title="Click to turn"></canvas></div>
-        <div class="slots" data-part="slotsR"></div>
+      <div class="bagview">
+        <section class="sheetcol">
+          <div class="gear">
+            <div class="slots" data-part="slotsL"></div>
+            <div class="portrait"><canvas title="Click to turn"></canvas></div>
+            <div class="slots" data-part="slotsR"></div>
+          </div>
+          <div data-part="head"></div>
+          <div class="stats" data-part="stats"></div>
+          <div class="coins" data-part="coins"></div>
+        </section>
+        <section class="bagcol">
+          <h3>Bag</h3>
+          <div class="bag" data-part="bag"></div>
+          <p class="khint dim">Click to wear or use · drag onto gear, or onto the hotbar · right-click to set down where you choose (Shift: at your feet)</p>
+        </section>
+        <section class="sidecol">
+          <div class="chest" data-part="chest"></div>
+          <div class="chest kit" data-part="kit"></div>
+          <p class="sidehint dim" data-part="side"></p>
+        </section>
       </div>
-      <div data-part="head"></div>
-      <div class="stats" data-part="stats"></div>
-      <div class="coins" data-part="coins"></div>
-      <div class="btnrow">
-        <div class="almanac-btn" data-almanac="1" title="People, wildlife, fish, items, skills, spells and recipes: all you have found out (L)">Almanac <small>L</small></div>
-        <div class="almanac-btn" data-cooking="1" title="Cook dishes and brew potions from what you carry (K)">Cooking <small>K</small></div>
-      </div>
-      <div class="tabs"><div class="tab" data-tab="bag">Bag</div><div class="tab" data-tab="quests">Quests</div><div class="tab" data-tab="party">Party</div></div>
-      <div class="bag" data-part="bag"></div>
-      <div class="quests" data-part="quests"></div>
-      <div class="party" data-part="party"></div>
-      <div class="chest" data-part="chest"></div>
-      <div class="chest kit" data-part="kit"></div>
-      <div class="hint">I  hide panel · L  almanac · K  cooking</div>`;
+      <div class="party" data-part="party"></div>`;
     this.root = root;
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
     this.parts = {
       slotsL: part("slotsL"), slotsR: part("slotsR"), head: part("head"), stats: part("stats"),
-      coins: part("coins"), chest: part("chest"), kit: part("kit"), bag: part("bag"),
-      quests: part("quests"), party: part("party"),
+      coins: part("coins"), chest: part("chest"), kit: part("kit"), side: part("side"), bag: part("bag"),
+      party: part("party"),
     };
+    this.bagView = root.querySelector(".bagview")!;
     this.portrait = root.querySelector(".portrait canvas")!;
     this.portrait.width = CROP.w;
     this.portrait.height = CROP.h;
@@ -161,16 +169,19 @@ export class Panel {
     this.setTab("bag");
   }
 
-  toggle(): void {
-    this.visible = !this.visible;
-    this.root.style.display = this.visible ? "" : "none";
+  /** Shows the Bag page or the Party page. */
+  show(tab: PanelTab): void {
+    if (tab !== this.tab) this.setTab(tab);
+  }
+
+  /** Hides the tooltip (the book was shut under it). */
+  hideTip(): void {
     this.tip.style.display = "none";
   }
 
   // ------------------------------------------------------------ drawing
 
   update(dt: number): void {
-    if (!this.visible) return;
     this.time += dt;
     const h = this.host.hero;
     const p = this.host.player;
@@ -194,17 +205,18 @@ export class Panel {
       <div class="stat"><b>Attack</b><em>${h.attack}</em><small>${d0}–${d1} damage</small></div>
       <div class="stat"><b>Defence</b><em>${h.defense}</em><small>blocks ${Math.round(h.reduction * 100)}% of each blow</small></div>`);
 
-    this.section("coins", String(h.coins), () => {
+    this.section("coins", `${h.coins}/${h.banked}`, () => {
       const c = splitCoins(h.coins);
-      return `<span class="coin gold"></span>${c.gold}<span class="coin silver"></span>${c.silver}<span class="coin copper"></span>${c.copper}`;
+      const banked = h.banked ? `<small class="banked" title="Coin kept in the bank: safe, and drawn out at any of its counters">· ${coinText(h.banked)} in the bank</small>` : "";
+      return `<span class="coin gold"></span>${c.gold}<span class="coin silver"></span>${c.silver}<span class="coin copper"></span>${c.copper}${banked}`;
     });
 
     const chest = this.host.chest;
     this.section("chest", chest ? `${chest.title}|${JSON.stringify(chest.items)}` : "", () => {
       this.parts.chest.style.display = chest ? "" : "none";
       if (!chest) return "";
-      if (this.tab !== "bag") this.setTab("bag");  // the bag is where things go
-      return `<div class="chest-head"><b>${esc(chest.title)}</b><span class="close" data-close="1" title="Close (Esc)">✕</span></div>
+      const move = chest.movable ? `<span class="btn move" data-move="1" title="Pick the chest up and set it down somewhere else in the cottage">Move</span>` : "";
+      return `<div class="chest-head"><b>${esc(chest.title)}</b>${move}<span class="close" data-close="1" title="Close (Esc)">✕</span></div>
         <div class="grid">${squares(chest.items, "chest")}</div>`;
     });
     // An open kit: a member's gear and bag.
@@ -213,12 +225,7 @@ export class Panel {
     const st = tid ? this.host.memberStatus(tid) : null;
     this.section("kit", kit ? JSON.stringify([tid, kit.worn, kit.bag, Math.ceil(st!.hp), this.host.party.opinion(tid!)]) : "", () => {
       this.parts.kit.style.display = kit ? "" : "none";
-      // Opening a kit shows the bag beside it (where things come from and go to); after
-      // that the player may look at other tabs while it stays open.
-      const opened = tid !== this.kitShown;
-      this.kitShown = tid;
       if (!kit || !tid) return "";
-      if (opened && this.tab !== "bag") this.setTab("bag");
       const mood = opinionWord(this.host.party.opinion(tid));
       const [d0, d1] = kit.damage;
       return `<div class="chest-head"><b>${esc(kit.name)}'s gear and bag</b><span class="close" data-close="kit" title="Close (Esc)">✕</span></div>
@@ -228,12 +235,13 @@ export class Panel {
         <div class="grid">${squares(kit.bag, "kbag")}</div>
         <p class="khint dim">Click your bag to give · click theirs to take back · Shift: a whole stack</p>`;
     });
+    // Nothing open beside the bag: what goes there.
+    this.section("side", chest || kit ? "x" : "", () => {
+      this.parts.side.style.display = chest || kit ? "none" : "";
+      return `Open a chest, or a companion's gear and bag (on the Party page), and it shows here.`;
+    });
     // The party: who, how they are, what they want.
     const party = this.host.party;
-    const wants = party.members.some((m) => m.requests.length || (m.owed > 0 && m.unpaid > 0));
-    const tabEl = this.root.querySelector<HTMLElement>('[data-tab="party"]')!;
-    tabEl.textContent = party.members.length ? `Party ${party.members.length}` : "Party";
-    tabEl.classList.toggle("new", wants && this.tab !== "party");
     if (this.tab === "party") {
       const key = JSON.stringify([party.members.map((m) => {
         const s = this.host.memberStatus(m.id);
@@ -245,48 +253,14 @@ export class Panel {
       }), this.confirm, h.coins, h.bag.map((b) => b?.id)]);
       this.section("party", key, () => this.partyHtml());
     }
-    // The quest log changes with quest steps and with kills toward them.
-    const people = this.host.people;
-    const log = JSON.stringify([people.quests, Object.keys(people.quests).map((id) => people.progress(id, h))]);
-    if (this.tab === "quests") this.questsSeen = log;
-    this.root.querySelector('[data-tab="quests"]')!.classList.toggle("new", log !== this.questsSeen && Object.keys(people.quests).length > 0);
     if (this.tab === "bag") {
       h.tidyPouch();  // a row is added as soon as the last one is taken (by dragging too)
       // Rewriting the bag would reset the pouch's scroll; keep it.
       const top = this.parts.bag.querySelector<HTMLElement>(".pouch-grid")?.scrollTop ?? 0;
-      this.section("bag", JSON.stringify([h.bag, h.bag.map((b) => (b && ITEMS[b.id].charged ? h.chargesLeft(b.id) : 0))]), () => bagHtml(h));
+      this.section("bag", JSON.stringify([h.bag, h.quiver, h.pouchFrom, h.bag.map((b) => (b && ITEMS[b.id].charged ? h.chargesLeft(b.id) : 0))]), () => bagHtml(h));
       const grid = this.parts.bag.querySelector<HTMLElement>(".pouch-grid");
       if (grid && grid.scrollTop !== top) grid.scrollTop = top;
-    } else if (this.tab === "quests") {
-      this.section("quests", log, () => this.questsHtml());
     }
-  }
-
-  /** The quest log: quests under way, standing offers, then quests done. */
-  private questsHtml(): string {
-    const people = this.host.people;
-    const ids = Object.keys(people.quests).filter((id) => QUESTS[id]);
-    const active = ids.filter((id) => !QUESTS[id].standing && people.quests[id].step !== "done");
-    const standing = ids.filter((id) => QUESTS[id].standing && people.quests[id].step !== "done");
-    const done = ids.filter((id) => people.quests[id].step === "done");
-    const quest = (id: string) => {
-      const def = QUESTS[id];
-      const step = def.steps[people.quests[id].step];
-      const p = people.progress(id, this.host.hero);
-      const ready = p && p.got >= p.need;
-      return `<div class="quest">
-        <b>${esc(def.title)}</b><small class="dim">${esc(def.giver)}</small>
-        <p>${esc(step?.text ?? "")}</p>
-        ${p ? `<div class="bar qk${ready ? " ready" : ""}"><i style="width:${(100 * p.got) / p.need}%"></i><span>${esc(step?.label ?? (step?.bring ? "Found" : "Slain"))} ${p.got} / ${p.need}</span></div>
-          ${ready ? `<p class="next">Return to ${esc(def.giver.split(",")[0])}.</p>` : ""}` : ""}
-      </div>`;
-    };
-    if (!ids.length) return `<p class="dim empty">No quests yet. Talk to people: some of them will have work for you.</p>`;
-    return [
-      active.length ? `<h4>Under way</h4>${active.map(quest).join("")}` : "",
-      standing.length ? `<h4>Standing offers</h4>${standing.map(quest).join("")}` : "",
-      done.length ? `<h4>Done</h4>${done.map((id) => `<div class="quest done"><b>${esc(QUESTS[id].title)}</b><p class="dim">${esc(QUESTS[id].done ?? "")}</p></div>`).join("")}` : "",
-    ].join("");
   }
 
   /** The party tab: a card for each member. */
@@ -393,6 +367,7 @@ export class Panel {
     if (!st) return;
     const def = ITEMS[st.id];
     if (def.slot) this.act(() => h.equip(i));
+    else if (def.ammo) this.act(() => h.chooseArrows(st.id));
     else if (def.spell) {
       // Reading a scroll writes its spell into the book, and uses the scroll up.
       const spell = def.spell;
@@ -414,7 +389,7 @@ export class Panel {
         if (--st.qty <= 0) h.bag[i] = null;
         return { text: `Recipe: ${ITEMS[r.result].name}`, color: "#ecd27a", big: true };
       });
-    } else if (def.heal || def.boon || def.cures) {
+    } else if (def.heal || def.boon || def.cures || def.bait) {
       const p = this.host.player;
       if (!p.alive) return;
       this.act(() => {
@@ -429,8 +404,8 @@ export class Panel {
   /** Wears an item from a chest square, putting what was worn in its place. */
   private wearFromChest(items: (Stack | null)[], i: number, slot: Slot): Note | null {
     const def = ITEMS[items[i]?.id ?? ""];
-    if (def?.slot !== slot) return { text: def?.slot ? `That goes in ${SLOT_NAMES[def.slot]}` : "That can't be worn" };
-    return this.host.hero.equipFrom(items, i);
+    if (!fitsSlot(def, slot)) return { text: def?.slot ? `That goes in ${SLOT_NAMES[def.slot]}` : "That can't be worn" };
+    return this.host.hero.equipFrom(items, i, slot);
   }
 
   /** Takes off what is worn in a slot into a chest square (or the chest's first free one). */
@@ -438,7 +413,7 @@ export class Panel {
     const h = this.host.hero;
     const id = h.worn[slot];
     if (!id) return null;
-    if (items[j] && ITEMS[items[j]!.id]?.slot === slot) return this.wearFromChest(items, j, slot);
+    if (items[j] && fitsSlot(ITEMS[items[j]!.id], slot)) return this.wearFromChest(items, j, slot);
     const at = items[j] ? items.indexOf(null) : j;
     if (at < 0) return { text: "The chest is full" };
     items[at] = { id, qty: 1 };
@@ -446,11 +421,9 @@ export class Panel {
     return null;
   }
 
-  private setTab(tab: Tab): void {
+  private setTab(tab: PanelTab): void {
     this.tab = tab;
-    for (const el of this.root.querySelectorAll<HTMLElement>("[data-tab]")) el.classList.toggle("on", el.dataset.tab === tab);
-    this.parts.bag.style.display = tab === "bag" ? "" : "none";
-    this.parts.quests.style.display = tab === "quests" ? "" : "none";
+    this.bagView.style.display = tab === "bag" ? "" : "none";
     this.parts.party.style.display = tab === "party" ? "" : "none";
     this.confirm = null;
     this.keys = {};
@@ -459,7 +432,7 @@ export class Panel {
   private wire(): void {
     const r = this.root;
     const h = () => this.host.hero;
-    const target = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[data-bag],[data-chest],[data-kbag],[data-kslot],[data-slot],[data-tab],[data-close],[data-act],[data-almanac],[data-cooking]");
+    const target = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[data-bag],[data-chest],[data-kbag],[data-kslot],[data-slot],[data-close],[data-act],[data-move]");
     const chest = () => this.host.chest?.items;
     const party = this.host.party;
     /** The member whose kit is open (none while a chest is). */
@@ -477,28 +450,32 @@ export class Panel {
       if (!el) return;
       const items = chest();
       const tid = trading();
-      if (el.dataset.almanac) this.host.openAlmanac();
-      else if (el.dataset.cooking) this.host.openCooking();
-      else if (el.dataset.act) this.partyAct(el);
+      if (el.dataset.act) this.partyAct(el);
+      else if (el.dataset.move) this.host.moveChest();
       else if (el.dataset.close === "kit") this.act(() => this.host.setTrading(null));
       else if (el.dataset.close) this.host.closeChest();
-      else if (el.dataset.tab) this.setTab(el.dataset.tab as Tab);
       // One of a stack at a click; the whole stack with Shift (or by dragging).
       else if (tid && el.dataset.kbag) this.act(() => void party.take(tid, { bag: +el.dataset.kbag! }, e.shiftKey ? undefined : 1));
       else if (tid && el.dataset.kslot) this.act(() => void party.take(tid, { slot: el.dataset.kslot as Slot }));
-      else if (tid && el.dataset.bag && h().bag[+el.dataset.bag]) this.act(() => void party.give(tid, +el.dataset.bag!, e.shiftKey ? undefined : 1));
+      else if (tid && el.dataset.bag && h().bag[+el.dataset.bag]) this.act(() => h().cannotLose(h().bag[+el.dataset.bag!]!.id) ?? void party.give(tid, +el.dataset.bag!, e.shiftKey ? undefined : 1));
       else if (el.dataset.chest && items) {
         this.act(() => (items[+el.dataset.chest!] && !h().takeOut(items, +el.dataset.chest!) ? { text: "Bag is full" } : null));
       } else if (el.dataset.bag && items) {
-        this.act(() => (h().bag[+el.dataset.bag!] && !transfer(h().bag, +el.dataset.bag!, items) ? { text: "The chest is full" } : null));
+        this.act(() => {
+          const st = h().bag[+el.dataset.bag!];
+          if (!st) return null;
+          return h().cannotLose(st.id) ?? (!transfer(h().bag, +el.dataset.bag!, items) ? { text: "The chest is full" } : null);
+        });
       } else if (el.dataset.bag) this.useBag(+el.dataset.bag);
       else if (el.dataset.slot) this.act(() => h().unequip(el.dataset.slot as Slot));
     });
+    // A right click sets a bag square down where the player then clicks on the map; with
+    // Shift, it is dropped at their feet.
     r.addEventListener("auxclick", (e) => {
       const el = target(e);
       if (e.button !== 2 || !el?.dataset.bag || !h().bag[+el.dataset.bag]) return;
       const i = +el.dataset.bag;
-      this.act(() => this.host.dropItem(i));
+      this.act(() => (e.shiftKey ? this.host.dropItem(i) : this.host.placeItem(i)));
     });
 
     // Drag and drop between bag squares and gear slots.
@@ -530,14 +507,14 @@ export class Panel {
       const tid = trading();
       // A member's kit: give, take back, or change what they wear.
       if (tid && (d.from === "kbag" || d.from === "kslot" || el.dataset.kbag || el.dataset.kslot)) {
-        if (d.from === "bag" && (el.dataset.kbag || el.dataset.kslot)) this.act(() => void party.give(tid, d.index));
+        if (d.from === "bag" && (el.dataset.kbag || el.dataset.kslot)) this.act(() => hero.cannotLose(hero.bag[d.index]?.id ?? "") ?? void party.give(tid, d.index));
         else if (d.from === "kbag" && el.dataset.bag) this.act(() => void party.take(tid, { bag: d.index }));
         else if (d.from === "kslot" && el.dataset.bag) this.act(() => void party.take(tid, { slot: d.slot }));
         else if (d.from === "kbag" && el.dataset.kbag) this.act(() => party.shuffle(tid, d.index, +el.dataset.kbag!));
         else if (d.from === "kslot" && el.dataset.kbag) this.act(() => party.unwear(tid, d.slot, +el.dataset.kbag!));
         else if (d.from === "kbag" && el.dataset.kslot) {
           const def = ITEMS[party.kit(tid).bag[d.index]?.id ?? ""];
-          if (def?.slot === el.dataset.kslot) this.act(() => party.wear(tid, d.index));
+          if (fitsSlot(def, el.dataset.kslot as Slot)) this.act(() => party.wear(tid, d.index, el.dataset.kslot as Slot));
           else this.host.note({ text: def?.slot ? `That goes in ${SLOT_NAMES[def.slot]}` : "That can't be worn" });
         } else if (d.from === "slot") this.host.note({ text: "Take it off first" });
         return;
@@ -558,7 +535,9 @@ export class Panel {
           // What is in the chest square swaps into the bag's.
           const there = items[j];
           const merge = there && there.id === hero.bag[d.index]?.id && ITEMS[there.id]?.stacks;
-          if (there && !merge && !hero.fits(d.index, there.id)) this.host.note(POUCH_ONLY);
+          const why = hero.cannotLose(hero.bag[d.index]?.id ?? "");
+          if (why) this.host.note(why);
+          else if (there && !merge && !hero.fits(d.index, there.id)) this.host.note(POUCH_ONLY);
           else this.act(() => void transfer(hero.bag, d.index, items, j));
         }
         else if (d.from === "slot") this.act(() => this.stowInChest(items, d.slot, j));
@@ -568,7 +547,7 @@ export class Panel {
       if (d.from === "bag" && el.dataset.bag) this.act(() => hero.move(d.index, +el.dataset.bag!));
       else if (d.from === "bag" && el.dataset.slot) {
         const def = ITEMS[hero.bag[d.index]?.id ?? ""];
-        if (def?.slot === el.dataset.slot) this.act(() => hero.equip(d.index));
+        if (fitsSlot(def, el.dataset.slot as Slot)) this.act(() => hero.equipFrom(hero.bag, d.index, el.dataset.slot as Slot));
         else this.host.note({ text: def?.slot ? `That goes in ${SLOT_NAMES[def.slot]}` : "That can't be worn" });
       } else if (d.from === "slot" && el.dataset.bag) {
         this.act(() => hero.unequipTo(d.slot, +el.dataset.bag!));
@@ -602,7 +581,7 @@ export class Panel {
       case "pay": this.act(() => party.pay(id)); break;
       case "yes": this.act(() => party.answer(id, i, true)); break;
       case "no": this.act(() => party.answer(id, i, false)); break;
-      case "trade": this.act(() => this.host.setTrading(id)); this.setTab("bag"); break;
+      case "trade": this.act(() => this.host.setTrading(id)); this.host.showBag(); break;
       case "ask": this.confirm = id; this.keys = {}; break;
       case "keep": this.confirm = null; this.keys = {}; break;
       case "dismiss": this.confirm = null; this.act(() => party.leave(id, "dismissed")); break;
@@ -631,10 +610,12 @@ export class Panel {
       : el.dataset.chest ? "Click to take · drag onto gear to wear"
       : worn ? "Click to take off"
       : open && el.dataset.bag ? "Click to put in the chest"
-      : def.slot ? "Click to wear · right-click to drop" : def.heal || def.boon || def.cures ? "Click to use · drag to the hotbar · right-click to drop"
-      : def.spell ? (this.host.hero.knowsSpell(def.spell) ? "Already in your book · right-click to drop" : "Click to read: writes the spell into your book · right-click to drop")
-      : def.recipe ? (knowsRecipe(this.host.people, def.recipe) ? "You know this one already · right-click to drop" : "Click to read: learn the recipe · right-click to drop")
-      : "Right-click to drop";
+      : def.slot ? "Click to wear · right-click to set down" : def.heal || def.boon || def.cures ? "Click to use · drag to the hotbar · right-click to set down"
+      : def.ammo ? (this.host.hero.nockable() === id ? "Your bow shoots these next · right-click to set down" : "Click to shoot these next · right-click to set down")
+      : def.holds ? `Carried, it gives your bag ${def.holds} more squares (${BAG_EXTRA_MAX} more at most, from all you carry) · right-click to set down`
+      : def.spell ? (this.host.hero.knowsSpell(def.spell) ? "Already in your book · right-click to set down" : "Click to read: writes the spell into your book · right-click to set down")
+      : def.recipe ? (knowsRecipe(this.host.people, def.recipe) ? "You know this one already · right-click to set down" : "Click to read: learn the recipe · right-click to set down")
+      : "Right-click to set it down somewhere (Shift: at your feet)";
     // How wearing it would change the stats.
     // Against what the wearer has on: a member's, when their kit is open.
     const cmp = !worn && !el.dataset.kslot ? compareHtml(tid ? this.host.party.kit(tid) : this.host.hero, def, tid ? tname : "") : "";

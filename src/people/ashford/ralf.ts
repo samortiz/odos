@@ -16,7 +16,7 @@ export const ralf: PersonDef = {
     { from: 23, at: "int_ash_weaponsmith/ralf_bed", sleep: true },
   ],
   asleep: ["...double sixes... I swear..."],
-  gifts: { love: ["mead"], like: ["@drink", "@weapons"], dislike: ["@herbs"], hint: "drink, and blades to look at." },
+  gifts: { love: ["flask_of_mead"], like: ["@drink", "@weapons"], dislike: ["@herbs"], hint: "drink, and blades to look at." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

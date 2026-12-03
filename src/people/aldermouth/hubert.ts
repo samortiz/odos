@@ -17,8 +17,8 @@ export const hubert: PersonDef = {
     { from: 21, at: "int_ald_carpenter/hubert_bed", sleep: true },
   ],
   asleep: ["...measure twice..."],
-  shop: { name: "Hubert's", kinds: ["timber"], say: ["Planks, posts and firewood."], sells: [{ item: "timber", price: 10 }, { item: "firewood", price: 2 }], buys: buys(["timber", "firewood"], 0.85) },
-  gifts: { love: ["timber"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "good wood." },
+  shop: { name: "Hubert's", kinds: ["timber"], say: ["Planks, posts and firewood."], sells: [{ item: "sound_timber", price: 10 }, { item: "firewood", price: 2 }, { item: "small_coffer" }, { item: "sea_chest" }], buys: buys(["sound_timber", "firewood"], 0.85) },
+  gifts: { love: ["sound_timber"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "good wood." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

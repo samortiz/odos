@@ -21,13 +21,13 @@ yaw = 0
 [[place]]
 id = "isabel_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1.15, 3.6]
 yaw = 0
 
 [[place]]                       # the maid's
 id = "orabel_bed"
 asset = "prp_019"
-at = [1.15, 5.5]
+at = [1.15, 5.2]
 yaw = 0
 
 [[place]]
@@ -41,9 +41,10 @@ at = [4.6, 3.5]
 yaw = 0
 
 [[place]]                       # the captain's sea-chest
+id = "chest"
 asset = "prp_020"
 at = [5.6, 0.45]
-yaw = 90
+yaw = 270
 
 [[place]]
 asset = "prp_022"

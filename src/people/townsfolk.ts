@@ -33,7 +33,7 @@ const FOLK: Partial<Record<SheetKey, Folk>> = {
     title: "village maid",
     names: ["Cicely", "Matilda", "Rose", "Beatrice", "Elinor", "Sybil", "Petronel"],
     greet: "Oh! Good day. You gave me a turn.",
-    who: "{name}. I'm in service to the reeve, and I've the well-bucket to fill before noon.",
+    who: "{name}. I'm in service to the mayor, and I've the well-bucket to fill before noon.",
   },
   village_child: {
     title: "child",
@@ -70,7 +70,7 @@ export function townsfolk(kind: SheetKey, key: string): PersonDef | null {
     title: f.title,
     // Children love sweet things and food; grown folk like food and drink.
     gifts: child
-      ? { love: ["bread", "cheese", "meat_pie"], like: ["@food", "@trinkets"], dislike: ["@fish", "@meat"], refuse: ["@weapons", "@drink", "goblin_ear"],
+      ? { love: ["loaf_of_bread", "wedge_of_cheese", "mutton_pie"], like: ["@food", "@trinkets"], dislike: ["@fish", "@meat"], refuse: ["@weapons", "@drink", "goblin_ear"],
           say: { refuse: "Mam says I'm not allowed those." }, hint: "bread, cheese, pie. Anything to eat that isn't raw." }
       : { like: ["@food", "@drink", "@meat", "@fish"], dislike: ["goblin_ear"], bribe: 200,
           say: { bribe: "That's too fine a thing to take off a stranger. What would folk think?" } },
@@ -88,7 +88,7 @@ export function townsfolk(kind: SheetKey, key: string): PersonDef | null {
             { text: "Who are you?", once: true, goto: "who" },
             { text: "Anything I should watch for, out in the wild?", goto: "wild" },
             // Children are always hungry.
-            ...(child ? [{ text: "Are you hungry? Here, have some bread.", if: { has: "bread" }, once: true, do: { take: "bread", opinion: 15, world: "fed_child" }, goto: "bread" }] : []),
+            ...(child ? [{ text: "Are you hungry? Here, have some bread.", if: { has: "loaf_of_bread" }, once: true, do: { take: "loaf_of_bread", opinion: 15, world: "fed_child" }, goto: "loaf_of_bread" }] : []),
             { text: "Good day." },
           ],
         },
@@ -99,9 +99,9 @@ export function townsfolk(kind: SheetKey, key: string): PersonDef | null {
                 "Osric let me pump the bellows! Once. He said not to tell.",
               ]
             : [
-                { if: { notWorld: "cave_cleared" }, text: "Spiders, up in the cave under the Greyfells. The reeve wants someone to see to them, but nobody here's that daft." },
-                { if: { notWorld: "stone_moved" }, text: "Nothing new. Hedda and Bram are at it over the boundary stone. Goblins in the Pines, as ever; the reeve pays for their ears." },
-                "Quiet, thanks be. Goblins in the Pines, as ever; the reeve pays for their ears.",
+                { if: { notWorld: "cave_cleared" }, text: "Spiders, up in the cave under the Greyfells. The mayor wants someone to see to them, but nobody here's that daft." },
+                { if: { notWorld: "stone_moved" }, text: "Nothing new. Hedda and Bram are at it over the boundary stone. Goblins in the Pines, as ever; the mayor pays for their ears." },
+                "Quiet, thanks be. Goblins in the Pines, as ever; the mayor pays for their ears.",
               ],
           options: [{ text: "Thanks.", goto: "hello" }, { text: "Good day." }],
         },
@@ -123,7 +123,7 @@ export function townsfolk(kind: SheetKey, key: string): PersonDef | null {
           do: { opinion: 2 },
           options: [{ text: "Good to meet you, {name}.", goto: "hello" }, { text: "Good day." }],
         },
-        bread: {
+        loaf_of_bread: {
           say: "Thanks! It's all mine? Don't tell Mam, she'll say I've had my dinner.",
           options: [{ text: "Off you go.", goto: "hello" }],
         },

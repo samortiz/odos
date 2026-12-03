@@ -13,39 +13,37 @@ at = [3, 6]
 to = "aldermouth"
 place = "ald_tower"
 
+[[door]]                        # the foot of the stair up to the rooms above
+at = [0, 4.4]
+to = "int_ald_tower_upper"
+
+[[place]]                       # the stair: its foot toward the room, rising along the north-west wall
+asset = "prp_124"
+at = [0.55, 2.2]
+yaw = 90
+
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
-
-[[place]]
-id = "aelfgifu_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
-
-[[place]]
-id = "wido_bed"
-asset = "prp_019"
-at = [1.15, 5.1]
-yaw = 0
+at = [2.2, 0.85]
+yaw = 270
 
 [[place]]                       # the counter, its front to the door
 asset = "prp_154"
-at = [4.2, 3]
+at = [4.2, 3.4]
 yaw = 90
 
 [[place]]
 asset = "prp_022"
-at = [3.6, 0.3]
+at = [3.8, 0.3]
 yaw = 90
 
 [[place]]
 asset = "prp_022"
-at = [5.4, 0.3]
+at = [5.2, 0.3]
 yaw = 90
 
 [[place]]
+id = "chest"
 asset = "prp_020"
 at = [5.6, 5.4]
 yaw = 0
@@ -56,7 +54,7 @@ at = [3, 3]
 
 [[spot]]
 name = "counter"
-at = [4.2, 2]
+at = [4.2, 2.4]
 label = "in her study"
 
 [[spot]]

@@ -38,10 +38,17 @@ export const osric: PersonDef = {
       { item: "kettle_hat" },
       { item: "quarterstaff" },
       { item: "rondel_dagger" },
+      { item: "short_sword" },
+      { item: "arrows" },
+      { item: "broadhead_arrows", opinion: 10 },
       { item: "bearded_axe", opinion: 10 },
       { item: "old_two_hander", opinion: 25 },
       { item: "mail_coif", opinion: 20 },
       { item: "mail_shirt", opinion: 40 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "belt_knife" }, { item: "hatchet" }, { item: "iron_falchion" }, { item: "leather_buckler" }, { item: "woollen_hood" },
+      { item: "hobnailed_boots" }, { item: "padded_chausses" }, { item: "hand_axe", opinion: 10 }, { item: "arming_sword", opinion: 15 },
+      { item: "iron_greatsword", opinion: 15 }, { item: "bronze_helm", opinion: 15 }, { item: "iron_buckler", opinion: 20 },
     ],
     // Goblin blades are soft iron: they make nails.
     buys: [{ item: "rusty_falchion", each: 12 }, { item: "charcoal", each: 3 }],
@@ -50,8 +57,8 @@ export const osric: PersonDef = {
     likes: 2,
   },
   gifts: {
-    love: ["dish_roast", "mead", "meat_pie"],
-    like: ["@drink", "@food", "@meat", "timber", "firewood"],
+    love: ["herb_roast_meat", "flask_of_mead", "mutton_pie"],
+    like: ["@drink", "@food", "@meat", "sound_timber", "firewood"],
     dislike: ["@trinkets", "rusty_falchion", "rusted_hauberk"],
     say: {
       love: "{item}. ...Hm. That's decent of you. Sit, if you like; mind the sparks.",
@@ -75,7 +82,7 @@ export const osric: PersonDef = {
           "You'll be the stranger, then. Osric; I'm the smith. This is my house, not my forge.",
         ],
         options: [
-          { text: "A parcel for you, from Gilbert the pedlar.", if: { quest: ["parcel", "osric"], has: "pedlar_parcel" }, goto: "parcel" },
+          { text: "A parcel for you, from Gilbert the pedlar.", if: { quest: ["parcel", "osric"], has: "pedlars_parcel" }, goto: "parcel" },
           { text: "I'd like to see what you sell.", shop: true, goto: "hub" },
           { text: "Fine work. Who taught you?", do: { opinion: 5 }, goto: "past" },
           { text: "Just watching.", goto: "watch" },
@@ -105,14 +112,14 @@ export const osric: PersonDef = {
         options: [
           { text: "Show me what you have. (Trade)", shop: true },
           { text: "Why won't you sell me mail?", if: { below: 40 }, goto: "mail" },
-          { text: "A parcel for you, from Gilbert the pedlar.", if: { quest: ["parcel", "osric"], has: "pedlar_parcel" }, goto: "parcel" },
+          { text: "A parcel for you, from Gilbert the pedlar.", if: { quest: ["parcel", "osric"], has: "pedlars_parcel" }, goto: "parcel" },
           { text: "Who taught you the trade?", goto: "masters" },
           { text: "Farewell." },
         ],
       },
       parcel: {
         say: "From Gilbert? About time. ... Steel from the north. Good, and he's not opened it, which is more than I'd say for most carriers. He's paid already; here's something for your legs. And tell the old thief it came whole.",
-        do: { take: "pedlar_parcel", quest: ["parcel", "gilbert"], coins: 15, opinion: 6 },
+        do: { take: "pedlars_parcel", quest: ["parcel", "gilbert"], coins: 15, opinion: 6 },
         options: [{ text: "I'll tell him.", goto: "hub" }],
       },
       mail: {

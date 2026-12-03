@@ -30,7 +30,8 @@ type = "beast_tail"
 style = "thin"
 length = 0.34
 thickness = 0.04
-droop_deg = 12
+droop_deg = 40
+drag = true            # slopes to the ground and trails there, swished, never lifted
 
 [[parts]]
 type = "claws"

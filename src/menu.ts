@@ -1,5 +1,6 @@
 // The game menu, opened with Esc: resume, save to a slot, load a slot, start a new game, and
-// help. A DOM overlay over the canvas; the game is paused while it is open.
+// help. A DOM overlay over the canvas; the game is paused while it is open. The game also opens
+// with it, as a title page (show({ returning })): Continue (or Play), load, new game, help.
 
 import "./menu.css";
 
@@ -14,15 +15,17 @@ export const CONTROLS: [keys: string, action: string][] = [
   ["C", "sneak: noticed from half as far (running: half again as far)"],
   ["Left click", "with a trade and its tool: fish deep water, cut a tree, butcher or skin a carcass"],
   ["Wheel, + / −", "zoom"],
-  ["M", "map of the land (not indoors); click a place to travel"],
-  ["I", "character panel: gear, bag, skills, spells, quests, party"],
-  ["L", "almanac: the people, wildlife, fish, items, skills, spells and recipes you know of"],
-  ["K", "cooking: cook dishes and brew potions from what you carry"],
+  ["I / B", "the book at your bag: gear, attack and defence, bag and purse (a chest or a companion's kit opens beside it)"],
+  ["M", "the book at the map: where you are (indoors: the way you came in), where quests lead; click a place to travel; wheel or + / − to zoom (more names show), drag to look about"],
+  ["L", "the book at the almanac: the people, wildlife, plants, fish, items, skills, spells and recipes you know of"],
+  ["P", "the book at your party: who travels with you, and what they want"],
+  ["K", "the book at cooking: cook dishes and brew potions from what you carry"],
+  ["Q / E", "in the book: the tab before or after (its own key, or Esc, closes it; the game waits while it is open)"],
   ["H", "show or hide this help on screen"],
   ["G", "debug overlay"],
   ["1 – 8", "use that hotbar square: eat, drink, or cast (a spell with a target flies at the mouse pointer); in a conversation, 1 – 9 answer"],
-  ["Click a spell", "on the hotbar or in the book: then click its target (right click or Esc: put it away)"],
-  ["Esc", "this menu; ends a conversation, closes a chest or the map first"],
+  ["Click a spell", "on the hotbar: then click its target (right click or Esc: put it away)"],
+  ["Esc", "this menu; closes the book, or ends a conversation, first"],
 ];
 
 /** What one save slot holds, for listing. */
@@ -59,6 +62,8 @@ export class Menu {
   private page: Page = "main";
   /** The slot being named on the "name" page. */
   private naming = 0;
+  /** Opened as the game starts (the title page): Resume is Continue, or Play for a first game. */
+  private start: { returning: boolean } | null = null;
   open = false;
 
   constructor(private readonly host: MenuHost) {
@@ -80,14 +85,20 @@ export class Menu {
     });
   }
 
-  show(): void {
+  /** Opens at the main page; `start` when the game has just loaded (the title page), saying
+   *  whether there is a game in progress to continue. */
+  show(start?: { returning: boolean }): void {
     this.open = true;
+    this.start = start ?? null;
+    this.root.classList.toggle("title", !!start);
     this.go("main");
     this.root.style.display = "";
   }
 
   close(): void {
     this.open = false;
+    this.start = null;
+    this.root.classList.remove("title");
     this.root.style.display = "none";
   }
 
@@ -137,6 +148,15 @@ export class Menu {
     const back = `<div class="btn back" data-act="page" data-slot="main">Back</div>`;
     switch (this.page) {
       case "main":
+        if (this.start) {
+          const back = this.start.returning;
+          return `<h1>Odos</h1><div class="tag">an island of the old kingdoms</div>
+          <div class="btn primary" data-act="resume">${back ? "Continue" : "Play"}</div>
+          <div class="btn" data-act="page" data-slot="load">Load game</div>
+          ${back ? `<div class="btn" data-act="page" data-slot="new">New game</div>` : ""}
+          <div class="btn" data-act="page" data-slot="help">Help</div>
+          <div class="hint">Esc to ${back ? "continue" : "play"}</div>`;
+        }
         return `<h1>Odos</h1>
           <div class="btn" data-act="resume">Resume</div>
           <div class="btn" data-act="page" data-slot="save">Save game</div>
@@ -180,8 +200,8 @@ export class Menu {
         return `<h2>Help</h2>
           <table>${CONTROLS.map(([k, a]) => `<tr><th>${k}</th><td>${a}</td></tr>`).join("")}</table>
           <p class="small">Walk off a map where a road leaves it to go on; walk into a glowing doorway
-          to go inside. Monsters drop coins and gear. Gear in the panel's bag is worn with a click;
-          a chest opens in the panel, below the bag.</p>${back}`;
+          to go inside. Monsters drop coins and gear. Gear in the bag (I) is worn with a click;
+          a chest opens in the book, beside the bag.</p>${back}`;
     }
   }
 }

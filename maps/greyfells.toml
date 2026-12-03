@@ -10,7 +10,7 @@ start = [46.1, 113.9]
 [edges]
 nw = { border = "forest" }      # across: wealds
 se = { border = "forest" }      # across: vale_01, vale_03
-ne = { border = "rocks" }      # across: grey_mere
+ne = { border = "rocks" }      # across: grey_lake
 sw = { border = "forest" }      # across: greyfells_coast
 
 [[area]]                        # stony ground at the foot of the Greyfells
@@ -42,7 +42,7 @@ scatter = "mountains"
 impassable = true
 
 [[lake]]
-name = "Grey Mere"
+name = "Grey Lake"
 outline = [[85.8, -16], [85.2, 5.7], [87.3, 18], [93.9, 34.7], [103.6, 48], [116.9, 57.6], [135, 64.8], [144.1, 66.1], [155.4, 65.6], [161.4, 64], [166.2, 60.6], [169.3, 54.5], [170.6, 45.4], [170.9, 25.1], [169, 0], [170.5, -16]]
 depth = 3.5
 
@@ -147,35 +147,63 @@ scatter = "pine_wood"
 [[spawn]]
 kind = "goat"
 count = 4
-at = [134.7, 100.6]
+at = [138.8, 89.2]
 spread = 4
 
 [[spawn]]                       # scorpions out on the scree at night
 kind = "giant_scorpion"
 count = 3
-at = [76.3, 145.7]
+at = [68.5, 136.5]
 spread = 4
 
 [[spawn]]                       # a hobgoblin patrol
 kind = "hobgoblin"
 count = 3
-at = [142.5, 149.7]
+at = [149.6, 150.7]
 spread = 2
 pack = "greyfells_patrol"
 
 [[spawn]]
 kind = "adder"
 count = 3
-at = [109.6, 138.3]
+at = [109.4, 140.5]
 spread = 3
 
 [[spawn]]
 kind = "cougar"
-at = [149.9, 122.7]
+at = [135.8, 122.8]
 spread = 1
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [61.8, 130.7]
+at = [87.9, 151.4]
 spread = 6
+
+[[spawn]]
+kind = "goat"
+count = 3
+at = [118.2, 126.1]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [149.4, 122.1]
+spread = 4
+
+[[spawn]]
+kind = "badger"
+at = [140.4, 130.4]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [34.1, 17.3]
+spread = 8
+
+[[spawn]]
+kind = "brown_bear"
+at = [14.5, 35.5]
+spread = 1

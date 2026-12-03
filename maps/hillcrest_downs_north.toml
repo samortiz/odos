@@ -52,40 +52,69 @@ at = [60.5, 127.1]
 [[spawn]]
 kind = "brown_hare"
 count = 4
-at = [37.1, 147.2]
+at = [44.1, 147.2]
 spread = 8
 
 [[spawn]]
 kind = "skylark"
 count = 5
-at = [9.3, 129.3]
+at = [9.2, 128.5]
 spread = 10
 
 [[spawn]]
 kind = "red_deer_hind"
 count = 3
-at = [15.6, 151.3]
+at = [18.5, 151.5]
 spread = 4
 
 [[spawn]]
 kind = "red_deer_stag"
-at = [60.5, 151.6]
+at = [25.7, 133.4]
 spread = 1
 
 [[spawn]]
 kind = "seagull"
 count = 4
-at = [104.8, 149.4]
+at = [103.2, 150.8]
 spread = 6
 
 [[spawn]]
 kind = "red_fox"
-at = [25.7, 134.3]
+at = [28.7, 145.6]
 spread = 1
 
 [[spawn]]
 kind = "wolf"
 count = 2
-at = [22.7, 143.5]
+at = [8.6, 140.4]
 spread = 3
 pack = "downs_wolves"
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [56.3, 149.6]
+spread = 6
+
+[[spawn]]
+kind = "adder"
+count = 2
+at = [19.4, 141.3]
+spread = 3
+
+[[spawn]]
+kind = "badger"
+at = [37.7, 139.4]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [80.5, 136.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [31.5, 114.5]
+spread = 4

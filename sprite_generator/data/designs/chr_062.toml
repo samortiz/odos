@@ -1,0 +1,49 @@
+# Beaver: a heavy, round-backed rodent in glossy dark chestnut fur, paler and greyer about the
+# face and belly, small round ears, beady black eyes, two bright orange front teeth, black
+# webbed hind feet and a broad flat black paddle of a tail.
+body = "beaver"
+
+[materials]
+skin = "#5e3c22"        # glossy dark chestnut
+fur_light = "#8a6a4c"   # paler, greyer face and belly
+ear_inner = "#3a2616"
+eye = "#100c0a"
+teeth = "#e07a1e"       # orange enamel
+tail = "#2a2624"        # the scaly black paddle
+claw = "#1e1a18"
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+
+[[parts]]
+type = "beast_ears"
+inner = "ear_inner"
+length = 0.32
+width = 1.3
+
+[[parts]]
+type = "muzzle"
+material = "fur_light"
+
+[[parts]]
+type = "incisors"
+material = "teeth"
+size = 2.6
+
+[[parts]]
+type = "underbelly"
+material = "fur_light"
+
+[[parts]]
+type = "beast_tail"
+style = "paddle"
+material = "tail"
+length = 0.3
+thickness = 0.04
+width = 0.095
+droop_deg = 4
+
+[[parts]]
+type = "claws"
+material = "claw"

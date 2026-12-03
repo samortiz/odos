@@ -59,28 +59,52 @@ scatter = "pine_wood"
 [[spawn]]
 kind = "giant_scorpion"
 count = 3
-at = [141.4, 34.3]
+at = [141.7, 61.7]
 spread = 4
 
 [[spawn]]
 kind = "cougar"
-at = [95.7, 8.4]
+at = [95.4, 9.5]
 spread = 1
 
 [[spawn]]
 kind = "seagull"
 count = 5
-at = [151.9, 88.2]
+at = [114.5, 37.4]
 spread = 8
 
 [[spawn]]
 kind = "goat"
 count = 3
-at = [126.8, 65.3]
+at = [150.4, 10.6]
 spread = 4
 
 [[spawn]]
 kind = "adder"
 count = 2
-at = [112.9, 33.5]
+at = [123.2, 11.2]
 spread = 3
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [151.3, 90.3]
+spread = 8
+
+[[spawn]]
+kind = "goat"
+count = 2
+at = [142.4, 35.6]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [123.4, 55.4]
+spread = 8
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [106.7, 9.2]
+spread = 4

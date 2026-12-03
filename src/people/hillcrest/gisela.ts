@@ -1,6 +1,6 @@
 // Gisela, apothecary on the High Street (int_hill_apothecary): learned from her father Oswin,
 // who learned in Aldermouth alongside Elfric of Ashford. Potions, cures, written potion
-// recipes; buys herbs. Wants a brood mother's eye for her father's failing sight (quest "brood_eye").
+// recipes; buys herbs. Wants a brood mother's eye for her father's failing sight (quest "brood_mothers_eye").
 
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../forage";
@@ -16,7 +16,7 @@ export const gisela: PersonDef = {
     { from: 12, at: "int_hill_apothecary/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_hill_apothecary/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_hill_apothecary/home", doing: "home", wander: 1 },
-    { from: 22, at: "int_hill_apothecary/gisela_bed", sleep: true },
+    { from: 22, at: "int_hill_apothecary_upper/gisela_bed", sleep: true },
   ],
   asleep: ["...Father's drops... three, at dusk..."],
   shop: {
@@ -24,12 +24,15 @@ export const gisela: PersonDef = {
     kinds: ["potions", "herbs", "healer", "recipes"],
     say: ["Potions, cures, and receipts for those who'd brew. Everything's labelled; Father insists."],
     markup: 0.8,
-    sells: [{ item: "healing_draught" }, { item: "strong_healing_draught", opinion: 15 }, { item: "antidote" }, { item: "linen_bandage" }, { item: "draught_fire_1" }, { item: "draught_frost_1" },
-      { item: "draught_strength_1" }, { item: "draught_shadow_1" }, { item: "draught_strength_2", opinion: 20 },
-      { item: "recipe_draught_fire" }, { item: "recipe_draught_frost", opinion: 10 }, { item: "recipe_draught_strength", opinion: 20 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["venom_sac", "wisp_light", "toad_skin", "bat_wing", "scorpion_venom", "brood_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
+    sells: [{ item: "healing_potion" }, { item: "strong_healing_potion", opinion: 15 }, { item: "antidote" }, { item: "linen_bandage" }, { item: "potion_fire_1" }, { item: "potion_frost_1" },
+      { item: "potion_strength_1" }, { item: "potion_shadow_1" }, { item: "potion_strength_2", opinion: 20 },
+      { item: "recipe_potion_fire" }, { item: "recipe_potion_frost", opinion: 10 }, { item: "recipe_potion_strength", opinion: 20 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour", opinion: 10 },
+      { item: "scroll_purity", opinion: 20 }, { item: "ring_of_the_adder", opinion: 15 }],
+    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "scorpion_venom", "brood_mothers_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
   },
-  gifts: { love: ["brood_eye"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare things for her craft; she doesn't drink." },
+  gifts: { love: ["brood_mothers_eye"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare things for her craft; she doesn't drink." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -39,18 +42,18 @@ export const gisela: PersonDef = {
         say: [{ if: { at: "home" }, text: "At home. Is someone hurt? I keep a few things here." }, "What do you need?"],
         options: [
           { text: "Let's trade. (Trade)", shop: true },
-          { text: "Is your father well?", if: { noQuest: "brood_eye" }, goto: "eye" },
-          { text: "I've brought a brood mother's eye.", if: { quest: ["brood_eye", "bring"], has: "brood_eye" }, goto: "eye_done" },
+          { text: "Is your father well?", if: { noQuest: "brood_mothers_eye" }, goto: "eye" },
+          { text: "I've brought a brood mother's eye.", if: { quest: ["brood_mothers_eye", "bring"], has: "brood_mothers_eye" }, goto: "eye_done" },
           { text: "Farewell." },
         ],
       },
       eye: {
         say: "His eyes are going. He can't read his own receipts. There's an old cure, in his own hand: a brood mother's eye, ground fine in wine. A brood mother keeps a den of spiders deep in the Eastwold, east of the Hill Road. I'd not ask anyone to go there. But if you go, and you live, bring me an eye.",
-        options: [{ text: "I'll bring you one.", do: { quest: ["brood_eye", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
+        options: [{ text: "I'll bring you one.", do: { quest: ["brood_mothers_eye", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
       eye_done: {
         say: "You... you went in there. Father! Here: four healing potions, two strong ones, and the receipt for the ox-potion. And whatever else you want from this shop, at cost, for as long as I have it.",
-        do: { take: "brood_eye", quest: ["brood_eye", "done"], give: ["healing_draught", 4], recipe: "draught_strength", coins: 100, opinion: 40, xp: 90 },
+        do: { take: "brood_mothers_eye", quest: ["brood_mothers_eye", "done"], give: ["healing_potion", 4], recipe: "potion_strength", coins: 100, opinion: 40, xp: 90 },
         options: [{ text: "I hope it works.", goto: "hub" }],
       },
     },

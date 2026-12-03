@@ -16,13 +16,13 @@ export const tilda: PersonDef = {
     { from: 20, at: "int_hill_tilda/tilda_bed", sleep: true },
   ],
   asleep: ["...the Aldermouth carts... every Tuesday..."],
-  gifts: { love: ["mead"], like: ["@food", "@flowers"], dislike: ["@weapons"], hint: "a drop of mead." },
+  gifts: { love: ["flask_of_mead"], like: ["@food", "@flowers"], dislike: ["@weapons"], hint: "a drop of mead." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Eh? Come here, my eyes aren't what they were. Tilda. Eighty-three. I remember when the Pass was open.", options: [{ text: "Tell me about it.", goto: "pass" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "Eh?", options: [{ text: "Tell me about the Pass.", goto: "pass" }, { text: "Farewell." }] },
-      pass: { say: "Every Tuesday the Aldermouth carts came over it and down the North Road through the wood: silk, spice, glass, wine. We had a market then! Then the goblins came on the Pass, and the bandits, and a troll under the bridge. And now nothing. Someone ought to open it again. You look like someone.", options: [{ text: "Something else.", goto: "hub" }] },
+      pass: { say: "Every Tuesday the Aldermouth carts came along the North Road past the wood: silk, spice, glass, wine. We had a market then! Then the goblins came on the Pass, and the bandits on the road, and a troll under the bridge. And now nothing. Someone ought to open it again. You look like someone.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

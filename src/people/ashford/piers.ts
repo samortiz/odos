@@ -14,7 +14,7 @@ export const piers: PersonDef = {
     { from: 12, at: "int_ash_butcher/supper", doing: "home", wander: 0.5 },
     { from: 14, at: "ashford/dunstan_bench", doing: "stories", wander: 1.5, acts: ["talk"] },
     { from: 17, at: "int_ash_butcher/home", doing: "home", wander: 1.5 },
-    { from: 20, at: "int_ash_butcher/piers_bed", sleep: true },
+    { from: 20, at: "int_ash_butcher_upper/piers_bed", sleep: true },
   ],
   asleep: ["...hold the line! ...hold..."],
   gifts: { love: ["boar_tusk"], like: ["@trophies", "@weapons", "@berries"], dislike: ["@clothes"], hint: "trophies: a boar's tusk would make his year." },

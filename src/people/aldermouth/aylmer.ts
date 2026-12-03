@@ -16,7 +16,7 @@ export const aylmer: PersonDef = {
     { from: 21, at: "int_ald_farm_b/aylmer_bed", sleep: true },
   ],
   asleep: ["...the pigs... the bear..."],
-  gifts: { love: ["dish_stew", "bear_pelt"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "a bear's pelt, for choice, and a hunter's stew." },
+  gifts: { love: ["hunters_stew", "bear_pelt"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "a bear's pelt, for choice, and a hunter's stew." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

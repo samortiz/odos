@@ -7,7 +7,7 @@ import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
 
 const INN: InnTerms = {
-  at: "bar", ale: 1, supper: 5, bed: 3,
+  at: "bar", ale: 1, supper: 9, bed: 3,
   say: {
     ale: [{ if: { talks: 4 }, text: "The usual for the road. You're a regular now." }, "Holly Bush ale. Brewed here, in the back, from Hillcrest barley."],
     supper: [{ if: { opinion: 30 }, text: "Aediva's rabbit pie, the big one. On the house's best plate." }, "Rabbit pie and a hunk of bread. Road food; good road food."],
@@ -28,10 +28,10 @@ export const wigmund: PersonDef = {
   shop: {
     name: "The Holly Bush", kinds: ["inn"],
     say: ["Bread, cheese, a pie for the road, ale in a skin."],
-    sells: [{ item: "ale", price: 1 }, { item: "cider", price: 2 }, { item: "bread", price: 2 }, { item: "cheese", price: 3 }, { item: "meat_pie", price: 5 }, { item: "dried_meat", price: 3 }],
+    sells: [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "loaf_of_bread", price: 2 }, { item: "wedge_of_cheese", price: 3 }, { item: "mutton_pie", price: 10 }, { item: "dried_meat", price: 8 }],
     buys: buys(DISH_IDS, 0.7),
   },
-  gifts: { love: ["mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead; he can't brew it." },
+  gifts: { love: ["flask_of_mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead; he can't brew it." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

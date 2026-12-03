@@ -17,7 +17,7 @@ export const hob: PersonDef = {
   ],
   asleep: ["Mmh... whoa, girl... whoa...", "Zzz... the grey's out... let her..."],
   gifts: {
-    love: ["dish_jam", "riding_boots", "cider"],
+    love: ["bramble_jelly", "riding_boots", "jug_of_cider"],
     like: ["@food", "@drink", "@clothes"],
     dislike: ["@hides"],
     say: {
@@ -36,8 +36,8 @@ export const hob: PersonDef = {
       cold: { say: "Keep away from my horses." },
       first: {
         say: [
-          { if: { at: "home" }, text: "Supper's on, and Da's at the Arms, so it's me you're interrupting. Hob. I keep the horses at the paddock: the reeve's, the inn's, anyone's who'll pay. Come by there in daylight if it's horses you want." },
-          "Mind the gate, the grey's a wanderer. Hob. I keep the reeve's horses, and the inn's, and anyone's who'll pay me. You've the look of someone who's walked a long way.",
+          { if: { at: "home" }, text: "Supper's on, and Da's at the Arms, so it's me you're interrupting. Hob. I keep the horses at the paddock: the mayor's, the inn's, anyone's who'll pay. Come by there in daylight if it's horses you want." },
+          "Mind the gate, the grey's a wanderer. Hob. I keep the mayor's horses, and the inn's, and anyone's who'll pay me. You've the look of someone who's walked a long way.",
         ],
         options: [
           { text: "I have. Could you teach me to ride?", if: { knows: ["riding", false], at: "paddock" }, goto: "offer" },

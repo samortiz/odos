@@ -19,6 +19,9 @@ export interface TownDef {
   census: boolean;
 }
 
+/** Wares every town must sell, to anyone (not kept for friends): the census checks them. */
+export const TOWN_WARES = ["arrows"];
+
 /** Every kind of shop: what Aldermouth, the city, must have. */
 const EVERY: ShopKind[] = ["inn", "general", "arms", "armour", "bows", "potions", "herbs", "meat", "hides", "fish",
   "recipes", "scrolls", "bakery", "clothes", "healer", "timber", "bank", "boats"];

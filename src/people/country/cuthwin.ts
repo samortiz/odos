@@ -19,7 +19,7 @@ export const cuthwin: PersonDef = {
     { from: 21, at: "int_hermit_cell/cuthwin_bed", sleep: true },
   ],
   asleep: ["...and keep the sailors..."],
-  gifts: { love: ["dish_pottage", "sea_pinks"], like: ["@herbs", "@flowers", "@food"], dislike: ["@weapons", "@trophies"], hint: "sea pinks for the well, and green pottage; never a weapon." },
+  gifts: { love: ["green_pottage", "sea_pinks"], like: ["@herbs", "@flowers", "@food"], dislike: ["@weapons", "@trophies"], hint: "sea pinks for the well, and green pottage; never a weapon." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

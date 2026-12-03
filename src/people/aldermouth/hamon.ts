@@ -1,4 +1,5 @@
-// Hamon, bowyer on Back Lane (int_ald_bowyer): brother of Ailward of Hillcrest; bows and arrows.
+// Hamon, bowyer on Back Lane (int_ald_bowyer): brother of Ailward of Hillcrest; bows, and every
+// kind of arrow on the island (the rarest for friends).
 // His son Robin.
 
 import type { PersonDef } from "../../talk";
@@ -14,13 +15,19 @@ export const hamon: PersonDef = {
     { from: 12, at: "int_ald_bowyer/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ald_bowyer/bench", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_ald_inn/bar_a", doing: "inn", wander: 0.5, acts: ["talk"] },
-    { from: 21, at: "int_ald_bowyer/hamon_bed", sleep: true },
+    { from: 21, at: "int_ald_bowyer_upper/hamon_bed", sleep: true },
   ],
   asleep: ["...the belly, the back... tiller it..."],
   shop: {
     name: "Hamon's", kinds: ["bows"],
     say: ["Bows for the watch, and for anyone going into the mountains. You'll want range against a wyvern."],
-    sells: [{ item: "hunting_bow" }, { item: "war_bow" }, { item: "quarterstaff" }, { item: "leather_bracers" }],
+    sells: [{ item: "hunting_bow" }, { item: "war_bow" }, { item: "quarterstaff" }, { item: "leather_bracers" },
+      { item: "arrows" }, { item: "broadhead_arrows" }, { item: "bodkin_arrows" }, { item: "fire_arrows" }, { item: "frost_arrows" },
+      { item: "thunderhead_arrows", opinion: 20 }, { item: "bramble_arrows", opinion: 30 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "elm_longbow" }, { item: "horn_bow" }, { item: "composite_bow" }, { item: "yew_longbow" }, { item: "archers_bracer" },
+      { item: "ember_bow", opinion: 15 }, { item: "frostwood_bow", opinion: 15 }, { item: "stormbow", opinion: 35 },
+      { item: "earls_greatbow", opinion: 45 }],
     buys: buys(["yew_stave"], 0.8),
   },
   gifts: { love: ["yew_stave"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "a good yew stave." },

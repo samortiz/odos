@@ -24,6 +24,8 @@ export interface Place {
   mapName: string;
   /** "the north side", "the middle"; empty indoors. */
   area: string;
+  /** Where in the map (its metres), for showing it on a small map; absent in older saves. */
+  at?: [number, number];
 }
 
 /** One line of a conversation: what they said, what the player said, or what happened. */
@@ -63,6 +65,14 @@ export interface CreatureEntry {
   tricks?: string[];
 }
 
+/** A plant the player has come close enough to know (forage.ts, PLANTS: by its name). */
+export interface PlantEntry {
+  first: number;
+  seen: number;
+  /** Where it has been seen, by map: the last one seen there. */
+  places: Record<string, Place & { seen: number }>;
+}
+
 export interface WaterEntry {
   name: string;
   kind: Waters;
@@ -80,7 +90,7 @@ export interface Price {
 
 export interface ItemEntry {
   first: number;
-  /** Where the player's have come from ("Loot: Goblin", "Fishing: Ashford Lake"), and how many. */
+  /** Where the player's have come from ("Loot: Goblin", "Fishing: Millbrook Lake"), and how many. */
   sources: Record<string, number>;
   /** People who sell it, and what they asked. */
   sells: Record<string, Price>;
@@ -141,6 +151,8 @@ export class Journal {
   clock = 0;
   people: Record<string, PersonEntry> = {};
   creatures: Partial<Record<SheetKey, CreatureEntry>> = {};
+  /** Plants that can be foraged, by name (forage.ts, PLANTS), once seen close to. */
+  plants: Record<string, PlantEntry> = {};
   /** Waters fished, by "<map>/<name>". */
   waters: Record<string, WaterEntry> = {};
   items: Record<string, ItemEntry> = {};
@@ -169,6 +181,7 @@ export class Journal {
     j.clock = saved.clock ?? 0;
     j.people = saved.people ?? {};
     j.creatures = saved.creatures ?? {};
+    j.plants = saved.plants ?? {};
     j.waters = saved.waters ?? {};
     j.items = saved.items ?? {};
     j.offers = saved.offers ?? {};
@@ -183,7 +196,8 @@ export class Journal {
 
   toJSON() {
     return {
-      clock: this.clock, people: this.people, creatures: this.creatures, waters: this.waters, items: this.items,
+      clock: this.clock, people: this.people, creatures: this.creatures, plants: this.plants as Record<string, PlantEntry> | undefined,
+      waters: this.waters, items: this.items,
       offers: this.offers, learned: this.learned, spells: this.spells, shops: this.shops,
       recipes: this.recipes as Record<string, RecipeEntry> | undefined,
       lore: this.lore as Partial<Record<Virtue, { hue?: string; nature?: string }>> | undefined,
@@ -217,6 +231,16 @@ export class Journal {
     c.seen = this.clock;
     c.variant = variant;
     c.places[place.map] = { ...place, seen: this.clock };
+    if (fresh) this.version++;
+  }
+
+  /** A plant that can be foraged came near: known from now on. */
+  seePlant(name: string, place: Place): void {
+    let p = this.plants[name];
+    const fresh = !p || !p.places[place.map];
+    if (!p) p = this.plants[name] = { first: this.clock, seen: this.clock, places: {} };
+    p.seen = this.clock;
+    p.places[place.map] = { ...place, seen: this.clock };
     if (fresh) this.version++;
   }
 
@@ -295,10 +319,11 @@ export class Journal {
     return w;
   }
 
-  caught(fish: string, name: string, kind: Waters, place: Place): void {
+  /** A fish landed in a water; `item` is what went in the bag (a big one is `prime_`). */
+  caught(fish: string, name: string, kind: Waters, place: Place, item = fish): void {
     const w = this.fished(name, kind, place);
     w.caught[fish] = (w.caught[fish] ?? 0) + 1;
-    this.item(fish, `Fishing: ${name}`);
+    this.item(item, `Fishing: ${name}`);
   }
 
   // ---------------------------------------------------------------- tastes

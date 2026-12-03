@@ -9,7 +9,7 @@ start = [60.5, 83.2]
 
 [edges]
 nw = { border = "forest" }      # across: aldermouth_fields_west
-se = { border = "forest" }      # across: greyspine, grey_mere
+se = { border = "forest" }      # across: greyspine, grey_lake
 ne = { border = "forest" }      # across: aldermouth_fields_east
 sw = { border = "forest" }      # across: wealds
 
@@ -47,7 +47,7 @@ to = [21, 60]
 
 # ---- Aldermouth -----------------------------------------------------------------------
 # Streets run along the map's axes and every building stands on the far side of its street,
-# its front (and door) to the street: the High Street's shops south of the Alder, a row of
+# its front (and door) to the street: the High Street's shops south of the Alder River, a row of
 # houses on each of Back Lane and Mill Lane behind them, and one row along Quay Street north
 # of the river, the Mage's Tower at its end. town: roads are
 # the town's own; the North Road and Bridge Street come from world.toml.
@@ -107,12 +107,12 @@ at = [65.0, 38.2]
 facing = "sw"
 door = { to = "int_ald_bank" }
 
-[[place]]                       # the port-reeve's house
-id = "ald_reeve"
+[[place]]                       # the mayor's house
+id = "ald_mayor"
 asset = "str_018"
 at = [74.0, 39.9]
 facing = "sw"
-door = { to = "int_ald_reeve" }
+door = { to = "int_ald_mayor" }
 
 [[place]]                       # Hugo the wine-merchant's
 id = "ald_vintner"
@@ -397,7 +397,7 @@ label = "the boatyard's slip"
 [[spot]]
 name = "wash"
 at = [50, 66]
-label = "where the Alder meets the sea"
+label = "where the Alder River meets the sea"
 
 [[spot]]
 name = "high_street"
@@ -423,7 +423,7 @@ count = 6
 at = [86.6, 151.7]
 spread = 6
 
-[[spawn]]                       # on the Alder below Quay Street
+[[spawn]]                       # on the Alder River below Quay Street
 kind = "duck"
 count = 3
 at = [90, 57]
@@ -460,3 +460,66 @@ kind = "pig"
 count = 2
 at = [80, 116]
 spread = 2
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [128.5, 31.5]
+spread = 10
+
+[[spawn]]
+kind = "adder"
+at = [133.5, 72.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [133.5, 129.5]
+spread = 8
+
+[[spawn]]
+kind = "badger"
+at = [20.5, 20.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [98.5, 18.5]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [143.5, 100.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [47.5, 13.5]
+spread = 4
+
+[[spawn]]
+kind = "adder"
+at = [147.5, 12.5]
+spread = 1
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [113.5, 147.5]
+spread = 3
+pack = "aldermouth_fill8"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [114.7, 148.3]
+spread = 2
+pack = "aldermouth_fill8"
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [147.5, 49.5]
+spread = 10

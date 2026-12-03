@@ -13,7 +13,7 @@ export const hal: PersonDef = {
     { from: 12, at: "int_hill_butcher/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "hillcrest/play", doing: "play", wander: 4, acts: ["talk"] },
     { from: 17, at: "int_hill_butcher/home", doing: "home", wander: 1.5 },
-    { from: 20, at: "int_hill_butcher/hal_bed", sleep: true },
+    { from: 20, at: "int_hill_butcher_upper/hal_bed", sleep: true },
   ],
   asleep: ["...I'm the captain... I'm the captain..."],
   gifts: { love: ["boar_tusk"], like: ["@trophies", "@berries"], dislike: ["@clothes"], hint: "trophies." },

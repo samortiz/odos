@@ -1,4 +1,4 @@
-// Wybert, forester (int_hill_forester): rides Hollin Wood, south of Hillcrest, for the lord's
+// Wybert, forester (int_hill_forester): rides Hollin Wood, south-west of Hillcrest, for the lord's
 // deer and timber, and finds Ailward his yew. A pack has taken to following travellers there
 // (quest "hollin_wolves").
 
@@ -16,7 +16,7 @@ export const wybert: PersonDef = {
     { from: 21, at: "int_hill_forester/wybert_bed", sleep: true },
   ],
   asleep: ["...the hart... upwind..."],
-  gifts: { love: ["dish_stew", "prime_venison"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "venison, or a hunter's stew." },
+  gifts: { love: ["hunters_stew", "prime_venison"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "venison, or a hunter's stew." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -31,8 +31,8 @@ export const wybert: PersonDef = {
           { text: "Farewell." },
         ],
       },
-      wolves: { say: "A pack, bold as brass, following travellers on the Hill Road through the wood. They've not killed anyone yet. Yet. Kill three of them and the rest'll learn.", options: [{ text: "I'll hunt them.", do: { quest: ["hollin_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },
-      wolves_remind: { say: "Hollin Wood, south of the town. Three.", options: [{ text: "Something else.", goto: "hub" }] },
+      wolves: { say: "A pack, bold as brass, following travellers on the North Road through the wood. They've not killed anyone yet. Yet. Kill three of them and the rest'll learn.", options: [{ text: "I'll hunt them.", do: { quest: ["hollin_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },
+      wolves_remind: { say: "Hollin Wood, south-west of the town, along the North Road. Three.", options: [{ text: "Something else.", goto: "hub" }] },
       wolves_done: {
         say: "Three! Here: my spare bow, and fifty copper. You shoot like a forester.",
         do: { quest: ["hollin_wolves", "done"], world: "hollin_wolves_killed", give: "hunting_bow", coins: 50, opinion: 20, xp: 40 },

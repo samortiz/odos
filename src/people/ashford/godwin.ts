@@ -15,7 +15,7 @@ export const godwin: PersonDef = {
     { from: 12, at: "int_ash_armourer/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ash_armourer/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_ash_inn/bar_a", doing: "inn", wander: 0.3, acts: ["talk"] },
-    { from: 21, at: "int_ash_armourer/godwin_bed", sleep: true },
+    { from: 21, at: "int_ash_armourer_upper/godwin_bed", sleep: true },
   ],
   asleep: ["...rivet... rivet... rivet..."],
   shop: {
@@ -24,8 +24,12 @@ export const godwin: PersonDef = {
     say: [{ if: { opinion: 30 }, text: "I've a few pieces at the back I keep for friends. Have a look." }, "Mail, plate, good leather. Every ring riveted by hand. Sigeric's blades are only as good as the armour they don't get through."],
     sells: [
       { item: "leather_helm" }, { item: "leather_jerkin" }, { item: "leather_leggings" }, { item: "leather_bracers" }, { item: "wooden_buckler" },
-      { item: "kettle_hat" }, { item: "painted_shield", opinion: 10 }, { item: "mail_coif", opinion: 15 }, { item: "mail_gauntlets", opinion: 20 },
+      { item: "kettle_hat" }, { item: "painted_round_shield", opinion: 10 }, { item: "mail_coif", opinion: 15 }, { item: "mail_gauntlets", opinion: 20 },
       { item: "mail_shirt", opinion: 30 }, { item: "mail_chausses", opinion: 35 }, { item: "steel_helm", opinion: 45 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "woollen_hood" }, { item: "hobnailed_boots" }, { item: "padded_chausses" }, { item: "leather_buckler" },
+      { item: "bronze_helm", opinion: 10 }, { item: "bronze_vambraces", opinion: 15 }, { item: "iron_sabatons", opinion: 20 },
+      { item: "scale_chausses", opinion: 25 },
     ],
     buysKinds: ["armour"],
     share: 0.35,
@@ -33,7 +37,7 @@ export const godwin: PersonDef = {
   },
   gifts: {
     love: ["chitin_plate", "troll_hide"],
-    like: ["@armour", "@hides", "mead"],
+    like: ["@armour", "@hides", "flask_of_mead"],
     dislike: ["@flowers"],
     say: { love: "{item}! I've wanted to try my hand at that. Thank you." },
     hint: "strange hides and shells to make armour of: troll hide, scorpion plate.",

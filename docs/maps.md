@@ -1,0 +1,165 @@
+# Map format and compiler
+
+Maps are TOML in `maps/`, written and tuned by Claude. This is the format and what the compiler
+does with it; **the rules for making maps (what goes where, naming, towns, creatures, checking)
+are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03.toml` and the
+`int_` files are good examples.
+
+- `world.toml`: each outdoor map's `origin`, the roads and rivers that cross maps (in world
+  metres), world bridges, and the overworld's `[[label]]`s (the map view names nothing else).
+- `scatter.toml`: scatter rules (what grows where); `base = "<rule>"` grows that rule's items then
+  its own.
+- `creatures.toml`: creature tiers and placement input for `tools/creatures.py`.
+- `<id>.toml`: one map: size, `default_ground`, `scatter`, `[[area]]`s, roads, rivers, lakes,
+  swamps, bridges, docks, fences, `[[place]]`d props and structures, hills, `[[spawn]]`s (any
+  character in `src/defs.ts` but the explorer), edges, `[[spot]]`s, and preview `[[view]]`s.
+- `int_<name>.toml`: interiors (`interior = true`), outside the world and not in `world.toml`.
+
+## The compiler (`npm run maps`)
+
+Checks every map (and the people, quests and recipes: see the other docs), places scattered props
+(seeded), adds exit gaps where roads cross shared edges, and writes `public/assets/maps/<id>.json`,
+`world.json` (every map's spots and its ways to other maps, for walking people between them; quest
+lairs), and `overworld.png`. Previews: `output/maps/<id>_overview.png` (whole map; exits, start,
+spawns, spots in blue, views) and `output/maps/<id>_<view>.png` close-ups at game scale.
+
+`tools/compile.ts` runs in headless Chrome through Vite (`tools/maps.mjs`), so it uses the game's
+own code and the previews match the game.
+
+## The island and its edges
+
+- Outdoor maps are 160 m squares (at most 512 m) laid like bricks: odd columns (x from 160·i, odd
+  i) are shifted half a map toward −y, so a map's nw and se sides each meet two maps and no more
+  than three maps meet at any point. Neighbours come from the origins in `world.toml`.
+- Edges are named by where they appear on screen: x = 0 `nw`, x = size `se`, y = 0 `ne`, y = size
+  `sw`.
+- Every stretch of edge that meets another map is open all along: walking off it anywhere loads the
+  map across there (`EdgeInfo.neighbours`, `neighbourAt` in `src/mapdata.ts`). Road crossings are
+  still recorded as the ways people walk between maps.
+- Only the rim of the world keeps a `border` (`forest`, `rocks`, `mountains`, `sea`). There the
+  compiler lays a wall: a continuous chain of solid props (bushes, brambles, young trees, boulders;
+  boulders across streams) on a wandering line about 16 m in, turning out to the edge where an open
+  stretch begins. Gaps are at most 0.2 m, and the compiler fails a map if a body from the start
+  could get behind a wall (`wallLeak`). Behind it the band is thicket or scree filled by
+  `border_<border>` and `border_<border>_edge`, blocked only as a backstop. Mountain borders may be
+  only on the far edges (`nw`, `ne`), as on a near edge they would hide the play area.
+- Nothing is drawn outside a map. The island was scaffolded from a hand-drawn plan
+  (`tools/world_plan.py` → `output/plan/world_plan.png`, `world_plan.json`; `tools/world_build.py`,
+  needs shapely, overwrites only maps it generated: don't rerun it over tuned maps).
+
+## Water and crossings
+
+```toml
+[[river]]                 # centre line in flow order (source first), one width per point or one
+points = [[86, 100], [76, 106], [66, 112]]
+width = [0.9, 1.1, 1.3]
+# fordable = true         # default: rivers 2 m wide or narrower can be waded
+# meander = 3             # metres of S-bend either side (default from width; 0 = none)
+# depth = 1.5             # centre-line depth (default from width)
+# flow = 0.7              # current, m/s (moves the streak overlays)
+# bank = "mud"            # ground along the bank ("none" to leave it), bank_width = 0.8
+# scatter = "river_bank"  # edge scatter rule for its banks, or "none"
+# name = "Ash River"        # shown when fishing it (default "the river")
+# fish = "estuary"        # lake, river, brook, marsh, estuary, sea; default brook if fordable, else river
+
+[[lake]]
+outline = [[48, 106], [60, 102], [70, 108], [72, 120]]
+depth = 2.5               # in the middle; deepens 0.35 m per metre from the shore
+# edge_jitter = 1.2       # metres the shore wanders
+# bank, bank_width, scatter = "lake_bank", name, fish = "lake" as for rivers (the sea: fish = "sea")
+
+[[swamp]]                 # mud ground, shallow murky pools, scatter rule "swamp"
+outline = [[44, 108], [68, 104], [88, 114]]
+water = 0.4               # share under water
+# islands = [[[56, 112], [62, 110], [64, 116], [58, 118]]]   # dry clearings
+# name, fish = "marsh"
+
+[[bridge]]                # both ends on land, at any angle (turned to the nearest 15°); a road
+from = [100, 116]         # passing within 4 m of its middle is routed straight over it
+to = [100, 129]
+# kind = "stone"          # "wood" (default: planks, railings) or "stone" (flags, parapets, piers)
+
+[[dock]]                  # pilings, from the shore out into the water, along x or y
+from = [74, 116]
+to = [63, 116]
+```
+
+Rivers meander on their own (easing off at their ends and near bridges); swamps and lakes get
+irregular shores; meeting waters merge smoothly. Water under 0.5 m can be waded at about half
+speed; deeper blocks (swimmers aside). Roads are faster and mud slower, and pathfinding prefers the
+faster way. Decks are 3 m wide and walkable over any water (a bridge's deck is a rotated rectangle,
+`Deck`).
+
+## Roads, structures, props, doors
+
+```toml
+[[road]]                  # dirt roads get wheel ruts (ruts = false to leave them off)
+points = [[22, 62], [45, 58], [70, 52]]
+width = 3.5
+ground = "dirt"
+milestones = 60           # a milestone every 60 m
+
+[[fence]]                 # post-and-rail, 2 m sections along x or y
+from = [118, 36.5]
+to = [134, 36.5]
+
+[[place]]                 # a structure: at is its footprint's north corner (smallest x, y)
+id = "hall"               # ids name places for doors, spots and saved states
+asset = "str_003"
+at = [66, 37]
+facing = "se"             # front (and door) faces se (+x), sw (+y) or s (turned 45°)
+door = { to = "int_hall" }   # walking into the door loads this interior (arriving at its start)
+
+[[place]]                 # a prop with states: click nearby to change it; saved per map
+id = "paddock_gate"
+asset = "prp_027"
+at = [118, 45]
+yaw = 90                  # props: which rendered turn (0 runs along x, 90 along y)
+state = "shut"
+
+[[spot]]                  # a named place people's days use
+name = "forge"
+at = [70, 44]
+# face = ...              # for a seat
+# label = "the forge"     # what the almanac says
+
+[[ambush]]                # a sentry at a spot; foes from cave mouths once it is roused (docs/combat.md)
+id = "pass_clearing"
+sentry = "goblin"
+at = "clearing_middle"    # a spot
+from = ["ambush_cave_1", "ambush_cave_2"]   # placed structures with a door point (no door link needed)
+foes = [{ kind = "goblin", count = 3 }, { kind = "troll" }]   # taken in turn from the caves
+```
+
+`npm run maps` checks an ambush's kinds are monsters and that the biggest of them can walk from
+each cave mouth to its spot.
+
+A `[[place]]` with an `id` is a spot too (beds). Ground transitions break into patches near their
+edges, and ruts curve where roads meet.
+
+**Interiors**: `interior = true`, a `floor` material, optional floor `outline`, `walls` (a wall
+section asset laid along the far, nw and ne, sides so the near sides never hide the room),
+furniture as `[[place]]`s, and the way out:
+
+```toml
+[[door]]
+at = [6, 12]              # on the near edge
+to = "vale_03"
+place = "hall"            # come out just outside this place's door
+```
+
+Two interiors link with a `[[door]]` on each naming the other and no `place` (the Arms' stair).
+Interior doors may need a world flag (`needs`, with `shut`).
+
+## Mountain ranges
+
+Areas with `impassable = true` (and `scatter = "mountains"`). Their scree is open for about
+`RANGE_REACH` (12 m, wandering 2.5 m) in from the open ground; there the compiler lays the range's
+wall (`layRangeWalls`): close-set boulders with juniper, gorse and young pines
+(`RANGE_WALL_ITEMS`). Behind it the range is blocked (`MASSIF` in the blocked field, from
+`rangeDepth`, a metre behind the wall's line). Depth is measured from open ground past the map's
+edges too, so neighbouring maps agree on where the wall stands. A strip along every road through a
+range stays open (`PASS_CLEAR`) and the wall breaks for it: a road through a range is its pass.
+`npm run maps` warns where a body could get behind the wall (`rangeLeak`). The open foot is packed
+with massifs, ridges, mountains and crags (`str_005`, `str_008`–`str_011`); behind the wall
+`mountains_edge` heaps rock in the first 4 m and `mountains_massif` fills the rest.

@@ -16,7 +16,7 @@ export const ysolde: PersonDef = {
     { from: 21, at: "int_gull_boatyard/ysolde_bed", sleep: true },
   ],
   asleep: ["...knot... and knot..."],
-  gifts: { love: ["dish_jam", "sea_pinks"], like: ["@flowers", "@trinkets"], dislike: ["@meat"], hint: "sea pinks; every girl in Gullhaven keeps them. Bramble jelly, too." },
+  gifts: { love: ["bramble_jelly", "sea_pinks"], like: ["@flowers", "@trinkets"], dislike: ["@meat"], hint: "sea pinks; every girl in Gullhaven keeps them. Bramble jelly, too." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

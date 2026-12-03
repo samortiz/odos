@@ -1,0 +1,36 @@
+# Giant leech: a metre of fat, glistening olive-black body, banded with paler rings and two
+# orange stripes down the back, a dull yellow-olive belly, a ring of a sucker round a dark
+# round mouth, and a broad sucker under the tail.
+body = "giant_leech"
+
+[materials]
+skin = "#2e3424"        # olive black, wet
+pattern = "#d07a2a"     # the two orange stripes
+rings = "#454c34"       # paler rings round the body
+belly = "#8a8a4a"       # dull yellow olive
+sucker = "#6a4a3e"      # fleshy, reddish
+mouth = "#1a0c0e"
+
+[[parts]]
+type = "belly"
+material = "belly"
+width_deg = 60
+
+[[parts]]
+type = "back_pattern"
+style = "bands"
+material = "rings"
+count = 14
+width = 0.012
+
+[[parts]]
+type = "back_pattern"
+style = "stripes"
+material = "pattern"
+apart_deg = 30
+width_deg = 9
+
+[[parts]]
+type = "sucker"
+material = "sucker"
+mouth = "mouth"

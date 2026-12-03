@@ -13,7 +13,7 @@ export const ida: PersonDef = {
     { from: 12, at: "int_ald_butcher/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "aldermouth/back_lane", doing: "neighbours", wander: 3, acts: ["talk"] },
     { from: 16, at: "int_ald_butcher/home", doing: "home", wander: 1, acts: ["work"] },
-    { from: 21, at: "int_ald_butcher/ida_bed", sleep: true },
+    { from: 21, at: "int_ald_butcher_upper/ida_bed", sleep: true },
   ],
   asleep: ["...sage and pepper... and a little thyme..."],
   gifts: { love: ["wild_thyme"], like: ["@herbs", "@flowers"], dislike: ["@fish"], hint: "herbs for the sausages." },

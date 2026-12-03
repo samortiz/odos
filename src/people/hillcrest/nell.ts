@@ -16,7 +16,7 @@ export const nell: PersonDef = {
     { from: 20, at: "int_hill_drover/nell_bed", sleep: true },
   ],
   asleep: ["...I win... I win..."],
-  gifts: { love: ["@berries"], like: ["bread"], dislike: ["@clothes"], hint: "berries." },
+  gifts: { love: ["@berries"], like: ["loaf_of_bread"], dislike: ["@clothes"], hint: "berries." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

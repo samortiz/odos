@@ -6,43 +6,40 @@ size = 8
 seed = 6505
 floor = "floorboards"
 walls = "prp_014"
-start = [4, 6.6]
+start = [6.6, 4]
 
 [[door]]
-at = [4, 8]
+at = [8, 4]
 to = "hillcrest"
 place = "hill_apothecary"
 
+[[door]]                        # the foot of the stair up to the rooms above
+at = [4.4, 0]
+to = "int_hill_apothecary_upper"
+
+[[place]]                       # the stair: its foot by the hearth, rising along the north-east wall
+asset = "prp_124"
+at = [2.2, 0.55]
+yaw = 180
+
 [[place]]
 asset = "prp_021"
-at = [0.85, 5.6]
-yaw = 0
+at = [5.6, 0.85]
+yaw = 270
 
 [[place]]                       # the counter, its front to the door
 asset = "prp_154"
-at = [4.6, 3.3]
-yaw = 90
-
-[[place]]
-id = "gisela_bed"
-asset = "prp_019"
-at = [1.15, 1.2]
-yaw = 0
-
-[[place]]                       # her father's
-id = "oswin_bed"
-asset = "prp_019"
-at = [1.15, 2.75]
+at = [3.3, 4.6]
 yaw = 0
 
 [[place]]
 asset = "prp_025"
-at = [2.4, 5.4]
+at = [5.4, 2.4]
 
 [[place]]
 asset = "prp_017"
-at = [6.5, 5.6]
-yaw = 90
+at = [5.6, 6.5]
+yaw = 0
 
 [[place]]
 asset = "prp_025"
@@ -50,27 +47,28 @@ at = [5.6, 5.6]
 
 [[place]]
 asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+at = [0.3, 3]
+yaw = 0
 
 [[place]]
 asset = "prp_022"
-at = [5.2, 0.3]
-yaw = 90
+at = [0.3, 5.2]
+yaw = 0
 
 [[place]]
 asset = "prp_022"
-at = [7.2, 0.3]
-yaw = 90
+at = [0.3, 7.2]
+yaw = 0
 
 [[place]]
 asset = "prp_023"
-at = [7.3, 1.5]
+at = [1.5, 7.3]
 
 [[place]]
+id = "chest"
 asset = "prp_020"
-at = [2.6, 7.4]
-yaw = 90
+at = [7.4, 2.6]
+yaw = 0
 
 [[view]]
 name = "room"
@@ -78,16 +76,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [4.6, 2.3]
+at = [2.3, 4.6]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [3.4, 5.6]
+at = [5.6, 3.4]
 label = "at home"
 
 [[spot]]
 name = "supper"
 at = [5.6, 5.6]
-face = "se"
+face = "sw"
 label = "at the table"

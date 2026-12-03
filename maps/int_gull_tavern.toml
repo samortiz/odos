@@ -21,12 +21,12 @@ yaw = 0
 
 [[place]]
 asset = "prp_017"
-at = [5.4, 2]
+at = [5, 2]
 yaw = 0
 
 [[place]]
 asset = "prp_017"
-at = [7, 2]
+at = [7.8, 2]
 yaw = 0
 
 [[place]]
@@ -48,11 +48,11 @@ yaw = 90
 
 [[place]]
 asset = "prp_025"
-at = [5.6, 3.2]
+at = [5, 3.2]
 
 [[place]]
 asset = "prp_025"
-at = [7, 3.2]
+at = [7.8, 3.2]
 
 [[place]]
 asset = "prp_025"
@@ -60,7 +60,7 @@ at = [2.1, 4.6]
 
 [[place]]
 asset = "prp_025"
-at = [2.3, 6.6]
+at = [2.7, 5.6]
 
 [[place]]
 asset = "prp_017"
@@ -107,13 +107,14 @@ yaw = 0
 [[place]]                       # the spare: Ragna lets it by the night
 id = "spare_bed"
 asset = "prp_019"
-at = [3, 1]
-yaw = 90
+at = [1.15, 7]
+yaw = 0
 
 [[place]]
+id = "chest"
 asset = "prp_020"
-at = [2.9, 0.45]
-yaw = 90
+at = [0.45, 3.85]
+yaw = 0
 
 [[view]]
 name = "room"
@@ -137,19 +138,19 @@ label = "by the fire"
 
 [[spot]]
 name = "fire_b"
-at = [2.3, 6.6]
+at = [2.7, 5.6]
 face = "se"
 label = "by the fire"
 
 [[spot]]
 name = "bar_a"
-at = [5.6, 3.2]
+at = [5, 3.2]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "bar_b"
-at = [7, 3.2]
+at = [7.8, 3.2]
 face = "ne"
 label = "at the bar"
 

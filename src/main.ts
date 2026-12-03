@@ -3,24 +3,41 @@ import { SHEETS } from "./defs";
 import { Game, type WorldIndex } from "./game";
 import { loadLandscape } from "./landscape";
 
+const splash = document.getElementById("splash")!;
+
+/** The splash's bar and line: how far loading has got. */
+function loading(share: number, what: string): void {
+  splash.querySelector<HTMLElement>(".bar i")!.style.width = `${Math.round(share * 100)}%`;
+  splash.querySelector(".what")!.textContent = what;
+}
+
+/** Loads the game behind the splash, then shows it with the menu over it (Continue, Load, New). */
 async function main() {
   const canvas = document.getElementById("game") as HTMLCanvasElement;
-  const ctx = canvas.getContext("2d")!;
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  ctx.fillStyle = "#f3ead0";
-  ctx.font = "16px monospace";
-  ctx.fillText("Loading…", 20, 30);
+  // There is a game to continue (an autosave) before anything is written.
+  const returning = localStorage.getItem("odos.hero") !== null;
 
+  // Three things load at once; the bar moves on as each arrives.
+  let done = 0;
+  const step = <T>(p: Promise<T>) => p.then((v) => {
+    loading(0.1 + 0.6 * (++done / 3), "Unrolling the map…");
+    return v;
+  });
+  loading(0.06, "Unrolling the map…");
   const world = fetch(`${import.meta.env.BASE_URL}assets/maps/world.json`).then((r) => {
     if (!r.ok) throw new Error("No maps: run npm run maps");
     return r.json() as Promise<WorldIndex>;
   });
   // Other characters' sheets load with the map that spawns them (Game.loadMap).
-  const [explorer, landscape, index] = await Promise.all([loadSheet(SHEETS.explorer), loadLandscape(), world]);
+  const [explorer, landscape, index] = await Promise.all([step(loadSheet(SHEETS.explorer)), step(loadLandscape()), step(world)]);
+  loading(0.75, "Finding your feet…");
   const game = new Game(canvas, { explorer }, landscape, index);
   await game.loadMap(index.start.map);
   if (import.meta.env.DEV) (window as unknown as { game: Game }).game = game;
+  loading(1, "");
+  game.showTitle(returning);
 
   let last = performance.now();
   const frame = (now: number) => {
@@ -30,10 +47,17 @@ async function main() {
     game.render();
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  requestAnimationFrame((now) => {
+    frame(now);
+    // The first frame is drawn behind it: the splash fades to the game and its menu.
+    splash.classList.add("gone");
+    setTimeout(() => splash.remove(), 700);
+  });
 }
 
 main().catch((err) => {
   console.error(err);
-  document.body.innerHTML = `<pre style="color:#f88;padding:16px">${String(err)}</pre>`;
+  const what = splash.querySelector(".what")!;
+  what.classList.add("bad");
+  what.textContent = String(err);
 });

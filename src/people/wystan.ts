@@ -22,10 +22,10 @@ export const wystan: PersonDef = {
   ],
   asleep: ["Stand to! Stand... zzz.", "Archers... nock... mmh."],
   gifts: {
-    love: ["dish_trencher", "mead", "ale", "cider"],
+    love: ["loaded_trencher", "flask_of_mead", "jug_of_ale", "jug_of_cider"],
     like: ["@meat", "@food", "@weapons"],
     dislike: ["@trinkets", "@clothes"],
-    refuse: ["healing_draught"],
+    refuse: ["healing_potion"],
     say: {
       love: "{item}. Now you're talking. Sit down.",
       dislike: "What would an old soldier want with that?",
@@ -44,7 +44,7 @@ export const wystan: PersonDef = {
         say: "Besides ale? Every company had a brew. Ours was boiled down from {hue:strength}, black as tar: put an ox in your arm, they said. And the old sergeant swore by {nature:warding} for a hide like leather. Half of it was the ale they cut it with. The other half... I'm still here.",
         do: { lore: [["strength", "hue"], ["warding", "nature"]] },
         options: [
-          { text: "Teach me the company brew.", if: { opinion: 35, recipe: ["draught_strength", false] }, do: { recipe: "draught_strength", opinion: 2 }, goto: "brew_taught" },
+          { text: "Teach me the company brew.", if: { opinion: 35, recipe: ["potion_strength", false] }, do: { recipe: "potion_strength", opinion: 2 }, goto: "brew_taught" },
           { text: "Something else.", goto: "hub" },
           { text: "Farewell." },
         ],
@@ -86,7 +86,7 @@ export const wystan: PersonDef = {
           "Mm.",
         ],
         options: [
-          { text: "The wolves are dead. Five of them.", if: { quest: ["wolves", "kill"], questReady: "wolves" }, goto: "wolves_done" },
+          { text: "The wolves are dead. Three of them.", if: { quest: ["wolves", "kill"], questReady: "wolves" }, goto: "wolves_done" },
           { text: "Another ale, Wystan?", if: { coins: 1, flag: "bought", at: "arms" }, do: { coins: -1, opinion: 6 }, goto: "drink" },
           { text: "Can I buy you an ale?", if: { coins: 1, not: "bought", at: "arms" }, do: { coins: -1, opinion: 12, set: "bought" }, goto: "drink" },
           { text: "Tell me about your daughter.", if: { opinion: 10 }, once: true, goto: "ailith" },
@@ -105,7 +105,7 @@ export const wystan: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       fishing: {
-        say: "Salmon. The lords' fish. They come up out of the sea into the Ash mouth, west of Ashford lake. I poached one there, the year we came home. Never tasted better, and never been so near hanging. ...Lake's all roach and pike. Ask the old man on the dock.",
+        say: "Salmon. The lords' fish. They come up out of the sea into the mouth of the Grey River, west of Grey Lake past the Greyfells. I poached one there, the year we came home. Never tasted better, and never been so near hanging. ...Lake's all roach and pike. Ask the old man on the dock.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       drink: {
@@ -139,7 +139,7 @@ export const wystan: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       wolves: {
-        say: "Fighting work. ...There's a pack in the Pines, over the Ash. Grey with a torn ear leads it; took Bram's pig, and a child's dog, and they'll have a child before long. I'd go myself if this knee would let me. Five of them, and the grey if you can. Do that and I've something for you.",
+        say: "Fighting work. ...There's a pack in the Pines, over the Ash River. Grey with a torn ear leads it; took Bram's pig, and a child's dog, and they'll have a child before long. I'd go myself if this knee would let me. Three of them, and the grey if you can. Do that and I've something for you.",
         options: [
           { text: "I'll hunt them.", do: { quest: ["wolves", "kill"], opinion: 4 }, goto: "wolves_yes" },
           { text: "Not today.", goto: "hub" },
@@ -150,7 +150,7 @@ export const wystan: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       wolves_done: {
-        say: "Five! Ha! That's a better tally than my whole company managed in the Fens. Here. My old kettle hat; it turned an axe at Harrow Ford. It'll do more good on your head than on my nail.",
+        say: "Three! Ha! That's a better tally than my whole company managed in the Fens. Here. My old kettle hat; it turned an axe at Harrow Ford. It'll do more good on your head than on my nail.",
         do: { quest: ["wolves", "done"], world: "wolves_thinned", give: "kettle_hat", opinion: 20, xp: 40 },
         options: [{ text: "I'll wear it well.", goto: "hub" }],
       },

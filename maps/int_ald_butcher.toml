@@ -12,6 +12,15 @@ at = [4, 8]
 to = "aldermouth"
 place = "ald_butcher"
 
+[[door]]                        # the foot of the stair up to the rooms above
+at = [0, 4.4]
+to = "int_ald_butcher_upper"
+
+[[place]]                       # the stair: its foot toward the room, rising along the north-west wall
+asset = "prp_124"
+at = [0.55, 2.2]
+yaw = 90
+
 [[place]]
 asset = "prp_021"
 at = [0.85, 5.6]
@@ -21,18 +30,6 @@ yaw = 0
 asset = "prp_154"
 at = [4.6, 3.3]
 yaw = 90
-
-[[place]]
-id = "herbert_bed"
-asset = "prp_019"
-at = [1.15, 1.2]
-yaw = 0
-
-[[place]]
-id = "ida_bed"
-asset = "prp_019"
-at = [1.15, 2.75]
-yaw = 0
 
 [[place]]
 asset = "prp_025"

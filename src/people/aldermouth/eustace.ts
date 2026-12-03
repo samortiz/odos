@@ -18,8 +18,8 @@ export const eustace: PersonDef = {
   ],
   asleep: ["...clinker... caulk it..."],
   shop: { name: "Eustace's Boatyard", kinds: ["boats", "timber"], say: ["Tackle, rods, timber. Ships to order, if you've a year and a fortune."],
-    sells: [{ item: "fishing_rod" }, { item: "timber", price: 11 }, { item: "firewood", price: 2 }, { item: "felling_axe" }], buys: [...buys(["timber"], 1), ...buys(["yew_stave", "firewood"], 0.8)] },
-  gifts: { love: ["timber"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "sound timber." },
+    sells: [{ item: "fishing_rod" }, { item: "sound_timber", price: 11 }, { item: "firewood", price: 2 }, { item: "felling_axe" }], buys: [...buys(["sound_timber"], 1), ...buys(["yew_stave", "firewood"], 0.8)] },
+  gifts: { love: ["sound_timber"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "sound timber." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

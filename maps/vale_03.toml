@@ -39,7 +39,7 @@ outline = [[118, 36], [134, 36], [134, 54], [118, 54]]
 ground = "grass"
 scatter = "clearing"
 
-[[place]]                       # the reeve's house: Aldous, in the old stone hall on the square
+[[place]]                       # the mayor's house: Aldous, in the old stone hall on the square
 id = "townhouse"
 asset = "str_003"
 at = [66, 37]
@@ -138,8 +138,9 @@ state = "shut"
 
 # ---- toward the mountains --------------------------------------------------------------------
 
-[[area]]                        # stony ground at the foot of the mountains
-outline = [[16, 34], [52, 38], [58, 66], [50, 104], [16, 110]]
+[[area]]                        # stony ground at the foot of the mountains, round the cave mouth
+outline = [[17, 47], [22, 43.5], [27, 46], [33, 43], [39, 45.5], [43, 51], [41, 57], [46, 62], [48.5, 69],
+           [45, 75], [47, 81], [42.5, 87], [36, 89], [31, 94], [24, 93.5], [19, 89], [16, 82], [17.5, 74], [15.5, 66], [17, 57]]
 ground = "dirt"
 scatter = "rocky_foot"
 
@@ -415,7 +416,7 @@ spread = 8
 
 [[spawn]]                       # rats behind the barn, at the midden (Bram's quest, "Rats at the Midden"): out only at night
 kind = "giant_rat"
-count = 4
+count = 3
 at = [112, 58]
 spread = 2
 active = "night"
@@ -425,3 +426,77 @@ vanishes = true
 kind = "wolf"
 at = [120, 110]
 spread = 2
+
+[[spawn]]
+kind = "goat"
+count = 3
+at = [30.5, 89.5]
+spread = 4
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [28.5, 131.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [96.5, 137.5]
+spread = 4
+
+[[spawn]]
+kind = "adder"
+at = [21.5, 21.5]
+spread = 1
+
+[[spawn]]
+kind = "badger"
+at = [139.5, 138.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [140.5, 80.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [58.5, 141.5]
+spread = 8
+
+[[spawn]]
+kind = "adder"
+at = [17.5, 59.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [142.5, 16.5]
+spread = 10
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [49.5, 15.5]
+spread = 10
+
+[[spawn]]
+kind = "goat"
+count = 3
+at = [54.5, 74.5]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [146.5, 106.5]
+spread = 8
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [12.5, 110.5]
+spread = 6

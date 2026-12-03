@@ -1,0 +1,21 @@
+# Mussel bed: clumps of blue-black mussels on a few stones at the tide line, a strand of weed
+# among them.
+generator = "shell_bed"
+decor = true
+
+[materials]
+shell = "mussel_shell"
+stone = "sea_stone"
+frond = "wrack"
+
+[params]
+clam = 0                 # mussels, clumped
+radius = [0.4, 0.55]
+shells = [16, 26]
+clumps = [2, 4]
+shell_size = 0.15          # larger than life, so they read at game scale
+stones = [2, 4]
+stone_size = 0.2
+weeds = [1, 3]
+weed_length = 0.3
+weed_width = 0.045

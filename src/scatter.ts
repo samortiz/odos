@@ -6,7 +6,11 @@
 //   per_100m2  how many per 100 square metres
 //   spacing    for solid props: the least distance to any other solid prop, metres
 //   patch      clump into patches about this many metres across (leave out for even cover)
-//   on_roads   true to allow it on roads; roads are left clear otherwise
+//   on_roads   true to allow it on roads; roads are left clear otherwise: by ROAD_CLEAR past
+//              a solid prop's trunk or stone (its collision radius, a log's half-width), or
+//              by SPREAD_CLEAR of a standing tree's or bush's spread if that is more (a young
+//              pine's foliage reaches the ground); by PLANT_CLEAR for anything else. So
+//              nothing stands on a narrow path
 //   water      [low, high]: grow only this far from the waterline, metres, negative in the
 //              water (reeds at [-0.8, 0.6], lily pads at [-8, -1.5]). Without it an item
 //              keeps to dry ground, clear of the water
@@ -18,7 +22,7 @@
 // footprint of a structure (keepOut, which grows as structures such as mountains are
 // scattered).
 
-import type { Vec2 } from "./iso";
+import { PIXELS_PER_METER, type Vec2 } from "./iso";
 import { type Landscape, baseVariants } from "./landscape";
 import { type GameMap, mulberry32, valueNoise } from "./map";
 import { NO_ROAD, nearest } from "./mapdata";
@@ -56,6 +60,12 @@ export function resolveRules(rules: ScatterRules): { rules: ScatterRules; errors
   for (const name of Object.keys(rules)) resolve(name, [name]);
   return { rules: out, errors };
 }
+
+/** How far past its collision a solid prop (a tree, a boulder, a log) keeps from a road's
+ *  edge, and how far anything else does from it, metres. */
+const ROAD_CLEAR = 0.8;
+const PLANT_CLEAR = 0.3;
+const SPREAD_CLEAR = 1;
 
 /** How far other solid props keep from each point down a fallen tree's length, metres. */
 const SPINE_GAP = 1.4;
@@ -138,6 +148,15 @@ export function scatter(
     }
     return false;
   };
+  // Is there road within r of (x, y)? The centre and a ring of points at r and r / 2.
+  const nearRoad = (x: number, y: number, r: number) => {
+    if (nearest(f.road, f.n, x, y) !== NO_ROAD) return true;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      for (const d of [r, r / 2]) if (nearest(f.road, f.n, x + Math.cos(a) * d, y + Math.sin(a) * d) !== NO_ROAD) return true;
+    }
+    return false;
+  };
   let itemIndex = 0;
   const nearDeck = (x: number, y: number, r: number) =>
     map.onDeck(x, y) || map.onDeck(x + r, y) || map.onDeck(x - r, y) || map.onDeck(x, y + r) || map.onDeck(x, y - r);
@@ -148,6 +167,10 @@ export function scatter(
       const asset = landscape.assets[item.asset];
       if (!asset || item.per_100m2 <= 0) continue;
       const solid = isSolid(asset);
+      // How far it keeps from roads (see ROAD_CLEAR): a log by its half-width down its length.
+      const box = asset.meta.collision_box;
+      const roadGap = item.on_roads ? 0
+        : solid ? (asset.meta.collision_radius ?? (box ? box[1] / 2 : 0.3)) + ROAD_CLEAR : PLANT_CLEAR;
       // Placed in the default state only (a picked-over plant is the game's to show).
       const base = baseVariants(asset.meta);
       // Grid cells hold about half a prop or fewer on average, so placement stays random.
@@ -170,7 +193,9 @@ export function scatter(
           if (nearDeck(x, y, asset.meta.decor ? 0.2 : 0.8)) continue;
           const foot = footprintBox(asset, asset.meta.variants[variant], { x, y });
           if (foot ? !keepOut.every((b) => foot.x1 < b.x0 || foot.x0 > b.x1 || foot.y1 < b.y0 || foot.y0 > b.y1) : !kept(x, y, 0.4)) continue;
-          if (!item.on_roads && nearest(f.road, f.n, x, y) !== NO_ROAD) continue;
+          // A standing tree or bush: its spread too (half its picture's width, in metres).
+          const spread = solid && !box && !asset.meta.structure ? (SPREAD_CLEAR * asset.meta.variants[variant].w) / 2 / PIXELS_PER_METER : 0;
+          if (!item.on_roads && nearRoad(x, y, Math.max(roadGap, spread))) continue;
           // A structure (a mountain) keeps its whole footprint off the roads: a road through a
           // range is its pass.
           if (foot && !item.on_roads && onRoad(foot)) continue;
@@ -179,7 +204,7 @@ export function scatter(
             if (!roomy(x, y, item.spacing ?? 1.5)) continue;
             const along = spine(asset, variant, x, y);
             if (!along.every((q) => roomy(q.x, q.y, SPINE_GAP) && !keepClear.some((k) => Math.hypot(k.x - q.x, k.y - q.y) < 5))) continue;
-            if (!along.every((q) => map.waterAt(q.x, q.y) >= 1.6 && nearest(f.road, f.n, q.x, q.y) === NO_ROAD && kept(q.x, q.y, 0.4))) continue;
+            if (!along.every((q) => map.waterAt(q.x, q.y) >= 1.6 && (item.on_roads || !nearRoad(q.x, q.y, roadGap)) && kept(q.x, q.y, 0.4))) continue;
             addSolid(x, y);
             for (const q of along) addSolid(q.x, q.y);
           }

@@ -21,7 +21,7 @@ yaw = 0
 [[place]]
 id = "agatha_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1.15, 3.6]
 yaw = 0
 
 [[place]]

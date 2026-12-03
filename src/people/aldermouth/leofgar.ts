@@ -1,4 +1,4 @@
-// Leofgar, eel-man (int_ald_leofgar): sets eel traps where the Alder meets the sea.
+// Leofgar, eel-man (int_ald_leofgar): sets eel traps where the Alder River meets the sea.
 
 import type { PersonDef } from "../../talk";
 
@@ -15,6 +15,6 @@ export const leofgar: PersonDef = {
     { from: 21, at: "int_ald_leofgar/leofgar_bed", sleep: true },
   ],
   asleep: ["...worms. Not bread. Worms..."],
-  gifts: { love: ["dish_fish_stew", "eel"], like: ["@fish"], dislike: ["@clothes"], hint: "an eel, or a fisherman's stew." },
+  gifts: { love: ["fishermans_stew", "eel"], like: ["@fish"], dislike: ["@clothes"], hint: "an eel, or a fisherman's stew." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Leofgar. Eels. There's an eel-man in Ashford who uses bread for bait. Bread! Tell him worms." }, "Hm?"], options: [{ text: "Farewell." }] } } },
 };

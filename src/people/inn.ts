@@ -30,8 +30,8 @@ export interface InnTerms {
 /** The innkeeper's hub options: an ale, supper, food and drink to take away, a bed. */
 export function innOptions(t: InnTerms): Option[] {
   return [
-    { text: `An ale. (${t.ale} copper)`, if: { coins: t.ale, at: t.at }, do: { coins: -t.ale, heal: 6, opinion: 2 }, goto: "inn_ale" },
-    { text: `A hot supper. (${t.supper} copper)`, if: { coins: t.supper, at: t.at, hour: t.supperHours ?? [15, 3] }, do: { coins: -t.supper, heal: 60, opinion: 2 }, goto: "inn_supper" },
+    { text: `An ale.`, if: { coins: t.ale, at: t.at }, do: { coins: -t.ale, heal: 6, opinion: 2 }, goto: "inn_ale" },
+    { text: `A hot supper.`, if: { coins: t.supper, at: t.at, hour: t.supperHours ?? [15, 3] }, do: { coins: -t.supper, heal: 60, opinion: 2 }, goto: "inn_supper" },
     { text: "Food and drink to take with me. (Trade)", shop: true },
     { text: "Is there a bed to be had?", if: { lodged: false }, goto: "inn_bed" },
     { text: "Which bed is mine tonight?", if: { lodged: true }, goto: "inn_abed" },
@@ -49,7 +49,7 @@ export function innNodes(t: InnTerms): Record<string, TalkNode> {
       say: t.say.bed,
       options: [
         { text: "I'll take it, thank you.", if: { opinion: free }, do: { lodge: true, opinion: 1 }, goto: "inn_let" },
-        { text: `I'll take it. (${t.bed} copper)`, if: { below: free, coins: t.bed }, do: { coins: -t.bed, lodge: true, opinion: 1 }, goto: "inn_let" },
+        { text: `I'll take it.`, if: { below: free, coins: t.bed }, do: { coins: -t.bed, lodge: true, opinion: 1 }, goto: "inn_let" },
         ...back,
       ],
     },

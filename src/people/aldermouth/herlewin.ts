@@ -13,12 +13,15 @@ export const herlewin: PersonDef = {
     { from: 12, at: "int_ald_store/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ald_store/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 19, at: "int_ald_store/home", doing: "home", wander: 1 },
-    { from: 22, at: "int_ald_store/herlewin_bed", sleep: true },
+    { from: 22, at: "int_ald_store_upper/herlewin_bed", sleep: true },
   ],
   asleep: ["...pepper from the south... dear, dear..."],
   shop: { name: "Herlewin's", kinds: ["general"], say: ["Everything the city needs, and spice off the ships besides."],
-    sells: [{ item: "bread", price: 3 }, { item: "cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "turnshoes" }, { item: "wool_hose" },
-      { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe" }, { item: "firewood", price: 2 }, { item: "antidote", opinion: 10 }],
+    sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
+      { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe" }, { item: "firewood", price: 2 }, { item: "antidote", opinion: 10 },
+      { item: "arrows" }, { item: "satchel" }, { item: "haversack" }, { item: "travellers_pack" },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "belt_knife" }, { item: "hatchet" }, { item: "marsh_boots" }],
     buysKinds: ["goods", "provisions"], share: 0.35 },
   gifts: { love: ["gold_chalice"], like: ["@trinkets", "@drink"], dislike: ["@hides"], hint: "something fine." },
   talk: {

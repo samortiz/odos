@@ -1,5 +1,5 @@
-// The cooking window: the bag's ingredients, a pot of up to four of them, and the recipes known.
-// Opened with K or the panel's Cooking button; the game is paused while it is open.
+// The book's Cooking page (book.ts): the bag's ingredients, a pot of up to four of them, and the
+// recipes known. Opened with K, or from a recipe in the almanac with it in the pot.
 //
 // Click an ingredient to put one in the pot, and one in the pot to take it out; then Cook (a
 // dish: what matters is the fare) or Brew (a draught: what matters is the virtues). Choosing a
@@ -67,8 +67,7 @@ function roomAfter(h: Hero, used: string[], item: string, qty: number): boolean 
 }
 
 export class Cooking {
-  private readonly root: HTMLElement;
-  private isOpen = false;
+  readonly root: HTMLElement;
   /** The pot: item ids, one each. */
   private pot: string[] = [];
   /** The mode a chosen recipe is for, to show which button makes it. */
@@ -83,29 +82,34 @@ export class Cooking {
     const root = (this.root = document.createElement("div"));
     root.id = "cooking";
     root.className = "tradewin cooking";
-    root.style.display = "none";
-    document.body.append(root);
     root.addEventListener("mousedown", (e) => e.preventDefault()); // keep keys with the game
     root.addEventListener("contextmenu", (e) => e.preventDefault());
     root.addEventListener("click", (e) => this.click(e));
   }
 
-  get open(): boolean {
-    return this.isOpen;
-  }
-
-  show(): void {
-    this.isOpen = true;
-    this.root.style.display = "";
+  /** The book turned to cooking: what was said last time is gone, and the pot keeps only what
+   *  the bag still holds. */
+  enter(): void {
     this.shown = "";
     this.said = null;
     this.confirm = null;
     this.fit();
   }
 
-  hide(): void {
-    this.isOpen = false;
-    this.root.style.display = "none";
+  /** Fills the pot with a recipe the journal holds (a key of Journal.recipes), as far as the bag
+   *  allows, saying what is lacking. */
+  fill(key: string): void {
+    const r = this.host.people.journal.recipes[key];
+    if (!r) return;
+    this.pot = [];
+    const missing: string[] = [];
+    for (const id of r.items) {
+      if (this.spare(id) > 0) this.pot.push(id);
+      else missing.push(ITEMS[id]?.name ?? id);
+    }
+    this.touched();
+    this.hint = r.mode;
+    if (missing.length) this.said = { text: `You lack ${[...new Set(missing)].join(", ")}.`, good: false };
   }
 
   // ---------------------------------------------------------------- the pot
@@ -139,17 +143,7 @@ export class Cooking {
       this.pot = [];
       this.touched();
     } else if (el.dataset.recipe) {
-      const r = this.host.people.journal.recipes[el.dataset.recipe];
-      if (!r) return;
-      this.pot = [];
-      const missing: string[] = [];
-      for (const id of r.items) {
-        if (this.spare(id) > 0) this.pot.push(id);
-        else missing.push(ITEMS[id]?.name ?? id);
-      }
-      this.touched();
-      this.hint = r.mode;
-      if (missing.length) this.said = { text: `You lack ${[...new Set(missing)].join(", ")}.`, good: false };
+      this.fill(el.dataset.recipe);
     } else if (el.dataset.make && !el.classList.contains("off")) {
       this.make(el.dataset.make as Mode);
     }
@@ -200,14 +194,9 @@ export class Cooking {
 
   // ---------------------------------------------------------------- drawing
 
-  update(canvas: HTMLCanvasElement): void {
-    if (!this.isOpen) return;
-    const r = canvas.getBoundingClientRect();
-    this.root.style.left = `${r.left + r.width / 2}px`;
-    this.root.style.top = `${r.top + r.height / 2}px`;
-    this.root.style.width = `${Math.min(940, r.width - 24)}px`;
-    this.root.style.height = `${Math.min(600, r.height - 32)}px`;
-    const narrow = r.width < 720;
+  /** Redraws the page when what it shows has changed. */
+  update(): void {
+    const narrow = this.root.clientWidth < 720;
     this.root.classList.toggle("narrow", narrow);
     const h = this.host.hero;
     const j = this.host.people.journal;
@@ -230,7 +219,7 @@ export class Cooking {
         <section class="potcol">${this.potHtml()}</section>
         <section><h3>Recipes <small>click to fill the pot</small></h3><div class="list">${this.recipesHtml()}</div></section>
       </div>
-      <footer><span class="dim">Cook for a dish (meat, fish, roots, greens, fruit, nuts...) · Brew for a potion (the virtues in things) · a mix that makes nothing is lost · K or Esc closes</span></footer>`;
+      <footer><span class="dim">Cook for a dish (meat, fish, roots, greens, fruit, nuts...) · Brew for a potion (the virtues in things) · a mix that makes nothing is lost</span></footer>`;
   }
 
   private ingredientsHtml(): string {

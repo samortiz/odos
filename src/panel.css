@@ -1,7 +1,5 @@
-/* The character panel (panel.ts): dark leather and parchment, matching the HUD's colours. */
-
-body { display: flex; }
-canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
+/* The book's Bag and Party pages (panel.ts): dark leather and parchment, matching the HUD's
+   colours. Bag: the character sheet, the bag, and an open chest or companion's kit, side by side. */
 
 #panel {
   --ink: #f3ead0;
@@ -9,19 +7,30 @@ canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
   --gold: #ecd27a;
   --line: #4a3a28;
   --sq: #231b14;
-  flex: 0 0 300px;
-  height: 100vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 14px 14px 10px;
-  background: linear-gradient(#211913, #17120d);
-  border-left: 2px solid #5f4029;
-  box-shadow: inset 1px 0 0 #000;
+  display: flex; flex-direction: column;
   color: var(--ink);
   font: 13px/1.35 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   user-select: none;
-  scrollbar-width: thin;
-  scrollbar-color: #5f4029 transparent;
+}
+#panel .bagview {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 290px auto minmax(250px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 18px; align-items: start;
+}
+#panel .bagview > section {
+  max-height: 100%; overflow-y: auto; box-sizing: border-box;
+  scrollbar-width: thin; scrollbar-color: #5f4029 transparent;
+}
+#panel .sheetcol { padding: 8px 12px; background: #120e0a80; border: 1px solid var(--line); border-radius: 4px; }
+#panel h3 {
+  margin: 0 0 4px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.06em;
+  font-size: 15px; color: var(--gold);
+}
+#panel .bagcol .khint { font-size: 11px; margin: 8px 0 0; max-width: 270px; }
+#panel .sidehint { margin: 30px 10px; font-style: italic; font-size: 12px; }
+#panel .party {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 18px;
+  scrollbar-width: thin; scrollbar-color: #5f4029 transparent;
 }
 #panel .dim, #tip .dim { color: var(--dim); }
 
@@ -85,6 +94,7 @@ canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
 
 /* Purse. */
 #panel .coins { display: flex; align-items: center; gap: 4px; padding: 8px 0 4px; font: bold 14px monospace; }
+#panel .coins .banked { margin-left: 6px; font: 12px Georgia, serif; color: #a89a7c; }
 #panel .coin {
   display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-left: 8px;
   box-shadow: inset -2px -2px 0 #0005, 0 0 0 1px #000;
@@ -94,77 +104,36 @@ canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
 #panel .coin.silver { background: #c4c8cc; }
 #panel .coin.copper { background: #b8673a; }
 
-/* An open chest, below the bag. */
+/* An open chest, or a companion's kit, beside the bag. */
 #panel .chest {
-  margin-top: 8px; padding: 6px 8px 8px; border: 1px solid #7a5a38; border-radius: 4px;
+  margin-top: 0; padding: 6px 8px 8px; border: 1px solid #7a5a38; border-radius: 4px;
   background: linear-gradient(#2c2117, #221a12);
 }
 #panel .chest-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 #panel .chest-head b { font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold); font-weight: normal; }
+#panel .chest-head .move { margin-left: auto; margin-right: 8px; }
 #panel .chest .close { cursor: pointer; color: var(--dim); padding: 0 4px; }
 #panel .chest .close:hover { color: var(--ink); }
-#panel .chest .grid { display: grid; grid-template-columns: repeat(6, 38px); gap: 3px; justify-content: space-between; }
+#panel .chest .grid { display: grid; grid-template-columns: repeat(6, 38px); gap: 4px; justify-content: start; }
 #panel .chest .sq { width: 38px; height: 38px; }
 #panel .chest .sq svg { width: 28px; height: 28px; }
 
-/* Tabs, bag, skills. */
-#panel .tabs { display: flex; gap: 4px; margin-top: 8px; border-bottom: 1px solid var(--line); }
-#panel .tab {
-  padding: 4px 14px; cursor: pointer; color: var(--dim);
-  border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0;
-  font-variant: small-caps; letter-spacing: 0.05em;
-}
-#panel .tab.on { color: var(--gold); border-color: var(--line); background: #2a2018; margin-bottom: -1px; }
-#panel .bag { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between; padding-top: 8px; }
+/* The bag, then the pouch. */
+#panel .bag { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between; padding-top: 4px; }
 #panel .bag .pouch-head {
   grid-column: 1 / -1; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line);
   color: var(--gold); font-variant: small-caps; letter-spacing: 0.05em; cursor: default;
 }
 #panel .bag .pouch-head small { color: var(--dim); font-variant: normal; letter-spacing: 0; margin-left: 4px; }
 #panel .bag .sq.pouch { background-color: #241c13; }
-/* Four rows show; the pouch scrolls past that (it grows a row at a time, rpg.ts tidyPouch). */
+/* Six rows show; the pouch scrolls past that (it grows a row at a time, rpg.ts tidyPouch). */
 #panel .bag .pouch-grid {
   grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between;
-  max-height: calc(4 * 40px + 3 * 4px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  max-height: calc(6 * 40px + 5 * 4px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
-#panel .skills { padding-top: 4px; }
-#panel .skill { padding: 6px 0; border-bottom: 1px solid #2c2219; }
-#panel .skill .row { display: flex; justify-content: space-between; }
-#panel .skill b { font-weight: normal; }
-#panel .skill em { font: bold 14px monospace; font-style: normal; color: #62d0c4; }
-#panel .skill small { font-size: 11px; }
-#panel .skill-group { margin: 10px 0 2px; font: bold 11px monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #a89c80; }
-#panel .skill-group:first-child { margin-top: 0; }
-#panel .tab.new::after { content: " •"; color: var(--gold); }
-#panel .quests { padding-top: 2px; }
-#panel .quests h4 {
-  margin: 10px 0 2px; font-weight: normal; font-size: 11px; color: var(--dim);
-  font-variant: small-caps; letter-spacing: 0.08em;
-}
-#panel .quest { padding: 6px 0 8px; border-bottom: 1px solid #2c2219; }
-#panel .quest b { display: block; font-weight: normal; color: var(--gold); }
-#panel .quest small { display: block; font-size: 11px; }
-#panel .quest p { margin: 4px 0 0; font-size: 12px; color: #d8cdb2; }
-#panel .bar.qk { margin-top: 6px; background: #1c1a10; }
-#panel .bar.qk i { background: linear-gradient(#c9a85a, #8a6a2c); }
-#panel .bar.qk.ready i { background: linear-gradient(#a9c77a, #5f8a3a); }
-#panel .quest p.next { color: #a9c77a; font-style: italic; }
-#panel .quest.done b { color: var(--dim); }
-#panel .quests .empty { font-size: 12px; margin: 10px 0; }
-#panel .btnrow { display: flex; gap: 6px; margin: 8px 0 2px; }
-#panel .btnrow .almanac-btn { flex: 1 1 0; margin: 0; }
-#panel .almanac-btn {
-  margin: 8px 0 2px; padding: 4px 0; text-align: center; cursor: pointer;
-  font-variant: small-caps; letter-spacing: 0.08em; color: #ecd27a;
-  background: linear-gradient(#2e241a, #1c150f); border: 1px solid #5f4029; border-radius: 4px;
-}
-#panel .almanac-btn:hover { border-color: #a07a4e; color: #fff2c0; }
-#panel .almanac-btn small { color: #8a7458; font: 10px monospace; margin-left: 6px; letter-spacing: 0; }
-#panel .hint { margin-top: 10px; color: #6e5a49; font: 10px monospace; text-align: right; }
-
 /* Tooltip. */
 #tip {
-  display: none; position: fixed; z-index: 10; max-width: 230px; pointer-events: none;
+  display: none; position: fixed; z-index: 20; max-width: 230px; pointer-events: none;
   padding: 8px 10px; background: #1a140eee; border: 1px solid #7a5a38; border-radius: 4px;
   box-shadow: 0 4px 12px #000a;
   color: #f3ead0; font: 12px/1.4 "Palatino Linotype", Palatino, Georgia, serif;
@@ -172,18 +141,19 @@ canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
 #tip b { color: #ecd27a; font-size: 14px; }
 #tip p { margin: 6px 0; font-style: italic; color: #d8cdb2; }
 #tip .good { color: #8fdc78; }
+#tip .magic { color: #c4a8ff; }
 #tip .bad { color: #ff7a64; }
 #tip .hint2 { margin-top: 4px; color: #6e5a49; font-size: 11px; }
 
-@media (max-width: 700px) {
-  #panel { flex-basis: 260px; padding: 10px; }
-  #panel .bag, #panel .bag .pouch-grid { grid-template-columns: repeat(5, 40px); }
+/* A narrow book: the sheet and the bag side by side, what is open beside them below. */
+@media (max-width: 900px) {
+  #panel .bagview { grid-template-columns: 290px auto; grid-template-rows: none; overflow-y: auto; }
+  #panel .bagview > section { max-height: none; overflow: visible; }
+  #panel .sidecol { grid-column: 1 / -1; }
 }
 
-/* The party tab: a card per member, with their health, mood, terms and requests. */
-#panel .tab { padding: 4px 10px; }
-#panel .party { padding-top: 2px; }
-#panel .party .empty { font-size: 12px; margin: 10px 0; }
+/* The party page: a card per member, with their health, mood, terms and requests. */
+#panel .party .empty { font-size: 13px; margin: 10px 0; grid-column: 1 / -1; }
 #panel .member { padding: 8px 0 10px; border-bottom: 1px solid #2c2219; }
 #panel .member .row { display: flex; align-items: baseline; gap: 6px; }
 #panel .member .row b { font-weight: normal; color: var(--gold); font-size: 15px; font-variant: small-caps; letter-spacing: 0.04em; }
@@ -209,7 +179,7 @@ canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
 #panel .btn.off { opacity: 0.4; cursor: default; }
 #panel .btn.off:hover { border-color: #7a5a38; color: var(--ink); }
 
-/* A member's open kit, below the bag. */
+/* A member's open kit, beside the bag. */
 #panel .kit .kstats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--dim); margin-bottom: 6px; }
 #panel .kit .kstats em { font: bold 12px monospace; font-style: normal; color: var(--ink); }
 #panel .kit .kstats .mood { margin-left: auto; }
@@ -241,8 +211,11 @@ canvas#game { flex: 1 1 auto; min-width: 0; width: auto !important; }
 #panel .spell small { display: block; font-size: 11px; }
 #panel .spell small.bad { color: #ff7a64; }
 #panel .spell.locked .glyph svg { opacity: 0.35; filter: grayscale(1); }
-#panel .tab { padding: 4px 7px; }
 #panel .skill.school { padding: 3px 0; }
 /* A charged staff or wand: charges left in the corner. */
 #panel .qty.charges { font-size: 9px; color: #d8ccff; }
 #panel .qty.spent { color: #8a7a64; }
+
+/* The arrows the bow looses next, and a bag or chest's added squares (panel.ts, squares). */
+#panel .sq .nocked { position: absolute; left: 2px; top: 0; font-size: 12px; color: #ecd27a; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+#panel .sq .holds { position: absolute; left: 2px; top: 0; font: bold 10px monospace; color: #9fdc8a; text-shadow: 0 0 2px #000, 0 0 2px #000; }

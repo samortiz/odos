@@ -1,0 +1,137 @@
+# Combat and creatures
+
+Weapons and the player's stats are in [player.md](player.md); spells in [magic.md](magic.md).
+Creature definitions are `CharacterDef` in `src/defs.ts`; brains are in `src/ai.ts`.
+
+## Damage and resistances
+
+Every blow has a kind (`DamageKind`: cut, pierce, crush, fire, frost, shock, magic). Weapons: sword,
+two-handed sword and axe cut; dagger, wand and bow pierce; staff and fists crush
+(`WEAPONS[kind].kind`). A spell's is its `harm`, else its major school's (`spellKind`: Fire, Frost, else magic); a
+monster's is its attack's `kind`. A creature's `resist` multiplies harm per kind (0.5 halves, 0
+is immune, 1.5 adds half). Reduced damage shows grey, extra orange, none "Unharmed".
+The player's worn gear and spells in force add resistances, wards against ailments and against
+families of creatures, dodging and thorns ([player.md](player.md#magic-in-gear)).
+
+**Families** (`KIN`, `ofKin` in `defs.ts`): spiders, goblins, wolves, beasts, mire (the fen's
+creatures), giants, stone, dragons, outlaws, vermin, serpents: what weapon banes and gear wards
+name. A new creature goes in the families it belongs to.
+
+## Ailments (`Ailment`, `AILMENTS` in `defs.ts`; `Character.afflict`)
+
+Timed effects on anyone, given by an attack's `inflicts` (`{ ailment, chance, seconds, power }`,
+arrows and weapons too) unless a shield turns it. HUD chips show seconds left; foes' bars show
+pips; the health bar goes green while poisoned.
+
+| Ailment | Effect | Sources | Cure |
+|---|---|---|---|
+| poison | damage every second past armour, no flinch (`Game.ailing`) | spider bites, wyvern sting dagger | Antidote |
+| bleeding | as poison | goblin swordsman's blade | Linen Bandage |
+| slow | a share of speed off (legs animate slower) | | |
+| stun | no moving or striking (stars) | goblin chief's axe, charges into obstacles | |
+| root | held to the spot (`Character.rooted`, frost at the feet) | Binding, Frost Shard, potion of rime | |
+| burn | damage every second until it burns out; water puts it out | fire breath, dragonbone greatsword | |
+| fever | no healing from food or rest, 15% slower, a minute | giant rat bite | Antidote |
+
+Items with `cures` end them; companions use cures from their bags.
+
+## Foes' tricks
+
+Fields on `CharacterDef` (attacks are its `attack`, `alt`, `alts`). The brains share trick timing
+in `Tactics`. The almanac records each trick once seen.
+
+| Field | What it does (example) |
+|---|---|
+| `alt` | A second attack used whenever ready (`every`) and in range; `arc: 360` hits all round, `when: "crowded"` waits for two foes in reach, `when: "far"` only beyond main reach. Its sheet state has an event of the same name (`Character.tryAlt`). (scorpion sting, ogre stomp, golem slam, troll's rock, toad's tongue) |
+| `alts`, `enrage` | More second attacks on own timers; `when: "behind"` for foes beside or behind. Below `below` health they come `faster` times as often. |
+| `leap` | A pounce from `from`–`to` m; the body is carried along its aim during the `air` share of the clip; sidestep and it lands on nothing (cougar) |
+| `charge` (`ChargeDef`) | From `from`–`to` m runs straight at run speed × `speed`, never turning (`Character.charging`, sheet `charge` loop); hits once (`Game.chargeContacts`); hitting a tree or rock dazes it `daze` s (boar) |
+| `regen` | Heals `perSecond` even in a fight; damage of kind `stoppedBy` pauses it `pause` s (troll: only fire, incl. potion of embers, finishes it) |
+| `spells` (`MonsterSpell`) | Cast with a sheet `cast` state (`Character.tryCast`, effect on the hit frame, `Game.monsterCast`): bolts (`launchBolt`) or heals the worst-hurt of its band below 75%. Casters stand off at about 80% of bolt range (goblin shaman) |
+| `pull` | The hit is dragged that many metres toward the attacker; tongue drawn by `drawTongues` (mire toad) |
+| `venomSkin` | Striking it barehanded may give that ailment (mire toad) |
+| `lurks` | Waits sunk in a pool (home moved to nearest water): still, `sink` m under, unclickable, no bar, until a foe enters aggro radius or hurts it; its `state` plays while sunk; `ring` dims its water rings. `shore`: follows onto land but gives up beyond that many metres and returns (wary a few s), unless shot or spelled from afar since last home (giant leech 3 m, bog lurker) |
+| `paces` | Its own speeds in water and on land (leech 4.6 / under 0.3 m/s; lurker 3.7 / 0.25) |
+| `sprint` / `stalks` | Full speed for `seconds`, then `tired` share until rested; creeps at a walk until that near, then runs (cougar) |
+| `missile: "boulder"` | A thrown rock, drawn as one (attack with `shot`) |
+| `flees` | Below that health share a monster runs (then goes home to mend); an animal bolts |
+| `mends` / `unmending` | Heal rate going home, share of max HP a second (`MENDS_HOME` 5%; ogre 1.2%); `unmending` never heals (stone golem) |
+| `dodge` | Chance to roll aside from a frontal blow or arrow (brigand, sheet `dodge`) |
+| `guard` / `heavy` | Blows within `arc`° of its front do `mult` ("Blocked"; hobgoblin). A `heavy` attack breaks a guard; a shield that blocks it still lets half through |
+| `territory` | An animal attacks anyone within that many metres of home (bear) |
+| `strikes` | An animal strikes whoever comes within that range while up, then slips away (adder) |
+| `floats` | Floats that high; crosses water and bog like a swimmer, never drawn sunk (wisp) |
+| `glow` | A halo and a light pool at night (`drawLight`; redrawn undimmed in `drawMagic`) |
+| `vanishes` | Out of its hours it is gone (hidden at home, mended) instead of resting. A spawn can set its own `active`/`vanishes` (`Brain.hours`), and finishes a fight first |
+| `blinks` | Fades out for that many seconds after landing a blow; can't be struck meanwhile (`Character.blink`) |
+| `lures` | `Brain`'s `lure` mode: seen within `sight` m it keeps `ahead` m in front of the player drifting toward bad ground (deep water, bog, toads), then fights once they are in it, in aggro range, or after `patience` s (wisp) |
+| `flyer` (`FlyerDef`) | Run by `Brain.flyUpdate`. `air` states pass over everything (`Character.flying`); in `high` states only ranged attacks reach it (`Character.high`, `canHit`'s `ranged`). `always` flyers (cave bat) hover when still, dart in, bite, wheel `wheel` m off for `climb` s, jink (`erratic`), scatter from passing fire (`fearsFire`, `Brain.startle`) and avoid a lit player (`shunsLight`, `Wild.lit`). Ground fighters with `takeOffAt` (wyvern) take off at each health share, circle for `airTime` s diving with `swoop`, then land; `landing` attacks on touchdown; `groundBelow` grounds it for good. `death_flying` states fall |
+| `breath` | Fire cone (`Breath`, `updateBreaths`): `length` m long, `width` at its end, swept `sweep`° for `seconds`; everyone in it with a clear line takes damage and ailment every 0.5 s (pillars shelter). Flames in `drawMagic`, scorches `drawScorches` (40 s), glowing throat |
+
+Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
+
+## Monsters and animals (`src/ai.ts`)
+
+- **Monsters** (`Brain`): idle/wander → chase → attack → leash home. Awake ones notice from
+  further. A multi-monster spawn (wolves) runs as a `Pack` that roams together at night. Monsters
+  go for the nearest party member. One hurt by the player (blow, arrow or spell, seen or not, from
+  any distance, even heading home) comes for them and forgets its leash for `ALERTED` (20 s, again
+  with each hurt).
+- **Ambushes** (`[[ambush]]` in a map, `Game.springAmbush`): a sentry posted at a spot; once it
+  is chasing (it saw the player, or was struck, even to death) the foes come out of the named cave
+  mouths in turn and fight as a band (`Pack.band`): one roused rouses all, none gives up while
+  another fights (within `BAND_LEASH` of the spot), and melee ones fan out to the foe's sides
+  (`Brain.flank`). Beaten (sentry and band dead) it is back a game day later; left half fought it
+  is whole again next visit. The one in the game: the clearing at the top of the Pass.
+- **Animals** (`AnimalBrain`, the `neutral` faction): wander, graze or peck; skittish ones flee
+  the player (birds take off, fly to a clear landing, land); hurt ones with an attack (goat, stag,
+  dog, badger) fight back for a while, others bolt from the attacker for `ALARM_TIME` s however
+  far the blow came from. They never start fights; auto-aim prefers monsters; flying birds can't
+  be hit. Left-click on one only walks there. A hurt animal that fights back (stag, goat,
+  badger) follows whoever hurt it past its leash, as far as they were from its home.
+- **Farm dogs** (`guards`, metres): hurt a farm's stock (`kept` animals) within that of a dog
+  and it goes for you (`AnimalBrain.defend`, "Grrr!") for `GUARD_TIME` (30 s), out to
+  `GUARD_LEASH` (70 m) from home.
+- **Hours** (`active`: day, night, twilight, always): out of hours, a creature with a `den` (a
+  spot or placed prop, usually a den prop) goes to ground (`Character.hidden`); without one it
+  stands about near home and notices from nearer. Adders and night animals den; cave bats are
+  out dusk to dawn; wisps drift over fens by night.
+- **Dens for cover** (`DENS` in `defs.ts`: `prp_118` forest den, room 2; `prp_119` grass den,
+  room 3; `prp_164` rock den, room 1, so not shared). Small and camouflaged; the scatter rules
+  sprinkle a few through meadows, woods and rocks. A kind's `dens` lists the ones it uses
+  (hare: grass; fox: all three; badger, skunk: grass and forest; adder: rock and grass).
+  Frightened (hurt, chased by the player or a hunter), it runs for the nearest one with room within
+  `COVER_REACH` (25 m) that the danger is not nearer to, goes in (hidden, out of reach of blows
+  and hunters), lies low `LIE_LOW` (20 to 45 s) and comes out once nobody is within
+  `COVER_CLEAR` (16 m) (`AnimalBrain.takeCover`, `keepHidden`; `Wild.dens`).
+- **Spiders and webs** (`spins` in `defs.ts`: the giant spider, outdoors only). Each spawn group
+  gets a lair (a rock den by where it was put) and ground webs round it (`prp_165`), laid the
+  same way each visit (`Game.spinWebs`). The spiders lie hidden in the lair (`Brain.lair`) and come
+  out when someone of the player's side is caught in one of its webs (`Brain.rouse`), when someone
+  comes right up to the lair, or when a packmate fights. A web holds anyone but spiders, flyers and
+  riders who walks into its middle for `WEB_HOLD` (4 s, a white ring at the feet), then tears; a
+  blade's swing (any cut weapon, also to get free) cuts it, and a fire or magic bolt or blast
+  burns it. Torn, it is spun again `WEB_RESPIN` (90 s) later, out of sight, while a spider of its
+  lair lives.
+- **Hunting** (`hunts`, `Hunt`): hungry predators head for prey in range, stalk, rush, pounce and
+  stay by the kill; prey flee hunters; defensive animals fight back. Beast kills give the player
+  nothing.
+- **Swimmers** (`swims`: ducks, otters) enter deep water, switch to swim animation and are drawn
+  sunk to `floatDepth`, cut at the waterline.
+- **The dead and hurt are remembered** (`People.wild`, by map and spawn slot): bodies lie
+  `CORPSE_SECS` (150 s; longer while workable); a killed wild creature returns a game day later
+  (`RESPAWN_HOURS`), out of sight. One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
+  a troll's regen heals fully).
+- Animal colour variants: random per animal, or a spawn's `variant = "black"` for its group.
+
+## Where creatures live
+
+`maps/creatures.toml` gives each kind a tier (safe, moderate, hard, hardest) and each outdoor map
+its tier and residents; `python3 tools/creatures.py write` places the spawns. The tiers, habitats
+and lairs are in `maps/MAPMAKING.md` §7. In short: Millbrook and Ashford Vale are safe; the roads
+east and south and Hillcrest's country moderate; the Greyfells, Wealds, Rushmere fens and deep
+Eastwold hard; the Greyspine, the Crowns, the north coast and the Pass hardest (Aldermouth's
+fields and city moderate again).
+
+**The dragon** lies in the Burnt Hall (`int_dragon_lair`), a dwarf hall under the Greyspine
+reached by `dragon_gate` at the end of the dragon path; the hoard crown is in it.

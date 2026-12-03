@@ -23,8 +23,12 @@ export const sigeric: PersonDef = {
     kinds: ["arms", "bows"],
     say: [{ if: { opinion: 30 }, text: "You've earned a look at the good steel. Back here." }, "Good steel, honestly made. Every edge is mine; the bows come down from Hillcrest."],
     sells: [
-      { item: "rondel_dagger" }, { item: "quarterstaff" }, { item: "arming_sword" }, { item: "bearded_axe" }, { item: "felling_axe" },
-      { item: "hunting_bow" }, { item: "green_shield", opinion: 10 }, { item: "bastard_sword", opinion: 30 }, { item: "greatsword", opinion: 45 },
+      { item: "rondel_dagger" }, { item: "quarterstaff" }, { item: "short_sword" }, { item: "bearded_axe" }, { item: "felling_axe" },
+      { item: "hunting_bow" }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "fire_arrows", opinion: 15 }, { item: "woodsmans_shield", opinion: 10 }, { item: "long_sword", opinion: 30 }, { item: "two_handed_sword", opinion: 45 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "poniard" }, { item: "hatchet" }, { item: "hand_axe" }, { item: "short_bow" }, { item: "ash_flatbow" },
+      { item: "arming_sword", opinion: 10 }, { item: "elm_longbow", opinion: 10 }, { item: "friars_staff", opinion: 15 },
+      { item: "serrated_dirk", opinion: 20 }, { item: "wardens_staff", opinion: 30 }, { item: "wardens_shield", opinion: 35 },
     ],
     buysKinds: ["arms"],
     share: 0.35,
@@ -32,7 +36,7 @@ export const sigeric: PersonDef = {
   },
   gifts: {
     love: ["yew_stave", "rune_stone"],
-    like: ["@weapons", "@wood", "ale"],
+    like: ["@weapons", "@wood", "jug_of_ale"],
     dislike: ["@flowers", "@clothes"],
     say: { love: "{item}! Now that's a thing a craftsman can use." },
     hint: "good yew, and old rune-stones. Flowers and finery are wasted on him.",

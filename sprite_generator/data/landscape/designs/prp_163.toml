@@ -1,0 +1,26 @@
+# Sea holly: stiff spiny blue-grey leaves and round thistle-like steel-blue flower heads, in the
+# dunes above the tide. Standing.
+generator = "leafy_stems"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stem = "sea_holly"
+leaf = "sea_holly"
+head = "sea_holly_flower"
+
+[params]
+stems = [3, 5]
+height = [0.3, 0.45]
+spread = [0.1, 0.18]
+lean_deg = [4, 14]
+leaf_pairs = [3, 4]
+leaf_length = [0.12, 0.16]
+leaf_width = 0.07
+heads = [3, 5]
+head_size = 0.04
+head_rough = 0.5
+
+[states.grown]
+
+[states.picked]          # foraged: the root dug, the heads broken
+drop_head = 1

@@ -1,4 +1,4 @@
-// Ansel, the miller (int_ald_miller): grinds the fields' corn at the mill on the Alder. Married to
+// Ansel, the miller (int_ald_miller): grinds the fields' corn at the mill on the Alder River. Married to
 // Cecilia, with a boy, Jordan.
 
 import type { PersonDef } from "../../talk";
@@ -16,6 +16,6 @@ export const ansel: PersonDef = {
     { from: 21, at: "int_ald_miller/ansel_bed", sleep: true },
   ],
   asleep: ["...a sack and a half... the stones are dull..."],
-  gifts: { love: ["dish_porridge", "wild_oats"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "grain; sweet porridge best." },
+  gifts: { love: ["sweet_porridge", "wild_oats"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "grain; sweet porridge best." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Ansel. Miller. Every loaf in Aldermouth went through my stones. Dodda keeps the rats off; Herlewin keeps the profit." }, "Eh?"], options: [{ text: "Farewell." }] } } },
 };

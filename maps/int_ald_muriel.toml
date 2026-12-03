@@ -20,7 +20,7 @@ yaw = 0
 [[place]]
 id = "muriel_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1.15, 3.6]
 yaw = 0
 
 [[place]]
@@ -43,9 +43,10 @@ at = [3, 0.3]
 yaw = 90
 
 [[place]]
+id = "chest"
 asset = "prp_020"
 at = [5.6, 0.45]
-yaw = 90
+yaw = 270
 
 [[view]]
 name = "room"

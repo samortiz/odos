@@ -1,0 +1,60 @@
+# The rooms over Gervase's Bank (up the stair from int_ald_bank): where the household sleeps. Beds along
+# the north-west wall with a chest each against the north-east wall; the stair comes up by the
+# south-east wall. Laid out with the other shops' upper floors (tools in phase 5 of the TODO).
+interior = true
+name = "Upstairs at Gervase's Bank"
+size = 7
+seed = 7214
+floor = "floorboards"
+walls = "prp_014"
+start = [5.4, 3.5]
+
+[[door]]                        # the stair down to the shop
+at = [7, 3.5]
+to = "int_ald_bank"
+
+[[place]]                       # the stairhead: its open end toward the room; walk in to go down
+asset = "prp_125"
+at = [5.75, 3.5]
+yaw = 0
+
+[[place]]
+id = "gervase_bed"
+asset = "prp_019"
+at = [1.15, 1.0]
+yaw = 0
+
+[[place]]
+id = "simon_bed"
+asset = "prp_019"
+at = [1.15, 2.6]
+yaw = 0
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [3.0, 0.45]
+yaw = 270
+
+[[place]]
+id = "chest_2"
+asset = "prp_020"
+at = [4.2, 0.45]
+yaw = 270
+
+[[place]]                       # a shelf by the window
+asset = "prp_022"
+at = [6.0, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_025"
+at = [3.6, 2.6]
+
+[[place]]
+asset = "prp_024"
+at = [0.7, 6.3]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]

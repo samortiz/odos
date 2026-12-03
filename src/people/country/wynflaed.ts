@@ -16,6 +16,6 @@ export const wynflaed: PersonDef = {
     { from: 20, at: "int_swineherd/wynflaed_bed", sleep: true },
   ],
   asleep: ["...the mushrooms by the oak... not those..."],
-  gifts: { love: ["dish_mushroom_fry", "chanterelle"], like: ["@mushrooms", "@herbs"], dislike: ["@weapons"], hint: "chanterelles, and a mushroom fry." },
+  gifts: { love: ["mushroom_fry", "chanterelles"], like: ["@mushrooms", "@herbs"], dislike: ["@weapons"], hint: "chanterelles, and a mushroom fry." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Wynflaed; Huna's mother. Sit. I've lived in this wood seventy years and I've seen one king and two dragons, or so I tell people." }, "Sit, sit."], options: [{ text: "Farewell." }] } } },
 };

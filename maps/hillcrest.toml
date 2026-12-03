@@ -193,12 +193,12 @@ at = [45.2, 89.0]
 facing = "se"
 door = { to = "int_hill_bakery" }
 
-[[place]]                       # Ranulf the reeve's
-id = "hill_reeve"
+[[place]]                       # Ranulf the mayor's
+id = "hill_mayor"
 asset = "str_016"
 at = [46.2, 100.0]
 facing = "se"
-door = { to = "int_hill_reeve" }
+door = { to = "int_hill_mayor" }
 
 [[place]]                       # Merewyn the dairywoman's
 id = "hill_dairy"
@@ -370,13 +370,13 @@ spread = 1.5
 [[spawn]]
 kind = "brown_hare"
 count = 3
-at = [10.2, 10.6]
+at = [8.2, 10.6]
 spread = 8
 
 [[spawn]]
 kind = "skylark"
 count = 4
-at = [72.7, 10.2]
+at = [68.7, 10.2]
 spread = 10
 
 [[spawn]]
@@ -384,3 +384,61 @@ kind = "seagull"
 count = 3
 at = [144.4, 11.8]
 spread = 6
+
+[[spawn]]
+kind = "red_fox"
+at = [30.5, 48.5]
+spread = 1
+
+[[spawn]]
+kind = "adder"
+at = [29.5, 130.5]
+spread = 1
+
+[[spawn]]
+kind = "badger"
+at = [132.5, 133.5]
+spread = 1
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [24.5, 89.5]
+spread = 4
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [104.5, 24.5]
+spread = 10
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [89.5, 136.5]
+spread = 6
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [137.5, 86.5]
+spread = 8
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [139.5, 45.5]
+spread = 2.5
+pack = "hillcrest_fill7"
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [38.5, 17.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [147.5, 111.5]
+spread = 4

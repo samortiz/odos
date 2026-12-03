@@ -12,7 +12,7 @@
 // images): decks (docks and bridge floors), decoration (grass tufts, stones, lily pads), and
 // every cast shadow, through one mask per layer so overlapping shadows darken only once.
 
-import { HALF_W, screenToWorld, worldToScreen } from "./iso";
+import { HALF_W, type Vec2, screenToWorld, worldToScreen } from "./iso";
 import type { Ground, Swatch, VariantMeta } from "./landscape";
 import type { GameMap } from "./map";
 import { BORDER_GROUND, BORDER_KINDS, GROUND_SWATCHES, RES } from "./mapdata";
@@ -257,14 +257,20 @@ export class Terrain {
   /**
    * Paints again the chunks a prop paints into, after it changed: a decoration prop hidden or
    * shown, or a prop that changed variant (`before`: a plant picked over), whose shadow moves
-   * to the chunks its new one touches. The old picture stays up until the new one arrives. A
-   * chunk still on its way is left alone: it is finished with the prop as it is by then.
+   * to the chunks its new one touches, or one moved (`from`: where it stood). The old picture
+   * stays up until the new one arrives. A chunk still on its way is left alone: it is finished
+   * with the prop as it is by then.
    */
-  refresh(p: Prop, before?: VariantMeta): void {
+  refresh(p: Prop, before?: VariantMeta, from?: Vec2): void {
     const keys = new Set<number>();
     const now = this.paintsInto(p, p.variant);
-    if (before && before !== p.variant) {
-      for (const [list, ks] of this.paintsInto(p, before)) {
+    if ((before && before !== p.variant) || from) {
+      // Where it painted before: its old variant, at its old place (a moved chest).
+      const pos = p.pos;
+      if (from) p.pos = from;
+      const old = this.paintsInto(p, before ?? p.variant);
+      p.pos = pos;
+      for (const [list, ks] of old) {
         for (const key of ks) {
           const b = this.buckets.get(key);
           if (b) b[list] = b[list].filter((o) => o !== p);

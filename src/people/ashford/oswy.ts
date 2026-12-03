@@ -17,7 +17,7 @@ export const oswy: PersonDef = {
     { from: 21, at: "int_ash_carter/oswy_bed", sleep: true },
   ],
   asleep: ["...gee up... gee up, you..."],
-  gifts: { love: ["dish_porridge", "riding_boots"], like: ["@drink", "@food"], dislike: ["@herbs"], hint: "good boots for a man who walks beside his cart, drink, and sweet porridge." },
+  gifts: { love: ["sweet_porridge", "riding_boots"], like: ["@drink", "@food"], dislike: ["@herbs"], hint: "good boots for a man who walks beside his cart, drink, and sweet porridge." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

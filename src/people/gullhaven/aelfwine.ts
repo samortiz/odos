@@ -16,7 +16,7 @@ export const aelfwine: PersonDef = {
     { from: 21, at: "int_gull_aelfwine/aelfwine_bed", sleep: true },
   ],
   asleep: ["...the Point... mind the Point..."],
-  gifts: { love: ["dish_fish_stew", "mead"], like: ["@drink", "@fish"], dislike: ["@clothes"], hint: "a cup of mead, for an old man's bones, and a fisherman's stew like his wife made." },
+  gifts: { love: ["fishermans_stew", "flask_of_mead"], like: ["@drink", "@fish"], dislike: ["@clothes"], hint: "a cup of mead, for an old man's bones, and a fisherman's stew like his wife made." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

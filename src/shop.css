@@ -21,6 +21,7 @@
 }
 .tradewin .dim { color: var(--dim); }
 .tradewin .good { color: #8fdc78; }
+.tradewin .magic { color: #c4a8ff; }
 .tradewin .bad { color: #ff7a64; }
 
 .tradewin header { display: flex; align-items: baseline; gap: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -148,3 +149,21 @@
 .tradewin.gift.narrow .cols { grid-template-columns: 1fr; grid-template-rows: minmax(90px, 1fr) auto; }
 .tradewin.gift.narrow .detail { grid-column: 1; }
 .tradewin .known { font: italic 12px Georgia, serif; }
+
+.tradewin .warn { margin-bottom: 6px; padding: 4px 6px; border: 1px solid #b0703a; background: rgba(176, 112, 58, 0.18); color: #ffc27a; font-size: 12px; }
+.tradewin em.known { color: #9fb8d8; font-style: normal; }
+.tradewin .spell { margin: 6px 0; padding: 6px; border: 1px solid rgba(185, 164, 255, 0.35); background: rgba(185, 164, 255, 0.07); font-size: 12px; }
+.tradewin .spell .sphead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 4px; }
+.tradewin .spell .sphead small { width: 100%; color: #b8ad94; }
+.tradewin .spell .glyph svg { width: 20px; height: 20px; vertical-align: middle; }
+.tradewin .spell .text { margin: 4px 0 0; font-style: italic; }
+
+/* The bank (bank.ts): the purse and the account side by side, the amount and the buttons below. */
+.tradewin.bank .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; }
+.tradewin.bank .accounts > div { padding: 6px 10px; background: #120e0a80; border: 1px solid var(--line); border-radius: 4px; }
+.tradewin.bank .sum { font: bold 18px monospace; }
+.tradewin.bank .qtyrow { flex-wrap: wrap; justify-content: center; }
+.tradewin.bank .qtyrow.amount { font-size: 16px; gap: 10px; }
+.tradewin .step.wide { width: auto; padding: 0 6px; font: 12px monospace; }
+.tradewin.bank .bankgo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.tradewin .go.small { font-size: 13px; padding: 4px 8px; }

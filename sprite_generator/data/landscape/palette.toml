@@ -48,6 +48,9 @@ grain_scale = 12
 # Ground materials (gnd_ swatches). Ground has no grain: grain noise is not periodic, so it
 # would show seams where a swatch repeats. Texture comes from the geometry instead.
 
+[materials.web_silk]            # spider silk: pale grey, catching the light
+ramp = ["#8d8f8c", "#b4b6b1", "#d4d5cf", "#eeeee8"]
+
 [materials.soil]
 ramp = ["#262617", "#34331f", "#444228", "#575331"]
 
@@ -846,3 +849,54 @@ ramp = ["#141214", "#1e1b1c", "#2a2627", "#363132"]
 ramp = ["#34343a", "#4a4a50", "#62626a", "#7e7e84"]
 grain = 0.3
 grain_scale = 8
+
+# ---- the seashore ----------------------------------------------------------------------------
+
+[materials.sea_stone]           # shore boulders: wave-worn granite, paler and warmer than inland
+ramp = ["#4a4844", "#6c6862", "#8e8980", "#b2ac9f"]
+grain = 0.3
+grain_scale = 7
+
+[materials.sea_stone_wet]       # the same granite, darkened where the tide wets it
+ramp = ["#2c2c2e", "#424244", "#5c5b58", "#7a7770"]
+grain = 0.3
+grain_scale = 7
+
+[materials.barnacle]            # barnacles crusting rock below the tide mark: chalky and rough
+ramp = ["#6e6a5c", "#8e8977", "#ada792", "#c8c1a8"]
+grain = 0.9
+grain_scale = 70
+
+[materials.mussel_shell]        # mussels: blue-black with a dull sheen
+ramp = ["#14161e", "#222634", "#343a4e", "#4e5872"]
+grain = 0.2
+grain_scale = 40
+
+[materials.clam_shell]          # clams: cream and buff, ringed
+ramp = ["#7a6c58", "#a08e74", "#c4b296", "#e2d4b8"]
+grain = 0.4
+grain_scale = 50
+
+[materials.wrack]               # bladderwrack: olive-brown, glossy when wet
+ramp = ["#2a2410", "#3e3618", "#574c22", "#71662e"]
+grain = 0.3
+grain_scale = 20
+
+[materials.wrack_bladder]       # its air bladders, a little lighter
+ramp = ["#3a3216", "#544820", "#6e602c", "#8a7c3a"]
+
+[materials.sea_beet]            # sea beet: glossy dark green, thick leaves
+ramp = ["#1c3418", "#2a4a22", "#3c642c", "#56803a"]
+grain = 0.2
+grain_scale = 15
+
+[materials.sea_beet_flower]     # its spikes of small green flowers
+ramp = ["#3a4a1e", "#52662a", "#6c8236", "#889c48"]
+
+[materials.sea_holly]           # sea holly: stiff, waxy, silvery blue-grey
+ramp = ["#3a4a52", "#56686e", "#76888a", "#9aaaa8"]
+grain = 0.3
+grain_scale = 30
+
+[materials.sea_holly_flower]    # its round heads, steel blue
+ramp = ["#283656", "#3a4c74", "#506694", "#6e84ae"]

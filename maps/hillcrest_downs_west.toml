@@ -88,7 +88,7 @@ scatter = "oak_wood"
 
 [[spawn]]
 kind = "brown_bear"
-at = [135.6, 145.4]
+at = [136.6, 145.4]
 spread = 1
 
 [[spawn]]                       # hobgoblins over the downs from the Crowns
@@ -101,17 +101,103 @@ pack = "west_downs_hobs"
 [[spawn]]
 kind = "brown_hare"
 count = 3
-at = [44.6, 130.1]
+at = [48.6, 120.1]
 spread = 8
 
 [[spawn]]
 kind = "skylark"
 count = 3
-at = [96.8, 100.9]
+at = [101.8, 94.9]
 spread = 10
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [47.7, 48.3]
+at = [45.7, 50.3]
 spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [150.8, 87.6]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [86.8, 142.8]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [64.7, 86.5]
+spread = 8
+
+[[spawn]]
+kind = "adder"
+count = 2
+at = [130.6, 111.5]
+spread = 3
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [36.5, 64.5]
+spread = 6
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [111.5, 104.5]
+spread = 8
+
+[[spawn]]
+kind = "badger"
+at = [21.5, 97.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [117.5, 20.5]
+spread = 1
+
+[[spawn]]
+kind = "adder"
+at = [68.5, 52.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [17.5, 128.5]
+spread = 10
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [125.5, 132.5]
+spread = 4
+
+[[spawn]]
+kind = "adder"
+at = [133.5, 68.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [84.5, 111.5]
+spread = 8
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [67.5, 133.5]
+spread = 2.5
+pack = "hillcrest_downs_west_fill9"
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [54.5, 83.5]
+spread = 4

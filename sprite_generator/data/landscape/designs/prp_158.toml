@@ -1,0 +1,28 @@
+# Barnacled rock: a sea boulder crusted with barnacles below the tide mark and hung with clumps
+# of mussels at its foot. Blocks movement. Foraged for mussels and periwinkles.
+generator = "sea_rock"
+collision_radius = 0.6
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stone = "sea_stone_wet"
+crust = "barnacle"
+shell = "mussel_shell"
+
+[params]
+size = [1.0, 1.7]
+squash = [0.5, 0.75]
+roughness = [0.14, 0.22]
+facets = 2
+relax = 1
+smooth_share = [0.3, 0.6]
+sink = 0.22
+crust = [0.45, 0.7]
+pieces = [1, 2]
+mussels = [16, 26]
+mussel_size = 0.2          # larger than life, so they read at game scale
+
+[states.grown]
+
+[states.picked]          # foraged: the mussels prised off
+drop_shell = 1

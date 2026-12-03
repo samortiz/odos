@@ -1,0 +1,129 @@
+# The island: towns, people and quests
+
+A gazetteer of who is where. Mechanics are in [people.md](people.md) and [quests.md](quests.md);
+map rules and the building catalogue are in `maps/MAPMAKING.md`. Every lived-in building has an
+interior, and every person has ties, a day, gifts and their own lines. Ties reach between towns.
+
+## Millbrook
+
+The starting village, safe country (`maps/vale_03.toml`). Its 15 people are in `src/people/`.
+
+- **The Millbrook Arms** (`int_hall`, the two-storey house north-east of the square; the mayor has the
+  stone hall): the tavern, never shut. Maud keeps the bar at night and from 15:00 and sleeps the
+  morning while her daughter Annot serves; her son Tom. Food and drink to take away (bread, pies,
+  cheese, ale, cider, mead, potions), an ale or hot supper there and then, gossip, and who in the
+  room wants help. Old Wystan sits by the fire from 13:00 and says nothing until stood a drink. Of an
+  evening Aldous and Osric take the long table, Bram the middle one. A stair in the west corner leads
+  to the chambers (`int_hall_chambers`, back down by the stairhead) where family and lodgers sleep;
+  Maud lets the spare bed for 3c, free from opinion 40.
+- **Trade**: Osric the smith (arms and armour, buys them at a third; mail only for friends),
+  Gilbert the pedlar (a little of everything; buys anything cheaply, rare simples for more; scrolls,
+  staffs, wands, recipes), Hedda the weaver (buys dye plants and fibre, sells nothing), Maud and Annot
+  (food and drink), and the trade teachers Edwin (on the Ashford dock), Godric (Greystone Pines) and
+  Ailith the huntress (racks at the south edge).
+- **Folk**: Aldous the mayor, Kit (Osric's boy), Bram the pig farmer and his son Hob the groom
+  (riding), old Wystan (Ailith's father), Rafe the sellsword and Gilbert lodging at the Arms; Edwin
+  is Maud's father; Godric is Osric's brother.
+- **Quests** (starters): Aldous's goblin-ear bounty, "Spiders in the Cave" (pays a Short Sword too)
+  then "A Wolf at the Flock"; Hedda's boundary stone (talk Bram round); Annot's dead father's horn
+  (in the old camp's chest in the cave); Bram's "Rats at the Midden"; Maud's "Nettles for the Pot";
+  Wystan's torn-eared grey and its pack in Greystone Pines; Gilbert's parcel for Osric. Standing
+  offers: Hedda buys spider silk, Bram wolf pelts.
+- **Visitors**: Hick the tinker and Wenlock the palmer lodge at the Arms on their rounds; Oswy the
+  carter brings barley from Ashford by day. Millbrook folk know the wider island: Aldous the roads,
+  Maud who comes through, Gilbert Hick, Osric his masters and the charcoal burners, Edwin his family
+  in Gullhaven and Ashford.
+
+## Ashford
+
+The market town at the Wend ford, north-east along the Old Road (`maps/ashford.toml`, laid out by
+`tools/town_layout.py`; interiors `int_ash_*`). 34 people in `src/people/ashford/`.
+
+- **The Ford House** (Leofric, innkeeper; Edith the cook sells dish recipes; Wenna serves). Most of
+  the town drinks there of an evening.
+- **Market Street**: Thurstan's general store, Mildred's bakery, Elfric the apothecary (potions,
+  cures, potion recipes; buys herbs and odd things), Godwin the armourer, Sigeric the weaponsmith
+  (bows from Hillcrest), Hamo the butcher (buys meat and hides). Gytha the fishwife on the lake road.
+- **Folk**: Ealdred the mayor (moot hall), Wulfstan the toll-keeper, Oswy the carter, Hilda the
+  spinner (Hedda's sister), Brand the mason, Cola the shepherd, old Ebba (lore of two virtues), Leof
+  the eel-catcher, Ordric the thatcher, Dunstan the old soldier (Wystan's comrade), Hereward the
+  boatman, and families.
+- **Quests**: Wulfstan's brigands on the Old Road, Cola's wolves at the fold, Elfric's wisp-light,
+  Gytha's toads in the Sallows, Hilda's letter to Hedda, Ealdred's pack at the Wend spring (hard
+  Greyfells, from level 4).
+
+## Hillcrest
+
+The wool town on the downs at the end of the Hill Road, north of Ashford (`maps/hillcrest.toml`,
+`int_hill_*`). 35 people in `src/people/hillcrest/`.
+
+- **The Shepherd's Rest** (Swithun, Leofric's cousin; Elfleda the cook sells dish recipes; Alric
+  serves): mutton stew.
+- **High Street**: Rowena's general store, Baldric the weaponsmith, Tancred the armourer (the best
+  plate, for friends), Wulfrun the clothier (buys fleece), Gisela the apothecary, Roger the butcher.
+  Bennet's bakery by the square; Ailward the bowyer on Back Lane (buys yew).
+- **Folk**: Ranulf the mayor, Captain Edric and Lambert of the watch (watchtower on the crest),
+  Cuthred the drover, Mother Elgiva the beekeeper (Sabine of Ashford's mother; lore of swiftness and
+  strength), Leofwine the shepherd, Merewyn the dairywoman, Wybert the forester (rides Hollin Wood),
+  old Tilda, Gamel the hedger, and families.
+- **Quests**: Rowena's brigands on the Hill Road, Wybert's wolves of Hollin Wood, Ailward's yew, and
+  into hard country: Leofwine's hobgoblins on the north downs, Gisela's brood mother's eye (deep
+  Eastwold), Edric's Crown bandits on the North Road under the Crowns (from level 5).
+
+## Aldermouth
+
+The earl's port where the Alder River meets the sea, beyond the hardest road (`maps/aldermouth.toml`,
+`int_ald_*`). 55 people, plus 5 on the two farms in `aldermouth_fields_east`, in
+`src/people/aldermouth/`. It has a shop of every kind.
+
+- **The Anchor** on the square (Fulk; Petronel the cook sells recipes; their daughter Avelina).
+- **Square and Quay Street**: Gervase's bank (buys gems, gold and rare things at 85%, the
+  dwarf-king's crown above all; clerk Simon), the mayor Aethelstan, Hugo the wine-merchant,
+  Aldwin the scrivener (the dwarves and the dragon), Dame Isabel, the Mage's Tower (Aelfgifu:
+  scrolls, staffs, wands; apprentice Wido).
+- **Harbour**: Bertrade the fishwife (Thora's sister) and her husband Sweyn the fisherman, the
+  harbour watch (Sergeant Wymar, Peter), Eustace's boatyard (tackle, timber; Osmund's old master; journeyman Jocelyn), fishers'
+  shacks west of Bridge Street.
+- **High Street**: Herlewin's general store, Master Aelred the apothecary (every potion; taught
+  Elfric and Oswin), Amice the clothier, Walter's bakehouse, Roland the swordsmith, Master
+  Bartholomew the armourer (Osric's old master).
+- **Back Lane and Mill Lane**: Herbert the butcher, Drogo the tanner, Ermengarde the
+  barber-surgeon, Hamon the bowyer (Ailward's brother; the war bow), Godgifu the herbalist (Mother
+  Gode's granddaughter; lore of fire), Wace the lamplighter, Margery the washerwoman, Hubert the
+  carpenter, Ansel the miller, Warin the rope-maker, Muriel the seamstress.
+- **Quests** (the hardest): Aethelstan's "Open the Pass" (the troll under the Pass's bridge, then
+  the goblin warren's chief; level 6; sets `pass_open`), Wymar's wyvern on the Crowns (5),
+  Bartholomew's stone guardian (7; the black breastplate), Sweyn's ogre on the north coast (6),
+  Godgifu's scorpion venom (5), Aylmer's bear by his farm, Aelfgifu's dragon in the Burnt Hall (9).
+
+## Gullhaven
+
+The fishing village at the end of the Salt Road, south-west of Ashford (`maps/gullhaven.toml`,
+placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`.
+
+- **The Gull** (Ragna, Edwin's sister; her son Haldor serves): fish stew.
+- **Trade**: Thora sells the catch from her door and buys fish; Godfrey's chandlery; Mother Agatha
+  the herbwife (cures; buys herbs and shore goods; tells a friend the signs of mind and warding);
+  Osmund's boatyard (tackle; buys timber), where his daughter Ysolde makes nets.
+- **Folk**: Ulf the fisherman (Hereward's brother) and his boy Ketil, old Aelfwine, Hugh the salter,
+  Bryce the harbourmaster and Matilda, Wilfred the shepherd and his daughter Rose.
+- **Quests**: Bryce's goblins on the Saltwood coast, Thora's sea pinks (thrift grows only on the
+  downs above), Ulf's spiders in the deep Saltwood, Wilfred's wolf pair, Osmund's keel timber.
+
+## The country between (`src/people/country/`)
+
+- **The shore of Grey Lake** (`vale_01`): the player's cottage (`int_player_home`, once old Thurkil
+  the fisher's, now gone to Ashford): a bed and two empty chests; smoke racks and a jetty outside.
+- **The charcoal burners** in Greystone Pines (`vale_02`): Cynric (clamps by night) and Leofrun (by
+  day); charcoal and firewood.
+- **The Holly Bush** (`hollin_wood`, on the Hill Road), a wayside inn: Wigmund, Aediva the cook, their
+  boy Tibbe.
+- **The hermitage** on Gull Point: Brother Cuthwin keeps Saint Brannoc's well; blesses travellers
+  (a full mend) and tells a friend the signs of warding and vigour.
+- **The swineherd** in the Saltwood: Huna (sells pork) and his mother Wynflaed.
+- **Travellers** on rounds: Hick the tinker (eight days: Millbrook, Ashford, Gullhaven twice,
+  Ashford, the Holly Bush, Hillcrest, Ashford; buys anything cheaply), Dudda the wool-carter (four
+  days, Hillcrest–Ashford by the Holly Bush), Wenlock the palmer (six days, Millbrook to Gull Point
+  and back).
+- **Visits**: Elgiva rides with Dudda to her daughter Sabine in Ashford three days in eight; Ulf
+  spends one day in seven with Hereward in Ashford.

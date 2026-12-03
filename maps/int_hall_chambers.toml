@@ -54,12 +54,13 @@ yaw = 0
 id = "spare_bed"
 asset = "prp_019"
 at = [5.6, 1.0]
-yaw = 0
+yaw = 270
 
 [[place]]
+id = "chest"
 asset = "prp_020"
-at = [3.6, 0.45]
-yaw = 90
+at = [2.75, 0.45]
+yaw = 270
 
 [[place]]                       # Gilbert's pack, under the window
 asset = "prp_024"
@@ -77,10 +78,10 @@ at = [4.5, 4.5]
 id = "hick_bed"
 asset = "prp_019"
 at = [7.4, 1.0]
-yaw = 90
+yaw = 270
 
 [[place]]                       # Wenlock the palmer's, on his nights in Millbrook
 id = "wenlock_bed"
 asset = "prp_019"
-at = [7.4, 3.3]
-yaw = 90
+at = [3.9, 1]
+yaw = 270

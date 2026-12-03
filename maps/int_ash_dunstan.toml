@@ -21,7 +21,7 @@ yaw = 0
 [[place]]
 id = "dunstan_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1.15, 3.6]
 yaw = 0
 
 [[place]]
@@ -35,9 +35,10 @@ at = [4.6, 3.5]
 yaw = 0
 
 [[place]]                       # the chest he never opens
+id = "chest"
 asset = "prp_020"
 at = [5.6, 0.45]
-yaw = 90
+yaw = 270
 
 [[place]]
 asset = "prp_025"

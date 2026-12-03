@@ -89,7 +89,7 @@ def part_spear(kit, spec):
 
 @part("sword", materials=['guard', 'pommel', 'wrap'], held=True)
 def part_sword(kit, spec):
-    """Straight arming sword: pommel and grip in the fist, crossguard, and blade."""
+    """Straight short sword: pommel and grip in the fist, crossguard, and blade."""
     b = kit.b
     weapon, first = held_weapon(kit)
     length, steel = spec.get("length", 0.55), spec.get("material", "iron")

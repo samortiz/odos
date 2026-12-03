@@ -268,7 +268,7 @@ state = "done"
 prompt = "A craggy mountain of two peaks 7-8 m with a dark cave mouth at its foot, framed by rock"
 atlas = "mountains"
 seeds = 2
-yaws = [0]
+yaws = [0, 270]
 last_result = "Built assets/str_006/; review/str_006.png"
 
 [landscape.str_007]
@@ -367,7 +367,7 @@ state = "done"
 prompt = "A plank bed with a straw mattress under undyed wool and a bolster"
 atlas = "interior"
 seeds = 1
-yaws = [0, 90]
+yaws = [0, 90, 270]
 last_result = "Built assets/prp_019/; review/prp_019.png"
 
 [landscape.prp_020]
@@ -376,7 +376,7 @@ state = "done"
 prompt = "An iron-bound wooden chest, shut or with the lid thrown open"
 atlas = "interior"
 seeds = 1
-yaws = [0, 90]
+yaws = [0, 90, 270]
 last_result = "Built assets/prp_020/; review/prp_020.png"
 
 [landscape.prp_021]
@@ -385,7 +385,7 @@ state = "done"
 prompt = "A stone fireplace with a fire burning"
 atlas = "interior"
 seeds = 1
-yaws = [0, 90]
+yaws = [0, 90, 270]
 last_result = "Built assets/prp_021/; review/prp_021.png"
 
 [landscape.prp_022]
@@ -1243,18 +1243,18 @@ yaws = [0, 60, 120, 180, 240, 300]
 last_result = "Built assets/prp_117/; review/prp_117.png"
 
 [landscape.prp_118]
-name = "Fox Earth"
+name = "Forest Den"
 state = "done"
-prompt = "A fox's earth: a low bank of dark earth 1.3-1.6 m across with one dark round mouth dug into its front, a fan of dug-out soil before it, a root or two arching over the mouth, grass on the bank"
+prompt = "A small den on the forest floor: a low bank 0.8-1 m across under leaf litter and moss, one small dark mouth with a root over it and a little soil before it; hard to see until close"
 atlas = "woodland"
 seeds = 3
 yaws = [0, 270, 315]
 last_result = "Built assets/prp_118/; review/prp_118.png"
 
 [landscape.prp_119]
-name = "Badger Sett"
+name = "Grass Den"
 state = "done"
-prompt = "A badger sett: a broad earth bank 2.2-2.7 m across with two or three dark mouths, big heaps of spoil thrown out before them, roots over the mouths, grass on the bank"
+prompt = "A small den in open grass: a grassy hummock 0.8-1 m across, overgrown, long grass drooping over one small dark mouth; reads as a tussock from a few steps off"
 atlas = "woodland"
 seeds = 3
 yaws = [0, 270, 315]
@@ -1853,3 +1853,84 @@ atlas = "town"
 seeds = 1
 yaws = [0, 270, 315]   # front faces se, sw, or straight south
 last_result = "Built assets/str_040/; review/str_040.png"
+
+[landscape.prp_157]
+name = "Sea Boulder"
+state = "done"
+prompt = "A wave-worn shore boulder 1-1.9 m, rounder and paler than an inland one, bare of moss, sometimes with a smaller stone beside it; on the sand and out in the shallows"
+atlas = "rocks"
+seeds = 6
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_157/; review/prp_157.png"
+
+[landscape.prp_158]
+name = "Barnacled Rock"
+state = "done"
+prompt = "A shore boulder 1-1.7 m crusted with chalky barnacles below the tide mark, clumps of blue-black mussels at its foot; mussels gone when picked"
+atlas = "rocks"
+seeds = 5
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_158/; review/prp_158.png"
+
+[landscape.prp_159]
+name = "Mussel Bed"
+state = "done"
+prompt = "Clumps of blue-black mussels on a few small stones at the tide line, a strand of brown weed among them"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_159/; review/prp_159.png"
+
+[landscape.prp_160]
+name = "Clam Bed"
+state = "done"
+prompt = "A handful of pale ribbed clam shells half sunk in the wet sand"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_160/; review/prp_160.png"
+
+[landscape.prp_161]
+name = "Bladderwrack"
+state = "done"
+prompt = "Olive-brown bladderwrack cast up on the strand line: flat branching ribbons swollen with little air bladders"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_161/; review/prp_161.png"
+
+[landscape.prp_162]
+name = "Sea Beet"
+state = "done"
+prompt = "Sea beet on the shingle above the tide: a sprawl of glossy dark green leaves with spikes of small green flowers; half the leaves gone when picked"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_162/; review/prp_162.png"
+
+[landscape.prp_163]
+name = "Sea Holly"
+state = "done"
+prompt = "Sea holly in the dunes: stiff spiny silvery blue-grey leaves and round steel-blue thistle-like flower heads; heads broken when picked"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_163/; review/prp_163.png"
+
+[landscape.prp_164]
+name = "Rock Den"
+state = "done"
+prompt = "A small rock den: a dark gap under two or three mossy boulders leaned together with a capstone over it, grass at their feet; an adder's or spider's hole"
+atlas = "woodland"
+seeds = 3
+yaws = [0, 270, 315]
+last_result = "Built assets/prp_164/; review/prp_164.png"
+
+[landscape.prp_165]
+name = "Spider Web"
+state = "done"
+prompt = "A sheet web spun low over the ground between grass stems, 1.5-2 m across: pale radial threads and rings sagging between their anchors, thick silk in the middle. Torn (state torn): broken spokes and loose ends"
+atlas = "woodland"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_165/; review/prp_165.png"

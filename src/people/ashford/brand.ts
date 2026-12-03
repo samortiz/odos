@@ -17,7 +17,7 @@ export const brand: PersonDef = {
     { from: 21, at: "int_ash_mason/brand_bed", sleep: true },
   ],
   asleep: ["...true... it's not true... chisel..."],
-  gifts: { love: ["granite", "rune_stone"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "good stone: granite, an old rune-stone." },
+  gifts: { love: ["granite_block", "rune_stone"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "good stone: granite, an old rune-stone." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

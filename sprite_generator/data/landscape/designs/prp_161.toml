@@ -1,0 +1,16 @@
+# Bladderwrack: olive-brown seaweed cast up on the strand line, its ribbons swollen with bladders.
+generator = "wrack"
+decor = true
+
+[materials]
+frond = "wrack"
+bladder = "wrack_bladder"
+
+[params]
+radius = [0.3, 0.45]
+fronds = [7, 12]
+frond_length = [0.25, 0.4]
+frond_width = 0.045
+rise_deg = 12
+bladders = [2, 3]
+bladder_size = 0.022

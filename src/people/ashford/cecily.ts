@@ -14,10 +14,10 @@ export const cecily: PersonDef = {
     { from: 11, at: "int_ash_butcher/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 12, at: "int_ash_butcher/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ash_butcher/home", doing: "home", wander: 1, acts: ["work"] },
-    { from: 21, at: "int_ash_butcher/cecily_bed", sleep: true },
+    { from: 21, at: "int_ash_butcher_upper/cecily_bed", sleep: true },
   ],
   asleep: ["...salt... more salt..."],
-  gifts: { love: ["cheese"], like: ["@food", "@herbs"], dislike: ["@trophies"], hint: "good cheese, and herbs for the curing." },
+  gifts: { love: ["wedge_of_cheese"], like: ["@food", "@herbs"], dislike: ["@trophies"], hint: "good cheese, and herbs for the curing." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

@@ -1,0 +1,60 @@
+# The player's own cottage on the shore of Grey Lake (vale_01, place player_home; once Thurkil the fisher's,
+# str_001), on the shore where the game begins: a bed to sleep in (nobody else's, so it is always the player's), a table,
+# and two chests, empty, for keeping things in (their contents are saved like any chest's).
+interior = true
+name = "Your Cottage"
+size = 7
+seed = 7711
+floor = "floorboards"
+walls = "prp_014"
+start = [5.6, 3.5]
+
+[[door]]                        # out through the front door
+at = [7, 3.5]
+to = "vale_01"
+place = "player_home"
+
+[[place]]
+id = "home_bed"
+asset = "prp_019"               # the bed, its head to the north-east wall
+at = [5.6, 1.0]
+yaw = 270
+
+[[place]]                       # a chest by the bed
+id = "home_chest"
+asset = "prp_020"
+at = [4.3, 0.45]
+yaw = 270
+
+[[place]]                       # and one against the north-west wall
+id = "home_chest_b"
+asset = "prp_020"
+at = [0.45, 5.6]
+yaw = 0
+
+[[place]]                       # the table and its bench along the north-west wall, out of the way
+asset = "prp_017"
+at = [1.0, 3.4]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [1.9, 3.4]
+yaw = 90
+
+[[place]]
+asset = "prp_022"               # shelf against the north-east wall
+at = [2.4, 0.3]
+yaw = 90
+
+[[place]]
+asset = "prp_023"
+at = [0.6, 6.4]
+
+[[place]]                       # the old fisher's nets, left in the corner
+asset = "prp_024"
+at = [0.7, 0.7]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]

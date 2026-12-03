@@ -21,8 +21,9 @@
 import "./shop.css";
 import { iconSvg } from "./icons";
 import { type ItemKind, compareHtml, esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
-import { type ItemDef, ITEMS, coinText, splitCoins } from "./rpg";
-import { type Cond, type Line, type Talk, OPINION_MAX, buyPrice, opinionWord, sellPrice } from "./talk";
+import { SCHOOLS, SPELLS, type SpellId, schoolsText, spellNeeds, spellSummary, spellSvg } from "./magic";
+import { type Hero, type ItemDef, ITEMS, coinText, splitCoins } from "./rpg";
+import { type Cond, type Line, type Talk, OPINION_MAX, buyPrice, knowsRecipe, opinionWord, sellPrice } from "./talk";
 
 // ------------------------------------------------------------------ the data
 
@@ -55,7 +56,7 @@ export const SHOP_KINDS = {
   clothes: "clothes and cloth",
   healer: "cures and bandages",
   timber: "wood: buys and sells timber",
-  bank: "a bank: a banker to talk to and trade with",
+  bank: "a bank: keeps the player's coin (bank.ts), and a banker to trade with",
   boats: "a boatyard: fishing gear, rope and pitch; buys timber",
 } as const;
 export type ShopKind = keyof typeof SHOP_KINDS;
@@ -334,6 +335,11 @@ export class Shop {
     const h = this.hero;
     n = Math.min(n, h.count(item));
     if (this.offer(item) === null || n <= 0) return;
+    const why = h.cannotLose(item, n);
+    if (why) {
+      this.status = { text: why.text, good: false };
+      return;
+    }
     const paid: number[] = [];
     for (let k = this.stock(item); paid.length < n; k++) paid.push(this.offerAt(item, k) ?? 0);
     const total = paid.reduce((a, b) => a + b, 0);
@@ -364,6 +370,24 @@ export class Shop {
 const qtyName = (item: string, n: number) => `${n > 1 ? `${n} × ` : ""}${ITEMS[item]?.name ?? item}`;
 
 // ------------------------------------------------------------------ the window
+
+/** What a scroll's spell is, for the buyer: its glyph, schools, cost, what it does at the
+ *  buyer's own strength, and what casting it needs (each met or not). */
+function spellHtml(h: Hero, id: SpellId): string {
+  const d = SPELLS[id];
+  const aim = d.target === "point" ? "aimed at a spot" : d.target === "creature" ? "cast at a creature" : "cast on yourself";
+  const needs = spellNeeds(h, id);
+  const needText = needs.length
+    ? `Needs ${needs.map((n) => `<span class="${n.ok ? "good" : "bad"}">${esc(n.text)}</span>`).join(", ")}`
+    : `<span class="good">Anyone can cast it</span>`;
+  return `<div class="spell">
+    <div class="sphead"><span class="glyph">${spellSvg(id)}</span><b style="color:${d.tint}">${esc(d.name)}</b>
+      <small>${esc(schoolsText(id))} · <span style="color:${SCHOOLS[d.major].tint}">${d.cost} ME</span> · ${d.cooldown}s · ${aim}</small></div>
+    <div>${esc(spellSummary(h, id))}</div>
+    <div class="dim">${needText}</div>
+    <p class="text">${esc(d.text)}</p>
+  </div>`;
+}
 
 type Tab = "all" | ItemKind;
 const TABS: [Tab, string][] = [["all", "All"], ["arms", "Arms"], ["armour", "Armour"], ["provisions", "Provisions"], ["goods", "Goods"]];
@@ -466,9 +490,8 @@ export class ShopWindow {
     if (!shown.some(([id]) => id === this.tab)) this.tab = "all";
     const show = (item: string) => this.tab === "all" || itemKind(ITEMS[item]) === this.tab;
     const listings = s.listings().filter((l) => show(l.item));
-    const offers = s.offers().filter((o) => show(o.item));
-    // Things they will buy first, then the rest.
-    offers.sort((a, b) => +(a.each === null) - +(b.each === null));
+    // Only what they would buy: the rest of the bag is no business of theirs.
+    const offers = s.offers().filter((o) => o.each !== null && show(o.item));
     const h = t.host.hero;
     const p = this.pick;
 
@@ -478,7 +501,7 @@ export class ShopWindow {
       const on = p?.side === "buy" && p.item === l.item && p.back === (l.back !== undefined);
       return `<div class="row${on ? " on" : ""}${l.locked ? " off locked" : ""}" data-row="buy" data-item="${l.item}" data-back="${l.back !== undefined ? 1 : ""}">
         <div class="ic">${iconSvg(def.icon, def.tint)}${l.back ? `<span class="qty">${l.back}</span>` : ""}</div>
-        <div class="nm"><b>${esc(def.name)}</b><small>${l.locked ? "🔒 for friends" : l.back !== undefined ? "sold this visit · buy back" : esc(statSummary(def))}${h.better(l.item) && !l.locked ? ' <em class="up">▲ better</em>' : ""}</small></div>
+        <div class="nm"><b>${esc(def.name)}</b><small>${l.locked ? "🔒 for friends" : l.back !== undefined ? "sold this visit · buy back" : esc(statSummary(def))}${h.better(l.item) && !l.locked ? ' <em class="up">▲ better</em>' : ""}${this.known(s, l.item) ? ' <em class="known">✓ known</em>' : ""}</small></div>
         <div class="pr${can.max ? "" : " short"}">${coinsHtml(l.price)}</div>
       </div>`;
     }).join("") || `<p class="empty">Nothing ${this.tab === "all" ? "" : "of that kind "}for sale.</p>`;
@@ -486,12 +509,12 @@ export class ShopWindow {
     const sellRows = offers.map((o) => {
       const def = ITEMS[o.item];
       const on = p?.side === "sell" && p.item === o.item;
-      return `<div class="row${on ? " on" : ""}${o.each === null ? " off" : ""}" data-row="sell" data-item="${o.item}">
+      return `<div class="row${on ? " on" : ""}" data-row="sell" data-item="${o.item}">
         <div class="ic">${iconSvg(def.icon, def.tint)}${o.qty > 1 ? `<span class="qty">${o.qty}</span>` : ""}</div>
         <div class="nm"><b>${esc(def.name)}</b><small>${esc(statSummary(def))}</small></div>
-        <div class="pr">${o.each === null ? `<span class="no">won't buy</span>` : coinsHtml(o.each)}</div>
+        <div class="pr">${coinsHtml(o.each!)}</div>
       </div>`;
-    }).join("") || `<p class="empty">${h.bag.some(Boolean) ? "Nothing of that kind in your bag." : "Your bag is empty."}</p>`;
+    }).join("") || `<p class="empty">${!h.bag.some(Boolean) ? "Your bag is empty." : `Nothing in your bag ${this.tab === "all" ? "" : "of that kind "}that ${esc(t.name)} would buy.`}</p>`;
 
     const tabs = shown.length <= 2 ? "" : shown.map(([id, name]) => `<span class="tab${this.tab === id ? " on" : ""}" data-tab="${id}">${name}</span>`).join("");
     const free = h.bag.slice(0, h.pouchFrom).filter((x) => !x).length;
@@ -507,7 +530,7 @@ export class ShopWindow {
       ${tabs ? `<nav>${tabs}</nav>` : ""}
       <div class="cols">
         <section><h3>For sale</h3><div class="list">${buyRows}</div></section>
-        <section><h3>Your bag <small>${free} square${free === 1 ? "" : "s"} free</small></h3><div class="list">${sellRows}</div></section>
+        <section><h3>From your bag <small>what they would buy · ${free} square${free === 1 ? "" : "s"} free</small></h3><div class="list">${sellRows}</div></section>
         <section class="detail">${this.detailHtml(s)}</section>
       </div>
       <footer>${s.status ? `<span class="${s.status.good ? "good" : "bad"}">${esc(s.status.text)}</span>` : `<span class="dim">Click an item to see it · double-click to trade one · Enter trades · Esc closes</span>`}</footer>`;
@@ -522,6 +545,7 @@ export class ShopWindow {
     const head = `<div class="big">${iconSvg(def.icon, def.tint)}</div>
       <div class="title"><b>${esc(def.name)}</b><small>${esc(kindName(def))}</small></div>`;
     const body = `<div class="stats">${statLines(def).join("")}${compareHtml(h, def)}</div>
+      ${def.spell ? spellHtml(h, def.spell) : ""}
       <p class="text">${esc(def.text)}</p>
       <div class="dim">Worth ${coinText(def.value)}${h.count(p.item) ? ` · you carry ${h.count(p.item)}` : ""}</div>`;
 
@@ -529,7 +553,12 @@ export class ShopWindow {
     if (p.side === "buy") {
       const l = s.listings().find((x) => x.item === p.item && (x.back !== undefined) === p.back);
       const can = l ? s.canBuy(l) : { max: 0, why: "No longer for sale" };
-      box = this.tradeBox("Buy", l?.price ?? 0, can.max, can.why, (n) => (l ? s.buyCost(l, n) : 0));
+      // Buying a scroll for a spell already in the book, or a recipe already known, is
+      // allowed (it can be sold on), but said plainly.
+      const known = this.known(s, p.item);
+      const warn = !known ? undefined : def.spell ? `${SPELLS[def.spell].name} is already in your book: reading this would teach you nothing`
+        : "You already know this recipe: reading it would teach you nothing";
+      box = this.tradeBox("Buy", l?.price ?? 0, can.max, can.why, (n) => (l ? s.buyCost(l, n) : 0), warn);
     } else {
       const each = s.offer(p.item);
       const n = h.count(p.item);
@@ -539,7 +568,15 @@ export class ShopWindow {
     return `<div class="info"><div class="dhead">${head}</div>${body}</div>${box}`;
   }
 
-  private tradeBox(verb: "Buy" | "Sell", each: number, max: number, why: string | undefined, total: (n: number) => number): string {
+  /** A scroll whose spell is in the player's book, or a recipe they know already. */
+  private known(s: Shop, item: string): boolean {
+    const def = ITEMS[item];
+    if (def?.spell) return s.talk.host.hero.knowsSpell(def.spell);
+    if (def?.recipe) return knowsRecipe(s.talk.host.people, def.recipe);
+    return false;
+  }
+
+  private tradeBox(verb: "Buy" | "Sell", each: number, max: number, why: string | undefined, total: (n: number) => number, warn?: string): string {
     const n = Math.max(1, Math.min(this.qty, max || 1));
     const qty = max > 1
       ? `<div class="qtyrow"><span class="step" data-qty="min">«</span><span class="step" data-qty="-1">−</span>
@@ -547,7 +584,7 @@ export class ShopWindow {
           <small>of ${max === Infinity || max >= 99 ? "many" : max}</small></div>`
       : "";
     const priceLine = each ? `<div class="each">${verb === "Buy" ? "Price" : "They pay"} ${coinsHtml(each)}${n > 1 ? ` for the first · ${n} for ${coinsHtml(total(n))}` : ""}</div>` : "";
-    return `<div class="trade">${priceLine}${qty}
+    return `<div class="trade">${warn ? `<div class="warn">⚠ ${esc(warn)}</div>` : ""}${priceLine}${qty}
       <div class="go${max ? "" : " off"}" data-do="1">${verb}${n > 1 ? ` ${n}` : ""}</div>
       ${why ? `<div class="why">${esc(why)}</div>` : ""}</div>`;
   }

@@ -19,11 +19,11 @@ export const petronel: PersonDef = {
     name: "Petronel's Receipts",
     kinds: ["recipes"],
     say: ["A city kitchen's receipts. The earl's cook paid me for one of them, once."],
-    sells: [{ item: "recipe_dish_stew" }, { item: "recipe_dish_fish_stew" }, { item: "recipe_dish_roast" }, { item: "recipe_dish_baked_fish" },
-      { item: "recipe_dish_mushroom_fry" }, { item: "recipe_dish_pudding" }, { item: "recipe_dish_jam" }, { item: "recipe_dish_trencher" },
-      { item: "recipe_dish_porridge" }, { item: "recipe_dish_pottage" }],
+    sells: [{ item: "recipe_hunters_stew" }, { item: "recipe_fishermans_stew" }, { item: "recipe_herb_roast_meat" }, { item: "recipe_baked_fish_with_herbs" },
+      { item: "recipe_mushroom_fry" }, { item: "recipe_hedgerow_pudding" }, { item: "recipe_bramble_jelly" }, { item: "recipe_loaded_trencher" },
+      { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_loaf_of_bread" }],
   },
-  gifts: { love: ["dish_baked_fish", "sea_bass", "prime_venison"], like: ["@fish", "@meat", "@herbs"], dislike: ["@weapons"], hint: "the best of the hunt or the sea, for the pot; fish baked with herbs, done well." },
+  gifts: { love: ["baked_fish_with_herbs", "sea_bass", "prime_venison"], like: ["@fish", "@meat", "@herbs"], dislike: ["@weapons"], hint: "the best of the hunt or the sea, for the pot; fish baked with herbs, done well." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

@@ -13,7 +13,7 @@ export const odo: PersonDef = {
     { from: 12, at: "int_hill_store/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "hillcrest/drove_yard", doing: "drovers", wander: 3, acts: ["talk"] },
     { from: 17, at: "int_hill_store/home", doing: "home", wander: 1.5 },
-    { from: 21, at: "int_hill_store/odo_bed", sleep: true },
+    { from: 21, at: "int_hill_store_upper/odo_bed", sleep: true },
   ],
   asleep: ["...hup, hup, on you go..."],
   gifts: { love: ["riding_boots"], like: ["@food", "@drink"], dislike: ["@flowers"], hint: "good boots for the road." },

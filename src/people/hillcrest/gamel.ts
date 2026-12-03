@@ -1,5 +1,5 @@
 // Gamel, hedger (int_hill_gamel): lays the hedges along the south road, keeps to himself, and is
-// seen walking out to the west downs at night, which nobody sensible does. (He watches the
+// seen walking out to the north downs at night, which nobody sensible does. (He watches the
 // hobgoblins' fires; he lost a brother to them.)
 
 import type { PersonDef } from "../../talk";
@@ -22,7 +22,7 @@ export const gamel: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Gamel. Hedges. ...That's all.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: [{ if: { opinion: 25 }, text: "Oh. You. Sit." }, "What?"], options: [{ text: "Why do you walk the west downs at night?", if: { opinion: 15 }, goto: "downs" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { opinion: 25 }, text: "Oh. You. Sit." }, "What?"], options: [{ text: "Why do you walk the north downs at night?", if: { opinion: 15 }, goto: "downs" }, { text: "Farewell." }] },
       downs: { say: [{ if: { world: "downs_hobgoblins_killed" }, text: "I don't, now. You killed the ones that... It's enough. Thank you." }, "To watch their fires. The hobgoblins. They killed my brother Os, two winters back, out with Leofwine's sheep. One day I'll do something about it. Not yet."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

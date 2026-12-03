@@ -15,6 +15,6 @@ export const jocelyn: PersonDef = {
     { from: 22, at: "int_ald_boatyard/jocelyn_bed", sleep: true },
   ],
   asleep: ["...Avelina..."],
-  gifts: { love: ["copper_ring"], like: ["@wood", "@drink"], dislike: ["@herbs"], hint: "a ring, for someone." },
+  gifts: { love: ["knotwork_ring"], like: ["@wood", "@drink"], dislike: ["@herbs"], hint: "a ring, for someone." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Jocelyn. Journeyman. One day I'll build a ship and sail Avelina from the Anchor to anywhere she likes." }, "Yes?"], options: [{ text: "Farewell." }] } } },
 };

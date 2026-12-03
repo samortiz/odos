@@ -1,0 +1,27 @@
+# Sea beet: a sprawl of glossy dark leaves on the shingle above the tide, with spikes of small
+# green flowers. Standing.
+generator = "rosette"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+leaf = "sea_beet"
+stem = "sea_beet"
+spike = "sea_beet_flower"
+
+[params]
+leaves = [8, 12]
+leaf_length = [0.22, 0.32]
+leaf_width = 0.12
+leaf_rise_deg = [10, 30]
+leaf_droop = 0.4
+spikes = [1, 3]
+spike_height = [0.3, 0.5]
+spike_length = 0.25
+bells = 10
+bell_size = 0.02
+taper = 0.4
+
+[states.grown]
+
+[states.picked]          # foraged: half the leaves picked
+strip = 0.5

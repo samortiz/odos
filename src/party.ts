@@ -1,7 +1,7 @@
 // The player's party: people who travel and fight alongside the player. Anyone with a
 // `companion` definition (talk.ts, PersonDef) can be asked along in conversation, and joins
 // only when the player agrees to it there (the `join` effect). Some come for good, some only
-// until a quest is done. The Party tab of the character panel lists them; from there the
+// until a quest is done. The book's Party page (panel.ts) lists them; from there the
 // player can open a member's gear and bag to hand things over or take them back, pay them,
 // answer what they ask for, or part ways.
 //
@@ -435,9 +435,9 @@ export class Party implements TalkParty {
 
   /** A member puts on something from their own bag (or takes it off into it): their choice
    *  of kit, so nobody minds. */
-  wear(id: string, bagIndex: number): Note | null {
+  wear(id: string, bagIndex: number, slot?: Slot): Note | null {
     const kit = this.kit(id);
-    const note = kit.equipFrom(kit.bag, bagIndex);
+    const note = kit.equipFrom(kit.bag, bagIndex, slot);
     this.host.changed(id);
     return note;
   }

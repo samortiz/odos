@@ -17,8 +17,8 @@ export const bennet: PersonDef = {
     { from: 20, at: "int_hill_bakery/bennet_bed", sleep: true },
   ],
   asleep: ["...the fourth hour already..."],
-  shop: { name: "Bennet's Bakehouse", kinds: ["bakery"], say: ["Fresh, from the fourth hour."], sells: [{ item: "bread", price: 2 }, { item: "meat_pie", price: 5 }], buys: [{ item: "wild_oats", each: 2 }, { item: "hazelnuts", each: 2 }, ...buys(DISH_IDS, 0.6)] },
-  gifts: { love: ["dish_porridge", "wild_oats"], like: ["@berries", "@food"], dislike: ["@hides"], hint: "oats and nuts for the baking, and sweet porridge." },
+  shop: { name: "Bennet's Bakehouse", kinds: ["bakery"], say: ["Fresh, from the fourth hour."], sells: [{ item: "loaf_of_bread", price: 2 }, { item: "mutton_pie", price: 10 }], buys: [{ item: "wild_oats", each: 2 }, { item: "hazelnuts", each: 2 }, ...buys(DISH_IDS, 0.6)] },
+  gifts: { love: ["sweet_porridge", "wild_oats"], like: ["@berries", "@food"], dislike: ["@hides"], hint: "oats and nuts for the baking, and sweet porridge." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

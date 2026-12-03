@@ -110,3 +110,24 @@ count = 2
 at = [98.3, 50.6]
 spread = 3
 pack = "north_fields_wolves"
+
+[[spawn]]                       # in the field margins
+kind = "pheasant"
+count = 3
+at = [108.4, 125.6]
+spread = 6
+
+[[spawn]]
+kind = "red_fox"
+at = [151.8, 104.6]
+spread = 1
+
+[[spawn]]
+kind = "badger"
+at = [129.7, 59.6]
+spread = 1
+
+[[spawn]]
+kind = "adder"
+at = [90.5, 79.5]
+spread = 1

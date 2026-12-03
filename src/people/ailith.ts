@@ -10,8 +10,8 @@
 import type { PersonDef } from "../talk";
 import { buys } from "./trade";
 
-const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "fleece", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "wolf_pelt"];
-const MEAT = ["hare_meat", "fowl", "venison", "mutton", "pork", "beef", "goat_meat"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "beaver_pelt", "wolf_pelt"];
+const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat"];
 /** With the prime grade of each (worth more: rpg.ts, carcassGoods). */
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 
@@ -39,11 +39,23 @@ export const ailith: PersonDef = {
       { item: "skinning_knife", price: 30, if: { any: [{ knows: ["skinning", true] }, { knows: ["butchery", true] }] } },
       // Her mother's words for a frightened animal, copied out for those she trusts.
       { item: "scroll_soothe_beast", price: 80, opinion: 10 },
+      // Her own fletching, and her mother's briar-bound shafts for those she trusts most.
+      { item: "arrows" },
+      { item: "broadhead_arrows" },
+      { item: "bramble_arrows", opinion: 25 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "hunters_hanger" }, { item: "skinners_gloves" }, { item: "bear_claw_necklace", opinion: 10 },
+      { item: "foragers_ring", opinion: 10 }, { item: "huntsmans_collar", opinion: 20 }, { item: "wolfhide_collar", opinion: 25 },
+      { item: "heartwood_amulet", opinion: 30 }, { item: "ring_of_thorns", opinion: 25 }, { item: "bramble_torc", opinion: 35 },
+      { item: "scroll_wolfs_stride" }, { item: "scroll_adders_bite", opinion: 5 }, { item: "scroll_bears_hide", opinion: 10 },
+      { item: "scroll_calm_the_herd", opinion: 15 }, { item: "scroll_thorn_snare", opinion: 20 },
+      { item: "scroll_beast_friend", opinion: 30 }, { item: "scroll_foxs_cunning", opinion: 30 }, { item: "scroll_roar", opinion: 45 },
+      { item: "scroll_hornet_swarm", opinion: 55 },
     ],
     buys: [...buys(graded(HIDES)), ...buys(graded(MEAT), 0.7)],
   },
   gifts: {
-    love: ["dish_stew", "hunting_bow", "yew_stave", "rondel_dagger"],
+    love: ["hunters_stew", "hunting_bow", "yew_stave", "rondel_dagger"],
     like: ["@food", "@weapons"],
     dislike: ["@trinkets", "@drink"],
     refuse: ["goblin_ear"],
@@ -65,13 +77,13 @@ export const ailith: PersonDef = {
         say: "A little. Mother taught me. For mending a gash, there's goodness in {nature:vigour}. For legs to outrun a boar, look to {nature:swiftness}. And when I want a stag not to see me coming, I steep {hue:shadow} overnight and drink it cold. Don't tell Father. He thinks it's all skill.",
         do: { lore: [["vigour", "nature"], ["swiftness", "nature"], ["shadow", "hue"]] },
         options: [
-          { text: "Show me your stalking potion. (20c)", if: { opinion: 30, coins: 20, recipe: ["draught_shadow", false] }, do: { coins: -20, recipe: "draught_shadow" }, goto: "stalking" },
+          { text: "Show me your stalking potion.", if: { opinion: 30, coins: 20, recipe: ["potion_shadow", false] }, do: { coins: -20, recipe: "potion_shadow" }, goto: "stalking" },
           { text: "Something else.", goto: "hub" },
           { text: "Farewell." },
         ],
       },
       stalking: {
-        say: "There. Brew it the night before, drink it at first light, and keep downwind. And don't go poaching the reeve's deer with it, or I'll know where you learned.",
+        say: "There. Brew it the night before, drink it at first light, and keep downwind. And don't go poaching the mayor's deer with it, or I'll know where you learned.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       cold: { say: "You've been killing other folk's stock. I don't deal with your sort." },
@@ -117,9 +129,9 @@ export const ailith: PersonDef = {
         options: [
           { text: "Buy a knife and learn skinning", if: { knows: ["skinning", false], lacks: "skinning_knife" }, buy: { item: "skinning_knife", price: 30 }, do: { teach: "skinning", opinion: 3 }, goto: "lesson_skin" },
           { text: "Buy a knife and learn butchery", if: { knows: ["butchery", false], lacks: "skinning_knife" }, buy: { item: "skinning_knife", price: 30 }, do: { teach: "butchery", opinion: 3 }, goto: "lesson_meat" },
-          { text: "Teach me skinning (20 copper)", if: { knows: ["skinning", false], tool: "knife", coins: 20 }, do: { coins: -20, teach: "skinning", opinion: 2 }, goto: "lesson_skin" },
-          { text: "Teach me butchery (20 copper)", if: { knows: ["butchery", false], tool: "knife", coins: 20 }, do: { coins: -20, teach: "butchery", opinion: 2 }, goto: "lesson_meat" },
-          { text: "Teach me to stalk (20 copper)", if: { knows: ["stealth", false], coins: 20 }, do: { coins: -20, teach: "stealth", opinion: 2 }, goto: "lesson_stalk" },
+          { text: "Teach me skinning", if: { knows: ["skinning", false], tool: "knife", coins: 20 }, do: { coins: -20, teach: "skinning", opinion: 2 }, goto: "lesson_skin" },
+          { text: "Teach me butchery", if: { knows: ["butchery", false], tool: "knife", coins: 20 }, do: { coins: -20, teach: "butchery", opinion: 2 }, goto: "lesson_meat" },
+          { text: "Teach me to stalk", if: { knows: ["stealth", false], coins: 20 }, do: { coins: -20, teach: "stealth", opinion: 2 }, goto: "lesson_stalk" },
           { text: "Not now.", goto: "hub" },
         ],
       },
@@ -141,7 +153,7 @@ export const ailith: PersonDef = {
           "Some. You don't live off the woods without knowing which root feeds you and which one kills you. Most folk can pick a flower. Knowing which part to take, and not crushing it, that's what I'd teach. Twenty copper, and I'll walk you round the edge of the meadow.",
         ],
         options: [
-          { text: "Teach me (20 copper)", if: { skillUnder: ["foraging", 5], coins: 20 }, do: { coins: -20, boost: ["foraging", 5], opinion: 2 }, goto: "lesson_plants" },
+          { text: "Teach me", if: { skillUnder: ["foraging", 5], coins: 20 }, do: { coins: -20, boost: ["foraging", 5], opinion: 2 }, goto: "lesson_plants" },
           { text: "Not now.", goto: "hub" },
         ],
       },

@@ -1,0 +1,54 @@
+# Quests (`src/quests.ts`)
+
+The jobs people give. A new game starts with none, at the player's door on the shore of Grey Lake; the path south
+leads to Millbrook, where people have work. Each town's quests are listed in [world.md](world.md).
+
+## How they work
+
+- Each quest has steps. Conversations move it on with the `quest` effect (`quest: ["cave",
+  "kill"]`, `"done"` to finish) and test it with `quest`, `noQuest` and `questReady`.
+- A step can ask for kills of a kind (counted from when the step began; kin count too: goblins for
+  `goblin`, the wolf chief for `wolf`) or things to bring (`bring`: ready while carried).
+- Standing offers (a bounty, a buyer) never finish and have no marks.
+- The Quests tab lists quests under way (what to do now, kills so far, whom to return to), standing
+  offers, done and abandoned ones, marked • when something changed. Words link to people and
+  places (a small map, with the quest's mark if any); "Where to go" lists the marks.
+- Abandon (on its page) drops it from the log and the map (`QuestState.dropped`); "Take it up
+  again", or carrying it on in a conversation, restores it where it was.
+- A line floats up when a quest starts, moves on, has its kills, or is done.
+
+## Quest marks (`src/questmarks.ts`)
+
+The Map shows a gold flag wherever a quest under way wants you next, worked out from the step: the
+people who answer it (where their day has them now; indoors, at the building's door), the nearest
+lairs of what is to be killed (each map's spawns, `lairs` in `world.json`), or the places a step
+names (`where`; `lair` for a thing a creature carries). A step can name the maps its creatures are
+in (`lairsIn`) so the mark goes to the right band (Wystan's wolves are the Pines pack, not
+Millbrook's lone wolf). `npm run maps` checks every `where` is a real spot and every `lairsIn` map
+spawns the kind.
+
+## Writing quests
+
+- **Directions use labelled features.** Every place a quest sends the player is labelled on the map
+  view or described from labels ("the cave under the Greyfells, west of Millbrook where the lane
+  runs out"). If needed, label the major feature nearby, not the small place itself. Prefer place
+  links that pin precisely (e.g. "Millbrook square", not "Millbrook"). The quest log links map
+  names, island-map labels, rooms by their names, "<Town> square" (a map with a `square` spot),
+  and any spot label of four words or more starting "the" that no other spot shares ("the
+  clearing at the top of the Pass", "the shore of Grey Lake"): write those words exactly.
+- **Compass directions are as on the map view** (north is up on screen): measure from the
+  labelled place to the target with the screen projection, not the world axes.
+- **Keep quest text and the giver's lines in agreement**; change both together.
+- **Danger and level.** A quest goes no further than its giver's region's tier, or one past it:
+  Millbrook's are starters in safe country; Ashford's, Gullhaven's and Hillcrest's mostly moderate
+  with one or two hard; Aldermouth's the hardest. One into country harder than the player is ready
+  for is offered only from a level (a `level` condition on the accepting answer, with a "come back"
+  line): Ealdred's Wend spring (4), Edric's Crown bandits (5), Aldermouth's (5–9).
+- **The quest's beast must live where it says.** Check `maps/creatures.toml` puts the kind in the
+  map and area the text names (or fix it at a point with `at`, as Aylmer's bear), then name that map
+  in the step's `lairsIn`.
+- **Ingredients must be obtainable**: anything a quest or recipe asks for must be foraged, fished,
+  butchered, skinned or dropped somewhere. `npm run maps` checks it (`checkGathered` in
+  `tools/compile.ts`): every pot ingredient, every recipe taught in 40 worlds, and every `bring`
+  traces to a plant or tree placed on a map, a fish, a creature spawned somewhere, or a chest (a
+  `bring` may also be bought; bread, cheese and smoked eel are bought, and must be on sale).

@@ -22,8 +22,8 @@ export const edith: PersonDef = {
     kinds: ["recipes"],
     say: ["My mother's receipts, copied out fair. Cook them right and you'll eat like a lord on the road."],
     sells: [
-      { item: "recipe_dish_porridge" }, { item: "recipe_dish_pottage" }, { item: "recipe_dish_stew" },
-      { item: "recipe_dish_fish_stew" }, { item: "recipe_dish_roast", opinion: 15 }, { item: "recipe_dish_trencher", opinion: 25 },
+      { item: "recipe_loaf_of_bread" }, { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_hunters_stew" },
+      { item: "recipe_fishermans_stew" }, { item: "recipe_herb_roast_meat", opinion: 15 }, { item: "recipe_loaded_trencher", opinion: 25 },
     ],
   },
   gifts: {

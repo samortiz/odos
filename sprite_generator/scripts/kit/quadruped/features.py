@@ -322,6 +322,44 @@ def part_patches(beast, spec):
                (0, side * math.asin(up) * -1, rng.uniform(-0.5, 0.5)))
 
 
+@part("warts", materials=["big"])
+def part_warts(beast, spec):
+    """Raised warts scattered over the back and flanks and the top of the head, as on a toad:
+    small round bumps half sunk in the skin, so each catches the light and an outline and
+    the hide reads as rough. count is the body's (head adds that many more on the head),
+    size scales them, and big (a material) colours every third wart, the largest. The same
+    layout every build; seed picks another."""
+    import random
+    b, m = beast.b, beast.body
+    rng = random.Random(spec.get("seed", 7))
+    material, size = spec.get("material", "skin"), spec.get("size", 1.0)
+    big = spec.get("big", material)
+    radius = max(m["chest_radius"], m["waist_radius"], m["rump_radius"])
+    surface = getattr(beast, "torso", None)
+    spine, half = beast.joints["body"], m["body_half_length"]
+    for i in range(spec.get("count", 30)):
+        large = i % 3 == 0
+        r = radius * 0.1 * size * (rng.uniform(1.1, 1.4) if large else rng.uniform(0.6, 0.95))
+        ang = rng.choice((-1, 1)) * rng.uniform(0.0, 1.75)  # from the spine to just under the side
+        if surface:
+            t0, t1 = surface.span
+            p = surface.point(rng.uniform(t0 * 0.85, t1 * 0.85), ang, 1.0)
+            b.ball(surface.joint, tuple(p), (r, r, r), big if large else material)
+        else:
+            y = rng.uniform(-half * 0.95, half * 0.95)
+            p = (math.sin(ang) * radius * 0.95, y, math.cos(ang) * radius * 0.95)
+            b.ball(spine, p, (r, r, r), big if large else material)
+    head, hr = beast.joints["head"], m["head_radius"]
+    for i in range(spec.get("head", 0)):
+        # on the crown and the back of the head, behind the eyes
+        theta = rng.uniform(-1.2, 1.2)           # round from the top toward each side
+        y = rng.uniform(-hr * 0.15, hr * 0.6)
+        across = math.sqrt(max(0.0, 1 - (y / hr) ** 2)) * hr
+        p = (math.sin(theta) * across * 0.97, y, math.cos(theta) * across * 0.97)
+        r = hr * 0.09 * size * rng.uniform(0.7, 1.15)
+        b.ball(head, p, (r, r, r), material)
+
+
 def _flush_patches(beast, spec, rng, material, size):
     """Patches on a smooth barrel: a thin shell over the barrel's own surface, kept only
     inside each patch's ragged outline, so the patches lie flat on the coat instead of

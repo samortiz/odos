@@ -15,7 +15,7 @@ export const lucy: PersonDef = {
     { from: 21, at: "int_hill_dairy/lucy_bed", sleep: true },
   ],
   asleep: ["...the city... ships..."],
-  gifts: { love: ["dish_jam", "copper_ring"], like: ["@trinkets", "@flowers"], dislike: ["@meat"], hint: "a trinket from somewhere far, or bramble jelly." },
+  gifts: { love: ["bramble_jelly", "knotwork_ring"], like: ["@trinkets", "@flowers"], dislike: ["@meat"], hint: "a trinket from somewhere far, or bramble jelly." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

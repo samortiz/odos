@@ -7,6 +7,15 @@ import type { SpriteSheet } from "./assets";
 import type { Ailment, AltAttack, AttackDef, CharacterDef, ChargeDef, MonsterSpell } from "./defs";
 import { FACINGS, facingFor, facingVector, type Vec2 } from "./iso";
 
+/** A bow's states while crouched (the explorer's sheet: crouch_bow, crouch_bow_walk,
+ *  crouch_shoot): drawn, carried and loosed low, for hunting. In place of the bow's guard and
+ *  shot (defs.ts, WEAPONS.bow), and of the armed walk; drawing while crouched brings the bow
+ *  straight up into the crouched guard. */
+export const STALK: Record<string, string> = {
+  guard: "crouch_bow", guard_bow: "crouch_bow", walk_armed: "crouch_bow_walk",
+  swing: "crouch_shoot", shoot: "crouch_shoot", draw: "crouch_bow",
+};
+
 /** monster: hunts the player. neutral: animals and townsfolk, which only fight back when hurt. */
 export type Faction = "player" | "monster" | "neutral";
 
@@ -100,6 +109,8 @@ export class Character {
   sneakScale = 1;
   /** How far others notice it at all, as a share (the player's potion of shadows). */
   veil = 1;
+  /** No ground slows it (gear that lets the wearer stride through water and bog, gear.ts). */
+  wades = false;
   alive = true;
 
   /** Desired movement direction (unit vector or zero), set by the controller. */
@@ -118,6 +129,8 @@ export class Character {
   wantRun = true;
   /** Sneaking: crouched, slow and quiet (sheets with crouch states; the player presses C). */
   crouched = false;
+  /** While stalking with a bow (STALK in place of its states): the weapon's own states. */
+  private stalkFrom: Record<string, string> | null = null;
   /** Continuous aim direction used for the attack cone; the sprite shows the nearest diagonal. */
   aimDir: Vec2 = { x: 1, y: 0 };
 
@@ -132,6 +145,8 @@ export class Character {
   private carry: Vec2 = { x: 0, y: 0 };
   private wasSwinging = false;
   private pendingAttack = false;
+  /** Asked before an attack starts: false refuses it (the player's bow with no arrows). */
+  mayAttack: (() => boolean) | null = null;
   /** Seconds until this character can be damaged again. */
   invuln = 0;
   /** Seconds until the next attack may start (AI pacing). */
@@ -146,6 +161,10 @@ export class Character {
   age = 0;
   /** Out of sight in its den (ai.ts): not drawn, touched, or hit, though its brain runs on. */
   hidden = false;
+  /** A lurker's (defs.ts, lurks): how far it is sunk out of sight, 0 surfaced to 1 under, and
+   *  where its brain wants it. It rises quickly and sinks slowly. */
+  lurk = 0;
+  lurkWant = 0;
   /** Seconds it stays faded from sight after a blow (defs.ts, blinks): it can't be struck. */
   blink = 0;
   armed = false;
@@ -178,6 +197,8 @@ export class Character {
     this.maxHp = def.maxHp;
     this.anim.facing = FACINGS[Math.floor(Math.random() * FACINGS.length)];
     this.aimDir = facingVector(this.anim.facing);
+    // A lurker starts out sunk where it lies in wait.
+    if (def.lurks) this.lurk = this.lurkWant = 1;
   }
 
   /** Gives it an ailment for `seconds` at `power`. Another of the same kind keeps whichever
@@ -246,7 +267,7 @@ export class Character {
   }
 
   get isAttacking(): boolean {
-    return this.anim.state === this.attack.state;
+    return this.anim.is(this.attack.state);
   }
 
   /** In the swim state (a swimmer in deep water). */
@@ -254,9 +275,11 @@ export class Character {
     return this.alive && this.anim.state === "swim";
   }
 
-  /** Crouched and creeping: animals notice it, and monsters aggro, from half as far. */
+  /** Crouched and creeping: animals notice it, and monsters aggro, from half as far. Stalking
+   *  with a bow ready counts too. */
   get sneaking(): boolean {
-    return this.alive && this.anim.def.stance === "sneaking";
+    const stance = this.anim.def.stance;
+    return this.alive && (stance === "sneaking" || stance === "stalking");
   }
 
   /** Running (not walking or sneaking): animals notice it, and monsters aggro, from further. */
@@ -301,6 +324,7 @@ export class Character {
    */
   tryAttack(dir?: Vec2): boolean {
     if (!this.alive || this.mount || this.stunned) return false;
+    if (this.mayAttack && !this.mayAttack()) return false;
     if (this.anim.accepts("attack")) {
       if (dir) this.face(dir);
       this.anim.send("attack");
@@ -449,6 +473,18 @@ export class Character {
     const inWater = this.def.animal?.swims && world.waterDepth(this.pos) > SWIM_DEPTH && this.anim.hasState("swim");
     if (inWater && this.anim.state !== "swim") this.anim.send("swim");
     else if (!inWater && this.anim.state === "swim") this.anim.send("leave");
+    this.stalk();
+    // A lurker sinks out of sight and surfaces (defs.ts, lurks), playing its sunk state.
+    const lurks = this.def.lurks;
+    if (lurks) {
+      const rate = this.lurkWant > this.lurk ? 0.6 : 2.5;
+      this.lurk += Math.max(-rate * dt, Math.min(rate * dt, this.lurkWant - this.lurk));
+      if (!this.alive) this.lurk = 0;
+      if (lurks.state) {
+        if (this.lurk > 0.5 && this.anim.accepts(lurks.state)) this.anim.send(lurks.state);
+        else if (this.lurkWant < 0.5 && this.anim.state === lurks.state) this.anim.send("stop");
+      }
+    }
     // Crouch or stand when asked, wherever the sheet allows it (not with the sword drawn).
     if (this.crouched && this.anim.accepts("crouch")) this.anim.send("crouch");
     else if (!this.crouched && this.anim.accepts("stand")) this.anim.send("stand");
@@ -499,7 +535,10 @@ export class Character {
         this.face(along);
         // Slowed, the legs play slower too, so the feet stay planted.
         // A floater drifts over bog and water at an even pace.
-        this.anim.groundRate = (this.swimming || this.def.floats ? 1 : world.groundSpeed(this.pos)) * this.pace;
+        const paces = this.def.paces;
+        const ground = paces ? (world.waterDepth(this.pos) > 0.05 ? paces.water : paces.land)
+          : this.swimming || this.def.floats ? 1 : this.wades ? Math.max(1, world.groundSpeed(this.pos)) : world.groundSpeed(this.pos);
+        this.anim.groundRate = ground * this.pace * (this.def.stride ?? 1);
         // A sprinter tires: past its burst it runs at a share of its speed (defs.ts, sprint).
         const sprint = this.def.sprint;
         if (sprint && mode === "run") {
@@ -586,8 +625,28 @@ export class Character {
     }
 
     const stance = this.anim.def.stance;
-    if (stance === "combat") this.armed = true;
+    if (stance === "combat" || stance === "stalking") this.armed = true;
     else if (stance === "exploring") this.armed = false;
+  }
+
+  /** With a bow, crouched (and a sheet that has the states): its guard, armed walk and shot
+   *  play crouched (STALK), so it is drawn, carried and loosed without standing up; standing
+   *  again, the bow's own states come back. The weapon's states are kept to put back. */
+  private stalk(): void {
+    if (this.stalkFrom && this.anim.alias !== STALK) this.stalkFrom = null;  // the weapon changed
+    const base = this.stalkFrom ?? this.anim.alias;
+    const want = this.crouched && this.alive && !this.mount && base.guard === "guard_bow" && this.anim.hasState("crouch_bow");
+    if (want && !this.stalkFrom) {
+      this.stalkFrom = base;
+      this.anim.alias = STALK;
+      // A guard or armed walk under way goes down into its crouched one.
+      const low = this.anim.state === "guard_bow" ? "crouch_bow" : this.anim.state === "walk_armed" ? "crouch_bow_walk" : null;
+      if (low) this.anim.set(low);
+    } else if (!want && this.stalkFrom) {
+      this.anim.alias = this.stalkFrom;
+      this.stalkFrom = null;
+      // Standing up: the crouched states' own "stand" takes them back to the bow's guard.
+    }
   }
 
   /** Counts down its ailments, and hurts it each second it is poisoned or bleeding. */
@@ -639,6 +698,8 @@ export class Character {
     const speeds = this.anim.sheet.meta.move_speed_world_units_per_s;
     const s = this.anim.state;
     const base = speeds[s] ?? (s.startsWith("run") ? speeds.run : speeds.walk) ?? speeds.walk ?? 1;
-    return base * this.anim.playbackRate(s);
+    // A long stride (a leech) goes further per beat of its clip than the sheet's own pace.
+    const stride = this.def.stride && s in speeds ? this.def.stride : 1;
+    return (base * this.anim.playbackRate(s)) / stride;
   }
 }

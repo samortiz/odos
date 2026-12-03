@@ -7,7 +7,7 @@ import type { PersonDef } from "../../talk";
 export const bryce: PersonDef = {
   name: "Bryce",
   title: "harbourmaster of Gullhaven",
-  ties: [{ who: "matilda", is: "wife" }, { who: "ragna", is: "friend" }, { who: "ealdred", is: "the reeve of Ashford (they argue over the Salt Road)" }],
+  ties: [{ who: "matilda", is: "wife" }, { who: "ragna", is: "friend" }, { who: "ealdred", is: "the mayor of Ashford (they argue over the Salt Road)" }],
   looks: { kind: "blacksmith", variant: "murrey_brown" },
   day: [
     { from: 6, at: "int_gull_bryce/home", doing: "home", wander: 1 },
@@ -24,7 +24,7 @@ export const bryce: PersonDef = {
     nodes: {
       cold: { say: "There's no place for you in Gullhaven." },
       first: {
-        say: "Bryce, harbourmaster. I keep the roll, take the dues, and speak for Gullhaven when Ashford's reeve forgets we exist. Which is often.",
+        say: "Bryce, harbourmaster. I keep the roll, take the dues, and speak for Gullhaven when Ashford's mayor forgets we exist. Which is often.",
         options: [{ text: "Is there work?", goto: "goblins" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
       },
       hub: {

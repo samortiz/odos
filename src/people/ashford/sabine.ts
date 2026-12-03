@@ -18,7 +18,7 @@ export const sabine: PersonDef = {
     { from: 21, at: "int_ash_mason/sabine_bed", sleep: true },
   ],
   asleep: ["...the bees... mind the bees..."],
-  gifts: { love: ["@flowers"], like: ["@berries", "cheese"], dislike: ["@weapons"], hint: "flowers, for her bees." },
+  gifts: { love: ["@flowers"], like: ["@berries", "wedge_of_cheese"], dislike: ["@weapons"], hint: "flowers, for her bees." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -29,7 +29,7 @@ export const sabine: PersonDef = {
       },
       hub: { say: "Yes?", options: [{ text: "Tell me about Hillcrest.", goto: "hillcrest" }, { text: "Farewell." }] },
       hillcrest: {
-        say: "A hill town at the end of the Hill Road, north-east past the fen and the Hollin Wood. Sheep on the downs as far as you can see, the sea beyond, and wind that cleans you out. My mother still keeps bees there. I brought a skep with me.",
+        say: "A hill town at the end of the Hill Road, north, past Rushmere Fen. Sheep on the downs as far as you can see, the sea beyond, and wind that cleans you out. My mother still keeps bees there. I brought a skep with me.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
     },

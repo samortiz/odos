@@ -243,7 +243,7 @@ label = "outside the Gull"
 [[spawn]]                       # about the harbour
 kind = "seagull"
 count = 6
-at = [131.2, 59.8]
+at = [130.2, 59.8]
 spread = 6
 
 [[spawn]]                       # the village hens, about the north houses
@@ -273,3 +273,45 @@ kind = "goat"
 count = 2
 at = [88, 27]
 spread = 2
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [27.5, 41.5]
+spread = 8
+
+[[spawn]]
+kind = "badger"
+at = [24.5, 80.5]
+spread = 1
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [125.5, 23.5]
+spread = 3
+pack = "gullhaven_fill2"
+
+[[spawn]]
+kind = "adder"
+at = [15.5, 15.5]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [107.5, 46.5]
+spread = 6
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [147.5, 38.5]
+spread = 3
+pack = "gullhaven_fill5"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [148.7, 39.3]
+spread = 2
+pack = "gullhaven_fill5"

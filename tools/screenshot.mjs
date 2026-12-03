@@ -4,6 +4,7 @@
 //
 //   node tools/screenshot.mjs <out.png> [map x y [zoom]]   # stand at (x, y) on a map
 //   node tools/screenshot.mjs <out.png> overworld           # the map view (M)
+//   node tools/screenshot.mjs <out.png> title               # the menu the game starts with
 //
 // zoom is an index into ZOOMS in src/game.ts (0 farthest out; the game starts at 3, the last). Prints
 // any errors the page logged.
@@ -14,7 +15,7 @@ import { join } from "node:path";
 
 const [out, map, x, y, zoom] = process.argv.slice(2);
 if (!out) {
-  console.error("usage: node tools/screenshot.mjs <out.png> [map x y [zoom] | overworld]");
+  console.error("usage: node tools/screenshot.mjs <out.png> [map x y [zoom] | overworld | title]");
   process.exit(1);
 }
 const url = process.env.ODOS_URL ?? "http://localhost:5173/";
@@ -51,9 +52,11 @@ try {
     await sleep(500);
   }
   await sleep(2000);
+  // The game starts with its menu open (the title page): put it away, unless that is the shot.
+  if (map !== "title") await run("window.game.menu.close()");
   if (map === "overworld") {
     for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, code: "KeyM", key: "m", windowsVirtualKeyCode: 77 });
-  } else if (map) {
+  } else if (map && map !== "title") {
     const r = await run(`(async () => { await window.game.loadMap(${JSON.stringify(map)}); window.game.player.pos.x = ${+x}; window.game.player.pos.y = ${+y};` +
       `${zoom !== undefined ? ` window.game.zoomIndex = ${+zoom};` : ""} })()`);
     if (r.exceptionDetails) errors.push(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);

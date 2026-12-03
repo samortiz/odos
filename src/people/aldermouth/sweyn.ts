@@ -16,7 +16,7 @@ export const sweyn: PersonDef = {
     { from: 21, at: "int_ald_fishmonger/sweyn_bed", sleep: true },
   ],
   asleep: ["...the ogre... my boat..."],
-  gifts: { love: ["mead"], like: ["@drink", "@fish"], dislike: ["@flowers"], hint: "mead." },
+  gifts: { love: ["flask_of_mead"], like: ["@drink", "@fish"], dislike: ["@flowers"], hint: "mead." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -33,12 +33,12 @@ export const sweyn: PersonDef = {
       },
       ogre: {
         say: [
-          { if: { level: 6 }, text: "On the north coast, north-east past the fields. Smashed three boats drawn up on the shingle, and the men in one. There's a great wolf pack there too. Kill it, and the north grounds are ours again." },
+          { if: { level: 6 }, text: "On the north coast, east past the Crowns. Smashed three boats drawn up on the shingle, and the men in one. There's a great wolf pack there too. Kill it, and the north grounds are ours again." },
           "Big as a hut and it eats men. It's no job for you, not yet. Get some scars first.",
         ],
         options: [{ text: "I'll kill it.", if: { level: 6 }, do: { quest: ["north_ogre", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
-      ogre_remind: { say: "The north coast, north-east past the fields. Mind the wolves.", options: [{ text: "Something else.", goto: "hub" }] },
+      ogre_remind: { say: "The north coast, east past the Crowns. Mind the wolves.", options: [{ text: "Something else.", goto: "hub" }] },
       ogre_done: {
         say: "Dead? We'll fish the north grounds by the week's end. Here: three silver, from every boat in the harbour, and a salmon from the first catch.",
         do: { quest: ["north_ogre", "done"], world: "north_ogre_slain", coins: 300, give: "salmon", opinion: 30, xp: 180 },

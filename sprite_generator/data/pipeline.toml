@@ -546,3 +546,48 @@ animations = ["idle", "walk", "bite", "claw swipe", "fire breath", "tail sweep",
 sprite_sheet = "chr_050_dragon.png"
 animation_set = "dragon"
 last_result = "Built final/chr_050_dragon.png; GIFs in review/chr_050_dragon/"
+
+[characters.chr_060]
+name = "Pheasant"
+state = "done"
+prompt = "Wild cock pheasant, slim hen-sized game bird on grey legs, burnished copper-chestnut body scalloped dark, dark bottle-green head with a red wattle patch round the eye, a white ring round the neck, mottled tawny wings, a very long pointed barred tail held low, short pale horn beak"
+animations = ["idle", "walk", "peck", "take off", "fly", "land", "injured", "death"]
+sprite_sheet = "chr_060_pheasant.png"
+animation_set = "bird"
+last_result = "Built final/chr_060_pheasant.png; GIFs in review/chr_060_pheasant/"
+
+[characters.chr_061]
+name = "Grey Heron"
+state = "done"
+prompt = "Wild grey heron, a tall wading bird on long bare yellow-brown legs, ash-grey back and wings with black flight feathers, white face and long white neck carried in an S, a black stripe from the eye into a thin black crest, a long yellow dagger bill, pale breast"
+animations = ["idle", "walk", "run", "stab at the water", "take off", "fly", "land", "injured", "death", "death in flight"]
+sprite_sheet = "chr_061_grey_heron.png"
+animation_set = "bird"
+last_result = "Built final/chr_061_grey_heron.png; GIFs in review/chr_061_grey_heron/"
+
+[characters.chr_062]
+name = "Beaver"
+state = "done"
+prompt = "Wild beaver, a heavy round-backed rodent on short legs, glossy dark chestnut fur paler and greyer at the face and belly, small round ears, beady black eyes, two bright orange front teeth, a broad flat black scaly paddle of a tail"
+animations = ["idle", "walk", "run", "swim", "injured", "death"]
+sprite_sheet = "chr_062_beaver.png"
+animation_set = "swimmer"
+last_result = "Built final/chr_062_beaver.png; GIFs in review/chr_062_beaver/"
+
+[characters.chr_063]
+name = "Giant Leech"
+state = "done"
+prompt = "Giant bog leech, a metre long, a fat glistening slug-thick olive-black body ringed with faint paler bands, two orange stripes down the back, a dull yellow-olive belly, a fleshy reddish ring of a sucker round a dark round mouth at the front, a broad sucker under the blunt tail end; no visible eyes"
+animations = ["idle", "crawl", "fast crawl", "lunge and latch", "injured", "death"]
+sprite_sheet = "chr_063_giant_leech.png"
+animation_set = "serpent"
+last_result = "Built final/chr_063_giant_leech.png; GIFs in review/chr_063_giant_leech/"
+
+[characters.chr_064]
+name = "Bog Lurker"
+state = "done"
+prompt = "Bog lurker, a squat warty mound of mottled peat-brown and moss-green hide half sunk in the bog, four bulging amber eyes under heavy lids, a wide slit of a maw lined with pale hooked teeth, a ring of six thick tentacles spread over the mud with pale sucker undersides, the front two long grasping arms that lash and grab"
+animations = ["idle", "lie in wait with two arms out of the bog", "creep", "lash with both arms", "fling an arm out and grab", "injured", "death"]
+sprite_sheet = "chr_064_bog_lurker.png"
+animation_set = "lurker"
+last_result = "Built final/chr_064_bog_lurker.png; GIFs in review/chr_064_bog_lurker/"

@@ -6,48 +6,48 @@ size = 6
 seed = 6716
 floor = "flagstones"
 walls = "prp_015"
-start = [3, 4.6]
+start = [4.6, 3]
 
 [[door]]
-at = [3, 6]
+at = [6, 3]
 to = "aldermouth"
 place = "ald_watch"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+at = [1.6, 0.85]
+yaw = 270
 
 [[place]]
 id = "wymar_bed"
 asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+at = [3.6, 1.15]
+yaw = 270
 
 [[place]]
 id = "peter_bed"
 asset = "prp_019"
-at = [1.15, 5.1]
-yaw = 0
+at = [5.1, 1.15]
+yaw = 270
 
 [[place]]
 asset = "prp_017"
-at = [4, 2.4]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
-
-[[place]]
-asset = "prp_155"
-at = [3.4, 0.25]
+at = [2.4, 4]
 yaw = 90
 
 [[place]]
+asset = "prp_018"
+at = [3.3, 4]
+yaw = 90
+
+[[place]]
+asset = "prp_155"
+at = [0.25, 3.4]
+yaw = 0
+
+[[place]]
 asset = "prp_024"
-at = [5.2, 0.7]
+at = [0.7, 5.2]
 
 [[view]]
 name = "room"
@@ -55,16 +55,16 @@ at = [3, 3]
 
 [[spot]]
 name = "guardroom"
-at = [3.6, 4.4]
+at = [4.4, 3.6]
 label = "in the guardroom"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
-face = "ne"
+at = [3.3, 3.6]
+face = "nw"
 label = "at the table"
 
 [[spot]]
 name = "home"
-at = [3, 4.6]
+at = [4.6, 3]
 label = "off duty"

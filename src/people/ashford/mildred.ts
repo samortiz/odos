@@ -21,7 +21,7 @@ export const mildred: PersonDef = {
     name: "Mildred's Bakehouse",
     kinds: ["bakery"],
     say: ["Fresh this morning, all of it. The pies are Edith's; I only sell them."],
-    sells: [{ item: "bread", price: 2 }, { item: "meat_pie", price: 5 }, { item: "cheese" }],
+    sells: [{ item: "loaf_of_bread", price: 2 }, { item: "mutton_pie", price: 10 }, { item: "wedge_of_cheese" }],
     buys: [{ item: "wild_oats", each: 2 }, { item: "hazelnuts", each: 2 }, { item: "blackberries", each: 2 }, ...buys(DISH_IDS, 0.6)],
   },
   gifts: { love: ["wild_oats", "blackberries"], like: ["@berries", "@food"], dislike: ["@meat", "@hides"], hint: "berries and oats for her baking. Not raw meat; she has Hamo for a neighbour." },

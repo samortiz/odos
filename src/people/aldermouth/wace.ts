@@ -17,7 +17,7 @@ export const wace: PersonDef = {
     { from: 23, at: "aldermouth/back_lane", doing: "lamps", wander: 6 },
   ],
   asleep: ["...trim the wick..."],
-  gifts: { love: ["dish_mushroom_fry", "wisp_light"], like: ["@drink"], dislike: ["@flowers"], hint: "a light that never goes out, and a mushroom fry." },
+  gifts: { love: ["mushroom_fry", "wisp_light"], like: ["@drink"], dislike: ["@flowers"], hint: "a light that never goes out, and a mushroom fry." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

@@ -1,7 +1,8 @@
-// The almanac: a window over the game with everything the player has found out (journal.ts),
-// so nothing has to be remembered. Opened with L or the panel's Almanac button; the game is
-// paused while it is open. Tabs for People, Wildlife, Items, Gear (arms and armour), Skills,
-// Spells and Food, which has tabs of its own: Foraged, Fish, Provisions (food and drink, and
+// The almanac: everything the player has found out (journal.ts), so nothing has to be
+// remembered. It is two of the book's pages (book.ts): Almanac (L), and Quests, which is its
+// quest view on a page of its own; a link from one to the other turns the book. Almanac has tabs
+// for People, Wildlife, Plants (those that can be foraged, once seen close to), Items and Gear
+// (arms and armour), each in groups (itemGroup), Skills, Spells and Food, which has tabs of its own: Foraged, Fish, Provisions (food and drink, and
 // dishes), Potions, Lore (how the kitchen goes, and the lore of the virtues people have told) and
 // Recipes (every mix that made something, and written recipes). Each tab is a list
 // (searchable, grouped) and the chosen entry beside it. Names in an entry are links to their
@@ -13,10 +14,10 @@ import { AILMENTS, DAMAGE_KINDS, DEFS, type DamageKind, type SheetKey } from "./
 import { HINT_AT, type Reaction } from "./gifts";
 import { iconSvg } from "./icons";
 import { esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
-import { type Journal, type PersonEntry, agoText, placeText } from "./journal";
+import { type Journal, type PersonEntry, type Place, agoText, areaOf, placeText } from "./journal";
 import { PEOPLE, personFor } from "./people";
 import { QUESTS } from "./quests";
-import { FISH, type Hero, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed } from "./rpg";
+import { FISH, HAUNT_TEXT, type Haunt, type Hero, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
 import {
   MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOLS, SCHOOL_IDS, SPELLS, type School, type SpellId, cannotCast, meNeed, meRegen, schoolNeed, schoolsText,
   spellNeeds, spellRank, spellSummary, spellSvg,
@@ -24,12 +25,12 @@ import {
 import { type Effect, type People, type PersonDef, opinionWord } from "./talk";
 import { hourOf } from "./daytime";
 import { DISHES, MADE_ITEMS, VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
-import { FORAGE_ITEMS, PLANTS } from "./forage";
+import { FORAGE_ITEMS, HABITAT, type Habitat, PLANTS, firstLevel } from "./forage";
 import { isIngredient, loreOf, signPhrase, signsOf } from "./recipes";
 import { signsHtml } from "./cooking";
 import type { RecipeEntry } from "./journal";
 import { worldToScreen } from "./iso";
-import { worldSpot } from "./questmarks";
+import { type QuestMark, marksFor, questPeople, worldPoint, worldSpot } from "./questmarks";
 
 /** What the player learns of a foe's tricks by seeing them (Journal.saw). */
 const TRICKS: Record<string, string> = {
@@ -40,7 +41,7 @@ const TRICKS: Record<string, string> = {
   throw: "Throws rocks at whoever stays out of its reach.",
   heal: "Mends the wounds of its band. Kill it first.",
   cast: "Casts spells from behind its band.",
-  pull: "Its tongue snatches you from a few paces off and draws you in.",
+  pull: "Snatches you from a few paces off and draws you in. Keep your distance, or close in fast.",
   venom: "Venom in its skin poisons a bare hand that strikes it.",
   strike: "Lies still until you tread near, then strikes and slips away. Watch your feet in long grass, or go softly.",
   lure: "Drifts ahead of you as you follow, always out of reach, deeper into the bog and the deep water. It turns on you there.",
@@ -51,6 +52,9 @@ const TRICKS: Record<string, string> = {
   slam: "Comes down out of the air with a slam that knocks everyone near off their feet.",
 };
 import { type MapPlaces, type WorldIndex, daysOf, hourText, keepsDays, roundDay, stopNow, stopText } from "./schedule";
+
+/** The book's page the almanac is showing: its quest view, or everything else. */
+export type AlmanacSection = "almanac" | "quests";
 
 /** What the almanac needs from the game. */
 export interface AlmanacHost {
@@ -68,17 +72,23 @@ export interface AlmanacHost {
   /** The island map (M) and where each outdoor map lies, for showing where a place is; null
    *  while its picture loads. */
   island(): { image: HTMLImageElement; view: WorldIndex["overworld"]; maps: WorldIndex["maps"] } | null;
-  /** The player shut the window (✕). */
-  close(): void;
+  /** A link went from the quests to the rest of the almanac, or back: the book turns to it. */
+  section(s: AlmanacSection): void;
+  /** A quest's place: the book's map, with the place marked (world metres). */
+  showOnMap(at: [number, number], caption: string): void;
+  /** A recipe: the cooking page, with it in the pot (a key of Journal.recipes). */
+  cook(key: string): void;
   /** The hotbar was changed from here (to save the character). */
   hotbarChanged(): void;
+  /** A line over the player (a quest taken up again). */
+  note(n: { text: string; color?: string }): void;
 }
 
 type FoodTab = "foraged" | "fish" | "provisions" | "potions" | "lore" | "recipes";
-type Tab = "people" | "quests" | "wildlife" | "items" | "gear" | "skills" | "spells" | FoodTab;
+type Tab = "people" | "quests" | "wildlife" | "plants" | "items" | "gear" | "skills" | "spells" | FoodTab;
 /** The tabs along the top; Food stands for its own tabs (FOOD_TABS), shown in a row beneath. */
 const TABS: [Tab | "food", string][] = [
-  ["people", "People"], ["quests", "Quests"], ["wildlife", "Wildlife"], ["items", "Items"], ["gear", "Gear"], ["skills", "Skills"], ["spells", "Spells"], ["food", "Food"],
+  ["people", "People"], ["wildlife", "Wildlife"], ["plants", "Plants"], ["items", "Items"], ["gear", "Gear"], ["skills", "Skills"], ["spells", "Spells"], ["food", "Food"],
 ];
 const FOOD_TABS: [FoodTab, string][] = [
   ["foraged", "Foraged"], ["fish", "Fish"], ["provisions", "Provisions"], ["potions", "Potions"], ["lore", "Lore"], ["recipes", "Recipes"],
@@ -126,7 +136,7 @@ const coins = (copper: number) => `<span class="cn">${coinText(copper)}</span>`;
 /** A potion: a potion of a virtue, or any other flask (a healing potion, an antidote). */
 const isPotion = (id: string) => {
   const d = ITEMS[id];
-  return !!d && (!!d.boon || (d.icon === "potion" && itemKind(d) === "provisions" && (!!d.cures || id.includes("potion"))));
+  return !!d && (!!d.boon || (sortOf(d) === "potion" && itemKind(d) === "provisions" && (!!d.cures || id.includes("potion"))));
 };
 /** Arms and armour: listed under Gear, not Items. */
 const isGear = (id: string) => !!ITEMS[id] && ["arms", "armour"].includes(itemKind(ITEMS[id]));
@@ -154,6 +164,9 @@ const go = (tab: Tab, id: string, text: string) => {
   const to = tab === "items" ? itemTab(id) : tab;
   return `<a data-go="${to}:${esc(tab === "items" ? itemEntry(id) : id)}">${esc(text)}</a>`;
 };
+/** A recipe's way to the cooking page, with it in the pot. */
+const cookLink = (key: string) =>
+  `<p><a class="qbtn" data-cook="${esc(key)}" title="Open cooking with this in the pot (K)">Put it in the pot ›</a></p>`;
 const pic = (kind: SheetKey, variant: string, person = "", cls = "pic") =>
   `<canvas class="${cls}" data-pic="${kind}|${esc(variant)}|${esc(person)}"></canvas>`;
 const itemIcon = (id: string) => {
@@ -162,11 +175,13 @@ const itemIcon = (id: string) => {
 };
 
 export class Almanac {
-  private readonly root: HTMLElement;
+  readonly root: HTMLElement;
   private readonly list: HTMLElement;
   private readonly detail: HTMLElement;
   private readonly search: HTMLInputElement;
   private tab: Tab = "people";
+  /** The almanac's tab last shown (not the quests), to come back to from them. */
+  private lastTab: Tab = "people";
   /** The Food tab last looked at. */
   private foodTab: FoodTab = "foraged";
   /** The entry shown, per tab. */
@@ -175,8 +190,11 @@ export class Almanac {
   private history: { tab: Tab; id: string }[] = [];
   /** The person whose conversations are shown (hidden behind a button otherwise). */
   private talksOpen: string | null = null;
-  /** The place in someone's day shown on a small map ("<map>/<spot>"; clicked open). */
+  /** The place shown on a small map, clicked open: "<map>/<spot>" (a stop in someone's day, a
+   *  quest's place), or a point "@x,y,reach,caption" (world metres; a lair, a map, a feature). */
   private whereOpen: string | null = null;
+  /** How far the small map is zoomed in from the place's own reach (its + and − buttons). */
+  private whereZoom = 1;
   /** The entry the detail pane last showed. */
   private detailShown = "";
   private shown = "";
@@ -193,11 +211,10 @@ export class Almanac {
         <div class="who"><b>Almanac</b><small>all you have seen and heard</small></div>
         <span class="back" data-back="1" title="Back">‹ Back</span>
         <input type="search" placeholder="Search…" spellcheck="false">
-        <span class="x" data-close="1" title="Close (L or Esc)">✕</span>
       </header>
       <nav></nav>
       <div class="cols"><div class="list"></div><section class="detail"></section></div>
-      <footer><span class="dim">Click an entry to read it · names in an entry lead to their own · L or Esc closes</span></footer>`;
+      <footer><span class="dim">Click an entry to read it · names in an entry lead to their own · Back returns</span></footer>`;
     this.list = root.querySelector(".list")!;
     this.detail = root.querySelector(".detail")!;
     this.search = root.querySelector("input")!;
@@ -215,40 +232,39 @@ export class Almanac {
     this.search.addEventListener("input", () => (this.filter = this.search.value.trim().toLowerCase()));
   }
 
-  get open(): boolean {
-    return this.root.style.display !== "none";
-  }
-
-  /** Opens the window, at an entry if one is given. */
-  show(tab?: Tab, id?: string): void {
-    this.root.style.display = "";
+  /** The book was opened: the way back starts afresh. */
+  reset(): void {
     this.history = [];
     this.shown = "";
-    if (tab) this.tab = tab;
-    if (id) this.sel[this.tab] = id;
   }
 
-  hide(): void {
-    this.root.style.display = "none";
-    this.search.blur();
+  /** Shows the quests (at one, if given) or the rest of the almanac (at its tab last shown). */
+  section(s: AlmanacSection, id?: string): void {
+    if (s === "quests") {
+      this.tab = "quests";
+      if (id) this.sel.quests = id;
+    } else if (this.tab === "quests") this.tab = this.lastTab;
+    this.shown = "";
+  }
+
+  /** Every entry the almanac has, counted, for marking the book's tab when there are new ones. */
+  static count(j: Journal): number {
+    return Object.keys(j.people).length + Object.keys(j.creatures).length + Object.keys(j.plants ?? {}).length + Object.keys(j.items).length
+      + Object.keys(j.spells).length + Object.keys(j.waters).length + Object.values(j.recipes).filter((r) => r.result).length
+      + Object.keys(j.lore).length;
   }
 
   private get journal(): Journal {
     return this.host.people.journal;
   }
 
-  /** Keeps the window over the game view, and redraws it when what it shows has changed. */
-  update(canvas: HTMLCanvasElement, dt: number): void {
-    if (!this.open) return;
-    const r = canvas.getBoundingClientRect();
-    this.root.style.left = `${r.left + r.width / 2}px`;
-    this.root.style.top = `${r.top + r.height / 2}px`;
-    this.root.style.width = `${Math.min(1100, r.width - 24)}px`;
-    this.root.style.height = `${Math.min(760, r.height - 32)}px`;
-    this.root.classList.toggle("narrow", r.width < 720);
+  /** Redraws the page when what it shows has changed. */
+  update(dt: number): void {
+    const narrow = this.root.clientWidth < 720;
+    this.root.classList.toggle("narrow", narrow);
     const h = this.host.hero;
-    const key = JSON.stringify([this.tab, this.sel[this.tab], this.talksOpen, this.whereOpen, this.filter, this.journal.version, h.skills, h.level, h.spells, h.maxMe, h.schools, h.worn.main,
-      this.host.people.quests, this.host.people.kills, this.history.length, r.width < 720]);
+    const key = JSON.stringify([this.tab, this.sel[this.tab], this.talksOpen, this.whereOpen, this.whereZoom, this.filter, this.journal.version, h.skills, h.level, h.spells, h.maxMe, h.schools, h.worn.main,
+      this.host.people.quests, this.host.people.kills, this.history.length, narrow]);
     if (key !== this.shown) {
       this.shown = key;
       this.render();
@@ -261,6 +277,9 @@ export class Almanac {
     const entries = this.entries(this.tab);
     const count = (t: Tab) => (t === this.tab ? entries.length : this.entries(t).length);
     const food = isFoodTab(this.tab);
+    if (this.tab !== "quests") this.lastTab = this.tab;
+    // The quests are a page of their own: no tabs.
+    this.root.classList.toggle("questview", this.tab === "quests");
     const sub = food ? `<div class="subnav">${FOOD_TABS.map(([t, name]) =>
       `<span class="tab${t === this.tab ? " on" : ""}" data-tab="${t}">${name} <small>${count(t)}</small></span>`).join("")}</div>` : "";
     this.root.querySelector("nav")!.innerHTML = TABS.map(([t, name]) => {
@@ -317,10 +336,8 @@ export class Almanac {
         this.picsWaiting = 0.25;
         continue;
       }
-      const [map, spot] = c.dataset.mapat!.split("/");
-      const origins = Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
-      const at = worldSpot(map, spot, this.host.places, origins);
-      if (at) drawWhere(c, island, at);
+      const at = this.whereAt(c.dataset.mapat!);
+      if (at) drawWhere(c, island, at.at, at.reach / this.whereZoom);
       c.dataset.drawn = "1";
     }
     for (const c of this.root.querySelectorAll<HTMLCanvasElement>("canvas[data-pic]")) {
@@ -363,15 +380,16 @@ export class Almanac {
           });
       }
       case "quests": {
-        // Under way, then standing offers, then done; in the order they were taken up.
+        // Under way, then standing offers, then done, then abandoned; in the order they were
+        // taken up.
         const qs = this.host.people.quests;
-        const order = (q: string) => (qs[q].step === "done" ? 2 : QUESTS[q].standing ? 1 : 0);
+        const order = (q: string) => (qs[q].dropped ? 3 : qs[q].step === "done" ? 2 : QUESTS[q].standing ? 1 : 0);
         return Object.keys(qs).filter((q) => QUESTS[q]).sort((a, b) => order(a) - order(b)).map((q) => {
           const def = QUESTS[q];
           const done = qs[q].step === "done";
           const ready = !done && people.ready(q, this.host.hero);
           return {
-            id: q, group: ["Under way", "Standing offers", "Done"][order(q)], name: def.title,
+            id: q, group: ["Under way", "Standing offers", "Done", "Abandoned"][order(q)], name: def.title,
             sub: ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : esc(def.giver),
             icon: `<span class="glyph">${done ? "✓" : def.standing ? "⚑" : "!"}</span>`,
             find: `${def.title} ${def.giver}`.toLowerCase(),
@@ -391,6 +409,18 @@ export class Almanac {
             };
           })
           .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+      }
+      case "plants": {
+        return this.knownPlants().map((name) => {
+          const where = Object.values(j.plants[name]?.places ?? {}).map((p) => p.mapName);
+          const got = this.plantGives(name);
+          const sub = got.length ? esc(got.map((i) => ITEMS[i].name).join(", ")) : `<em class="dim">nothing gathered yet</em>`;
+          return {
+            id: name, group: PLANT_GROUPS[plantHabitat(name)], name, sub,
+            icon: `<canvas class="mini" data-plant="${esc(name)}"></canvas>`,
+            find: `${name} ${got.map((i) => ITEMS[i].name).join(" ")} ${where.join(" ")}`.toLowerCase(),
+          };
+        }).sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.name.localeCompare(b.name));
       }
       case "fish": {
         const out: Entry[] = [];
@@ -413,16 +443,16 @@ export class Almanac {
       }
       case "items":
       case "gear": {
-        const order = ["arms", "armour", "provisions", "goods"];
-        const label: Record<string, string> = { arms: "Arms", armour: "Armour", provisions: "Provisions", goods: "Goods" };
+        // In groups (itemGroup): the gear by slot, the rest by what sort of thing it is.
+        const order = tab === "gear" ? GEAR_GROUPS : ITEM_GROUPS;
         return Object.keys(j.items)
           .filter((id) => ITEMS[id] && itemTab(id) === tab)
           .map((id) => {
             const d = ITEMS[id];
-            const k = itemKind(d);
-            return { id, group: label[k], name: d.name, sub: esc(statSummary(d)), icon: itemIcon(id), find: `${d.name} ${kindName(d)}`.toLowerCase(), k };
+            const group = itemGroup(id);
+            return { id, group, name: d.name, sub: esc(statSummary(d)), icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${group}`.toLowerCase() };
           })
-          .sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.name.localeCompare(b.name));
+          .sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name));
       }
       case "skills": {
         const h = this.host.hero;
@@ -496,7 +526,7 @@ export class Almanac {
         const recipesFor = (id: string) => Object.values(j.recipes).filter((r) => r.result === id);
         const group = (id: string) => {
           const d = ITEMS[id];
-          if (tab === "foraged") return FORAGE_GROUPS[d.sort ?? d.icon] ?? "Other";
+          if (tab === "foraged") return FORAGE_GROUPS[sortOf(d)] ?? "Other";
           if (tab === "potions") return d.boon ? VIRTUES[d.boon.virtue].name : "Cures and healing";
           return d.dish ? "Dishes" : "Food and drink";
         };
@@ -513,17 +543,17 @@ export class Almanac {
       case "lore": {
         const out: Entry[] = [{
           id: KITCHEN_ENTRY, group: "The kitchen", name: "Cooking and brewing", sub: "how it goes",
-          icon: itemIcon("dish_stew"), find: "cooking brewing kitchen pot",
+          icon: itemIcon("hunters_stew"), find: "cooking brewing kitchen pot",
         }];
         for (const v of VIRTUE_IDS) {
           const told = j.lore[v];
-          const brewed = Object.values(j.recipes).some((r) => r.result?.startsWith(`draught_${v}_`));
+          const brewed = Object.values(j.recipes).some((r) => r.result?.startsWith(`potion_${v}_`));
           if (!told?.hue && !told?.nature && !brewed) continue;
           const known = this.loreKnown(v).map(signPhrase);
           out.push({
             id: `v:${v}`, group: "Lore of the virtues", name: VIRTUES[v].name,
             sub: known.length ? esc(known.join(" · ")) : `<em class="dim">nothing heard of it</em>`,
-            icon: `<span class="glyph" style="color:${VIRTUES[v].tint}">❖</span>`, find: `${VIRTUES[v].name} ${VIRTUES[v].draught} ${known.join(" ")}`.toLowerCase(),
+            icon: `<span class="glyph" style="color:${VIRTUES[v].tint}">❖</span>`, find: `${VIRTUES[v].name} ${VIRTUES[v].potion} ${known.join(" ")}`.toLowerCase(),
           });
         }
         return out;
@@ -562,13 +592,13 @@ export class Almanac {
     const j = this.journal;
     const made = Object.values(j.recipes).filter((r) => r.result).length;
     const dishes = Object.values(DISHES).map((d) => d.name);
-    return `<div class="dhead"><div class="bigicon">${itemIcon("dish_stew")}</div><div class="title"><b>Cooking and brewing</b>
+    return `<div class="dhead"><div class="bigicon">${itemIcon("hunters_stew")}</div><div class="title"><b>Cooking and brewing</b>
         <small>${made} recipe${made === 1 ? "" : "s"} known</small></div></div>
       <p class="text">Anything gathered, caught or butchered goes in the pot, and bread and cheese too: two to four
         things at once (K, or Cooking in the panel). A mix that makes nothing is lost.</p>
       <h3>Cooking</h3>
       <p>A dish wants the right fare: meat, fish, roots, greens, fruit, nuts, grain, mushrooms, something sweet.
-        Meat and roots make a stew; berries and nuts a pudding. Poisons and things that are no food spoil the pot.
+        Meat and roots make a stew; berries and nuts a pudding; grain alone, ground and baked, a loaf of bread. Poisons and things that are no food spoil the pot.
         The dishes a cook knows: ${esc(dishes.join(", "))}.</p>
       <h3>Brewing</h3>
       <p>A potion wants a virtue: ${VIRTUE_IDS.map((v) => `<span style="color:${VIRTUES[v].tint}">${esc(VIRTUES[v].name.toLowerCase())}</span>`).join(", ")}.
@@ -592,7 +622,8 @@ export class Almanac {
           <small>${esc(kindName(d))} · not made yet</small></div></div>
          <div class="stats">${statLines(d).join("")}</div><p class="text">${esc(d.text)}</p>`;
     const recipes = keys.map((k, i) => this.recipeBody(k, keys.length > 1 ? i + 1 : 0)).join("");
-    return head + recipes;
+    // Come by or not, who sells and buys it (itemHtml has it for one come by).
+    return head + recipes + (j.items[id] ? "" : this.tradeHtml(id)) + this.writtenHtml(id);
   }
 
   /** One recipe: who it came from, how often made, and the ingredients with their signs. */
@@ -603,7 +634,7 @@ export class Almanac {
     const who = r.from === "tried" ? "found by trying" : r.from === "written" ? "from a written recipe" : j.people[r.from] ? `taught by ${go("people", r.from, j.people[r.from].name)}` : `taught by ${esc(r.from)}`;
     const items = r.items.map((i) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
       <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`).join("");
-    return `<h3>Recipe${n ? ` ${n}` : ""}</h3><p class="dim">${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</p><ul>${items}</ul>`;
+    return `<h3>Recipe${n ? ` ${n}` : ""}</h3><p class="dim">${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</p><ul>${items}</ul>${cookLink(key)}`;
   }
 
   private recipeHtml(key: string): string {
@@ -617,7 +648,18 @@ export class Almanac {
     const head = `<div class="dhead"><div class="bigicon">${itemIcon(r.result!)}</div><div class="title"><b>${go("items", r.result!, made.name)}</b>
           <small>${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</small></div></div>
          <div class="stats">${statLines(made).join("")}</div>`;
-    return `${head}<h3>Ingredients</h3><ul>${items}</ul>`;
+    return `${head}<h3>Ingredients</h3><ul>${items}</ul>${cookLink(key)}${this.tradeHtml(r.result!)}${this.writtenHtml(r.result!)}`;
+  }
+
+  /** The written recipes for a dish or potion (a scroll that teaches it), and who trades in
+   *  them, where the player has come across one. */
+  private writtenHtml(result: string): string {
+    const j = this.journal;
+    const written = Object.keys(ITEMS).filter((id) => {
+      const r = ITEMS[id].recipe;
+      return r && j.items[id] && (r === result || result.startsWith(`${r}_`));
+    });
+    return written.map((id) => `<h3>Its written recipe</h3><ul><li class="it">${itemIcon(id)}${go("items", id, ITEMS[id].name)}</li></ul>${this.tradeHtml(id)}`).join("");
   }
 
   private virtueHtml(v: Virtue): string {
@@ -631,9 +673,9 @@ export class Almanac {
     const signs = this.loreKnown(v);
     const carry = Object.keys(j.items).filter((id) => ITEMS[id] && isIngredient(id) && signs.some((s) => signsOf(id).includes(s)))
       .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
-    const potions = Object.entries(j.recipes).filter(([, r]) => r.result?.startsWith(`draught_${v}_`));
+    const potions = Object.entries(j.recipes).filter(([, r]) => r.result?.startsWith(`potion_${v}_`));
     return `<div class="dhead"><div class="bigicon"><span class="glyph" style="color:${def.tint}">❖</span></div><div class="title"><b>${esc(def.name)}</b>
-        <small>Its draught: ${esc(def.draught)}</small></div></div>
+        <small>Its potion: ${esc(def.potion)}</small></div></div>
       <p>${esc(def.does(def.power[2], def.secs[2]))} (a plain potion; a thin one less, a strong one more).</p>
       <h3>What you have heard carries it</h3>${heard ? `<ul>${heard}</ul>` : `<p class="dim">Nobody has told you.</p>`}
       ${!told.hue || !told.nature ? `<p class="dim">${heard ? "There is more to it than that, by the sound of it." : ""} A colour, and one other sign.</p>` : ""}
@@ -648,6 +690,7 @@ export class Almanac {
       case "people": return this.personHtml(id);
       case "quests": return this.questHtml(id);
       case "wildlife": return this.creatureHtml(id as SheetKey);
+      case "plants": return this.plantHtml(id);
       case "fish": return id.startsWith("w:") ? this.waterHtml(id.slice(2)) : this.fishHtml(id.slice(2));
       case "items": case "gear": return this.itemHtml(id);
       case "skills": return this.skillHtml(id as SkillId);
@@ -663,16 +706,16 @@ export class Almanac {
   /** The pool of magic energy: how deep, and how it grows and refills. */
   private meHtml(): string {
     const h = this.host.hero;
-    const need = meNeed(h.maxMe);
+    const need = meNeed(h.ownMe);
     const schools = SCHOOL_IDS.filter((sc) => this.entries("spells").some((e) => e.id === SCHOOL_ENTRY + sc));
     return `<div class="dhead"><div class="bigicon"><span class="glyph me">◈</span></div><div class="title"><b>Magic energy</b>
         <small>${h.maxMe} max ME${h.maxMe >= MAX_ME ? " (the most there is)" : ""} · ${Math.floor(h.me)} in hand now</small></div></div>
-      ${h.maxMe < MAX_ME ? `<div class="bar me"><i style="width:${(100 * h.meXp) / need}%"></i><span>${Math.floor(h.meXp)} / ${need} ME spent to ${h.maxMe + 1}</span></div>` : ""}
+      ${h.ownMe < MAX_ME ? `<div class="bar me"><i style="width:${(100 * h.meXp) / need}%"></i><span>${Math.floor(h.meXp)} / ${need} ME spent to ${h.maxMe + 1}</span></div>` : ""}
       <p class="text">Every spell spends ME. Every point spent is practice, and the pool slowly deepens, so more can
         be cast before resting. What a spell needs, and how hard it hits, comes from its school.</p>
       <table class="kv">
         <tr><th>Comes back</th><td>${meRegen(h.maxMe, true).toFixed(1)} ME a second in a fight, ${meRegen(h.maxMe, false).toFixed(1)} out of one; all of it in a night's sleep</td></tr>
-        ${schools.length ? `<tr><th>Schools</th><td>${schools.map((sc) => `${go("spells", SCHOOL_ENTRY + sc, SCHOOLS[sc].name)} ${h.schools[sc].level}`).join(" · ")}</td></tr>` : ""}
+        ${schools.length ? `<tr><th>Schools</th><td>${schools.map((sc) => `${go("spells", SCHOOL_ENTRY + sc, SCHOOLS[sc].name)} ${h.school(sc)}`).join(" · ")}</td></tr>` : ""}
       </table>`;
   }
 
@@ -689,7 +732,7 @@ export class Almanac {
     const minor = all.filter((s) => SPELLS[s].minor === sc && seen(s));
     const row = (s: SpellId) => {
       const lvl = spellRank(s);
-      const open = st.level >= lvl || SPELLS[s].major !== sc;
+      const open = h.school(sc) >= lvl || SPELLS[s].major !== sc;
       return `<li>${go("spells", s, SPELLS[s].name)} ${SPELLS[s].major === sc ? `<span class="${open ? "good" : "bad"}">${lvl > 1 ? `needs ${def.name} ${lvl}` : "needs nothing"}${open ? "" : ` (${lvl - st.level} more)`}</span>` : `<span class="dim">(${SCHOOLS[SPELLS[s].major].name})</span>`}
         ${h.knowsSpell(s) ? "" : ` <span class="dim">· not in your book</span>`}</li>`;
     };
@@ -887,31 +930,73 @@ export class Almanac {
     return out.join("");
   }
 
+  /** Each outdoor map's corner in world metres (world.json). */
+  private origins(): Record<string, [number, number]> {
+    const island = this.host.island();
+    return island ? Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]> : {};
+  }
+
   /** Can a "<map>/<spot>" be shown on the island map (out of doors, or indoors with a door out)? */
   private findable(at: string): boolean {
     const island = this.host.island();
     const [map, spot] = at.split("/");
     if (!island) return !!this.host.places[map]?.spots[spot];
-    const origins = Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
-    return !!worldSpot(map, spot, this.host.places, origins);
+    return !!worldSpot(map, spot, this.host.places, this.origins());
   }
 
-  /** A small map of where a "<map>/<spot>" is, and in words: a room is shown by its door. */
-  private whereHtml(at: string): string {
+  /** Where a small map's place is (world metres) and how far around it to show: a spot close
+   *  enough to pick out its house, a lair or a stretch of country wider. */
+  private whereAt(key: string): { at: [number, number]; reach: number; caption: string } | null {
+    if (key.startsWith("@")) {
+      const [x, y, r, ...caption] = key.slice(1).split(",");
+      return { at: [+x, +y], reach: +r, caption: caption.join(",") };
+    }
+    const [map, spot] = key.split("/");
+    const at = worldSpot(map, spot, this.host.places, this.origins());
+    return at ? { at, reach: SPOT_REACH, caption: "" } : null;
+  }
+
+  /** The outdoor map a world point is in. */
+  private mapAt(w: [number, number]): { id: string; name: string; origin: [number, number]; size: number } | null {
+    const island = this.host.island();
+    if (!island) return null;
+    const e = Object.entries(island.maps).find(([, m]) => w[0] >= m.origin[0] && w[1] >= m.origin[1] && w[0] <= m.origin[0] + m.size && w[1] <= m.origin[1] + m.size);
+    return e ? { id: e[0], ...e[1] } : null;
+  }
+
+  /** A "<map>/<spot>" in words: "The forge, Millbrook"; a room "The Millbrook Arms, in Millbrook". */
+  private spotName(at: string): string {
     const [map, spot] = at.split("/");
     const p = this.host.places[map];
-    const island = this.host.island();
-    let outside = "";
-    if (island) {
-      const origins = Object.fromEntries(Object.entries(island.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
-      const w = worldSpot(map, spot, this.host.places, origins);
-      const m = w && Object.values(island.maps).find((m) => w[0] >= m.origin[0] && w[1] >= m.origin[1] && w[0] <= m.origin[0] + m.size && w[1] <= m.origin[1] + m.size);
-      if (m) outside = m.name;
-    }
+    const w = worldSpot(map, spot, this.host.places, this.origins());
+    const outside = w ? this.mapAt(w)?.name ?? "" : "";
     const label = p?.labels?.[spot];
-    const name = p?.interior ? `${p.name}${outside && outside !== p.name ? `, in ${outside}` : ""}` : `${label ? `${label.charAt(0).toUpperCase()}${label.slice(1)}, ` : ""}${p?.name ?? map}`;
-    return `<canvas class="mapat" data-mapat="${esc(at)}"></canvas>
-      <div class="dim">${esc(name)}${p?.interior ? " (marked at its door)" : ""} · the gold pin</div>`;
+    return p?.interior ? `${p.name}${outside && outside !== p.name ? `, in ${outside}` : ""}` : `${label ? `${label.charAt(0).toUpperCase()}${label.slice(1)}, ` : ""}${p?.name ?? map}`;
+  }
+
+  /** A point in words: "the north side of Greystone Pines". */
+  private pointName(w: [number, number]): string {
+    const m = this.mapAt(w);
+    return m ? `${areaOf(w[0] - m.origin[0], w[1] - m.origin[1], m.size)} of ${m.name}` : "";
+  }
+
+  /** A small map of where a place is (see whereOpen), and in words: a room is shown by its door.
+   *  Zoomed with its + and − buttons. */
+  private whereHtml(key: string): string {
+    const at = this.whereAt(key);
+    let name: string;
+    let door = false;
+    if (key.startsWith("@")) {
+      name = at?.caption || (at ? this.pointName(at.at) : "");
+      name = name.charAt(0).toUpperCase() + name.slice(1);
+    }
+    else {
+      name = this.spotName(key);
+      door = !!this.host.places[key.split("/")[0]]?.interior;
+    }
+    return `<div class="mapwrap"><canvas class="mapat" data-mapat="${esc(key)}"></canvas>
+      <span class="zoom"><a data-zoom="in" title="Zoom in">+</a><a data-zoom="out" title="Zoom out">−</a></span></div>
+      <div class="dim">${esc(name)}${door ? " (marked at its door)" : ""} · the gold pin</div>`;
   }
 
   private creatureHtml(kind: SheetKey): string {
@@ -929,8 +1014,7 @@ export class Almanac {
     out.push(`<div class="dhead">${pic(kind, c.variant, "", "big")}<div class="title"><b>${esc(def.name)}</b>
       <small>${temper}</small>
       <div>${slain ? `You have slain ${slain}.` : `<span class="dim">You have not killed one.</span>`}${slain ? ` <span class="dim">Health about ${def.maxHp}${def.xp ? ` · ${def.xp} XP` : ""}.</span>` : ""}</div></div></div>`);
-    const places = Object.values(c.places).sort((x, y) => y.seen - x.seen);
-    out.push(`<h3>Where it has been seen</h3><ul>${places.map((p) => `<li>${esc(placeText(p))} <span class="dim">· ${agoText(j.clock, p.seen)}</span></li>`).join("")}</ul>`);
+    out.push(this.seenHtml("Where it has been seen", Object.values(c.places), LAIR_REACH));
     // What you have learnt the hard way: what it leaves in you, and how it takes your blows.
     if (c.inflicts?.length) {
       out.push(`<h3>What it has done to you</h3><ul>${c.inflicts.map((a) =>
@@ -969,6 +1053,11 @@ export class Almanac {
       <small>${caught ? `You have caught ${caught}.` : "You have not caught one yet."}</small>
       <div class="dim">Restores ${healText(d)} · worth ${coinText(d.value)}</div></div></div>
       <p class="text">${esc(d.text)}</p>`);
+    // Where it lies, once you have caught a few: what fishing has taught you of it.
+    const haunts = Object.entries(FISH.find((f) => f.id === id)?.haunts ?? {}).filter(([, m]) => m > 1).sort((a, b) => b[1] - a[1]);
+    if (caught >= 3 && haunts.length) {
+      out.push(`<h3>Where it lies</h3><p>Look for it in ${haunts.map(([h]) => HAUNT_TEXT[h as Haunt]).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>`);
+    }
     const waters = Object.entries(j.waters).filter(([, w]) => w.caught[id]);
     if (waters.length) {
       out.push(`<h3>Where you have caught it</h3><ul>${waters.map(([key, w]) =>
@@ -1038,8 +1127,94 @@ export class Almanac {
     const gathered = from.length > 0;
     const names = gathered ? from : Object.keys(PLANTS).filter((n) => PLANTS[n].parts.some((p) => p.item === id));
     if (!names.length) return "";
-    const cards = names.map((n) => `<figure class="plant"><canvas data-plant="${esc(n)}"></canvas><figcaption>${esc(n)}</figcaption></figure>`).join("");
+    const cards = names.map((n) => {
+      const known = this.knownPlants().includes(n);
+      return `<figure class="plant"${known ? ` data-go="plants:${esc(n)}" title="Its entry under Plants"` : ""}><canvas data-plant="${esc(n)}"></canvas><figcaption>${esc(n)}</figcaption></figure>`;
+    }).join("");
     return `<h3>${gathered ? "Gathered from" : "Comes from"}</h3><div class="plants">${cards}</div>`;
+  }
+
+  /** The plants the player knows: seen close to, or gathered from. */
+  private knownPlants(): string[] {
+    const j = this.journal;
+    const out = new Set(Object.keys(j.plants ?? {}).filter((n) => PLANTS[n]));
+    for (const e of Object.values(j.items)) {
+      for (const src of Object.keys(e.sources)) {
+        const n = /^Foraging: (.*)$/.exec(src)?.[1];
+        if (n && PLANTS[n]) out.add(n);
+      }
+    }
+    return [...out];
+  }
+
+  /** What the player has gathered from a plant, by item id. */
+  private plantGives(name: string): string[] {
+    const src = `Foraging: ${name}`;
+    return PLANTS[name].parts.map((p) => p.item).filter((i, k, all) => all.indexOf(i) === k && ITEMS[i] && this.journal.items[i]?.sources[src]);
+  }
+
+  /** A plant: its picture, what it has given (and whether there is more to find), and where it
+   *  has been seen, each place opening a small map. */
+  private plantHtml(name: string): string {
+    const j = this.journal;
+    const plant = PLANTS[name];
+    if (!plant) return "";
+    const e = j.plants?.[name];
+    const level = this.host.hero.skill("foraging");
+    const got = this.plantGives(name);
+    const src = `Foraging: ${name}`;
+    const out: string[] = [];
+    const large = plant.loads !== undefined || ["hedge", "tree", "deadwood"].includes(plantHabitat(name));
+    out.push(`<div class="dhead"><canvas class="big plantpic" data-plant="${esc(name)}"></canvas><div class="title"><b>${esc(name)}</b>
+      <small>${esc(PLANT_GROUPS[plantHabitat(name)])}${large ? " · gives a few gatherings, then is picked over a while" : " · one gathering, then it grows back in a day or two"}</small>
+      <div class="dim">${e ? `First seen ${agoText(j.clock, e.first)}` : "Known from what it gave you"}</div></div></div>`);
+    if (got.length) {
+      out.push(`<h3>What you have gathered from it</h3><ul>${got.map((i) => {
+        const part = plant.parts.find((p) => p.item === i)!;
+        const when = part.hours ? ` <span class="dim">· only ${hourText(part.hours[0])}–${hourText(part.hours[1])}</span>` : "";
+        return `<li class="it">${itemIcon(i)}${go("items", i, ITEMS[i].name)} <span class="dim">× ${j.items[i].sources[src]}</span>${when}</li>`;
+      }).join("")}</ul>`);
+    } else if (level < firstLevel(plant)) {
+      out.push(`<p class="dim">You don't know yet what to take from it: a better forager would.</p>`);
+    } else out.push(`<p class="dim">You have not gathered from it yet. Click it to forage.</p>`);
+    // What more there is, without saying what: found with practice, or at another hour.
+    const more = plant.parts.filter((p) => !got.includes(p.item));
+    if (got.length && more.length) {
+      const later = more.some((p) => (p.min ?? 1) > level);
+      out.push(`<p class="dim">There is more to be had from it${later ? ", by a better forager" : ""}${more.some((p) => p.hours) ? ", or at some other hour" : ""}.</p>`);
+    }
+    if (e) out.push(this.seenHtml("Where you have seen it", Object.values(e.places), PLANT_REACH));
+    else out.push(`<h3>Where you have seen it</h3><p class="dim">Nowhere written down.</p>`);
+    return out.join("");
+  }
+
+  /** Where something has been seen, the latest first: each place a link that opens a small map
+   *  of it beneath (`reach`: how much country round it). */
+  private seenHtml(title: string, places: (Place & { seen: number })[], reach: number): string {
+    const j = this.journal;
+    const rows = [...places].sort((x, y) => y.seen - x.seen).map((p) => {
+      const key = this.placeKey(p, reach);
+      const text = `${esc(placeText(p))} <span class="dim">· ${agoText(j.clock, p.seen)}</span>`;
+      if (!key) return `<li>${text}</li>`;
+      const open = this.whereOpen === key;
+      return `<li><a data-where="${esc(key)}" title="Show on the map"${open ? ` class="on"` : ""}>${esc(placeText(p))}</a> <span class="dim">· ${agoText(j.clock, p.seen)}</span></li>
+        ${open ? `<li class="wheremap">${this.whereHtml(key)}</li>` : ""}`;
+    });
+    return `<h3>${title}</h3><ul class="day">${rows.join("")}</ul>`;
+  }
+
+  /** A small map's key (see whereOpen) for a place something was seen: the spot itself, or
+   *  (older saves) the middle of its map; indoors, the way in. Null if it can't be shown. */
+  private placeKey(p: Place, reach: number): string | null {
+    const island = this.host.island();
+    if (!island) return null;
+    const caption = placeText(p);
+    const at = p.at ? worldPoint(p.map, p.at, this.host.places, this.origins(), 0) : null;
+    if (at) return `@${Math.round(at[0])},${Math.round(at[1])},${this.host.places[p.map]?.interior ? SPOT_REACH : reach},${caption}`;
+    const m = island.maps[p.map];
+    if (m) return `@${m.origin[0] + m.size / 2},${m.origin[1] + m.size / 2},${MAP_REACH},${caption}`;
+    const door = this.doorOf(p.map);
+    return door ? `@${Math.round(door[0])},${Math.round(door[1])},${SPOT_REACH},${caption}` : null;
   }
 
   /** Who sells and buys a thing, at what was last seen. */
@@ -1124,8 +1299,30 @@ export class Almanac {
     const out: string[] = [];
     out.push(`<div class="dhead"><div class="bigicon"><span class="glyph">${done ? "✓" : def.standing ? "⚑" : "!"}</span></div><div class="title"><b>${esc(def.title)}</b>
       <small>${esc(def.giver)}</small>
-      <div>${done ? `<span class="good">Done</span>` : ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : def.standing ? "A standing offer" : "Under way"}</div></div></div>`);
-    out.push(`<p class="text">${esc(done ? def.done ?? "" : step?.text ?? "")}</p>`);
+      <div>${done ? `<span class="good">Done</span>` : st.dropped ? `<span class="dim">Abandoned</span>`
+        : ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : def.standing ? "A standing offer" : "Under way"}</div></div></div>`);
+    if (st.dropped) {
+      out.push(`<p><a class="qbtn" data-resume="${esc(q)}" title="Back into the quest log and onto the map, where you left it">Take it up again</a></p>`);
+    }
+    // Where it wants the player now (as the island map marks it): each opens a small map.
+    const marks = done || st.dropped ? [] : marksFor(q, people, h, this.host.places, this.origins(), (id) => this.host.inParty(id));
+    const keys = marks.map((m) => this.markKey(m));
+    const linked = this.linkText(done ? def.done ?? "" : step?.text ?? "", q, marks, keys);
+    out.push(`<p class="text">${linked.html}</p>`);
+    // A place named in the text and not in the list below opens its map under the text.
+    if (this.whereOpen && linked.keys.has(this.whereOpen) && !keys.includes(this.whereOpen)) out.push(`<div class="wheremap">${this.whereHtml(this.whereOpen)}</div>`);
+    if (marks.length) {
+      const rows = marks.map((m, i) => {
+        const key = keys[i];
+        const open = this.whereOpen === key;
+        const what = m.person && j.people[m.person] ? `Talk to ${go("people", m.person, j.people[m.person].name)}` : esc(m.what);
+        const where = m.at ? this.spotName(m.at) : m.map ? this.host.places[m.map]?.name ?? ""
+          : m.inside ? this.host.places[m.inside]?.name ?? "" : this.pointName([m.x, m.y]);
+        return `<li>${what}: <a data-where="${esc(key)}" title="Show on the map"${open ? ` class="on"` : ""}>${esc(where)}</a></li>
+          ${open ? `<li class="wheremap">${this.whereHtml(key)}</li>` : ""}`;
+      });
+      out.push(`<h3>Where to go</h3><ul class="day">${rows.join("")}</ul>`);
+    }
     if (p) {
       out.push(`<div class="qbar${ready ? " ready" : ""}"><i style="width:${(100 * p.got) / p.need}%"></i><span>${esc(step?.label ?? (step?.bring ? "Found" : "Slain"))} ${p.got} / ${p.need}</span></div>`);
     }
@@ -1135,7 +1332,109 @@ export class Almanac {
     const items = [...(questItems()[q] ?? [])].filter((i) => ITEMS[i] && j.items[i]);
     if (items.length) rows.push(`<tr><th>Things</th><td>${items.map((i) => `${itemIcon(i)} ${go(itemTab(i), itemEntry(i), ITEMS[i].name)}`).join("<br>")}</td></tr>`);
     out.push(`<table class="kv">${rows.join("")}</table>`);
+    if (!done && !st.dropped) out.push(`<p><a class="qbtn quiet" data-drop="${esc(q)}" title="Out of the quest log and off the map; it stays here, to take up again">Abandon</a></p>`);
     return out.join("");
+  }
+
+  /** The key of a quest mark's small map (see whereOpen). */
+  private markKey(m: QuestMark): string {
+    if (m.at && this.findable(m.at)) return m.at;
+    const reach = m.map ? MAP_REACH : m.lair ? LAIR_REACH : SPOT_REACH;
+    const room = m.inside && this.host.places[m.inside];
+    const caption = m.map ? this.host.places[m.map]?.name ?? "" : room ? `${room.name} (marked at its way in)` : "";
+    return `@${Math.round(m.x)},${Math.round(m.y)},${room ? SPOT_REACH : reach},${caption}`;
+  }
+
+  /** A quest's words, with the people and places in them linked: a person the player knows to
+   *  their entry, a place (a stretch of country, a town, a feature of the island map, a house)
+   *  to a small map of it, showing the quest's mark there if it has one. Returns the keys of
+   *  the small maps linked. */
+  private linkText(text: string, q: string, marks: QuestMark[], markKeys: string[]): { html: string; keys: Set<string> } {
+    const j = this.journal;
+    const island = this.host.island();
+    const targets = new Map<string, string>();  // escaped name: its link
+    const keys = new Set<string>();
+    const where = (name: string, key: string) => {
+      const n = esc(name);
+      if (targets.has(n) || !text.includes(name)) return;
+      keys.add(key);
+      targets.set(n, `<a data-where="${esc(key)}" title="Show on the map"${this.whereOpen === key ? ` class="on"` : ""}>${n}</a>`);
+    };
+    // People: those the player has come across, the quest's own first where names are shared.
+    const mine = new Set([...questPeople(q), ...Object.entries(personQuests()).filter(([, set]) => set.has(q)).map(([pid]) => pid)]);
+    const byName = new Map<string, string[]>();
+    for (const [pid, e] of Object.entries(j.people)) byName.set(e.name, [...(byName.get(e.name) ?? []), pid]);
+    for (const [name, ids] of byName) {
+      const pid = ids.length === 1 ? ids[0] : ids.find((id) => mine.has(id));
+      if (pid && text.includes(name)) targets.set(esc(name), go("people", pid, name));
+    }
+    if (island) {
+      const strip = (n: string) => n.replace(/^the /i, "");
+      const markIn = (m: { origin: [number, number]; size: number }) => {
+        const i = marks.findIndex((k) => k.x >= m.origin[0] && k.y >= m.origin[1] && k.x <= m.origin[0] + m.size && k.y <= m.origin[1] + m.size);
+        return i >= 0 ? markKeys[i] : null;
+      };
+      // Stretches of country, by their maps: the quest's mark there, or the whole map.
+      for (const m of Object.values(island.maps)) {
+        const name = strip(m.name);
+        if (/,/.test(name)) continue;
+        where(name, markIn(m) ?? `@${m.origin[0] + m.size / 2},${m.origin[1] + m.size / 2},${MAP_REACH},${m.name}`);
+      }
+      // The names on the island map: towns, hills, waters.
+      for (const l of island.view.labels ?? []) {
+        const m = this.mapAt(l.at);
+        where(strip(l.name), (m && markIn(m)) ?? `@${Math.round(l.at[0])},${Math.round(l.at[1])},${l.kind === "town" ? MAP_REACH / 2 : FEATURE_REACH},${l.name}`);
+      }
+      // Houses, halls and caves, by their doors (a name only one has; not a bare "Rowena's").
+      const rooms = new Map<string, string[]>();
+      for (const [id, pl] of Object.entries(this.host.places)) if (pl.interior && !/^\S+'s$/.test(pl.name)) rooms.set(strip(pl.name), [...(rooms.get(strip(pl.name)) ?? []), id]);
+      for (const [name, ids] of rooms) {
+        if (ids.length !== 1) continue;
+        const door = this.doorOf(ids[0]);
+        const key = door && `@${Math.round(door[0])},${Math.round(door[1])},${SPOT_REACH},${this.host.places[ids[0]].name}`;
+        // "the cave under the Greyfells" as well as "Cave under the Greyfells".
+        if (key) for (const n of [name, name.charAt(0).toLowerCase() + name.slice(1)]) where(n, key);
+      }
+      // Spots out of doors, pinned close: a town's square ("Millbrook square", not all of
+      // Millbrook), and a spot whose almanac name is long enough to be its own ("the clearing at
+      // the top of the Pass", "the shore of Grey Lake"), if no other spot has it.
+      const origins = this.origins();
+      const spots = new Map<string, { map: string; at: [number, number] }[]>();
+      for (const [id, pl] of Object.entries(this.host.places)) {
+        if (pl.interior) continue;
+        const named: [string, [number, number]][] = [];
+        if (pl.spots.square) named.push([`${strip(pl.name)} square`, pl.spots.square]);
+        for (const [s, label] of Object.entries(pl.labels ?? {})) {
+          if (pl.spots[s] && /^the /.test(label) && label.split(" ").length >= 4) named.push([strip(label), pl.spots[s]]);
+        }
+        for (const [n, at] of named) spots.set(n, [...(spots.get(n) ?? []), { map: id, at }]);
+      }
+      for (const [name, list] of spots) {
+        if (list.length !== 1) continue;
+        const at = worldPoint(list[0].map, list[0].at, this.host.places, origins, 0);
+        if (at) where(name, `@${Math.round(at[0])},${Math.round(at[1])},${SPOT_REACH},${name}`);
+      }
+    }
+    let html = esc(text);
+    if (targets.size) {
+      const names = [...targets.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const re = new RegExp(`(?<![\\w-])(${names.join("|")})(?![\\w-])`, "g");
+      html = html.replace(re, (n) => targets.get(n) ?? n);
+    }
+    return { html, keys };
+  }
+
+  /** Where the way into a room is, out of doors (world metres). */
+  private doorOf(map: string): [number, number] | null {
+    const origins = this.origins();
+    for (const [id, pl] of Object.entries(this.host.places)) {
+      const link = pl.links.find((l) => l.to === map);
+      if (link) {
+        const at = worldPoint(id, link.at, this.host.places, origins, 0);
+        if (at) return at;
+      }
+    }
+    return null;
   }
 
   private questText(q: string): string {
@@ -1192,10 +1491,10 @@ export class Almanac {
   // ------------------------------------------------------------ actions
 
   private click(e: MouseEvent): void {
-    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-hb],[data-where]");
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-hb],[data-where],[data-zoom],[data-resume],[data-drop],[data-cook]");
     if (!el) return;
-    if (el.dataset.close) this.host.close();
-    else if (el.dataset.hb) {
+    const was = this.tab;
+    if (el.dataset.hb) {
       const row = el.closest<HTMLElement>("[data-hbkind]")!;
       const entry = { kind: row.dataset.hbkind, id: row.dataset.hbid } as HotbarEntry;
       const bar = this.host.hero.hotbar;
@@ -1206,8 +1505,23 @@ export class Almanac {
       this.host.hotbarChanged();
       this.shown = "";
     }
-    else if (el.dataset.where) this.whereOpen = this.whereOpen === el.dataset.where ? null : el.dataset.where;
-    else if (el.dataset.talks) this.talksOpen = this.talksOpen === el.dataset.talks ? null : el.dataset.talks;
+    else if (el.dataset.where && this.tab === "quests") {
+      // A quest's place: on the book's map.
+      const w = this.whereAt(el.dataset.where);
+      if (w) this.host.showOnMap(w.at, w.caption || el.textContent || "");
+    } else if (el.dataset.cook) this.host.cook(el.dataset.cook);
+    else if (el.dataset.where) {
+      this.whereOpen = this.whereOpen === el.dataset.where ? null : el.dataset.where;
+      this.whereZoom = 1;
+    } else if (el.dataset.zoom) this.whereZoom = Math.max(0.25, Math.min(4, this.whereZoom * (el.dataset.zoom === "in" ? 1.6 : 1 / 1.6)));
+    else if (el.dataset.resume) {
+      const n = this.host.people.resumeQuest(el.dataset.resume);
+      if (n) this.host.note(n);
+      this.host.people.save();
+    } else if (el.dataset.drop) {
+      this.host.people.dropQuest(el.dataset.drop);
+      this.host.people.save();
+    } else if (el.dataset.talks) this.talksOpen = this.talksOpen === el.dataset.talks ? null : el.dataset.talks;
     else if (el.dataset.back) {
       const prev = this.history.pop();
       if (prev) {
@@ -1221,6 +1535,8 @@ export class Almanac {
       const i = el.dataset.go.indexOf(":");
       this.goTo(el.dataset.go.slice(0, i) as Tab, el.dataset.go.slice(i + 1) || undefined);
     }
+    // Into the quests from the rest, or out of them: the book turns with it.
+    if ((was === "quests") !== (this.tab === "quests")) this.host.section(this.tab === "quests" ? "quests" : "almanac");
   }
 
   /** To a tab, and an entry in it; the way back is remembered. */
@@ -1240,13 +1556,14 @@ export class Almanac {
   }
 }
 
-/** The name a quest's giver goes by ("Aldous, reeve of Millbrook": Aldous). */
+/** The name a quest's giver goes by ("Aldous, mayor of Millbrook": Aldous). */
 const giverName = (def: { giver: string }) => def.giver.split(",")[0];
 
 const EMPTY: Record<Tab, string> = {
   quests: "No quests yet. Talk to people: some of them will have work for you.",
   people: "You haven't met anyone yet. Anyone you see is written down here.",
   wildlife: "No creatures seen yet.",
+  plants: "No plants known yet. Walk close to one that can be foraged, and it is written down here.",
   items: "Nothing come across yet.",
   gear: "No arms or armour come across yet.",
   skills: "No skills yet.",
@@ -1258,6 +1575,37 @@ const EMPTY: Record<Tab, string> = {
   lore: "",
   recipes: "No recipes yet. Cook or brew something that works (K), or be taught.",
 };
+
+/** The Plants tab's groups, by where a plant's goods are found (forage.ts, HABITAT). */
+const PLANT_GROUPS: Record<Habitat, string> = {
+  wayside: "Meadow and wayside", water: "Water's edge and shore", hedge: "Shrubs", tree: "Trees", deadwood: "Dead wood",
+};
+const GROUP_ORDER = Object.values(PLANT_GROUPS);
+const plantHabitat = (name: string): Habitat => HABITAT[PLANTS[name]?.parts[0]?.item] ?? "wayside";
+/** How far (m) a small map shows round where a plant was seen. */
+const PLANT_REACH = 30;
+
+/** The Gear tab's groups, in order, and the Items tab's (itemGroup). */
+const GEAR_GROUPS = ["Weapons", "Shields", "Tools", "Head", "Body", "Hands", "Legs", "Feet", "Rings", "Neck", "Other gear"];
+const ITEM_GROUPS = ["For quests", "Scrolls", "Tools and bait", "Treasure", "Hides and pelts", "Trophies and parts", "Wood and stone", "Other goods"];
+/** The group an item is listed under in the Items or Gear tab. */
+function itemGroup(id: string): string {
+  const d = ITEMS[id];
+  if (isGear(id)) {
+    if (d.tool) return "Tools";
+    const bySlot: Record<string, string> = { main: "Weapons", off: "Shields", head: "Head", body: "Body", hands: "Hands", legs: "Legs", feet: "Feet", ring: "Rings", neck: "Neck" };
+    return (d.slot && bySlot[d.slot]) || "Other gear";
+  }
+  if (d.keep) return "For quests";
+  if (d.spell) return "Scrolls";
+  if (d.tool || d.bait) return "Tools and bait";
+  const sort = sortOf(d);
+  if (sort === "hide") return "Hides and pelts";
+  if (d.value >= 100 || ["ring", "amulet", "horn"].includes(sort)) return "Treasure";
+  if (sort === "log" || /stone|block/.test(id)) return "Wood and stone";
+  if (sort === "pouch" || sort === "meat") return "Trophies and parts";
+  return "Other goods";
+}
 
 /** Foraged goods' groups in the Foraged tab, by icon. */
 const FORAGE_GROUPS: Record<string, string> = {
@@ -1387,10 +1735,15 @@ function drawPicture(canvas: HTMLCanvasElement, sheets: SpriteSheet[], facing: s
 }
 
 /** Metres of country round a place that its small map shows, each way. */
-const WHERE_REACH = 70;
+/** How far (m) a small map shows around a spot (enough to tell one house from the next), a
+ *  lair, a named feature, and a whole map. */
+const SPOT_REACH = 24;
+const LAIR_REACH = 45;
+const FEATURE_REACH = 70;
+const MAP_REACH = 95;
 
 /** A piece of the island map round a world point (metres), with a pin at the point. */
-function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement; view: WorldIndex["overworld"] }, at: [number, number]): void {
+function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement; view: WorldIndex["overworld"] }, at: [number, number], reach: number): void {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round((canvas.clientWidth || 360) * dpr);
   canvas.height = Math.round((canvas.clientHeight || 220) * dpr);
@@ -1402,7 +1755,7 @@ function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement;
     return { x: s.x / view.step + view.originX, y: s.y / view.step + view.originY };
   };
   const c = px(at[0], at[1]);
-  const span = px(at[0] + WHERE_REACH, at[1] - WHERE_REACH).x - px(at[0] - WHERE_REACH, at[1] + WHERE_REACH).x;
+  const span = px(at[0] + reach, at[1] - reach).x - px(at[0] - reach, at[1] + reach).x;
   const k = canvas.width / span;
   ctx.fillStyle = "#0c1218";
   ctx.fillRect(0, 0, canvas.width, canvas.height);

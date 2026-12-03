@@ -1,0 +1,141 @@
+# People: conversations, days, shops, gifts
+
+Everyone who talks is in `src/people/`: one file per named person (Millbrook's at the top, each
+town in its own folder, country folk and travellers in `country/`; about 175 in all), plus
+`townsfolk.ts` (nameless villagers; no map spawns any now), `inn.ts` (innkeepers), `trade.ts`
+(buying lists) and `index.ts` (the lookup; ids are unique across the island). Who they are and
+where they live: [world.md](world.md). How to write a household: `maps/MAPMAKING.md` §7.
+`npm run maps` checks every graph (missing nodes, unknown items, spells, lore, quests, tastes).
+
+## Conversations (`src/talk.ts`, box in `src/dialogue.ts`)
+
+Left-click a townsperson to walk up and talk; they stop, turn, and gesture. The box shows who they
+are, their opinion of you, their line and your answers (click or 1–9). Walking off, moving,
+clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won't talk.
+
+- **A graph** of nodes with lines and answers. A node says its first line whose condition holds;
+  an answer shows when its condition holds, leads to a node (none ends it), and may do things
+  (opinion, flags, items, coins, XP, `quest`, `teach`, `boost`, `spell`, `lore`, `recipe`,
+  `tastes`, `join`, `lodge`, `heal`...). `start` picks the first node whose condition holds, so
+  strangers, friends and enemies are greeted differently.
+- **Conditions** test having met, opinion, the person's and world flags, items and coins, level,
+  a drawn weapon, kills of a kind, earlier talks, `hour: [from, to]` (may wrap: `[21, 5]`), `at`
+  (what their day has them doing now: `"forge"` or a list), quests, skills, tools, recipes.
+- `{daypart}` in a line is morning/afternoon/evening/night; `{owed}` is a companion's dues.
+- **Prices**: an answer that costs money shows its price after its words, worked out from
+  `do.coins` or a `buy`'s shaded price ("An ale (1c)"). **Never write a price into an answer's
+  `text`.**
+- `buy` and `sell` answers trade at prices shaded by opinion: a quarter off for a friend, a
+  quarter on for an enemy; they grey out when impossible.
+- Trading and teaching happen at work (Osric at the forge, Edwin on the dock, Godric at the
+  woodpile, Hob at the paddock, Maud and Annot at the bar); elsewhere they say when to come.
+  Ailith teaches wherever she is awake but trades only at her racks or home.
+
+## Memory (`People` in `talk.ts`, saved)
+
+Per person: opinion (−100 to 100: Hostile, Wary, Neutral, Friendly, Warm), flags, times talked,
+once-only answers taken, dead or alive. For the world: flags anyone sees (`cave_cleared`,
+`stone_moved`) and kills by kind. Hitting someone costs 25 opinion with them and 8 with everyone
+within 15 m and sets `villager_hurt`; killing one turns the whole map, and the dead stay dead. The
+hover label shows a met person's name coloured by opinion. Grudges fade: from `GRUDGE_HOURS` after
+the last ill turn (`Memory.soured`), lowered opinion recovers 8 a day toward the start (never past
+0). Someone too cold to talk still accepts a gift, so no quest is stuck behind a grudge.
+
+## Days (`day`, `src/schedule.ts`; carried out by `Game.keepDays`)
+
+Every named person has `looks` (sheet kind and colour variant) and a `day`: stops, each from an
+hour until the next's, the last wrapping past midnight. A stop names `"<map>/<spot>"` (a
+`[[spot]]`, or a `[[place]]` with an `id`, such as a bed), with `doing` (defaults to the spot's
+name), `wander` (metres) and `acts` (what they do there). `sleep: true` beds them in the named bed.
+
+- Nobody keeps a stop on the stroke: each starts up to `LEEWAY` (a quarter hour) early or late,
+  part the person's own habit, part the day's (`startsOn`, seeded by name and day number), so a
+  town does not all walk to work or leave the inn at once. The written `from` is the nominal hour
+  (the almanac shows it); everything else (placing, walking, conversations' `at`, quest marks)
+  goes by the hour actually kept. A stop at 0 stays at midnight.
+- The game places people where their day has them on entering a map (asleep at night). Twice a
+  second it checks the clock: someone whose stop changed walks to the new spot, or to the door or
+  edge gap toward another map, and vanishes there; people arriving walk in from the right way.
+- `sit: true` seats them (stool or bench) in the `sit` state facing the spot's `face` or the
+  nearest table; with `talk` in `acts` they chat (`sit_talk`). Seated people are drawn just after
+  their seat so the table hides their legs. **One seat, one sitter**: the check doesn't catch two.
+- Sleepers lie on the bed (last frame of `death`, raised) under a blanket made once per bed
+  (`Game.blanket`); clicked, they mumble (`asleep` lines). A bed in someone's day is theirs ("That
+  is Hedda's bed").
+- People with a day are never map spawns. Party members leave their day while travelling.
+- **Rounds** (`round` in place of `day`, `Stop[][]`): days one after another, repeating; game day
+  _n_ (from the first midnight) is _n_ mod its length. Travellers keep a bed at every inn they use.
+  The almanac shows today's stops and the day of the round.
+- `npm run maps` checks every day: real spots, hours in order, a bed, a way between consecutive
+  stops, no one in another's bed, no person also spawned by a map.
+- Helpers: `daysOf`, `stopNow`, `stopAndPrior`, `wayOut`.
+
+## Shops (`src/shop.ts`)
+
+A person's `shop` (what they sell, what they buy and for how much) opens from an answer with
+`shop: true` ("Show me what you have. (Trade)"): for sale on the left, your bag with their offers in
+the middle, the chosen item (stats, what wearing it changes, quantity, Buy/Sell) on the right. Tabs
+Arms, Armour, Provisions, Goods; double-click trades one, Enter the quantity, Shift+click as many
+as possible, Esc returns to the conversation.
+
+- Every shop has `kinds` from `SHOP_KINDS` (inn, general, arms, armour, bows, potions, herbs, meat,
+  hides, fish, recipes, scrolls, bakery, clothes, healer, timber, bank, boats), which the census
+  counts.
+- **No arbitrage next door**: a shop never pays as much as it asks, nor as much as the cheapest
+  shop in the same town asks a warm friend (`noteWares`; towns are `TOWNSFOLK` in
+  `src/people/index.ts`). Between towns prices differ: `markup` is what a shop asks over worth on
+  unpriced wares, `buys` the shares it pays.
+- Only what the shop would buy shows under "From your bag". A scroll shows its spell (schools, ME,
+  what it does at your strength, what it needs) and, like a recipe, a warning and "✓ known" when
+  you know it already (it can still be bought).
+- **Trade routes**: Gullhaven sea fish (Thora, 0.75 of worth) to Gytha in Ashford (0.95) or the
+  Shepherd's Rest in Hillcrest (1.1, also good for lake fish); Cynric's charcoal (2c) to every
+  smith, dearer further from the Clamps; Hillcrest fleece (Wulfrun, 5c) to Amice in Aldermouth
+  (1.2); Huna's pork and downs mutton to Herbert in Aldermouth; provincial potions (Gisela 0.8,
+  Agatha 0.75) to Master Aelred (0.9); timber to the boatyards (Osmund 1.1, Eustace 1) over Godric's
+  woodpile.
+- **Stock** (`Memory.stock`): each unit bought raises that shop's prices 5%, each sold beyond that
+  lowers them 1%, recovering 3 units a game hour, so a run earns tens of copper with strangers and
+  hundreds with friends, but no cartloads.
+- A ware with `opinion` is locked until they like you that much; one with `if` is hidden until it
+  holds. Things sold on a visit can be bought back at the price paid until the conversation ends.
+  Items marked `keep` (quest things) are bought by nobody.
+
+**Inns**: an innkeeper spreads `innOptions(terms)` into their hub and `innNodes(terms)` into their
+nodes (`src/people/inn.ts`): an ale, a hot supper (the `heal` effect), food and drink to take away,
+and a bed (`lets`, the `lodge` effect, `lodged` condition; `People.lodging`, yours until next
+morning).
+
+<a id="banks"></a>**Banks** (`src/bank.ts`): one account (`Hero.banked`, saved) in Gervase's ledger in
+Aldermouth. An answer with `bank: true` opens the bank window in place of the conversation box
+(`Talk.banking`, as `shop: true`): pay in or draw out any amount, no fee. Gervase and Simon (at
+the bank), and the merchants who keep its strongbox: Thurstan (Ashford), Rowena (Hillcrest),
+Godfrey (Gullhaven) at their counters, once asked "Do you keep coin for travellers?"
+(`bank_told`), and Aldous (Millbrook) anywhere. Coin in the purse is partly lost with a death
+([player.md](player.md)).
+
+**Towns** (`src/towns.ts`, `tools/census.ts`): each town's map and the shop kinds it needs.
+`npm run maps` prints every census and, with `census` on (all five towns), fails a house without an
+interior, an unslept bed, or a missing shop kind. Details in `maps/MAPMAKING.md` §6.
+
+## Gifts (`src/gifts.ts`)
+
+"Give a gift" opens a window of your bag; one gift per conversation. Each person's `gifts`
+(townsfolk share one per kind; default: food and drink) lists `love`, `like`, `dislike`, `refuse`
+(won't take it, costs a little goodwill) by item id or group (`@drink`, `@food`, `@fish`, `@meat`,
+`@hides`, `@wood`, `@herbs` (any forage), `@flowers`, `@berries` (and nuts), `@mushrooms`,
+`@trinkets`, `@trophies`, `@weapons`, `@clothes`, item kinds like `@arms`, `@any`), a `bribe` limit
+(refuse anything worth more), `say` lines and a `hint`.
+
+- Loved ≈ +10 opinion, liked +5, other +1, disliked −4; good gifts scale with worth (×0.6 to ×1.5)
+  and diminish on repeats (½, ⅓...). From opinion 15 the window shows their `hint`. Quest items
+  can't be given.
+- The almanac keeps what you've learned (`Journal.tastes`): the hint, what lines have said (the
+  `tastes` effect `{ who?, love?, like?, dislike?, refuse? }`, checked against their `gifts`), and
+  every gift and its effect.
+
+## Other bits
+
+- **Signposts** (`prp_156`) stand where roads part; clicking reads the place's `sign`.
+- **Trade teachers**: Edwin (fishing, Ashford dock), Godric (woodcutting, Greystone Pines
+  clearing), Ailith (skinning and butchery, south edge of Millbrook). See [skills.md](skills.md).

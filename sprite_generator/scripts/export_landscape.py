@@ -90,6 +90,14 @@ def export(cfg, passes, out):
         extra["structure"] = {**extra["structure"], "doors": [
             {"x": round(x, 3), "y": round(-y, 3), "in": [round(ix, 3), round(-iy, 3)]}
             for x, y, ix, iy in model["doors"]]}
+    if "boxes" in model and "structure" in extra and extra["structure"].get("collide") == "parts":
+        # Its solid parts as boxes [x0, y0, x1, y1] (game coordinates at yaw 0), which it
+        # blocks with instead of its footprint.
+        st = {k: v for k, v in extra["structure"].items() if k != "collide"}
+        extra["structure"] = {**st, "boxes": [
+            [round(x0, 3), round(-y1, 3), round(x1, 3), round(-y0, 3)] for x0, y0, x1, y1 in model["boxes"]]}
+    elif "structure" in extra and "collide" in extra["structure"]:
+        extra["structure"] = {k: v for k, v in extra["structure"].items() if k != "collide"}
     if "circles" in model and "structure" in extra:
         # The rock's feet as circles (game coordinates at yaw 0), for collision and sorting.
         extra["structure"] = {**extra["structure"], "circles": [

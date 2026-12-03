@@ -17,7 +17,7 @@ export const hugo: PersonDef = {
     { from: 22, at: "int_ald_vintner/hugo_bed", sleep: true },
   ],
   asleep: ["...forty casks... forty..."],
-  gifts: { love: ["mead"], like: ["@drink"], dislike: ["@herbs"], hint: "anything good to drink." },
+  gifts: { love: ["flask_of_mead"], like: ["@drink"], dislike: ["@herbs"], hint: "anything good to drink." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

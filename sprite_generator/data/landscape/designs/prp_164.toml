@@ -1,0 +1,16 @@
+# Rock den: a dark gap under boulders leaned together, a capstone over it, mossy, grass at its
+# foot. Adders, spiders and fell foxes keep to these (src/defs.ts, DENS: rock).
+generator = "rock_den"
+collision_radius = 0.4
+
+[materials]
+stone = "fell_rock"
+moss = "moss"
+hole = "cave_dark"
+grass = "grass"
+
+[params]
+size = [0.55, 0.7]
+mouth = [0.26, 0.32]
+moss = 0.4
+tufts = [3, 5]

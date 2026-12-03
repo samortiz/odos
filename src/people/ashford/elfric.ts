@@ -17,7 +17,7 @@ export const elfric: PersonDef = {
     { from: 12, at: "int_ash_apothecary/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ash_apothecary/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_ash_apothecary/home", doing: "home", wander: 1 },
-    { from: 22, at: "int_ash_apothecary/elfric_bed", sleep: true },
+    { from: 22, at: "int_ash_apothecary_upper/elfric_bed", sleep: true },
   ],
   asleep: ["...two drams... never three..."],
   shop: {
@@ -25,12 +25,12 @@ export const elfric: PersonDef = {
     kinds: ["potions", "herbs", "recipes"],
     say: [{ if: { opinion: 30 }, text: "For you, the good stock. Don't tell Ebba." }, "Potions, cures and receipts. Everything labelled. Nothing that'll kill you, if you read the labels."],
     sells: [
-      { item: "healing_draught" }, { item: "strong_healing_draught", opinion: 20 }, { item: "antidote" }, { item: "linen_bandage" },
-      { item: "draught_vigour_1" }, { item: "draught_warding_1" }, { item: "draught_swiftness_1" }, { item: "draught_mind_1" },
-      { item: "draught_vigour_2", opinion: 20 }, { item: "draught_warding_2", opinion: 20 },
-      { item: "recipe_draught_vigour" }, { item: "recipe_draught_warding", opinion: 10 }, { item: "recipe_draught_swiftness", opinion: 20 },
+      { item: "healing_potion" }, { item: "strong_healing_potion", opinion: 20 }, { item: "antidote" }, { item: "linen_bandage" },
+      { item: "potion_vigour_1" }, { item: "potion_warding_1" }, { item: "potion_swiftness_1" }, { item: "potion_mind_1" },
+      { item: "potion_vigour_2", opinion: 20 }, { item: "potion_warding_2", opinion: 20 },
+      { item: "recipe_potion_vigour" }, { item: "recipe_potion_warding", opinion: 10 }, { item: "recipe_potion_swiftness", opinion: 20 },
     ],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["venom_sac", "wisp_light", "toad_skin", "bat_wing", "troll_tooth", "scorpion_venom", "spider_silk"], 0.6), ...buys(DRAUGHTS, 0.6)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "troll_tooth", "scorpion_venom", "spider_silk"], 0.6), ...buys(DRAUGHTS, 0.6)],
   },
   gifts: {
     love: ["wisp_light", "four_leaf_clover"],
@@ -68,7 +68,7 @@ export const elfric: PersonDef = {
       },
       wisp_done: {
         say: "Two! Still cold. Here: three healing potions, and the receipt for a potion of vigour, which I don't give away. Read it by your own fire.",
-        do: { take: ["wisp_light", 2], quest: ["wisp_light", "done"], give: ["healing_draught", 3], recipe: "draught_vigour", opinion: 15, xp: 40 },
+        do: { take: ["wisp_light", 2], quest: ["wisp_light", "done"], give: ["healing_potion", 3], recipe: "potion_vigour", opinion: 15, xp: 40 },
         options: [{ text: "Thank you, Elfric.", goto: "hub" }],
       },
       brewing: {

@@ -14,7 +14,7 @@ export const avelina: PersonDef = {
     { from: 23, at: "int_ald_inn_chambers/avelina_bed", sleep: true },
   ],
   asleep: ["...sails... south..."],
-  gifts: { love: ["dish_jam", "copper_ring"], like: ["@trinkets", "@flowers"], dislike: ["@fish"], hint: "a trinket, or bramble jelly." },
+  gifts: { love: ["bramble_jelly", "knotwork_ring"], like: ["@trinkets", "@flowers"], dislike: ["@fish"], hint: "a trinket, or bramble jelly." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

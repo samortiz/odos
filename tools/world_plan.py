@@ -85,34 +85,34 @@ REGIONS = [
 ]
 
 # Lakes: (name, outline)
-GREY_MERE = wd([(10, 14), (-10, 6), (-34, 8), (-56, 22), (-72, 52), (-74, 92), (-60, 124), (-34, 142), (-8, 146),
+GREY_LAKE = wd([(10, 14), (-10, 6), (-34, 8), (-56, 22), (-72, 52), (-74, 92), (-60, 124), (-34, 142), (-8, 146),
                 (8, 138), (11, 110), (9, 80), (12, 48)])   # reaches into Ashford Vale, where the sea was
 LAKES = [
     ("Glasswater", wd(ellipse((-90, -150), 22, 18))),
     ("Cold Tarn", wd(ellipse((78, -262), 20, 15))),
-    ("Reedmere", wd([(370, -62), (412, -64), (460, -55), (509, -36), (541, 8), (523, 35), (480, 30), (445, 10), (425, -18),
+    ("Wend Lake", wd([(370, -62), (412, -64), (460, -55), (509, -36), (541, 8), (523, 35), (480, 30), (445, 10), (425, -18),
                      (392, -42)])),
-    ("Grey Mere", GREY_MERE),
+    ("Grey Lake", GREY_LAKE),
 ]
 
 # Rivers in flow order: (name, points, widths in metres at source and mouth)
 RIVERS = [
-    # the Alder: out of Cold Tarn, north-west into the Greyspine, under the Pass (the troll's
+    # the Alder River: out of Cold Tarn, north-west into the Greyspine, under the Pass (the troll's
     # bridge), down a gorge into Glasswater, and west through Aldermouth to the sea
-    ("the Alder", wd([(62, -266), (40, -275), (15, -280), (0, -282), (-25, -282), (-55, -275), (-80, -266),
+    ("Alder River", wd([(62, -266), (40, -275), (15, -280), (0, -282), (-25, -282), (-55, -275), (-80, -266),
                       (-100, -255), (-110, -240), (-108, -220), (-100, -195), (-94, -168)]), (1.6, 3.5)),
-    ("the Alder", wd([(-110, -146), (-135, -135), (-160, -125), (-190, -115), (-220, -105), (-245, -95), (-270, -88),
+    ("Alder River", wd([(-110, -146), (-135, -135), (-160, -125), (-190, -115), (-220, -105), (-245, -95), (-270, -88),
                       (-295, -86), (-310, -88)]), (4.5, 6)),
-    # the Wend: a spring under the Greyfells, east past Rushmere Fen, by Ashford into Reedmere,
+    # the Wend River: a spring under the Greyfells, east past Rushmere Fen, by Ashford into Wend Lake,
     # and out of it to the sea
-    ("the Wend", wd([(125, -128), (140, -124), (160, -120), (200, -125), (250, -126), (290, -122), (320, -120),
+    ("Wend River", wd([(125, -128), (140, -124), (160, -120), (200, -125), (250, -126), (290, -122), (320, -120),
                      (340, -112), (352, -95), (366, -78), (384, -60)]), (1.2, 4)),
-    ("the Wend", wd([(502, -28), (520, -48), (540, -70), (556, -92), (570, -112)]), (5, 6)),
-    ("the Grey", wd([(-62, 60), (-90, 70), (-112, 92), (-135, 108), (-160, 118), (-185, 130)]), (5, 6)),
+    ("Wend River", wd([(502, -28), (520, -48), (540, -70), (556, -92), (570, -112)]), (5, 6)),
+    ("Grey River", wd([(-62, 60), (-90, 70), (-112, 92), (-135, 108), (-160, 118), (-185, 130)]), (5, 6)),
 ]
 
 # Roads: (name, points, width m, dashed = a change inside an existing map or optional)
-# Ashford is the hub: the Old Road (over the Wend), the Pass, the Hill Road and the Salt Road
+# Ashford is the hub: the Old Road (over the Wend River), the Pass, the Hill Road and the Salt Road
 # all meet in the town. Written in world metres, fitted to the 160 m map grid so no road
 # crosses a map edge near a corner.
 ROADS = [
@@ -126,19 +126,19 @@ ROADS = [
                      (205, -12), (225, -4)]), 2.5, False),
     ("the Old Road", wd([(97, 84), (99, 72), (108, 62), (124, 58), (140, 48), (160, 36), (180, 20), (202, 6), (225, -4),
                          (255, -14), (290, -28), (320, -40), (340, -48), (352, -70), (362, -92), (372, -110)]), 3.5, False),
-    ("Bridge Street", wd([(-262, -100), (-260, -80), (-256, -58)]), 3, False),      # Aldermouth, over the Alder
-    ("the Salt Road", wd([(375, -113), (369, -103), (367.5, -93), (370, -82), (378, -77), (395, -75), (420, -72), (445, -67), (470, -61), (496, -56), (510, -56), (519, -56), (533, -56), (545, -50), (558, -34), (570, -12), (582, 15), (592, 45), (597, 80), (597, 120), (593, 170), (586, 230), (571, 290), (547, 345), (517, 390), (493, 422), (480, 440), (510, 446), (550, 445)]), 3, False),      # east of the Reedmere and the Sallows
+    ("Bridge Street", wd([(-262, -100), (-260, -80), (-256, -58)]), 3, False),      # Aldermouth, over the Alder River
+    ("the Salt Road", wd([(375, -113), (369, -103), (367.5, -93), (370, -82), (378, -77), (395, -75), (420, -72), (445, -67), (470, -61), (496, -56), (510, -56), (519, -56), (533, -56), (545, -50), (558, -34), (570, -12), (582, 15), (592, 45), (597, 80), (597, 120), (593, 170), (586, 230), (571, 290), (547, 345), (517, 390), (493, 422), (480, 440), (510, 446), (550, 445)]), 3, False),      # east of Wend Lake and the Sallows
 ]
 
 # Footpaths (drawn dotted): Millbrook to Gullhaven, under Pine Marsh and through the Saltwood
 PATHS = [
     ("the Saltwood path", wd([(88, 203), (105, 220), (125, 245), (145, 265), (160, 280), (186, 300), (214, 320),
                               (250, 340), (300, 352), (320, 360), (345, 370), (390, 375), (437, 355)]), 1.2),
-    ("the Meresend path", wd([(114, 56), (95, 51), (70, 52), (46, 57), (31, 60)]), 1.2),
+    ("the shore path", wd([(114, 56), (95, 51), (70, 52), (46, 57), (31, 60)]), 1.2),
     ("the dragon path", wd([(-26, -212), (-40, -200), (-55, -214), (-68, -200), (-80, -210), (-90, -205), (-116, -205),
                             (-122, -205)]), 1.2),
 ]
-INSIDE_PATHS = {"the Saltwood path", "the Meresend path"}   # these start inside existing maps
+INSIDE_PATHS = {"the Saltwood path", "the shore path"}   # these start inside existing maps
 
 TOWNS = [  # (name, world point, kind): each well inside one 160 m map
     ("Aldermouth", (-265, -100), "city"),
@@ -291,7 +291,7 @@ for name, outline in LAKES:
     grown = [(x, y) for x, y in sm]
     bd.polygon(PL(grown), fill=255)
     bd.line(PL(grown + grown[:1]), fill=255, width=12 * K)
-# reeds in Reedmere (the sketch hatched it)
+# reeds in Wend Lake (the sketch hatched it)
 reed = smooth(LAKES[2][1], closed=True)
 rm = Image.new("L", (W, H), 0)
 ImageDraw.Draw(rm).polygon(PL(reed), fill=255)
@@ -586,7 +586,7 @@ for name, spt, kind in TOWNS:
         sub = {"Hillcrest": "hill town", "Ashford": "market town at the Wend ford", "Gullhaven": "fishing village"}[name]
         label(sub, (c[0], c[1] + 52 * K), font(SERIF_I, 14 * K))
 
-# the hamlet on Grey Mere's shore in Ashford Vale (a change to vale_01): one house and a jetty
+# the hamlet on Grey Lake's shore in Ashford Vale (a change to vale_01): one house and a jetty
 HAMLET = [(24, 46)]
 j0, j1 = P(wd([(13, 61)])[0]), P(wd([(1, 61)])[0])
 d.line([j0, j1], fill=(70, 50, 34), width=int(4 * K))
@@ -595,7 +595,7 @@ for hx, hy in sorted(HAMLET, key=lambda p: p[0] + p[1]):
     q = P(wd([(hx, hy)])[0])
     house(q[0], q[1], int(1.3 * K))
 hq = P(wd([(22, 62)])[0])
-label("Meresend", (hq[0] - 52 * K, hq[1] + 20 * K), font(SERIF_B, 17 * K))
+label("Grey Lake shore", (hq[0] - 52 * K, hq[1] + 20 * K), font(SERIF_B, 17 * K))
 
 # existing towns
 mb = P(wd([(88, 203)])[0])
@@ -651,9 +651,9 @@ f_w = font(SERIF_I, 16 * K)
 for name, outline in LAKES:
     cx = sum(p[0] for p in outline) / len(outline)
     cy = sum(p[1] for p in outline) / len(outline)
-    off = {"Grey Mere": (-60, -14), "Cold Tarn": (38, 14), "Glasswater": (0, -30), "Reedmere": (34, 50)}[name]
+    off = {"Grey Lake": (-60, -14), "Cold Tarn": (38, 14), "Glasswater": (0, -30), "Wend Lake": (34, 50)}[name]
     label(name, P((cx + off[0], cy + off[1])), f_w, fill=(214, 238, 255), stroke=(20, 50, 80))
-for name, pos in [("the Alder", (650, 465)), ("the Wend", (1440, 1050)), ("the Wend", (1060, 750)), ("the Grey", (330, 625))]:
+for name, pos in [("Alder River", (650, 465)), ("Wend River", (1440, 1050)), ("Wend River", (1060, 750)), ("Grey River", (330, 625))]:
     label(name, P(sk([pos])[0]), f_w, fill=(214, 238, 255), stroke=(20, 50, 80))
 f_r = font(SERIF_I, 13 * K)
 for name, pos in [("the North Road", (650, 340)), ("the Hill Road", (1520, 470)), ("the Pass", (965, 530)),
@@ -726,9 +726,9 @@ y += 6 * K
 
 ptext("Places", f_h)
 for t in [
-    "Aldermouth: the city, a walled port where the Alder meets the sea",
+    "Aldermouth: the city, a walled port where the Alder River meets the sea",
     "Hillcrest: a hill town on the downs, end of the North Road",
-    "Ashford: market town by Reedmere, where the roads meet at the ford",
+    "Ashford: market town by Wend Lake, where the roads meet at the ford",
     "Gullhaven: fishing village in a cove at the end of the Salt Road",
     "Millbrook (built), Greystone clearing (built, village site)",
 ]:
@@ -740,19 +740,19 @@ for n, (_, sug) in enumerate(DANGER, 1):
 y += 14 * K
 ptext("Changes to the existing maps", f_h)
 for t in [
-    "1  Ashford Vale's sea coast becomes the shore of Grey Mere, a lake",
-    "    under the Greyfells that drains west to the sea by the Grey.",
-    "2  Millbrook: the sketch has a pond at the Mill Brook's head.",
+    "1  Ashford Vale's sea coast becomes the shore of Grey Lake, a lake",
+    "    under the Greyfells that drains west to the sea by the Grey River.",
+    "2  Millbrook: the sketch has a pond at the head of Millbrook Creek.",
     "3  Ashford Vale: coming from the east the road bends south at",
     "    the bridge into the lane to Millbrook (no crossroads). Its",
-    "    west end narrows to a footpath down to Meresend.",
+    "    west end narrows to a footpath down to the shore of Grey Lake.",
     "4  Greystone Pines: the old road runs on from the clearing over",
     "    the ne edge to Ashford, where the Salt Road turns south.",
     "5  Greystone Pines: Pine Marsh grows south out of the map into a",
     "    wide swamp (dashed). The road keeps north of it.",
     "6  Millbrook: a footpath leaves the square south-east, under",
     "    Pine Marsh and through the Saltwood to Gullhaven.",
-    "7  Ashford Vale: Meresend on Grey Mere's shore, with a jetty:",
+    "7  Ashford Vale: a cottage on Grey Lake's shore, with a jetty:",
     "    a fisher family, a shipwright and a fish smoker.",
 ]:
     ptext(t, f_t)
@@ -774,7 +774,7 @@ data = {
     "cells": [{k: v for k, v in c.items() if k != "q"} for c in cells],
     "towns": {n: {"at": list(p), "kind": k} for n, p, k in TOWNS},
     "paths": [{"name": n, "points": wround(p), "width": w} for n, p, w in PATHS],
-    "hamlet": {"name": "Meresend", "houses": HAMLET, "jetty": [[13, 61], [1, 61]]},
+    "hamlet": {"name": "the shore of Grey Lake", "houses": HAMLET, "jetty": [[13, 61], [1, 61]]},
     "danger": [{"id": f"D{n}", "at": wround(sk([p]))[0], "idea": s} for n, (p, s) in enumerate(DANGER, 1)],
     "regions": [{"kind": k, "name": n, "outline": wround(o)} for k, n, o in REGIONS],
     "lakes": [{"name": n, "outline": wround(o)} for n, o in LAKES],

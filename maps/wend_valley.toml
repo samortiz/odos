@@ -54,7 +54,7 @@ scatter = "eastwold"
 [[spawn]]
 kind = "red_deer_hind"
 count = 3
-at = [113.6, 139.6]
+at = [46.3, 139.6]
 spread = 4
 
 [[spawn]]
@@ -62,38 +62,280 @@ kind = "red_deer_stag"
 at = [146.6, 17.7]
 spread = 1
 
-[[spawn]]                       # on the Wend
+[[spawn]]                       # on the Wend River
 kind = "river_otter"
 count = 2
-at = [10.2, 111.4]
+at = [146.3, 121.4]
 spread = 3
 
 [[spawn]]
 kind = "mire_toad"
 count = 2
-at = [41.3, 11.1]
+at = [12.5, 9.8]
 spread = 3
 
 [[spawn]]                       # wolves down out of the Eastwold
 kind = "wolf"
 count = 3
-at = [109.5, 67.4]
+at = [15.5, 85.5]
 spread = 3
 pack = "wend_wolves"
 
 [[spawn]]
 kind = "wild_boar"
 count = 3
-at = [143.5, 92.9]
+at = [125.6, 69.4]
 spread = 3
 
 [[spawn]]
 kind = "red_fox"
-at = [56.3, 148.3]
+at = [79.3, 99.3]
 spread = 1
 
 [[spawn]]
 kind = "brown_hare"
 count = 2
-at = [72.6, 101.6]
+at = [102.6, 149.3]
 spread = 8
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [14.3, 122.6]
+spread = 4
+
+[[spawn]]                       # on the Wend River
+kind = "duck"
+count = 4
+at = [113.7, 108.5]
+spread = 4
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [143.5, 89.5]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [130.5, 84.6]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [114.1, 31.4]
+spread = 10
+
+[[spawn]]
+kind = "duck"
+count = 3
+at = [61.5, 46.5]
+spread = 3
+
+[[spawn]]
+kind = "river_otter"
+count = 2
+at = [28.5, 73.5]
+spread = 3
+
+[[spawn]]
+kind = "duck"
+count = 3
+at = [81.5, 19.5]
+spread = 3
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [105.5, 107.5]
+spread = 10
+
+[[spawn]]
+kind = "red_fox"
+at = [39.5, 119.5]
+spread = 1
+
+[[spawn]]
+kind = "river_otter"
+count = 2
+at = [83.5, 70.5]
+spread = 3
+
+[[spawn]]
+kind = "river_otter"
+count = 2
+at = [18.5, 42.5]
+spread = 3
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [82.5, 131.5]
+spread = 2.5
+pack = "wend_valley_fill7"
+
+[[spawn]]
+kind = "mire_toad"
+count = 2
+at = [50.5, 17.5]
+spread = 6
+pack = "wend_valley_fill8"
+
+[[spawn]]
+kind = "duck"
+count = 3
+at = [56.5, 78.5]
+spread = 3
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [143.5, 45.5]
+spread = 3
+pack = "wend_valley_fill10"
+
+[[spawn]]
+kind = "wisp"
+count = 2
+at = [91.5, 44.5]
+spread = 8
+pack = "wend_valley_fill11"
+
+[[spawn]]
+kind = "heron"
+at = [55.3, 103.5]
+spread = 1
+
+[[spawn]]                       # beavers damming the Wend River
+kind = "beaver"
+count = 2
+at = [63.1, 124.6]
+spread = 4
+
+[[spawn]]
+kind = "giant_leech"
+at = [13.4, 54.8]
+spread = 4
+
+[[spawn]]
+kind = "giant_leech"
+at = [57, 1.4]
+spread = 4
+
+[[spawn]]
+kind = "giant_leech"
+at = [76.3, 43.1]
+spread = 3.1
+
+[[spawn]]
+kind = "giant_leech"
+at = [43.1, 32.3]
+spread = 3
+
+[[spawn]]
+kind = "giant_leech"
+at = [28.1, 2.6]
+spread = 2.9
+
+[[spawn]]
+kind = "giant_leech"
+at = [94.2, 32.3]
+spread = 2.7
+
+[[spawn]]
+kind = "giant_leech"
+at = [19.6, 26.8]
+spread = 2.4
+
+[[spawn]]
+kind = "giant_leech"
+at = [22.1, 40.8]
+spread = 2.3
+
+[[spawn]]
+kind = "giant_leech"
+at = [61, 84]
+spread = 2.1
+
+[[spawn]]
+kind = "giant_leech"
+at = [82.7, 61]
+spread = 2
+
+[[spawn]]
+kind = "giant_leech"
+at = [101.7, 12.4]
+spread = 2
+
+[[spawn]]
+kind = "giant_leech"
+at = [1.9, 36.8]
+spread = 1.9
+
+[[spawn]]
+kind = "giant_leech"
+at = [47.8, 74]
+spread = 1.9
+
+[[spawn]]
+kind = "giant_leech"
+at = [6.6, 69.5]
+spread = 1.5
+
+[[spawn]]
+kind = "giant_leech"
+at = [92.7, 14.6]
+spread = 1.4
+
+[[spawn]]
+kind = "giant_leech"
+at = [98.7, 0.1]
+spread = 1.2
+
+[[spawn]]
+kind = "giant_leech"
+at = [6.6, 2.4]
+spread = 1.2
+
+[[spawn]]
+kind = "giant_leech"
+at = [1.1, 49.3]
+spread = 1.2
+
+[[spawn]]
+kind = "giant_leech"
+at = [27.3, 15.6]
+spread = 1
+
+[[spawn]]
+kind = "giant_leech"
+at = [99.2, 51]
+spread = 1
+
+[[spawn]]
+kind = "giant_leech"
+at = [78.3, 81.2]
+spread = 1.6
+
+[[spawn]]
+kind = "giant_rat"
+at = [39.6, 97.9]
+spread = 2
+
+[[spawn]]
+kind = "giant_rat"
+count = 2
+at = [40.7, 54.3]
+spread = 2
+
+[[spawn]]
+kind = "giant_rat"
+at = [59.3, 28.7]
+spread = 2
+
+[[spawn]]
+kind = "giant_rat"
+count = 2
+at = [65.6, 14.2]
+spread = 2

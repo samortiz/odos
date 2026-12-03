@@ -9,12 +9,12 @@ start = [45.8, 60.9]
 
 [edges]
 nw = { border = "forest" }      # across: wend_valley, vale_02
-se = { border = "forest" }      # across: reedmere, sallows
+se = { border = "forest" }      # across: wend_lake, sallows
 ne = { border = "forest" }      # across: eastwold_south
 sw = { border = "forest" }      # across: gullhaven_downs_north
 
 [[lake]]
-name = "Reedmere"
+name = "Wend Lake"
 outline = [[49.8, 100.2], [56.3, 106.6], [105, 142], [120.9, 165.8], [132.7, 176], [176, 176], [176, 116.5], [165.5, 112.3], [131.9, 102.8], [99.6, 96.7], [75.2, 95.2], [59, 95.6], [50, 98]]
 depth = 1.8
 
@@ -104,12 +104,12 @@ at = [120.0, 35.0]
 facing = "sw"
 door = { to = "int_ash_butcher" }
 
-[[place]]                       # Ealdred the reeve's house
-id = "ash_reeve"
+[[place]]                       # Ealdred the mayor's house
+id = "ash_mayor"
 asset = "str_014"
 at = [48.2, 10.0]
 facing = "se"
-door = { to = "int_ash_reeve" }
+door = { to = "int_ash_mayor" }
 
 [[place]]                       # Oswy the carter's
 id = "ash_carter"
@@ -277,7 +277,7 @@ label = "on the dock"
 [[spot]]
 name = "reeds"
 at = [88, 93]
-label = "cutting reed by the mere"
+label = "cutting reed by the lake"
 
 [[spot]]
 name = "eel_traps"
@@ -322,10 +322,10 @@ label = "at her door"
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
 
-[[spawn]]                       # on Reedmere below the town
+[[spawn]]                       # on Wend Lake below the town
 kind = "duck"
 count = 3
-at = [106.9, 91.5]
+at = [103.9, 91.5]
 spread = 3
 
 [[spawn]]                       # the town's hens, about Ford Lane
@@ -365,3 +365,101 @@ kind = "pig"
 count = 2
 at = [118, 60]
 spread = 2
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [45.5, 114.5]
+spread = 2.5
+pack = "ashford_fill0"
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [85.5, 130.5]
+spread = 3
+pack = "ashford_fill1"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [86.7, 131.3]
+spread = 2
+pack = "ashford_fill1"
+
+[[spawn]]
+kind = "adder"
+at = [29.5, 74.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [25.5, 35.5]
+spread = 10
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [20.5, 138.5]
+spread = 3
+pack = "ashford_fill4"
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [139.5, 101.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [142.5, 17.5]
+spread = 4
+
+[[spawn]]
+kind = "red_fox"
+at = [109.5, 16.5]
+spread = 1
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [16.5, 102.5]
+spread = 3
+pack = "ashford_fill8"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [17.7, 103.3]
+spread = 2
+pack = "ashford_fill8"
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [55.5, 143.5]
+spread = 2.5
+pack = "ashford_fill9"
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [145.5, 74.5]
+spread = 3
+pack = "ashford_fill10"
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [106.5, 147.5]
+spread = 8
+
+[[spawn]]
+kind = "badger"
+at = [12.5, 12.5]
+spread = 1
+
+[[spawn]]
+kind = "heron"
+at = [73.6, 90.4]
+spread = 1

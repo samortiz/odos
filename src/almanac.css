@@ -55,6 +55,7 @@
 #almanac li { margin: 2px 0; }
 #almanac li.it { list-style: none; margin-left: -18px; display: flex; align-items: center; gap: 6px; }
 #almanac li.it svg { width: 20px; height: 20px; flex: 0 0 20px; }
+#almanac table.kv td svg { width: 18px; height: 18px; vertical-align: -4px; }
 #almanac li .pr { margin-left: auto; padding-right: 8px; }
 #almanac .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 #almanac.narrow .two { grid-template-columns: 1fr; }
@@ -113,6 +114,10 @@
   border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
 }
 #almanac figure.plant figcaption { font-size: 12px; color: var(--ink); }
+#almanac figure.plant[data-go] { cursor: pointer; }
+#almanac figure.plant[data-go]:hover canvas { border-color: var(--gold); }
+#almanac figure.plant[data-go]:hover figcaption { color: var(--gold); }
+#almanac .detail canvas.big.plantpic { width: 110px; height: 110px; background: radial-gradient(ellipse at 50% 85%, #2e3a22, #141a0e 70%); }
 
 /* The hotbar's squares on a spell's or a potion's page: click one to put it there. */
 #almanac .hbrow { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
@@ -129,9 +134,29 @@
 #almanac .qbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#b89a50, #7a6030); }
 #almanac .qbar.ready i { background: linear-gradient(#8fcf6a, #4f8a34); }
 #almanac .qbar span { position: relative; display: block; text-align: center; font: 11px/16px monospace; color: #f4ead0; }
-#almanac ul.day li.wheremap { padding: 4px 4px 8px; }
-#almanac ul.day li.wheremap canvas.mapat {
+#almanac .wheremap { padding: 4px 4px 8px; list-style: none; }
+#almanac .wheremap .mapwrap { position: relative; max-width: 460px; }
+#almanac .wheremap .zoom { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; }
+#almanac .wheremap .zoom a {
+  display: block; width: 22px; height: 22px; text-align: center; font: bold 16px/21px serif; cursor: pointer;
+  color: #f3ead0; background: #1c1a10d0; border: 1px solid #7a5a38; border-radius: 4px; text-decoration: none;
+}
+#almanac .wheremap .zoom a:hover { color: var(--gold); border-color: var(--gold); }
+#almanac .wheremap canvas.mapat {
   display: block; width: 100%; max-width: 460px; height: 240px;
   border: 1px solid #7a5a38; border-radius: 6px; box-shadow: inset 0 2px 6px #0009;
 }
-#almanac ul.day a.on { color: var(--gold); border-bottom-color: var(--gold); }
+/* A place: opens a small map of it. */
+#almanac a[data-where] { color: #b9d38e; border-bottom-color: #b9d38e60; }
+#almanac a[data-where].on, #almanac a[data-where]:hover { color: var(--gold); border-bottom-color: var(--gold); }
+#almanac a.qbtn { display: inline-block; padding: 3px 10px; border: 1px solid #7a5a38; border-radius: 4px; color: var(--gold); cursor: pointer; }
+#almanac a.qbtn:hover { background: #7a5a3840; }
+#almanac a.qbtn.quiet { border-color: #4a4034; color: var(--dim); }
+#almanac a.qbtn.quiet:hover { color: #e0846f; border-color: #8a3a2c; }
+
+/* The book's Quests page: the almanac's quest view on its own, without the almanac's tabs. */
+#almanac.questview nav { display: none; }
+#almanac.questview .cols { margin-top: 6px; }
+
+/* A worn thing's magic (gear.ts), in its stats. */
+.stats .magic { color: #c4a8ff; }

@@ -37,6 +37,7 @@
 #           prp_070 fallen branch prp_071 sticks (both painted into the ground)
 #           prp_115 great log (5-6 m)  prp_116 fallen oak (7-8 m, crown and roots)
 #           prp_117 fallen pine (7-9 m)
+#   Dens:   prp_118 forest den  prp_119 grass den  prp_164 rock den (animals bolt into them)
 #   Young:  prp_063 birch saplings  prp_064 young thicket  prp_065 young spruces
 #   Plants: prp_082 summer grass  prp_083 dry grass  prp_084 wild oats  prp_085 fescue
 #           prp_086 tussock grass  prp_087 short grass  prp_088 dandelions  prp_089 plantain
@@ -99,6 +100,7 @@ items = [
   { asset = "prp_094", per_100m2 = 1.5, patch = 6 },
   { asset = "prp_098", per_100m2 = 1.5, patch = 7 },
   { asset = "prp_099", per_100m2 = 1, patch = 7 },
+  { asset = "prp_119", per_100m2 = 0.01, spacing = 12 },   # a grass den now and then (src/defs.ts, DENS)
 ]
 
 [rules.oak_wood]
@@ -148,6 +150,7 @@ items = [
   { asset = "prp_102", per_100m2 = 0.8, patch = 5 },
   { asset = "prp_103", per_100m2 = 0.15 },
   { asset = "prp_127", per_100m2 = 2, patch = 6 },               # ramsons: oak woods only
+  { asset = "prp_118", per_100m2 = 0.012, spacing = 12 },   # a forest den now and then (src/defs.ts, DENS)
 ]
 
 [rules.pine_wood]
@@ -184,6 +187,7 @@ items = [
   { asset = "prp_103", per_100m2 = 0.2 },
   { asset = "prp_083", per_100m2 = 3, patch = 5 },
   { asset = "prp_128", per_100m2 = 0.5, patch = 6 },             # chanterelles: pine woods only
+  { asset = "prp_118", per_100m2 = 0.012, spacing = 12 },   # a forest den now and then (src/defs.ts, DENS)
 ]
 
 [rules.rocky]
@@ -203,6 +207,7 @@ items = [
   { asset = "prp_083", per_100m2 = 6, patch = 5 },
   { asset = "prp_085", per_100m2 = 4, patch = 5 },
   { asset = "prp_136", per_100m2 = 4, patch = 5 },             # stonecrop: rocky ground only
+  { asset = "prp_164", per_100m2 = 0.02, spacing = 12 },   # a rock den among the boulders (src/defs.ts, DENS)
 ]
 
 [rules.clearing]
@@ -285,6 +290,7 @@ items = [
   { asset = "prp_103", per_100m2 = 0.3 },
   { asset = "prp_100", per_100m2 = 2, patch = 6 },
   { asset = "prp_129", per_100m2 = 4, patch = 4 },               # lily of the valley: birch woods only
+  { asset = "prp_118", per_100m2 = 0.012, spacing = 12 },   # a forest den now and then (src/defs.ts, DENS)
 ]
 
 [rules.mixed_wood]          # everything in the lowland wood together, none dominant
@@ -337,6 +343,7 @@ items = [
   { asset = "prp_101", per_100m2 = 2 },
   { asset = "prp_102", per_100m2 = 0.8, patch = 5 },
   { asset = "prp_103", per_100m2 = 0.15 },
+  { asset = "prp_118", per_100m2 = 0.012, spacing = 12 },   # a forest den now and then (src/defs.ts, DENS)
 ]
 
 # ---- open country beyond the vale (the island's wider maps) ---------------------------------
@@ -366,6 +373,7 @@ items = [
   { asset = "prp_087", per_100m2 = 6, patch = 6 },
   { asset = "prp_095", per_100m2 = 2, patch = 8 },
   { asset = "prp_130", per_100m2 = 1.5, patch = 7 },             # cowslips: parkland only
+  { asset = "prp_119", per_100m2 = 0.008, spacing = 12 },   # a grass den now and then (src/defs.ts, DENS)
 ]
 
 [rules.downs]               # open chalk downs: short turf, gorse and juniper, few trees
@@ -385,6 +393,7 @@ items = [
   { asset = "prp_079", per_100m2 = 1.5, patch = 7 },
   { asset = "prp_036", per_100m2 = 2, patch = 8 },
   { asset = "prp_131", per_100m2 = 1.2, patch = 6 },             # wild thyme: downs only
+  { asset = "prp_119", per_100m2 = 0.01, spacing = 12 },   # a grass den now and then (src/defs.ts, DENS)
 ]
 
 [rules.crops]               # a sown field round Aldermouth: oats standing thick, poppies at the edges
@@ -481,11 +490,28 @@ items = [
   { asset = "prp_135", per_100m2 = 1, patch = 4, water = [0.2, 3] },    # sundew: swamps only
 ]
 
-[rules.shore]               # the sea's edge: sea kale on the shingle, samphire at the tide line
-edge = true
+[rules.beach]               # wide sand above the tide: marram tussocks, a few boulders, sea holly
+items = [
+  { asset = "prp_157", per_100m2 = 0.25, spacing = 4, patch = 12 },   # sea boulders
+  { asset = "prp_086", per_100m2 = 3, patch = 6 },                     # tussock grass, as marram
+  { asset = "prp_083", per_100m2 = 2, patch = 5 },                     # dry grass
+  { asset = "prp_002", per_100m2 = 3 },                                # small stones
+  { asset = "prp_161", per_100m2 = 0.5, patch = 6 },                   # wrack blown up the beach
+  { asset = "prp_163", per_100m2 = 0.4, patch = 6 },                   # sea holly
+]
+
+[rules.shore]               # the sea's edge: rocks on the sand and out in the shallows, shellfish
+edge = true                 # and wrack at the tide line, sea kale, sea beet and sea holly above it
 items = [
   { asset = "prp_140", per_100m2 = 4, patch = 4, water = [-0.2, 1] },
   { asset = "prp_139", per_100m2 = 1.5, patch = 5, water = [2, 6] },
+  { asset = "prp_158", per_100m2 = 1.2, spacing = 3, patch = 10, water = [-3, 1.5], depth_max = 1.0 },  # barnacled rocks: mussels, periwinkles
+  { asset = "prp_157", per_100m2 = 0.7, spacing = 4, patch = 14, water = [-4, 5], depth_max = 1.5 },     # bare sea boulders, some out in the water
+  { asset = "prp_159", per_100m2 = 5, patch = 5, water = [-1.2, 0.6], depth_max = 0.5 },    # mussel beds
+  { asset = "prp_160", per_100m2 = 4, patch = 6, water = [-0.3, 2.5] },                  # clam beds in the wet sand
+  { asset = "prp_161", per_100m2 = 3, patch = 6, water = [0.3, 3] },                    # bladderwrack on the strand line
+  { asset = "prp_162", per_100m2 = 1, patch = 5, water = [2.5, 6] },                        # sea beet on the shingle
+  { asset = "prp_163", per_100m2 = 0.6, patch = 6, water = [3.5, 6] },                      # sea holly in the dunes
 ]
 
 [rules.town]                # yards and squares in a town: trodden, a few weeds, no trees or bushes
@@ -527,21 +553,41 @@ items = [
   { asset = "str_005", per_100m2 = 2.5, spacing = 6 },
   { asset = "str_008", per_100m2 = 2.0, spacing = 5 },
   { asset = "str_010", per_100m2 = 1.0, spacing = 6 },
-  { asset = "str_007", per_100m2 = 3, spacing = 3 },
-  { asset = "prp_003", per_100m2 = 2, spacing = 1.8 },
-  { asset = "prp_002", per_100m2 = 8 },
+  { asset = "str_007", per_100m2 = 4.5, spacing = 2.6 },
+  { asset = "prp_003", per_100m2 = 5, spacing = 1.6 },
+  { asset = "prp_076", per_100m2 = 0.8, spacing = 1.6 },
+  { asset = "prp_002", per_100m2 = 12 },
+  { asset = "prp_138", per_100m2 = 0.4, patch = 6 },             # roseroot, on the open scree at a range's foot
 ]
 
-# The rim of a range, where it meets open ground: fells and outcrops, and boulders between
-# them, so its foot is lined with rock.
+# The blocked ground just behind a range's wall (the wall itself is laid by the compiler):
+# outcrops, crags and fells close behind it, and boulders and juniper heaped between them,
+# so the wall reads as the front of a jumble of rock rather than a line on bare scree.
 [rules.mountains_edge]
 items = [
-  { asset = "str_010", per_100m2 = 1.2, spacing = 5 },
-  { asset = "str_008", per_100m2 = 0.8, spacing = 5 },
-  { asset = "str_007", per_100m2 = 5, spacing = 2.5 },
-  { asset = "prp_003", per_100m2 = 26, spacing = 1.2 },
-  { asset = "prp_076", per_100m2 = 4, spacing = 1.5 },
-  { asset = "prp_002", per_100m2 = 15 },
+  { asset = "str_010", per_100m2 = 2.5, spacing = 3.5 },
+  { asset = "str_008", per_100m2 = 2.5, spacing = 3.5 },
+  { asset = "str_007", per_100m2 = 10, spacing = 1.8 },
+  { asset = "prp_003", per_100m2 = 40, spacing = 1.0 },
+  { asset = "prp_076", per_100m2 = 6, spacing = 1.3 },
+  { asset = "prp_055", per_100m2 = 1.5, spacing = 1.5 },
+  { asset = "prp_002", per_100m2 = 20 },
+]
+
+# The rest of a range's blocked ground, out of reach behind the wall: packed with peaks of
+# every size, smaller ones filling between the great ones, and boulders between those, so
+# no bare scree shows behind the wall.
+[rules.mountains_massif]
+items = [
+  { asset = "str_011", per_100m2 = 1.5, spacing = 7 },
+  { asset = "str_009", per_100m2 = 1.2, spacing = 6 },
+  { asset = "str_005", per_100m2 = 3, spacing = 4.5 },
+  { asset = "str_010", per_100m2 = 3, spacing = 3.5 },
+  { asset = "str_008", per_100m2 = 3, spacing = 3.5 },
+  { asset = "str_007", per_100m2 = 10, spacing = 1.8 },
+  { asset = "prp_003", per_100m2 = 30, spacing = 1.0 },
+  { asset = "prp_076", per_100m2 = 3, spacing = 1.3 },
+  { asset = "prp_002", per_100m2 = 20 },
 ]
 
 [rules.rocky_foot]
@@ -555,6 +601,7 @@ items = [
   { asset = "prp_083", per_100m2 = 4, patch = 5 },
   { asset = "prp_137", per_100m2 = 1, patch = 6 },               # harebells: the mountains' foot only
   { asset = "prp_138", per_100m2 = 0.3, patch = 6 },             # roseroot: the mountains' foot only
+  { asset = "prp_164", per_100m2 = 0.015, spacing = 12 },   # a rock den among the boulders (src/defs.ts, DENS)
 ]
 
 # ---- named places ----------------------------------------------------------------------------

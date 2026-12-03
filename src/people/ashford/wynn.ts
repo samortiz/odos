@@ -1,5 +1,5 @@
 // Wynn, Ordric the thatcher's wife (int_ash_thatcher): makes rush lights and baskets from the
-// mere's rushes, and sells them in the market.
+// lake's rushes, and sells them in the market.
 
 import type { PersonDef } from "../../talk";
 
@@ -16,7 +16,7 @@ export const wynn: PersonDef = {
     { from: 21, at: "int_ash_thatcher/wynn_bed", sleep: true },
   ],
   asleep: ["...over, under, over..."],
-  gifts: { love: ["mead"], like: ["@flowers", "@food"], dislike: ["@meat"], hint: "a little mead, of an evening." },
+  gifts: { love: ["flask_of_mead"], like: ["@flowers", "@food"], dislike: ["@meat"], hint: "a little mead, of an evening." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

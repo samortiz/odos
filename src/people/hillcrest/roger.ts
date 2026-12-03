@@ -4,8 +4,8 @@
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
 
-const MEAT = ["hare_meat", "fowl", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
-const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "fleece", "cowhide", "goatskin", "badger_pelt", "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt"];
+const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "goatskin", "badger_pelt", "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 
 export const roger: PersonDef = {
@@ -18,7 +18,7 @@ export const roger: PersonDef = {
     { from: 12, at: "int_hill_butcher/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_hill_butcher/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_hill_inn/middle_table", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_hill_butcher/roger_bed", sleep: true },
+    { from: 21, at: "int_hill_butcher_upper/roger_bed", sleep: true },
   ],
   asleep: ["...a leg of mutton... a shoulder..."],
   shop: {
@@ -26,7 +26,7 @@ export const roger: PersonDef = {
     kinds: ["meat", "hides"],
     say: ["Downs mutton, best on the island. And I'll buy what you've hunted, if it's cleanly done."],
     markup: 0.8,
-    sells: [{ item: "mutton" }, { item: "beef" }, { item: "fowl" }, { item: "dried_meat" }],
+    sells: [{ item: "mutton" }, { item: "beef" }, { item: "dressed_fowl" }, { item: "dried_meat" }],
     buys: [...buys(graded(MEAT), 0.75), ...buys(graded(HIDES), 0.65)],
   },
   gifts: { love: ["prime_mutton", "prime_venison"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "a prime cut, well butchered." },

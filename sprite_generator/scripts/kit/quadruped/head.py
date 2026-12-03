@@ -34,9 +34,11 @@ def part_beast_face(beast, spec):
             centre = (side * hr * 0.5, -hr * 0.45, hr * 0.62)
             size = hr * 0.24 * bulge
             b.ball(head, centre, (size, size, size), spec.get("eye", "eye"))
-            # a horizontal pupil on the eye's outer front
-            b.ball(head, (centre[0] + side * size * 0.35, centre[1] - size * 0.75, centre[2] + size * 0.05),
-                   (size * 0.42, size * 0.3, size * 0.16), "ink")
+            # a horizontal pupil on the eye's outer front, standing just proud of it so it
+            # shows as a dark bar from the front and the side
+            out = Vector((side * 0.45, -0.85, 0.12)).normalized() * size * 0.88
+            b.ball(head, (centre[0] + out.x, centre[1] + out.y, centre[2] + out.z),
+                   (size * 0.5, size * 0.3, size * 0.2), "ink", (0, 0, side * math.radians(-28)))
             continue
         b.ball(head, (side * hr * 0.4, -hr * 0.86, hr * 0.32), (hr * 0.2, hr * 0.12, hr * 0.15),
                spec.get("eye", "eye"))
@@ -51,6 +53,19 @@ def part_beast_face(beast, spec):
             cone(b, beast.joints["jaw"], (side * hr * 0.15, -snout * 0.7, 0.03), hr * 0.05, 0.002,
                  hr * 0.14, spec["teeth"])
 
+
+
+@part("incisors")
+def part_incisors(beast, spec):
+    """A rodent's two long front teeth, side by side under the upper lip (a beaver's are
+    orange). size scales them."""
+    b, m = beast.b, beast.body
+    head, hr = beast.joints["head"], m["head_radius"]
+    tip = beast.snout_tip
+    k = spec.get("size", 1.0)
+    for side in (-1, 1):
+        b.box(head, (side * hr * 0.075 * k, tip.y + 0.012, tip.z - 0.035 - hr * 0.12 * k),
+              (hr * 0.07 * k, hr * 0.04 * k, hr * 0.16 * k), spec.get("material", "teeth"))
 
 
 @part("beast_ears", materials=['inner'])

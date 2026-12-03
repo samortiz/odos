@@ -21,13 +21,13 @@ yaw = 0
 [[place]]
 id = "hereward_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1, 3.6]
 yaw = 0
 
 [[place]]
 id = "edwy_bed"
 asset = "prp_019"
-at = [1.15, 5.5]
+at = [1, 5.2]
 yaw = 0
 
 [[place]]
@@ -39,14 +39,6 @@ yaw = 0
 asset = "prp_018"
 at = [4.6, 3.5]
 yaw = 0
-
-[[place]]                       # rope and tackle
-asset = "prp_024"
-at = [5.6, 0.7]
-
-[[place]]
-asset = "prp_023"
-at = [6.3, 1.6]
 
 [[place]]
 asset = "prp_022"
@@ -71,5 +63,5 @@ label = "at the table"
 [[place]]                       # Hereward's brother Ulf's, when he walks up from Gullhaven
 id = "ulf_bed"
 asset = "prp_019"
-at = [5.9, 5.5]
-yaw = 0
+at = [6.2, 1]
+yaw = 270

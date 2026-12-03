@@ -195,7 +195,7 @@ mode = "strike"
 hold = true
 keys = [[0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]], [1, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
 stance = "combat"
-on = { walk = "walk_armed", run = "run_armed", attack = "shoot", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+on = { walk = "walk_armed", run = "run_armed", attack = "shoot", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed", crouch = "crouch_bow" }
 
 [animation_sets.humanoid_sword.animations.shoot]         # raise the bow, draw, loose, lower
 action = "Sword_Idle"
@@ -323,6 +323,46 @@ action = "Crouch_Fwd_Loop"
 frames = 8
 stance = "sneaking"
 on = { stop = "crouch", walk = "crouch_walk", run = "run", stand = "walk", draw = "draw", hurt = "hurt", die = "death" }
+
+# Stalking with a bow: crouched with it ready, creeping, and loosing without standing up, for
+# hunting. "stalking" counts as armed and as sneaking in the game, which plays these in place
+# of the bow's guard, armed walk and shot while the player is crouched (src/character.ts, STALK).
+[animation_sets.humanoid_sword.animations.crouch_bow]    # crouched, the bow held low at the side
+action = "Crouch_Idle_Loop"
+frames = 6
+mode = "strike"
+hold = true
+keys = [[0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]], [1, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
+stance = "stalking"
+on = { walk = "crouch_bow_walk", attack = "crouch_shoot", stand = "guard", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.crouch_bow_walk]
+action = "Crouch_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "stalking"
+on = { stop = "crouch_bow", walk = "crouch_bow_walk", attack = "crouch_shoot", stand = "walk_armed", run = "run_armed", sheathe = "sheathe", hurt = "hurt_armed", die = "death_armed" }
+
+[animation_sets.humanoid_sword.animations.crouch_shoot]  # the shot, kneeling low: raise, draw, loose, lower
+action = "Crouch_Idle_Loop"
+frames = 12
+mode = "strike"
+loop = false
+hold = true
+duration = 1.2
+keys = [[0.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]],
+        [0.25, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [0.75, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [1.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
+off_keys = [[0.0, [0.25, -0.1, -0.9]],
+            [0.25, [-0.72, -0.88, 0.06]],
+            [0.5, [-0.5, -0.2, 0.2]],
+            [0.58, [-0.5, -0.18, 0.2]],
+            [0.65, [-0.35, 0.1, 0.28]],
+            [1.0, [0.25, -0.1, -0.9]]]
+stance = "stalking"
+next = "crouch_bow"
 
 # The explorer on horseback (chr_033). The game plays the ride states over the horse's own
 # sheet, frame for frame with the horse's idle, walk and run (8 frames each, like these).
@@ -2011,6 +2051,64 @@ stance = "dead"
 
 # A floating light (form floater): idle bobbing, drifting on the move, flaring to strike or
 # cast, guttering out in death.
+# The bog lurker (form lurker): lying spread in the bog, creeping, lashing with its arms,
+# and a grab that flings one arm out and draws its catch in (the game draws the reach).
+[animation_sets.lurker]
+initial = "idle"
+
+[animation_sets.lurker.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", attack = "attack", grab = "grab", lurk = "lurk", hurt = "hurt", die = "death" }
+
+[animation_sets.lurker.animations.lurk]
+action = "lurk"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", walk = "walk", attack = "attack", grab = "grab", hurt = "hurt", die = "death" }
+
+[animation_sets.lurker.animations.walk]
+action = "creep"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", attack = "attack", grab = "grab", hurt = "hurt", die = "death" }
+
+[animation_sets.lurker.animations.attack]
+action = "lash"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.lurker.animations.grab]
+action = "grab"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.lurker.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.lurker.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
 [animation_sets.wisp]
 initial = "idle"
 

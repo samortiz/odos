@@ -34,7 +34,7 @@ export const rafe: PersonDef = {
       main: "bearded_axe", off: "wooden_buckler", head: "leather_helm", body: "leather_jerkin",
       hands: "leather_bracers", legs: "leather_leggings", feet: "riding_boots",
     },
-    bag: [["bread", 2], ["healing_draught", 1]],
+    bag: [["loaf_of_bread", 2], ["healing_potion", 1]],
     wage: WAGE,
     share: 0.2,
     greedy: true,
@@ -59,7 +59,7 @@ export const rafe: PersonDef = {
     },
   },
   gifts: {
-    love: ["dish_roast", "@weapons", "@armour"],
+    love: ["herb_roast_meat", "@weapons", "@armour"],
     like: ["@drink", "@meat"],
     dislike: ["@food", "@fish"],
     refuse: ["@trinkets"],
@@ -101,7 +101,7 @@ export const rafe: PersonDef = {
         options: [
           { text: "I want to hire you.", if: { room: true }, goto: "terms" },
           { text: "I'd hire you, but I've company enough.", if: { room: false }, goto: "full" },
-          { text: "Let me stand you a drink. No hard feelings? (3c)", if: { flag: "left_unhappy", not: "unpaid", coins: 3 }, do: { coins: -3, opinion: 8 }, goto: "drink" },
+          { text: "Let me stand you a drink. No hard feelings?", if: { flag: "left_unhappy", not: "unpaid", coins: 3 }, do: { coins: -3, opinion: 8 }, goto: "drink" },
           { text: "Who have you fought for?", goto: "past" },
           { text: "Farewell." },
         ],
@@ -114,7 +114,7 @@ export const rafe: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       past: {
-        say: "Two barons and a bishop. The bishop paid best and prayed least. Now it's goblin work in the Pines and the odd escort, if the reeve's feeling rich.",
+        say: "Two barons and a bishop. The bishop paid best and prayed least. Now it's goblin work in the Pines and the odd escort, if the mayor's feeling rich.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       full: { say: "Then you don't need me. Come back when you do." },
@@ -124,7 +124,7 @@ export const rafe: PersonDef = {
           "Twelve copper a day, a day up front. A fifth of the coin off anything we kill, on top. I keep what I'm given, and I don't like it taken back. Late with my money and I walk.",
         ],
         options: [
-          { text: "Agreed. Here's your first day. (12c)", if: { opinion: -10, coins: 12, room: true }, do: { coins: -12, join: true, opinion: 2 }, goto: "hired" },
+          { text: "Agreed. Here's your first day.", if: { opinion: -10, coins: 12, room: true }, do: { coins: -12, join: true, opinion: 2 }, goto: "hired" },
           { text: "Not now.", goto: "hub" },
         ],
       },
@@ -132,7 +132,7 @@ export const rafe: PersonDef = {
       debt: {
         say: "You owe me. Twenty copper to settle it, and then we can talk about work.",
         options: [
-          { text: "Here. We're square. (20c)", if: { coins: 20 }, do: { coins: -20, unset: "unpaid", opinion: 15 }, goto: "square" },
+          { text: "Here. We're square.", if: { coins: 20 }, do: { coins: -20, unset: "unpaid", opinion: 15 }, goto: "square" },
           { text: "I haven't got it.", do: { opinion: -2 } },
         ],
       },

@@ -20,7 +20,7 @@ export const bram: PersonDef = {
   ],
   asleep: ["Gerroff my pigs! ...Zzz.", "Hob? That you?"],
   gifts: {
-    love: ["dish_stew", "wolf_pelt", "prime_wolf_pelt"],
+    love: ["hunters_stew", "wolf_pelt", "prime_wolf_pelt"],
     like: ["@drink", "@meat", "@food"],
     dislike: ["@trinkets", "pork", "prime_pork"],
     say: {
@@ -54,7 +54,7 @@ export const bram: PersonDef = {
         options: [{ text: "Fair.", goto: "hub" }, { text: "Farewell." }],
       },
       pigs: {
-        say: "Fine! They're the finest pigs this side of the Ash. Wolves had one last winter, mind. If you're ever in the Pines and see a grey with a torn ear, that's him. I'd give good money for his hide, or any wolf's.",
+        say: "Fine! They're the finest pigs this side of the Ash River. Wolves had one last winter, mind. If you're ever in the Pines and see a grey with a torn ear, that's him. I'd give good money for his hide, or any wolf's.",
         do: { set: "pelts_told", quest: ["pelts", "open"] },
         options: [{ text: "I'll keep an eye out.", goto: "hub" }],
       },
@@ -104,7 +104,7 @@ export const bram: PersonDef = {
         ],
       },
       rats: {
-        say: "Rats. At the midden behind the barn, as big as cats, and bold with it: they're into the pig-feed and they've had two of the Carters' hens. The dog won't go near them since one had her by the nose. Kill me four, and I'll pay. Mind they don't bite you: a rat-bite festers.",
+        say: "Rats. At the midden behind the barn, as big as cats, and bold with it: they're into the pig-feed and they've had two of the Carters' hens. The dog won't go near them since one had her by the nose. Kill me three, and I'll pay. Mind they don't bite you: a rat-bite festers.",
         options: [
           { text: "I'll see to your rats.", do: { quest: ["rats", "kill"] }, goto: "rats_accept" },
           { text: "Rats? Find a cat.", goto: "hub" },
@@ -115,11 +115,11 @@ export const bram: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       rats_remind: {
-        say: "Four of them, at the midden behind the barn. They've had another hen since.",
+        say: "Three of them, at the midden behind the barn. They've had another hen since.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       rats_done: {
-        say: "Four! The sow'll thank you, if I don't. Here: twenty copper, and a bit of meat off my own rafters. You've a strong stomach, I'll say that.",
+        say: "Three! The sow'll thank you, if I don't. Here: twenty copper, and a bit of meat off my own rafters. You've a strong stomach, I'll say that.",
         do: { quest: ["rats", "done"], world: "midden_rats_killed", coins: 20, opinion: 12, xp: 15, give: ["dried_meat", 2] },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },

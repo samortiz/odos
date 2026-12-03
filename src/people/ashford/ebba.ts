@@ -18,7 +18,7 @@ export const ebba: PersonDef = {
     { from: 20, at: "int_ash_ebba/ebba_bed", sleep: true },
   ],
   asleep: ["...a storm coming... I said..."],
-  gifts: { love: ["@berries", "honey_fungus"], like: ["@herbs", "@flowers", "mead"], dislike: ["@weapons"], hint: "something sweet, berries above all, and herbs." },
+  gifts: { love: ["@berries", "honey_fungus"], like: ["@herbs", "@flowers", "flask_of_mead"], dislike: ["@weapons"], hint: "something sweet, berries above all, and herbs." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

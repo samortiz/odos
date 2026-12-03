@@ -15,7 +15,7 @@ export const gunhild: PersonDef = {
     { from: 21, at: "int_hill_shepherd/gunhild_bed", sleep: true },
   ],
   asleep: ["...card it... card it..."],
-  gifts: { love: ["prime_fleece"], like: ["@clothes", "@flowers"], dislike: ["@meat"], hint: "a fine fleece to card." },
+  gifts: { love: ["prime_sheepskin"], like: ["@clothes", "@flowers"], dislike: ["@meat"], hint: "a fine fleece to card." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

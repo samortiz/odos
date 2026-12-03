@@ -1,0 +1,77 @@
+# Ranulf the mayor's house by the square (place hill_mayor): his bed and his wife Emma's, the
+# town's rolls in a chest.
+interior = true
+name = "The Mayor's House"
+size = 7
+seed = 6509
+floor = "floorboards"
+walls = "prp_014"
+start = [5.6, 3.5]
+
+[[door]]
+at = [7, 3.5]
+to = "hillcrest"
+place = "hill_mayor"
+
+[[place]]
+asset = "prp_021"
+at = [1.9, 0.85]
+yaw = 270
+
+[[place]]
+id = "ranulf_bed"
+asset = "prp_019"
+at = [3.6, 1.15]
+yaw = 270
+
+[[place]]
+id = "emma_bed"
+asset = "prp_019"
+at = [5.2, 1.15]
+yaw = 270
+
+[[place]]
+asset = "prp_017"
+at = [2.6, 4.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [3.5, 4.6]
+yaw = 90
+
+[[place]]                       # the town's rolls
+id = "chest"
+asset = "prp_020"
+at = [0.45, 5.6]
+yaw = 0
+
+[[place]]
+asset = "prp_022"
+at = [0.3, 3]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.1, 2.4]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.6, 4.2]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [3.5, 4.2]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "hearth"
+at = [2.1, 2.4]
+face = "sw"
+label = "by the fire"

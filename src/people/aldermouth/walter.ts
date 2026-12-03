@@ -16,9 +16,9 @@ export const walter: PersonDef = {
     { from: 20, at: "int_ald_bakery/walter_bed", sleep: true },
   ],
   asleep: ["...knead... knead..."],
-  shop: { name: "Walter's Bakehouse", kinds: ["bakery"], say: ["White bread, brown bread, pies. City bread."], sells: [{ item: "bread", price: 2 }, { item: "meat_pie", price: 6 }],
+  shop: { name: "Walter's Bakehouse", kinds: ["bakery"], say: ["White bread, brown bread, pies. City bread."], sells: [{ item: "loaf_of_bread", price: 2 }, { item: "mutton_pie", price: 12 }],
     buys: [{ item: "wild_oats", each: 2 }, { item: "hazelnuts", each: 2 }, { item: "blackberries", each: 2 }, ...buys(DISH_IDS, 0.6)] },
-  gifts: { love: ["dish_porridge", "wild_oats"], like: ["@berries"], dislike: ["@hides"], hint: "oats and berries, and sweet porridge he didn't bake." },
+  gifts: { love: ["sweet_porridge", "wild_oats"], like: ["@berries"], dislike: ["@hides"], hint: "oats and berries, and sweet porridge he didn't bake." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

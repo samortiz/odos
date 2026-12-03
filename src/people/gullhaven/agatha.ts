@@ -24,10 +24,13 @@ export const agatha: PersonDef = {
     kinds: ["herbs", "healer"],
     say: ["Salves and simples. And I'll buy what you've picked, if you've picked it right."],
     markup: 0.75,
-    sells: [{ item: "antidote" }, { item: "linen_bandage" }, { item: "healing_draught", opinion: 15 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.6), ...buys(["venom_sac", "toad_skin", "bat_wing", "spider_silk"], 0.6), ...buys(DRAUGHTS, 0.6)],
+    sells: [{ item: "antidote" }, { item: "linen_bandage" }, { item: "healing_potion", opinion: 15 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "scroll_cleanse" }, { item: "scroll_soothe_wounds" }, { item: "scroll_healing_circle", opinion: 15 },
+      { item: "amber_amulet", opinion: 25 }],
+    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.6), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
   },
-  gifts: { love: ["dish_pottage", "@herbs"], like: ["@flowers", "@berries"], dislike: ["@drink"], hint: "anything that grows, and a plain green pottage. She doesn't drink." },
+  gifts: { love: ["green_pottage", "@herbs"], like: ["@flowers", "@berries"], dislike: ["@drink"], hint: "anything that grows, and a plain green pottage. She doesn't drink." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

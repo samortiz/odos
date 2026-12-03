@@ -1,0 +1,19 @@
+# Sea boulder: a wave-worn boulder of the shore, rounder and paler than an inland one, bare of
+# moss. Blocks movement. Stands on the sand and out in the shallows.
+generator = "sea_rock"
+collision_radius = 0.6
+
+[materials]
+stone = "sea_stone"
+crust = "barnacle"
+
+[params]
+size = [1.0, 1.9]
+squash = [0.5, 0.75]
+roughness = [0.12, 0.2]
+facets = 2
+relax = [1, 2]
+smooth_share = [0.4, 0.8]
+sink = 0.2
+crust = 0
+pieces = [1, 2]

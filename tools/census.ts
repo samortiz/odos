@@ -6,7 +6,7 @@
 import type { Landscape } from "../src/landscape";
 import { PEOPLE } from "../src/people";
 import { SHOP_KINDS, type ShopKind } from "../src/shop";
-import { TOWNS } from "../src/towns";
+import { TOWNS, TOWN_WARES } from "../src/towns";
 import { stopsOf } from "../src/schedule";
 
 /** The bed asset (interiors). */
@@ -87,6 +87,12 @@ export function census(maps: Record<string, MapLike>, landscape: Landscape): { e
     }
     const missing = town.needs.filter((k) => !kinds.has(k));
     for (const k of missing) problems.push(`no shop for ${k} (${SHOP_KINDS[k]})`);
+    // Every town sells plain arrows (TOWN_WARES), at a shop whose keeper's day brings them here.
+    for (const item of TOWN_WARES) {
+      const sold = Object.values(PEOPLE).some((p) => p.shop?.sells.some((w) => w.item === item && !w.opinion && !w.if)
+        && stopsOf(p).some((s) => here.has(s.at.split("/")[0])));
+      if (!sold) problems.push(`nobody sells ${item} (every town must)`);
+    }
     const others = [...kinds].filter((k) => !town.needs.includes(k)).length;
     if (town.others && others < town.others) problems.push(`${others} other kinds of shop besides those it needs; it wants ${town.others}`);
     const line = `${town.name}: ${houses.length} buildings (${shut.length} without interiors), ${beds} beds, ${residents.length} residents, shops ${[...kinds].sort().join(", ") || "none"}`;

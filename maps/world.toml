@@ -83,13 +83,13 @@ origin = [160, -240]
 [maps.ashford]
 origin = [320, -160]
 
-[maps.reedmere]
+[maps.wend_lake]
 origin = [480, -240]
 
 [maps.wealds]
 origin = [-320, 0]
 
-[maps.grey_mere]
+[maps.grey_lake]
 origin = [-160, -80]
 
 [maps.vale_01]
@@ -179,11 +179,6 @@ at = [550, 445]
 kind = "town"
 
 [[label]]
-name = "Meresend"
-at = [30, 60]
-kind = "town"
-
-[[label]]
 name = "the Crowns"
 at = [-176, -371]
 
@@ -192,7 +187,7 @@ name = "the Greyspine"
 at = [-90, -230]
 
 [[label]]
-name = "Grey Mere"
+name = "Grey Lake"
 at = [-40, 76]
 kind = "water"
 
@@ -209,7 +204,7 @@ name = "Saltwood"
 at = [330, 365]
 
 [[label]]
-name = "the Reedmere"
+name = "Wend Lake"
 at = [456, -19]
 kind = "water"
 
@@ -241,6 +236,10 @@ at = [-10, -212]
 
 # Woods and fens.
 [[label]]
+name = "Crownwood"
+at = [-67, -463]
+
+[[label]]
 name = "Hollin Wood"
 at = [17, -402]
 
@@ -262,31 +261,31 @@ at = [-154, -53]
 
 # Rivers and the small lakes.
 [[label]]
-name = "the Ash"
+name = "Ash River"
 at = [182, 136]
 kind = "water"
 angle = 40
 
 [[label]]
-name = "the Mill Brook"
-at = [44, 166]
+name = "Millbrook Creek"
+at = [14, 194]
 kind = "water"
-angle = -12
+angle = 20
 
 [[label]]
-name = "the Alder"
+name = "Alder River"
 at = [-202, -110]
 kind = "water"
 angle = 13
 
 [[label]]
-name = "the Wend"
+name = "Wend River"
 at = [245, -124]
 kind = "water"
 angle = 28
 
 [[label]]
-name = "the Grey"
+name = "Grey River"
 at = [-136, 105]
 kind = "water"
 angle = 8
@@ -297,8 +296,13 @@ at = [-112, -122]
 kind = "water"
 
 [[label]]
+name = "Millbrook Lake"
+at = [64, 113]
+kind = "water"
+
+[[label]]
 name = "Cold Tarn"
-at = [78, -262]
+at = [36, -246]
 kind = "water"
 
 # Interiors (cottages, halls, caves) are maps too, but outside the world: they set
@@ -318,14 +322,22 @@ width = 3.5
 ground = "dirt"
 milestones = 80
 
-# the Pass
+# the path north: from the clearing at the top of the Pass, over the Alder River, down to the
+# North Road and on to Aldermouth
 [[road]]
-points = [[-120, -300], [-85, -292], [-60, -275], [-45, -255], [-40, -240], [-30, -225], [-10, -212], [0, -205], [22, -196], [42, -182], [58, -162], [72, -142], [98, -128], [118, -100], [140, -70], [160, -45], [185, -25], [205, -12], [225, -4]]
+points = [[-120, -300], [-85, -292], [-60, -275], [-45, -255], [-40, -240], [-32, -226], [-24, -216]]
 width = 2.5
 ground = "dirt"
 
-# the Salt Road: out of Ashford's square, down the Reedmere's east shore, over the Wend where
-# it leaves the mere, round the south of the Reedmere and the Sallows, and down the downs to
+# the Pass: up from the Old Road by Greystone Pines, through the fen under the Greyspine, to
+# the clearing at its top
+[[road]]
+points = [[-24, -216], [-10, -212], [0, -205], [22, -196], [42, -182], [58, -162], [72, -142], [98, -128], [118, -100], [140, -70], [160, -45], [185, -25], [205, -12], [225, -4]]
+width = 2.5
+ground = "dirt"
+
+# the Salt Road: out of Ashford's square, down Wend Lake's east shore, over the Wend River where
+# it leaves the lake, round the south of Wend Lake and the Sallows, and down the downs to
 # Gullhaven
 [[road]]
 points = [[375, -113], [369, -103], [367.5, -93], [370, -82], [378, -77], [395, -75], [420, -72], [445, -67], [470, -61], [496, -56], [510, -56], [519, -56], [533, -56], [545, -50], [558, -34], [570, -12], [582, 15], [592, 45], [597, 80], [597, 120], [593, 170], [586, 230], [571, 290], [547, 345], [517, 390], [493, 422], [480, 440], [510, 446], [550, 445]]
@@ -356,12 +368,12 @@ milestones = 80
 
 # the Saltwood path, on to Gullhaven where the Salt Road comes in
 [[road]]
-points = [[88, 203], [105, 220], [125, 245], [145, 265], [160, 280], [186, 300], [214, 320], [250, 340], [300, 352], [320, 360], [345, 370], [390, 375], [437, 355], [440, 380], [455, 418], [480, 440]]
+points = [[88, 203], [105, 220], [125, 245], [145, 265], [160, 280], [186, 300], [214, 320], [250, 340], [300, 352], [320, 360], [345, 370], [372, 383], [400, 396], [428, 410], [455, 425], [480, 440]]
 width = 1.2
 ground = "dirt"
 ruts = false
 
-# the Meresend path: from the clearing (and the player's door) straight south to the lane to
+# the shore path: from the clearing (and the player's door) straight south to the lane to
 # Millbrook, just above the stone bridge, so a new player's first road leads to Millbrook
 [[road]]
 points = [[25, 46], [28, 53], [31, 60], [43, 58], [60, 72], [80, 89], [99, 106]]
@@ -369,9 +381,10 @@ width = 1.2
 ground = "dirt"
 ruts = false
 
-# the dragon path
+# the dragon path: west from the clearing at the top of the Pass, down the closed valley to
+# the dragon's gate
 [[road]]
-points = [[-26, -212], [-40, -200], [-55, -214], [-68, -200], [-80, -210], [-90, -205], [-116, -205], [-122, -205]]
+points = [[-24, -216], [-36, -210], [-48, -212], [-58, -207], [-62, -206]]
 width = 1.2
 ground = "dirt"
 ruts = false
@@ -382,63 +395,58 @@ ruts = false
 # The Ash comes down out of Pine Marsh, north-west through the pines, and west into the lake
 # in Ashford Vale.
 [[river]]
-name = "the Ash"
+name = "Ash River"
 points = [[212, 175], [204, 151], [190, 139], [170, 131], [150, 129], [130, 126], [110, 121], [90, 124], [66, 120]]
 width = [3.5, 4, 4, 4.5, 4.5, 4.5, 4.5, 4.5, 5]
 
-# The Mill Brook rises under the mountains above Millbrook, runs across the meadow's north
+# Millbrook Creek rises under the mountains above Millbrook, runs across the meadow's north
 # corner, and down through the wood into the lake. Narrow enough to ford.
 [[river]]
-name = "the Mill Brook"
+name = "Millbrook Creek"
 points = [[4, 196], [16, 194], [28, 190], [38, 182], [44, 172], [47, 160], [51, 150], [54, 140], [56, 129]]
 width = [0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.5, 1.6, 1.8]
 
 [[river]]
-name = "the Alder"
-points = [[62, -266], [40, -275], [15, -280], [0, -282], [-25, -282], [-55, -275], [-80, -266], [-100, -255], [-110, -240], [-108, -220], [-100, -195], [-94, -168]]
+name = "Alder River"
+points = [[31, -251], [22, -262], [12, -272], [0, -280], [-25, -282], [-55, -275], [-80, -266], [-100, -255], [-110, -240], [-108, -220], [-100, -195], [-94, -168]]
 width = [1.6, 1.8, 1.9, 2.1, 2.3, 2.5, 2.6, 2.8, 3, 3.2, 3.3, 3.5]
 
 [[river]]
-name = "the Alder"
+name = "Alder River"
 points = [[-110, -146], [-135, -135], [-160, -125], [-190, -115], [-220, -105], [-245, -95], [-270, -88], [-295, -86], [-310, -88], [-328, -90]]
 width = [4.5, 4.7, 4.8, 5, 5.2, 5.3, 5.5, 5.7, 5.8, 6]
 
 [[river]]
-name = "the Wend"
+name = "Wend River"
 points = [[125, -128], [140, -124], [160, -120], [200, -125], [250, -126], [290, -122], [320, -120], [340, -112], [352, -95], [366, -78], [384, -60]]
 width = [1.2, 1.5, 1.8, 2, 2.3, 2.6, 2.9, 3.2, 3.4, 3.7, 4]
 
 [[river]]
-name = "the Wend"
+name = "Wend River"
 points = [[502, -28], [520, -48], [540, -70], [556, -92], [570, -112], [580, -127]]
 width = [5, 5.2, 5.4, 5.6, 5.8, 6]
 
 [[river]]
-name = "the Grey"
+name = "Grey River"
 points = [[-62, 60], [-90, 70], [-112, 92], [-135, 108], [-160, 118], [-185, 130], [-201, 138]]
 width = [5, 5.2, 5.3, 5.5, 5.7, 5.8, 6]
 
-[[bridge]]                      # the Pass over the Alder, a timber bridge on the way up
+[[bridge]]                      # the path north from the Pass over the Alder River, a timber bridge
 from = [-61.9, -278.8]
 to = [-55.9, -268.4]
 kind = "wood"
 
-[[bridge]]                      # Bridge Street over the Alder, the town's stone bridge
+[[bridge]]                      # Bridge Street over the Alder River, the town's stone bridge
 from = [-261, -96]
 to = [-261, -87]
 kind = "stone"
 
-[[bridge]]                      # the Old Road over the Wend, stone, by Ashford
+[[bridge]]                      # the Old Road over the Wend River, stone, by Ashford
 from = [356.3, -80.9]
 to = [362.3, -91.3]
 kind = "stone"
 
-[[bridge]]                      # the Salt Road over the Wend, where it leaves the Reedmere
+[[bridge]]                      # the Salt Road over the Wend River, where it leaves Wend Lake
 from = [520, -56]
 to = [534, -56]
-kind = "wood"
-
-[[bridge]]                      # the dragon path over the Alder, a plank footbridge
-from = [-109, -205]
-to = [-97, -205]
 kind = "wood"

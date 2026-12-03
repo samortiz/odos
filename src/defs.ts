@@ -51,6 +51,11 @@ export const SHEETS = {
   duck: "chr_020_duck",
   red_deer_hind: "chr_021_red_deer_hind",
   river_otter: "chr_024_river_otter",
+  pheasant: "chr_060_pheasant",
+  heron: "chr_061_grey_heron",
+  beaver: "chr_062_beaver",
+  giant_leech: "chr_063_giant_leech",
+  bog_lurker: "chr_064_bog_lurker",
   riding_horse: "chr_025_riding_horse",
   red_deer_stag: "chr_026_red_deer_stag",
   farmer: "chr_027_farmer",
@@ -121,7 +126,7 @@ export interface HuntDef {
 }
 
 /** What a blow does its harm by, for resistances (`CharacterDef.resist`). */
-export type DamageKind = "cut" | "pierce" | "crush" | "fire" | "frost" | "magic";
+export type DamageKind = "cut" | "pierce" | "crush" | "fire" | "frost" | "shock" | "magic";
 
 export const DAMAGE_KINDS: Record<DamageKind, { name: string; what: string }> = {
   cut: { name: "Cut", what: "blades and axes" },
@@ -129,8 +134,34 @@ export const DAMAGE_KINDS: Record<DamageKind, { name: string; what: string }> = 
   crush: { name: "Crush", what: "staves, fists and blunt blows" },
   fire: { name: "Fire", what: "fire" },
   frost: { name: "Frost", what: "frost" },
+  shock: { name: "Shock", what: "lightning" },
   magic: { name: "Magic", what: "spellcraft" },
 };
+
+/**
+ * Families of creatures, for gear that is the bane of one (a spider-bane blade, gear.ts) or
+ * proof against one (a ring that wolves cannot bite through). A creature may be in several.
+ */
+export type Kin = "spiders" | "goblins" | "wolves" | "beasts" | "mire" | "giants" | "stone" | "dragons" | "outlaws" | "vermin" | "serpents";
+
+export const KIN: Record<Kin, { name: string; of: SheetKey[] }> = {
+  spiders: { name: "spiders", of: ["spider", "cave_spider", "brood_mother"] },
+  goblins: { name: "goblins", of: ["goblin", "goblin_swordsman", "goblin_archer", "goblin_chief", "goblin_shaman", "hobgoblin"] },
+  wolves: { name: "wolves", of: ["wolf", "wolf_chief"] },
+  beasts: { name: "wild beasts", of: ["wolf", "wolf_chief", "brown_bear", "cougar", "wild_boar", "red_deer_stag", "badger", "goat", "farm_dog"] },
+  mire: { name: "creatures of the mire", of: ["mire_toad", "giant_leech", "bog_lurker", "wisp", "adder"] },
+  giants: { name: "giants", of: ["ogre", "troll"] },
+  stone: { name: "things of stone", of: ["stone_golem"] },
+  dragons: { name: "dragons and wyverns", of: ["dragon", "wyvern"] },
+  outlaws: { name: "outlaws", of: ["brigand", "brigand_crossbow"] },
+  vermin: { name: "vermin", of: ["giant_rat", "cave_bat", "giant_scorpion"] },
+  serpents: { name: "serpents", of: ["adder", "wyvern"] },
+};
+
+/** Whether a creature is of a family. */
+export function ofKin(sheet: SheetKey, kin: Kin): boolean {
+  return KIN[kin].of.includes(sheet);
+}
 
 /** A timed status effect on a character (character.ts, `afflict`). `power` means, by kind:
  *  poison and bleed, damage a second; slow, the share of speed lost (0 to 0.9); stun and
@@ -187,6 +218,8 @@ export interface AttackDef {
   leap?: { from: number; to: number; air: [number, number] };
   /** A tongue (a mire toad's): whoever it hits is drawn this many metres toward the attacker. */
   pull?: number;
+  /** What the game draws for a pull reaching out: a tongue (the default) or a tentacle. */
+  reach?: "tongue" | "tentacle";
   /** A breath (a dragon's fire, game.ts Breath): on the hit frame it sprays a cone along
    *  its aim, `length` metres long and `width` across at its end, swept `sweep` degrees to
    *  either side, for `seconds`; everyone in it takes `damage` (and `inflicts`) every half
@@ -342,6 +375,32 @@ export interface CharacterDef {
   vanishes?: boolean;
   /** Fades from sight for this many seconds after a blow lands, and can't be struck meanwhile. */
   blinks?: number;
+  /** Lies in wait sunk in the water (a giant leech, a bog lurker): it keeps still at its home
+   *  (placed in the nearest pool) drawn `sink` metres below the waterline, so little or
+   *  nothing of it shows, and nothing to click or bar, until a foe comes within its aggro
+   *  radius or hurts it; then it surfaces and comes on, and sinks again once it is home. While
+   *  sunk it plays its sheet's `state` if it has one (a lurker's arms raised out of the bog).
+   *  `ring` dims the rings on the water about it (1 is a wader's usual foam). `ambush`: it
+   *  stirs only when a foe is within reach of its attacks (its grab, for a bog lurker), and
+   *  strikes from where it lies before it follows them; one that slips back out of reach
+   *  first it lets go, and sinks again. `calm`: it leaves no ring on the water while it keeps
+   *  still, only when it moves. `shore`: it keeps to the water: it will follow a foe out onto
+   *  land, but once it is on dry ground and the foe is more than this many metres off it gives
+   *  up and goes back to its pool, unless it was struck from afar (an arrow, a bolt) since it
+   *  was last home, which sends it after them wherever they go. */
+  lurks?: { sink: number; state?: string; ring: number; ambush?: boolean; calm?: boolean; shore?: number };
+  /** Its pace in water and on land, as multipliers on its clips' speeds in place of the
+   *  ground's (a giant leech: fast swimming, quicker than anyone wading or running, and
+   *  hardly able to drag itself over dry ground). */
+  paces?: { water: number; land: number };
+  /** Its walking and running clips play at this share of the rate its speed would have them,
+   *  without slowing it (a giant leech: one slow wiggle carries it far through the water). */
+  stride?: number;
+  /** Real seconds before it comes back once killed, in place of the usual game day, and even
+   *  with the player near and on its map (a giant leech: the pools fill again quickly). */
+  respawn?: number;
+  /** What can be taken from its body by hand, a click on it (a giant leech gives bait). */
+  remains?: { item: string; qty?: number };
   /** Leads a foe astray (a wisp): seen from within `sight` metres, it keeps `ahead` metres in
    *  front of them, drifting deeper into bad ground (deep water, bog, a mire toad's reach), and
    *  turns to fight once they are in it, or come within its aggro radius, or after `patience`
@@ -353,6 +412,16 @@ export interface CharacterDef {
   stalks?: number;
   /** An animal that fights anyone who comes within this many metres of its home (a den). */
   territory?: number;
+  /** Dens it bolts into for cover when frightened (DENS: a den prop of one of these kinds,
+   *  with room), lying low until the danger has gone off (ai.ts, AnimalBrain). A monster's
+   *  lair (a spider's) is given by the game instead. */
+  dens?: DenHabitat[];
+  /** A spider that spins ground webs about its lair (game.ts, webs): how many, and how far
+   *  from the lair at most, metres. Outdoors only. */
+  spins?: { webs: number; reach: number };
+  /** A farm dog: it goes for anyone who hurts the farm's stock (kept animals) within this many
+   *  metres of it, and keeps after them for a while (ai.ts, AnimalBrain.defend). */
+  guards?: number;
   /** The kind it counts as for quests that ask for kills (a cave spider is a spider). */
   kin?: SheetKey;
   /** A pack's leader (a goblin or wolf chief): the band of its spawn's `pack` follows its
@@ -368,6 +437,21 @@ export interface CharacterDef {
    *  item). Items are in rpg.ts; each has a `prime_` grade. */
   carcass?: { meat?: [id: string, qty: number]; hide?: string };
 }
+
+/** Where a den is: in open grass, on the forest floor, or among rocks. */
+export type DenHabitat = "grass" | "forest" | "rock";
+
+/** The den props (sprite_generator prp_ ids): what ground each belongs to, and how many may lie
+ *  up in it at once (a rock den is a one-beast hole; earths in a bank are shared). */
+export const DENS: Record<string, { habitat: DenHabitat; room: number }> = {
+  prp_118: { habitat: "forest", room: 2 },
+  prp_119: { habitat: "grass", room: 3 },
+  prp_164: { habitat: "rock", room: 1 },
+};
+
+/** The ground web spiders spin (game.ts, webs), and the den a spider lies in wait in. */
+export const WEB_ASSET = "prp_165";
+export const LAIR_ASSET = "prp_164";
 
 /** For animals that never fight: an attack that is never used. */
 const NO_ATTACK: AttackDef = { state: "attack", hitFrame: 0, range: 0, arc: 0, damage: [0, 0], cooldown: 0, knockback: 0 };
@@ -479,7 +563,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 10,
     loot: {
       coins: [3, 14],
-      items: [["goblin_ear", 0.6], ["bread", 0.12], ["rusty_falchion", 0.06], ["bone_charm", 0.05], ["leather_gloves", 0.05], ["wooden_buckler", 0.04], ["kettle_hat", 0.02], ["leather_bracers", 0.04], ["leather_coif", 0.04], ["madder_hose", 0.04], ["turnshoes", 0.04]],
+      items: [["goblin_ear", 0.6], ["loaf_of_bread", 0.12], ["rusty_falchion", 0.06], ["bone_charm", 0.05], ["leather_gloves", 0.05], ["wooden_buckler", 0.04], ["kettle_hat", 0.02], ["leather_bracers", 0.04], ["leather_coif", 0.04], ["madder_hose", 0.04], ["pale_turnshoes", 0.04], ["belt_knife", 0.04], ["copper_band", 0.03]],
     },
   },
   goblin_swordsman: {
@@ -498,7 +582,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 14,
     loot: {
       coins: [4, 18],
-      items: [["goblin_ear", 0.6], ["rusty_falchion", 0.18], ["wooden_buckler", 0.1], ["leather_helm", 0.05], ["leather_bracers", 0.06], ["bread", 0.1], ["bone_charm", 0.04]],
+      items: [["goblin_ear", 0.6], ["rusty_falchion", 0.18], ["wooden_buckler", 0.1], ["leather_helm", 0.05], ["leather_bracers", 0.06], ["loaf_of_bread", 0.1], ["bone_charm", 0.04], ["iron_falchion", 0.05], ["serrated_dirk", 0.03]],
     },
   },
   goblin_archer: {
@@ -517,7 +601,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 12,
     loot: {
       coins: [2, 12],
-      items: [["goblin_ear", 0.6], ["hunting_bow", 0.04], ["yew_stave", 0.08], ["leather_bracers", 0.06], ["leather_coif", 0.05], ["dried_meat", 0.12]],
+      items: [["goblin_ear", 0.6], ["hunting_bow", 0.04], ["yew_stave", 0.08], ["leather_bracers", 0.06], ["leather_coif", 0.05], ["dried_meat", 0.12], ["short_bow", 0.06], ["poachers_bow", 0.02], ["archers_bracer", 0.04]],
     },
   },
   goblin_chief: {
@@ -537,7 +621,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 60,
     loot: {
       coins: [30, 90],
-      items: [["goblin_ear", 1], ["goblin_torc", 0.5], ["bearded_axe", 0.3], ["kettle_hat", 0.15], ["rusted_hauberk", 0.1], ["healing_draught", 0.25], ["copper_ring", 0.12], ["steel_helm", 0.03]],
+      items: [["goblin_ear", 1], ["chieftains_torc", 0.5], ["bearded_axe", 0.3], ["kettle_hat", 0.15], ["rusted_hauberk", 0.1], ["healing_potion", 0.25], ["knotwork_ring", 0.12], ["steel_helm", 0.03], ["goblin_cleaver", 0.1], ["ring_of_might", 0.08], ["bear_claw_necklace", 0.05]],
     },
   },
   wolf: {
@@ -575,7 +659,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 45,
     active: "night",
     hunts: { prey: ["red_deer_hind", "red_deer_stag", "sheep", "goat", "pig"], sight: 24, range: 70, every: [60, 140] },
-    loot: { items: [["wolf_pelt", 0.8]] },
+    loot: { items: [["wolf_pelt", 0.8], ["wolfhide_collar", 0.1], ["wolfbane_ring", 0.03]] },
     carcass: { hide: "wolf_pelt" },
   },
   spider: {
@@ -590,10 +674,11 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 10,
     runWhenChasing: true,
     xp: 20,
+    spins: { webs: 3, reach: 7 },
     // Its larder holds what its last victims carried.
     loot: {
       coins: [0, 25],
-      items: [["spider_silk", 0.6], ["healing_draught", 0.1], ["copper_ring", 0.04], ["madder_tunic", 0.04], ["leather_leggings", 0.04], ["painted_shield", 0.03], ["green_shield", 0.02], ["mail_coif", 0.015], ["mail_shirt", 0.015], ["rusted_hauberk", 0.03], ["breastplate", 0.006], ["bastard_sword", 0.01]],
+      items: [["spider_silk", 0.6], ["healing_potion", 0.1], ["knotwork_ring", 0.04], ["madder_tunic", 0.04], ["leather_leggings", 0.04], ["painted_round_shield", 0.03], ["woodsmans_shield", 0.02], ["mail_coif", 0.015], ["mail_shirt", 0.015], ["rusted_hauberk", 0.03], ["breastplate", 0.006], ["long_sword", 0.01]],
     },
   },
   cave_spider: {
@@ -610,7 +695,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 10,
     runWhenChasing: true,
     xp: 5,
-    loot: { items: [["spider_silk", 0.25]] },
+    loot: { items: [["spider_silk", 0.25], ["spiderward_ring", 0.02]] },
   },
   brood_mother: {
     name: "Brood Mother",
@@ -627,7 +712,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 90,
     loot: {
       coins: [20, 80],
-      items: [["spider_silk", 1], ["spider_silk", 0.8], ["brood_eye", 0.7], ["antidote", 0.4], ["healing_draught", 0.3], ["mail_coif", 0.08], ["mail_shirt", 0.06], ["bastard_sword", 0.05], ["breastplate", 0.02], ["copper_ring", 0.15]],
+      items: [["spider_silk", 1], ["spider_silk", 0.8], ["brood_mothers_eye", 0.7], ["antidote", 0.4], ["healing_potion", 0.3], ["mail_coif", 0.08], ["mail_shirt", 0.06], ["long_sword", 0.05], ["breastplate", 0.02], ["knotwork_ring", 0.15], ["spiderward_ring", 0.25], ["spider_bane", 0.1]],
     },
   },
   // ------------------------------------------------------------ phase 2 foes (TODO-odos.md)
@@ -665,7 +750,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     flees: 0.25,
     loot: {
       coins: [10, 40],
-      items: [["bread", 0.2], ["cheese", 0.2], ["linen_bandage", 0.3], ["copper_ring", 0.06], ["bone_charm", 0.06], ["rondel_dagger", 0.04], ["leather_jerkin", 0.03]],
+      items: [["loaf_of_bread", 0.2], ["wedge_of_cheese", 0.2], ["linen_bandage", 0.3], ["knotwork_ring", 0.06], ["bone_charm", 0.06], ["rondel_dagger", 0.04], ["leather_jerkin", 0.03], ["poniard", 0.06], ["misericorde", 0.03], ["poachers_boots", 0.04], ["thiefs_stiletto", 0.03], ["thiefs_locket", 0.02], ["misers_ring", 0.02], ["shadow_ring", 0.01], ["shadowfang", 0.01]],
     },
   },
   brigand_crossbow: {
@@ -682,7 +767,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     runWhenChasing: false,
     xp: 28,
     flees: 0.25,
-    loot: { coins: [8, 30], items: [["bread", 0.2], ["dried_meat", 0.2], ["kettle_hat", 0.05], ["padded_gambeson", 0.04], ["leather_bracers", 0.06]] },
+    loot: { coins: [8, 30], items: [["loaf_of_bread", 0.2], ["dried_meat", 0.2], ["kettle_hat", 0.05], ["padded_gambeson", 0.04], ["leather_bracers", 0.06], ["composite_bow", 0.04], ["archers_bracer", 0.06], ["hobnailed_boots", 0.05]] },
   },
   hobgoblin: {
     name: "Hobgoblin Spearman",
@@ -699,7 +784,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 16,
     runWhenChasing: false,
     xp: 40,
-    loot: { coins: [10, 35], items: [["goblin_ear", 0.6], ["lacquered_cuirass", 0.06], ["leather_helm", 0.06], ["painted_shield", 0.04], ["dried_meat", 0.15]] },
+    loot: { coins: [10, 35], items: [["goblin_ear", 0.6], ["lacquered_cuirass", 0.06], ["leather_helm", 0.06], ["painted_round_shield", 0.04], ["dried_meat", 0.15], ["spangenhelm", 0.05], ["brigandine", 0.04], ["bascinet", 0.03]] },
   },
   giant_scorpion: {
     name: "Giant Scorpion",
@@ -719,7 +804,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     runWhenChasing: true,
     xp: 35,
     active: "night",
-    loot: { items: [["scorpion_venom", 0.6], ["chitin_plate", 0.8], ["antidote", 0.1]] },
+    loot: { items: [["scorpion_venom", 0.6], ["chitin_plate", 0.8], ["antidote", 0.1], ["ring_of_the_adder", 0.03]] },
   },
   ogre: {
     name: "Ogre",
@@ -740,7 +825,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     // Big and slow to mend: it takes over a minute going home to heal from near death.
     mends: 0.012,
     xp: 90,
-    loot: { coins: [30, 100], items: [["meat_pie", 0.5], ["iron_shackle", 0.8], ["healing_draught", 0.2], ["strong_healing_draught", 0.25], ["bearded_axe", 0.05], ["mail_shirt", 0.03]] },
+    loot: { coins: [30, 100], items: [["mutton_pie", 0.5], ["iron_shackle", 0.8], ["healing_potion", 0.2], ["strong_healing_potion", 0.25], ["bearded_axe", 0.05], ["mail_shirt", 0.03], ["broad_axe", 0.05], ["stone_gauntlets", 0.04], ["collar_of_iron", 0.04], ["stoneheart_amulet", 0.03], ["earthshaker", 0.02], ["thirsting_blade", 0.015]] },
   },
   stone_golem: {
     name: "Stone Golem",
@@ -760,7 +845,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 6,
     runWhenChasing: false,
     xp: 160,
-    loot: { items: [["rune_stone", 1], ["granite", 1], ["granite", 0.6]] },
+    loot: { items: [["rune_stone", 1], ["granite_block", 1], ["granite_block", 0.6], ["ring_of_the_lodestone", 0.04], ["helm_of_the_mountain_king", 0.03], ["rune_axe", 0.03], ["dwarven_war_axe", 0.03]] },
   },
   // ------------------------------------------------------------ phase 3 foes (TODO-odos.md)
   // A stalker: creeps up at a walk, then springs from a few paces off. Fast for a few seconds,
@@ -822,7 +907,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     runWhenChasing: false,
     xp: 110,
     active: "night",
-    loot: { coins: [40, 120], items: [["troll_hide", 1], ["troll_tooth", 0.6], ["healing_draught", 0.2], ["strong_healing_draught", 0.25]] },
+    loot: { coins: [40, 120], items: [["troll_hide", 1], ["troll_tooth", 0.6], ["healing_potion", 0.2], ["strong_healing_potion", 0.25], ["troll_hide_jerkin", 0.05], ["troll_hide_shield", 0.04], ["ring_of_mending", 0.04], ["bloodstone_amulet", 0.02], ["troll_hewer", 0.02]] },
   },
   // Hangs back behind its band, throwing bolts and mending whoever is worst hurt.
   goblin_shaman: {
@@ -844,7 +929,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 30,
     loot: {
       coins: [5, 25],
-      items: [["goblin_ear", 0.6], ["bone_charm", 0.2], ["scroll_spark", 0.06], ["scroll_magic_missile", 0.04], ["yarrow_leaf", 0.3], ["wand_of_missiles", 0.03]],
+      items: [["goblin_ear", 0.6], ["bone_charm", 0.2], ["scroll_spark", 0.06], ["scroll_magic_missile", 0.04], ["soldiers_woundwort", 0.3], ["wand_of_missiles", 0.03], ["scroll_chill", 0.08], ["scroll_searing_dart", 0.06], ["scroll_adders_bite", 0.06], ["wand_of_sparks", 0.05], ["hedge_witchs_staff", 0.03], ["witchs_eye", 0.02]],
     },
   },
   // Squats in the reeds; its tongue snatches you in from three paces, and its skin is venom.
@@ -852,20 +937,69 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     name: "Mire Toad",
     sheet: "mire_toad",
     maxHp: 65,
-    radius: 0.45,
+    radius: 0.38,
     animSpeed: { walk: 1.0, attack: 1.0, tongue: 1.0 },
     attack: { state: "attack", hitFrame: 5, range: 0.6, arc: 100, damage: [6, 10], cooldown: 1.5, knockback: 1.5, kind: "crush" },
     alt: { state: "tongue", hitFrame: 5, range: 3, arc: 30, damage: [2, 4], cooldown: 0.4, knockback: 0, kind: "crush", pull: 2,
       inflicts: { ailment: "root", chance: 1, seconds: 1 }, every: [4, 6], when: "far" },
     venomSkin: { ailment: "poison", chance: 1, seconds: 6, power: 2 },
-    pickBox: [40, 40],
+    pickBox: [34, 32],
     aggroRadius: 4,
     leashRadius: 10,
     runWhenChasing: false,
     xp: 35,
     active: "twilight",
-    loot: { items: [["toad_skin", 0.7]] },
+    loot: { items: [["mire_toad_skin", 0.7], ["fen_walkers_charm", 0.02]] },
     carcass: { meat: ["toad_legs", 2] },
+  },
+  // A metre of leech in the bog pools. It lies hidden in the water until someone comes near,
+  // then swims out at them and latches on: the wound bleeds.
+  giant_leech: {
+    name: "Giant Leech",
+    sheet: "giant_leech",
+    maxHp: 34,
+    radius: 0.28,
+    // Its sheet crawls about 0.7 m/s: a slow crawl, and a quicker surge when it hunts.
+    animSpeed: { walk: 1.0, run: 1.6, attack: 1.0 },
+    attack: { state: "attack", hitFrame: 5, range: 0.6, arc: 70, damage: [4, 7], cooldown: 1.6, knockback: 0.2, kind: "pierce",
+      inflicts: { ailment: "bleed", chance: 0.8, seconds: 6, power: 2 } },
+    resist: { crush: 0.6, cut: 1.2, fire: 1.5 },
+    lurks: { sink: 0.33, ring: 0.3, shore: 3 },
+    // Run 0.92 m/s on its clip: 4.6 m/s in the water, under 0.3 m/s on land.
+    paces: { water: 5, land: 0.3 },
+    // ...but it wiggles at a third of the rate those paces would play its clips.
+    stride: 0.35,
+    respawn: 180,
+    remains: { item: "leech_bait" },
+    pickBox: [30, 20],
+    aggroRadius: 3.5,
+    leashRadius: 8,
+    runWhenChasing: true,
+    xp: 18,
+    loot: { items: [["leech_jaws", 0.7], ["ring_of_the_leech", 0.02]] },
+  },
+  // A warty mound sunk in the deep fen, ringed with tentacles: only two of them show, standing
+  // out of the water, until someone comes near. Its long arms snatch whoever comes within
+  // five paces and drag them in to be lashed; it is slow, and burns.
+  bog_lurker: {
+    name: "Bog Lurker",
+    sheet: "bog_lurker",
+    maxHp: 150,
+    radius: 0.6,
+    animSpeed: { walk: 1.0, attack: 1.0, grab: 1.0 },
+    attack: { state: "attack", hitFrame: 6, range: 1.3, arc: 130, damage: [10, 16], cooldown: 1.8, knockback: 2, kind: "crush" },
+    alt: { state: "grab", hitFrame: 5, range: 5, arc: 30, damage: [3, 6], cooldown: 0.4, knockback: 0, kind: "crush", pull: 3.5,
+      reach: "tentacle", inflicts: { ailment: "root", chance: 1, seconds: 1.5 }, every: [5, 8], when: "far" },
+    resist: { crush: 0.7, pierce: 0.8, fire: 1.6 },
+    lurks: { sink: 0.58, state: "lurk", ring: 0.4, ambush: true, calm: true },
+    // Its creep is 0.41 m/s on its clip: 3.7 m/s through the water, a 0.25 m/s drag on land.
+    paces: { water: 9, land: 0.6 },
+    pickBox: [60, 50],
+    aggroRadius: 5,
+    leashRadius: 9,
+    runWhenChasing: false,
+    xp: 110,
+    loot: { items: [["lurkers_eye", 0.8], ["mire_toad_skin", 0.3], ["marsh_boots", 0.06], ["waders_leggings", 0.04], ["fen_wardens_blade", 0.04], ["fen_striders_boots", 0.04]] },
   },
   // ------------------------------------------------------------ phase 4 foes (TODO-odos.md)
   // Lies coiled in the long grass and strikes at whoever treads too near, then slips away.
@@ -878,8 +1012,9 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
         inflicts: { ailment: "poison", chance: 0.7, seconds: 6, power: 2 } },
       xp: 6, active: "day" }),
     strikes: 2.5,
+    dens: ["rock", "grass"],
     leashRadius: 4,
-    loot: { items: [["adder_skin", 0.8], ["venom_sac", 0.3]] },
+    loot: { items: [["adder_skin", 0.8], ["adder_venom_sac", 0.3]] },
   },
   // A cold light over the marsh by night. It leads the unwary into the deep water and the
   // toads' reeds before it turns on them; blades pass through it, and it blinks out when struck.
@@ -905,7 +1040,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     runWhenChasing: false,
     xp: 30,
     active: "night",
-    loot: { items: [["wisp_light", 0.6]] },
+    loot: { items: [["wisp_light", 0.6], ["glowstone_pendant", 0.05], ["ring_of_the_wellspring", 0.03]] },
   },
   // ------------------------------------------------------------ phase 5 foes (TODO-odos.md)
   // A swarm of them out of the dark: in on you, a bite, and away again before you can swing.
@@ -957,12 +1092,12 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 400,
     loot: {
       coins: [200, 600],
-      items: [["strong_healing_draught", 0.5], ["wyvern_scale", 1], ["wyvern_scale", 1], ["wyvern_scale", 1], ["wyvern_scale", 0.7], ["wyvern_scale", 0.5], ["wyvern_scale", 0.3],
-        ["wyvern_venom", 1], ["wyvern_sting", 1]],
+      items: [["strong_healing_potion", 0.5], ["wyvern_scale", 1], ["wyvern_scale", 1], ["wyvern_scale", 1], ["wyvern_scale", 0.7], ["wyvern_scale", 0.5], ["wyvern_scale", 0.3],
+        ["wyvern_venom", 1], ["wyvern_sting", 1], ["wyvern_tooth_necklace", 0.1], ["wyvern_scale_shirt", 0.05], ["wyvernhorn_bow", 0.05], ["vipers_fang", 0.05], ["bloodstone_amulet", 0.03]],
     },
   },
   // ------------------------------------------------------------ phase 6: the last boss
-  // The dragon in its lair under the Greyfells. On the ground: jaws, claws, a tail that
+  // The dragon in its lair under the Greyspine. On the ground: jaws, claws, a tail that
   // punishes standing at its flank, and fire every ten seconds or so (its throat glows
   // first). Below 60% it takes to the air and burns the floor in passes (keep behind the
   // pillars; only arrows and spells reach it up there), landing with a slam. Below 30% it
@@ -1003,10 +1138,10 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 800,
     loot: {
       coins: [800, 2000],
-      items: [["great_healing_draught", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1],
+      items: [["great_healing_potion", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1],
         ["dragon_scale", 0.75], ["dragon_scale", 0.5], ["dragon_scale", 0.5], ["dragon_scale", 0.25],
-        ["dragon_heart", 1], ["dragonbone_greatsword", 1], ["hoard_crown", 1], ["ruby", 1], ["ruby", 0.5], ["emerald", 1], ["emerald", 0.5],
-        ["gold_chalice", 0.8]],
+        ["dragons_heart", 1], ["dragonbone_greatsword", 1], ["hoard_crown", 1], ["ruby", 1], ["ruby", 0.5], ["emerald", 1], ["emerald", 0.5],
+        ["gold_chalice", 0.8], ["salamander_ring", 0.4], ["dragonscale_cuirass", 0.35], ["dragonscale_shield", 0.3], ["dragonscale_greaves", 0.3], ["helm_of_the_salamander", 0.3], ["wyrmslayer", 0.2], ["sunsteel_blade", 0.2], ["staff_of_the_burning_sky", 0.2], ["wand_of_fireballs", 0.2], ["scroll_meteor", 0.3]],
     },
   },
   // ------------------------------------------------------------ neutral animals
@@ -1026,27 +1161,33 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 18,
     flees: 0.3,
     territory: 6,
-    loot: { items: [["bear_claw", 0.6]] },
+    loot: { items: [["bear_claw", 0.6], ["bear_claw_necklace", 0.06]] },
   },
-  brown_hare: animal("Brown Hare", "brown_hare", { hp: 4, radius: 0.15, pick: [14, 22], temperament: "skittish", flee: 7, wander: 5, speed: { run: 1.6 }, carcass: { meat: ["hare_meat", 1], hide: "hare_pelt" }, active: "twilight" }),
-  red_fox: animal("Red Fox", "red_fox", { hp: 10, radius: 0.22, pick: [18, 26], temperament: "skittish", flee: 8, wander: 6, speed: { run: 2.0 }, xp: 3, carcass: { hide: "fox_pelt" }, active: "night", attack: bite([3, 5]), hunts: { prey: ["brown_hare", "hen", "duck", "skylark"], sight: 14, range: 40, every: [50, 140] } }),
-  farm_dog: animal("Farm Dog", "farm_dog", { kept: true, hp: 18, radius: 0.28, pick: [22, 36], temperament: "defensive", wander: 5, speed: { run: 1.55 }, attack: bite([3, 6]), xp: 3, active: "always", hunts: { prey: ["red_fox"], sight: 11, range: 16, every: [4, 10] } }),
+  brown_hare: { ...animal("Brown Hare", "brown_hare", { hp: 4, radius: 0.15, pick: [14, 22], temperament: "skittish", flee: 7, wander: 5, speed: { run: 1.6 }, carcass: { meat: ["jointed_hare", 1], hide: "hare_pelt" }, active: "twilight" }), dens: ["grass"] },
+  red_fox: { ...animal("Red Fox", "red_fox", { hp: 10, radius: 0.22, pick: [18, 26], temperament: "skittish", flee: 8, wander: 6, speed: { run: 2.0 }, xp: 3, carcass: { hide: "fox_pelt" }, active: "night", attack: bite([3, 5]), hunts: { prey: ["brown_hare", "hen", "duck", "skylark", "pheasant"], sight: 14, range: 40, every: [50, 140] } }), dens: ["forest", "grass", "rock"] },
+  farm_dog: { ...animal("Farm Dog", "farm_dog", { kept: true, hp: 18, radius: 0.28, pick: [22, 36], temperament: "defensive", wander: 5, speed: { run: 1.55 }, attack: bite([3, 6]), xp: 3, active: "always", hunts: { prey: ["red_fox"], sight: 11, range: 16, every: [4, 10] } }), guards: 40 },
   draft_horse: animal("Draft Horse", "draft_horse", { kept: true, hp: 60, radius: 0.55, pick: [44, 100], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.95 }, xp: 4, active: "day" }),
   riding_horse: animal("Riding Horse", "riding_horse", { kept: true, hp: 45, radius: 0.5, pick: [42, 96], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 2.5 }, xp: 4, active: "day" }),
   donkey: animal("Donkey", "donkey", { kept: true, hp: 35, radius: 0.4, pick: [32, 70], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.6 }, xp: 3, active: "day" }),
   milk_cow: animal("Milk Cow", "milk_cow", { kept: true, hp: 50, radius: 0.55, pick: [44, 84], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 1.0 }, xp: 3, carcass: { meat: ["beef", 4], hide: "cowhide" }, active: "day" }),
-  sheep: animal("Sheep", "sheep", { kept: true, hp: 14, radius: 0.32, pick: [24, 36], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 2.0 }, xp: 2, carcass: { meat: ["mutton", 2], hide: "fleece" }, active: "day" }),
+  sheep: animal("Sheep", "sheep", { kept: true, hp: 14, radius: 0.32, pick: [24, 36], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 2.0 }, xp: 2, carcass: { meat: ["mutton", 2], hide: "sheepskin" }, active: "day" }),
   pig: animal("Pig", "pig", { kept: true, hp: 18, radius: 0.32, pick: [26, 34], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.0 }, xp: 2, carcass: { meat: ["pork", 3], hide: "pigskin" }, active: "day" }),
   goat: animal("Goat", "goat", { kept: true, hp: 16, radius: 0.3, pick: [22, 38], temperament: "defensive", acts: ["graze"], wander: 5, speed: { run: 1.2 }, attack: butt([3, 6], 3), xp: 3, carcass: { meat: ["goat_meat", 2], hide: "goatskin" }, active: "day" }),
   red_deer_hind: animal("Red Deer Hind", "red_deer_hind", { hp: 28, radius: 0.4, pick: [32, 74], temperament: "skittish", flee: 10, acts: ["graze"], wander: 6, speed: { run: 1.5 }, xp: 5, carcass: { meat: ["venison", 3], hide: "deer_hide" }, active: "twilight" }),
   red_deer_stag: animal("Red Deer Stag", "red_deer_stag", { hp: 40, radius: 0.45, pick: [40, 100], temperament: "skittish", flee: 9, acts: ["graze"], wander: 6, speed: { run: 1.4 }, attack: butt([6, 11], 3.5), xp: 8, carcass: { meat: ["venison", 4], hide: "stag_hide" }, active: "twilight" }),
-  badger: animal("Badger", "badger", { hp: 20, radius: 0.25, pick: [22, 22], temperament: "defensive", wander: 4, speed: { run: 1.5 }, attack: bite([4, 8]), xp: 4, carcass: { hide: "badger_pelt" }, active: "night" }),
-  skunk: animal("Skunk", "skunk", { hp: 8, radius: 0.18, pick: [18, 22], temperament: "skittish", flee: 5, wander: 4, speed: { run: 1.6 }, xp: 2, active: "night" }),
+  badger: { ...animal("Badger", "badger", { hp: 20, radius: 0.25, pick: [22, 22], temperament: "defensive", wander: 4, speed: { run: 1.5 }, attack: bite([4, 8]), xp: 4, carcass: { hide: "badger_pelt" }, active: "night" }), dens: ["grass", "forest"] },
+  skunk: { ...animal("Skunk", "skunk", { hp: 8, radius: 0.18, pick: [18, 22], temperament: "skittish", flee: 5, wander: 4, speed: { run: 1.6 }, xp: 2, active: "night" }), dens: ["grass", "forest"] },
   river_otter: animal("River Otter", "river_otter", { hp: 10, radius: 0.2, pick: [22, 18], temperament: "skittish", flee: 6, wander: 6, swims: true, floatDepth: 0.1, speed: { run: 2.1 }, xp: 2, carcass: { hide: "otter_pelt" }, active: "twilight" }),
   barn_cat: animal("Barn Cat", "barn_cat", { kept: true, hp: 6, radius: 0.14, pick: [14, 20], temperament: "calm", wander: 4, speed: { run: 2.1 }, xp: 1, active: "always" }),
-  hen: animal("Hen", "hen", { kept: true, hp: 4, radius: 0.15, pick: [14, 22], temperament: "calm", acts: ["peck"], wander: 3, speed: { walk: 1.4, run: 2.4 }, xp: 1, carcass: { meat: ["fowl", 1] }, active: "day" }),
-  duck: animal("Duck", "duck", { hp: 5, radius: 0.17, pick: [16, 22], temperament: "skittish", flee: 5, acts: ["peck"], wander: 6, flies: true, swims: true, floatDepth: 0.07, speed: { walk: 1.4, run: 2.6 }, xp: 1, carcass: { meat: ["fowl", 1] }, active: "day" }),
+  hen: animal("Hen", "hen", { kept: true, hp: 4, radius: 0.15, pick: [14, 22], temperament: "calm", acts: ["peck"], wander: 3, speed: { walk: 1.4, run: 2.4 }, xp: 1, carcass: { meat: ["dressed_fowl", 1] }, active: "day" }),
+  duck: animal("Duck", "duck", { hp: 5, radius: 0.17, pick: [16, 22], temperament: "skittish", flee: 5, acts: ["peck"], wander: 6, flies: true, swims: true, floatDepth: 0.07, speed: { walk: 1.4, run: 2.6 }, xp: 1, carcass: { meat: ["dressed_fowl", 1] }, active: "day" }),
+  // Stands motionless in the shallows and stabs at fish; lifts off on slow wings when you near.
+  heron: animal("Grey Heron", "heron", { hp: 8, radius: 0.2, pick: [18, 50], temperament: "skittish", flee: 10, acts: ["peck"], wander: 5, flies: true, speed: { walk: 1.1, run: 2.4 }, xp: 2, carcass: { meat: ["dressed_fowl", 2] }, active: "day" }),
+  // Fells saplings and dams the brooks; slaps its tail and dives when startled.
+  beaver: animal("Beaver", "beaver", { hp: 14, radius: 0.24, pick: [24, 22], temperament: "skittish", flee: 6, wander: 6, swims: true, floatDepth: 0.12, speed: { run: 1.9 }, xp: 3, carcass: { meat: ["beaver_tail", 1], hide: "beaver_pelt" }, active: "twilight" }),
   seagull: animal("Seagull", "seagull", { hp: 5, radius: 0.17, pick: [16, 22], temperament: "skittish", flee: 5, acts: ["peck"], wander: 4, flies: true, speed: { walk: 1.4, run: 2.8 }, xp: 1, active: "day" }),
+  // A pheasant runs from you through the grass, and bursts up and flies only when hard pressed.
+  pheasant: animal("Pheasant", "pheasant", { hp: 6, radius: 0.18, pick: [18, 26], temperament: "skittish", flee: 6, acts: ["peck"], wander: 5, flies: true, speed: { walk: 1.3, run: 2.4 }, xp: 2, carcass: { meat: ["pheasant", 1] }, active: "day" }),
   skylark: animal("Skylark", "skylark", { hp: 2, radius: 0.08, pick: [10, 10], temperament: "skittish", flee: 5, acts: ["peck"], wander: 4, flies: true, speed: { walk: 1.6, run: 2.6 }, xp: 1, active: "day" }),
   // ------------------------------------------------------------ townsfolk
   farmer: villager("Farmer", "farmer"),

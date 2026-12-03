@@ -26,8 +26,8 @@ export const tom: PersonDef = {
       cape: ["#26303a", "#3c4a56", "#5a6a74", "#7f8e94"],
     },
     level: 1,
-    worn: { main: "quarterstaff", body: "madder_tunic", legs: "wool_hose", feet: "turnshoes" },
-    bag: [["bread", 2]],
+    worn: { main: "quarterstaff", body: "madder_tunic", legs: "wool_hose", feet: "pale_turnshoes" },
+    bag: [["loaf_of_bread", 2]],
     pride: 0.6,
     says: {
       join: ["Right. Right! I'll not let you down.", "Wait for me! Just getting my staff."],
@@ -46,7 +46,7 @@ export const tom: PersonDef = {
     },
   },
   gifts: {
-    love: ["dish_stew", "@weapons", "dried_meat"],
+    love: ["hunters_stew", "@weapons", "dried_meat"],
     like: ["@food", "@arms"],
     dislike: ["@clothes"],
     refuse: ["@drink"],

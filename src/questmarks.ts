@@ -31,6 +31,16 @@ export interface QuestMark {
   title: string;
   /** What is wanted there: "Talk to Maud", "Wolves". */
   what: string;
+  /** The "<map>/<spot>" it stands for, when it is one (a step's `where`, or someone's stop). */
+  at?: string;
+  /** A whole map (a step's `where` naming only a map). */
+  map?: string;
+  /** Where a kind to kill is spawned. */
+  lair?: true;
+  /** The room (an interior map) the lair is in, marked at its door. */
+  inside?: string;
+  /** The person to talk to. */
+  person?: string;
 }
 
 type Pt = [number, number];
@@ -42,7 +52,7 @@ export function worldSpot(map: string, spot: string, places: Record<string, MapP
   return worldPoint(map, at, places, origins, 0);
 }
 
-function worldPoint(map: string, at: Pt, places: Record<string, MapPlaces>, origins: Record<string, Pt>, depth: number): Pt | null {
+export function worldPoint(map: string, at: Pt, places: Record<string, MapPlaces>, origins: Record<string, Pt>, depth: number): Pt | null {
   const origin = origins[map];
   if (origin && !places[map]?.interior) return [at[0] + origin[0], at[1] + origin[1]];
   if (depth > 3) return null;
@@ -89,46 +99,91 @@ function personAt(id: string, clock: number, places: Record<string, MapPlaces>, 
 export function questMarks(
   people: People, hero: Hero, places: Record<string, MapPlaces>, origins: Record<string, Pt>, party: (id: string) => boolean,
 ): QuestMark[] {
+  return Object.keys(people.quests).flatMap((q) => marksFor(q, people, hero, places, origins, party));
+}
+
+/** The marks for one quest under way (none for a standing offer or a quest done). */
+export function marksFor(
+  q: string, people: People, hero: Hero, places: Record<string, MapPlaces>, origins: Record<string, Pt>, party: (id: string) => boolean,
+): QuestMark[] {
   const out: QuestMark[] = [];
-  for (const [q, st] of Object.entries(people.quests)) {
-    const def = QUESTS[q];
-    if (!def || def.standing || st.step === "done") continue;
-    const step = def.steps[st.step];
-    if (!step) continue;
-    const add = (at: Pt | null, what: string) => at && out.push({ x: at[0], y: at[1], quest: q, title: def.title, what });
-    const ready = people.ready(q, hero);
-    const who = [...(answerers().get(`${q}:${st.step}`) ?? [])].filter((id) => !party(id));
-    if (step.where?.length && !ready) {
-      for (const w of step.where) {
-        // "<map>/<spot>", or a whole stretch of country by its map ("gullhaven_downs_south").
-        const [map, spot] = w.split("/");
-        const size = (places[map] && origins[map]) ? 80 : 0;
-        add(spot ? worldSpot(map, spot, places, origins) : size ? [origins[map][0] + size, origins[map][1] + size] : null, step.bring ? ITEMS[step.bring[0]]?.name ?? "Here" : "Here");
-      }
-    } else if ((step.kill || (step.bring && step.lair)) && !ready) {
-      // The nearest lairs of that kind (or its kin) to whoever set the task.
-      const kind = step.kill?.[0] ?? step.lair!;
-      const kinds = new Set([kind, ...Object.entries(DEFS).filter(([, d]) => d.kin === kind).map(([k]) => k)]);
-      const from = who.map((id) => personAt(id, people.clock, places, origins)).find(Boolean) ?? null;
-      const lairs: Pt[] = [];
-      for (const [map, p] of Object.entries(places)) {
-        for (const [k, pts] of Object.entries(p.lairs ?? {})) {
-          if (!kinds.has(k)) continue;
-          // Indoors (a cave, a hall): marked at the way in.
-          for (const pt of pts) {
-            const at = worldPoint(map, pt, places, origins, 0);
-            if (at && !lairs.some((l) => Math.hypot(l[0] - at[0], l[1] - at[1]) < 20)) lairs.push(at);
-          }
+  const st = people.quests[q];
+  const def = QUESTS[q];
+  if (!def || !st || def.standing || st.dropped || st.step === "done") return out;
+  const step = def.steps[st.step];
+  if (!step) return out;
+  const add = (at: Pt | null, what: string, extra: Partial<QuestMark>) =>
+    at && out.push({ x: at[0], y: at[1], quest: q, title: def.title, what, ...extra });
+  const ready = people.ready(q, hero);
+  const who = [...(answerers().get(`${q}:${st.step}`) ?? [])].filter((id) => !party(id));
+  if (step.where?.length && !ready) {
+    for (const w of step.where) {
+      // "<map>/<spot>", or a whole stretch of country by its map ("gullhaven_downs_south").
+      const [map, spot] = w.split("/");
+      const size = (places[map] && origins[map]) ? 80 : 0;
+      const what = step.bring ? ITEMS[step.bring[0]]?.name ?? "Here" : "Here";
+      if (spot) add(worldSpot(map, spot, places, origins), what, { at: w });
+      else if (size) add([origins[map][0] + size, origins[map][1] + size], what, { map });
+    }
+  } else if ((step.kill || (step.bring && step.lair)) && !ready) {
+    // The nearest lairs of that kind (or its kin) to whoever set the task.
+    const kind = step.kill?.[0] ?? step.lair!;
+    const kinds = new Set([kind, ...Object.entries(DEFS).filter(([, d]) => d.kin === kind).map(([k]) => k)]);
+    const from = who.map((id) => personAt(id, people.clock, places, origins)).find(Boolean) ?? null;
+    const lairs: Pt[] = [];
+    const rooms = new Map<Pt, string>();
+    for (const [map, p] of Object.entries(places)) {
+      if (step.lairsIn && !step.lairsIn.includes(map)) continue;
+      for (const [k, pts] of Object.entries(p.lairs ?? {})) {
+        if (!kinds.has(k)) continue;
+        // Indoors (a cave, a hall): marked at the way in.
+        for (const pt of pts) {
+          const at = worldPoint(map, pt, places, origins, 0);
+          if (!at || lairs.some((l) => Math.hypot(l[0] - at[0], l[1] - at[1]) < 20)) continue;
+          lairs.push(at);
+          if (p.interior) rooms.set(at, map);
         }
       }
-      const d = (a: Pt) => (from ? Math.hypot(a[0] - from[0], a[1] - from[1]) : 0);
-      lairs.sort((a, b) => d(a) - d(b));
-      // The nearest, and another only if it is not much further (wolves are everywhere).
-      const reach = lairs.length ? Math.min(LAIR_REACH, Math.max(60, d(lairs[0]) * 1.6)) : 0;
-      for (const at of lairs.filter((a) => d(a) <= reach).slice(0, MAX_LAIRS)) add(at, DEFS[kind as keyof typeof DEFS]?.name ?? kind);
-    } else if (!step.bring || ready) {
-      for (const id of who) add(personAt(id, people.clock, places, origins), `Talk to ${PEOPLE[id].name}`);
+    }
+    const d = (a: Pt) => (from ? Math.hypot(a[0] - from[0], a[1] - from[1]) : 0);
+    lairs.sort((a, b) => d(a) - d(b));
+    // The nearest, and another only if it is not much further (wolves are everywhere).
+    const reach = lairs.length ? Math.min(LAIR_REACH, Math.max(60, d(lairs[0]) * 1.6)) : 0;
+    for (const at of lairs.filter((a) => d(a) <= reach).slice(0, MAX_LAIRS)) add(at, DEFS[kind as keyof typeof DEFS]?.name ?? kind, { lair: true, ...(rooms.has(at) ? { inside: rooms.get(at) } : {}) });
+  } else if (!step.bring || ready) {
+    for (const id of who) {
+      const def = PEOPLE[id];
+      const stop = def?.day ? stopNow(def, people.clock) : null;
+      add(personAt(id, people.clock, places, origins), `Talk to ${def.name}`, { person: id, ...(stop ? { at: stop.at } : {}) });
     }
   }
   return out;
+}
+
+/** Everyone a quest concerns: whoever answers any of its steps. */
+export function questPeople(q: string): Set<string> {
+  const out = new Set<string>();
+  for (const [key, ids] of answerers()) if (key.startsWith(`${q}:`)) for (const id of ids) out.add(id);
+  return out;
+}
+
+/** Problems with the quests' places, for the map compiler: a `where` that names no spot, or a
+ *  `lairsIn` map with none of the kind to kill (or its kin) spawned in it. */
+export function checkQuestPlaces(places: Record<string, MapPlaces>): string[] {
+  const errors: string[] = [];
+  for (const [q, def] of Object.entries(QUESTS)) {
+    for (const [s, step] of Object.entries(def.steps)) {
+      for (const w of step.where ?? []) {
+        const [map, spot] = w.split("/");
+        if (!places[map] || (spot && !places[map].spots[spot])) errors.push(`quest ${q}.${s}: where "${w}" is no map or spot`);
+      }
+      const kind = step.kill?.[0] ?? step.lair;
+      for (const map of step.lairsIn ?? []) {
+        const lairs = Object.keys(places[map]?.lairs ?? {});
+        if (!places[map]) errors.push(`quest ${q}.${s}: lairsIn "${map}" is no map`);
+        else if (!lairs.some((k) => k === kind || DEFS[k as keyof typeof DEFS]?.kin === kind)) errors.push(`quest ${q}.${s}: no ${kind} spawned in ${map} (lairsIn)`);
+      }
+    }
+  }
+  return errors;
 }

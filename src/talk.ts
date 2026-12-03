@@ -66,8 +66,8 @@ export interface Cond {
   questReady?: string;
   /** This person is in the player's party (true) or not (false). */
   party?: boolean;
-  /** The player knows a recipe that makes this (true) or not (false): "draught_fire",
-   *  "dish_stew" (recipes.ts); a potion of any strength counts. */
+  /** The player knows a recipe that makes this (true) or not (false): "potion_fire",
+   *  "hunters_stew" (recipes.ts); a potion of any strength counts. */
   recipe?: [what: string, known: boolean];
   /** The player knows a skill (true) or not (false); trades start unknown until taught. */
   knows?: [skill: SkillId, known: boolean];
@@ -120,8 +120,8 @@ export interface Effect {
   boost?: [skill: SkillId, level: number];
   /** Writes a spell into the player's book (magic.ts). */
   spell?: SpellId;
-  /** Teaches a recipe (recipes.ts): a potion of a virtue ("draught_fire") or a dish
-   *  ("dish_stew"). The mix is this world's, drawn from the game's seed. */
+  /** Teaches a recipe (recipes.ts): a potion of a virtue ("potion_fire") or a dish
+   *  ("hunters_stew"). The mix is this world's, drawn from the game's seed. */
   recipe?: string;
   /** Tells what carries a virtue: its colour ("hue") or its other sign ("nature"), written into
    *  the almanac. Say it in the line with {hue:<virtue>} or {nature:<virtue>}. */
@@ -159,6 +159,9 @@ export interface Option {
   /** Opens the person's shop window (their `shop`, shop.ts). The conversation goes on at
    *  `goto` (or stays on this node) when the window is shut. */
   shop?: true;
+  /** Opens the bank window (bank.ts): coin paid in or drawn out. The conversation goes on as
+   *  after `shop`. */
+  bank?: true;
 }
 
 /** A line: always said, or said when its condition holds. A node says its first line that
@@ -182,7 +185,7 @@ export interface Conversation {
 /** Someone the player can talk to. */
 export interface PersonDef {
   name: string;
-  /** What they are, shown under the name ("the reeve"). */
+  /** What they are, shown under the name ("the mayor"). */
   title?: string;
   /** Their opinion of a stranger, -100 to 100 (default 0). */
   opinion?: number;
@@ -276,15 +279,29 @@ export interface WildState {
   at?: number;
 }
 
+/** A riding horse away from its spawn (People.horses): the map and spot it was left at (or,
+ *  while ridden, where the rider is), the clock it was left, and its home spawn's point. */
+export interface HorseState {
+  /** Its sheet ("riding_horse"). */
+  kind: string;
+  map: string;
+  x: number;
+  y: number;
+  left: number;
+  variant: string;
+  home: [number, number];
+  hp?: number;
+}
+
 /** What every person remembers, and what the world knows. Saved in localStorage. */
 export class People {
   all: Record<string, Memory> = {};
   world: string[] = [];
   kills: Record<string, number> = {};
   /** Quests given, by id (quests.ts). */
-  /** Where each quest stands. A new game begins with the first, down to Millbrook (quests.ts);
-   *  a saved game replaces this with its own. */
-  quests: Record<string, QuestState> = { millbrook: { step: "go" } };
+  /** Where each quest stands. A new game begins with none; a saved game replaces this with
+   *  its own. */
+  quests: Record<string, QuestState> = {};
   /** Who is in the player's party, in order (party.ts). */
   party: MemberState[] = [];
   /** Companions' gear and bags, by person id, kept after they leave the party. */
@@ -306,6 +323,9 @@ export class People {
    *  ("<group>.<index>"): the clock it died (it comes back a day later), or its HP and the
    *  clock that was noted (it mends while the player is away). A whole, living one has none. */
   wild: Record<string, Record<string, WildState>> = {};
+  /** Riding horses left away from home, by their home spawn ("<map>/<group>.<index>"). One
+   *  with no entry is at home; an entry a day old is forgotten (it has gone home). */
+  horses: Record<string, HorseState> = {};
 
   /** Whether the player has paid for this bed tonight. */
   lodged(bed: string): boolean {
@@ -339,6 +359,7 @@ export class People {
     if (typeof saved.seed === "number") p.seed = saved.seed >>> 0;
     p.lodging = saved.lodging ?? null;
     p.wild = saved.wild ?? {};
+    p.horses = saved.horses ?? {};
     return p;
   }
 
@@ -356,6 +377,7 @@ export class People {
       seed: this.seed as number | undefined,
       lodging: this.lodging as { bed: string; until: number } | null | undefined,
       wild: this.wild as Record<string, Record<string, WildState>> | undefined,
+      horses: this.horses as Record<string, HorseState> | undefined,
     };
   }
 
@@ -390,6 +412,20 @@ export class People {
   /** Still smarting from an ill turn less than GRUDGE_HOURS ago, and not over it. */
   raw(m: Memory): boolean {
     return m.opinion < 0 && m.soured !== undefined && this.clock - m.soured < GRUDGE_HOURS;
+  }
+
+  /** Abandons a quest under way (or a standing offer): it leaves the quest log and the map. */
+  dropQuest(id: string): void {
+    const q = this.quests[id];
+    if (q && q.step !== "done") q.dropped = true;
+  }
+
+  /** Takes an abandoned quest up again, where it was left. */
+  resumeQuest(id: string): Note | null {
+    const q = this.quests[id];
+    if (!q?.dropped) return null;
+    delete q.dropped;
+    return { text: `Quest taken up again: ${QUESTS[id]?.title ?? id}`, color: "#ecd27a" };
   }
 
   /** Moves a quest to a step; returns a line for the player, or null if nothing changed. */
@@ -528,6 +564,8 @@ export class Talk {
   version = 0;
   /** An answer opened the shop window; the game shows it, and calls `resume` when it shuts. */
   shopping = false;
+  /** An answer opened the bank window, likewise. */
+  banking = false;
   /** A gift has been given (or offered) in this conversation: one a conversation. */
   gifted = false;
 
@@ -566,7 +604,8 @@ export class Talk {
     if (opt.sell) this.sell(opt.sell);
     if (opt.do) this.apply(opt.do);
     if (opt.shop && this.def.shop) this.shopping = true;
-    const stay = (opt.buy || opt.sell || opt.shop) && !opt.goto;
+    if (opt.bank) this.banking = true;
+    const stay = (opt.buy || opt.sell || opt.shop || opt.bank) && !opt.goto;
     if (stay) this.enter(this.node, false);
     else if (opt.goto) this.enter(opt.goto);
     else this.end();
@@ -578,6 +617,7 @@ export class Talk {
    *  (opinion and the purse may have changed). */
   resume(): void {
     this.shopping = false;
+    this.banking = false;
     if (!this.ended) this.enter(this.node, false);
   }
 
@@ -639,12 +679,14 @@ export class Talk {
     const h = this.host.hero;
     let text = this.fill(o.text);
     let off: string | undefined;
+    // An answer that costs money says what, after its words: "An ale (1c)".
+    const priced = (copper: number) => (text = `${text.replace(/[.,]$/, "")} (${coinText(copper)})`);
     if (o.buy) {
-      const price = buyPrice(o.buy.price, this.memory.opinion) * (o.buy.qty ?? 1);
-      text += ` (${coinText(price)})`;
+      const price = buyPrice(o.buy.price, this.memory.opinion) * (o.buy.qty ?? 1) + Math.max(0, -(o.do?.coins ?? 0));
+      priced(price);
       if (h.coins < price) off = "Not enough money";
       else if (!h.room(o.buy.item)) off = "No room in your bag";
-    }
+    } else if (o.do?.coins !== undefined && o.do.coins < 0) priced(-o.do.coins);
     if (o.sell) {
       const n = count(h, o.sell.item);
       const each = sellPrice(o.sell.each, this.memory.opinion);

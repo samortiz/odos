@@ -22,10 +22,10 @@ export const osmund: PersonDef = {
     name: "Osmund's Boatyard",
     kinds: ["boats", "timber"],
     say: ["Tackle, line and rods; timber bought. Boats to order, if you've a year and a purse."],
-    sells: [{ item: "fishing_rod" }, { item: "firewood", price: 2 }, { item: "timber", price: 11 }, { item: "skinning_knife" }],
-    buys: [...buys(["timber"], 1.1), ...buys(["yew_stave", "firewood"], 0.8)],
+    sells: [{ item: "fishing_rod" }, { item: "firewood", price: 2 }, { item: "sound_timber", price: 11 }, { item: "skinning_knife" }, { item: "small_coffer" }, { item: "sea_chest" }],
+    buys: [...buys(["sound_timber"], 1.1), ...buys(["yew_stave", "firewood"], 0.8)],
   },
-  gifts: { love: ["dish_trencher", "timber", "yew_stave"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "good timber, always, and a loaded trencher at the noon break." },
+  gifts: { love: ["loaded_trencher", "sound_timber", "yew_stave"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "good timber, always, and a loaded trencher at the noon break." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -39,18 +39,18 @@ export const osmund: PersonDef = {
         options: [
           { text: "Show me your tackle. (Trade)", shop: true },
           { text: "What does the boat need?", if: { noQuest: "keel_timber" }, goto: "keel" },
-          { text: "I've brought timber for the keel.", if: { quest: ["keel_timber", "bring"], has: ["timber", 4] }, goto: "keel_done" },
+          { text: "I've brought timber for the keel.", if: { quest: ["keel_timber", "bring"], has: ["sound_timber", 4] }, goto: "keel_done" },
           { text: "Farewell." },
         ],
       },
       keel: {
         say: "A keel. Four lengths of sound timber, heartwood, straight. Godric in the Pines sends it down when he can, but nothing's come this month. If you've a felling axe and the knack, bring me four, and you'll have my thanks and a rod worth having.",
-        do: { tastes: { love: ["timber"] } },
+        do: { tastes: { love: ["sound_timber"] } },
         options: [{ text: "I'll bring you timber.", do: { quest: ["keel_timber", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
       keel_done: {
         say: "Four, and straight as a rule! Ulf'll have his boat by midsummer. Here: a rod I made for myself and never use, and thirty copper.",
-        do: { take: ["timber", 4], quest: ["keel_timber", "done"], give: "fishing_rod", coins: 30, opinion: 20, xp: 30 },
+        do: { take: ["sound_timber", 4], quest: ["keel_timber", "done"], give: "fishing_rod", coins: 30, opinion: 20, xp: 30 },
         options: [{ text: "Thank you.", goto: "hub" }],
       },
     },

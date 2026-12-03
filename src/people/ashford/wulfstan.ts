@@ -1,4 +1,4 @@
-// Wulfstan, who keeps the toll at the bridge where the Old Road crosses the Wend into Ashford,
+// Wulfstan, who keeps the toll at the bridge where the Old Road crosses the Wend River into Ashford,
 // and lives in the toll-house on Ford Lane (int_ash_toll). Wants the brigands off the Old Road
 // (quest "toll_brigands"): they rob the carts before they reach his bridge, and his toll.
 
@@ -25,7 +25,7 @@ export const wulfstan: PersonDef = {
       cold: { say: "The toll for you is everything in your purse. Go round." },
       first: {
         say: [
-          { if: { at: "toll" }, text: "Halt there. Wulfstan, toll-keeper of the Ashford bridge, by the reeve's warrant. Folk on foot cross free; carts pay a penny a wheel. You're on foot. You may pass." },
+          { if: { at: "toll" }, text: "Halt there. Wulfstan, toll-keeper of the Ashford bridge, by the mayor's warrant. Folk on foot cross free; carts pay a penny a wheel. You're on foot. You may pass." },
           "Wulfstan. I keep the toll at the bridge.",
         ],
         options: [{ text: "Is the road safe?", goto: "brigands" }, { text: "Good day to you.", do: { opinion: 2 }, goto: "hub" }],
@@ -45,7 +45,7 @@ export const wulfstan: PersonDef = {
         ],
       },
       brigands: {
-        say: "Safe? There's a camp of brigands off the Old Road in Greystone Pines, west of here, and they've robbed every cart this month. Oswy came in short a barrel last week. No carts, no toll; no toll, and the reeve asks me why. Kill three of them and the rest'll find another road.",
+        say: "Safe? There's a camp of brigands off the Old Road in Greystone Pines, west of here, and they've robbed every cart this month. Oswy came in short a barrel last week. No carts, no toll; no toll, and the mayor asks me why. Kill three of them and the rest'll find another road.",
         options: [{ text: "I'll deal with them.", do: { quest: ["toll_brigands", "kill"] }, goto: "brigands_accept" }, { text: "Not my concern.", goto: "hub" }],
       },
       brigands_accept: {
@@ -54,7 +54,7 @@ export const wulfstan: PersonDef = {
       },
       brigands_remind: { say: "Three of them, in the Pines off the Old Road. West.", options: [{ text: "Something else.", goto: "hub" }] },
       brigands_done: {
-        say: "Three of them! The carts'll come in whole. Here: sixty copper, from the toll-box, and the bridge is free to you for life, whatever you're carrying. I'll tell the reeve it was my idea.",
+        say: "Three of them! The carts'll come in whole. Here: sixty copper, from the toll-box, and the bridge is free to you for life, whatever you're carrying. I'll tell the mayor it was my idea.",
         do: { quest: ["toll_brigands", "done"], world: "toll_road_clear", coins: 60, opinion: 25, xp: 40 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },

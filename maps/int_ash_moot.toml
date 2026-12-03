@@ -1,4 +1,4 @@
-# The moot hall on Ashford's square (place ash_moot): where the reeve hears the town's
+# The moot hall on Ashford's square (place ash_moot): where the mayor hears the town's
 # quarrels and keeps its rolls. A long table, benches, the rolls in a chest. Nobody sleeps here.
 interior = true
 name = "Ashford Moot Hall"
@@ -6,73 +6,74 @@ size = 10
 seed = 6119
 floor = "flagstones"
 walls = "prp_015"
-start = [5, 8.6]
+start = [8.6, 5]
 
 [[door]]
-at = [5, 10]
+at = [10, 5]
 to = "ashford"
 place = "ash_moot"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 5]
-yaw = 0
+at = [5, 0.85]
+yaw = 270
 
 [[place]]
 asset = "prp_017"
-at = [5, 3]
-yaw = 0
+at = [3, 5]
+yaw = 90
 
 [[place]]
 asset = "prp_017"
-at = [6.6, 3]
-yaw = 0
+at = [3, 6.6]
+yaw = 90
 
 [[place]]
 asset = "prp_018"
-at = [5, 3.9]
-yaw = 0
+at = [3.9, 5]
+yaw = 90
 
 [[place]]
 asset = "prp_018"
-at = [6.6, 3.9]
-yaw = 0
+at = [3.9, 6.6]
+yaw = 90
 
 [[place]]
 asset = "prp_018"
-at = [5.8, 2.1]
-yaw = 0
+at = [2.1, 5.8]
+yaw = 90
 
 [[place]]                       # the town's rolls
+id = "chest"
 asset = "prp_020"
-at = [8.6, 0.45]
-yaw = 90
+at = [0.45, 8.6]
+yaw = 0
 
 [[place]]
 asset = "prp_022"
-at = [3, 0.3]
+at = [0.3, 3]
+yaw = 0
+
+[[place]]
+asset = "prp_018"
+at = [7.2, 5]
 yaw = 90
 
 [[place]]
 asset = "prp_018"
-at = [5, 7.2]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [7, 7.2]
-yaw = 0
+at = [7.2, 7]
+yaw = 90
 
 [[view]]
 name = "room"
 at = [5, 5]
 
-[[spot]]                        # the reeve, at the head of the table
+[[spot]]                        # the mayor, at the head of the table
 name = "moot"
-at = [5.8, 1.9]
+at = [1.9, 5.8]
 label = "in the moot hall, hearing the town"
 
 [[spot]]
 name = "moot_b"
-at = [4.2, 4.6]
+at = [4.6, 4.2]
 label = "at the moot hall"

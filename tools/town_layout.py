@@ -179,7 +179,7 @@ def along(t, road, x, items, gap=1.4, setback=0.8, width=3.0):
         x += f1 + gap
 def aldermouth():
     t = Town("aldermouth")
-    # Streets. The North Road comes down into the square; Bridge Street crosses the Alder
+    # Streets. The North Road comes down into the square; Bridge Street crosses the Alder River
     # south of it into the lower town, where the High Street of shops runs east. Every
     # building is lived or worked in: its id names its interior (int_<id>).
     t.road([(64, 102), (65, 114)], 2, "dirt", "Bridge Street, on south past the High Street")
@@ -189,7 +189,7 @@ def aldermouth():
     t.row_sw(46, 0, 53.0, [("str_023", "the Anchor, Aldermouth's inn", "ald_inn"), ("str_038", "Gervase's bank", "ald_bank")], gap=1.0)
     # North of the river, one row: Quay Street's houses along the water from the square, and the
     # Mage's Tower at its end, a little apart.
-    x = t.row_sw(47.5, 1.6, 74.0, [("str_018", "the port-reeve's house", "ald_reeve"), ("str_020", "Hugo the wine-merchant's", "ald_vintner"),
+    x = t.row_sw(47.5, 1.6, 74.0, [("str_018", "the mayor's house", "ald_mayor"), ("str_020", "Hugo the wine-merchant's", "ald_vintner"),
                                    ("str_017", "Aldwin the scrivener's", "ald_scrivener"), ("str_018", "Dame Isabel's", "ald_isabel")], gap=1.0)
     x = t.row_sw(47.5, 1.6, x + 0.4, [("str_022", "the Mage's Tower", "ald_tower")])
     t.road([(69, 47.5), (x + 1, 47.5)], 1.6, "cobbles", "Quay Street, on from the square along the river")
@@ -229,7 +229,7 @@ def ashford():
                  gap=1.6, setback=1.2)
     t.road([(71, 44), (x + 1, 44)], 3.5, "cobbles", "Market Street: the shops")
     # Ford Lane stands well back (19 m), so its houses don't hide the shop fronts from the camera.
-    t.row_se(55.8, 3.5, 10.0, [("str_014", "Ealdred the reeve's house", "ash_reeve"), ("str_016", "Oswy the carter's", "ash_carter")], gap=2.0)
+    t.row_se(55.8, 3.5, 10.0, [("str_014", "Ealdred the mayor's house", "ash_mayor"), ("str_016", "Oswy the carter's", "ash_carter")], gap=2.0)
     x = t.row_sw(63, 2, 73.0, [("str_002", "Wulfstan the toll-keeper's", "ash_toll"), ("str_016", "Hilda the spinner's", "ash_hilda"),
                                ("str_017", "Brand the mason's", "ash_mason"), ("str_001", "Cola the shepherd's", "ash_shepherd"),
                                ("str_015", "old Ebba's", "ash_ebba")], gap=2.0)
@@ -253,7 +253,7 @@ def hillcrest():
     t.row_se(80, 2, 36.0, [("str_021", "the watchtower on the crest: the town watch", "hill_tower"), ("str_017", "Cuthred the drover's", "hill_drover"),
                            ("str_036", "Ailward the bowyer's", "hill_bowyer"), ("str_020", "Mother Elgiva's, the beekeeper", "hill_elgiva"),
                            ("str_002", "Leofwine the shepherd's", "hill_shepherd")], gap=3.0)
-    t.row_se(52, 0, 89.0, [("str_030", "Bennet's bakery", "hill_bakery"), ("str_016", "Ranulf the reeve's", "hill_reeve")], gap=3.0)
+    t.row_se(52, 0, 89.0, [("str_030", "Bennet's bakery", "hill_bakery"), ("str_016", "Ranulf the mayor's", "hill_mayor")], gap=3.0)
     t.row_se(60.2, 4, 106.5, [("str_014", "Merewyn the dairywoman's", "hill_dairy"), ("str_001", "Wybert the forester's", "hill_forester"),
                               ("str_016", "old Tilda's", "hill_tilda"), ("str_012", "Gamel the hedger's shack", "hill_gamel")], gap=3.0)
     return t
@@ -263,7 +263,7 @@ TOWNS = {
                    [([(36, 30), (115, 30), (115, 46), (36, 46)], "Aldermouth: the upper town's yards"),
                     ([(52, 77), (114, 77), (114, 114), (64, 115), (54, 112)], "Aldermouth: the lower town's yards")],
                    "# Streets run along the map's axes and every building stands on the far side of its street,\n"
-                   "# its front (and door) to the street: the High Street's shops south of the Alder, a row of\n"
+                   "# its front (and door) to the street: the High Street's shops south of the Alder River, a row of\n"
                    "# houses on each of Back Lane and Mill Lane behind them, and one row along Quay Street north\n"
                    "# of the river, the Mage's Tower at its end. town: roads are\n"
                    "# the town's own; the North Road and Bridge Street come from world.toml.\n"

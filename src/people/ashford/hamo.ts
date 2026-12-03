@@ -4,8 +4,8 @@
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
 
-const MEAT = ["hare_meat", "fowl", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat", "toad_legs"];
-const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "fleece", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt",
+const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat", "toad_legs", "beaver_tail"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "beaver_pelt",
   "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 
@@ -19,19 +19,19 @@ export const hamo: PersonDef = {
     { from: 12, at: "int_ash_butcher/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ash_butcher/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_ash_inn/middle_table_b", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_ash_butcher/hamo_bed", sleep: true },
+    { from: 21, at: "int_ash_butcher_upper/hamo_bed", sleep: true },
   ],
   asleep: ["...hang it a week... then the knife..."],
   shop: {
     name: "Hamo's",
     kinds: ["meat", "hides"],
     say: [{ if: { opinion: 30 }, text: "Best cuts for you. And I'll pay top for good hides." }, "Meat sold, meat bought, hides bought. Bring me a carcass jointed clean and you'll get a fair price."],
-    sells: [{ item: "mutton" }, { item: "pork" }, { item: "beef" }, { item: "fowl" }, { item: "dried_meat" }, { item: "meat_pie", price: 6 }],
+    sells: [{ item: "mutton" }, { item: "pork" }, { item: "beef" }, { item: "dressed_fowl" }, { item: "dried_meat" }, { item: "mutton_pie", price: 12 }],
     buys: [...buys(graded(MEAT), 0.75), ...buys(graded(HIDES), 0.7)],
   },
   gifts: {
     love: ["prime_venison", "bear_pelt"],
-    like: ["@meat", "@hides", "ale"],
+    like: ["@meat", "@hides", "jug_of_ale"],
     dislike: ["@flowers"],
     say: { love: "{item}! You've a hunter's eye. That's a beauty." },
     hint: "the best of the hunt: prime venison, a bear's pelt.",

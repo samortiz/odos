@@ -5,37 +5,37 @@ size = 6
 seed = 6724
 floor = "floorboards"
 walls = "prp_014"
-start = [3, 4.6]
+start = [4.6, 3]
 
 [[door]]
-at = [3, 6]
+at = [6, 3]
 to = "aldermouth"
 place = "ald_dodda"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+at = [1.6, 0.85]
+yaw = 270
 
 [[place]]
 id = "dodda_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
-yaw = 0
+at = [3.9, 1.15]
+yaw = 270
 
 [[place]]
 asset = "prp_017"
-at = [4, 2.4]
-yaw = 0
+at = [2.4, 4]
+yaw = 90
 
 [[place]]
 asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
+at = [3.3, 4]
+yaw = 90
 
 [[place]]                       # traps and a ferret
 asset = "prp_024"
-at = [5, 0.7]
+at = [0.7, 5]
 
 [[view]]
 name = "room"
@@ -43,11 +43,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [3.6, 4.4]
+at = [4.4, 3.6]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
-face = "ne"
+at = [3.3, 3.6]
+face = "nw"
 label = "at the table"

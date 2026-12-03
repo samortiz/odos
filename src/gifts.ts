@@ -11,7 +11,7 @@
 
 import { iconSvg } from "./icons";
 import { type ItemKind, esc, itemKind, kindName, statSummary } from "./itemtext";
-import { FISH, ITEMS, coinText } from "./rpg";
+import { FISH, ITEMS, coinText, sortOf } from "./rpg";
 import { type Talk, opinionWord } from "./talk";
 
 // ------------------------------------------------------------------ tastes
@@ -27,7 +27,7 @@ export interface GiftTaste {
   dislike?: GiftMatch[];
   /** Not taken at all: the item stays in the bag, and asking costs a little goodwill. */
   refuse?: GiftMatch[];
-  /** Refuses anything worth more than this many copper (a bribe, to a reeve). */
+  /** Refuses anything worth more than this many copper (a bribe, to a mayor). */
   bribe?: number;
   /** What they say to each kind of gift, in place of the usual ({item} is the item's name). */
   say?: Partial<Record<Reaction | "bribe", string>>;
@@ -40,19 +40,19 @@ const has = (ids: string[]) => (id: string) => ids.includes(id) || ids.includes(
 /** The groups a taste can name with "@". The item kinds (arms, armour, provisions, goods) are
  *  groups too, and "@any" is everything. */
 const GROUPS: Record<string, (id: string) => boolean> = {
-  drink: has(["ale", "cider", "mead"]),
-  food: has(["bread", "dried_meat", "cheese", "meat_pie"]),
+  drink: has(["jug_of_ale", "jug_of_cider", "flask_of_mead"]),
+  food: has(["loaf_of_bread", "dried_meat", "wedge_of_cheese", "mutton_pie"]),
   fish: has(FISH.map((f) => f.id)),
   // Cooked dishes (dishes.ts): a good hot meal is welcome nearly anywhere (see `reaction`).
   dishes: (id) => !!ITEMS[id]?.dish,
-  meat: has(["hare_meat", "fowl", "venison", "mutton", "pork", "beef", "goat_meat", "bear_meat", "boar_meat"]),
-  hides: (id) => ITEMS[id]?.icon === "hide",
-  wood: has(["firewood", "timber", "yew_stave"]),
+  meat: has(["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "bear_meat", "boar_meat"]),
+  hides: (id) => !!ITEMS[id] && sortOf(ITEMS[id]) === "hide",
+  wood: has(["firewood", "sound_timber", "yew_stave"]),
   // Foraged plants (forage.ts): all of them, and by sort.
   herbs: (id) => !!ITEMS[id]?.forage,
-  flowers: (id) => !!ITEMS[id]?.forage && (ITEMS[id].sort ?? ITEMS[id].icon) === "flower",
-  berries: (id) => !!ITEMS[id]?.forage && ["berry", "nut"].includes(ITEMS[id].sort ?? ITEMS[id].icon),
-  mushrooms: (id) => !!ITEMS[id]?.forage && (ITEMS[id].sort ?? ITEMS[id].icon) === "mushroom",
+  flowers: (id) => !!ITEMS[id]?.forage && sortOf(ITEMS[id]) === "flower",
+  berries: (id) => !!ITEMS[id]?.forage && ["berry", "nut"].includes(sortOf(ITEMS[id])),
+  mushrooms: (id) => !!ITEMS[id]?.forage && sortOf(ITEMS[id]) === "mushroom",
   trinkets: (id) => ITEMS[id]?.slot === "ring" || ITEMS[id]?.slot === "neck",
   trophies: has(["goblin_ear", "spider_silk"]),
   weapons: (id) => !!ITEMS[id]?.weapon,
@@ -247,6 +247,7 @@ export class GiftWindow {
   private give(): void {
     const t = this.talk;
     if (!t || this.pick < 0 || t.gifted || !t.host.hero.bag[this.pick]) return;
+    if (t.host.hero.cannotLose(t.host.hero.bag[this.pick]!.id)) return;
     giveGift(t, this.pick);
     this.given();
   }
@@ -313,7 +314,7 @@ export class GiftWindow {
       : `<div class="dim">You don't know how ${esc(t.name)} would take this.</div>`;
     const why = t.gifted ? "You've given a gift already. Another time."
       : t.host.people.raw(t.memory) ? "Too soon: they are still angry. Give it a day."
-      : def.keep ? "That's not yours to give away." : "";
+      : def.keep ? "That's not yours to give away." : t.host.hero.cannotLose(st.id)?.text ?? "";
     return `<div class="info"><div class="dhead"><div class="big">${iconSvg(def.icon, def.tint)}</div>
         <div class="title"><b>${esc(def.name)}</b><small>${esc(kindName(def))}</small></div></div>
         <p class="text">${esc(def.text)}</p>

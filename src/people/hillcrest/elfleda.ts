@@ -19,8 +19,8 @@ export const elfleda: PersonDef = {
     name: "Elfleda's Receipts",
     kinds: ["recipes"],
     say: ["The downs way of cooking. Read them by your fire."],
-    sells: [{ item: "recipe_dish_porridge" }, { item: "recipe_dish_mushroom_fry" }, { item: "recipe_dish_jam" }, { item: "recipe_dish_baked_fish" },
-      { item: "recipe_dish_pudding", opinion: 15 }, { item: "recipe_dish_trencher", opinion: 25 }],
+    sells: [{ item: "recipe_sweet_porridge" }, { item: "recipe_mushroom_fry" }, { item: "recipe_bramble_jelly" }, { item: "recipe_baked_fish_with_herbs" },
+      { item: "recipe_hedgerow_pudding", opinion: 15 }, { item: "recipe_loaded_trencher", opinion: 25 }],
   },
   gifts: { love: ["chicken_of_the_woods"], like: ["@mushrooms", "@herbs", "@berries"], dislike: ["@weapons"], hint: "mushrooms: chicken-of-the-woods above all." },
   talk: {

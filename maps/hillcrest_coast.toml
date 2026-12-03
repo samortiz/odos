@@ -44,11 +44,34 @@ spread = 8
 [[spawn]]
 kind = "skylark"
 count = 3
-at = [9.6, 150.6]
+at = [8.6, 150.6]
 spread = 10
 
 [[spawn]]
 kind = "adder"
 count = 2
-at = [65.9, 149.7]
+at = [64.9, 149.7]
 spread = 3
+
+[[spawn]]
+kind = "red_fox"
+at = [20.5, 133.2]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [29.8, 151.3]
+spread = 8
+
+[[spawn]]                       # hinds grazing the cliff-top turf
+kind = "red_deer_hind"
+count = 2
+at = [48.6, 150.6]
+spread = 4
+
+[[spawn]]
+kind = "skylark"
+count = 2
+at = [29.6, 126.4]
+spread = 10

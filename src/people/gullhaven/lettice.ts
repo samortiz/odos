@@ -17,7 +17,7 @@ export const lettice: PersonDef = {
     { from: 21, at: "int_gull_chandler/lettice_bed", sleep: true },
   ],
   asleep: ["...a sail... it's a sail..."],
-  gifts: { love: ["dish_jam", "copper_ring"], like: ["@trinkets", "@flowers"], dislike: ["@fish"], hint: "trinkets; a ring. Bramble jelly, if she's honest." },
+  gifts: { love: ["bramble_jelly", "knotwork_ring"], like: ["@trinkets", "@flowers"], dislike: ["@fish"], hint: "trinkets; a ring. Bramble jelly, if she's honest." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

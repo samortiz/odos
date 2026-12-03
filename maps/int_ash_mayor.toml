@@ -1,0 +1,76 @@
+# Ealdred the mayor's house on the north road, Ashford (place ash_mayor): a good house,
+# his bed and his wife Aldith's, the town's chest under the window.
+interior = true
+name = "The Mayor's House"
+size = 7
+seed = 6108
+floor = "floorboards"
+walls = "prp_014"
+start = [5.6, 3.5]
+
+[[door]]
+at = [7, 3.5]
+to = "ashford"
+place = "ash_mayor"
+
+[[place]]
+asset = "prp_021"
+at = [1.9, 0.85]
+yaw = 270
+
+[[place]]
+id = "ealdred_bed"
+asset = "prp_019"
+at = [3.6, 1.15]
+yaw = 270
+
+[[place]]
+id = "aldith_bed"
+asset = "prp_019"
+at = [5.2, 1.15]
+yaw = 270
+
+[[place]]
+asset = "prp_017"
+at = [2.6, 4.6]
+yaw = 90
+
+[[place]]
+asset = "prp_018"
+at = [3.5, 4.6]
+yaw = 90
+
+[[place]]
+asset = "prp_022"
+at = [0.3, 3]
+yaw = 0
+
+[[place]]                       # the town's chest
+id = "chest"
+asset = "prp_020"
+at = [0.45, 5.6]
+yaw = 0
+
+[[place]]
+asset = "prp_025"
+at = [2.1, 2.4]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "home"
+at = [4.6, 4.2]
+label = "at home"
+
+[[spot]]
+name = "supper"
+at = [3.5, 4.2]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "hearth"
+at = [2.1, 2.4]
+label = "by the fire"

@@ -12,7 +12,7 @@ export const simon: PersonDef = {
     { from: 12, at: "int_ald_bank/home", doing: "home", wander: 1 },
     { from: 13, at: "int_ald_bank/ledgers", doing: "ledgers", sit: true, acts: ["work"] },
     { from: 18, at: "aldermouth/quay", doing: "quay", wander: 3, acts: ["talk"] },
-    { from: 22, at: "int_ald_bank/simon_bed", sleep: true },
+    { from: 22, at: "int_ald_bank_upper/simon_bed", sleep: true },
   ],
   asleep: ["...O tide, O moon... carry the four..."],
   gifts: { love: ["@flowers"], like: ["@drink"], dislike: ["@meat"], hint: "flowers; he writes poems about them." },
@@ -20,7 +20,7 @@ export const simon: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Simon. I keep Master Gervase's ledgers. In the evenings I write verses. Nobody reads them. That's poetry.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "Yes?", options: [{ text: "Farewell." }] },
+      hub: { say: "Yes?", options: [{ text: "My account with the bank. (Bank)", if: { at: "ledgers" }, bank: true }, { text: "Farewell." }] },
     },
   },
 };

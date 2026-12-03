@@ -1,9 +1,9 @@
 # Ashford Vale: coast to the north-west, the old road east to Greystone Pines, an oak wood
-# north of the road, a pine stand to the south, and the lake that the Ash and the Mill Brook
+# north of the road, a pine stand to the south, and the lake that the Ash River and Millbrook Creek
 # (both in world.toml) run into, and that drains to the sea. A lane (in world.toml) leaves
-# the road for Millbrook in the south and crosses the Ash on a plank bridge; a dock runs out
-# into the lake. To the north-west, where the sea was, lies Grey Mere under the Greyfells,
-# and on its shore Meresend: the player's own cottage (once a fisher's), where the game begins,
+# the road for Millbrook in the south and crosses the Ash River on a plank bridge; a dock runs out
+# into the lake. To the north-west, where the sea was, lies Grey Lake under the Greyfells,
+# and on its shore the player's own cottage (once a fisher's), where the game begins,
 # smoke racks and a jetty, reached by a footpath that runs south to the Millbrook lane above the
 # bridge.
 #
@@ -16,7 +16,7 @@ scatter = "meadow"
 start = [27, 47]
 
 [edges]
-nw = { border = "none" }        # across: grey_mere, greyfells; Grey Mere's water fills this side
+nw = { border = "none" }        # across: grey_lake, greyfells; Grey Lake's water fills this side
 ne = { border = "forest" }      # across: greyfells_east
 sw = { border = "forest" }      # neighbour: vale_03 (Millbrook)
 se = { border = "forest" }      # across: vale_02, pine_marsh
@@ -31,31 +31,31 @@ outline = [[100, 80], [124, 78], [144, 86], [148, 106], [130, 112], [108, 108], 
 ground = "forest_floor"
 scatter = "pine_wood"
 
-[[lake]]                        # Grey Mere (most of it in grey_mere); the Ash runs into it
-name = "Grey Mere"
+[[lake]]                        # Grey Lake (most of it in grey_lake); the Ash River runs into it
+name = "Grey Lake"
 # The shore wanders in bays and points rather than running straight: a point at the north,
-# Meresend's bay round the jetty, a spit to the south of it, and the Ash's mouth.
+# the cottage's bay round the jetty, a spit to the south of it, and the Ash's mouth.
 outline = [[7.8, 11], [1.4, 7.8], [-16, 5.5], [-16, 146.1], [-4.6, 145.6], [4, 142.6], [8, 138], [12, 132], [15.5, 124], [13, 114], [9, 105], [5, 96], [7, 86], [12.5, 77], [9.5, 66], [12.5, 57], [10.5, 48], [14.5, 40], [18, 31], [16.5, 24], [12, 17]]
 depth = 3.5
 edge_jitter = 1.8
 
-[[area]]                        # Meresend's trodden ground, by the shore
+[[area]]                        # the trodden ground round the cottage, by the shore
 outline = [[26, 54], [40, 50], [50, 56], [46, 68], [32, 72], [24, 64]]
 ground = "dirt"
 scatter = "clearing"
 
-[[bridge]]                      # where the lane crosses the Ash: old stone, with a troll under it
+[[bridge]]                      # where the lane crosses the Ash River: old stone, with a troll under it
 from = [100, 116]
 to = [100, 129]
 kind = "stone"
 
-[[lake]]                        # the Ash and the Mill Brook run into it
-name = "Ashford Lake"
+[[lake]]                        # the Ash River and Millbrook Creek run into it
+name = "Millbrook Lake"
 outline = [[48, 106], [60, 102], [70, 108], [72, 120], [64, 130], [50, 132], [42, 122], [42, 112]]
 depth = 2.5
 
-[[river]]                       # the Ash again, out of the lake's west end into Grey Mere
-name = "the Ash mouth"
+[[river]]                       # the Ash River again, out of the lake's west end into Grey Lake
+name = "Ash River"
 fish = "river"
 points = [[46, 113], [34, 110], [22, 107], [10, 104], [-2, 102]]
 width = [4.5, 4.5, 5, 5.5, 6]
@@ -64,14 +64,14 @@ width = [4.5, 4.5, 5, 5.5, 6]
 from = [74, 116]
 to = [63, 116]
 
-# ---- Meresend ----------------------------------------------------------------------------------
+# ---- the cottage on Grey Lake ----------------------------------------------------------------------------------
 
 [[place]]                       # the player's own cottage, once a fisher's, where the game begins
-id = "meresend_home"            # (int_meresend_home)
+id = "player_home"            # (int_player_home)
 asset = "str_001"
 at = [20, 43]
 facing = "se"
-door = { to = "int_meresend_home" }
+door = { to = "int_player_home" }
 
 [[place]]
 asset = "prp_023"
@@ -85,28 +85,28 @@ at = [26.8, 62.2]
 asset = "prp_024"
 at = [25.4, 65]
 
-[[dock]]                        # Meresend's jetty
+[[dock]]                        # the cottage's jetty
 from = [15, 52]
 to = [3, 52]
 
-[[place]]                       # the fingerpost where the Meresend path meets the Millbrook lane
+[[place]]                       # the fingerpost where the shore path meets the Millbrook lane
 id = "fork_sign"                # (prp_156: arm 0 points along the lane south, arm 1 north, arm 2
 asset = "prp_156"               # back up the path; yaw 270 aims arm 0 at +y)
 at = [97.3, 108.2]
 yaw = 270
-sign = "Millbrook: south, over the bridge  ·  Ashford: north, by the Old Road  ·  Meresend: back up the path"
+sign = "Millbrook: south, over the bridge  ·  Ashford: north, by the Old Road  ·  Grey Lake: back up the path"
 
 [[view]]
 name = "fork"
 at = [97, 106]
 
 [[spot]]
-name = "meresend"
+name = "grey_lake_shore"
 at = [30, 60]
-label = "Meresend"
+label = "the shore of Grey Lake"
 
 [[view]]
-name = "meresend"
+name = "grey_lake_shore"
 at = [26, 60]
 
 [[hill]]
@@ -126,7 +126,7 @@ height = 5
 
 [[place]]
 id = "adder_hole"
-asset = "prp_118"
+asset = "prp_164"
 at = [88, 70]
 yaw = 315
 
@@ -156,7 +156,7 @@ door = { to = "int_edwin" }
 [[spot]]                        # Edwin's place at the shore end of the dock (src/people/edwin.ts)
 name = "dock"
 at = [72.5, 116]
-label = "the dock on Ashford Lake"
+label = "the dock on Millbrook Lake"
 
 [[spot]]                        # Ailith hunting deer in the pine stand of a morning
 name = "hunting"
@@ -205,13 +205,13 @@ scatter = "pine_wood"
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier safe). Change maps/creatures.toml, not this.
 
-[[spawn]]                       # Meresend's hens
+[[spawn]]                       # the cottage's hens
 kind = "hen"
 count = 3
 at = [24, 48]
 spread = 2
 
-[[spawn]]                       # along the shore of Grey Mere
+[[spawn]]                       # along the shore of Grey Lake
 kind = "seagull"
 count = 5
 at = [22, 42]
@@ -223,13 +223,13 @@ count = 4
 at = [76, 104]
 spread = 3
 
-[[spawn]]                       # along the Ash and the lake shore
+[[spawn]]                       # along the Ash River and the lake shore
 kind = "river_otter"
 count = 2
-at = [149.8, 135.3]
+at = [151.2, 139.5]
 spread = 3
 
-[[spawn]]                       # west meadow, between the mere and the lake
+[[spawn]]                       # west meadow, between Grey Lake and Millbrook Lake
 kind = "red_deer_hind"
 count = 3
 at = [30, 90]
@@ -277,3 +277,86 @@ kind = "wild_boar"
 count = 2
 at = [84, 26]
 spread = 3
+
+[[spawn]]                       # in the long grass at the wood's edge
+kind = "pheasant"
+count = 3
+at = [120, 70]
+spread = 6
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [39.5, 131.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [108.5, 131.5]
+spread = 4
+
+[[spawn]]
+kind = "badger"
+at = [125.5, 26.5]
+spread = 1
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [135.5, 103.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [73.5, 138.5]
+spread = 10
+
+[[spawn]]
+kind = "skunk"
+at = [105.5, 96.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [34.5, 15.5]
+spread = 1
+
+[[spawn]]
+kind = "adder"
+at = [50.5, 59.5]
+spread = 1
+
+[[spawn]]
+kind = "wild_boar"
+count = 2
+at = [14.5, 145.5]
+spread = 3
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [16.5, 115.5]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [147.5, 12.5]
+spread = 10
+
+[[spawn]]                       # a heron fishing the lake shallows
+kind = "heron"
+at = [10.8, 9.2]
+spread = 1
+
+[[spawn]]
+kind = "heron"
+at = [51.8, 98.4]
+spread = 1
+
+[[spawn]]                       # beavers on the Ash River, where it runs into the lake
+kind = "beaver"
+count = 2
+at = [14.5, 71.7]
+spread = 4

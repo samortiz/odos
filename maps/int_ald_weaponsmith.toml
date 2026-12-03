@@ -20,7 +20,7 @@ yaw = 0
 
 [[place]]                       # the counter, its front to the door
 asset = "prp_154"
-at = [4.6, 3.3]
+at = [4.6, 3.6]
 yaw = 90
 
 [[place]]
@@ -41,12 +41,12 @@ at = [2.4, 5.4]
 
 [[place]]
 asset = "prp_017"
-at = [6.5, 5.6]
+at = [6.9, 6]
 yaw = 90
 
 [[place]]
 asset = "prp_025"
-at = [5.6, 5.6]
+at = [6, 6.3]
 
 [[place]]
 asset = "prp_155"
@@ -62,17 +62,13 @@ yaw = 90
 asset = "prp_023"
 at = [7.3, 0.7]
 
-[[place]]
-asset = "prp_024"
-at = [7.2, 6.6]
-
 [[view]]
 name = "room"
 at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [4.6, 2.3]
+at = [4.6, 2.6]
 label = "behind the counter"
 
 [[spot]]
@@ -82,6 +78,6 @@ label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
+at = [6, 6.3]
 face = "se"
 label = "at the table"

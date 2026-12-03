@@ -15,13 +15,13 @@ export const lambert: PersonDef = {
     { from: 18, at: "hillcrest/gate", doing: "watch", wander: 2, acts: ["talk"] },
   ],
   asleep: ["...who goes... who..."],
-  gifts: { love: ["dish_roast", "ale"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "an ale for the cold watch, and herb-roast meat." },
+  gifts: { love: ["herb_roast_meat", "jug_of_ale"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "an ale for the cold watch, and herb-roast meat." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Who goes... oh. Lambert, the watch. The night watch, mostly, since there's only two of us. Don't mind me if I yawn.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "All quiet. What is it?", options: [{ text: "What do you see from the gate?", goto: "see" }, { text: "Farewell." }] },
-      see: { say: "Downs. Sheep. Hobgoblins' fires on the west downs some nights, which means the sheep'll be fewer in the morning. Leofwine will tell you.", options: [{ text: "Something else.", goto: "hub" }] },
+      see: { say: "Downs. Sheep. Hobgoblins' fires on the north downs some nights, which means the sheep'll be fewer in the morning. Leofwine will tell you.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

@@ -24,10 +24,10 @@ export const godgifu: PersonDef = {
     name: "Godgifu's", kinds: ["herbs"],
     say: ["Gathered by the moon, dried on the beams. I'll buy what you forage, if you've picked it properly."],
     markup: 1.2,
-    sells: [{ item: "antidote" }, { item: "healing_draught" }, { item: "linen_bandage" }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.7), ...buys(["venom_sac", "toad_skin", "scorpion_venom", "wisp_light"], 0.65)],
+    sells: [{ item: "antidote" }, { item: "healing_potion" }, { item: "linen_bandage" }],
+    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.7), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "lurkers_eye"], 0.65)],
   },
-  gifts: { love: ["dish_mushroom_fry", "scorpion_venom", "@mushrooms"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare mushrooms, or venom. A mushroom fry." },
+  gifts: { love: ["mushroom_fry", "scorpion_venom", "@mushrooms"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare mushrooms, or venom. A mushroom fry." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

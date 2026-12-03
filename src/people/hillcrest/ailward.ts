@@ -14,15 +14,18 @@ export const ailward: PersonDef = {
     { from: 12, at: "int_hill_bowyer/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_hill_bowyer/bench", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_hill_inn/door_table", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_hill_bowyer/ailward_bed", sleep: true },
+    { from: 21, at: "int_hill_bowyer_upper/ailward_bed", sleep: true },
   ],
   asleep: ["...follow the grain... the grain..."],
   shop: {
     name: "Ailward's",
     kinds: ["bows"],
     say: ["Hunting bows, yew-backed. I'll buy staves, if they're straight."],
-    sells: [{ item: "hunting_bow" }, { item: "quarterstaff" }],
-    buys: buys(["yew_stave", "timber"], 0.9),
+    sells: [{ item: "hunting_bow" }, { item: "quarterstaff" }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "frost_arrows", opinion: 10 }, { item: "bodkin_arrows", opinion: 20 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "short_bow" }, { item: "ash_flatbow" }, { item: "archers_bracer" }, { item: "poachers_bow", opinion: 10 },
+      { item: "deerstalkers_bow", opinion: 15 }, { item: "huntsmans_helm", opinion: 20 }],
+    buys: buys(["yew_stave", "sound_timber"], 0.9),
   },
   gifts: { love: ["yew_stave"], like: ["@wood"], dislike: ["@flowers"], hint: "a good yew stave." },
   talk: {

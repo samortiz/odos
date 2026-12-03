@@ -15,6 +15,6 @@ export const gerard: PersonDef = {
     { from: 21, at: "int_ald_gerard/gerard_bed", sleep: true },
   ],
   asleep: ["...haul..."],
-  gifts: { love: ["dish_baked_fish", "mead"], like: ["@drink", "@fish"], dislike: ["@flowers"], hint: "drink, and fish baked with herbs." },
+  gifts: { love: ["baked_fish_with_herbs", "flask_of_mead"], like: ["@drink", "@fish"], dislike: ["@flowers"], hint: "drink, and fish baked with herbs." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Gerard. Fisherman. Not much to say. Fish don't talk, and I've got out of the habit." }, "Eh?"], options: [{ text: "Farewell." }] } } },
 };

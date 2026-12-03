@@ -12,7 +12,7 @@ export const agnes: PersonDef = {
     { from: 10, at: "aldermouth/market", doing: "market", wander: 3, acts: ["talk"] },
     { from: 12, at: "int_ald_store/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ald_store/home", doing: "home", wander: 1, acts: ["work"] },
-    { from: 21, at: "int_ald_store/agnes_bed", sleep: true },
+    { from: 21, at: "int_ald_store_upper/agnes_bed", sleep: true },
   ],
   asleep: ["...the account book..."],
   gifts: { love: ["@flowers"], like: ["@trinkets"], dislike: ["@hides"], hint: "flowers." },

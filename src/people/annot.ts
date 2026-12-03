@@ -23,13 +23,13 @@ export const annot: PersonDef = {
     kinds: ["inn"],
     say: ["Ale, cider, or the mead if you're flush. Mam brews the ale; the cider's the Carters'."],
     sells: [
-      { item: "ale", price: 1 },
-      { item: "cider", price: 2 },
-      { item: "mead", price: 6 },
+      { item: "jug_of_ale", price: 1 },
+      { item: "jug_of_cider", price: 2 },
+      { item: "flask_of_mead", price: 6 },
     ],
   },
   gifts: {
-    love: ["dish_jam", "copper_ring", "cheese"],
+    love: ["bramble_jelly", "knotwork_ring", "wedge_of_cheese"],
     like: ["@food", "@clothes"],
     dislike: ["@drink"],
     refuse: ["goblin_ear", "@hides", "@meat"],
@@ -69,14 +69,14 @@ export const annot: PersonDef = {
         ],
         options: [
           { text: "I found your father's horn.", if: { quest: ["horn", "find"], questReady: "horn" }, goto: "horn_back" },
-          { text: "Draw me an ale.", if: { coins: 1, at: "serving" }, do: { coins: -1, heal: 6, opinion: 2 }, goto: "ale" },
+          { text: "Draw me an ale.", if: { coins: 1, at: "serving" }, do: { coins: -1, heal: 6, opinion: 2 }, goto: "jug_of_ale" },
           { text: "A jug to take with me. (Trade)", shop: true },
           { text: "You look worried.", if: { noQuest: "horn" }, goto: "worried" },
           { text: "Who are all these people?", goto: "regulars" },
           { text: "Farewell." },
         ],
       },
-      ale: {
+      jug_of_ale: {
         say: [
           { if: { quest: ["horn", "done"] }, text: "There. I've filled it past the line; don't tell." },
           "There you are. Mind the froth.",
@@ -104,12 +104,12 @@ export const annot: PersonDef = {
       },
       horn_back: {
         say: "That's it! That's Da's! Look, the W he scratched on it. ...I'll put it back before she's down. Here: it's not much, it's what I've put by. And your ale's on me, ever after. Well. Mostly.",
-        do: { take: "drinking_horn", quest: ["horn", "done"], coins: 25, give: ["mead", 2], opinion: 25, xp: 25 },
+        do: { take: "silver_rimmed_horn", quest: ["horn", "done"], coins: 25, give: ["flask_of_mead", 2], opinion: 25, xp: 25 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
       regulars: {
         say: [
-          { if: { hour: [17, 23] }, text: "Old Wystan by the fire, he was a soldier, and he'll tell you about it if you buy him a drink. Gilbert's the pedlar, lodging upstairs; he sells anything to anyone. The reeve and Osric at the long table, Bram at the middle one, in for their ale like every night." },
+          { if: { hour: [17, 23] }, text: "Old Wystan by the fire, he was a soldier, and he'll tell you about it if you buy him a drink. Gilbert's the pedlar, lodging upstairs; he sells anything to anyone. The mayor and Osric at the long table, Bram at the middle one, in for their ale like every night." },
           "Old Wystan comes in after noon and sits by the fire till we shut; he was a soldier. Gilbert the pedlar lodges with us, and has his pack out in the square by day. Rafe sleeps till nine and drinks the rest. Grandad Edwin brings the fish up of an afternoon. The village comes in of an evening.",
         ],
         options: [{ text: "Thanks.", goto: "hub" }, { text: "Farewell." }],

@@ -27,8 +27,8 @@ yaw = 0
 [[place]]
 id = "leofrun_bed"
 asset = "prp_019"
-at = [5.6, 1]
-yaw = 90
+at = [1.15, 5.4]
+yaw = 0
 
 [[place]]
 asset = "prp_017"

@@ -1,5 +1,5 @@
 // Leofwine, shepherd of the downs east of Hillcrest (int_hill_shepherd): his sheep are taken by
-// hobgoblins coming over the west downs from the Crowns (quest "downs_hobgoblins": hard country).
+// hobgoblins coming over the north downs (quest "downs_hobgoblins": hard country).
 
 import type { PersonDef } from "../../talk";
 
@@ -30,13 +30,13 @@ export const leofwine: PersonDef = {
         ],
       },
       hobs: {
-        say: "Hobgoblins. Over the west downs from the Crowns, at night. They don't eat them, mostly; they kill them for sport. It's hard country out west, under the mountains, and they wear mail. Kill three and maybe they'll keep to their hills.",
+        say: "Hobgoblins. Out on the north downs, at night. They don't eat them, mostly; they kill them for sport. It's hard country, far out on the downs, and they wear mail. Kill three and maybe they'll keep to their hills.",
         options: [{ text: "I'll go west.", do: { quest: ["downs_hobgoblins", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
-      hobs_remind: { say: "The west downs, under the Crowns. Three of them.", options: [{ text: "Something else.", goto: "hub" }] },
+      hobs_remind: { say: "The north downs, far out. Three of them.", options: [{ text: "Something else.", goto: "hub" }] },
       hobs_done: {
         say: "Three! Every shepherd on the hill'll drink to you. Here: eighty copper, from all of us, and a fleece for your bed.",
-        do: { quest: ["downs_hobgoblins", "done"], world: "downs_hobgoblins_killed", coins: 80, give: "prime_fleece", opinion: 25, xp: 80 },
+        do: { quest: ["downs_hobgoblins", "done"], world: "downs_hobgoblins_killed", coins: 80, give: "prime_sheepskin", opinion: 25, xp: 80 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
     },

@@ -19,7 +19,7 @@ export const bertrade: PersonDef = {
   ],
   asleep: ["...a penny the pound..."],
   shop: { name: "Bertrade's", kinds: ["fish"], markup: 1.1, say: ["Off the boats this morning. I buy too."],
-    sells: [{ item: "mackerel" }, { item: "flounder" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }], buys: buys(FISH.map((f) => f.id), 0.75) },
+    sells: [{ item: "mackerel" }, { item: "flounder" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }], buys: [...buys(FISH.map((f) => f.id), 0.75), ...buys(["mussels", "periwinkles", "clams"], 0.75)] },
   gifts: { love: ["salmon"], like: ["@fish", "@flowers"], dislike: ["@weapons"], hint: "a salmon." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],

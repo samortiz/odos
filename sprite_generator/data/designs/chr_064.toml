@@ -1,0 +1,32 @@
+# Bog lurker: a squat, warty mound of mottled peat-brown and moss-green hide, half sunk in
+# the bog, with bulging amber eyes under heavy lids, a wide slit of a maw lined with pale
+# hooked teeth, and a ring of thick tentacles spread over the mud, their undersides pale
+# with suckers; the two at the front are long grasping arms.
+body = "bog_lurker"
+
+[materials]
+skin = "#4a4a2e"        # peat brown going to moss green
+wart = "#5c5a36"
+sucker = "#b49a84"      # pale, fleshy
+eye = "#e8a020"         # amber: the danger
+teeth = "#d8d0b0"
+maw = "#1c0e0c"
+
+[[parts]]
+type = "warts"
+material = "wart"
+count = 18
+
+[[parts]]
+type = "lurker_eyes"
+eye = "eye"
+count = 4
+
+[[parts]]
+type = "maw"
+material = "maw"
+teeth = "teeth"
+
+[[parts]]
+type = "suckers"
+material = "sucker"

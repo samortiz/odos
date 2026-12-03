@@ -14,7 +14,7 @@ export const juliana: PersonDef = {
     { from: 11, at: "int_ash_armourer/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 12, at: "int_ash_armourer/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ash_armourer/home", doing: "home", wander: 1, acts: ["work"] },
-    { from: 21, at: "int_ash_armourer/juliana_bed", sleep: true },
+    { from: 21, at: "int_ash_armourer_upper/juliana_bed", sleep: true },
   ],
   asleep: ["...four shillings and... the Hillcrest order..."],
   gifts: { love: ["linen_bandage"], like: ["@clothes", "@flowers"], dislike: ["@trophies"], hint: "good linen and cloth, for the padding she sews." },

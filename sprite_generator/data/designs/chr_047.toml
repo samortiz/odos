@@ -1,4 +1,4 @@
-# Mire toad: enormous and warty, squat and wide, mottled olive and mud-brown with darker
+# Mire toad: big and warty, squat and wide, mottled olive and mud-brown with raised dark
 # warts, a pale yellow throat, a wide mouth, bulging golden eyes, short thick forelegs and
 # folded hind legs.
 body = "mire_toad"
@@ -6,33 +6,36 @@ body = "mire_toad"
 [materials]
 skin = "#6a7238"        # olive
 mud = "#5a4a30"         # mud-brown mottling
-wart = "#3e4422"        # darker warts
+wart = "#4a5226"        # the small warts, a shade under the skin
+bigwart = "#7e6a3c"     # the big warts, tawny on top
 throat = "#d8c878"      # pale yellow throat and belly
-eye = "#d8a830"         # golden
+eye = "#e0b030"         # golden
 claw = "#4a4028"
 
 [[parts]]
 type = "beast_face"
 eye = "eye"
 nose = "wart"
-bulge = 1.0
+bulge = 1.45
 
 [[parts]]
 type = "underbelly"
 material = "throat"
 
 [[parts]]
-type = "patches"
+type = "patches"        # many small mottles, not a few big blocks
 material = "mud"
-count = 8
-size = 1.1
+count = 16
+size = 0.55
 seed = 5
 
 [[parts]]
-type = "patches"
+type = "warts"
 material = "wart"
-count = 14
-size = 0.45
+big = "bigwart"
+count = 34
+head = 7
+size = 1.0
 seed = 11
 
 [variants.brown]

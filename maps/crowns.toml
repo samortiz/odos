@@ -114,40 +114,58 @@ scatter = "pine_wood"
 
 [[spawn]]                       # a stone golem standing guard on the Crowns, as it has since before Aldermouth was built
 kind = "stone_golem"
-at = [80.8, 126.5]
+at = [79.5, 135.7]
 spread = 1
 
 [[spawn]]
 kind = "ogre"
-at = [49.2, 125.2]
+at = [50.4, 123.7]
 spread = 1
 
 [[spawn]]
 kind = "hobgoblin"
 count = 3
-at = [96.5, 151.6]
+at = [76.3, 126.2]
 spread = 2
 pack = "crowns_hobs"
 
 [[spawn]]
 kind = "goat"
 count = 4
-at = [70.9, 100.5]
+at = [67.3, 111.6]
 spread = 4
 
 [[spawn]]
 kind = "brown_bear"
-at = [60.3, 136.8]
+at = [61.8, 135.4]
 spread = 1
 
 [[spawn]]
 kind = "sheep"
 count = 4
-at = [8.7, 150.3]
+at = [8.4, 146.5]
 spread = 5
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [12.6, 103.6]
+at = [14.8, 102.5]
 spread = 6
+
+[[spawn]]
+kind = "goat"
+count = 2
+at = [73.4, 117.5]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [58.3, 126.4]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 2
+at = [38.2, 151.4]
+spread = 8

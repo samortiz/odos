@@ -1,10 +1,11 @@
 // How an item is described to the player: its kind, its stats, and what wearing it would
 // change. Shared by the panel's tooltips (panel.ts) and the shop window (shop.ts).
 
-import { WEAPONS } from "./defs";
-import { type Hero, type ItemDef, ITEMS, SKILLS, SLOT_NAMES, healText } from "./rpg";
+import { AILMENTS, DAMAGE_KINDS, WEAPONS } from "./defs";
+import { type Hero, type ItemDef, ITEMS, SKILLS, SLOT_NAMES, healText, sortOf } from "./rpg";
 import { SPELLS, schoolsText } from "./magic";
 import { VIRTUES, fedText } from "./dishes";
+import { charmLines, edgeLines } from "./gear";
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -12,9 +13,9 @@ export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(
 export type ItemKind = "arms" | "armour" | "provisions" | "goods";
 
 export function itemKind(def: ItemDef): ItemKind {
-  if (def.slot === "main" || def.slot === "off") return "arms";
+  if (def.slot === "main" || def.slot === "off" || def.ammo) return "arms";
   if (def.slot) return "armour";
-  if (def.heal || def.boon) return "provisions";
+  if (def.heal || def.boon || def.bait) return "provisions";
   return "goods";
 }
 
@@ -26,12 +27,15 @@ const FORAGE_KIND: Partial<Record<ItemDef["icon"], string>> = {
 /** What an item is, under its name: its slot, or what sort of thing it is. */
 export function kindName(def: ItemDef): string {
   if (def.slot) return SLOT_NAMES[def.slot];
-  if (def.forage) return FORAGE_KIND[def.sort ?? def.icon] ?? "Plant";
+  if (def.forage) return FORAGE_KIND[sortOf(def)] ?? "Plant";
   if (def.boon) return `Potion · ${VIRTUES[def.boon.virtue].name}`;
   if (def.dish) return "Dish";
   if (def.heal) return "Provisions";
   if (def.tool) return "Tool";
+  if (def.bait) return "Bait";
   if (def.spell) return "Scroll";
+  if (def.ammo) return "Arrows";
+  if (def.holds) return def.icon === "chest" ? "Chest" : "Bag";
   return "Goods";
 }
 
@@ -44,6 +48,12 @@ export function statSummary(def: ItemDef): string {
   if (def.crit) parts.push(`+${Math.round(def.crit * 100)}% crit`);
   if (def.boon) parts.push(VIRTUES[def.boon.virtue].name.toLowerCase());
   else if (def.heal) parts.push(`heals ${def.heal}`);
+  if (def.ammo) {
+    if (def.ammo.damage) parts.push(`+${def.ammo.damage} dmg`);
+    if (def.ammo.inflicts) parts.push(AILMENTS[def.ammo.inflicts.ailment].name.toLowerCase());
+  }
+  if (def.holds) parts.push(`+${def.holds} squares`);
+  if (def.charm || def.edge) parts.push("magic");
   if (!parts.length) parts.push(kindName(def).toLowerCase());
   return parts.join(" · ");
 }
@@ -58,6 +68,7 @@ export function statLines(def: ItemDef): string[] {
     const v = VIRTUES[def.boon.virtue];
     lines.push(`<div class="good">${v.does(v.power[def.boon.tier], v.secs[def.boon.tier])}</div>`);
   } else if (def.heal) lines.push(`<div class="good">Restores ${healText(def)}</div>`);
+  if (def.bait) lines.push(`<div class="good">Use: Fishing +${def.bait.level} for ${def.bait.secs}s</div>`);
   if (def.fed) lines.push(`<div class="good">Well fed for ${Math.round(def.fed.secs / 60)} min: ${fedText(def.fed, SKILLS)}</div>`);
   if (def.charged) {
     const c = def.charged;
@@ -71,7 +82,18 @@ export function statLines(def: ItemDef): string[] {
     lines.push(`<div class="dim">${WEAPONS[def.weapon].twoHanded ? "Two-handed" : "One-handed"} · ${how}</div>`);
   }
   if (def.crit) lines.push(`<div class="good">+${Math.round(def.crit * 100)}% critical hits</div>`);
-  const uses: Record<string, string> = { rod: "Fishing: hold it in hand and click deep water", knife: "Butchery and skinning: click a carcass", axe: "Woodcutting: click a tree" };
+  if (def.inflicts) lines.push(`<div class="good">${Math.round(def.inflicts.chance * 100)}% to leave it ${AILMENTS[def.inflicts.ailment].name.toLowerCase()} for ${def.inflicts.seconds}s</div>`);
+  for (const l of def.edge ? edgeLines(def.edge) : []) lines.push(`<div class="magic">${esc(l)}</div>`);
+  for (const l of def.charm ? charmLines(def.charm, SKILLS) : []) lines.push(`<div class="magic">${esc(l)}</div>`);
+  if (def.ammo) {
+    const a = def.ammo;
+    if (a.damage) lines.push(`<div class="good">+${a.damage} damage a shot</div>`);
+    if (a.kind) lines.push(`<div class="good">${DAMAGE_KINDS[a.kind].name} harm, not Pierce</div>`);
+    if (a.inflicts) lines.push(`<div class="good">${Math.round(a.inflicts.chance * 100)}% to leave it ${AILMENTS[a.inflicts.ailment].name.toLowerCase()} for ${a.inflicts.seconds}s</div>`);
+    lines.push(`<div class="dim">For a bow: one a shot, from the bag</div>`);
+  }
+  if (def.holds) lines.push(`<div class="good">+${def.holds} bag squares while carried</div>`);
+  const uses: Record<string, string> = { rod: "Fishing: hold it in hand and click deep water", knife: "Butchery and skinning: click a carcass", axe: "Woodcutting: hold it in hand and click a tree" };
   const tool = def.tool ?? (def.weapon === "dagger" ? "knife" : def.weapon === "axe" ? "axe" : undefined);
   if (tool) lines.push(`<div class="dim">Tool · ${uses[tool]}</div>`);
   return lines;
@@ -82,7 +104,7 @@ export function statLines(def: ItemDef): string[] {
  *  wearer other than the player. */
 export function compareHtml(wearer: Hero, def: ItemDef, who = ""): string {
   if (!def.slot) return "";
-  const cur = wearer.worn[def.slot];
+  const cur = wearer.worn[wearer.slotFor(def)];
   const c = cur ? ITEMS[cur] : null;
   const diff = (k: "attack" | "defense" | "maxHp", label: string) => {
     const d = (def[k] ?? 0) - (c?.[k] ?? 0);

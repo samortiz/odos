@@ -2,12 +2,14 @@
 // come from them (HP, attack, defence). Pure data and rules; the panel (panel.ts) shows it
 // and the game (game.ts) feeds it combat, kills and loot. Saved in localStorage.
 
-import { AILMENTS, type Ailment, type Inflict, WEAPONS, type WeaponKind } from "./defs";
+import { AILMENTS, type Ailment, type DamageKind, type Inflict, WEAPONS, type WeaponKind } from "./defs";
 import {
   MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOLS, SCHOOL_IDS, SPELLS, START_ME, type School, type SpellId, meNeed, meRegen, schoolNeed,
 } from "./magic";
 import { FORAGE_ITEMS, FORAGE_TIME, forageDouble, forageSpoil } from "./forage";
 import { type Boon, DISHES, type FedDef, fedText, type ItemBoon, MADE_ITEMS, VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
+import { type Charm, charmScore, type Edge, sumCharms } from "./gear";
+import { GEAR_ITEMS } from "./gear_items";
 
 /** Coin values: everything is counted in copper and shown as gold, silver and copper. */
 export const COPPER_PER_SILVER = 100;
@@ -34,12 +36,19 @@ export function coinText(copper: number): string {
 
 // ------------------------------------------------------------------- items
 
-export type Slot = "head" | "neck" | "body" | "hands" | "legs" | "feet" | "main" | "off" | "ring";
+/** Where things are worn. A ring goes on either hand: items say "ring", and are worn in
+ *  "ring" or "ring2" (Hero.slotFor, fitsSlot). */
+export type Slot = "head" | "neck" | "body" | "hands" | "legs" | "feet" | "main" | "off" | "ring" | "ring2";
 
 export const SLOT_NAMES: Record<Slot, string> = {
   head: "Head", neck: "Neck", body: "Body", hands: "Hands", legs: "Legs", feet: "Feet",
-  main: "Main hand", off: "Off hand", ring: "Ring",
+  main: "Main hand", off: "Off hand", ring: "Ring", ring2: "Ring",
 };
+
+/** Whether an item can be worn in a slot (a ring in either ring slot). */
+export function fitsSlot(def: ItemDef | undefined, slot: Slot): boolean {
+  return !!def?.slot && (def.slot === slot || (def.slot === "ring" && slot === "ring2"));
+}
 
 export type Icon =
   | "sword" | "shield" | "helm" | "tunic" | "glove" | "legs" | "boot" | "ring" | "amulet"
@@ -47,8 +56,14 @@ export type Icon =
   | "rod" | "knife" | "fish" | "log" | "hide" | "meat" | "scroll" | "wand"
   | "herb" | "flower" | "berry" | "root" | "mushroom" | "sap" | "nut" | "bark"
   | "petals" | "bells" | "spike" | "umbel" | "daisy" | "puff" | "clover" | "leaf" | "moss" | "fern" | "stems" | "needles"
-  | "seeds" | "grain" | "acorn" | "keys" | "bulb" | "apple" | "bracket" | "twig" | "resin"
-  | "bowl" | "roast" | "plated_fish" | "skillet" | "pudding" | "porridge" | "pot" | "jar" | "trencher";
+  | "seeds" | "grain" | "acorn" | "keys" | "bulb" | "apple" | "bracket" | "twig" | "resin" | "shell" | "weed"
+  | "bowl" | "roast" | "plated_fish" | "skillet" | "pudding" | "porridge" | "pot" | "jar" | "trencher"
+  | "arrows" | "satchel" | "chest"
+  // Goods drawn as what they are (each with its `sort`, the general kind it counts as).
+  | "tusk" | "claw" | "gem" | "eye" | "heart" | "scale" | "chitin" | "wing" | "snakeskin" | "toadskin" | "ear" | "tail"
+  | "beaver_tail" | "shackle" | "stone" | "rune" | "skein" | "jaws" | "bandage" | "vial" | "sac" | "crown" | "chalice"
+  | "flask" | "charcoal" | "stave" | "timber" | "pelt" | "fleece" | "fowl" | "toad_legs" | "eel" | "flatfish" | "jerky"
+  | "pie" | "letter" | "recipe" | "gobbet";
 
 /** Material recolours, each material's four toon bands dark to light (see recolourWith). */
 export type Look = Record<string, string[]>;
@@ -75,8 +90,10 @@ export interface ItemDef {
   /** Worth, in copper. */
   value: number;
   icon: Icon;
-  /** A foraged good's kind (herb, flower, root...), where its icon draws it as something
-   *  more particular (a bell, a bulb): what the kitchen, gifts and almanac go by. */
+  /** What kind of thing it counts as, where its icon draws it as something more particular:
+   *  a foraged good's kind (herb, flower, root...) for a bell or a bulb, "meat" for a fowl,
+   *  "hide" for a pelt or a scale, "pouch" for a trophy (a tusk, an eye). The kitchen, gifts,
+   *  pouch and almanac go by it (`sortOf`), never by the icon. */
   sort?: Icon;
   /** How it shows on the explorer when worn: new colours for the sheet's materials. Only
    *  materials that belong to this slot's gear (see SLOT_MATERIAL); none means as drawn. */
@@ -98,7 +115,7 @@ export interface ItemDef {
   /** A scroll: reading it (a click in the bag) writes this spell into the book (magic.ts). */
   spell?: SpellId;
   /** A written recipe: reading it (a click in the bag) teaches how to make this dish or
-   *  potion ("dish_stew", "draught_fire") in this world (recipes.ts, teachRecipe). */
+   *  potion ("hunters_stew", "potion_fire") in this world (recipes.ts, teachRecipe). */
   recipe?: string;
   /** A magic staff or wand: shoots a spell's bolt like a bow shoots an arrow, while it has
    *  charges (no ME, no book). Spent, it regains them slowly once left unused (Hero.charges). */
@@ -111,9 +128,27 @@ export interface ItemDef {
   dish?: true;
   /** A dish's good for a while after eating it (Hero.fed). */
   fed?: FedDef;
+  /** Bait: used (a click in the bag), it raises fishing by `level` for `secs` (Hero.bait). */
+  bait?: { level: number; secs: number };
+  /** An arrow: a bow looses one from the bag a shot (Hero.nock). `damage` is added to the
+   *  bow's; `kind` is what it harms by (pierce if not given); it may leave `inflicts`. */
+  ammo?: Ammo;
+  /** A bag or chest carried in the bag: so many more squares (Hero.bagSize). */
+  holds?: number;
+  /** Magic it works while worn (gear.ts): added up over everything worn. */
+  charm?: Charm;
+  /** A weapon's own magic (gear.ts): banes, extra harm, bursts, cleaving, breaking. */
+  edge?: Edge;
   /** Icon colour. */
   tint: string;
   text: string;
+}
+
+/** What an arrow adds to a bow's shot. */
+export interface Ammo {
+  damage?: number;
+  kind?: DamageKind;
+  inflicts?: Inflict;
 }
 
 /** A charged item's magic: the spell it shoots (a bolt), how many charges it holds, the
@@ -162,56 +197,66 @@ export type Tool = "rod" | "knife" | "axe";
  * `carcass`). Wolf pelts are listed with the trophies above, and get a prime grade here.
  */
 const MEAT: [id: string, name: string, value: number, tint: string, text: string][] = [
-  ["hare_meat", "Jointed Hare", 3, "#b0605a", "A hare skinned and jointed, ready for the pot."],
-  ["fowl", "Dressed Fowl", 2, "#e0c0a0", "Plucked and drawn."],
-  ["venison", "Venison", 7, "#8a3a34", "Dark red deer meat. The forester had better not ask where you got it."],
-  ["mutton", "Mutton", 4, "#b2554a", "A joint of sheep."],
-  ["pork", "Pork", 4, "#d8908a", "A side of pig, fat and pale."],
-  ["beef", "Beef", 6, "#9a3e36", "A heavy joint of beef."],
-  ["goat_meat", "Goat Meat", 3, "#a05048", "Lean and strong-tasting."],
-  ["bear_meat", "Bear Meat", 6, "#7a3a2e", "Dark and rich, marbled with fat. Wants long, slow cooking."],
-  ["boar_meat", "Boar Meat", 7, "#8a3e36", "Dark, lean wild pork. The Arms' cook would give a great deal for a haunch of it."],
-  ["toad_legs", "Toad Legs", 4, "#b8a888", "The meaty hind legs of a mire toad, skinned. A delicacy, fried in butter, if you can face it."],
+  ["jointed_hare", "Jointed Hare", 6, "#b0605a", "A hare skinned and jointed, ready for the pot."],
+  ["dressed_fowl", "Dressed Fowl", 5, "#e0c0a0", "Plucked and drawn."],
+  ["pheasant", "Pheasant", 9, "#c89068", "A brace's worth of dark game bird, hung a few days. Better than any hen."],
+  ["venison", "Venison", 18, "#8a3a34", "Dark red deer meat. The forester had better not ask where you got it."],
+  ["mutton", "Mutton", 15, "#b2554a", "A joint of sheep."],
+  ["pork", "Pork", 16, "#d8908a", "A side of pig, fat and pale."],
+  ["beef", "Beef", 18, "#9a3e36", "A heavy joint of beef."],
+  ["goat_meat", "Goat Meat", 15, "#a05048", "Lean and strong-tasting."],
+  ["bear_meat", "Bear Meat", 20, "#7a3a2e", "Dark and rich, marbled with fat. Wants long, slow cooking."],
+  ["boar_meat", "Boar Meat", 20, "#8a3e36", "Dark, lean wild pork. The Arms' cook would give a great deal for a haunch of it."],
+  ["beaver_tail", "Beaver Tail", 10, "#4a3e36", "A beaver's flat scaly tail, all fat under the scales. The friars hold it is fish, so it may be eaten in Lent."],
+  ["toad_legs", "Toad Legs", 8, "#b8a888", "The meaty hind legs of a mire toad, skinned. A delicacy, fried in butter, if you can face it."],
 ];
 const HIDES: [id: string, name: string, value: number, tint: string, text: string][] = [
-  ["hare_pelt", "Hare Pelt", 3, "#9a7a58", "Soft brown fur, for lining gloves."],
-  ["fox_pelt", "Fox Pelt", 12, "#c4662e", "A red fox's fur, brush and all."],
-  ["deer_hide", "Deer Hide", 10, "#a0724a", "A red deer's hide, for buckskin."],
-  ["stag_hide", "Stag Hide", 15, "#8a6040", "A big stag's hide, thick at the neck."],
-  ["fleece", "Sheepskin", 6, "#e4dcc4", "A sheepskin with the wool on."],
-  ["cowhide", "Cowhide", 12, "#5a3a2a", "A whole hide, heavy. The tanner's bread and butter."],
-  ["pigskin", "Pigskin", 4, "#d8a090", "Tough and bristly."],
-  ["goatskin", "Goatskin", 5, "#b8a080", "For a water skin, or vellum."],
-  ["badger_pelt", "Badger Pelt", 8, "#7a7a7a", "Coarse grey hair, prized for brushes."],
-  ["otter_pelt", "Otter Pelt", 20, "#5a4030", "Dense, waterproof fur. Furriers fight over these."],
-  ["bear_pelt", "Bear Pelt", 120, "#5a3d26", "A whole brown bearskin, heavy as a man. A lord's bed-cover, or a winter cloak."],
-  ["cougar_pelt", "Cougar Pelt", 60, "#a8784a", "A long tawny pelt, the tail tipped black. Hunters who take one tell the story for years."],
-  ["boar_hide", "Boar Hide", 14, "#5e544a", "Coarse, bristly and tough as a boot sole. Good for shield faces and saddle flaps."],
+  ["hare_pelt", "Hare Pelt", 10, "#9a7a58", "Soft brown fur, for lining gloves."],
+  ["fox_pelt", "Fox Pelt", 18, "#c4662e", "A red fox's fur, brush and all."],
+  ["deer_hide", "Deer Hide", 18, "#a0724a", "A red deer's hide, for buckskin."],
+  ["stag_hide", "Stag Hide", 28, "#8a6040", "A big stag's hide, thick at the neck."],
+  ["sheepskin", "Sheepskin", 12, "#e4dcc4", "A sheepskin with the wool on."],
+  ["cowhide", "Cowhide", 20, "#5a3a2a", "A whole hide, heavy. The tanner's bread and butter."],
+  ["pigskin", "Pigskin", 10, "#d8a090", "Tough and bristly."],
+  ["goatskin", "Goatskin", 10, "#b8a080", "For a water skin, or vellum."],
+  ["badger_pelt", "Badger Pelt", 16, "#7a7a7a", "Coarse grey hair, prized for brushes."],
+  ["beaver_pelt", "Beaver Pelt", 30, "#5e3c22", "Thick, glossy chestnut fur with a dense underfur. The best felt hats are made of it."],
+  ["otter_pelt", "Otter Pelt", 30, "#5a4030", "Dense, waterproof fur. Furriers fight over these."],
+  ["bear_pelt", "Bear Pelt", 150, "#5a3d26", "A whole brown bearskin, heavy as a man. A lord's bed-cover, or a winter cloak."],
+  ["cougar_pelt", "Cougar Pelt", 80, "#a8784a", "A long tawny pelt, the tail tipped black. Hunters who take one tell the story for years."],
+  ["boar_hide", "Boar Hide", 30, "#5e544a", "Coarse, bristly and tough as a boot sole. Good for shield faces and saddle flaps."],
 ];
+/** Carcass goods drawn as something more particular than a joint or a hide. */
+const CARCASS_LOOKS: Record<string, Icon> = {
+  dressed_fowl: "fowl", pheasant: "fowl", beaver_tail: "beaver_tail", toad_legs: "toad_legs",
+  hare_pelt: "pelt", fox_pelt: "pelt", badger_pelt: "pelt", beaver_pelt: "pelt", otter_pelt: "pelt",
+  bear_pelt: "pelt", cougar_pelt: "pelt", sheepskin: "fleece",
+};
 /** The prime grade of a carcass good: how much more it is worth. */
 export const PRIME_VALUE = 2.5;
 
 function carcassGoods(): Record<string, ItemDef> {
   const out: Record<string, ItemDef> = {};
-  const add = (list: typeof MEAT, icon: Icon, prime: string) => {
+  const add = (list: typeof MEAT, sort: Icon, prime: string) => {
     for (const [id, name, value, tint, text] of list) {
-      out[id] = { name, stacks: true, value, icon, tint, text };
-      out[`prime_${id}`] = { name: `${prime} ${name}`, stacks: true, value: Math.round(value * PRIME_VALUE), icon, tint, text: `${text} Cleanly taken: it fetches more.` };
+      const icon = CARCASS_LOOKS[id] ?? sort;
+      out[id] = { name, stacks: true, value, icon, sort, tint, text };
+      out[`prime_${id}`] = { name: `${prime} ${name}`, stacks: true, value: Math.round(value * PRIME_VALUE), icon, sort, tint, text: `${text} Cleanly taken: it fetches more.` };
     }
   };
   add(MEAT, "meat", "Prime");
   add(HIDES, "hide", "Fine");
-  out.prime_wolf_pelt = { name: "Fine Wolf Pelt", stacks: true, value: Math.round(25 * PRIME_VALUE), icon: "hide", tint: "#9aa0a4", text: "A whole grey pelt without a nick in it." };
+  out.prime_wolf_pelt = { name: "Fine Wolf Pelt", stacks: true, value: Math.round(25 * PRIME_VALUE), icon: "pelt", sort: "hide", tint: "#9aa0a4", text: "A whole grey pelt without a nick in it." };
   return out;
 }
 
 export const ITEMS: Record<string, ItemDef> = {
   // Weapons
-  arming_sword: { name: "Short Sword", slot: "main", weapon: "sword", attack: 12, value: 300, icon: "sword", tint: "#c9ccc8", layer: "sword", text: "A plain double-edged blade, well kept. Your father's." },
+  short_sword: { name: "Short Sword", slot: "main", weapon: "sword", attack: 12, value: 300, icon: "sword", tint: "#c9ccc8", layer: "sword", text: "A plain double-edged blade, good for cut and thrust." },
   rusty_falchion: { name: "Rusty Falchion", slot: "main", weapon: "sword", attack: 10, value: 40, icon: "sword", layer: "sword", look: { iron: ["#2e1f1a", "#5e3423", "#88522f", "#a87a52"] }, tint: "#a8743f", text: "Goblin-made, heavy at the tip and pitted with rust." },
-  bastard_sword: { name: "Long Sword", slot: "main", weapon: "sword", attack: 16, value: 540, icon: "sword", layer: "sword", look: { iron: ["#3a4048", "#68707a", "#9aa3ab", "#d6dde2"] }, tint: "#e2e6e8", text: "A longer grip for a second hand when it is needed." },
+  long_sword: { name: "Long Sword", slot: "main", weapon: "sword", attack: 16, value: 540, icon: "sword", layer: "sword", look: { iron: ["#3a4048", "#68707a", "#9aa3ab", "#d6dde2"] }, tint: "#e2e6e8", text: "A longer grip for a second hand when it is needed." },
   // Two-handed swords: no shield with them.
-  greatsword: { name: "Two-Handed Sword", slot: "main", weapon: "greatsword", attack: 21, value: 700, icon: "greatsword", tint: "#d6dde2", layer: "greatsword", look: { iron: ["#3a4048", "#68707a", "#9aa3ab", "#d6dde2"] }, text: "Near as tall as your shoulder, with a grip for both fists and wide quillons. Slow to swing, and nothing stands in its way." },
+  two_handed_sword: { name: "Two-Handed Sword", slot: "main", weapon: "greatsword", attack: 21, value: 700, icon: "greatsword", tint: "#d6dde2", layer: "greatsword", look: { iron: ["#3a4048", "#68707a", "#9aa3ab", "#d6dde2"] }, text: "Near as tall as your shoulder, with a grip for both fists and wide quillons. Slow to swing, and nothing stands in its way." },
   old_two_hander: { name: "Old Two-Hander", slot: "main", weapon: "greatsword", attack: 17, value: 600, icon: "greatsword", tint: "#9aa0a3", layer: "greatsword", look: { iron: ["#2f3138", "#50545c", "#7a7f84", "#9a9e9c"], brass: ["#3a2a1e", "#5a3e28", "#7a5636", "#9a7048"] }, text: "A border soldier's blade, notched and reground. The grip has been rewound more than once." },
   dragonbone_greatsword: { name: "Dragonbone Greatsword", slot: "main", weapon: "greatsword", attack: 24, crit: 0.1, value: 1000, icon: "sword", tint: "#e0d4b8", layer: "greatsword",
     inflicts: { ailment: "burn", chance: 0.3, seconds: 3, power: 3 },
@@ -224,7 +269,7 @@ export const ITEMS: Record<string, ItemDef> = {
   quarterstaff: { name: "Quarterstaff", slot: "main", weapon: "staff", attack: 9, defense: 2, value: 80, icon: "staff", tint: "#9f7647", layer: "staff", text: "Iron-shod oak, as tall as a man. Good for keeping trouble at arm's length." },
   // Magic staffs (two-handed, drawn as a staff in other colours) and wands (one-handed, drawn as
   // a dagger in wood and brass): they shoot their spell while charged.
-  apprentice_staff: {
+  apprentices_staff: {
     name: "Apprentice's Staff", slot: "main", weapon: "staff", attack: 7, defense: 1, value: 420, icon: "staff", tint: "#b9a4ff", layer: "staff",
     look: { wood: ["#2a2030", "#4a3a56", "#6d5a80", "#9886ab"], iron: ["#5a4a20", "#9a7a2e", "#cda546", "#f2dc8a"] },
     charged: { spell: "magic_missile", charges: 12, rest: 15, recharge: 8 },
@@ -250,10 +295,25 @@ export const ITEMS: Record<string, ItemDef> = {
   },
   hunting_bow: { name: "Hunting Bow", slot: "main", weapon: "bow", attack: 7, value: 180, icon: "bow", tint: "#9f7647", layer: "bow", text: "A yew bow with a linen string. Without arrows it is a stout stick." },
   war_bow: { name: "War Bow", slot: "main", weapon: "bow", attack: 11, value: 400, icon: "bow", tint: "#6f4a2a", layer: "bow", text: "A tall bow of the best Spanish yew, horn-tipped, made in Aldermouth for the earl's archers. It takes a strong back and hits like a hammer." },
+  // Arrows: a bow looses one a shot, from the bag (Hero.nock). Plain ones are cheap and every
+  // town sells them; the others are a bowyer's or a hedge-witch's work, and dearer.
+  arrows: { name: "Arrows", stacks: true, value: 1, icon: "arrows", tint: "#c9ccc8", ammo: {}, text: "Ash shafts, goose-fletched, with plain iron heads; sold by the sheaf. One is loosed a shot. Those that miss can often be found again, and those that strike pulled from the body." },
+  broadhead_arrows: { name: "Broadhead Arrows", stacks: true, value: 4, icon: "arrows", tint: "#e0b07a", ammo: { damage: 2, inflicts: { ailment: "bleed", chance: 0.3, seconds: 6, power: 1 } }, text: "Wide, barbed heads for big game. They open a wound that goes on bleeding." },
+  bodkin_arrows: { name: "Bodkin Arrows", stacks: true, value: 5, icon: "arrows", tint: "#7c8288", ammo: { damage: 4 }, text: "Long square heads of hardened steel, made for the earl's archers. They punch through mail, and through hide and scale as easily." },
+  fire_arrows: { name: "Fire Arrows", stacks: true, value: 9, icon: "arrows", tint: "#ff9a3c", ammo: { damage: 1, kind: "fire", inflicts: { ailment: "burn", chance: 0.5, seconds: 4, power: 2 } }, text: "Heads bound in pitch-soaked tow under a fire-caller's sign. The sign wakes in the air, and they strike burning." },
+  frost_arrows: { name: "Frost Arrows", stacks: true, value: 9, icon: "arrows", tint: "#9fe3f2", ammo: { damage: 1, kind: "frost", inflicts: { ailment: "slow", chance: 0.6, seconds: 4, power: 0.4 } }, text: "Heads of rimed glass, cold enough to mist on a summer's day. Whatever they strike goes heavy-limbed with the chill." },
+  bramble_arrows: { name: "Bramble Arrows", stacks: true, value: 11, icon: "arrows", tint: "#7fbf6a", ammo: { inflicts: { ailment: "root", chance: 0.35, seconds: 2.5 } }, text: "Shafts wound in green briar by a hedge-witch. Where they strike, the briar sprouts and holds a creature to the ground." },
+  thunderhead_arrows: { name: "Thunderhead Arrows", stacks: true, value: 14, icon: "arrows", tint: "#ffe066", ammo: { damage: 2, kind: "crush", inflicts: { ailment: "stun", chance: 0.25, seconds: 1 } }, text: "Blunt heads of a dark stone that cracks like thunder as it strikes, and leaves what it hits dazed." },
+  // Bags and chests: carried in the bag, each gives it more squares (Hero.bagSize).
+  satchel: { name: "Satchel", holds: 4, value: 45, icon: "satchel", tint: "#9a7048", text: "A leather satchel on a long strap. Carried in your bag, it gives you four more squares." },
+  haversack: { name: "Haversack", holds: 6, value: 95, icon: "satchel", tint: "#8a8a5a", text: "A soldier's canvas haversack, many-pocketed. Carried in your bag, it gives you six more squares." },
+  travellers_pack: { name: "Traveller's Pack", holds: 8, value: 190, icon: "satchel", tint: "#6a4a2a", text: "A great pack of oiled leather on a frame, for the long road. Carried in your bag, it gives you eight more squares." },
+  small_coffer: { name: "Small Coffer", holds: 10, value: 330, icon: "chest", tint: "#a07a4a", text: "A little iron-bound coffer with a carrying strap and a stout lock. Carried in your bag, it gives you ten more squares." },
+  sea_chest: { name: "Sea Chest", holds: 12, value: 540, icon: "chest", tint: "#5a4434", text: "A sailor's chest, tarred and rope-handled, built to be lugged up a gangway. Carried in your bag, it gives you twelve more squares." },
   // Off hand
   wooden_buckler: { name: "Wooden Buckler", slot: "off", defense: 3, value: 100, icon: "shield", tint: "#9f7647", layer: "buckler", text: "A small round shield of oak boards with an iron boss." },
-  painted_shield: { name: "Painted Round Shield", slot: "off", defense: 6, value: 480, icon: "shield", tint: "#a3412f", layer: "round_shield", text: "Linden boards faced with leather and painted madder red. The paint has seen better days." },
-  green_shield: { name: "Woodsman's Shield", slot: "off", defense: 6, value: 460, icon: "shield", tint: "#4a6b3e", layer: "round_shield", look: { cape: ["#1d2b1c", "#2f4a2c", "#4a6b3e", "#6f8f55"] }, text: "A round shield painted forest green, rim dented from use." },
+  painted_round_shield: { name: "Painted Round Shield", slot: "off", defense: 6, value: 480, icon: "shield", tint: "#a3412f", layer: "round_shield", text: "Linden boards faced with leather and painted madder red. The paint has seen better days." },
+  woodsmans_shield: { name: "Woodsman's Shield", slot: "off", defense: 6, value: 460, icon: "shield", tint: "#4a6b3e", layer: "round_shield", look: { cape: ["#1d2b1c", "#2f4a2c", "#4a6b3e", "#6f8f55"] }, text: "A round shield painted forest green, rim dented from use." },
   // Armour
   leather_coif: { name: "Leather Coif", slot: "head", defense: 1, value: 30, icon: "helm", tint: "#80502f", layer: "coif", look: { mail: ["#38222a", "#5b3429", "#80502f", "#a8743f"] }, text: "Boiled leather, laced under the chin." },
   mail_coif: { name: "Mail Coif", slot: "head", defense: 4, value: 250, icon: "helm", tint: "#aeb3b0", layer: "coif", text: "A hood of riveted mail over the head and shoulders." },
@@ -269,7 +329,7 @@ export const ITEMS: Record<string, ItemDef> = {
   leather_jerkin: { name: "Leather Jerkin", slot: "body", defense: 4, value: 220, icon: "mail", tint: "#80502f", layer: "hauberk", look: { mail: ["#38222a", "#5b3429", "#80502f", "#a8743f"] }, text: "Studded hide to mid-thigh, sleeves to the elbow." },
   breastplate: { name: "Breastplate", slot: "body", defense: 12, value: 2400, icon: "cuirass", tint: "#aeb3b0", layer: "breastplate", text: "A steel cuirass with a fauld over the belly and plates at the shoulders." },
   lacquered_cuirass: { name: "Lacquered Cuirass", slot: "body", defense: 7, value: 700, icon: "cuirass", tint: "#6e2228", layer: "breastplate", look: { iron: ["#2a0c10", "#4a161c", "#6e2228", "#94403e"] }, text: "Hobgoblin work: boiled leather plates lacquered oxblood red, hard as horn and light as a jerkin." },
-  black_breastplate: { name: "Blackened Breastplate", slot: "body", defense: 13, value: 3000, icon: "cuirass", tint: "#3a3d44", layer: "breastplate", look: { iron: ["#141519", "#24262c", "#3a3d44", "#5d6068"] }, text: "Plate blackened in the forge against rust, and against being seen." },
+  blackened_breastplate: { name: "Blackened Breastplate", slot: "body", defense: 13, value: 3000, icon: "cuirass", tint: "#3a3d44", layer: "breastplate", look: { iron: ["#141519", "#24262c", "#3a3d44", "#5d6068"] }, text: "Plate blackened in the forge against rust, and against being seen." },
   leather_bracers: { name: "Leather Bracers", slot: "hands", defense: 2, value: 70, icon: "glove", tint: "#80502f", layer: "bracers", text: "Hardened leather guards for the forearms, buckled in brass." },
   mail_gauntlets: { name: "Mail Gauntlets", slot: "hands", defense: 3, value: 150, icon: "glove", tint: "#a0a6aa", layer: "bracers", look: { leather: ["#2a2e35", "#4b5159", "#737a82", "#a0a6aa"] }, text: "Mail over the forearms, laced at the wrist." },
   plate_vambraces: { name: "Plate Vambraces", slot: "hands", defense: 4, value: 300, icon: "glove", tint: "#aeb3b0", layer: "bracers", look: { leather: ["#2f3138", "#50545c", "#7a7f84", "#aeb3b0"] }, text: "Hinged steel tubes for the forearms, buckled in brass." },
@@ -280,62 +340,64 @@ export const ITEMS: Record<string, ItemDef> = {
   mail_chausses: { name: "Mail Chausses", slot: "legs", defense: 4, value: 260, icon: "legs", tint: "#a0a6aa", layer: "chausses", text: "Mail leggings, tied up to the belt with points." },
   plate_greaves: { name: "Plate Greaves", slot: "legs", defense: 6, value: 640, icon: "legs", tint: "#aeb3b0", layer: "greaves", text: "Cuisses, knee cops and greaves: steel from hip to ankle." },
   riding_boots: { name: "Riding Boots", slot: "feet", defense: 1, value: 40, icon: "boot", tint: "#5f4029", text: "Tall boots, resoled twice." },
-  turnshoes: { name: "Pale Turnshoes", slot: "feet", value: 12, icon: "boot", tint: "#bdb093", look: { shoes: ["#4f4535", "#7a6c52", "#a39475", "#c7b998"] }, text: "Soft undyed leather shoes, sewn inside out and turned." },
+  pale_turnshoes: { name: "Pale Turnshoes", slot: "feet", value: 12, icon: "boot", tint: "#bdb093", look: { shoes: ["#4f4535", "#7a6c52", "#a39475", "#c7b998"] }, text: "Soft undyed leather shoes, sewn inside out and turned." },
   // Trinkets
-  copper_ring: { name: "Knotwork Ring", slot: "ring", maxHp: 5, value: 50, icon: "ring", look: { rune: ["#6e3a12", "#b0601e", "#e89a3a", "#ffe0a0"] }, tint: "#c47f5d", text: "A copper band with a carved knot. Said to keep the heart steady." },
+  knotwork_ring: { name: "Knotwork Ring", slot: "ring", maxHp: 5, value: 50, icon: "ring", look: { rune: ["#6e3a12", "#b0601e", "#e89a3a", "#ffe0a0"] }, tint: "#c47f5d", text: "A copper band with a carved knot. Said to keep the heart steady." },
   bone_charm: { name: "Bone Charm", slot: "neck", defense: 1, maxHp: 5, value: 35, icon: "amulet", tint: "#dfd3b3", text: "A carved knucklebone on a cord. The goblins swear by them." },
   // Food and potions
-  bread: { name: "Loaf of Bread", heal: 15, mends: 20, stacks: true, value: 2, icon: "bread", tint: "#c8945a", text: "Brown bread, a day old." },
-  dried_meat: { name: "Dried Meat", heal: 12, mends: 15, stacks: true, value: 3, icon: "bread", tint: "#8f4f3f", text: "Salted and smoked. Chewy." },
-  cheese: { name: "Wedge of Cheese", heal: 14, mends: 20, stacks: true, value: 3, icon: "cheese", tint: "#e2c46a", text: "Hard ewe's-milk cheese with a rind like bark." },
-  meat_pie: { name: "Mutton Pie", heal: 30, mends: 30, stacks: true, value: 5, icon: "bread", tint: "#b8743e", text: "Maud's pie: mutton, onion and a lot of pepper, in a crust you could stand on." },
-  ale: { name: "Jug of Ale", heal: 6, mends: 8, stacks: true, value: 1, icon: "mug", tint: "#b98a3e", text: "Brown, thick and a little sour. Brewed in the Arms' back room." },
-  cider: { name: "Jug of Cider", heal: 8, mends: 8, stacks: true, value: 2, icon: "mug", tint: "#d9b44a", text: "Rough cider from the Carters' orchard. Sharper than it looks." },
-  mead: { name: "Flask of Mead", heal: 20, mends: 25, stacks: true, value: 6, icon: "potion", tint: "#e0a83c", text: "Honey wine, sweet and strong. Warms you to your boots." },
-  drinking_horn: { name: "Silver-Rimmed Horn", value: 40, keep: true, icon: "horn", tint: "#d8c8a0", text: "An ox horn rimmed and tipped with silver, a W scratched by the rim. Someone's treasure." },
-  pedlar_parcel: { name: "Pedlar's Parcel", value: 0, keep: true, icon: "parcel", tint: "#a07a4e", text: "Sewn up in sacking and tied with cord. Heavy for its size. For Osric the smith." },
-  hilda_letter: { name: "Hilda's Letter", keep: true, value: 0, icon: "scroll", tint: "#e0d4b0", text: "A letter folded small and sealed with a blob of tallow, for Hedda the weaver in Millbrook. It smells of wool." },
+  loaf_of_bread: { name: "Loaf of Bread", heal: 15, mends: 20, stacks: true, value: 2, icon: "bread", tint: "#c8945a", text: "Brown bread, a day old." },
+  dried_meat: { name: "Dried Meat", heal: 12, mends: 15, stacks: true, value: 8, icon: "jerky", sort: "bread", tint: "#8f4f3f", text: "Salted and smoked. Chewy." },
+  wedge_of_cheese: { name: "Wedge of Cheese", heal: 14, mends: 20, stacks: true, value: 3, icon: "cheese", tint: "#e2c46a", text: "Hard ewe's-milk cheese with a rind like bark." },
+  mutton_pie: { name: "Mutton Pie", heal: 30, mends: 30, stacks: true, value: 10, icon: "pie", sort: "bread", tint: "#b8743e", text: "Maud's pie: mutton, onion and a lot of pepper, in a crust you could stand on." },
+  jug_of_ale: { name: "Jug of Ale", heal: 6, mends: 8, stacks: true, value: 1, icon: "mug", tint: "#b98a3e", text: "Brown, thick and a little sour. Brewed in the Arms' back room." },
+  jug_of_cider: { name: "Jug of Cider", heal: 8, mends: 8, stacks: true, value: 2, icon: "mug", tint: "#d9b44a", text: "Rough cider from the Carters' orchard. Sharper than it looks." },
+  flask_of_mead: { name: "Flask of Mead", heal: 20, mends: 25, stacks: true, value: 6, icon: "flask", sort: "mug", tint: "#e0a83c", text: "Honey wine, sweet and strong. Warms you to your boots." },
+  silver_rimmed_horn: { name: "Silver-Rimmed Horn", value: 40, keep: true, icon: "horn", tint: "#d8c8a0", text: "An ox horn rimmed and tipped with silver, a W scratched by the rim. Someone's treasure." },
+  pedlars_parcel: { name: "Pedlar's Parcel", value: 0, keep: true, icon: "parcel", tint: "#a07a4e", text: "Sewn up in sacking and tied with cord. Heavy for its size. For Osric the smith." },
+  hildas_letter: { name: "Hilda's Letter", keep: true, value: 0, icon: "letter", tint: "#e0d4b0", text: "A letter folded small and sealed with a blob of tallow, for Hedda the weaver in Millbrook. It smells of wool." },
   antidote: { name: "Antidote", cures: ["poison", "fever"], stacks: true, value: 35, icon: "potion", tint: "#7fcf4a", text: "Green and foul, steeped from bitter herbs. Drawn off quickly, it stops venom in the blood, and breaks a filth fever." },
-  linen_bandage: { name: "Linen Bandage", cures: ["bleed"], heal: 4, instant: true, stacks: true, value: 6, icon: "pouch", tint: "#e8e0c8", text: "A roll of clean boiled linen. Bound tight, it stops a wound bleeding." },
-  healing_draught: { name: "Healing Potion", heal: 40, instant: true, stacks: true, value: 40, icon: "potion", tint: "#c8423a", text: "Bitter, red and thick. Closes wounds quickly." },
+  linen_bandage: { name: "Linen Bandage", cures: ["bleed"], heal: 4, instant: true, stacks: true, value: 6, icon: "bandage", sort: "pouch", tint: "#e8e0c8", text: "A roll of clean boiled linen. Bound tight, it stops a wound bleeding." },
+  healing_potion: { name: "Healing Potion", heal: 40, instant: true, stacks: true, value: 40, icon: "potion", tint: "#c8423a", text: "Bitter, red and thick. Closes wounds quickly." },
   // Stronger potions for those who can take, and give, a great deal more.
-  strong_healing_draught: { name: "Strong Healing Potion", heal: 100, instant: true, stacks: true, value: 110, icon: "potion", tint: "#a82a3a", text: "Dark as old wine and twice as thick. A soldier's draught: it shuts a sword-cut while you watch." },
-  great_healing_draught: { name: "Great Healing Potion", heal: 200, instant: true, stacks: true, value: 260, icon: "potion", tint: "#7a1830", text: "Nearly black, and warm in the hand. A master's brewing, steeped a month: it brings a body back from the very edge." },
+  strong_healing_potion: { name: "Strong Healing Potion", heal: 100, instant: true, stacks: true, value: 110, icon: "potion", tint: "#a82a3a", text: "Dark as old wine and twice as thick. A soldier's draught: it shuts a sword-cut while you watch." },
+  great_healing_potion: { name: "Great Healing Potion", heal: 200, instant: true, stacks: true, value: 260, icon: "potion", tint: "#7a1830", text: "Nearly black, and warm in the hand. A master's brewing, steeped a month: it brings a body back from the very edge." },
   // Scrolls: each writes a spell into the book when read (and is used up).
-  ...scrolls({
-    magic_missile: 40, spark: 45, frost_shard: 55, will_o_wisp: 60, soothe_beast: 70, mend: 120, firebolt: 250, binding: 300, thunderclap: 400,
-  }),
+  ...scrolls(),
   // Recipes: each teaches a dish or a potion when read (and is used up).
   ...recipeItems(),
   // Trophies and goods
-  rat_tail: { name: "Rat Tail", stacks: true, value: 1, icon: "pouch", tint: "#c4948a", text: "A long, naked, scaly tail. The reeve pays a bounty on them, holding them at arm's length." },
-  boar_tusk: { name: "Boar Tusk", stacks: true, value: 20, icon: "pouch", tint: "#e0d2a4", text: "A curved yellow tusk, sharp along its inner edge. Hunters wear them; carvers want them." },
+  rat_tail: { name: "Rat Tail", stacks: true, value: 1, icon: "tail", sort: "pouch", tint: "#c4948a", text: "A long, naked, scaly tail. The mayor pays a bounty on them, holding them at arm's length." },
+  boar_tusk: { name: "Boar Tusk", stacks: true, value: 20, icon: "tusk", sort: "pouch", tint: "#e0d2a4", text: "A curved yellow tusk, sharp along its inner edge. Hunters wear them; carvers want them." },
   troll_hide: { name: "Troll Hide", stacks: true, value: 90, icon: "hide", tint: "#5e6e52", text: "A slab of gray-green hide, thick as bark and still damp. Armourers say it turns a blade, if you can cure it." },
-  troll_tooth: { name: "Troll Tooth", stacks: true, value: 60, icon: "pouch", tint: "#d8ccaa", text: "A yellow tusk the size of a thumb. Ground fine, apothecaries say it helps wounds knit." },
-  adder_skin: { name: "Adder Skin", stacks: true, value: 15, icon: "hide", tint: "#8a7e6a", text: "A thin gray-brown snakeskin with a dark zigzag down it. Glovers and bowyers want it for grips." },
-  venom_sac: { name: "Adder Venom Sac", stacks: true, value: 20, icon: "potion", tint: "#d8c870", text: "A tiny bladder of an adder's venom. Apothecaries make antidote from the very thing it cures." },
-  wisp_light: { name: "Wisp-Light", stacks: true, value: 50, icon: "potion", tint: "#a8d4ff", text: "A mote of cold witch-light that would not go out, caught in a stoppered vial. It glows faintly blue, and is never warm." },
-  bat_wing: { name: "Bat Wing", stacks: true, value: 4, icon: "hide", tint: "#4a3a32", text: "A dried bat's wing, thin as old leather. Hedge-witches buy them by the dozen, and won't say what for." },
-  wyvern_scale: { name: "Wyvern Scale", stacks: true, value: 80, icon: "hide", tint: "#7a8a4a", text: "A bronze-green scale the size of a palm, harder than horn and light as bark. Armourers would sell their mothers for a shirt's worth." },
-  wyvern_venom: { name: "Wyvern Venom", stacks: true, value: 150, icon: "potion", tint: "#a8c040", text: "A stoppered flask of venom drawn from a wyvern's sting, faintly green and still warm. One drop would drop an ox." },
-  dragon_scale: { name: "Dragon Scale", stacks: true, value: 200, icon: "hide", tint: "#7a2420", text: "A plate of oxblood scale as broad as a hand, still warm. No smith in the hundred knows how to work it." },
-  dragon_heart: { name: "Dragon's Heart", value: 1000, icon: "pouch", tint: "#ff7a20", text: "A dragon's heart, dried hard as amber, with an ember still glowing deep inside it. Alchemists speak of a potion of embers that never fades." },
-  hoard_crown: { name: "Hoard Crown", value: 1500, icon: "amulet", tint: "#e8c040", text: "A heavy gold crown from the dragon's hoard, set with garnets. Older than the hundred; the reeve would give a great deal to have it." },
-  ruby: { name: "Ruby", stacks: true, value: 150, icon: "pouch", tint: "#c82a34", text: "A red stone the size of a thumbnail, from the hoard." },
-  emerald: { name: "Emerald", stacks: true, value: 120, icon: "pouch", tint: "#22904e", text: "A green stone, cut long ago by careful hands, from the hoard." },
-  gold_chalice: { name: "Gold Chalice", value: 300, icon: "horn", tint: "#e0b040", text: "A dwarf-made cup of beaten gold, scorched black on one side." },
-  toad_skin: { name: "Mire Toad Skin", stacks: true, value: 18, icon: "pouch", tint: "#6a7a3a", text: "A warty olive skin, still faintly numbing to the touch. Alchemists steep it; handle it with gloves." },
-  bear_claw: { name: "Bear Claw", stacks: true, value: 25, icon: "pouch", tint: "#d4c8ac", text: "A pale curved claw as long as a finger. Hunters string them on a cord." },
-  scorpion_venom: { name: "Scorpion Venom", stacks: true, value: 40, icon: "potion", tint: "#c8b040", text: "A sac of yellow venom from a giant scorpion's sting. Apothecaries pay well, and handle it with tongs." },
-  chitin_plate: { name: "Chitin Plate", stacks: true, value: 25, icon: "pouch", tint: "#b08a4a", text: "A sand-coloured plate of scorpion armour, light and harder than horn." },
-  iron_shackle: { name: "Iron Shackle", stacks: true, value: 8, icon: "pouch", tint: "#6e6c68", text: "A broken iron cuff with a length of chain. Someone once held an ogre, for a while." },
-  rune_stone: { name: "Rune Stone", stacks: true, value: 200, icon: "pouch", tint: "#ffb43a", text: "A block of granite carved with a rune that still glows amber, warm to the touch. Older than any kingdom." },
-  granite: { name: "Granite Block", stacks: true, value: 4, icon: "pouch", tint: "#8a8680", text: "Good dressed stone. A mason would take it." },
-  goblin_torc: { name: "Chieftain's Torc", slot: "neck", defense: 2, maxHp: 12, value: 320, icon: "amulet", tint: "#e0b43a", text: "A twisted gold neck-ring, much mended. A goblin chief wears its whole tribe's plunder at its throat." },
-  brood_eye: { name: "Brood Mother's Eye", stacks: true, value: 150, icon: "pouch", tint: "#c45ae0", text: "A hard violet bead the size of a plum, still faintly glowing. Hedge-witches and scholars both pay for them." },
-  goblin_ear: { name: "Goblin Ear", stacks: true, value: 5, icon: "pouch", tint: "#6f7a3a", text: "The reeve pays a bounty on these." },
-  wolf_pelt: { name: "Wolf Pelt", stacks: true, value: 25, icon: "hide", tint: "#7a7f84", text: "Grey fur. A tanner would want it." },
-  spider_silk: { name: "Spider Silk", stacks: true, value: 30, icon: "pouch", tint: "#e8e6dc", text: "A skein of giant spider's thread, strong as wire." },
+  troll_tooth: { name: "Troll Tooth", stacks: true, value: 60, icon: "tusk", sort: "pouch", tint: "#d8ccaa", text: "A yellow tusk the size of a thumb. Ground fine, apothecaries say it helps wounds knit." },
+  adder_skin: { name: "Adder Skin", stacks: true, value: 15, icon: "snakeskin", sort: "hide", tint: "#8a7e6a", text: "A thin gray-brown snakeskin with a dark zigzag down it. Glovers and bowyers want it for grips." },
+  adder_venom_sac: { name: "Adder Venom Sac", stacks: true, value: 20, icon: "sac", sort: "pouch", tint: "#d8c870", text: "A tiny bladder of an adder's venom. Apothecaries make antidote from the very thing it cures." },
+  wisp_light: { name: "Wisp-Light", stacks: true, value: 50, icon: "vial", sort: "pouch", tint: "#a8d4ff", text: "A mote of cold witch-light that would not go out, caught in a stoppered vial. It glows faintly blue, and is never warm." },
+  bat_wing: { name: "Bat Wing", stacks: true, value: 4, icon: "wing", sort: "hide", tint: "#4a3a32", text: "A dried bat's wing, thin as old leather. Hedge-witches buy them by the dozen, and won't say what for." },
+  wyvern_scale: { name: "Wyvern Scale", stacks: true, value: 80, icon: "scale", sort: "hide", tint: "#7a8a4a", text: "A bronze-green scale the size of a palm, harder than horn and light as bark. Armourers would sell their mothers for a shirt's worth." },
+  wyvern_venom: { name: "Wyvern Venom", stacks: true, value: 150, icon: "vial", sort: "pouch", tint: "#a8c040", text: "A stoppered flask of venom drawn from a wyvern's sting, faintly green and still warm. One drop would drop an ox." },
+  dragon_scale: { name: "Dragon Scale", stacks: true, value: 200, icon: "scale", sort: "hide", tint: "#7a2420", text: "A plate of oxblood scale as broad as a hand, still warm. No smith in the hundred knows how to work it." },
+  dragons_heart: { name: "Dragon's Heart", value: 1000, icon: "heart", sort: "pouch", tint: "#ff7a20", text: "A dragon's heart, dried hard as amber, with an ember still glowing deep inside it. Alchemists speak of a potion of embers that never fades." },
+  hoard_crown: { name: "Hoard Crown", value: 1500, icon: "crown", sort: "amulet", tint: "#e8c040", text: "A heavy gold crown from the dragon's hoard, set with garnets. Older than the hundred; the mayor would give a great deal to have it." },
+  ruby: { name: "Ruby", stacks: true, value: 150, icon: "gem", sort: "pouch", tint: "#c82a34", text: "A red stone the size of a thumbnail, from the hoard." },
+  emerald: { name: "Emerald", stacks: true, value: 120, icon: "gem", sort: "pouch", tint: "#22904e", text: "A green stone, cut long ago by careful hands, from the hoard." },
+  gold_chalice: { name: "Gold Chalice", value: 300, icon: "chalice", sort: "horn", tint: "#e0b040", text: "A dwarf-made cup of beaten gold, scorched black on one side." },
+  leech_bait: { name: "Leech Bait", stacks: true, value: 6, icon: "gobbet", sort: "meat", tint: "#5a3a34", bait: { level: 5, secs: 90 },
+    text: "A gobbet of giant leech, dark and still faintly twitching. Threaded on the hook it bleeds into the water, and every fish for a furlong comes to see." },
+  leech_jaws: { name: "Leech Jaws", stacks: true, value: 22, icon: "jaws", sort: "pouch", tint: "#6a4a3e", text: "The ring of a giant leech's sucker with its three little saw-edged jaws. Barber-surgeons grind them into a salve that keeps blood from clotting." },
+  lurkers_eye: { name: "Lurker's Eye", stacks: true, value: 70, icon: "eye", sort: "pouch", tint: "#e8a020", text: "A bog lurker's amber eye, the size of a hen's egg, that keeps a faint glow in the dark. Alchemists say it sees through mud." },
+  mire_toad_skin: { name: "Mire Toad Skin", stacks: true, value: 18, icon: "toadskin", sort: "pouch", tint: "#6a7a3a", text: "A warty olive skin, still faintly numbing to the touch. Alchemists steep it; handle it with gloves." },
+  bear_claw: { name: "Bear Claw", stacks: true, value: 25, icon: "claw", sort: "pouch", tint: "#d4c8ac", text: "A pale curved claw as long as a finger. Hunters string them on a cord." },
+  scorpion_venom: { name: "Scorpion Venom", stacks: true, value: 40, icon: "sac", sort: "pouch", tint: "#c8b040", text: "A sac of yellow venom from a giant scorpion's sting. Apothecaries pay well, and handle it with tongs." },
+  chitin_plate: { name: "Chitin Plate", stacks: true, value: 25, icon: "chitin", sort: "pouch", tint: "#b08a4a", text: "A sand-coloured plate of scorpion armour, light and harder than horn." },
+  iron_shackle: { name: "Iron Shackle", stacks: true, value: 8, icon: "shackle", sort: "pouch", tint: "#6e6c68", text: "A broken iron cuff with a length of chain. Someone once held an ogre, for a while." },
+  rune_stone: { name: "Rune Stone", stacks: true, value: 200, icon: "rune", sort: "pouch", tint: "#ffb43a", text: "A block of granite carved with a rune that still glows amber, warm to the touch. Older than any kingdom." },
+  granite_block: { name: "Granite Block", stacks: true, value: 4, icon: "stone", sort: "pouch", tint: "#8a8680", text: "Good dressed stone. A mason would take it." },
+  chieftains_torc: { name: "Chieftain's Torc", slot: "neck", defense: 2, maxHp: 12, value: 320, icon: "amulet", tint: "#e0b43a", text: "A twisted gold neck-ring, much mended. A goblin chief wears its whole tribe's plunder at its throat." },
+  brood_mothers_eye: { name: "Brood Mother's Eye", stacks: true, value: 150, icon: "eye", sort: "pouch", tint: "#c45ae0", text: "A hard violet bead the size of a plum, still faintly glowing. Hedge-witches and scholars both pay for them." },
+  goblin_ear: { name: "Goblin Ear", stacks: true, value: 5, icon: "ear", sort: "pouch", tint: "#6f7a3a", text: "The mayor pays a bounty on these." },
+  wolf_pelt: { name: "Wolf Pelt", stacks: true, value: 25, icon: "pelt", sort: "hide", tint: "#7a7f84", text: "Grey fur. A tanner would want it." },
+  spider_silk: { name: "Spider Silk", stacks: true, value: 30, icon: "skein", sort: "pouch", tint: "#e8e6dc", text: "A skein of giant spider's thread, strong as wire." },
   // Tools for the trades (skills taught by people; see TRADES below).
   // Held in the main hand to fish (no weapon: you fight bare-handed with it). It is drawn only
   // while fishing, as the explorer's "rod" layer.
@@ -345,8 +407,8 @@ export const ITEMS: Record<string, ItemDef> = {
   // Fish (fishing): they bite more often, and the better kinds come, as the skill grows.
   roach: { name: "Roach", heal: 3, mends: 10, stacks: true, value: 13, icon: "fish", tint: "#b9c2b0", text: "A small silver fish with red eyes. Bony." },
   perch: { name: "Perch", heal: 4, mends: 10, stacks: true, value: 15, icon: "fish", tint: "#8f9a4a", text: "Striped and spiny-backed. Good fried." },
-  trout: { name: "Brown Trout", heal: 6, mends: 10, stacks: true, value: 25, icon: "fish", tint: "#a8865a", text: "Speckled gold and brown. Fit for the reeve's table." },
-  eel: { name: "Eel", heal: 6, mends: 10, stacks: true, value: 30, icon: "fish", tint: "#5d5a3a", text: "Long, slippery and still wriggling. Jellied, it sells well." },
+  brown_trout: { name: "Brown Trout", heal: 6, mends: 10, stacks: true, value: 25, icon: "fish", tint: "#a8865a", text: "Speckled gold and brown. Fit for the mayor's table." },
+  eel: { name: "Eel", heal: 6, mends: 10, stacks: true, value: 30, icon: "eel", sort: "fish", tint: "#5d5a3a", text: "Long, slippery and still wriggling. Jellied, it sells well." },
   pike: { name: "Pike", heal: 9, mends: 10, stacks: true, value: 50, icon: "fish", tint: "#6d7f4a", text: "A long green pike with a mouthful of teeth. The lake's wolf." },
   salmon: { name: "Salmon", heal: 12, mends: 10, stacks: true, value: 70, icon: "fish", tint: "#d08a6a", text: "A great silver salmon, run in from the sea. A lord's fish." },
   gudgeon: { name: "Gudgeon", heal: 2, mends: 10, stacks: true, value: 13, icon: "fish", tint: "#a89a70", text: "A little whiskered bottom-feeder from a gravelly run. Fried whole, by the handful." },
@@ -354,23 +416,27 @@ export const ITEMS: Record<string, ItemDef> = {
   tench: { name: "Tench", heal: 6, mends: 10, stacks: true, value: 25, icon: "fish", tint: "#6a7a3a", text: "Olive-green and slippery, with little red eyes. Folk say its slime heals other fish." },
   chub: { name: "Chub", heal: 4, mends: 10, stacks: true, value: 18, icon: "fish", tint: "#8a8a70", text: "A fat, big-mouthed river fish. Eats anything, and tastes of not much." },
   grayling: { name: "Grayling", heal: 6, mends: 10, stacks: true, value: 30, icon: "fish", tint: "#8a94a0", text: "Silver-grey, with a great sail of a back fin. Smells of thyme fresh from the water." },
-  flounder: { name: "Flounder", heal: 5, mends: 10, stacks: true, value: 15, icon: "fish", tint: "#9a8060", text: "A flat brown fish with both eyes on one side. Lies in the mud where the river meets the sea." },
+  flounder: { name: "Flounder", heal: 5, mends: 10, stacks: true, value: 15, icon: "flatfish", sort: "fish", tint: "#9a8060", text: "A flat brown fish with both eyes on one side. Lies in the mud where the river meets the sea." },
   mackerel: { name: "Mackerel", heal: 7, mends: 10, stacks: true, value: 20, icon: "fish", tint: "#4a7a8a", text: "Barred blue and green, and oily. Eat it today; it won't keep." },
   sea_bass: { name: "Sea Bass", heal: 10, mends: 10, stacks: true, value: 45, icon: "fish", tint: "#a0a8b0", text: "A big silver bass from the surf. A fish for a feast." },
   // Wood (woodcutting).
-  firewood: { name: "Firewood", stacks: true, value: 1, icon: "log", tint: "#8a6440", text: "Split logs, a day's burning. Every hearth wants them." },
-  charcoal: { name: "Charcoal", stacks: true, value: 3, icon: "log", tint: "#3a3430", text: "A sack of charcoal from the clamps in Greystone Pines. Burns hotter than wood; every smith wants it." },
-  smoked_eel: { name: "Smoked Eel", stacks: true, value: 36, icon: "fish", tint: "#8a5a30", text: "An eel from Grey Mere, smoked over alder at Meresend. Keeps for weeks, and tastes of the smoke.", heal: 18, mends: 25 },
-  timber: { name: "Sound Timber", stacks: true, value: 6, icon: "log", tint: "#b08a58", text: "A straight length of heartwood, fit for a beam or a cart." },
-  yew_stave: { name: "Yew Stave", stacks: true, value: 25, icon: "log", tint: "#c46a3a", text: "Yew split with the sapwood on the back, for a bowyer. Worth its weight." },
+  firewood: { name: "Firewood", stacks: true, value: 3, icon: "log", tint: "#8a6440", text: "Split logs, a day's burning. Every hearth wants them." },
+  charcoal: { name: "Charcoal", stacks: true, value: 5, icon: "charcoal", sort: "log", tint: "#3a3430", text: "A sack of charcoal from the clamps in Greystone Pines. Burns hotter than wood; every smith wants it." },
+  smoked_eel: { name: "Smoked Eel", stacks: true, value: 36, icon: "eel", sort: "fish", tint: "#8a5a30", text: "An eel smoked over alder by Hugh, the salter in Gullhaven. Keeps for weeks, and tastes of the smoke.", heal: 18, mends: 25 },
+  sound_timber: { name: "Sound Timber", stacks: true, value: 12, icon: "timber", sort: "log", tint: "#b08a58", text: "A straight length of heartwood, fit for a beam or a cart." },
+  yew_stave: { name: "Yew Stave", stacks: true, value: 40, icon: "stave", sort: "log", tint: "#c46a3a", text: "Yew split with the sapwood on the back, for a bowyer. Worth its weight." },
   ...carcassGoods(),
   // Plants (foraging): roots, leaves, flowers, berries, saps, fungi (forage.ts).
   ...FORAGE_ITEMS,
   // Cooked and brewed (dishes.ts; the rules are in recipes.ts).
   ...MADE_ITEMS,
+  // Weapons, armour and jewellery with magic in them (gear_items.ts).
+  ...GEAR_ITEMS,
 };
 
 export const BAG_SIZE = 24;
+/** The most squares bags and chests carried can add to the bag (Hero.bagSize). */
+export const BAG_EXTRA_MAX = 24;
 /** The pouch: squares after the bag's (Hero.bag[BAG_SIZE...]) that hold only provisions
  *  (see pouchItem), so gathering and cooking don't crowd out gear. It never fills: it grows a
  *  row whenever its last row is taken (Hero.tidyPouch), and shrinks back to this size. */
@@ -378,12 +444,17 @@ export const POUCH_SIZE = 24;
 /** The pouch grows and shrinks a row of this many squares at a time (the panel's columns). */
 export const POUCH_ROW = 6;
 
+/** What kind of thing an item counts as (its `sort`, else its icon). */
+export function sortOf(d: ItemDef): Icon {
+  return d.sort ?? d.icon;
+}
+
 /** Can it go in the pouch? Provisions: foraged goods, food and drink, potions and cures,
  *  dishes, fish and meat. Never gear. */
 export function pouchItem(id: string): boolean {
   const d = ITEMS[id];
   if (!d || d.slot) return false;
-  return !!(d.forage || d.dish || d.boon || d.heal || d.cures || d.icon === "fish" || d.icon === "meat");
+  return !!(d.forage || d.dish || d.boon || d.heal || d.cures || sortOf(d) === "fish" || sortOf(d) === "meat");
 }
 
 export interface Stack {
@@ -550,33 +621,127 @@ export function workScale(level: number, perLevel: number, floor: number): numbe
 export type Waters = "lake" | "river" | "brook" | "marsh" | "estuary" | "sea";
 export const WATERS: Waters[] = ["lake", "river", "brook", "marsh", "estuary", "sea"];
 
-/** Fish: the level each starts biting at, its practice, and how often it bites in each kind
- *  of water (a weight; not listed, never). `deep` multiplies its weight in water at least
- *  DEEP_WATER deep (pike lie in the deep middle of a lake). In order of level. */
-export const FISH: { id: string; name: string; min: number; xp: number; where: Partial<Record<Waters, number>>; deep?: number }[] = [
-  { id: "roach", name: "Roach", min: 1, xp: 3, where: { lake: 10, marsh: 6, river: 3 } },
-  { id: "perch", name: "Perch", min: 1, xp: 4, where: { lake: 6, river: 3, marsh: 2 } },
-  { id: "gudgeon", name: "Gudgeon", min: 1, xp: 3, where: { brook: 10, river: 4 } },
-  { id: "flounder", name: "Flounder", min: 1, xp: 4, where: { estuary: 8, sea: 6 } },
-  { id: "bream", name: "Bream", min: 3, xp: 5, where: { lake: 5, marsh: 3 } },
-  { id: "chub", name: "Chub", min: 4, xp: 5, where: { river: 6, brook: 2 } },
-  { id: "trout", name: "Trout", min: 5, xp: 7, where: { brook: 5, river: 4 } },
-  { id: "mackerel", name: "Mackerel", min: 6, xp: 6, where: { sea: 7 } },
-  { id: "tench", name: "Tench", min: 7, xp: 8, where: { marsh: 5, lake: 1.5 } },
-  { id: "grayling", name: "Grayling", min: 9, xp: 9, where: { river: 3, brook: 2 } },
-  { id: "eel", name: "Eels", min: 10, xp: 9, where: { marsh: 4, estuary: 4, lake: 2, river: 1 } },
-  { id: "sea_bass", name: "Sea bass", min: 14, xp: 12, where: { sea: 3, estuary: 1.5 } },
-  { id: "pike", name: "Pike", min: 18, xp: 14, where: { lake: 1.2, marsh: 0.8 }, deep: 3 },
-  { id: "salmon", name: "Salmon", min: 25, xp: 18, where: { estuary: 2.5, river: 0.4 } },
+/**
+ * Where in a water a fish lies. A cast finds out which of these its spot has (map.ts,
+ * fishingSpot):
+ *   deep     water at least DEEP_WATER deep (the middle of a lake, the sea off a dock)
+ *   fast     a river's or brook's fast middle, away from its banks
+ *   slack    a river's slow edge under the bank, or still water (a lake, a marsh)
+ *   cover    the shade under a bridge or beside a dock
+ *   meeting  where two waters meet: a brook into a river, a river into a lake or the sea
+ *   out      well out from the bank, beyond the shallows
+ */
+export type Haunt = "deep" | "fast" | "slack" | "cover" | "meeting" | "out";
+export const HAUNT_TEXT: Record<Haunt, string> = {
+  deep: "deep water", fast: "fast water", slack: "slack and still water", cover: "the shade under bridges and docks",
+  meeting: "where waters meet", out: "well out from the bank",
+};
+
+/** Fish: the level each starts biting at, its practice, how often it bites in each kind of
+ *  water (a weight; not listed, never), and the haunts it favours (multipliers on that weight
+ *  where the cast's spot has them). In order of level. */
+/** How a kind of fish comes to the bait and takes it: the seconds it swims in over at the end
+ *  of the wait (`come`), how long it nibbles before taking (`nibble`, seconds, least and most),
+ *  its chance to skip the nibbling and grab the bait at once (`grab`), and to lose interest
+ *  while nibbling (`leaves`). Its shadow under the water: `length` and `width` in metres, and
+ *  `wag`, how much it wriggles as it swims (1 a usual fish, more an eel). */
+export interface FishWays {
+  come: number;
+  nibble: [number, number];
+  grab: number;
+  leaves: number;
+  length: number;
+  width: number;
+  wag: number;
+}
+
+export const FISH: { id: string; name: string; min: number; xp: number; where: Partial<Record<Waters, number>>; haunts?: Partial<Record<Haunt, number>>; ways: FishWays }[] = [
+  // Small shoal fish: quick little shadows that worry at the bait.
+  { id: "roach", name: "Roach", min: 1, xp: 3, where: { lake: 10, marsh: 6, river: 3 }, haunts: { slack: 1.4 },
+    ways: { come: 2.4, nibble: [1, 2.6], grab: 0.15, leaves: 0.1, length: 0.24, width: 0.09, wag: 1.2 } },
+  // Bold and greedy: often takes it at once.
+  { id: "perch", name: "Perch", min: 1, xp: 4, where: { lake: 6, river: 3, marsh: 2 }, haunts: { cover: 3 },
+    ways: { come: 2, nibble: [0.6, 1.6], grab: 0.45, leaves: 0.05, length: 0.28, width: 0.12, wag: 1 } },
+  // A tiny bottom fish that picks and picks.
+  { id: "gudgeon", name: "Gudgeon", min: 1, xp: 3, where: { brook: 10, river: 4 }, haunts: { slack: 1.3 },
+    ways: { come: 2.6, nibble: [2, 4.5], grab: 0.05, leaves: 0.15, length: 0.16, width: 0.06, wag: 1.4 } },
+  // Flat and broad on the bottom: a wide, round shadow that creeps up.
+  { id: "flounder", name: "Flounder", min: 1, xp: 4, where: { estuary: 8, sea: 6 }, haunts: { meeting: 1.6 },
+    ways: { come: 3.5, nibble: [1.5, 3], grab: 0.1, leaves: 0.1, length: 0.34, width: 0.26, wag: 0.4 } },
+  // Deep-bodied and slow: mouths the bait a long while.
+  { id: "bream", name: "Bream", min: 3, xp: 5, where: { lake: 5, marsh: 3 }, haunts: { slack: 1.3, deep: 1.5 },
+    ways: { come: 4, nibble: [2.5, 5], grab: 0.05, leaves: 0.15, length: 0.4, width: 0.2, wag: 0.6 } },
+  { id: "chub", name: "Chub", min: 4, xp: 5, where: { river: 6, brook: 2 }, haunts: { cover: 3, slack: 1.3 },
+    ways: { come: 2.5, nibble: [1, 2.2], grab: 0.35, leaves: 0.1, length: 0.4, width: 0.14, wag: 0.9 } },
+  // Darts in from the fast water and snatches.
+  { id: "brown_trout", name: "Trout", min: 5, xp: 7, where: { brook: 5, river: 4 }, haunts: { fast: 2.2, meeting: 1.5 },
+    ways: { come: 1.6, nibble: [0.5, 1.2], grab: 0.55, leaves: 0.08, length: 0.4, width: 0.11, wag: 1 } },
+  { id: "mackerel", name: "Mackerel", min: 6, xp: 6, where: { sea: 7 }, haunts: { out: 2, deep: 1.3 },
+    ways: { come: 1.4, nibble: [0.4, 1], grab: 0.6, leaves: 0.05, length: 0.34, width: 0.08, wag: 1.1 } },
+  // A shy, thick-set fish of the weeds: the longest nibbler, and often gives it up.
+  { id: "tench", name: "Tench", min: 7, xp: 8, where: { marsh: 5, lake: 1.5 }, haunts: { slack: 1.6 },
+    ways: { come: 4.5, nibble: [3, 6], grab: 0.05, leaves: 0.2, length: 0.45, width: 0.17, wag: 0.6 } },
+  { id: "grayling", name: "Grayling", min: 9, xp: 9, where: { river: 3, brook: 2 }, haunts: { fast: 2.5 },
+    ways: { come: 2, nibble: [0.8, 2], grab: 0.3, leaves: 0.1, length: 0.38, width: 0.1, wag: 1 } },
+  // A long thin shadow that winds its way in, and toys with the bait.
+  { id: "eel", name: "Eels", min: 10, xp: 9, where: { marsh: 4, estuary: 4, lake: 2, river: 1 }, haunts: { cover: 2.5, deep: 1.3 },
+    ways: { come: 3.5, nibble: [2.5, 5.5], grab: 0.1, leaves: 0.12, length: 0.7, width: 0.06, wag: 3 } },
+  { id: "sea_bass", name: "Sea bass", min: 14, xp: 12, where: { sea: 3, estuary: 1.5 }, haunts: { meeting: 2.5, out: 1.3 },
+    ways: { come: 2, nibble: [0.6, 1.6], grab: 0.5, leaves: 0.08, length: 0.55, width: 0.17, wag: 0.9 } },
+  // Lies off, then strikes: a big shadow that nearly always takes it at once.
+  { id: "pike", name: "Pike", min: 18, xp: 14, where: { lake: 1.2, marsh: 0.8 }, haunts: { deep: 3, cover: 1.5 },
+    ways: { come: 1.2, nibble: [0.4, 0.9], grab: 0.8, leaves: 0.05, length: 0.85, width: 0.16, wag: 0.5 } },
+  { id: "salmon", name: "Salmon", min: 25, xp: 18, where: { estuary: 2.5, river: 0.4 }, haunts: { meeting: 3, fast: 1.5 },
+    ways: { come: 1.8, nibble: [0.8, 2], grab: 0.4, leaves: 0.1, length: 0.75, width: 0.2, wag: 0.8 } },
 ];
-/** Water this deep, metres, counts as deep for a fish's `deep`. */
+/** Water this deep, metres, counts as deep (the `deep` haunt). */
 export const DEEP_WATER = 1.8;
+/** Out this far from the bank, metres, counts as well out (the `out` haunt). */
+export const OUT_FROM_BANK = 6;
+
+/** What a cast's spot is like (map.ts, fishingSpot). `waters` are the kinds of water there,
+ *  the one the float is in first (two or more where waters meet); `offshore` is metres out
+ *  from the nearest bank; `pressure` (0 to 1) how hard it has been fished lately. */
+export interface FishingSpot {
+  waters: Waters[];
+  /** The names of the waters, as `waters`. */
+  names: string[];
+  depth: number;
+  offshore: number;
+  haunts: Haunt[];
+  pressure: number;
+}
+
 /** Seconds waiting for a bite at level 1, at least and at most. */
-export const FISH_WAIT: [number, number] = [7, 14];
-/** Seconds a fish nibbles (the float bounces) before it takes the bait, at least and at most;
- *  striking then is too soon. Now and then it loses interest instead (NIBBLE_LEAVES). */
-export const NIBBLE_TIME: [number, number] = [1.2, 3.2];
-export const NIBBLE_LEAVES = 0.1;
+export const FISH_WAIT: [number, number] = [6, 12];
+/** How much a spot shortens (or, fished out, lengthens) the wait for a bite, as a share: out
+ *  from the bank they come sooner, where waters meet and in the shade sooner still, and a
+ *  spot fished hard goes quiet until it rests. */
+export function biteScale(spot: FishingSpot): number {
+  const h = (x: Haunt) => spot.haunts.includes(x);
+  return (1 - Math.min(0.3, 0.035 * spot.offshore)) * (h("meeting") ? 0.7 : 1) * (h("cover") ? 0.8 : 1) * (1 + 2 * spot.pressure);
+}
+/** Chance a fish landed is a big one (the `prime_` grade, worth more): better with practice,
+ *  further out, in deep water and where waters meet; less where they have been fished hard. */
+export function bigChance(level: number, spot: FishingSpot): number {
+  const h = (x: Haunt) => spot.haunts.includes(x);
+  const c = 0.02 + 0.003 * (level - 1) + 0.01 * Math.min(12, spot.offshore) + (h("deep") ? 0.05 : 0) + (h("meeting") ? 0.08 : 0) + (h("cover") ? 0.03 : 0);
+  return Math.min(0.4, c) * (1 - 0.8 * spot.pressure);
+}
+/** How much one catch adds to a spot's pressure, how far it reaches (metres), and how long it
+ *  takes to rest (game hours, the time it falls to a third). */
+export const FISH_PRESSURE = { catch: 0.1, reach: 8, rest: 6 };
+/** Fish in a fishing ground, at least and at most. A ground is the water within FISH_REACH
+ *  metres of where its first fish was caught; once that many have been caught there it is fished
+ *  out for FISH_EMPTY real seconds, and then full again. A ground left alone for FISH_FORGET game
+ *  hours fills up again too. */
+export const FISH_STOCK: [number, number] = [6, 12];
+export const FISH_REACH = 10;
+export const FISH_EMPTY = 300;
+export const FISH_FORGET = 24;
+
+/** Each kind nibbles (the float bounces) for a while before it takes the bait, or grabs it at
+ *  once, or loses interest: its `ways` (FishWays). Striking while it nibbles is too soon. */
 /** Seconds to strike once the float goes under or is drawn away, by Fishing level. */
 export function strikeWindow(level: number): number {
   return Math.min(1.3, 0.95 + 0.01 * (level - 1));
@@ -593,21 +758,40 @@ export const LATE_LAND = 0.12;
 export function fishLand(level: number, quick = 0.5): number {
   return Math.min(0.97, 0.5 + 0.02 * (level - 1) + 0.2 * quick);
 }
-/** The fish that bite in a kind of water at a level, and how often (weights). */
-export function fishIn(waters: Waters, level: number, depth: number): { f: (typeof FISH)[number]; w: number }[] {
-  return FISH.filter((f) => f.min <= level && f.where[waters])
+/** The fish that bite at a spot at a level, and how often (weights). Where waters meet, the
+ *  fish of each come (the other waters' a little less), and a river running into the sea
+ *  brings the estuary's. */
+export function fishIn(spot: FishingSpot, level: number): { f: (typeof FISH)[number]; w: number }[] {
+  const waters = [...spot.waters];
+  if (waters.includes("sea") && (waters.includes("river") || waters.includes("brook")) && !waters.includes("estuary")) waters.push("estuary");
+  const out: { f: (typeof FISH)[number]; w: number }[] = [];
+  for (const f of FISH) {
+    if (f.min > level) continue;
+    let w = 0;
+    waters.forEach((k, i) => (w = Math.max(w, (f.where[k] ?? 0) * (i === 0 ? 1 : 0.7))));
+    if (!w) continue;
+    for (const h of spot.haunts) w *= f.haunts?.[h] ?? 1;
     // A fish bites less often, relative to the rest, the longer the skill has been past it
     // (down to a quarter), so with practice the common fish give way to the better ones.
-    .map((f) => ({ f, w: f.where[waters]! * (depth >= DEEP_WATER ? (f.deep ?? 1) : 1) * Math.max(0.25, 0.95 ** (level - f.min)) }));
+    out.push({ f, w: w * Math.max(0.25, 0.95 ** (level - f.min)) });
+  }
+  return out;
 }
 
-/** A fish for a bite in a kind of water at a level, given a roll in [0, 1): the better kinds
- *  grow likelier with practice. Every water has something that bites at level 1. */
-export function pickFish(level: number, roll: number, waters: Waters, depth: number): (typeof FISH)[number] {
-  const open = fishIn(waters, level, depth);
+/** A fish for a bite at a spot at a level, given a roll in [0, 1): the better kinds grow
+ *  likelier with practice. Every water has something that bites at level 1. */
+export function pickFish(level: number, roll: number, spot: FishingSpot): (typeof FISH)[number] {
+  const open = fishIn(spot, level);
   let r = roll * open.reduce((n, o) => n + o.w, 0);
   for (const o of open) if ((r -= o.w) < 0) return o.f;
   return open[open.length - 1].f;
+}
+
+// Big fish: the prime grade of each, worth more and more filling.
+for (const f of FISH) {
+  const d = ITEMS[f.id];
+  ITEMS[`prime_${f.id}`] = { ...d, name: `Big ${d.name}`, value: Math.round(d.value * PRIME_VALUE), heal: Math.round((d.heal ?? 0) * 1.5),
+    text: `${d.text} A big one, the kind that gets talked about.` };
 }
 
 /** Seconds to cut one load of wood at level 1. */
@@ -663,7 +847,7 @@ const BASE_CRIT = 0.12;
 const SAVE_KEY = "odos.hero";
 /** Saves (the character and the chests) from another version are discarded, not converted:
  *  bump this when items, slots, or skills change shape. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 8;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -682,12 +866,12 @@ export const HOTBAR_SIZE = 8;
  *  from the book (magic.ts), cast. */
 export type HotbarEntry = { kind: "item"; id: string } | { kind: "spell"; id: SpellId };
 
-/** A scroll item for each spell, `scroll_<spell>`, at a price. */
-function scrolls(prices: Partial<Record<SpellId, number>>): Record<string, ItemDef> {
+/** A scroll item for each spell, `scroll_<spell>`, at its price (SpellDef.price). */
+function scrolls(): Record<string, ItemDef> {
   const out: Record<string, ItemDef> = {};
-  for (const [id, value] of Object.entries(prices) as [SpellId, number][]) {
+  for (const [id, def] of Object.entries(SPELLS) as [SpellId, (typeof SPELLS)[SpellId]][]) {
     out[`scroll_${id}`] = {
-      name: `Scroll of ${SPELLS[id].name}`, value, stacks: true, icon: "scroll", tint: SPELLS[id].tint, spell: id,
+      name: `Scroll of ${def.name}`, value: def.price, stacks: true, icon: "scroll", tint: def.tint, spell: id,
       text: `Close-written words on scraped vellum. Read it to write ${SPELLS[id].name} into your book.`,
     };
   }
@@ -700,14 +884,14 @@ function recipeItems(): Record<string, ItemDef> {
   const out: Record<string, ItemDef> = {};
   for (const [id, d] of Object.entries(DISHES)) {
     out[`recipe_${id}`] = {
-      name: `Recipe: ${d.name}`, value: Math.max(15, d.value * 3), stacks: true, icon: "scroll", tint: "#d8c49a", recipe: id,
+      name: `Recipe: ${d.name}`, value: Math.max(15, d.value * 3), stacks: true, icon: "recipe", tint: "#d8c49a", recipe: id,
       text: `A cook's receipt, written out fair on a scrap of linen paper. Read it to learn how ${d.name} is made: what goes in the pot.`,
     };
   }
   for (const v of VIRTUE_IDS) {
-    out[`recipe_draught_${v}`] = {
-      name: `Recipe: ${VIRTUES[v].draught}`, value: 60, stacks: true, icon: "scroll", tint: VIRTUES[v].tint, recipe: `draught_${v}`,
-      text: `A brewer's receipt in a crabbed hand, with notes in the margin. Read it to learn how a ${VIRTUES[v].draught} is brewed.`,
+    out[`recipe_potion_${v}`] = {
+      name: `Recipe: ${VIRTUES[v].potion}`, value: 60, stacks: true, icon: "recipe", tint: VIRTUES[v].tint, recipe: `potion_${v}`,
+      text: `A brewer's receipt in a crabbed hand, with notes in the margin. Read it to learn how a ${VIRTUES[v].potion} is brewed.`,
     };
   }
   return out;
@@ -725,6 +909,8 @@ export class Hero {
   base: Look = {};
   /** Purse, in copper. */
   coins = 0;
+  /** Coin kept in the bank (bank.ts), in copper: safe, and drawn out at any of its counters. */
+  banked = 0;
   /** The bag's squares, then the pouch's (from `pouchFrom` on, provisions only). */
   bag: (Stack | null)[] = new Array(BAG_SIZE + POUCH_SIZE).fill(null);
   /** Where the pouch starts in `bag`; a bag no longer than this (a companion's) has none. */
@@ -739,10 +925,16 @@ export class Hero {
   kills = 0;
   /** The spell book: every spell learned (magic.ts), in the order learned. */
   spells: SpellId[] = [];
-  /** Magic energy: what is in hand now, the pool's size, and practice toward a deeper one. */
+  /** Magic energy: what is in hand now, the pool's own size (gear adds to it: maxMe), and
+   *  practice toward a deeper one. */
   me = START_ME;
-  maxMe = START_ME;
+  ownMe = START_ME;
   meXp = 0;
+  /** Spells in force on the wearer (a ward, a quickening, magic.ts `buff`): each one's charm,
+   *  seconds left, and the spell. Not saved. */
+  blessings: { spell: SpellId; charm: Charm; left: number }[] = [];
+  private charmKey = "";
+  private charmSum: Charm = {};
   /** Charged items (magic staffs, wands) not full, by item id: charges left (fractional while
    *  regaining them) and seconds since last used. Full ones have no entry. Two of the same
    *  item share theirs. */
@@ -755,19 +947,21 @@ export class Hero {
   meals: { rate: number; left: number }[] = [];
   /** The last good meal eaten, while its good lasts (dishes.ts, FedDef): the dish, seconds left. */
   fed: { id: string; left: number } | null = null;
+  /** Bait on the hook (an item's `bait`): fishing raised by `level` for `left` seconds. */
+  bait: { id: string; level: number; left: number } | null = null;
+  /** The arrows chosen for the bow (an item with `ammo`), loosed first while any are carried
+   *  (Hero.nockable). */
+  quiver: string | null = null;
 
   /** A new character's purse and kit. */
   static fresh(): Hero {
     const h = new Hero();
     h.coins = 27;
-    h.worn = { main: "arming_sword", body: "woad_tunic", feet: "riding_boots", legs: "wool_hose" };
-    h.add("padded_gambeson");
-    h.add("bread", 3);
-    h.add("healing_draught", 2);
-    h.add("leather_coif");
-    h.add("wooden_buckler");
-    h.hotbar[0] = { kind: "item", id: "healing_draught" };
-    h.hotbar[1] = { kind: "item", id: "bread" };
+    h.worn = { main: "quarterstaff", body: "woad_tunic", feet: "riding_boots", legs: "wool_hose" };
+    h.add("loaf_of_bread", 3);
+    h.add("healing_potion", 2);
+    h.hotbar[0] = { kind: "item", id: "healing_potion" };
+    h.hotbar[1] = { kind: "item", id: "loaf_of_bread" };
     // Every traveller knows a hedge-wizard's first trick.
     h.spells = ["magic_missile"];
     h.hotbar[2] = { kind: "spell", id: "magic_missile" };
@@ -782,6 +976,45 @@ export class Hero {
     return n;
   }
 
+  /** Everything worn, and every spell in force, adds up to one charm (gear.ts). */
+  get charm(): Charm {
+    const key = `${JSON.stringify(this.worn)}|${this.blessings.map((b) => b.spell).join()}`;
+    if (key !== this.charmKey) {
+      this.charmKey = key;
+      this.charmSum = sumCharms([...Object.values(this.worn).map((id) => ITEMS[id ?? ""]?.charm), ...this.blessings.map((b) => b.charm)]);
+    }
+    return this.charmSum;
+  }
+
+  /** The magic of the weapon in hand, if it has any. */
+  get edge(): Edge | undefined {
+    return ITEMS[this.worn.main ?? ""]?.edge;
+  }
+
+  /** A spell in force: its charm for its seconds (cast again, it starts afresh). */
+  bless(spell: SpellId, charm: Charm, seconds: number): void {
+    this.blessings = this.blessings.filter((b) => b.spell !== spell);
+    this.blessings.push({ spell, charm, left: seconds });
+  }
+
+  /** Time passes for spells in force; spent ones go. */
+  tickBlessings(dt: number): boolean {
+    const n = this.blessings.length;
+    for (const b of this.blessings) b.left -= dt;
+    this.blessings = this.blessings.filter((b) => b.left > 0);
+    return this.blessings.length !== n;
+  }
+
+  /** The pool of ME: its own, and what gear adds. */
+  get maxMe(): number {
+    return this.ownMe + (this.charm.maxMe ?? 0);
+  }
+
+  /** A school's level as it works now: its own and what gear adds, within MAX_SCHOOL. */
+  school(id: School): number {
+    return Math.min(MAX_SCHOOL, this.schools[id].level + (this.charm.schools?.[id] ?? 0));
+  }
+
   get attack(): number {
     const weapon = this.worn.main ? 0 : FIST_ATTACK;
     return weapon + this.sum("attack");
@@ -794,7 +1027,7 @@ export class Hero {
 
   /** How much faster than drawn the weapon in hand attacks, from its skill. */
   get attackRate(): number {
-    return weaponRate(this.skill(this.weaponSkill));
+    return weaponRate(this.skill(this.weaponSkill)) * (1 + (this.charm.pace ?? 0));
   }
 
   /** Horse speeds under this rider, m/s. */
@@ -810,7 +1043,7 @@ export class Hero {
 
   /** Chance a blow taken is caught on the shield (none without one). */
   get blockChance(): number {
-    return this.shielded ? blockChance(this.skill("shield")) : 0;
+    return this.shielded ? Math.min(0.75, blockChance(this.skill("shield")) + (this.charm.block ?? 0)) : 0;
   }
 
   /** Carries (or holds) a tool for a trade: a dagger does as a knife, any axe as an axe. A rod
@@ -828,7 +1061,8 @@ export class Hero {
   skill(id: SkillId): number {
     const own = this.skills[id].level;
     if (own < 1) return own;
-    return Math.min(MAX_SKILL, own + (this.fedDef?.skills?.[id] ?? 0));
+    const bait = id === "fishing" && this.bait && this.bait.left > 0 ? this.bait.level : 0;
+    return Math.min(MAX_SKILL, own + (this.fedDef?.skills?.[id] ?? 0) + bait + (this.charm.skills?.[id] ?? 0));
   }
 
   /** What the meal in force does, if one is. */
@@ -858,7 +1092,7 @@ export class Hero {
   }
 
   get defense(): number {
-    return this.sum("defense") + this.boonPower("warding");
+    return this.sum("defense") + this.boonPower("warding") + (this.charm.defense ?? 0);
   }
 
   get maxHp(): number {
@@ -867,7 +1101,7 @@ export class Hero {
 
   /** A swing's damage, before a critical hit: three quarters to five quarters of attack. */
   get damage(): [number, number] {
-    const a = this.attack * weaponDamage(this.skill(this.weaponSkill)) * (1 + this.boonPower("strength"));
+    const a = this.attack * weaponDamage(this.skill(this.weaponSkill)) * (1 + this.boonPower("strength") + (this.charm.damage ?? 0));
     return [Math.max(1, Math.round(a * 0.75)), Math.max(1, Math.round(a * 1.25))];
   }
 
@@ -878,7 +1112,7 @@ export class Hero {
 
   /** Chance that a blow is a critical hit (more damage). */
   get critChance(): number {
-    return BASE_CRIT + (ITEMS[this.worn.main ?? ""]?.crit ?? 0);
+    return BASE_CRIT + (ITEMS[this.worn.main ?? ""]?.crit ?? 0) + (this.charm.crit ?? 0);
   }
 
   /** Share of each blow that armour turns aside. */
@@ -928,17 +1162,17 @@ export class Hero {
   /** HP a second from a potion of vigour. */
   get boonRegen(): number {
     const p = this.boonPower("vigour");
-    return p ? Math.round(p / 15) : 0;
+    return (p ? Math.round(p / 15) : 0) + (this.charm.hpRegen ?? 0);
   }
 
   /** How much less far creatures notice the wearer (1: as usual). */
   get veil(): number {
-    return 1 - this.boonPower("shadow");
+    return (1 - this.boonPower("shadow")) * (1 - (this.charm.veil ?? 0));
   }
 
   /** Walking and running speed, as a share of usual. */
   get swiftness(): number {
-    return 1 + this.boonPower("swiftness");
+    return Math.max(0.5, 1 + this.boonPower("swiftness") + (this.charm.speed ?? 0));
   }
 
   /** Drinks a draught: its boon is in force for its seconds, at its strength (a weaker one
@@ -958,6 +1192,7 @@ export class Hero {
       if (b && (b.left -= dt) <= 0) delete this.boons[v];
     }
     if (this.fed && (this.fed.left -= dt) <= 0) this.fed = null;
+    if (this.bait && (this.bait.left -= dt) <= 0) this.bait = null;
   }
 
   /** The explorer's colours for the gear worn: worn items' looks, and bare slots' (a shirt,
@@ -981,7 +1216,7 @@ export class Hero {
     // The red shoulder cape is the explorer's own, worn over clothes but not over armour (a
     // body item with a layer); a ring's gem colour shows in its clasp too.
     if (!ITEMS[this.worn.body ?? ""]?.layer) {
-      const ring = ITEMS[this.worn.ring ?? ""]?.look;
+      const ring = ITEMS[this.worn.ring ?? this.worn.ring2 ?? ""]?.look;
       const cape = this.base.cape ? { cape: this.base.cape, ...ring } : ring;
       worn.push({ layer: CAPE_LAYER, look: cape });
     }
@@ -1090,23 +1325,96 @@ export class Hero {
    *  if max ME went up. */
   spendMe(cost: number): Note | null {
     this.me = Math.max(0, this.me - cost);
-    if (this.maxMe >= MAX_ME) return null;
+    if (this.ownMe >= MAX_ME) return null;
     this.meXp += cost;
-    const was = this.maxMe;
-    while (this.meXp >= meNeed(this.maxMe) && this.maxMe < MAX_ME) {
-      this.meXp -= meNeed(this.maxMe);
-      this.maxMe++;
+    const was = this.ownMe;
+    while (this.meXp >= meNeed(this.ownMe) && this.ownMe < MAX_ME) {
+      this.meXp -= meNeed(this.ownMe);
+      this.ownMe++;
     }
-    return this.maxMe > was ? { text: `Max ME ${this.maxMe}`, color: "#9db4ff" } : null;
+    return this.ownMe > was ? { text: `Max ME ${this.maxMe}`, color: "#9db4ff" } : null;
   }
 
   /** ME comes back over time, faster out of a fight. */
   regainMe(dt: number, inCombat: boolean): void {
     const mind = (this.boonPower("mind") ? 2 : 1) + (this.fedDef?.mind ?? 0);
-    this.me = Math.min(this.maxMe, this.me + meRegen(this.maxMe, inCombat) * mind * dt);
+    this.me = Math.min(this.maxMe, this.me + meRegen(this.maxMe, inCombat) * mind * (1 + (this.charm.meRegen ?? 0)) * dt);
+  }
+
+  // ----------------------------------------------------------- arrows
+
+  /** The arrows a bow would loose next: the chosen kind while any are carried, then plain
+   *  arrows, then any others carried. Null with none. */
+  nockable(): string | null {
+    if (this.quiver && ITEMS[this.quiver]?.ammo && this.count(this.quiver)) return this.quiver;
+    if (this.count("arrows")) return "arrows";
+    return this.bag.find((st) => st && ITEMS[st.id]?.ammo)?.id ?? null;
+  }
+
+  /** Takes an arrow from the bag to loose it; its id, or null with none carried. */
+  nock(): string | null {
+    const id = this.nockable();
+    if (!id) return null;
+    const i = this.bag.findIndex((st) => st?.id === id);
+    if (--this.bag[i]!.qty <= 0) this.bag[i] = null;
+    return id;
+  }
+
+  /** Chooses which arrows the bow looses first. */
+  chooseArrows(id: string): Note {
+    this.quiver = id;
+    return { text: `Shooting ${ITEMS[id].name.toLowerCase()}`, color: ITEMS[id].tint };
   }
 
   // -------------------------------------------------------------- bag
+
+  /** How many squares the bag should have (before the pouch): BAG_SIZE, and more for each bag
+   *  or chest carried in it (`holds`), up to BAG_EXTRA_MAX more. A companion's bag is as it is. */
+  get bagSize(): number {
+    if (!this.hasPouch) return this.pouchFrom;
+    let extra = 0;
+    for (let i = 0; i < this.pouchFrom; i++) extra += ITEMS[this.bag[i]?.id ?? ""]?.holds ?? 0;
+    return BAG_SIZE + Math.min(BAG_EXTRA_MAX, extra);
+  }
+
+  /** Grows or shrinks the bag to bagSize after a bag or chest came into it or left it: new
+   *  squares before the pouch, or empty ones taken away (from the end first). It never takes
+   *  a square with something in it (cannotLose keeps that from being needed). */
+  refit(): void {
+    if (!this.hasPouch) return;
+    const want = this.bagSize;
+    if (want > this.pouchFrom) {
+      this.bag.splice(this.pouchFrom, 0, ...new Array<Stack | null>(want - this.pouchFrom).fill(null));
+      this.pouchFrom = want;
+    }
+    for (let i = this.pouchFrom - 1; i >= 0 && this.pouchFrom > want; i--) {
+      if (this.bag[i]) continue;
+      this.bag.splice(i, 1);
+      this.pouchFrom--;
+    }
+  }
+
+  /** Why n of an item can't leave the bag, or null if they can: a bag or chest can't go while
+   *  the squares it gives are full. */
+  cannotLose(id: string, n = 1): Note | null {
+    const def = ITEMS[id];
+    if (!def?.holds || !this.hasPouch) return null;
+    let used = 0;
+    let extra = 0;
+    let inBag = 0;
+    for (let i = 0; i < this.pouchFrom; i++) {
+      const st = this.bag[i];
+      if (!st) continue;
+      used++;
+      extra += ITEMS[st.id]?.holds ?? 0;
+      if (st.id === id) inBag++;
+    }
+    const k = Math.min(n, inBag);
+    const size = BAG_SIZE + Math.min(BAG_EXTRA_MAX, extra - k * def.holds);
+    const over = used - k - size;
+    if (over <= 0) return null;
+    return { text: `Empty ${over} more square${over === 1 ? "" : "s"} of your bag first: the ${def.name.toLowerCase()} holds them` };
+  }
 
   /** Whether a bag square can hold an item: any bag square, and pouch squares provisions. */
   fits(index: number, id: string): boolean {
@@ -1170,6 +1478,7 @@ export class Hero {
       this.bag[i] = { id, qty: n };
       left -= n;
       if (grows) this.tidyPouch();
+      if (def.holds) this.refit();
     }
     return qty - left;
   }
@@ -1195,10 +1504,11 @@ export class Hero {
    * A two-handed weapon (a staff, a bow) puts any shield into the bag, and a shield cannot
    * be worn while one is held.
    */
-  equipFrom(items: (Stack | null)[], index: number): Note | null {
+  equipFrom(items: (Stack | null)[], index: number, into?: Slot): Note | null {
     const stack = items[index];
     const def = stack && ITEMS[stack.id];
     if (!stack || !def?.slot) return null;
+    const slot = into && fitsSlot(def, into) ? into : this.slotFor(def);
     if (def.slot === "off" && this.twoHanded) {
       return { text: `The ${ITEMS[this.worn.main!].name.toLowerCase()} needs both hands` };
     }
@@ -1213,16 +1523,30 @@ export class Hero {
       this.add(shield);
       return { text: `${ITEMS[shield].name} into the bag: the ${def.name.toLowerCase()} needs both hands` };
     }
-    const old = this.worn[def.slot];
-    this.worn[def.slot] = stack.id;
+    const old = this.worn[slot];
+    this.worn[slot] = stack.id;
     items[index] = old ? { id: old, qty: 1 } : null;
     return null;
+  }
+
+  /** Where an item would be worn: its slot, or for a ring the free hand (the first if both
+   *  are taken). */
+  slotFor(def: ItemDef): Slot {
+    if (def.slot === "ring" && this.worn.ring && !this.worn.ring2) return "ring2";
+    return def.slot!;
+  }
+
+  /** Worn gear from a save, dropping what no longer exists or no longer fits its slot. */
+  static wornFrom(saved: Partial<Record<Slot, string>>): Partial<Record<Slot, string>> {
+    const out: Partial<Record<Slot, string>> = {};
+    for (const [slot, id] of Object.entries(saved ?? {}) as [Slot, string][]) if (fitsSlot(ITEMS[id], slot)) out[slot] = id;
+    return out;
   }
 
   /** How much an item is worth wearing, for choosing between two for one slot. */
   static gearScore(id: string | undefined): number {
     const d = ITEMS[id ?? ""];
-    return d ? (d.attack ?? 0) * 1.5 + (d.defense ?? 0) * 2 + (d.maxHp ?? 0) * 0.3 + (d.crit ?? 0) * 40 : 0;
+    return d ? (d.attack ?? 0) * 1.5 + (d.defense ?? 0) * 2 + (d.maxHp ?? 0) * 0.3 + (d.crit ?? 0) * 40 + charmScore(d.charm) + (d.edge ? 4 : 0) - (d.edge?.brittle ? 20 : 0) : 0;
   }
 
   /** Would wearing this item be better than what is worn in its slot? (A two-handed weapon
@@ -1230,7 +1554,7 @@ export class Hero {
   better(id: string): boolean {
     const def = ITEMS[id];
     if (!def?.slot) return false;
-    let now = Hero.gearScore(this.worn[def.slot]);
+    let now = Hero.gearScore(this.worn[this.slotFor(def)]);
     if (def.weapon && WEAPONS[def.weapon].twoHanded) now += Hero.gearScore(this.worn.off);
     if (def.slot === "off" && this.twoHanded) return false;
     return Hero.gearScore(id) > now + 0.01;
@@ -1272,7 +1596,7 @@ export class Hero {
       delete this.worn[slot];
       return null;
     }
-    if (ITEMS[there.id]?.slot === slot) return this.equip(index);
+    if (fitsSlot(ITEMS[there.id], slot)) return this.equipFrom(this.bag, index, slot);
     return this.unequip(slot);
   }
 
@@ -1286,7 +1610,13 @@ export class Hero {
   consume(index: number, hp: number, ailing: Ailment[] = []): { hp: number; note: Note | null; used: boolean; cured: Ailment[] } {
     const stack = this.bag[index];
     const def = stack && ITEMS[stack.id];
-    if (!stack || !(def?.heal || def?.boon || def?.cures)) return { hp, note: null, used: false, cured: [] };
+    if (!stack || !(def?.heal || def?.boon || def?.cures || def?.bait)) return { hp, note: null, used: false, cured: [] };
+    if (def.bait) {
+      if (!this.knows("fishing")) return { hp, note: { text: "You don't know how to fish" }, used: false, cured: [] };
+      if (--stack.qty <= 0) this.bag[index] = null;
+      this.bait = { id: stack.id, level: def.bait.level, left: def.bait.secs };
+      return { hp, note: { text: `Baited: Fishing +${def.bait.level}`, color: "#9fc8d8", big: true }, used: true, cured: [] };
+    }
     // A cure is used for what it cures, whatever the HP.
     const cured = (def.cures ?? []).filter((a) => ailing.includes(a));
     if (def.cures && !cured.length && !def.boon) {
@@ -1321,6 +1651,7 @@ export class Hero {
   /** Throws away a bag square. */
   drop(index: number): void {
     this.bag[index] = null;
+    this.refit();
   }
 
   /** Swaps two bag squares (drag and drop), merging like stacks. Only provisions go into
@@ -1344,16 +1675,18 @@ export class Hero {
 
   toJSON() {
     return {
-      version: SAVE_VERSION, name: this.name, coins: this.coins, bag: this.bag, worn: this.worn,
+      version: SAVE_VERSION, name: this.name, coins: this.coins, banked: this.banked as number | undefined, bag: this.bag, worn: this.worn,
+      pouchFrom: this.pouchFrom as number | undefined, quiver: this.quiver as string | null | undefined,
       skills: this.skills, level: this.level, xp: this.xp, kills: this.kills,
       hotbar: this.hotbar as (HotbarEntry | null)[] | undefined,
       spells: this.spells as SpellId[] | undefined, me: this.me as number | undefined,
-      maxMe: this.maxMe as number | undefined, meXp: this.meXp as number | undefined,
+      maxMe: this.ownMe as number | undefined, meXp: this.meXp as number | undefined,
       schools: this.schools as Partial<Record<School, { level: number; xp: number }>> | undefined,
       charges: this.charges as Record<string, { left: number; idle: number }> | undefined,
       boons: this.boons as Partial<Record<Virtue, Boon>> | undefined,
       meals: this.meals as { rate: number; left: number }[] | undefined,
       fed: this.fed as { id: string; left: number } | null | undefined,
+      bait: this.bait as { id: string; level: number; left: number } | null | undefined,
     };
   }
 
@@ -1378,15 +1711,17 @@ export class Hero {
   static from(s: HeroData | null): Hero | null {
     if (s?.version !== SAVE_VERSION) return null;
     const h = new Hero();
-    Object.assign(h, { name: s.name, coins: s.coins, bag: s.bag, worn: s.worn, level: s.level, xp: s.xp, kills: s.kills });
+    Object.assign(h, { name: s.name, coins: s.coins, banked: s.banked ?? 0, bag: s.bag, worn: Hero.wornFrom(s.worn), level: s.level, xp: s.xp, kills: s.kills });
     // A player's bag gets its pouch (a companion's short one has none). Saves from before the
     // pouch move their provisions into it, freeing the bag.
     if (s.bag.length >= BAG_SIZE) {
+      // Where the pouch starts: after the squares bags and chests carried add.
+      h.pouchFrom = Math.min(s.bag.length, Math.max(BAG_SIZE, s.pouchFrom ?? BAG_SIZE));
       const old = s.bag.length <= BAG_SIZE;
-      h.bag = Array.from({ length: Math.max(BAG_SIZE + POUCH_SIZE, s.bag.length) }, (_, i) => s.bag[i] ?? null);
+      h.bag = Array.from({ length: Math.max(h.pouchFrom + POUCH_SIZE, s.bag.length) }, (_, i) => s.bag[i] ?? null);
       for (let i = 0; old && i < BAG_SIZE; i++) {
         const st = h.bag[i];
-        const free = h.bag.indexOf(null, BAG_SIZE);
+        const free = h.bag.indexOf(null, h.pouchFrom);
         if (st && pouchItem(st.id) && free >= 0) [h.bag[free], h.bag[i]] = [st, null];
         h.tidyPouch();
       }
@@ -1409,7 +1744,7 @@ export class Hero {
     }
     // Saves from before magic know Magic Missile, with a fresh pool.
     h.spells = (s.spells ?? ["magic_missile"]).filter((id) => SPELLS[id]);
-    h.maxMe = Math.max(START_ME, s.maxMe ?? START_ME);
+    h.ownMe = Math.max(START_ME, s.maxMe ?? START_ME);
     h.meXp = s.meXp ?? 0;
     h.me = Math.min(h.maxMe, s.me ?? h.maxMe);
     for (const id of SCHOOL_IDS) if (s.schools?.[id]) h.schools[id] = s.schools[id]!;
@@ -1417,6 +1752,9 @@ export class Hero {
     h.boons = s.boons ?? {};
     h.meals = s.meals ?? [];
     h.fed = s.fed && ITEMS[s.fed.id]?.fed ? s.fed : null;
+    h.bait = s.bait && ITEMS[s.bait.id]?.bait ? s.bait : null;
+    h.quiver = s.quiver && ITEMS[s.quiver]?.ammo ? s.quiver : null;
+    h.refit();
     return h;
   }
 }
@@ -1443,7 +1781,7 @@ export const CHEST_SIZE = 30;
 export const CHEST_CONTENTS: Record<string, [id: string, qty?: number][]> = {
   // The old camp in the cave under the Greyfells, where Tom (Maud's son) left his father's
   // horn when the spiders ran him off: the quest "horn", for Annot in the Arms.
-  cave_camp: [["drinking_horn"], ["dried_meat", 2], ["ale"]],
+  cave_camp: [["silver_rimmed_horn"], ["dried_meat", 2], ["jug_of_ale"]],
 };
 
 /**
@@ -1483,8 +1821,30 @@ export function transfer(from: (Stack | null)[], i: number, to: (Stack | null)[]
 const CHESTS_KEY = "odos.chests";
 
 /** Every chest's contents, by "<map id>/<place id>", saved in localStorage. */
+/** Things set down on a map (game.ts, Game.piles): a stack, where it lies, and the clock it
+ *  was put there. */
+export interface Pile {
+  id: string;
+  qty: number;
+  pos: { x: number; y: number };
+  at?: number;
+}
+
+/** A chest the player has moved (in their own cottage): where it stands now, and its turn. */
+export interface Moved {
+  x: number;
+  y: number;
+  yaw: number;
+}
+
+/** What is kept on the maps: each chest's contents, the piles set down on each map, and the
+ *  chests moved. Saved apart from the character. */
 export class Chests {
   private all: Record<string, (Stack | null)[]> = {};
+  /** Piles on the ground, by map. */
+  private piles: Record<string, Pile[]> = {};
+  /** Chests moved, by "<map>/<place id>". */
+  private moved: Record<string, Moved> = {};
 
   static load(): Chests {
     try {
@@ -1497,12 +1857,39 @@ export class Chests {
   /** Chests from their toJSON(); ones from another version start as defined. */
   static from(saved: ReturnType<Chests["toJSON"]> | null): Chests {
     const c = new Chests();
-    if (saved?.version === SAVE_VERSION) c.all = saved.chests;
+    if (saved?.version === SAVE_VERSION) {
+      c.all = saved.chests;
+      c.piles = saved.piles ?? {};
+      c.moved = saved.moved ?? {};
+    }
     return c;
   }
 
   toJSON() {
-    return { version: SAVE_VERSION, chests: this.all };
+    return {
+      version: SAVE_VERSION, chests: this.all,
+      piles: this.piles as Record<string, Pile[]> | undefined, moved: this.moved as Record<string, Moved> | undefined,
+    };
+  }
+
+  /** The piles lying on a map (the list itself: the game adds to it and takes from it). */
+  pilesOn(map: string): Pile[] {
+    return (this.piles[map] ??= []);
+  }
+
+  /** Forgets piles older than `before` (the clock) on a map: someone came by and took them. */
+  forgetPiles(map: string, before: number): void {
+    const l = this.piles[map];
+    if (l) this.piles[map] = l.filter((p) => (p.at ?? before) >= before);
+  }
+
+  /** Where a moved chest stands now, if it was moved. */
+  movedTo(map: string, place: string): Moved | undefined {
+    return this.moved[`${map}/${place}`];
+  }
+
+  move(map: string, place: string, to: Moved): void {
+    this.moved[`${map}/${place}`] = to;
   }
 
   /** A chest's squares, filled from CHEST_CONTENTS the first time. */

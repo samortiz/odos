@@ -15,7 +15,7 @@ export const thurstan: PersonDef = {
     { from: 12, at: "int_ash_store/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ash_store/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 19, at: "int_ash_inn/middle_table", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_ash_store/thurstan_bed", sleep: true },
+    { from: 21, at: "int_ash_store_upper/thurstan_bed", sleep: true },
   ],
   asleep: ["...three ells of rope, two pots of pitch..."],
   shop: {
@@ -23,9 +23,12 @@ export const thurstan: PersonDef = {
     kinds: ["general"],
     say: [{ if: { opinion: 30 }, text: "For you, a fair price. Don't spread it about." }, "Everything a traveller needs, and some things they don't. Prices are prices."],
     sells: [
-      { item: "bread", price: 3 }, { item: "cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "turnshoes" },
+      { item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" },
       { item: "wool_hose" }, { item: "leather_gloves" }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "riding_boots" },
       { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood", price: 2 },
+      { item: "arrows" }, { item: "satchel" }, { item: "haversack" },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "belt_knife" }, { item: "skinners_gloves" },
     ],
     buysKinds: ["goods", "provisions"],
     share: 0.35,
@@ -55,10 +58,17 @@ export const thurstan: PersonDef = {
         ],
         options: [
           { text: "Let me see what you have. (Trade)", shop: true },
+          { text: "My account with the bank. (Bank)", if: { at: "shop", flag: "bank_told" }, bank: true },
+          { text: "Do you keep coin for travellers?", if: { not: "bank_told" }, goto: "bank" },
           { text: "Do you know Gilbert the pedlar?", goto: "gilbert" },
           { text: "Where's Cuthbert?", goto: "cuthbert" },
           { text: "Farewell." },
         ],
+      },
+      bank: {
+        say: "For Gervase's bank in Aldermouth, aye: there's a strongbox under this counter and a copy of his ledger I'd rather not have. Pay in here, draw out there, or the other way about. He doesn't charge you. He charges me, plenty.",
+        do: { set: "bank_told" },
+        options: [{ text: "My account. (Bank)", if: { at: "shop" }, bank: true }, { text: "Something else.", goto: "hub" }],
       },
       gilbert: {
         say: "Gilbert! He sells me scrolls and potions and takes my rope and pots on the road, and swears he's losing money on every trade. Fifteen years he's been losing money, and he's fatter every spring. I'd like to see the road once, the way he does.",

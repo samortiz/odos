@@ -13,6 +13,15 @@ at = [4, 8]
 to = "aldermouth"
 place = "ald_bank"
 
+[[door]]                        # the foot of the stair up to the rooms above
+at = [0, 4.4]
+to = "int_ald_bank_upper"
+
+[[place]]                       # the stair: its foot toward the room, rising along the north-west wall
+asset = "prp_124"
+at = [0.55, 2.2]
+yaw = 90
+
 [[place]]
 asset = "prp_021"
 at = [0.85, 5.6]
@@ -23,32 +32,23 @@ asset = "prp_154"
 at = [4.6, 3.3]
 yaw = 90
 
-[[place]]
-id = "gervase_bed"
-asset = "prp_019"
-at = [1.15, 1.2]
-yaw = 0
-
-[[place]]
-id = "simon_bed"
-asset = "prp_019"
-at = [1.15, 2.75]
-yaw = 0
-
 [[place]]                       # the strong-box
+id = "chest"
 asset = "prp_020"
 at = [3, 0.45]
-yaw = 90
+yaw = 270
 
 [[place]]
+id = "chest_2"
 asset = "prp_020"
 at = [4.4, 0.45]
-yaw = 90
+yaw = 270
 
 [[place]]
+id = "chest_3"
 asset = "prp_020"
 at = [5.8, 0.45]
-yaw = 90
+yaw = 270
 
 [[place]]
 asset = "prp_022"

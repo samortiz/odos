@@ -52,13 +52,13 @@ yaw = 0
 id = "spare_bed"
 asset = "prp_019"
 at = [5.6, 1]
-yaw = 90
+yaw = 270
 
 [[place]]                       # old Elgiva's, on her way to Ashford
 id = "elgiva_road_bed"
 asset = "prp_019"
 at = [7.2, 1]
-yaw = 90
+yaw = 270
 
 [[place]]
 asset = "prp_025"

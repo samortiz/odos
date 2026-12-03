@@ -33,10 +33,10 @@ export const ragna: PersonDef = {
     name: "The Gull",
     kinds: ["inn"],
     say: ["Bread, cheese, smoked fish, something to drink. Fishermen's fare."],
-    sells: [{ item: "ale", price: 1 }, { item: "cider", price: 2 }, { item: "mead", price: 6 }, { item: "bread", price: 2 }, { item: "cheese", price: 3 }, { item: "dried_meat", price: 3 }],
+    sells: [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "flask_of_mead", price: 6 }, { item: "loaf_of_bread", price: 2 }, { item: "wedge_of_cheese", price: 3 }, { item: "dried_meat", price: 8 }, { item: "smoked_eel" }],
     buys: buys(FISH.map((f) => f.id), 0.55).concat(buys(DISH_IDS, 0.7)),
   },
-  gifts: { love: ["dish_baked_fish", "sea_bass", "mead"], like: ["@fish", "@drink"], dislike: ["@weapons"], hint: "a fat sea bass, fish baked with herbs, or a cup of mead." },
+  gifts: { love: ["baked_fish_with_herbs", "sea_bass", "flask_of_mead"], like: ["@fish", "@drink"], dislike: ["@weapons"], hint: "a fat sea bass, fish baked with herbs, or a cup of mead." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

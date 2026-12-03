@@ -9,7 +9,7 @@ import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
 
 const INN: InnTerms = {
-  at: "bar", ale: 1, supper: 5, bed: 4,
+  at: "bar", ale: 1, supper: 9, bed: 4,
   say: {
     ale: [
       { if: { talks: 4 }, text: "Your usual. You'll be wanting a stool with your name on it next." },
@@ -31,7 +31,7 @@ const INN: InnTerms = {
 export const leofric: PersonDef = {
   name: "Leofric",
   title: "innkeeper of the Ford House",
-  ties: [{ who: "edith", is: "wife" }, { who: "wenna", is: "daughter" }, { who: "ealdred", is: "friend, and the reeve" },
+  ties: [{ who: "edith", is: "wife" }, { who: "wenna", is: "daughter" }, { who: "ealdred", is: "friend, and the mayor" },
     { who: "maud", is: "a rival innkeeper, in Millbrook (friendly)" }, { who: "swithun", is: "cousin (keeps the Shepherd's Rest, in Hillcrest)" }],
   looks: { kind: "farmer", variant: "sable_grey" },
   day: [
@@ -46,12 +46,12 @@ export const leofric: PersonDef = {
     name: "The Ford House",
     kinds: ["inn"],
     say: [{ if: { opinion: 30 }, text: "Take what you need. I'll put it on your slate, and forget the slate." }, "Bread, cheese, a pie for the road, something to drink. Travellers' fare."],
-    sells: [{ item: "ale", price: 1 }, { item: "cider", price: 2 }, { item: "mead", price: 6 }, { item: "bread", price: 2 },
-      { item: "cheese", price: 3 }, { item: "meat_pie", price: 5 }, { item: "dried_meat", price: 3 }],
-    buys: buys(["trout", "eel", "pike", "bream", "tench", "mutton", "pork", "venison", "fowl"], 0.6).concat(buys(DISH_IDS, 0.7)),
+    sells: [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "flask_of_mead", price: 6 }, { item: "loaf_of_bread", price: 2 },
+      { item: "wedge_of_cheese", price: 3 }, { item: "mutton_pie", price: 10 }, { item: "dried_meat", price: 8 }],
+    buys: buys(["brown_trout", "eel", "pike", "bream", "tench", "mutton", "pork", "venison", "dressed_fowl"], 0.6).concat(buys(DISH_IDS, 0.7)),
   },
   gifts: {
-    love: ["mead", "salmon"],
+    love: ["flask_of_mead", "salmon"],
     like: ["@drink", "@fish", "@food"],
     dislike: ["@hides", "@trophies"],
     say: { love: "{item}! That's going behind the bar for my own cup. Thank you.", dislike: "Not in the taproom, if you please. It puts folk off their ale." },
@@ -93,11 +93,11 @@ export const leofric: PersonDef = {
         options: [{ text: "The Pass?", goto: "pass" }, { text: "Something else.", goto: "hub" }],
       },
       pass: {
-        say: "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road. Wolves at the spring, goblins on the top, and they say a troll under the bridge where it crosses the Alder. Merchants for Aldermouth go round by sea now, from Gullhaven, when they go at all.",
+        say: "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road. Wolves at the spring, goblins on the top, and they say a troll under the bridge where it crosses the Alder River. Merchants for Aldermouth go round by sea now, from Gullhaven, when they go at all.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       folk: {
-        say: "Ealdred the reeve, at the long table most nights, and his wife Aldith when she can drag him home. The smiths, Godwin and Sigeric, who'll argue over whose work saved more lives. Hamo the butcher. Dunstan by the fire, who was a soldier and wants you to know it. And Oswy the carter, who's been to Millbrook and back more times than he's had hot dinners.",
+        say: "Ealdred the mayor, at the long table most nights, and his wife Aldith when she can drag him home. The smiths, Godwin and Sigeric, who'll argue over whose work saved more lives. Hamo the butcher. Dunstan by the fire, who was a soldier and wants you to know it. And Oswy the carter, who's been to Millbrook and back more times than he's had hot dinners.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       work: {

@@ -4,6 +4,7 @@ fade_behind = true
 
 [structure]
 footprint = [10, 9]
+collide = "parts"               # block the shed, the hull and the timber, not the yard: the door is reached across it
 
 [materials]
 wall = "weathered_timber"
@@ -56,4 +57,4 @@ plinth_style = "rubble"
 masonry = "rubble"
 doors = [{ wall = "front", offset = -1.6 }]
 signs = [{ emblem = "boat", offset = 1.8 }]
-dressing = [{ type = "hull", wall = "front", offset = 0.6, out = 2.3 }, { type = "timber", wall = "right", offset = 2.0, out = 1.2 }]
+dressing = [{ type = "hull", wall = "front", offset = 2.0, out = 1.9 }, { type = "timber", wall = "right", offset = 2.0, out = 1.2 }]

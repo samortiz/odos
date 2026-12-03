@@ -282,6 +282,34 @@ snout_length = 0.05
 camera_target_z = 0.16
 swim_speed = 0.75
 
+[bodies.beaver]
+# A beaver: a heavy, round-backed rodent on short legs, rump higher than the shoulders, a
+# blunt broad head, small ears; its flat paddle tail is a part (beast_tail style "paddle").
+form = "quadruped"
+spine_height = 0.22
+body_half_length = 0.24
+chest_radius = 0.1
+waist_radius = 0.125
+rump_radius = 0.13
+leg_spread = 0.07
+leg_drop = 0.03
+front_upper = 0.07
+front_lower = 0.065
+front_meta = 0.025
+rear_upper = 0.085
+rear_lower = 0.08
+rear_meta = 0.055
+leg_radius = 0.03
+thigh_radius = 0.06
+paw_radius = 0.035
+neck_length = 0.05
+neck_radius = 0.075
+head_radius = 0.075
+snout_length = 0.06
+spine_pitch_deg = -6
+camera_target_z = 0.18
+swim_speed = 1.6        # clumsy ashore, quick in the water
+
 [bodies.hare]
 form = "quadruped"
 spine_height = 0.3
@@ -343,6 +371,7 @@ neck_tilt_deg = 46
 head_pitch_deg = 38
 leg_style = "horse"       # upright forearm and cannon, tapered upper legs
 hock_back = 0.12          # hind cannon nearly upright under the hock
+gallop = "rotary"        # a four-beat gallop with a level back, so a rider sits it
 neck_lift = 0.19          # neck set on high, crest running into the withers
 head_width = 1.2
 head_depth = 1.1
@@ -687,6 +716,35 @@ fly_speed = 4.5
 camera_target_z = 0.55
 webbed = true
 
+[bodies.pheasant]
+# A slimmer hen with a long tail carried low, who bursts up and flies when flushed.
+form = "avian"
+body_height = 0.18
+body_length = 0.17
+body_width = 0.09
+body_depth = 0.1
+hip_y = 0.03
+hip_drop = 0.04
+leg_upper = 0.11
+leg_lower = 0.1
+leg_radius = 0.009
+foot_length = 0.045
+leg_spread = 0.035
+neck_length = 0.15
+neck_radius = 0.04
+neck_tilt_deg = 18
+head_radius = 0.05
+beak_length = 0.022
+beak_radius = 0.01
+wing_length = 0.3
+wing_chord = 0.13
+tail_length = 0.32
+tail_width = 0.075
+tail_angle_deg = 18
+fly_height = 0.9
+fly_speed = 4.0
+camera_target_z = 0.45
+
 [bodies.skylark]
 form = "avian"
 body_height = 0.065
@@ -745,6 +803,37 @@ camera_target_z = 0.5
 webbed = true
 waddle_deg = 8
 swim_speed = 0.45
+
+[bodies.heron]
+# A grey heron: a tall wader on long bare legs, a long S of neck and a dagger bill; broad
+# slow wings. In a 160px frame so the spread wings fit.
+form = "avian"
+body_height = 0.56
+body_length = 0.18
+body_width = 0.07
+body_depth = 0.075
+hip_y = 0.04
+hip_drop = 0.05
+leg_upper = 0.22
+leg_lower = 0.36
+leg_radius = 0.009
+foot_length = 0.08
+leg_spread = 0.04
+neck_length = 0.44
+neck_radius = 0.026
+neck_tilt_deg = 14
+head_radius = 0.04
+beak_length = 0.15
+beak_radius = 0.014
+wing_length = 0.78
+wing_chord = 0.22
+tail_length = 0.1
+tail_width = 0.07
+tail_angle_deg = 10
+fly_height = 1.3
+fly_speed = 3.6
+camera_target_z = 0.7
+frame_size = 160
 
 # ARACHNIDS: form = "arachnid" builds an eight-legged body (cephalothorax, abdomen, fangs,
 # palps) animated by scripts/arachnid.py. Legs spread from the cephalothorax with their knees
@@ -1093,39 +1182,39 @@ foot_half_width = 0.11
 camera_target_z = 1.15
 frame_size = 192
 
-# Mire toad: the size of a calf, squat and wide, sitting with its front raised; short thick
+# Mire toad: the size of a big dog, squat and wide, sitting with its front raised; short thick
 # forelegs, long hind legs folded under, and a broad, flat head (head_width, head_depth).
 [bodies.mire_toad]
 form = "quadruped"
-spine_height = 0.34
-body_half_length = 0.3
-chest_radius = 0.33
-waist_radius = 0.36
-rump_radius = 0.33
+spine_height = 0.25
+body_half_length = 0.25
+chest_radius = 0.27
+waist_radius = 0.3
+rump_radius = 0.28
 torso = "smooth"
 torso_width = 1.3
 torso_depth = 0.72
-leg_spread = 0.3
-leg_drop = 0.1
-front_upper = 0.12
-front_lower = 0.12
-front_meta = 0.05
-rear_upper = 0.2
-rear_lower = 0.2
-rear_meta = 0.16
-leg_radius = 0.065
-thigh_radius = 0.13
-paw_radius = 0.075
-neck_length = 0.04
-neck_radius = 0.24
-neck_lift = 0.04
-head_radius = 0.27
+leg_spread = 0.26
+leg_drop = 0.08
+front_upper = 0.09
+front_lower = 0.09
+front_meta = 0.04
+rear_upper = 0.17
+rear_lower = 0.17
+rear_meta = 0.13
+leg_radius = 0.06
+thigh_radius = 0.12
+paw_radius = 0.07
+neck_length = 0.03
+neck_radius = 0.2
+neck_lift = 0.03
+head_radius = 0.23
 head_width = 1.45
 head_depth = 0.6
-snout_length = 0.05
+snout_length = 0.04
 spine_pitch_deg = -8
-motion_scale = 1.0
-camera_target_z = 0.32
+motion_scale = 0.85
+camera_target_z = 0.27
 frame_size = 160
 
 # ---------------------------------------------------------------------------------------
@@ -1146,6 +1235,39 @@ segments = 14
 neck = 0.6
 tail = 0.24              # a short tail, as an adder's is
 camera_target_z = 0.15
+
+# A giant leech: a fat, blunt, slug-thick body a metre long, hardly narrowing to the head,
+# with a blunt rear end where the tail sucker sits.
+[bodies.giant_leech]
+form = "serpent"
+length = 1.0
+radius = 0.065
+head_radius = 0.05
+coil_radius = 0.05
+segments = 14
+neck = 0.72
+tail = 0.14
+camera_target_z = 0.15
+
+# ---------------------------------------------------------------------------------------
+# LURKERS: form = "lurker" builds a squat mound with a ring of skinned tentacles over the
+# ground, the first two the long grasping arms (scripts/kit/lurker/).
+# ---------------------------------------------------------------------------------------
+
+# The bog lurker: a warty mound the size of a cartwheel hub, its arms a metre and a half
+# long. In a 256px frame (4.7 m) so a flung arm stays in the cell.
+[bodies.bog_lurker]
+form = "lurker"
+dome_radius = 0.46
+dome_height = 0.36
+tentacles = 8
+arm_length = 1.45
+tentacle_length = 0.8
+tentacle_radius = 0.1
+segments = 10
+taper = 0.14
+camera_target_z = 0.3
+frame_size = 256
 
 # ---------------------------------------------------------------------------------------
 # FLOATERS: form = "floater" builds a body-less light: a glowing core held float_height

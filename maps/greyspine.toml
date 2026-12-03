@@ -5,13 +5,13 @@ size = 160
 seed = 7266
 default_ground = "grass"
 scatter = "meadow"
-start = [90.8, 39.9]
+start = [136, 24]
 
 [edges]
 nw = { border = "forest" }      # across: aldermouth_fields_east, aldermouth
 se = { border = "rocks" }      # across: rushmere_fen_west, greyfells_east
 ne = { border = "rocks" }      # across: greyspine_north
-sw = { border = "forest" }      # across: grey_mere
+sw = { border = "forest" }      # across: grey_lake
 
 [[area]]                        # the Wealds
 outline = [[104.1, 146.4], [106, 135], [104.1, 124.7], [99.1, 115.2], [91.8, 106.6], [83.1, 98.9], [65, 87], [47, 80], [26.8, 77.4], [5, 79], [-16, 85], [-16, 176], [89.4, 176], [99, 159.1]]
@@ -64,7 +64,7 @@ scatter = "mountains"
 impassable = true
 
 [[area]]                        # the Greyspine
-outline = [[60.5, 28.3], [69.8, 27.7], [75.6, 23.5], [80.6, 22.9], [85.4, 24.8], [91.1, 30.8], [97.8, 21.9], [100.9, 19.8], [105.6, 18.9], [112.7, 22.2], [120.7, 32], [128.3, 23.6], [121.5, 17.3], [116.4, 10], [112.1, 1.3], [108.9, -10], [105.4, -16], [72.2, -16], [60.2, -7.2], [56.9, -2.4], [55.4, 2.5], [56.2, 12.4]]
+outline = [[60.5, 28.3], [69.8, 27.7], [75.6, 23.5], [80.6, 22.9], [85.4, 24.8], [91.1, 30.8], [97.8, 21.9], [100.9, 19.8], [105.6, 18.9], [112.7, 22.2], [118, 24], [119, 17], [116.4, 10], [112.1, 1.3], [108.9, -10], [105.4, -16], [72.2, -16], [60.2, -7.2], [56.9, -2.4], [55.4, 2.5], [56.2, 12.4]]
 ground = "scree"
 scatter = "mountains"
 impassable = true
@@ -161,7 +161,19 @@ height = 15.6
 
 [[view]]
 name = "start"
-at = [90.8, 39.9]
+at = [136, 24]
+
+[[view]]
+name = "clearing_ne"
+at = [148, 12]
+
+[[view]]
+name = "dragon_gate"
+at = [100, 34]
+
+[[view]]
+name = "valley"
+at = [116, 30]
 
 # Small woods breaking up the open ground.
 
@@ -185,14 +197,80 @@ outline = [[54.4, 114], [54.8, 110.6], [52.7, 106.3], [48.2, 102.5], [43.5, 104.
 ground = "forest_floor"
 scatter = "pine_wood"
 
-# ---- The dragon's gate ------------------------------------------------------------------
-# Where the dragon path ends (plan D4): the Burnt Hall's own way out, a cave mouth in a crag
-# of the Greyspine. The dragon lies within (int_dragon_lair).
+# ---- The clearing at the top of the Pass ----------------------------------------------------
+# A clearing of dirt and gravel in the middle of the Greyspine, where three ways meet: the Pass
+# climbing up from the south-east, the path north to the North Road and Aldermouth, and the
+# dragon path west down the valley to the dragon's gate. Three dead-end cave mouths in the
+# crags round its far side are where the goblins come out of when someone walks into the
+# middle (the ambush: spots ambush_cave_1..3 and clearing_middle).
 
-[[place]]                       # the dragon's gate: a dark cave mouth in the crag, facing the path
+[[area]]                        # the clearing at the top of the Pass: dirt
+outline = [[119, 18], [124, 6], [133, 7], [140, 16], [150, 26], [156, 36], [148, 34], [140, 29], [132, 38], [124, 40], [116, 30]]
+ground = "dirt"
+scatter = "rocky"
+
+[[area]]                        # the clearing at the top of the Pass: gravel in its middle
+outline = [[126, 14], [133, 12], [140, 19], [141, 26], [134, 31], [126, 30], [123, 22]]
+ground = "scree"
+scatter = "rocky"
+
+[[place]]                       # a cave mouth in the crag north of the clearing (no way in)
+id = "ambush_cave_1"
+asset = "str_006"
+at = [131, 0]
+facing = "sw"
+
+[[place]]                       # a cave mouth in the crag west of the clearing (no way in)
+id = "ambush_cave_2"
+asset = "str_006"
+at = [104, 8]
+facing = "se"
+
+[[place]]                       # a cave mouth in the crag north-east of the clearing (no way in)
+id = "ambush_cave_3"
+asset = "str_006"
+at = [144, 10]
+facing = "sw"
+
+[[place]]                       # an outcrop behind cave 3
+asset = "str_007"
+at = [152, 1]
+
+[[spot]]
+name = "clearing_middle"
+at = [133, 22]
+label = "the clearing at the top of the Pass"
+
+[[ambush]]                      # a goblin keeps watch in the middle; once he sees you the rest come out of the caves
+id = "pass_clearing"
+sentry = "goblin"
+at = "clearing_middle"
+from = ["ambush_cave_1", "ambush_cave_2", "ambush_cave_3"]
+foes = [                        # taken in turn from caves 1, 2, 3, 1, 2, ...
+  { kind = "goblin", count = 3 },
+  { kind = "troll" },
+  { kind = "goblin_swordsman", count = 2 },
+  { kind = "goblin_archer" },
+  { kind = "hobgoblin" },
+  { kind = "troll" },
+]
+
+# ---- The dragon's gate ------------------------------------------------------------------
+# Where the dragon path ends (plan D4): the Burnt Hall's own way out, a cave mouth at the
+# closed west end of the valley that runs west from the clearing. The range closes round it on
+# every side but the valley, so the only way to it is the dragon path. The dragon lies within
+# (int_dragon_lair).
+
+[[area]]                        # the Greyspine: the block closing the valley's west end, behind the gate
+outline = [[60, 26], [70, 27.7], [75.6, 23.5], [80.6, 22.9], [85.4, 24.8], [91, 29], [91, 41], [87, 46], [79.1, 42], [73.6, 43], [65.2, 43], [60, 36]]
+ground = "scree"
+scatter = "mountains"
+impassable = true
+
+[[place]]                       # the dragon's gate: a dark cave mouth in the crag, facing down the valley
 id = "dragon_gate"
 asset = "str_006"
-at = [23, 29]
+at = [84, 28]
 facing = "se"
 door = { to = "int_dragon_lair" }
 
@@ -201,49 +279,107 @@ door = { to = "int_dragon_lair" }
 
 [[spawn]]                       # an ogre, and the goblins that follow it, out of fear more than love
 kind = "ogre"
-at = [79.2, 120.5]
+at = [27.3, 33.6]
 spread = 1
 pack = "ogre_raiders"
 
 [[spawn]]
 kind = "goblin"
 count = 2
-at = [79.2, 120.5]
+at = [27.3, 33.6]
 spread = 2.5
 pack = "ogre_raiders"
 
 [[spawn]]
 kind = "goblin_swordsman"
-at = [79.2, 120.5]
+at = [27.3, 33.6]
 spread = 1
 pack = "ogre_raiders"
 
 [[spawn]]
 kind = "goblin_archer"
-at = [79.2, 120.5]
+at = [27.3, 33.6]
 spread = 1
 pack = "ogre_raiders"
 
 [[spawn]]
 kind = "giant_scorpion"
 count = 3
-at = [113.6, 151.4]
+at = [107.4, 151.2]
 spread = 4
 
 [[spawn]]
 kind = "goat"
 count = 4
-at = [21.6, 9.6]
+at = [70.8, 111.4]
 spread = 4
 
 [[spawn]]
 kind = "adder"
 count = 2
-at = [46.5, 68.2]
+at = [44.6, 73.8]
 spread = 3
 
 [[spawn]]                       # on Glasswater
 kind = "duck"
 count = 3
-at = [8.4, 121.3]
+at = [9.8, 124.7]
 spread = 3
+
+[[spawn]]
+kind = "goat"
+count = 3
+at = [21.2, 9.2]
+spread = 4
+
+[[spawn]]                       # on Glasswater
+kind = "river_otter"
+count = 2
+at = [37.8, 110.6]
+spread = 3
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [65.3, 151.2]
+spread = 4
+
+[[spawn]]
+kind = "adder"
+at = [92.5, 43.5]
+spread = 1
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [46, 34]
+spread = 4
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [112, 30]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [18.5, 90.5]
+spread = 1
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [30.5, 144.5]
+spread = 2.5
+pack = "greyspine_fill4"
+
+[[spawn]]
+kind = "red_fox"
+at = [84.5, 140.5]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [12.5, 64.5]
+spread = 6

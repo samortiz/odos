@@ -126,6 +126,8 @@ def validate_design(aid, design, palette):
         fp = structure.get("footprint")
         if not (isinstance(fp, list) and len(fp) == 2 and all(isinstance(v, int) and v > 0 for v in fp)):
             errors.append(f"{where}: [structure] footprint must be [cells along x, cells along y]")
+        if structure.get("collide", "footprint") not in ("footprint", "parts"):
+            errors.append(f"{where}: [structure] collide must be \"footprint\" (block the whole footprint) or \"parts\" (block its walls and dressing)")
     states = design.get("states")
     if states is not None:
         if not isinstance(states, dict) or not states:

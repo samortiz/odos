@@ -18,7 +18,7 @@
 // and chases further; resting, it hardly stirs and is slow to notice.
 
 import type { Character } from "./character";
-import type { Activity, AltAttack, HuntDef } from "./defs";
+import type { Activity, AltAttack, DenHabitat, HuntDef } from "./defs";
 import { SPELLS } from "./magic";
 import type { Vec2 } from "./iso";
 import type { GameMap } from "./map";
@@ -75,6 +75,17 @@ export interface Wild {
   creatures(): readonly { c: Character; brain: NpcBrain }[];
   /** The player and the party with them. */
   side(): readonly Character[];
+  /** The dens on the map (defs.ts, DENS), for cover. */
+  dens?(): readonly DenSpot[];
+}
+
+/** A den on the map that animals may bolt into (defs.ts, DENS): its mouth, its ground, how many
+ *  it holds, and who is in it now. */
+export interface DenSpot {
+  at: Vec2;
+  habitat: DenHabitat;
+  room: number;
+  inside: Character[];
 }
 
 /** Whether a creature of this habit is up and about at an hour (see Activity in defs.ts). */
@@ -97,6 +108,9 @@ const gap = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Seconds a hunter stalks one quarry before giving it up; how near it creeps at a walk
  *  before the rush; how near its kill it must be to eat; and how long it stays by it. */
 const STALK_TIME = 30;
+/** A day's walker at the end of its way this near its stop is there (sitting or lying down
+ *  puts it in place). */
+const NEAR_ENOUGH = 1.6;
 const RUSH_DIST = 3;
 const KILL_NEAR = 6;
 const FEED_TIME: [number, number] = [14, 28];
@@ -338,12 +352,31 @@ export interface Pack {
   prey: Character | null;
   /** Everyone in it, so one roused rouses the rest (Brain.rallied). */
   members?: Brain[];
+  /** A band that fights as one (an ambush): one roused rouses all, wherever they are; none
+   *  gives up the fight while another fights on; and they close in from every side. */
+  band?: boolean;
 }
+
+/** A blow from further than this many metres beyond both bodies' edges came from a bow or a
+ *  spell, not a blade (Brain.provoke). */
+const GOADED_FROM = 2.5;
+/** Seconds a creature that keeps to the water stays wary after giving a foe up (Brain.shy). */
+const SHORE_SHY = 6;
 
 /** A pack member joins a packmate's fight within this many metres of it; when the leader
  *  (a chief) is roused, the whole band comes from this much further. */
 const RALLY = 12;
 const RALLY_LEADER = 30;
+/** A band (Pack.band) fights on while its foe is within this many metres of its home. */
+const BAND_LEASH = 60;
+/** A band's fighters close in on a point this far out from their foe, each on its own side,
+ *  until they are this near, then go straight in. */
+const FLANK = 1.6;
+const FLANK_NEAR = 3;
+
+/** Seconds a monster hurt by the player keeps after them however far they lead it from home
+ *  (its leash is forgotten meanwhile); each new hurt starts it again. */
+const ALERTED = 20;
 
 /** How far a monster runs when it breaks off a fight, metres, and for how long at most. */
 const FLEE_FAR = 14;
@@ -351,6 +384,12 @@ const FLEE_TIME = 7;
 
 /** An archer between shots steps back from a foe nearer than this, metres. */
 const ARCHER_SPACE = 3;
+/** Room kept from rocks and walls on a straight run, past the body's radius: walkers zigzag
+ *  along the eight facings (character.ts, steer) up to STEER_DRIFT, 0.3 m, either side of the
+ *  line, so a line that only just clears a boulder runs them into it. */
+const STEER_ROOM = 0.3;
+/** Pressing against something this long, a chaser finds a way round instead. */
+const STUCK_REPATH = 0.3;
 
 /** How far a pack roams from home at night, and how long it heads for one place, seconds. */
 const ROAM = 24;
@@ -364,13 +403,29 @@ export class Brain implements NpcBrain {
   private timer = 0;
   private path: Vec2[] | null = null;
   private repath = 0;
+  /** Seconds before a stuck chaser may look for a way round again. */
+  private unstickWait = 0;
   /** Its second attack, charge and spells. */
-  private readonly tactics: Tactics;
+  readonly tactics: Tactics;
   private readonly hunt: Hunt | null;
   /** Hours its day runs early or late, so a pack does not all wake on the stroke. */
   private readonly lag: number;
+  /** An ambusher (defs.ts, lurks.ambush) has struck since it last lay in wait: it may follow. */
+  private struck = false;
+  /** Struck from afar since it was last home: one that keeps to the water (lurks.shore)
+   *  follows its foe onto land anyway. */
+  private goaded = false;
+  /** Seconds it stays wary after giving a foe up at the shore: meanwhile only one within its
+   *  shore distance brings it out again, so it does not shuttle in and out at a bank. */
+  private shy = 0;
   /** Seconds spent leading the player on (lure mode). */
   private lureTime = 0;
+  /** Seconds it still keeps after whoever hurt it, past its leash (ALERTED). */
+  private alerted = 0;
+  /** A lair it lies hidden in while there is nothing to do (a spider's den by its webs),
+   *  until roused (`rouse`: something caught in its web) or someone comes right up to it. */
+  lair: Vec2 | null = null;
+  private roused = false;
   /** A flyer: seconds it keeps off after a strike, and where it wheels to meanwhile. */
   private offFor = 0;
   private offTo: Vec2 | null = null;
@@ -415,6 +470,44 @@ export class Brain implements NpcBrain {
     return this.mode === "hunt" ? (this.hunt?.prey ?? null) : null;
   }
 
+  /** Something is caught in its web: out of its lair it comes. */
+  rouse(): void {
+    if (this.lair) this.roused = true;
+  }
+
+  /** Put straight into its lair (just spawned). */
+  settle(): void {
+    if (!this.lair) return;
+    this.self.pos = { ...this.lair };
+    this.self.hidden = true;
+  }
+
+  /** A lurker in its lair: stays hidden until roused, until someone comes right up to it, or a
+   *  packmate fights; out of it with nothing to do, goes back in. True while it lies hidden. */
+  private keepLair(player: Character): boolean {
+    const me = this.self;
+    const lair = this.lair!;
+    if (me.hidden) {
+      const near = player.alive && !player.hidden
+        && gap(player.pos, lair) < Math.max(2.5, me.def.aggroRadius * 0.6 * noticeScale(player));
+      if (!this.roused && !near && !this.rallied(0, 1)) return true;
+      me.hidden = false;
+      me.age = 0;
+      me.pos = { ...lair };
+      this.roused = false;
+      this.mode = "chase";
+      this.alerted = ALERTED;
+      this.path = null;
+      return false;
+    }
+    if (this.mode === "idle" && gap(me.pos, lair) < 1 && me.hp >= me.maxHp) {
+      me.hidden = true;
+      this.path = null;
+      return true;
+    }
+    return false;
+  }
+
   /** Startled by fire near it (a fearful flyer, a bat): it scatters for a few seconds. */
   startle(): void {
     if (!this.self.def.flyer?.fearsFire || !this.self.alive) return;
@@ -427,17 +520,35 @@ export class Brain implements NpcBrain {
     return !!this.self.def.floats;
   }
 
+  /** Frightened (a Roar): it runs from the player for `seconds`, then goes home. */
+  frighten(seconds: number): void {
+    if (!this.self.alive) return;
+    this.mode = "flee";
+    this.timer = seconds;
+    this.path = null;
+  }
+
   /** Called when this NPC is damaged, so it fights back even outside aggro range. (Prey
    *  that turns on it, a goat butting back, does not take it off the hunt.) */
   provoke(by?: Character): void {
     if (by && by.faction !== "player") return;
-    if (this.mode !== "return") this.mode = "chase";
+    // Hurt, it knows where the blow came from, seen or not, near or far, and comes for them
+    // even if it had given up a chase and was going home.
+    if (this.mode !== "flee") {
+      if (this.mode !== "chase") this.path = null;
+      this.mode = "chase";
+    }
+    this.alerted = ALERTED;
+    this.struck = true;  // hurt from afar, an ambusher comes out after whoever did it
+    // A blow from further off than any melee reach is an arrow or a bolt.
+    if (by && Math.hypot(by.pos.x - this.self.pos.x, by.pos.y - this.self.pos.y) > GOADED_FROM + this.self.radius + by.radius) this.goaded = true;
     this.hunt?.drop();
   }
 
   update(dt: number, player: Character, map: GameMap): void {
     const me = this.self;
     me.moveDir = { x: 0, y: 0 };
+    me.precise = false;
     if (!me.alive) return;
 
     const def = me.def;
@@ -465,6 +576,7 @@ export class Brain implements NpcBrain {
       this.flyUpdate(dt, player, map);
       return;
     }
+    if (this.lair && this.keepLair(player)) return;
     // Awake, it notices from further off and chases further; resting, it is slow to stir.
     const aggro = def.aggroRadius * (up ? 1.4 : 0.6) * noticeScale(player);
     const leash = def.leashRadius * (up ? 1.8 : 1);
@@ -473,6 +585,8 @@ export class Brain implements NpcBrain {
     const distHome = Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y);
     this.timer -= dt;
     this.repath -= dt;
+    this.unstickWait -= dt;
+    this.alerted -= dt;
     this.tactics.tick(dt);
     if (this.pack?.owner === this) this.pack.timer -= dt;
     // Badly hurt, one that knows when it is beaten breaks off and runs.
@@ -482,7 +596,12 @@ export class Brain implements NpcBrain {
       this.path = null;
     }
 
-    if ((this.mode === "idle" || this.mode === "wander" || this.mode === "hunt") && player.alive && (distPlayer < aggro || this.rallied(distHome, leash))) {
+    // An ambusher lying in wait stirs only for a foe within reach of its strike.
+    const waiting = def.lurks?.ambush && !this.struck;
+    this.shy -= dt;
+    const shy = this.shy > 0 && def.lurks?.shore !== undefined;
+    const sees = waiting ? distPlayer <= this.strikeReach(player) : shy ? distPlayer < def.lurks!.shore! : distPlayer < aggro;
+    if ((this.mode === "idle" || this.mode === "wander" || this.mode === "hunt") && player.alive && (sees || this.rallied(distHome, leash))) {
       this.hunt?.drop();
       this.mode = "chase";
       this.path = null;
@@ -514,7 +633,8 @@ export class Brain implements NpcBrain {
           }
         }
         if (this.mode === "idle") {
-          if (this.timer <= 0) this.choose(map, up);
+          // A lurker keeps still where it lies in wait.
+          if (this.timer <= 0 && !def.lurks) this.choose(map, up);
         } else if (!this.follow() || this.timer <= 0) {
           this.mode = "idle";
           this.timer = up ? 1 + this.rng() * 3 : 4 + this.rng() * 8;
@@ -537,9 +657,23 @@ export class Brain implements NpcBrain {
       }
 
       case "chase": {
-        if (!player.alive || distHome > leash) {
+        if (!player.alive || (distHome > leash && this.alerted <= 0 && !this.banded(player))) {
           this.mode = "return";
           this.path = null;
+          break;
+        }
+        // One that keeps to the water lets a foe go once it is out on dry ground and they are
+        // a few metres off, unless they have shot at it.
+        const shore = def.lurks?.shore;
+        if (shore && !this.goaded && map.depthAt(me.pos.x, me.pos.y) < 0.05 && distPlayer > shore) {
+          this.mode = "return";
+          this.path = null;
+          this.shy = SHORE_SHY;
+          break;
+        }
+        // An ambusher strikes from where it lies before it follows.
+        if (waiting) {
+          this.ambush(player, map, distPlayer);
           break;
         }
         // A stalker creeps up at a walk, unseen, and runs only at the last.
@@ -574,20 +708,74 @@ export class Brain implements NpcBrain {
           this.mode = "idle";
           this.timer = 1;
           this.path = null;
+          this.struck = false;  // home again: an ambusher lies in wait anew
+          this.goaded = false;
           break;
         }
         if (!this.path || this.repath <= 0) {
           this.repath = 1;
-          this.path = map.findPath(me.pos, this.home, me.radius, this.over);
+          this.path = this.route(this.home, map, false);
         }
         if (!this.follow()) this.repath = 0;
         break;
       }
     }
+    // A lurker sinks out of sight once it is still at home, and surfaces for anything else.
+    if (def.lurks) me.lurkWant = this.mode === "idle" && distHome < 1.2 ? 1 : 0;
   }
 
-  /** A packmate near it is fighting the player (or its leader is, from further off). */
+  /** How far off (centre to centre) it can strike `t` from where it is: its longest attack. */
+  private strikeReach(t: Character): number {
+    const def = this.self.def;
+    return Math.max(def.attack.range, def.alt?.range ?? 0) + this.self.radius + t.radius;
+  }
+
+  /** An ambusher, risen: it keeps its place and strikes at `t` when it can (its grab from
+   *  afar, its lash close in); once it has struck it may follow. If `t` gets back out of reach
+   *  first, it gives up and goes back to lying in wait. */
+  private ambush(t: Character, map: GameMap, d: number): void {
+    const me = this.self;
+    if (me.isAttacking) {
+      this.struck = true;
+      return;
+    }
+    const reach = this.strikeReach(t);
+    if (d > reach * 1.3) {
+      this.mode = "return";
+      this.path = null;
+      return;
+    }
+    const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
+    me.face(to);
+    if (d <= reach && this.tactics.use(t, map, [], (r) => this.crowd(r))) {
+      this.struck = true;
+      return;
+    }
+    const melee = me.def.attack.range + me.radius + t.radius;
+    if (d <= melee * 0.9) {
+      if (me.cooldown <= 0) {
+        me.tryAttack(to);
+        this.struck = true;
+      }
+      return;
+    }
+    // Too near to grab and too far to lash: it closes the last step or two.
+    if (d <= reach) this.pursue(t, map, false);
+  }
+
+  /** In a band (Pack.band) whose fight goes on: another of it is fighting, and the foe is
+   *  not too far from home. */
+  private banded(foe: Character): boolean {
+    const p = this.pack;
+    if (!p?.band || !p.members) return false;
+    if (Math.hypot(foe.pos.x - this.home.x, foe.pos.y - this.home.y) > BAND_LEASH) return false;
+    return p.members.some((b) => b !== this && b.self.alive && b.mode === "chase");
+  }
+
+  /** A packmate near it is fighting the player (or its leader is, from further off); in a
+   *  band, any of it anywhere. */
   private rallied(distHome: number, leash: number): boolean {
+    if (this.pack?.band) return this.pack.members?.some((b) => b !== this && b.self.alive && b.mode === "chase") ?? false;
     if (!this.pack?.members || distHome > leash) return false;
     const me = this.self;
     return this.pack.members.some((b) => {
@@ -610,7 +798,10 @@ export class Brain implements NpcBrain {
     let goal: Vec2;
     const pack = this.pack;
     const leader = this.leader;
-    if (leader) {
+    if (this.lair) {
+      // Back to its lair, to lie in wait.
+      goal = { ...this.lair };
+    } else if (leader) {
       const a = this.rng() * Math.PI * 2;
       const r = 1.5 + this.rng() * 2.5;
       goal = { x: leader.self.pos.x + Math.cos(a) * r, y: leader.self.pos.y + Math.sin(a) * r };
@@ -633,7 +824,7 @@ export class Brain implements NpcBrain {
       const r = up ? 2 + this.rng() * 8 : 0.5 + this.rng() * 1.5;
       goal = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
     }
-    this.path = map.isClear(goal.x, goal.y, me.radius, true, this.over) ? map.findPath(me.pos, goal, me.radius, this.over) : null;
+    this.path = map.isClear(goal.x, goal.y, me.radius, true, this.over) ? map.findPath(me.pos, goal, me.radius, this.over, me.def.paces) : null;
     this.mode = this.path ? "wander" : "idle";
     this.timer = this.path ? 20 : 1 + this.rng() * 2;
   }
@@ -705,12 +896,47 @@ export class Brain implements NpcBrain {
       }
       return;
     }
-    me.wantRun = run;
-    if (this.repath <= 0 || !this.path) {
+    me.wantRun = run || !!this.pack?.band;
+    const goal = this.flank(t, d, map) ?? t.pos;
+    // Caught on a rock: search a way round now, and walk it exactly (no zigzag) until free.
+    const stuck = me.stuckTime > STUCK_REPATH;
+    if (stuck && this.unstickWait <= 0) {
+      this.unstickWait = 0.6;
+      this.path = this.route(goal, map, false);
+      this.repath = 0.8;
+    } else if (this.repath <= 0 || !this.path) {
       this.repath = 0.4 + this.rng() * 0.2;
-      this.path = map.lineClear(me.pos, t.pos, me.radius, this.over) ? [{ ...t.pos }] : map.findPath(me.pos, t.pos, me.radius, this.over);
+      this.path = this.route(goal, map, true);
     }
+    if (this.unstickWait > 0) me.precise = true;
     this.follow();
+  }
+
+  /** In a band, a melee fighter still some way off makes for its own side of the foe, so they
+   *  come at them from every side. */
+  private flank(t: Character, d: number, map: GameMap): Vec2 | null {
+    const p = this.pack;
+    if (!p?.band || !p.members || this.self.def.attack.shot || this.tactics.caster || d < FLANK_NEAR) return null;
+    const fighters = p.members.filter((b) => b.self.alive && !b.self.def.attack.shot && !b.tactics.caster);
+    const i = fighters.indexOf(this);
+    if (i < 0 || fighters.length < 2) return null;
+    // From the side it is coming from, turned a little more or less by its place, so the band
+    // fans out round the foe rather than queueing up behind one another.
+    const a = Math.atan2(this.self.pos.y - t.pos.y, this.self.pos.x - t.pos.x) + ((i % 5) - 2) * 0.55;
+    const g = { x: t.pos.x + Math.cos(a) * FLANK, y: t.pos.y + Math.sin(a) * FLANK };
+    return map.contains(g.x, g.y) && map.isClear(g.x, g.y, this.self.radius) ? g : null;
+  }
+
+  /** A way to a point that keeps STEER_ROOM clear of rocks and walls where there is room,
+   *  and squeezes by at the body's own width where there is not. Straight there when the
+   *  line is clear (`direct`), unless it has its own paces in water and on land (a leech),
+   *  which always searches, to keep to the water where that is the quicker way round. */
+  private route(goal: Vec2, map: GameMap, direct: boolean): Vec2[] | null {
+    const me = this.self;
+    const wide = me.radius + STEER_ROOM;
+    if (direct && !me.def.paces && map.lineClear(me.pos, goal, wide, this.over)) return [{ ...goal }];
+    return map.findPath(me.pos, goal, wide, this.over, me.def.paces)
+      ?? map.findPath(me.pos, goal, me.radius, this.over, me.def.paces);
   }
 
   // ---------------------------------------------------------------- flyers
@@ -748,6 +974,7 @@ export class Brain implements NpcBrain {
     const up = this.up;
     this.timer -= dt;
     this.repath -= dt;
+    this.alerted -= dt;
     this.tactics.tick(dt);
     this.offFor -= dt;
     this.scared -= dt;
@@ -814,7 +1041,7 @@ export class Brain implements NpcBrain {
     }
     // Always on the wing (a bat).
     const leaves = f.shunsLight && this.wild?.lit;
-    if (this.mode === "chase" && (!player.alive || player.hidden || leaves || distHome > leash)) {
+    if (this.mode === "chase" && (!player.alive || player.hidden || leaves || (distHome > leash && this.alerted <= 0))) {
       this.mode = "return";
       this.offTo = null;
     }
@@ -878,7 +1105,7 @@ export class Brain implements NpcBrain {
     const me = this.self;
     if ((this.mode === "idle" || this.mode === "wander") && player.alive && dist < aggro) this.mode = "chase";
     if (this.mode === "chase") {
-      if (!player.alive || distHome > leash) {
+      if (!player.alive || (distHome > leash && this.alerted <= 0)) {
         this.mode = "return";
         this.path = null;
         return;
@@ -941,7 +1168,7 @@ export class Brain implements NpcBrain {
     if (!map.contains(p.x, p.y)) return 0;
     let bad = map.depthAt(p.x, p.y) > 0.4 ? 1 : map.speedAt(p.x, p.y) < 0.8 ? 0.6 : 0;
     for (const { c } of this.wild?.creatures() ?? []) {
-      if (c.alive && c.def.sheet === "mire_toad" && gap(c.pos, p) < 5) bad = Math.max(bad, 1);
+      if (c.alive && (c.def.sheet === "mire_toad" || c.def.sheet === "bog_lurker" || c.def.sheet === "giant_leech") && gap(c.pos, p) < 5) bad = Math.max(bad, 1);
     }
     return bad;
   }
@@ -1050,9 +1277,18 @@ type AnimalMode = "idle" | "wander" | "act" | "flee" | "air" | "fight" | "hunt";
 /** Seconds a hurt animal stays frightened, and a defensive one stays angry. */
 const ALARM_TIME = 8;
 const FIGHT_TIME = 10;
+/** Seconds a farm dog keeps after someone who hurt its stock (AnimalBrain.defend), and how far
+ *  from home it will chase them. */
+const GUARD_TIME = 30;
+const GUARD_LEASH = 70;
 /** How far a fleeing animal runs before choosing again, and a frightened bird flies, metres. */
 const FLEE_DIST = 9;
 const FLIGHT_DIST = 14;
+/** How far an animal runs for a den to hide in, metres; how long it lies low in one at least,
+ *  seconds; and how far off the danger must be before it comes out. */
+const COVER_REACH = 25;
+const LIE_LOW: [number, number] = [20, 45];
+const COVER_CLEAR = 16;
 /** How much nearer a resting animal lets the player come before it notices. */
 const DOZING = 0.6;
 /** Prey notice a hunter this far off (at least), and a hunter creeping at a walk from this
@@ -1096,8 +1332,16 @@ export class AnimalBrain implements NpcBrain {
   den: Vec2 | null = null;
   denned = false;
   private toDen = false;
+  /** A den it is running for to hide in (defs.ts, dens), and the one it is lying low in. */
+  private cover: DenSpot | null = null;
+  private hiding: DenSpot | null = null;
+  private lieLow = 0;
+  private coverLook = 0;
   /** Whom it fights back against (whoever hurt it last; the player if nobody). */
   foe: Character | null = null;
+  /** How far from home it follows its foe in this fight: further than its leash when the
+   *  blow came from afar, so it can reach whoever struck it. */
+  private fightLeash = 0;
   /** It has struck in this fight (defs.ts, strikes: it makes off once the strike is done). */
   private struck = false;
   private readonly hunt: Hunt | null;
@@ -1186,11 +1430,31 @@ export class AnimalBrain implements NpcBrain {
       this.anger = FIGHT_TIME;
       this.mode = "fight";
       this.foe = by ?? null;
+      const far = by ? Math.hypot(by.pos.x - this.home.x, by.pos.y - this.home.y) + 6 : 0;
+      this.fightLeash = Math.max(this.self.def.leashRadius, far);
     } else {
       this.alarm = ALARM_TIME;
       this.scare = by ?? null;
     }
     this.path = null;
+  }
+
+  /** A farm dog (defs.ts, guards): someone has hurt its stock, and it goes for them, and keeps
+   *  after them a good while and a good way. Returns whether it did. */
+  defend(foe: Character): boolean {
+    const me = this.self;
+    if (!me.alive || me.hidden || this.asleep || this.seated || me.def.attack.damage[1] <= 0) return false;
+    const fresh = this.mode !== "fight" || this.foe !== foe;
+    this.soothed = 0;
+    this.alarm = 0;
+    this.hunt?.drop();
+    this.anger = GUARD_TIME;
+    this.mode = "fight";
+    this.foe = foe;
+    this.fightLeash = Math.max(GUARD_LEASH, Math.hypot(foe.pos.x - this.home.x, foe.pos.y - this.home.y) + 10);
+    this.goal = null;
+    if (fresh) this.path = null;
+    return fresh;
   }
 
   /** Calms it for a while (a spell): it stops fighting or running, and lets the player near. */
@@ -1225,6 +1489,7 @@ export class AnimalBrain implements NpcBrain {
       if (this.up) this.emerge();
       else return;
     }
+    if (this.hiding && this.keepHidden(dt, player)) return;
     this.timer -= dt;
     this.repath -= dt;
     this.tactics.tick(dt);
@@ -1288,7 +1553,7 @@ export class AnimalBrain implements NpcBrain {
     }
     if (this.mode === "fight") {
       const foe = this.foe?.alive ? this.foe : player;
-      if (this.anger > 0 && foe.alive && !foe.hidden && Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) < me.def.leashRadius) {
+      if (this.anger > 0 && foe.alive && !foe.hidden && Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) < Math.max(this.fightLeash, me.def.leashRadius)) {
         this.fight(foe, map);
         return;
       }
@@ -1341,6 +1606,7 @@ export class AnimalBrain implements NpcBrain {
     if (this.mode === "flee") {
       this.mode = "idle";
       this.path = null;
+      this.cover = null;
       this.timer = 1 + this.rng() * 2;
     }
 
@@ -1491,7 +1757,10 @@ export class AnimalBrain implements NpcBrain {
     const state = me.anim.state;
     if (state === "talk" || state === "work" || state === this.act) me.anim.send("stop");
     this.mode = "wander";
-    if (Math.hypot(goal.x - me.pos.x, goal.y - me.pos.y) < 0.35) {
+    const off = Math.hypot(goal.x - me.pos.x, goal.y - me.pos.y);
+    // There; or at the end of the way and as near as it goes (a seat at a bench's corner, the
+    // far side of a bed: furniture the path grid cannot quite get in beside).
+    if (off < 0.35 || (this.path?.length === 0 && off < NEAR_ENOUGH)) {
       this.goal = null;
       this.arrived = true;
       this.path = null;
@@ -1504,13 +1773,98 @@ export class AnimalBrain implements NpcBrain {
       this.path = map.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : map.findPath(me.pos, goal, me.radius);
       if (!this.path) this.lost++;
     }
-    if (!this.follow()) this.repath = Math.min(this.repath, 1);
+    if (!this.follow()) {
+      if (off < NEAR_ENOUGH) this.path = [];
+      this.repath = Math.min(this.repath, 1);
+    }
   }
 
-  /** Runs away from the player along a path, choosing a new goal every second or so. */
+  /** Lying low in a den it ran to: it comes out once it has lain there a while and the danger
+   *  has gone off (or, out of its hours, it goes to its own den instead). True while hidden. */
+  private keepHidden(dt: number, player: Character): boolean {
+    const me = this.self;
+    const den = this.hiding!;
+    this.lieLow -= dt;
+    const danger = player.alive && !player.hidden && gap(player.pos, den.at) < COVER_CLEAR;
+    if (this.lieLow > 0 || danger) return true;
+    den.inside = den.inside.filter((c) => c !== me);
+    this.hiding = null;
+    if (!this.up && this.den) {
+      this.goToGround();
+      return true;
+    }
+    me.hidden = false;
+    me.age = 0;
+    me.pos = { ...den.at };
+    this.alarm = 0;
+    this.scare = null;
+    this.mode = "idle";
+    this.timer = 1 + this.rng() * 3;
+    return false;
+  }
+
+  /** Frightened, one that keeps to dens (defs.ts, dens) runs for the nearest with room that is
+   *  not toward the danger, and goes in. True while it is doing so. */
+  private takeCover(map: GameMap, from: Vec2): boolean {
+    const me = this.self;
+    const kinds = me.def.dens;
+    const dens = this.wild?.dens?.();
+    if (!kinds?.length || !dens?.length) return false;
+    const c = this.cover;
+    if (c && c.inside.length >= c.room) this.cover = null;
+    if (!this.cover) {
+      this.coverLook -= 1;
+      if (this.coverLook > 0) return false;
+      this.coverLook = 30;  // frames before looking again
+      const mine = gap(me.pos, from);
+      let best: DenSpot | null = null;
+      let bestD = COVER_REACH;
+      for (const d of dens) {
+        if (!kinds.includes(d.habitat) || d.inside.length >= d.room) continue;
+        const dm = gap(me.pos, d.at);
+        // Not one the danger is nearer to than it is.
+        if (dm >= bestD || gap(d.at, from) < Math.min(mine, 4)) continue;
+        best = d;
+        bestD = dm;
+      }
+      if (!best) return false;
+      const path = map.findPath(me.pos, best.at, me.radius, this.swim);
+      if (!path) return false;
+      this.cover = best;
+      this.path = path;
+    }
+    const den = this.cover!;
+    this.mode = "flee";
+    me.wantRun = true;
+    if (gap(me.pos, den.at) < 0.8) {
+      // In it goes, out of sight.
+      this.cover = null;
+      this.hiding = den;
+      den.inside.push(me);
+      this.lieLow = LIE_LOW[0] + this.rng() * (LIE_LOW[1] - LIE_LOW[0]);
+      me.hidden = true;
+      this.path = null;
+      this.hunt?.drop();
+      return true;
+    }
+    if (!this.path || this.repath <= 0) {
+      this.repath = 1;
+      this.path = map.lineClear(me.pos, den.at, me.radius, this.swim) ? [{ ...den.at }] : map.findPath(me.pos, den.at, me.radius, this.swim);
+      if (!this.path) {
+        this.cover = null;
+        return false;
+      }
+    }
+    if (!this.follow()) this.path = [{ ...den.at }];
+    return true;
+  }
+
+  /** Runs away from the player along a path, choosing a new goal every second or so; to a
+   *  den, if it keeps to them and one is near. */
   private flee(map: GameMap, away: Vec2, dist: number): void {
     const me = this.self;
     me.wantRun = true;
+    if (this.takeCover(map, { x: me.pos.x - away.x, y: me.pos.y - away.y })) return;
     if (this.mode !== "flee" || this.repath <= 0 || !this.path) {
       this.mode = "flee";
       this.repath = 0.8 + this.rng() * 0.4;

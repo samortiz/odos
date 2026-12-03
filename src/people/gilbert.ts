@@ -14,7 +14,7 @@ import { buys } from "./trade";
 /** Rare plant goods an apothecary in the south pays well for (forage.ts). */
 const SIMPLES = [
   "hemlock_root", "four_leaf_clover", "foxglove_leaf", "poppy_milk", "dewmoss", "ghostlight_cap", "fly_agaric_cap", "fern_seed",
-  "winter_berry_root", "white_heather", "flame_maple_sap", "elder_mother_bark", "witchwood_twig", "tinder_fungus", "hags_taper",
+  "winter_berry_root", "white_heather_sprig", "flame_maple_sap", "elder_mothers_bark", "witchwood_twig", "tinder_fungus", "hags_taper_spike",
   "blessed_thistle_seed", "yew_berries", "water_lily_root", "willow_bark", "slippery_elm_bark",
 ];
 
@@ -42,16 +42,18 @@ export const gilbert: PersonDef = {
     sells: [
       { item: "rondel_dagger", price: 130 },
       { item: "hunting_bow", price: 190 },
+      { item: "arrows" },
+      { item: "satchel", price: 50 },
       { item: "leather_helm", price: 65 },
       { item: "leather_bracers", price: 75 },
-      { item: "healing_draught", price: 38 },
+      { item: "healing_potion", price: 38 },
       { item: "antidote", price: 35 },
       { item: "linen_bandage", price: 6 },
-      { item: "cheese", price: 3 },
+      { item: "wedge_of_cheese", price: 3 },
       // A hedge-wizard's leavings: wands and staffs that shoot their spell until spent.
       { item: "wand_of_missiles", price: 300 },
       { item: "wand_of_frost", price: 380 },
-      { item: "apprentice_staff", price: 480 },
+      { item: "apprentices_staff", price: 480 },
       { item: "staff_of_embers", price: 950, if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
       // Scrolls bought off a wandering scholar who needed the coin more than the words.
       { item: "scroll_spark", price: 55 },
@@ -62,7 +64,15 @@ export const gilbert: PersonDef = {
       { item: "scroll_binding", price: 320 },
       { item: "scroll_thunderclap", price: 450, if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
       // The piece at the bottom of the pack: for friends, or the carrier who proved honest.
-      { item: "green_shield", price: 440, if: { any: [{ opinion: 35 }, { quest: ["parcel", "done"] }] } },
+      { item: "woodsmans_shield", price: 440, if: { any: [{ opinion: 35 }, { quest: ["parcel", "done"] }] } },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "hazel_wand" }, { item: "wand_of_sparks" }, { item: "staff_of_sparks" }, { item: "pilgrims_staff" },
+      { item: "copper_band" }, { item: "hares_foot_charm" }, { item: "pilgrims_token" }, { item: "pilgrims_sandals" },
+      { item: "glowstone_pendant", opinion: 10 }, { item: "glass_dagger", opinion: 10 }, { item: "vipers_fang", opinion: 10 },
+      { item: "ember_knife", opinion: 15 }, { item: "icicle_dirk", opinion: 15 }, { item: "quickhand_gloves", opinion: 20 },
+      { item: "dagger_of_speed", opinion: 25 }, { item: "shadow_ring", opinion: 30 }, { item: "scroll_kindle_blade" },
+      { item: "scroll_chill" }, { item: "scroll_wolfs_stride" }, { item: "scroll_repulse" }, { item: "scroll_arcane_ward" },
+      { item: "scroll_soothe_wounds" }, { item: "scroll_grey_hound", opinion: 10 },
     ],
     // A pedlar takes anything, and pays like one; but rare simples sell in the south.
     buys: buys(SIMPLES, 0.55),
@@ -70,7 +80,7 @@ export const gilbert: PersonDef = {
     share: 0.3,
   },
   gifts: {
-    love: ["dish_trencher", "@trinkets", "spider_silk", "otter_pelt", "prime_otter_pelt"],
+    love: ["loaded_trencher", "@trinkets", "spider_silk", "otter_pelt", "prime_otter_pelt"],
     like: ["@any"],
     say: {
       love: "{item}! Oh, that'll fetch a pretty penny in the south. You're a friend, a true friend.",
@@ -122,7 +132,7 @@ export const gilbert: PersonDef = {
         ],
       },
       fishing: {
-        say: "The coast? Oh, they eat nothing but fish down there. Go west past Ashford, down the river to the sea. Flounder in the mud where the Ash comes out, mackerel off the shingle by the cartload, and sea bass in the surf for anyone who can land one. They'd sell for a good price inland, too. Hint, hint.",
+        say: "The coast? Oh, they eat nothing but fish down there. Go south to Gullhaven, on the coast. Flounder in the mud where a river comes out into the sea, mackerel off the shingle by the cartload, and sea bass in the surf for anyone who can land one. They'd sell for a good price inland, too. Hint, hint.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       simples: {
@@ -134,7 +144,7 @@ export const gilbert: PersonDef = {
         ],
         options: [
           {
-            text: "Teach me (80 copper)",
+            text: "Teach me.",
             if: { skill: ["foraging", 8], skillUnder: ["foraging", 15], coins: 80, any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] },
             do: { coins: -80, boost: ["foraging", 15], opinion: 3 },
             goto: "lesson_simples",
@@ -152,14 +162,14 @@ export const gilbert: PersonDef = {
           "Brewing! The apothecaries' art. Every potion wants a virtue, and every virtue lives in some things and not in others. Which things... well. I have a few recipes, written on scraps. They cost what they cost.",
         ],
         options: [
-          { text: "What carries the virtues? (15c)", if: { coins: 15 }, do: { coins: -15 }, goto: "virtues" },
-          { text: "A recipe for a Potion of Vigour. (30c)", if: { coins: 30, recipe: ["draught_vigour", false] }, do: { coins: -30, recipe: "draught_vigour" }, goto: "sold" },
-          { text: "A recipe for a Potion of Embers. (40c)", if: { coins: 40, recipe: ["draught_fire", false] }, do: { coins: -40, recipe: "draught_fire" }, goto: "sold" },
-          { text: "A recipe for a Potion of Rime. (40c)", if: { coins: 40, recipe: ["draught_frost", false] }, do: { coins: -40, recipe: "draught_frost" }, goto: "sold" },
+          { text: "What carries the virtues?", if: { coins: 15 }, do: { coins: -15 }, goto: "virtues" },
+          { text: "A recipe for a Potion of Vigour.", if: { coins: 30, recipe: ["potion_vigour", false] }, do: { coins: -30, recipe: "potion_vigour" }, goto: "sold" },
+          { text: "A recipe for a Potion of Embers.", if: { coins: 40, recipe: ["potion_fire", false] }, do: { coins: -40, recipe: "potion_fire" }, goto: "sold" },
+          { text: "A recipe for a Potion of Rime.", if: { coins: 40, recipe: ["potion_frost", false] }, do: { coins: -40, recipe: "potion_frost" }, goto: "sold" },
           {
-            text: "A recipe for a Potion of Clear Mind. (60c)",
-            if: { coins: 60, recipe: ["draught_mind", false], any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] },
-            do: { coins: -60, recipe: "draught_mind" }, goto: "sold",
+            text: "A recipe for a Potion of Clear Mind.",
+            if: { coins: 60, recipe: ["potion_mind", false], any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] },
+            do: { coins: -60, recipe: "potion_mind" }, goto: "sold",
           },
           { text: "Something else.", goto: "hub" },
         ],
@@ -183,7 +193,7 @@ export const gilbert: PersonDef = {
       parcel: {
         say: "Work? Hm. As it happens, I've a parcel for Osric the smith, and my feet won't carry me past that barn twice in a day. Take it to him, and he'll see you right; then come and tell me it got there.",
         options: [
-          { text: "I'll take it.", do: { give: "pedlar_parcel", quest: ["parcel", "osric"], opinion: 3 }, goto: "parcel_yes" },
+          { text: "I'll take it.", do: { give: "pedlars_parcel", quest: ["parcel", "osric"], opinion: 3 }, goto: "parcel_yes" },
           { text: "Carry your own parcels.", goto: "hub" },
         ],
       },

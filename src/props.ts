@@ -87,6 +87,30 @@ export function footprintBox(asset: LandscapeAsset, v: VariantMeta, pos: Vec2): 
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 }
 
+/** A structure's own collision boxes in the world (structure.boxes), or null when it blocks
+ *  its whole footprint. Each is the box's four corners, and its axis box when the yaw is a
+ *  quarter turn. */
+function partBoxes(asset: LandscapeAsset, v: VariantMeta, pos: Vec2): { corners: Vec2[]; box: WorldBox }[] | null {
+  const boxes = asset.meta.structure?.boxes;
+  if (!boxes?.length) return null;
+  return boxes.map(([x0, y0, x1, y1]) => {
+    const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => {
+      const o = yawOffset(x, y, v.yaw);
+      return { x: pos.x + o.x, y: pos.y + o.y };
+    });
+    const xs = corners.map((c) => c.x);
+    const ys = corners.map((c) => c.y);
+    return { corners, box: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) } };
+  });
+}
+
+/** How far toward the viewer an axis box reaches along one screen column (x - y = k), as a
+ *  depth (x + y), or null where the column misses it. */
+function boxFront(b: WorldBox, k: number): number | null {
+  if (k < b.x0 - b.y1 || k > b.x1 - b.y0) return null;
+  return k <= b.x1 - b.y1 ? 2 * b.y1 + k : 2 * b.x1 - k;
+}
+
 /** A mountain's foot circles in the world, if it has them. */
 export function footCircles(asset: LandscapeAsset, v: VariantMeta, pos: Vec2): { x: number; y: number; r: number }[] | null {
   const circles = asset.meta.structure?.circles;
@@ -153,13 +177,15 @@ export function sliceStructure(asset: LandscapeAsset, v: VariantMeta, pos: Vec2)
   const circles = footCircles(asset, v, pos);
   if (circles) return sliceCircles(outer, circles, v, pos);
   const inset = asset.meta.structure!.inset ?? 0.25;
+  const parts = partBoxes(asset, v, pos);
   if (!squareYaw(v.yaw)) {
     // Turned 45 degrees: its walls lie square to the screen. Seen from the front only its
     // front wall and roof show, and a body beside it is beside, not behind: one slice at the
     // depth of its back wall, so only bodies behind that are drawn before it.
-    const corners = footprintCorners(asset, v, pos, inset)!;
+    const corners = parts ? parts.flatMap((p) => p.corners) : footprintCorners(asset, v, pos, inset)!;
     return [{ x0: 0, x1: v.w, depth: Math.min(...corners.map((c) => c.x + c.y)) + 0.3 }];
   }
+  if (parts) return sliceParts(outer, parts.map((p) => p.box), v, pos);
   const foot = { x0: outer.x0 + inset, y0: outer.y0 + inset, x1: outer.x1 - inset, y1: outer.y1 - inset };
   const k0 = foot.x0 - foot.y1; // x - y across the footprint, screen x / HALF_W
   const k1 = foot.x1 - foot.y0;
@@ -178,6 +204,32 @@ export function sliceStructure(asset: LandscapeAsset, v: VariantMeta, pos: Vec2)
     // Clamp to the sprite before checking the width: a footprint can be wider on screen than
     // its sprite (a mountain squeezed to fit it), and a slice outside the sprite would read
     // the atlas beside it.
+    const left = Math.max(0, Math.min(v.w, x0));
+    const right = Math.max(0, Math.min(v.w, x1));
+    if (right > left) slices.push({ x0: left, x1: right, depth: depth - SLICE_SLACK });
+  }
+  return slices;
+}
+
+/** Slices for a structure that blocks with its own boxes (structure.boxes): in each column,
+ *  the deepest front-edge point of any box there (behind everything where none reaches). */
+function sliceParts(outer: WorldBox, boxes: WorldBox[], v: VariantMeta, pos: Vec2): Slice[] {
+  const k0 = outer.x0 - outer.y1;
+  const columns = Math.round(outer.x1 - outer.y0 - k0);
+  const kc = pos.x - pos.y;
+  const slices: Slice[] = [];
+  for (let j = 0; j < columns; j++) {
+    const a = k0 + j;
+    const b = a + 1;
+    let depth = outer.x0 + outer.y0;
+    for (const box of boxes) {
+      // A box's front edge is deepest at its front corner, or the column's end nearest it.
+      const k = Math.max(a, Math.min(b, box.x1 - box.y1));
+      const d = boxFront(box, k) ?? boxFront(box, Math.max(a, box.x0 - box.y1)) ?? boxFront(box, Math.min(b, box.x1 - box.y0));
+      if (d !== null) depth = Math.max(depth, d);
+    }
+    const x0 = j === 0 ? 0 : Math.round((a - kc) * HALF_W + v.anchor[0]);
+    const x1 = j === columns - 1 ? v.w : Math.round((b - kc) * HALF_W + v.anchor[0]);
     const left = Math.max(0, Math.min(v.w, x0));
     const right = Math.max(0, Math.min(v.w, x1));
     if (right > left) slices.push({ x0: left, x1: right, depth: depth - SLICE_SLACK });
@@ -234,9 +286,18 @@ export function frontDepth(prop: Prop, k: number): number | null {
     return best;
   }
   const inset = asset.meta.structure!.inset ?? 0.25;
+  const parts = partBoxes(asset, v, pos);
   if (!squareYaw(v.yaw)) {
-    const corners = footprintCorners(asset, v, pos, inset)!;
+    const corners = parts ? parts.flatMap((p) => p.corners) : footprintCorners(asset, v, pos, inset)!;
     return Math.min(...corners.map((c) => c.x + c.y)) + 0.3;
+  }
+  if (parts) {
+    let best: number | null = null;
+    for (const p of parts) {
+      const d = boxFront(p.box, k);
+      if (d !== null) best = Math.max(best ?? -Infinity, d);
+    }
+    return best;
   }
   const x0 = outer.x0 + inset;
   const y0 = outer.y0 + inset;
@@ -254,8 +315,21 @@ function variantFor(asset: LandscapeAsset, v: VariantMeta, state: string): Varia
 function block(map: GameMap, prop: Prop): void {
   const m = prop.asset.meta;
   const circles = footCircles(prop.asset, prop.variant, prop.pos);
-  const shape = circles ? null : collisionShape(prop.asset, prop.variant, prop.pos);
+  const parts = circles ? null : partBoxes(prop.asset, prop.variant, prop.pos);
+  const shape = circles || parts ? null : collisionShape(prop.asset, prop.variant, prop.pos);
   if (circles) prop.blockers = circles.map((c) => map.addObstacle(c.x, c.y, c.r));
+  else if (parts) {
+    prop.blockers = parts.map(({ corners, box }) => {
+      if (squareYaw(prop.variant.yaw)) return map.addBox(box.x0, box.y0, box.x1, box.y1);
+      // A turned box: its centre, its first side's direction, and its half sizes.
+      const [c0, c1, , c3] = corners;
+      const cx = (corners[0].x + corners[2].x) / 2;
+      const cy = (corners[0].y + corners[2].y) / 2;
+      const lu = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+      const lv = Math.hypot(c3.x - c0.x, c3.y - c0.y);
+      return map.addTurnedBox(cx, cy, (c1.x - c0.x) / lu, (c1.y - c0.y) / lu, lu / 2, lv / 2);
+    });
+  }
   else if (shape?.kind === "box") prop.blockers = [map.addBox(shape.box.x0, shape.box.y0, shape.box.x1, shape.box.y1)];
   else if (shape?.kind === "turned") prop.blockers = [map.addTurnedBox(shape.x, shape.y, shape.ux, shape.uy, shape.hu, shape.hv)];
   else if (m.collision_radius && !(prop.state && m.states?.[prop.state]?.blocks_movement === false)) {
@@ -269,6 +343,29 @@ export function setState(map: GameMap, prop: Prop, state: string): void {
   for (const b of prop.blockers ?? []) map.removeBlocker(b);
   prop.state = state;
   prop.variant = variantFor(prop.asset, prop.variant, state);
+  block(map, prop);
+}
+
+/** Takes a prop's blockers off the map, while it is being moved (setDown puts them back). */
+export function lift(map: GameMap, prop: Prop): void {
+  for (const b of prop.blockers ?? []) map.removeBlocker(b);
+  prop.blockers = [];
+}
+
+/** The yaws a prop can be turned to (its variants of the same seed and state). */
+export function yawsOf(prop: Prop): number[] {
+  const v = prop.variant;
+  return [...new Set(prop.asset.meta.variants.filter((o) => o.seed === v.seed && o.state === v.state).map((o) => o.yaw))].sort((a, b) => a - b);
+}
+
+/** Sets a prop down somewhere else, at a yaw it is drawn at (its variants'): its sprite,
+ *  depth slices and blockers follow. A lifted one (lift) is solid again. */
+export function setDown(map: GameMap, prop: Prop, pos: Vec2, yaw = prop.variant.yaw): void {
+  lift(map, prop);
+  const v = prop.variant;
+  prop.variant = prop.asset.meta.variants.find((o) => o.seed === v.seed && o.state === v.state && o.yaw === yaw) ?? v;
+  prop.pos = { ...pos };
+  prop.slices = sliceStructure(prop.asset, prop.variant, prop.pos);
   block(map, prop);
 }
 

@@ -16,7 +16,7 @@ export const alys: PersonDef = {
     { from: 21, at: "int_hill_drover/alys_bed", sleep: true },
   ],
   asleep: ["...Cuthred... is that you..."],
-  gifts: { love: ["cheese"], like: ["@flowers", "@food"], dislike: ["@weapons"], hint: "cheese, which she makes and still loves." },
+  gifts: { love: ["wedge_of_cheese"], like: ["@flowers", "@food"], dislike: ["@weapons"], hint: "cheese, which she makes and still loves." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

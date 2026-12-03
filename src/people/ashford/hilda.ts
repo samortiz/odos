@@ -1,6 +1,6 @@
 // Hilda, a spinner on Ford Lane (int_ash_hilda): spins Cola's wool for the town. Sister of Hedda
 // the weaver in Millbrook; they quarrelled over their mother's loom three years ago and haven't
-// spoken since. Sends a letter by the player (quest "hilda_letter"; Hedda answers it).
+// spoken since. Sends a letter by the player (quest "hildas_letter"; Hedda answers it).
 
 import type { PersonDef } from "../../talk";
 
@@ -18,7 +18,7 @@ export const hilda: PersonDef = {
     { from: 21, at: "int_ash_hilda/hilda_bed", sleep: true },
   ],
   asleep: ["...Hedda, it was Mother's... it was..."],
-  gifts: { love: ["fleece", "prime_fleece"], like: ["@flowers", "@clothes"], dislike: ["@meat"], hint: "good fleece to spin, and flowers." },
+  gifts: { love: ["sheepskin", "prime_sheepskin"], like: ["@flowers", "@clothes"], dislike: ["@meat"], hint: "good fleece to spin, and flowers." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -31,11 +31,11 @@ export const hilda: PersonDef = {
         options: [{ text: "Do you have family here?", goto: "family" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
       },
       hub: {
-        say: [{ if: { at: "visiting" }, text: "Aldith and I are setting the world to rights. What is it?" }, { if: { quest: ["hilda_letter", "done"] }, text: "Oh, it's you. Sit, sit. I've been so much happier, since." }, "Yes?"],
+        say: [{ if: { at: "visiting" }, text: "Aldith and I are setting the world to rights. What is it?" }, { if: { quest: ["hildas_letter", "done"] }, text: "Oh, it's you. Sit, sit. I've been so much happier, since." }, "Yes?"],
         options: [
-          { text: "Do you have family here?", if: { noQuest: "hilda_letter" }, goto: "family" },
-          { text: "Hedda read your letter. She sends word back.", if: { quest: ["hilda_letter", "hilda"] }, goto: "letter_done" },
-          { text: "About your letter...", if: { quest: ["hilda_letter", "hedda"] }, goto: "letter_remind" },
+          { text: "Do you have family here?", if: { noQuest: "hildas_letter" }, goto: "family" },
+          { text: "Hedda read your letter. She sends word back.", if: { quest: ["hildas_letter", "hilda"] }, goto: "letter_done" },
+          { text: "About your letter...", if: { quest: ["hildas_letter", "hedda"] }, goto: "letter_remind" },
           { text: "Farewell." },
         ],
       },
@@ -45,18 +45,18 @@ export const hilda: PersonDef = {
           "A sister, in Millbrook. We don't speak.",
         ],
         options: [
-          { text: "I'll take it to her.", if: { opinion: 15 }, do: { give: "hilda_letter", quest: ["hilda_letter", "hedda"], opinion: 5 }, goto: "letter_given" },
+          { text: "I'll take it to her.", if: { opinion: 15 }, do: { give: "hildas_letter", quest: ["hildas_letter", "hedda"], opinion: 5 }, goto: "letter_given" },
           { text: "I'm sorry to hear it.", goto: "hub" },
         ],
       },
       letter_given: {
-        say: "Thank you. Don't read it. ...You can read it, if she won't. Hedda, the weaver, in the cottage north of Millbrook square. Tell her... no. The letter says it.",
+        say: "Thank you. Don't read it. ...You can read it, if she won't. Hedda, the weaver, in the cottage east of Millbrook square. Tell her... no. The letter says it.",
         options: [{ text: "I'll see she gets it.", goto: "hub" }],
       },
-      letter_remind: { say: "Hedda, in Millbrook. The weaver, north of the square. Has she... no, you'd have said.", options: [{ text: "Something else.", goto: "hub" }] },
+      letter_remind: { say: "Hedda, in Millbrook. The weaver, east of the square. Has she... no, you'd have said.", options: [{ text: "Something else.", goto: "hub" }] },
       letter_done: {
         say: "She... she wants me to come at Martinmas? And she's kept the loom oiled, for me to use when I come? Oh, Hedda. Oh, the fool. Here, take this; it's the best I've spun this year. No, take it.",
-        do: { quest: ["hilda_letter", "done"], world: "sisters_reconciled", give: "madder_hose", opinion: 25, xp: 30 },
+        do: { quest: ["hildas_letter", "done"], world: "sisters_reconciled", give: "madder_hose", opinion: 25, xp: 30 },
         options: [{ text: "I'm glad.", goto: "hub" }],
       },
     },

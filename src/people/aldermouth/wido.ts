@@ -12,7 +12,7 @@ export const wido: PersonDef = {
     { from: 7, at: "int_ald_tower/home", doing: "tower", wander: 1, acts: ["work"] },
     { from: 11, at: "aldermouth/tower_steps", doing: "steps", wander: 2 },
     { from: 13, at: "int_ald_tower/home", doing: "tower", wander: 1, acts: ["work"] },
-    { from: 22, at: "int_ald_tower/wido_bed", sleep: true },
+    { from: 22, at: "int_ald_tower_upper/wido_bed", sleep: true },
   ],
   asleep: ["...ignis... no, not ignis..."],
   gifts: { love: ["wisp_light"], like: ["@trinkets"], dislike: ["@herbs"], hint: "something magical; wisp-light." },

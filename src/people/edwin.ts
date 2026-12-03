@@ -1,4 +1,4 @@
-// Edwin, an old fisherman, Maud's father. Fishes off the dock on Ashford lake (vale_01) from
+// Edwin, an old fisherman, Maud's father. Fishes off the dock on Millbrook Lake (vale_01) from
 // dawn, carries his catch up to the Arms in Millbrook of an afternoon (and sits an hour by the
 // fire), back to the dock for the evening rise, and sleeps in his hut above it (int_edwin).
 // On the dock he sells a rod and teaches fishing with it (10 copper for both, the first time) (the Fishing trade, level 1), and
@@ -37,7 +37,7 @@ export const edwin: PersonDef = {
     buys: buys(FISH.map((f) => f.id)),
   },
   gifts: {
-    love: ["dish_fish_stew", "mead", "cheese", "meat_pie"],
+    love: ["fishermans_stew", "flask_of_mead", "wedge_of_cheese", "mutton_pie"],
     like: ["@food", "@drink", "@meat"],
     dislike: ["@fish"],
     say: {
@@ -61,7 +61,7 @@ export const edwin: PersonDef = {
       cold: { say: "Go and frighten someone else's fish." },
       first: {
         say: [
-          { if: { at: "arms" }, text: "Edwin. Maud's my girl; I bring her the fish. You'll want the dock on Ashford lake, if it's fishing; I'm only here for my hour by the fire." },
+          { if: { at: "arms" }, text: "Edwin. Maud's my girl; I bring her the fish. You'll want the dock on Millbrook Lake, if it's fishing; I'm only here for my hour by the fire." },
           { if: { at: "home" }, text: "Who's that? Edwin's my name, and this is my hut, and I'm off to my bed. The dock, in the morning." },
           "Shh. ... There, you've put him off. Big perch, he was. Edwin. I've fished this water since the old mill was new. Sit if you're sitting, but sit quiet.",
         ],
@@ -78,12 +78,12 @@ export const edwin: PersonDef = {
       luck: {
         say: [
           { if: { skill: ["fishing", 10] }, text: "Not as much as you, by the look of your basket. You've the knack now. Try the deep water for pike, if you've the patience." },
-          "Roach, roach and a perch. Lake fish. The trout keep to running water, up the Ash and the brooks, and there's a pike out in the deep middle as long as your leg. I've had him on the hook three times.",
+          "Roach, roach and a perch. Lake fish. The trout keep to running water, up the Ash River and the brooks, and there's a pike out in the deep middle as long as your leg. I've had him on the hook three times.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },
       family: {
-        say: "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished the mere at Meresend, under the Greyfells, till his knees went and he took his family to Ashford; that's his cottage you've got.",
+        say: "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished the mere on the shore of Grey Lake, under the Greyfells, till his knees went and he took his family to Ashford; that's his cottage you've got.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       hub: {
@@ -103,6 +103,7 @@ export const edwin: PersonDef = {
           { text: "Any tips?", if: { knows: ["fishing", true] }, goto: "tips" },
           { text: "Let's trade. (Fish and rods)", shop: true },
           { text: "Where should I fish?", goto: "where" },
+          { text: "Does it matter where on the water I cast?", if: { knows: ["fishing", true] }, goto: "spots" },
           { text: "Any old fishermen's lore?", if: { opinion: 10 }, goto: "lore" },
           { text: "Have you family beyond Millbrook?", goto: "family" },
           { text: "Farewell." },
@@ -115,7 +116,7 @@ export const edwin: PersonDef = {
         ],
         options: [
           { text: "What's in the lake?", goto: "w_lake" },
-          { text: "And the Ash?", goto: "w_river" },
+          { text: "And the Ash River?", goto: "w_river" },
           { text: "The brooks?", goto: "w_brook" },
           { text: "Where would I find eels?", goto: "w_eels" },
           { text: "Where are the salmon?", goto: "w_salmon" },
@@ -132,17 +133,17 @@ export const edwin: PersonDef = {
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_brook: {
-        say: "The Mill Brook by the village and the creek up in the Pines are too small for much. Gudgeon by the handful, and little trout, if you keep your shadow off the water. Good for learning on.",
+        say: "Millbrook Creek by the village and the creek up in the Pines are too small for much. Gudgeon by the handful, and little trout, if you keep your shadow off the water. Good for learning on.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_eels: {
-        say: "Eels like mud. The marsh up in the Pines, where the creek spreads out before it meets the Ash: eels, and tench as fat as piglets. Or the Ash mouth below the lake, where the salt comes in. A few in the lake, but not many.",
+        say: "Eels like mud. The marsh up in the Pines, where the creek spreads out before it meets the Ash River: eels, and tench as fat as piglets. Or the mouth of the Grey River, west of Grey Lake past the Greyfells, where the salt comes in. A few in the lake, but not many.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_salmon: {
         say: [
-          { if: { skill: ["fishing", 20] }, text: "You're ready to try. Go down the Ash, west out of the lake, to the mouth where the river meets the sea. They run in with the tide. One or two get up the Ash itself, but that's luck." },
-          "Salmon? Ha. Down at the Ash mouth, west of the lake, where they run in from the sea. But you'll want a lifetime at it before one stays on your hook. Catch me a pike first.",
+          { if: { skill: ["fishing", 20] }, text: "You're ready to try. Go up to Grey Lake and follow the Grey River west out of it, through the Greyfells, to where it meets the sea. They run in with the tide. One or two get up the rivers themselves, but that's luck." },
+          "Salmon? Ha. Down at the mouth of the Grey River, west past Grey Lake, where they run in from the sea. But you'll want a lifetime at it before one stays on your hook. Catch me a pike first.",
         ],
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
@@ -156,8 +157,8 @@ export const edwin: PersonDef = {
           "Can't fish with your fingers. I make rods, hazel and horsehair. Ten copper and you'll have one, and the lesson with it. I'd rather see the lake fished than a rod on my wall.",
         ],
         options: [
-          { text: "Buy a rod and learn (10 copper)", if: { lacks: "fishing_rod" }, buy: { item: "fishing_rod", price: 10 }, do: { teach: "fishing", opinion: 4 }, goto: "lesson" },
-          { text: "Teach me with my own rod (10 copper)", if: { has: "fishing_rod", coins: 10 }, do: { coins: -10, teach: "fishing", opinion: 2 }, goto: "lesson" },
+          { text: "Buy a rod and learn", if: { lacks: "fishing_rod" }, buy: { item: "fishing_rod", price: 10 }, do: { teach: "fishing", opinion: 4 }, goto: "lesson" },
+          { text: "Teach me with my own rod", if: { has: "fishing_rod", coins: 10 }, do: { coins: -10, teach: "fishing", opinion: 2 }, goto: "lesson" },
           { text: "Not now.", goto: "hub" },
         ],
       },
@@ -172,10 +173,14 @@ export const edwin: PersonDef = {
           { text: "Something else.", goto: "hub" },
         ],
       },
+      spots: {
+        say: "Matters more than the rod. Cast long, past the shallows: the fish are shy of the bank, and the big ones shyer. Perch and chub lie in the shade under a bridge, or under my dock here. Trout and grayling in the fast water down the middle of a river, roach and tench in the slack. And where two waters meet, a brook into the Ash River or the Ash River into the lake, everything gathers for what the current brings. Best of all for a big fish. Only don't sit on one spot all day: take a dozen out of it and the rest go quiet. Move along and come back.",
+        options: [{ text: "And which water for which fish?", goto: "where" }, { text: "Something else.", goto: "hub" }],
+      },
       tips: {
         say: [
-          { if: { skill: ["fishing", 18] }, text: "Nothing I can teach you now. Go after the old pike in the deep middle of the lake, and the salmon at the Ash mouth when they run in from the sea." },
-          { if: { skill: ["fishing", 5] }, text: "You're getting the way of it. Now learn your waters: every one has its own fish. Ask me where, if you like. The more you fish, the sooner they bite, and the better fish come." },
+          { if: { skill: ["fishing", 18] }, text: "Nothing I can teach you now. Go after the old pike in the deep middle of the lake, and the salmon at the Grey River's mouth when they run in from the sea." },
+          { if: { skill: ["fishing", 5] }, text: "You're getting the way of it. Now learn your waters: every one has its own fish, and every spot on a water its own, too. Ask me, if you like. The more you fish, the sooner they bite, and the better fish come." },
           "Patience. The more you fish, the sooner they bite, and the fewer you lose. There's no other trick to it.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],

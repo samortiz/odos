@@ -13,7 +13,7 @@ se = { border = "forest" }      # across: hillcrest, hollin_wood
 ne = { border = "forest" }      # across: hillcrest_downs_west
 sw = { border = "forest" }      # across: greyspine_north
 
-[[area]]
+[[area]]                        # Crownwood
 outline = [[110.9, 115.3], [138.2, 85.8], [145, 75], [146, 66.6], [142.8, 58.8], [136.5, 52.2], [128.2, 47.6], [119, 45.6], [110, 47], [99.5, 53.2], [72.1, 77.2], [48.2, 104.6], [42, 115], [40.4, 123.8], [42.1, 132.5], [46.5, 140.3], [52.9, 146.1], [60.6, 149], [69, 148], [80.1, 141.4]]
 ground = "forest_floor"
 scatter = "pine_wood"
@@ -131,35 +131,169 @@ scatter = "clearing"
 
 [[spawn]]                       # the wyvern, nesting on the crags under the Crowns
 kind = "wyvern"
-at = [11.8, 117.4]
+at = [28.5, 124.5]
 spread = 1
 
 [[spawn]]
 kind = "goat"
 count = 3
-at = [57.7, 147.4]
+at = [50.5, 141.9]
 spread = 4
 
 [[spawn]]
 kind = "brown_bear"
-at = [22.8, 95.8]
+at = [12.2, 96.7]
 spread = 1
 
 [[spawn]]
 kind = "red_deer_hind"
 count = 2
-at = [151.5, 111.7]
+at = [150.9, 111.5]
 spread = 3
 
 [[spawn]]
 kind = "hobgoblin"
 count = 2
-at = [105.9, 8.4]
+at = [90.9, 10.4]
 spread = 2
 pack = "downs_hobs"
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [8.3, 80.6]
+at = [10.6, 113.2]
 spread = 6
+
+[[spawn]]
+kind = "goat"
+count = 3
+at = [36.2, 136.6]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [125.4, 149.3]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [151.2, 18.6]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [117.2, 42.9]
+spread = 10
+
+[[spawn]]
+kind = "skunk"
+at = [70.5, 79.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [40.5, 37.5]
+spread = 10
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [93.5, 121.5]
+spread = 4
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [116.5, 86.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [82.5, 45.5]
+spread = 8
+
+[[spawn]]
+kind = "hobgoblin"
+count = 2
+at = [59.5, 110.5]
+spread = 2
+pack = "crowns_east_fill5"
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [39.5, 69.5]
+spread = 2.5
+pack = "crowns_east_fill6"
+
+[[spawn]]
+kind = "brown_bear"
+at = [142.5, 69.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [16.5, 16.5]
+spread = 1
+
+[[spawn]]
+kind = "adder"
+at = [61.5, 16.5]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [120.5, 15.5]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [123.5, 123.5]
+spread = 1
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [14.5, 49.5]
+spread = 4
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [78.5, 145.5]
+spread = 3
+pack = "crowns_east_fill13"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [79.7, 146.3]
+spread = 2
+pack = "crowns_east_fill13"
+
+[[spawn]]
+kind = "wild_boar"
+count = 2
+at = [95.5, 69.5]
+spread = 3
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [146.5, 36.5]
+spread = 3
+pack = "crowns_east_fill15"
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [91.5, 95.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [104.5, 147.5]
+spread = 8

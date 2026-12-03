@@ -18,7 +18,7 @@ export const dunstan: PersonDef = {
     { from: 22, at: "int_ash_dunstan/dunstan_bed", sleep: true },
   ],
   asleep: ["...hold the ford... hold..."],
-  gifts: { love: ["mead", "kettle_hat"], like: ["@drink", "@weapons"], dislike: ["@flowers"], hint: "mead, and an old soldier's hat." },
+  gifts: { love: ["flask_of_mead", "kettle_hat"], like: ["@drink", "@weapons"], dislike: ["@flowers"], hint: "mead, and an old soldier's hat." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

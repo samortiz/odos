@@ -1,19 +1,21 @@
-# Badger sett: a broad bank with two or three mouths and great heaps of spoil. Badgers keep
-# to it by day (src/defs.ts, den).
+# Grass den: a hole in a low grassy hummock, overgrown and drooping over its mouth, so it reads
+# as a tussock from a few steps off. Hares, foxes, badgers and skunks in open country go to
+# ground here (src/defs.ts, DENS: grass).
 generator = "burrow"
 
 [materials]
-earth = "root_earth"
+earth = "grass"
 hole = "cave_dark"
-spoil = "dirt"
+spoil = "soil"
 roots = "oak_bark"
 grass = "grass"
 
 [params]
-width = [2.2, 2.7]
-height = [0.42, 0.55]
-mouth = [0.36, 0.44]
-mouths = [2, 3]
-spoil = [1.1, 1.5]
-roots = [2, 4]
-tufts = [3, 6]
+width = [0.8, 1.05]
+height = [0.18, 0.24]
+mouth = [0.24, 0.3]
+mouths = 1
+spoil = [0.15, 0.25]
+roots = 0
+tufts = 0
+cover = [14, 20]

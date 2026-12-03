@@ -16,7 +16,7 @@ export const hugh: PersonDef = {
     { from: 21, at: "int_gull_hugh/hugh_bed", sleep: true },
   ],
   asleep: ["...more oak... the smoke wants oak..."],
-  gifts: { love: ["dish_roast", "firewood"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "oak for his smoke-fires; firewood, always. And herb-roast meat off the fire." },
+  gifts: { love: ["herb_roast_meat", "firewood"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "oak for his smoke-fires; firewood, always. And herb-roast meat off the fire." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

@@ -8,7 +8,7 @@ import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
 
 const INN: InnTerms = {
-  at: "bar", ale: 2, supper: 7, bed: 6,
+  at: "bar", ale: 2, supper: 14, bed: 6,
   say: {
     ale: [{ if: { talks: 4 }, text: "Same again? You'll be a regular, and I'll have to be civil." }, "Aldermouth ale, and dearer than a village's: it's a city. Worth it."],
     supper: [{ if: { opinion: 30 }, text: "Petronel's roast, with the good bread. On the house's best plate, for you." }, "A city supper: roast, bread, a cup of wine off Hugo's ships."],
@@ -30,10 +30,10 @@ export const fulk: PersonDef = {
     name: "The Anchor",
     kinds: ["inn"],
     say: ["Bread, cheese, a pie, wine off the ships. City fare."],
-    sells: [{ item: "ale", price: 2 }, { item: "cider", price: 3 }, { item: "mead", price: 7 }, { item: "bread", price: 3 }, { item: "cheese", price: 4 }, { item: "meat_pie", price: 6 }, { item: "dried_meat", price: 4 }],
+    sells: [{ item: "jug_of_ale", price: 2 }, { item: "jug_of_cider", price: 3 }, { item: "flask_of_mead", price: 7 }, { item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese", price: 4 }, { item: "mutton_pie", price: 12 }, { item: "dried_meat", price: 10 }],
     buys: buys([...FISH.map((f) => f.id), "mutton", "pork", "beef", "venison"], 0.55).concat(buys(DISH_IDS, 0.7)),
   },
-  gifts: { love: ["mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead." },
+  gifts: { love: ["flask_of_mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -57,7 +57,7 @@ export const fulk: PersonDef = {
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },
-      work: { say: "Aethelstan the port-reeve wants the Pass opened. Wymar at the harbour watch wants the wyvern dead. Bartholomew the armourer is mad about the stone thing on the Crowns. And Aelfgifu at the tower has a job nobody's taken.", options: [{ text: "Something else.", goto: "hub" }] },
+      work: { say: "Aethelstan the mayor wants the Pass opened. Wymar at the harbour watch wants the wyvern dead. Bartholomew the armourer is mad about the stone thing on the Crowns. And Aelfgifu at the tower has a job nobody's taken.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

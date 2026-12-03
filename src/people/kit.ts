@@ -20,7 +20,7 @@ export const kit: PersonDef = {
   ],
   asleep: ["Zzz... Da, I did pump it... I did...", "Mmh. Is it a knight? ...Zzz."],
   gifts: {
-    love: ["dish_pudding", "bread", "cheese", "meat_pie"],
+    love: ["hedgerow_pudding", "loaf_of_bread", "wedge_of_cheese", "mutton_pie"],
     like: ["@food", "@trinkets"],
     dislike: ["@fish", "@meat"],
     refuse: ["@weapons", "@drink", "goblin_ear"],
@@ -52,7 +52,7 @@ export const kit: PersonDef = {
       },
       hub: {
         say: [
-          { if: { armed: true }, text: "Is that a real sword? Da could make a better one. He says." },
+          { if: { armed: true }, text: "Is that yours? Da could make a better one. He says." },
           { if: { at: "forge" }, text: "Can't talk long, I'm on the bellows. Da gets cross if the fire drops." },
           { if: { hour: [18, 24] }, text: "I'm s'posed to be in bed soon. I'm not tired. I'm never tired." },
           { if: { opinion: 30 }, text: "It's you! Hello! Hello!" },
@@ -63,13 +63,13 @@ export const kit: PersonDef = {
           { text: "What does your father like?", once: true, goto: "da" },
           { text: "When's the best time to talk to your da?", if: { met: true }, once: true, goto: "mood" },
           { text: "What's in the cave up the lane?", if: { notWorld: "cave_cleared" }, goto: "cave" },
-          { text: "Hungry? Here, have some bread.", if: { has: "bread" }, once: true, do: { take: "bread", opinion: 15, world: "fed_child" }, goto: "bread" },
+          { text: "Hungry? Here, have some bread.", if: { has: "loaf_of_bread" }, once: true, do: { take: "loaf_of_bread", opinion: 15, world: "fed_child" }, goto: "loaf_of_bread" },
           { text: "Off you go, then." },
         ],
       },
       da: {
         say: "Pie. Meat pie, from Maud's, when he's done at the anvil. And mead, but only at the Arms, 'cause he says mead at home is how Uncle Godric went soft. He hates goblin swords. He says they're only fit for nails.",
-        do: { tastes: { who: "osric", love: ["meat_pie", "mead"], dislike: ["rusty_falchion"] } },
+        do: { tastes: { who: "osric", love: ["mutton_pie", "flask_of_mead"], dislike: ["rusty_falchion"] } },
         options: [{ text: "Thanks, Kit.", goto: "hub" }],
       },
       mood: {
@@ -80,7 +80,7 @@ export const kit: PersonDef = {
         say: "Spiders! Big ones! Ned Carter went in and came out all white and now he doesn't talk. Tom went in too, and he came back without his da's horn. Annot cried. I'm not s'posed to know that.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
-      bread: {
+      loaf_of_bread: {
         say: "Thanks! It's all mine? Don't tell Da, he'll say I've had my dinner.",
         options: [{ text: "Off you go.", goto: "hub" }],
       },

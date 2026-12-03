@@ -21,34 +21,30 @@ yaw = 0
 [[place]]
 id = "brand_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1.15, 3.6]
 yaw = 0
 
 [[place]]
 id = "sabine_bed"
 asset = "prp_019"
-at = [1.15, 5.5]
+at = [1.15, 5.2]
 yaw = 0
 
 [[place]]                       # the girl's
 id = "elinor_bed"
 asset = "prp_019"
-at = [1.15, 7.1]
+at = [1.15, 6.8]
 yaw = 0
 
 [[place]]
 asset = "prp_017"
-at = [4.6, 2.6]
+at = [4.2, 2.6]
 yaw = 0
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 3.5]
+at = [4.2, 3.5]
 yaw = 0
-
-[[place]]                       # his chisels and mallets
-asset = "prp_024"
-at = [7.3, 0.7]
 
 [[place]]
 asset = "prp_022"
@@ -56,9 +52,10 @@ at = [3, 0.3]
 yaw = 90
 
 [[place]]
+id = "chest"
 asset = "prp_020"
 at = [5.6, 0.45]
-yaw = 90
+yaw = 270
 
 [[view]]
 name = "room"
@@ -71,12 +68,12 @@ label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
+at = [3.9, 3.9]
 face = "ne"
 label = "at the table"
 
 [[place]]                       # Sabine's mother Elgiva's, when she comes down from Hillcrest
 id = "elgiva_bed"
 asset = "prp_019"
-at = [6.85, 5.5]
-yaw = 0
+at = [6.9, 1.15]
+yaw = 270

@@ -14,6 +14,6 @@ export const peter: PersonDef = {
     { from: 19, at: "aldermouth/gate", doing: "watch", wander: 2, acts: ["talk"] },
   ],
   asleep: ["...all's well..."],
-  gifts: { love: ["dish_roast", "ale"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "an ale for the night watch, and herb-roast meat." },
+  gifts: { love: ["herb_roast_meat", "jug_of_ale"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "an ale for the night watch, and herb-roast meat." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Peter, the watch. The night watch. All's well. Mostly." }, "All's well."], options: [{ text: "Farewell." }] } } },
 };

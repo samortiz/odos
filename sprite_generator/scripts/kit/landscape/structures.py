@@ -12,7 +12,12 @@ front: "front" (+x), "back" (-x), "left" (-y) and "right" (+y).
 
 Door points go to model.meta["doors"] as (x, y, in_x, in_y): where a body stands to use the
 door, just outside it, and the direction that walks in (render coordinates; the export turns
-them into the game's).
+them into the game's). A building also records its solid parts as boxes (x0, y0, x1, y1) in
+model.meta["boxes"]: its walls on their plinth, and a boat on the stocks (a timber stack or
+crates are low enough to stand behind, and may lie outside the footprint, where the town's
+layout doesn't look for them). A design whose [structure] sets
+collide = "parts" blocks with those instead of its whole footprint, so a yard in front of
+its door can be walked.
 
 Roles
   building      wall, frame, stone, roof, door, window, wood, mortar, masonry, chimney
@@ -1079,11 +1084,21 @@ def building(model, p):
         sign(model, shell, item.get("wall", "front"), item.get("offset", 0.0), item["emblem"], rng)
     for item in p.get("awnings", []):
         awning(model, shell, item.get("wall", "front"), item.get("offset", 0.0), item.get("width", 2.0), rng)
+    # The solid parts, for a design that blocks with them (collide = "parts").
+    boxes = model.meta.setdefault("boxes", [])
+    boxes.append((-pw / 2, -pd / 2, pw / 2, pd / 2))
+    def part(at, t, n, along, across):
+        a = t * along + n * across
+        b = t * along - n * across
+        hx, hy = max(abs(a.x), abs(b.x)), max(abs(a.y), abs(b.y))
+        boxes.append((at.x - hx, at.y - hy, at.x + hx, at.y + hy))
     for item in p.get("dressing", []):
         n, t = WALLS[item["wall"]]
         base, _ = shell.plane(item["wall"], 0)
         spot = base + t * item.get("offset", 0.0) + n * item.get("out", 0.55)
         spot.z = 0
+        if item["type"] == "hull":
+            part(spot, t, n, 2.45, 0.8)     # 4.6 m long and its stem, 1.5 m in the beam
         if item["type"] == "crates":
             crates(model, spot, t, n, rng)
         elif item["type"] == "sacks":

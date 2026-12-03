@@ -21,7 +21,12 @@ export const ermengarde: PersonDef = {
     name: "Ermengarde's", kinds: ["healer"],
     say: [{ if: { opinion: 20 }, text: "For you, the good salve, at cost." }, "Bandages, salves, cures. Sit down if you're bleeding; not on that, on the chair."],
     markup: 1.2,
-    sells: [{ item: "linen_bandage" }, { item: "healing_draught" }, { item: "strong_healing_draught" }, { item: "great_healing_draught", opinion: 30 }, { item: "antidote" }, { item: "draught_vigour_1" }, { item: "draught_vigour_2", opinion: 10 }],
+    sells: [{ item: "linen_bandage" }, { item: "healing_potion" }, { item: "strong_healing_potion" }, { item: "great_healing_potion", opinion: 30 }, { item: "antidote" }, { item: "potion_vigour_1" }, { item: "potion_vigour_2", opinion: 10 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour" },
+      { item: "scroll_healing_circle", opinion: 10 }, { item: "scroll_aegis", opinion: 20 }, { item: "scroll_purity", opinion: 20 },
+      { item: "scroll_greater_mend", opinion: 30 }, { item: "scroll_renewal", opinion: 40 }, { item: "scroll_restoration", opinion: 60 },
+      { item: "willow_wand", opinion: 10 }, { item: "ring_of_mending", opinion: 25 }, { item: "amulet_of_vigour", opinion: 30 }],
     buys: [{ item: "spider_silk", each: 12 }, { item: "nettle_fibre", each: 3 }, ...buys(DRAUGHTS, 0.8)],
   },
   gifts: { love: ["spider_silk"], like: ["@herbs", "@drink"], dislike: ["@trophies"], hint: "spider silk; it makes the best stitches." },

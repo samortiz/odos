@@ -17,6 +17,6 @@ export const leofrun: PersonDef = {
     { from: 22, at: "int_charcoal_hut/leofrun_bed", sleep: true },
   ],
   asleep: ["...three days and three nights..."],
-  gifts: { love: ["dish_pottage", "@flowers"], like: ["@food", "@clothes"], dislike: ["charcoal"], hint: "flowers; anything clean. A green pottage, too." },
+  gifts: { love: ["green_pottage", "@flowers"], like: ["@food", "@clothes"], dislike: ["charcoal"], hint: "flowers; anything clean. A green pottage, too." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { at: "millbrook" }, text: "Charcoal for Osric. He never says thank you. He pays, though." }, { if: { met: false }, text: "Leofrun; Cynric's wife. I watch the clamps by day, he watches them by night. We meet at supper." }, "Yes?"], options: [{ text: "Farewell." }] } } },
 };

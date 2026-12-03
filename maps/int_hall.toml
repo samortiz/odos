@@ -21,12 +21,12 @@ to = "vale_03"
 place = "hall"
 
 [[door]]                        # the foot of the stair up to the chambers
-at = [0, 15.75]
+at = [0, 15.4]
 to = "int_hall_chambers"
 
-[[place]]                       # the stair: its foot in the west corner, rising along the wall to a landing at y 11.9
+[[place]]                       # the stair: its foot in the west corner, rising along the wall to a landing at y 11.5
 asset = "prp_124"
-at = [0.55, 13.55]
+at = [0.55, 13.2]
 yaw = 90
 
 # ---- the bar --------------------------------------------------------------------------------

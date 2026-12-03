@@ -59,7 +59,7 @@ def part_underbelly(beast, spec):
 
 
 
-@part("beast_tail", materials=['tip', 'rings'])
+@part("beast_tail", materials=['tip', 'rings', 'root'])
 def part_beast_tail(beast, spec):
     """A tail from the rump, bushy by default, with an optional tip colour. curl_deg bends it
     along its length (upward when positive, as a cat carries its tail), and rings bands it."""
@@ -75,8 +75,20 @@ def part_beast_tail(beast, spec):
         # it does not look stuck on. (A bushy tail's hair covers its own root.)
         root = max(thick * 1.6, 0.035)
         b.ball(base, tuple(axis * root * 0.5), (root, root * 1.6, root * 1.1), "skin", (-droop * 0.6, 0, 0))
+    if spec.get("drag"):
+        return _dragged_tail(beast, spec, base, length, thick, material)
     if spec.get("curl_deg"):
         return _curled_tail(beast, spec, base, length, thick, droop, material)
+    if spec.get("style") == "paddle":
+        # A beaver's: a short furred root, then a broad flat blade of scaly hide, flat to the
+        # ground. width is the blade's half width. The blade is held flat: it is marked like a
+        # dragged tail, so the motions only sweep it from side to side and never lift it.
+        width = spec.get("width", 0.07)
+        root_mat = spec.get("root", "skin")
+        b.ball(base, tuple(axis * length * 0.14), (thick * 1.6, length * 0.18, thick * 1.3), root_mat, (-droop, 0, 0))
+        b.ball(base, tuple(axis * length * 0.58), (width, length * 0.44, thick * 0.45), material, (-droop, 0, 0))
+        base["drag"] = 1
+        return
     b.ball(base, tuple(axis * length * 0.5), (thick, length * 0.52, thick * 1.1), material, (-droop, 0, 0))
     if spec.get("tip"):
         b.ball(base, tuple(axis * length * 0.86), (thick * 0.8, length * 0.2, thick * 0.85), spec["tip"],
@@ -104,6 +116,57 @@ def _curled_tail(beast, spec, base, length, thick, droop, material):
             mat = tip
         elif rings and i % 2 == 1:
             mat = rings
+        segment(b, base, tuple(point), tuple(nxt), r0, r1, mat)
+        b.ball(base, tuple(nxt), (r1, r1, r1), mat)
+        point = nxt
+    b.ball(base, (0, 0, 0), (thick * 1.1, thick * 1.1, thick * 1.1), material)
+
+
+def _dragged_tail(beast, spec, base, length, thick, material):
+    """A tail that slopes down from the rump to the ground and trails along it (a rat's, an
+    otter's): a chain of tapering segments at `droop_deg` below level, bending smoothly to lie
+    flat once it reaches the ground. If it is too short to reach at that slope it slopes more
+    steeply, straight down to touch. The joint is marked `drag`, so the motions only swish it
+    from side to side and never lift it."""
+    from kit.quadruped.head import segment
+    b, m = beast.b, beast.body
+    count = 10
+    # How far the tail's centre line must fall: from its root (on the spine, tail_base's
+    # height) to lying on the ground at its own thickness.
+    drop = m["spine_height"] + base.location.z - thick * 0.6
+    slope = math.radians(spec.get("droop_deg", 40))
+    bend = 0.3  # the share of the length over which it eases from the slope to the flat
+
+    def angles(slope, start):
+        out = []
+        for i in range(count):
+            t = (i + 0.5) / count
+            u = min(1.0, max(0.0, (t - start) / bend))
+            out.append(-slope * (1 - u * u * (3 - 2 * u)))
+        return out
+
+    def fall(a):
+        return -sum(math.sin(x) for x in a) * length / count
+
+    if fall(angles(slope, 1.0)) < drop:
+        # Too short to reach at this slope: straight, as steep as it must be to touch.
+        slope = math.asin(min(1.0, drop / length))
+        a = [-slope] * count
+    else:
+        lo, hi = 0.0, 1.0  # where the bend to the flat starts, found so the tip lies on the ground
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if fall(angles(slope, mid)) < drop else (lo, mid)
+        a = angles(slope, hi)
+    base["drag"] = 1
+    tip, rings = spec.get("tip"), spec.get("rings")
+    step = length / count
+    point = Vector((0, 0, 0))
+    for i in range(count):
+        nxt = point + Vector((0, math.cos(a[i]), math.sin(a[i]))) * step
+        r0 = thick * (1 - 0.6 * i / count)
+        r1 = thick * (1 - 0.6 * (i + 1) / count)
+        mat = tip if tip and i >= count - 2 else rings if rings and i % 2 == 1 else material
         segment(b, base, tuple(point), tuple(nxt), r0, r1, mat)
         b.ball(base, tuple(nxt), (r1, r1, r1), mat)
         point = nxt

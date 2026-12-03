@@ -13,10 +13,10 @@ export const eadric: PersonDef = {
     { from: 12, at: "int_hill_clothier/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "hillcrest/fulling", doing: "fulling", wander: 2, acts: ["work"] },
     { from: 18, at: "int_hill_inn/middle_table_b", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_hill_clothier/eadric_bed", sleep: true },
+    { from: 21, at: "int_hill_clothier_upper/eadric_bed", sleep: true },
   ],
   asleep: ["...tread it... tread it..."],
-  gifts: { love: ["ale"], like: ["@drink", "@food"], dislike: ["@clothes"], hint: "an ale at the end of a wet day." },
+  gifts: { love: ["jug_of_ale"], like: ["@drink", "@food"], dislike: ["@clothes"], hint: "an ale at the end of a wet day." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

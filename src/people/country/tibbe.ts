@@ -15,6 +15,6 @@ export const tibbe: PersonDef = {
     { from: 21, at: "int_holly_bush_chambers/tibbe_bed", sleep: true },
   ],
   asleep: ["...a stag... a twelve-pointer..."],
-  gifts: { love: ["dish_pudding", "hunting_bow"], like: ["@trophies", "@berries"], dislike: ["@flowers"], hint: "a bow, to be a forester. Hedgerow pudding." },
+  gifts: { love: ["hedgerow_pudding", "hunting_bow"], like: ["@trophies", "@berries"], dislike: ["@flowers"], hint: "a bow, to be a forester. Hedgerow pudding." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Tibbe. I'm going to be a forester, like Wybert. He let me hold his bow once." }, "More ale?"], options: [{ text: "Farewell." }] } } },
 };

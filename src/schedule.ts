@@ -61,13 +61,6 @@ export interface WorldIndex {
   places: Record<string, MapPlaces>;
 }
 
-/** The stop someone is at in an hour of the day (0 to 24). */
-export function stopAt(day: readonly Stop[], hour: number): Stop {
-  let now = day[day.length - 1];
-  for (const s of day) if (s.from <= hour) now = s;
-  return now;
-}
-
 /** The stop before this one (the last of the day before the first). */
 export function stopBefore(day: readonly Stop[], stop: Stop): Stop {
   const i = day.indexOf(stop);
@@ -85,6 +78,50 @@ export function placeOf(stop: Stop): { map: string; spot: string } {
 export interface Keeps {
   day?: Stop[];
   round?: Stop[][];
+  /** Their name: it seeds how early or late they keep each stop (`leeway`). */
+  name?: string;
+}
+
+/** How far, in hours, anyone keeps a stop early or late: up to a quarter of an hour either way,
+ *  so a town does not all walk to work, or leave the inn, on the stroke. Part of it is the
+ *  person's own habit (some are always a little early), the rest changes from day to day. */
+export const LEEWAY = 0.25;
+const HABIT = 0.1;
+
+function seedOf(name: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** A number in [-1, 1) from a seed and two more numbers, always the same for the same three. */
+function mix(seed: number, a: number, b: number): number {
+  let h = seed ^ Math.imul(a + 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  h ^= h >>> 16;
+  return ((h >>> 0) / 4294967296) * 2 - 1;
+}
+
+/** The hours someone actually starts each stop of a day on day number `n` (from the first
+ *  midnight): each stop's `from`, moved early or late by up to LEEWAY, still in order and
+ *  within the day. */
+export function startsOn(p: Keeps, day: readonly Stop[], n: number): number[] {
+  const seed = seedOf(p.name ?? "");
+  const habit = p.name ? mix(seed, -1, -1) * HABIT : 0;
+  const starts: number[] = [];
+  day.forEach((s, i) => {
+    const today = p.name ? mix(seed, n, i) * (LEEWAY - HABIT) : 0;
+    let h = s.from + habit + today;
+    // The night's first stop (from 0) and the stops either side keep their order.
+    if (s.from === 0) h = 0;
+    const prev = i > 0 ? starts[i - 1] : -1;
+    const next = i + 1 < day.length ? day[i + 1].from - LEEWAY : 24;
+    h = Math.max(h, prev + 0.01, s.from - LEEWAY, 0);
+    h = Math.min(h, Math.max(prev + 0.01, next - 0.01), 23.99);
+    starts.push(h);
+  });
+  return starts;
 }
 
 /** Every day someone keeps, in order (one, for those with a `day`; none for those without). */
@@ -108,19 +145,22 @@ export function roundDay(p: Keeps, clock: number): number {
   return n ? (((Math.floor(clock / 24)) % n) + n) % n : 0;
 }
 
+/** Which stop of a day is kept at an hour, by the hours it is actually started on day `n`; -1
+ *  before the first. */
+function indexOn(p: Keeps, day: readonly Stop[], n: number, hour: number): number {
+  const starts = startsOn(p, day, n);
+  let at = -1;
+  starts.forEach((h, i) => {
+    if (h <= hour) at = i;
+  });
+  return at;
+}
+
 /** Where someone is at a game clock (hours since the first midnight): today's stop, or, before
- *  today's first, the last of the day before. */
+ *  today's first, the last of the day before. Each stop starts a little early or late
+ *  (`startsOn`). */
 export function stopNow(p: Keeps, clock: number): Stop | null {
-  const days = daysOf(p);
-  if (!days.length) return null;
-  const i = roundDay(p, clock);
-  const today = days[i];
-  const hour = ((clock % 24) + 24) % 24;
-  if (hour < today[0].from) {
-    const before = days[(i - 1 + days.length) % days.length];
-    return before[before.length - 1];
-  }
-  return stopAt(today, hour);
+  return stopAndPrior(p, clock)?.stop ?? null;
 }
 
 /** The stop before this one in someone's days (the day before's last, before a day's first).
@@ -141,11 +181,13 @@ export function stopPrior(p: Keeps, stop: Stop, day?: number): Stop {
 export function stopAndPrior(p: Keeps, clock: number): { stop: Stop; prior: Stop } | null {
   const days = daysOf(p);
   if (!days.length) return null;
+  const n = Math.floor(clock / 24);
   const t = roundDay(p, clock);
   const hour = ((clock % 24) + 24) % 24;
-  const d = hour < days[t][0].from ? (t - 1 + days.length) % days.length : t;
+  const i = indexOn(p, days[t], n, hour);
+  const d = i < 0 ? (t - 1 + days.length) % days.length : t;
   const day = days[d];
-  const stop = d === t ? stopAt(day, hour) : day[day.length - 1];
+  const stop = i < 0 ? day[day.length - 1] : day[i];
   return { stop, prior: stopPrior(p, stop, d) };
 }
 

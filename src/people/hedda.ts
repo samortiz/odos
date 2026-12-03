@@ -43,7 +43,7 @@ export const hedda: PersonDef = {
     buys: buys(DYES),
   },
   gifts: {
-    love: ["spider_silk", "fleece", "prime_fleece", "wild_rose_petals"],
+    love: ["spider_silk", "sheepskin", "prime_sheepskin", "wild_rose_petals"],
     like: ["@food", "@hides", "@clothes", "@flowers"],
     dislike: ["@drink"],
     refuse: ["goblin_ear"],
@@ -64,7 +64,7 @@ export const hedda: PersonDef = {
       cold: { say: "Out of my house. Out!" },
       first: {
         say: [
-          { if: { at: "well" }, text: "You'd be the one walking about with a sword. I'm Hedda; I weave, in the cottage behind the reeve's. Did you want something, or only the water?" },
+          { if: { at: "well" }, text: "You'd be the one walking about with a sword. I'm Hedda; I weave, in the cottage behind the mayor's. Did you want something, or only the water?" },
           "Oh! The door was open, I suppose. You'd be the one walking about with a sword. I'm Hedda. Did you want something, or did you only come to drip on my floor?",
         ],
         options: [
@@ -87,7 +87,7 @@ export const hedda: PersonDef = {
         ],
         options: [
           { text: "It's true. He'll move it back.", if: { quest: ["stone", "hedda"] }, goto: "stone_thanks" },
-          { text: "I've a letter for you, from your sister Hilda.", if: { quest: ["hilda_letter", "hedda"], has: "hilda_letter" }, goto: "hilda_letter" },
+          { text: "I've a letter for you, from your sister Hilda.", if: { quest: ["hildas_letter", "hedda"], has: "hildas_letter" }, goto: "hildas_letter" },
           { text: "What's on the loom?", if: { not: "silk_told" }, goto: "loom" },
           {
             text: "I've brought spider silk.",
@@ -100,14 +100,14 @@ export const hedda: PersonDef = {
           { text: "Do you buy dye plants? (Trade)", shop: true },
           { text: "Which plants give a colour?", if: { at: "home" }, goto: "dyes" },
           { text: "Does a colour mean anything, besides the dye?", if: { opinion: 10 }, goto: "colours" },
-          { text: "Could you spare a bite to eat?", if: { opinion: 20 }, once: true, goto: "bread" },
+          { text: "Could you spare a bite to eat?", if: { opinion: 20 }, once: true, goto: "loaf_of_bread" },
           { text: "Who is the tunic on the peg for?", if: { opinion: 45 }, once: true, goto: "tunic" },
           { text: "Farewell." },
         ],
       },
-      hilda_letter: {
+      hildas_letter: {
         say: "From Hilda? Give it here. ...Three years. Three years, over a loom, and she writes that she's sorry first, the wretch, so I can't be. ...Tell her: come at Martinmas. Tell her I've kept the loom oiled, and it's hers to use while she's here. And tell her she spins too tight. No, don't tell her that.",
-        do: { take: "hilda_letter", quest: ["hilda_letter", "hilda"], opinion: 10, xp: 15 },
+        do: { take: "hildas_letter", quest: ["hildas_letter", "hilda"], opinion: 10, xp: 15 },
         options: [{ text: "I'll tell her.", goto: "hub" }],
       },
       loom: {
@@ -139,7 +139,7 @@ export const hedda: PersonDef = {
       },
       stone_thanks: {
         say: "He never! Two years I've been at him. Here, I baked this morning; take them, and come by whenever you like.",
-        do: { quest: ["stone", "done"], give: ["bread", 3], opinion: 20, xp: 15 },
+        do: { quest: ["stone", "done"], give: ["loaf_of_bread", 3], opinion: 20, xp: 15 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
       dyes: {
@@ -150,7 +150,7 @@ export const hedda: PersonDef = {
           "My mother's lore, and her mother's. Woad and madder you buy from the merchants, but the hedges give the rest, if you know which root and which bark. Thirty copper, and I'll tell you what I know.",
         ],
         options: [
-          { text: "Teach me (30 copper)", if: { skill: ["foraging", 4], skillUnder: ["foraging", 9], opinion: 10, coins: 30 }, do: { coins: -30, boost: ["foraging", 9], opinion: 3 }, goto: "lesson_dyes" },
+          { text: "Teach me", if: { skill: ["foraging", 4], skillUnder: ["foraging", 9], opinion: 10, coins: 30 }, do: { coins: -30, boost: ["foraging", 9], opinion: 3 }, goto: "lesson_dyes" },
           { text: "Something else.", goto: "hub" },
         ],
       },
@@ -158,9 +158,9 @@ export const hedda: PersonDef = {
         say: "Dock root and gorse for yellow; alder bark and iris root, boiled with a rusty nail, for black. Cornflowers for a blue that won't last, bilberries and elder for purple, heather for a green-gold. Oak galls make ink. Take the root in autumn, the bark in spring, and never more than the plant can spare. Bring me what you find.",
         options: [{ text: "Thank you, Hedda.", do: { opinion: 3 }, goto: "hub" }],
       },
-      bread: {
+      loaf_of_bread: {
         say: "Thin as a rake, you are. Here, take two. Don't tell Maud, she'd want paying.",
-        do: { give: ["bread", 2] },
+        do: { give: ["loaf_of_bread", 2] },
         options: [{ text: "Thank you, Hedda.", do: { opinion: 2 }, goto: "hub" }],
       },
       tunic: {

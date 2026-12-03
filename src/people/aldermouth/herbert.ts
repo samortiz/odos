@@ -4,7 +4,7 @@
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
 
-const MEAT = ["hare_meat", "fowl", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
+const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 
 export const herbert: PersonDef = {
@@ -17,17 +17,17 @@ export const herbert: PersonDef = {
     { from: 12, at: "int_ald_butcher/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ald_butcher/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_ald_inn/middle_table", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_ald_butcher/herbert_bed", sleep: true },
+    { from: 21, at: "int_ald_butcher_upper/herbert_bed", sleep: true },
   ],
   asleep: ["...the brisket... the brisket..."],
   shop: {
     name: "Herbert's", kinds: ["meat"],
     say: ["Field beef and good pork. And I'll take what you've hunted."],
     markup: 1.4,
-    sells: [{ item: "beef" }, { item: "pork" }, { item: "mutton" }, { item: "fowl" }, { item: "dried_meat" }],
+    sells: [{ item: "beef" }, { item: "pork" }, { item: "mutton" }, { item: "dressed_fowl" }, { item: "dried_meat" }],
     buys: buys(graded(MEAT), 1),
   },
-  gifts: { love: ["dish_roast", "prime_beef", "prime_bear_meat"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "a prime cut, or herb-roast meat." },
+  gifts: { love: ["herb_roast_meat", "prime_beef", "prime_bear_meat"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "a prime cut, or herb-roast meat." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

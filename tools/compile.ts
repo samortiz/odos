@@ -11,13 +11,16 @@
 // maps.mjs to write.
 
 import { DEFS } from "../src/defs";
-import { ITEMS, WATERS, type Waters } from "../src/rpg";
+import { CHEST_CONTENTS, FISH, ITEMS, WATERS, WOOD, type Waters } from "../src/rpg";
 import { PEOPLE, checkPeople } from "../src/people";
-import { checkPlants } from "../src/forage";
-import { checkRecipes } from "../src/recipes";
+import { PLANTS, checkPlants } from "../src/forage";
+import { checkRecipes, isIngredient, teachRecipe } from "../src/recipes";
+import { DISHES, VIRTUE_IDS } from "../src/dishes";
+import { QUESTS } from "../src/quests";
 import { type WorldIndex, checkDays, keepsDays } from "../src/schedule";
 import { census } from "./census";
-import { worldToScreen } from "../src/iso";
+import { checkQuestPlaces } from "../src/questmarks";
+import { type Vec2, worldToScreen } from "../src/iso";
 import { baseVariants, loadLandscape, type Landscape } from "../src/landscape";
 import { GameMap, fbm, mulberry32, valueNoise } from "../src/map";
 import {
@@ -25,6 +28,7 @@ import {
   BAND_BEHIND,
   BORDER_KINDS,
   MASSIF,
+  PASS_CLEAR,
   type CompiledMap,
   type Deck,
   type Door,
@@ -35,6 +39,7 @@ import {
   EDGES,
   type Edge,
   type EdgeInfo,
+  AMBUSH_MOUTH,
   GROUND_SWATCHES,
   type Pt,
   bandLine,
@@ -43,11 +48,12 @@ import {
   fromEdge,
   insidePolygon,
   nearest,
+  rangeDepth,
   segmentDistance,
   smooth,
   smoothClosed,
 } from "../src/mapdata";
-import { type Prop, type WorldBox, doorPoints, footprintBox, placeProps } from "../src/props";
+import { type Prop, type WorldBox, collisionShape, doorPoints, footprintBox, placeProps } from "../src/props";
 import { EDGE_REACH, type Placed, type ScatterRules, resolveRules, scatter } from "../src/scatter";
 import { Terrain } from "../src/terrain";
 
@@ -148,11 +154,13 @@ interface MapSrc {
   /** person: who this is, for talking (src/people/); one body only. wander: how far each
    *  strays from where it was put (0: stays put, as behind a bar); acts: what each does
    *  when it stops (["talk"] for folk gathered over their ale). */
-  spawn?: { kind: string; count?: number; at: Pt; spread?: number; variant?: string; person?: string; wander?: number; acts?: string[]; den?: string; pack?: string; active?: string; vanishes?: boolean }[];
+  spawn?: { kind: string; count?: number; at: Pt; spread?: number; variant?: string; person?: string; wander?: number; acts?: string[]; den?: string; pack?: string; active?: string; vanishes?: boolean; after?: string }[];
   view?: { name: string; at: Pt }[];
   /** Named spots people's days refer to ("vale_03/forge", src/people/): where they work,
    *  sit or stand. A placed prop with an `id` is a spot too (a bed to sleep in). */
   spot?: { name: string; at: Pt; face?: string; label?: string }[];
+  /** An ambush (mapdata.ts, Ambush): a sentry at a spot, and foes from cave mouths. */
+  ambush?: { id: string; sentry: string; at: string; from: string[]; foes: { kind: string; count?: number }[] }[];
 }
 /** A placed prop or structure. Structures: `at` is the footprint's north corner (smallest x
  *  and y; for one facing s, the north corner of the box around its turned footprint) and
@@ -562,6 +570,7 @@ function compileMap(
       ...(s.pack ? { pack: s.pack } : {}),
       ...(s.active ? { active: s.active as "day" } : {}),
       ...(s.vanishes ? { vanishes: true } : {}),
+      ...(s.after ? { after: s.after } : {}),
     })),
     start,
   };
@@ -631,8 +640,13 @@ function compileMap(
           }
         }
         // The inner edge of the band, where open ground meets it, has its own rule (dense
-        // bushes or boulders), so the boundary is lined with something solid.
-        const open = [1.25, 2.5].some((r) =>
+        // bushes or boulders), so the boundary is lined with something solid; a range's a
+        // little deeper, behind its wall. The rest of a range's blocked ground has its own
+        // rule too (<rule>_massif: packed with peaks and boulders, so no bare scree shows).
+        const massif = blockedHere === MASSIF;
+        if (massif && rule && rules[`${rule}_massif`]) rule = `${rule}_massif`;
+        const base = massif && rule?.endsWith("_massif") ? rule.slice(0, -"_massif".length) : rule;
+        const open = (massif ? [1.25, 2.5, 4] : [1.25, 2.5]).some((r) =>
           [[r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]].some(
             ([dx, dy]) => {
               const qx = x + dx;
@@ -641,7 +655,7 @@ function compileMap(
             },
           ),
         );
-        if (open && rule && rules[`${rule}_edge`]) rule = `${rule}_edge`;
+        if (open && base && rules[`${base}_edge`]) rule = `${base}_edge`;
       }
       ruleGrid[j * rn + i] = ruleIndex(rule);
     }
@@ -700,6 +714,7 @@ function compileMap(
     }
   }
   if (!interior) placed.push(...layBorderWalls(edges, size, src.seed, landscape, bare, keepOut, where, errors));
+  if (!interior) placed.push(...layRangeWalls(data, src.seed, landscape, bare, keepOut, where, errors));
   for (const r of roads) if (r.milestones) placed.push(...layMilestones(r, size, landscape, bare, `${where}: road`, errors));
   for (const f of src.fence ?? []) placed.push(...layFence(f.from, f.to, landscape, `${where}: fence ${JSON.stringify(f.from)}`, errors));
   if (interior) placed.push(...layWalls(floor, src.walls, landscape, where, errors));
@@ -758,12 +773,23 @@ function compileMap(
 
   const map = new GameMap(data, fields);
   const props = placeProps(map, landscape, data);
+  // Every building's door can be walked up to: open ground straight out in front of it.
+  for (const d of placeDoors) {
+    if (!d.to) continue;
+    const blocked = [0.7, 1.4, 2.2].find((k) => !map.isClear(d.x - d.in.x * k, d.y - d.in.y * k, 0.3));
+    if (blocked !== undefined) {
+      const at = [Math.round((d.x - d.in.x * blocked) * 10) / 10, Math.round((d.y - d.in.y * blocked) * 10) / 10];
+      warnings.push(`${where}: the door of ${d.id ?? d.to} is blocked ${blocked} m out in front, at ${JSON.stringify(at)}`);
+    }
+  }
   if (input.world.start.map === id && !map.isClear(start[0], start[1], 0.4)) {
     errors.push(`${where}: the start ${JSON.stringify(start)} is not clear ground`);
   }
   if (!interior) {
     const leak = wallLeak(map, start);
     if (leak) errors.push(`${where}: the border wall has an opening near ${JSON.stringify(leak)}: a body can get behind it`);
+    const range = rangeLeak(map, data);
+    if (range) warnings.push(`${where}: a mountain range's wall has an opening near ${JSON.stringify(range)}: a body can get behind it`);
   }
   for (const s of data.spawns) {
     const near = map.nearestClear({ x: s.at[0], y: s.at[1] }, 0.5);
@@ -773,7 +799,63 @@ function compileMap(
     const near = map.nearestClear({ x: sp.at[0], y: sp.at[1] }, 0.35);
     if (Math.hypot(near.x - sp.at[0], near.y - sp.at[1]) > 1.5) warnings.push(`${where}: spot ${sp.name} at ${JSON.stringify(sp.at)} is not near clear ground`);
   }
+  if (interior) checkRoom(where, map, props, data, start, errors, warnings);
+  checkAmbushes(where, src.ambush ?? [], data, map, placeDoors, errors);
   return { data, map, props, placeDoors, exits, roadCrossings };
+}
+
+/** Furniture that stands against a wall with its back to it, and the yaw-0 side its back is on
+ *  (a bed's head, a hearth's chimney breast): at yaw 0 the back is toward -x, at 270 toward -y. */
+const BACK_TO_WALL = new Set(["Bed", "Hearth"]);
+/** Furniture with a front that must face into the room (a chest's lock, a hearth's fire, a bed's
+ *  open side): the yaw-90 variants turn it to the far wall. */
+const FACES_ROOM = new Set(["Bed", "Chest", "Hearth"]);
+
+/**
+ * A room that works: furniture does not stand in a wall or in other furniture, a bed's head and a
+ * hearth's back are to a wall with its front to the room, every chest opens (it has an id), and a
+ * body can walk from the way in to every spot, bed and door.
+ */
+function checkRoom(where: string, map: GameMap, props: Prop[], data: CompiledMap, start: Pt, errors: string[], warnings: string[]) {
+  const name = (p: Prop) => p.asset.meta.name;
+  const label = (p: Prop) => `${p.id ?? name(p).toLowerCase()} at [${Math.round(p.pos.x * 100) / 100}, ${Math.round(p.pos.y * 100) / 100}]`;
+  const boxOf = (p: Prop) => {
+    const s = collisionShape(p.asset, p.variant, p.pos);
+    return s?.kind === "box" ? s.box : null;
+  };
+  const walls = props.filter((p) => /Wall$/.test(name(p))).map(boxOf).filter((b): b is WorldBox => !!b);
+  const things = props.filter((p) => !/Wall$/.test(name(p)) && boxOf(p));
+  const overlap = (a: WorldBox, b: WorldBox, by = 0.05) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > by && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > by;
+  for (let i = 0; i < things.length; i++) {
+    const a = boxOf(things[i])!;
+    if (walls.some((w) => overlap(a, w)) || a.x0 < -0.05 || a.y0 < -0.05 || a.x1 > data.size + 0.05 || a.y1 > data.size + 0.05) {
+      errors.push(`${where}: ${label(things[i])} stands in a wall`);
+    }
+    for (let j = i + 1; j < things.length; j++) {
+      if (overlap(a, boxOf(things[j])!)) errors.push(`${where}: ${label(things[i])} and ${label(things[j])} stand in each other`);
+    }
+  }
+  for (const p of things) {
+    const yaw = Math.round(p.variant.yaw);
+    if (FACES_ROOM.has(name(p)) && yaw === 90) errors.push(`${where}: ${label(p)} faces the wall: turn it to yaw 270`);
+    if (name(p) === "Chest" && !p.id) errors.push(`${where}: ${label(p)} has no id, so it cannot be opened`);
+    if (BACK_TO_WALL.has(name(p)) && (yaw === 0 || yaw === 270)) {
+      const b = boxOf(p)!;
+      const back = yaw === 0 ? b.x0 : b.y0;
+      const face = Math.max(0, ...walls.filter((w) => (yaw === 0 ? w.x1 <= b.x0 + 0.05 && w.y0 < b.y1 && w.y1 > b.y0 : w.y1 <= b.y0 + 0.05 && w.x0 < b.x1 && w.x1 > b.x0)).map((w) => (yaw === 0 ? w.x1 : w.y1)));
+      if (back - face > 0.3) warnings.push(`${where}: ${label(p)} stands ${Math.round((back - face) * 10) / 10} m out from the wall behind it`);
+    }
+  }
+  // Walking: from the way in to every spot, every named thing (a bed, a chest) and every door.
+  const from = map.nearestClear({ x: start[0], y: start[1] }, 0.3);
+  const goals: [string, Vec2][] = [
+    ...Object.entries(data.spots).map(([n, at]) => [`spot ${n}`, { x: at[0], y: at[1] }] as [string, Vec2]),
+    ...data.doors.map((d) => [`the door to ${d.to}`, { x: d.x - d.inX * 0.6, y: d.y - d.inY * 0.6 }] as [string, Vec2]),
+  ];
+  for (const [what, at] of goals) {
+    const to = map.nearestClear(at, 0.3);
+    if (Math.hypot(to.x - at.x, to.y - at.y) > 1.6 || !map.findPath(from, to, 0.3)) warnings.push(`${where}: no way from the door to ${what} at [${Math.round(at.x * 10) / 10}, ${Math.round(at.y * 10) / 10}]`);
+  }
 }
 
 interface PlaceDoor {
@@ -911,6 +993,53 @@ function wallLeak(map: GameMap, start: Pt): Pt | null {
   return null;
 }
 
+/** Where a body on a range's open foot can get behind its wall (more than a metre past its
+ *  line, off the passes), or null if the walls hold. A flood fill over all the open ground in
+ *  front of every wall, as wallLeak. */
+function rangeLeak(map: GameMap, data: CompiledMap): Pt | null {
+  const depth = rangeDepth(data);
+  if (!depth) return null;
+  const step = 0.25;
+  const r = 0.27;
+  const n = Math.round(map.size / step);
+  const seen = new Uint8Array(n * n);
+  const queue: number[] = [];
+  const pass = (x: number, y: number) =>
+    data.roads.some((rd) => rd.points.some((p, k) => k > 0 && segmentDistance(x, y, rd.points[k - 1], p).d < rd.width / 2 + PASS_CLEAR + 1));
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * step;
+      const y = (j + 0.5) * step;
+      const d = depth(x, y);
+      // Seeds: open ground on a range's foot, a little in front of the wall.
+      if (d > -3 && d < -1.5 && !map.inBand(x, y) && map.isClear(x, y, r, false)) {
+        seen[j * n + i] = 1;
+        queue.push(j * n + i);
+      }
+    }
+  }
+  for (let q = 0; q < queue.length; q++) {
+    const k = queue[q];
+    const i = k % n;
+    const j = (k - i) / n;
+    const x = (i + 0.5) * step;
+    const y = (j + 0.5) * step;
+    if (depth(x, y) > 1 && !pass(x, y)) return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ni = i + di;
+      const nj = j + dj;
+      if (ni < 0 || nj < 0 || ni >= n || nj >= n || seen[nj * n + ni]) continue;
+      seen[nj * n + ni] = 1;
+      // Only props and deep water stop it: the blocked field behind the wall is ignored.
+      // Nor does it go into a border band: that is behind the rim's own wall (wallLeak).
+      const qx = (ni + 0.5) * step;
+      const qy = (nj + 0.5) * step;
+      if (!map.inBand(qx, qy) && map.isClear(qx, qy, r, false)) queue.push(nj * n + ni);
+    }
+  }
+  return null;
+}
+
 /** What each kind of border's wall is made of: solid props and how often each comes up.
  *  Every one blocks with a circle, so the chain's spacing can be worked out from the radii. */
 const WALL_ITEMS: Record<(typeof BORDER_KINDS)[number], [string, number][]> = {
@@ -1040,6 +1169,146 @@ function layBorderWalls(
       }
     }
   });
+  return out;
+}
+
+/** What a mountain range's wall is made of (see layRangeWalls): boulders, mostly, with
+ *  juniper, gorse and a young pine among them. Every one blocks with a circle. */
+const RANGE_WALL_ITEMS: [string, number][] = [["prp_003", 7], ["prp_076", 1.6], ["prp_073", 0.8], ["prp_055", 0.5], ["prp_030", 0.25]];
+
+/**
+ * The wall at a mountain range's foot: a chain of solid props (boulders, mountain shrubs)
+ * along its wall line (rangeDepth: about RANGE_REACH in from the open ground), whose circles
+ * leave no opening a body could pass. In front of it the range's scree is open ground, among
+ * the first fells; behind it the range is blocked. It breaks for the passes (the roads through
+ * the range), for water too deep to wade, and for buildings.
+ */
+function layRangeWalls(
+  data: CompiledMap,
+  seed: number,
+  landscape: Landscape,
+  map: GameMap,
+  keepOut: WorldBox[],
+  where: string,
+  errors: string[],
+): Placed[] {
+  const depth = rangeDepth(data);
+  if (!depth) return [];
+  const items = RANGE_WALL_ITEMS.filter(([id]) => {
+    const ok = !!landscape.assets[id]?.meta.collision_radius;
+    if (!ok) errors.push(`${where}: range wall needs the solid asset ${id}`);
+    return ok;
+  });
+  if (!items.length) return [];
+  const total = items.reduce((t, [, w]) => t + w, 0);
+  const rng = mulberry32(seed * 37 + 4241);
+  const pick = () => {
+    let r = rng() * total;
+    for (const [id, w] of items) if ((r -= w) <= 0) return id;
+    return items[items.length - 1][0];
+  };
+  // The wall line: where depth() crosses 0, by marching squares at a quarter metre, the
+  // segments then joined end to end into lines.
+  const size = data.size;
+  const h = 0.25;
+  const n = Math.round(size / h) + 1;
+  const v = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) v[j * n + i] = depth(i * h, j * h);
+  const key = (p: Pt) => `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)}`;
+  const ends = new Map<string, number[]>();
+  const segs: [Pt, Pt][] = [];
+  const cross = (i0: number, j0: number, i1: number, j1: number): Pt => {
+    const a = v[j0 * n + i0];
+    const b = v[j1 * n + i1];
+    const t = a === b ? 0.5 : a / (a - b);
+    return [(i0 + (i1 - i0) * t) * h, (j0 + (j1 - j0) * t) * h];
+  };
+  for (let j = 0; j < n - 1; j++) {
+    for (let i = 0; i < n - 1; i++) {
+      // Corners: 0 (i, j), 1 (i+1, j), 2 (i+1, j+1), 3 (i, j+1); edges between them.
+      const c = [v[j * n + i], v[j * n + i + 1], v[(j + 1) * n + i + 1], v[(j + 1) * n + i]];
+      const pts: Pt[] = [];
+      const corner = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+      for (let e = 0; e < 4; e++) {
+        const a = c[e];
+        const b = c[(e + 1) % 4];
+        if ((a > 0) !== (b > 0)) pts.push(cross(corner[e][0], corner[e][1], corner[(e + 1) % 4][0], corner[(e + 1) % 4][1]));
+      }
+      // Two crossings: one segment; four (a saddle): pair them as they come.
+      for (let q = 0; q + 1 < pts.length; q += 2) {
+        const s = segs.push([pts[q], pts[q + 1]]) - 1;
+        for (const p of [pts[q], pts[q + 1]]) {
+          const k = key(p);
+          if (!ends.has(k)) ends.set(k, []);
+          ends.get(k)!.push(s);
+        }
+      }
+    }
+  }
+  const used = new Uint8Array(segs.length);
+  const lines: Pt[][] = [];
+  for (let s0 = 0; s0 < segs.length; s0++) {
+    if (used[s0]) continue;
+    used[s0] = 1;
+    const line: Pt[] = [segs[s0][0], segs[s0][1]];
+    // Grow from both ends.
+    for (const back of [false, true]) {
+      for (;;) {
+        const tip = back ? line[0] : line[line.length - 1];
+        const next = (ends.get(key(tip)) ?? []).find((s) => !used[s]);
+        if (next === undefined) break;
+        used[next] = 1;
+        const [a, b] = segs[next];
+        const far = key(a) === key(tip) ? b : a;
+        if (back) line.unshift(far);
+        else line.push(far);
+      }
+    }
+    lines.push(line);
+  }
+  // Where the wall gives way: a pass (a road through the range), deep water, a building.
+  const roads = data.roads;
+  const open = (x: number, y: number, r: number) =>
+    roads.some((rd) => rd.points.some((p, k) => k > 0 && segmentDistance(x, y, rd.points[k - 1], p).d < rd.width / 2 + PASS_CLEAR + r)) ||
+    (map.depthAt(x, y) >= 0.5 && !map.onDeck(x, y)) ||
+    keepOut.some((b) => x > b.x0 - r && x < b.x1 + r && y > b.y0 - r && y < b.y1 + r);
+  const out: Placed[] = [];
+  for (const line of lines) {
+    // Resampled every 10 cm, then props set down where each just meets the one before.
+    const path: Pt[] = [];
+    for (let k = 1; k < line.length; k++) {
+      const [ax, ay] = line[k - 1];
+      const [bx, by] = line[k];
+      const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.1));
+      for (let t = 0; t < steps; t++) path.push([ax + ((bx - ax) * t) / steps, ay + ((by - ay) * t) / steps]);
+    }
+    path.push(line[line.length - 1]);
+    let prev: { x: number; y: number; r: number } | null = null;
+    let next = pick();
+    let gap = WALL_GAP[0] + rng() * (WALL_GAP[1] - WALL_GAP[0]);
+    for (const [x, y] of path) {
+      if (map.waterAt(x, y) < 0.6 && landscape.assets[WALL_STONE]) next = WALL_STONE;
+      const r = landscape.assets[next].meta.collision_radius!;
+      if (prev && Math.hypot(x - prev.x, y - prev.y) < prev.r + r + gap) continue;
+      if (open(x, y, r)) {
+        prev = null;
+        continue;
+      }
+      const base = baseVariants(landscape.assets[next].meta);
+      out.push({ asset: next, variant: base[Math.floor(rng() * base.length)], x, y });
+      prev = { x, y, r };
+      next = pick();
+      gap = WALL_GAP[0] + rng() * (WALL_GAP[1] - WALL_GAP[0]);
+    }
+    // A wall that runs into the map's edge (the range goes on into the map across) ends with a
+    // stone on the edge itself, so nobody slips round its end.
+    const end = line[line.length - 1];
+    const onEdge = Math.min(end[0], end[1], size - end[0], size - end[1]) < h;
+    if (onEdge && prev && Math.hypot(end[0] - prev.x, end[1] - prev.y) > prev.r * 0.5 && !open(end[0], end[1], 0)) {
+      const base = baseVariants(landscape.assets[WALL_STONE].meta);
+      out.push({ asset: WALL_STONE, variant: base[Math.floor(rng() * base.length)], x: end[0], y: end[1] });
+    }
+  }
   return out;
 }
 
@@ -1228,6 +1497,43 @@ function checkDeck(map: GameMap, from: Pt, to: Pt, bridge: boolean, where: strin
   if (!bridge && b > -0.5) errors.push(`${where}: to must be out in the water`);
 }
 
+/** Each ambush's sentry and foes are monsters, its spot is a spot, and every cave mouth it
+ *  names is a placed structure with a door point from which the biggest of its foes can walk
+ *  to the spot. Adds them to the compiled map. */
+function checkAmbushes(where: string, src: NonNullable<MapSrc["ambush"]>, data: CompiledMap, map: GameMap, placeDoors: PlaceDoor[], errors: string[]) {
+  const ids = new Set<string>();
+  for (const a of src) {
+    const at = `${where}: ambush ${a.id}`;
+    if (ids.has(a.id)) errors.push(`${at}: two ambushes have this id`);
+    ids.add(a.id);
+    const foes = (a.foes ?? []).map((f) => ({ kind: f.kind, count: f.count ?? 1 }));
+    let radius = 0.3;
+    for (const kind of [a.sentry, ...foes.map((f) => f.kind)]) {
+      const def = DEFS[kind as keyof typeof DEFS];
+      if (!def || kind === "explorer") errors.push(`${at}: unknown kind ${JSON.stringify(kind)}`);
+      else if (def.animal) errors.push(`${at}: ${kind} is an animal; an ambush is of monsters`);
+      else radius = Math.max(radius, def.radius);
+    }
+    if (!foes.length) errors.push(`${at}: no foes`);
+    const spot = data.spots[a.at];
+    if (!spot) {
+      errors.push(`${at}: no spot ${JSON.stringify(a.at)}`);
+      continue;
+    }
+    if (!a.from?.length) errors.push(`${at}: no cave mouths (from)`);
+    for (const cave of a.from ?? []) {
+      const d = placeDoors.find((p) => p.id === cave);
+      if (!d) {
+        errors.push(`${at}: ${JSON.stringify(cave)} is no placed structure with a door point`);
+        continue;
+      }
+      const mouth = map.nearestClear({ x: d.x - d.in.x * AMBUSH_MOUTH, y: d.y - d.in.y * AMBUSH_MOUTH }, radius);
+      if (!map.findPath(mouth, { x: spot[0], y: spot[1] }, radius)) errors.push(`${at}: a ${radius} m body cannot walk from ${cave}'s mouth to ${a.at}`);
+    }
+    (data.ambushes ??= []).push({ id: a.id, sentry: a.sentry, at: a.at, from: a.from ?? [], foes });
+  }
+}
+
 /** The map painted small, with its exits, start, spawns and views marked. */
 function preview(terrain: Terrain, map: GameMap, data: CompiledMap, src: MapSrc, standing: Prop[]): HTMLCanvasElement {
   const { canvas, originX, originY } = terrain.overview(PREVIEW_STEP, standing);
@@ -1323,12 +1629,71 @@ function linkDoors(compiled: { id: string; data: CompiledMap; placeDoors: PlaceD
           continue;
         }
         door.arrive = [Math.round((pd.x - pd.in.x * 0.7) * 100) / 100, Math.round((pd.y - pd.in.y * 0.7) * 100) / 100];
+        // Out of the room the same way as out of the building: a door facing se (walked into
+        // toward -x) is left by the room's se side (x = size), one facing sw by its sw side. A
+        // building turned to face s may be left by either.
+        const fx = -pd.in.x;
+        const fy = -pd.in.y;
+        const turned = Math.abs(fx) > 0.3 && Math.abs(fy) > 0.3;
+        const agrees = turned ? (door.inX > 0 && fx > 0) || (door.inY > 0 && fy > 0) : Math.round(fx) === door.inX && Math.round(fy) === door.inY;
+        if (!agrees) {
+          const side = (x: number, y: number) => (x > 0.3 ? (y > 0.3 ? "s" : "se") : y > 0.3 ? "sw" : x < -0.3 ? "nw" : "ne");
+          errors.push(`map ${c.id}: its way out leaves by its ${side(door.inX, door.inY)} side, but ${exit.place}'s door in ${door.to} faces ${side(fx, fy)}: move the room's door to that side (or mirror the room)`);
+        }
       } else {
         if (!there.data.interior) errors.push(`map ${c.id}: a building door leads to ${door.to}, which is not an interior`);
         door.arrive = there.data.start;
         if (!there.exits.some((e) => e.door.to === c.id)) {
           errors.push(`map ${c.id}: interior ${door.to} has no way out back to ${c.id}`);
         }
+      }
+    }
+  }
+}
+
+/**
+ * Everything a pot or a quest wants can be had in the world: every ingredient, every thing a
+ * recipe someone teaches puts in the pot, and every thing a quest asks to be brought comes from
+ * a plant placed on some map, a tree to cut, a fish, or a creature spawned somewhere (butchered,
+ * skinned or dropped), or lies in a chest. A quest may also want what a shop sells, and a pot
+ * may take bought bread, cheese and smoked eel, but no recipe taught leans on them unless no
+ * other mix will do (`teachRecipe`).
+ */
+function checkGathered(maps: { props: Prop[]; spawns: { kind: string }[] }[], errors: string[]) {
+  const from = new Map<string, string>();
+  const has = (id: string, how: string) => from.has(id) || from.set(id, how);
+  const placed = new Set(maps.flatMap((m) => m.props.map((p) => p.asset.meta.name)));
+  for (const [name, p] of Object.entries(PLANTS)) if (placed.has(name)) for (const q of p.parts) has(q.item, `foraged from ${name}`);
+  for (const [name, w] of Object.entries(WOOD)) {
+    if (!placed.has(name)) continue;
+    has("firewood", `cut from ${name}`);
+    if (w.timber) has("sound_timber", `cut from ${name}`);
+    if (w.yew) has("yew_stave", `cut from ${name}`);
+  }
+  for (const f of FISH) for (const id of [f.id, `prime_${f.id}`]) has(id, "fished");
+  for (const kind of new Set(maps.flatMap((m) => m.spawns.map((s) => s.kind)))) {
+    const d = DEFS[kind as keyof typeof DEFS];
+    if (!d) continue;
+    if (d.carcass?.meat) for (const id of [d.carcass.meat[0], `prime_${d.carcass.meat[0]}`]) has(id, `butchered from ${kind}`);
+    if (d.carcass?.hide) for (const id of [d.carcass.hide, `prime_${d.carcass.hide}`]) has(id, `skinned from ${kind}`);
+    for (const [id] of d.loot?.items ?? []) has(id, `dropped by ${kind}`);
+  }
+  for (const items of Object.values(CHEST_CONTENTS)) for (const [id] of items) has(id, "in a chest");
+  const sold = new Set(Object.values(PEOPLE).flatMap((p) => p.shop?.sells.map((w) => w.item) ?? []));
+  const bought = new Set(["loaf_of_bread", "wedge_of_cheese", "smoked_eel"]);
+  for (const id of Object.keys(ITEMS)) {
+    if (isIngredient(id) && !from.has(id) && !(bought.has(id) && sold.has(id))) errors.push(`gathering: ${id} goes in a pot but cannot be gathered, fished, butchered, skinned or dropped anywhere`);
+  }
+  for (const [q, def] of Object.entries(QUESTS)) {
+    for (const [step, st] of Object.entries(def.steps)) {
+      if (st.bring && !from.has(st.bring[0]) && !sold.has(st.bring[0])) errors.push(`gathering: quest ${q}/${step} wants ${st.bring[0]}, which is found nowhere and sold by no one`);
+    }
+  }
+  for (let s = 1; s <= 40; s++) {
+    const seed = Math.imul(s, 2654435761) >>> 0;
+    for (const what of [...VIRTUE_IDS.map((v) => `potion_${v}`), ...Object.keys(DISHES)]) {
+      for (const id of teachRecipe(seed, what)?.items ?? []) {
+        if (!from.has(id) && !bought.has(id)) errors.push(`gathering: seed ${seed}: the ${what} recipe wants ${id}, which cannot be gathered`);
       }
     }
   }
@@ -1369,6 +1734,7 @@ async function compileAll(input: Input) {
     compiled.push({ id, src, ...compileMap(id, src, input, landscape, near[id] ?? {}, errors, warnings), ms: performance.now() - t0 });
   }
   linkDoors(compiled, errors);
+  checkGathered(compiled.map((c) => ({ props: c.props, spawns: c.data.spawns })), errors);
 
   for (const { id, src, data, map, props, ms } of compiled) {
     const t0 = performance.now() - ms;
@@ -1482,6 +1848,7 @@ async function compileAll(input: Input) {
     };
   }
   for (const e of checkDays(places)) errors.push(`people: ${e}`);
+  errors.push(...checkQuestPlaces(places));
   // The towns' census (src/towns.ts): houses with interiors, beds with sleepers, the shops each needs.
   const town = census(input.maps, landscape);
   errors.push(...town.errors);

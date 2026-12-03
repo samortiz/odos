@@ -67,9 +67,10 @@ asset = "prp_024"
 at = [7.3, 1.7]
 
 [[place]]
+id = "chest"
 asset = "prp_020"
 at = [2.9, 7.4]
-yaw = 90
+yaw = 270
 
 [[view]]
 name = "room"

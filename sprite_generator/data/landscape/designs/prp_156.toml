@@ -1,6 +1,6 @@
 # Signpost: a fingerpost where roads part, one arm for each way. Blocks at the post.
 # Arms at 0, 180 and 225 degrees: two along a road and one back up a path joining it
-# (the Meresend path meeting the Millbrook lane, vale_01). The map's yaw aims arm 0.
+# (the shore path meeting the Millbrook lane, vale_01). The map's yaw aims arm 0.
 generator = "signpost"
 collision_radius = 0.15
 

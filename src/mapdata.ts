@@ -23,8 +23,10 @@
 //            floor. Its inner edge wanders (bandLine), so the band is not a straight strip.
 //            What stops a body at a border is the wall of solid props the compiler lays
 //            along that line; the band lies just behind the wall, out of reach, and only
-//            backs it up. MASSIF inside an impassable area (a mountain range), except
-//            along its roads (its passes)
+//            backs it up. MASSIF deep inside an impassable area (a mountain range): its
+//            foot is open scree for RANGE_REACH or so (rangeLine), where the compiler lays a
+//            wall of boulders and mountain shrubs, and only behind that wall is the range
+//            blocked; and never along its roads (its passes)
 
 import type { Waters } from "./rpg";
 import { fbm } from "./noise";
@@ -91,6 +93,84 @@ export const MASSIF = BORDER_KINDS.length + 1;
 /** How far either side of a road an impassable area is left open, metres: a road through a
  *  range is its pass. */
 export const PASS_CLEAR = 2.5;
+/** How deep into a mountain range its foot is open scree, metres from the open ground
+ *  around it, wandering RANGE_WANDER either way: there the range's wall of boulders stands
+ *  (rangeDepth), and the range is blocked BAND_BEHIND behind it. */
+export const RANGE_REACH = 12;
+export const RANGE_WANDER = 2.5;
+/** How far past a map's edges a range's depth is measured, metres (more than the reach, so
+ *  maps either side of an edge agree where the wall stands). */
+const RANGE_MARGIN = 18;
+
+/**
+ * How far each point is behind a range's wall line (rangeLine), metres: negative on its open
+ * foot and outside, positive behind the wall, where the range is blocked. Depth is measured
+ * from the open ground nearest (not in any impassable area), past the map's edges too, so
+ * two maps sharing a range agree. Null for a map with no range.
+ */
+export function rangeDepth(m: CompiledMap): ((x: number, y: number) => number) | null {
+  const ranges = m.areas.filter((a) => a.impassable);
+  if (!ranges.length) return null;
+  const n = (m.size + 2 * RANGE_MARGIN) * RES + 1;
+  const far = 1e6;
+  const d = new Float32Array(n * n);
+  const scans = ranges.map((a) => new PolygonScan(a.outline));
+  for (let j = 0; j < n; j++) {
+    const y = j / RES - RANGE_MARGIN;
+    for (let i = 0; i < n; i++) {
+      const x = i / RES - RANGE_MARGIN;
+      d[j * n + i] = scans.some((s) => s.inside(x, y)) ? far : 0;
+    }
+  }
+  // Distance to open ground (chamfer, two passes), in samples.
+  const D = Math.SQRT2;
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const k = j * n + i;
+      let v = d[k];
+      if (!v) continue;
+      if (i > 0) v = Math.min(v, d[k - 1] + 1);
+      if (j > 0) {
+        v = Math.min(v, d[k - n] + 1);
+        if (i > 0) v = Math.min(v, d[k - n - 1] + D);
+        if (i < n - 1) v = Math.min(v, d[k - n + 1] + D);
+      }
+      d[k] = v;
+    }
+  }
+  for (let j = n - 1; j >= 0; j--) {
+    for (let i = n - 1; i >= 0; i--) {
+      const k = j * n + i;
+      let v = d[k];
+      if (!v) continue;
+      if (i < n - 1) v = Math.min(v, d[k + 1] + 1);
+      if (j < n - 1) {
+        v = Math.min(v, d[k + n] + 1);
+        if (i < n - 1) v = Math.min(v, d[k + n + 1] + D);
+        if (i > 0) v = Math.min(v, d[k + n - 1] + D);
+      }
+      d[k] = v;
+    }
+  }
+  return (x: number, y: number) => {
+    const fx = (x + RANGE_MARGIN) * RES;
+    const fy = (y + RANGE_MARGIN) * RES;
+    const i = Math.min(n - 2, Math.max(0, Math.floor(fx)));
+    const j = Math.min(n - 2, Math.max(0, Math.floor(fy)));
+    const tx = Math.min(1, Math.max(0, fx - i));
+    const ty = Math.min(1, Math.max(0, fy - j));
+    const k = j * n + i;
+    const depth = ((d[k] * (1 - tx) + d[k + 1] * tx) * (1 - ty) + (d[k + n] * (1 - tx) + d[k + n + 1] * tx) * ty) / RES;
+    return depth - rangeLine(x + (m.origin?.[0] ?? 0), y + (m.origin?.[1] ?? 0));
+  };
+}
+
+/** How deep into a range its wall stands at a world point (world metres, so maps either side
+ *  of an edge agree). */
+export function rangeLine(x: number, y: number): number {
+  // A slow wander, and a short jostle so the wall's stones don't lie on a smooth curve.
+  return RANGE_REACH + (fbm(x / 9, y / 9, 313, 2) - 0.5) * 2 * RANGE_WANDER + (fbm(x / 2.2, y / 2.2, 911, 1) - 0.5) * 1.6;
+}
 
 export interface EdgeInfo {
   /** The maps across this edge, each over its stretch of it (metres along the edge): one in a
@@ -185,8 +265,27 @@ export interface CompiledMap {
     /** Monsters: spawns naming the same pack run as one band, such as a chief and its
      *  warriors of other kinds (ai.ts, Pack). */
     pack?: string;
+    /** A world flag (talk.ts, People.world): the group is not there until it is set, such
+     *  as when a quest is finished. */
+    after?: string;
   }[];
+  /** Ambushes ([[ambush]]): a `sentry` posted at the spot `at`; once it has seen the player
+   *  (or been struck), the `foes` come out of the cave mouths `from` (placed structures with a
+   *  door point, by id) and fight as one band (game.ts, springAmbush). */
+  ambushes?: Ambush[];
   start: Pt;
+}
+
+/** How far out in front of a cave's door point an ambush's foes come out, metres. */
+export const AMBUSH_MOUTH = 1.2;
+
+/** An ambush (CompiledMap.ambushes). */
+export interface Ambush {
+  id: string;
+  sentry: string;
+  at: string;
+  from: string[];
+  foes: { kind: string; count: number }[];
 }
 
 /** What every water feature shares: the ground painted along its bank. */
@@ -197,7 +296,7 @@ export interface Banked {
   bankWidth: number;
   /** What kind of water it is to fish, and so which fish bite (FISH in rpg.ts). */
   fish?: Waters;
-  /** Its name, shown when the player starts fishing it ("Ashford Lake"). */
+  /** Its name, shown when the player starts fishing it ("Millbrook Lake"). */
   name?: string;
 }
 
@@ -487,14 +586,15 @@ export function buildFields(m: CompiledMap): Fields {
     }
   }
 
-  // Impassable areas (mountain ranges): blocked, but for a strip along every road through
-  // them, which is the pass.
-  if (m.areas.some((a) => a.impassable)) {
+  // Impassable areas (mountain ranges): blocked behind the wall at their foot (rangeDepth),
+  // but for a strip along every road through them, which is the pass.
+  const behind = rangeDepth(m);
+  if (behind) {
     for (const area of m.areas) {
       if (!area.impassable) continue;
       const scan = new PolygonScan(area.outline);
       eachSample(n, bounds(area.outline, 0), (k, x, y) => {
-        if (scan.inside(x, y)) blocked[k] = MASSIF;
+        if (!blocked[k] && scan.inside(x, y) && behind(x, y) > BAND_BEHIND) blocked[k] = MASSIF;
       });
     }
     for (const r of m.roads) {

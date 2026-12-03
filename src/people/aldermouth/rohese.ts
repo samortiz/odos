@@ -12,7 +12,7 @@ export const rohese: PersonDef = {
     { from: 6, at: "int_ald_apothecary/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 9, at: "aldermouth/market_c", doing: "market", wander: 3, acts: ["talk"] },
     { from: 11, at: "int_ald_apothecary/home", doing: "home", wander: 1, acts: ["work"] },
-    { from: 22, at: "int_ald_apothecary/rohese_bed", sleep: true },
+    { from: 22, at: "int_ald_apothecary_upper/rohese_bed", sleep: true },
   ],
   asleep: ["...two drams, Master, not three..."],
   gifts: { love: ["@herbs"], like: ["@flowers"], dislike: ["@drink"], hint: "herbs." },

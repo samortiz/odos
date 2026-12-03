@@ -6,47 +6,48 @@ size = 7
 seed = 6515
 floor = "floorboards"
 walls = "prp_014"
-start = [3.5, 5.6]
+start = [5.6, 3.5]
 
 [[door]]
-at = [3.5, 7]
+at = [7, 3.5]
 to = "hillcrest"
 place = "hill_tilda"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.9]
-yaw = 0
+at = [1.9, 0.85]
+yaw = 270
 
 [[place]]
 id = "tilda_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
-yaw = 0
+at = [3.6, 1.15]
+yaw = 270
 
 [[place]]
 asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
+at = [2.6, 4.6]
+yaw = 90
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
+at = [3.5, 4.6]
+yaw = 90
 
 [[place]]
 asset = "prp_025"
-at = [2.4, 1.6]
+at = [2.1, 2.4]
 
 [[place]]
 asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+at = [0.3, 3]
+yaw = 0
 
 [[place]]
+id = "chest"
 asset = "prp_020"
-at = [5.6, 0.45]
-yaw = 90
+at = [0.45, 5.6]
+yaw = 0
 
 [[view]]
 name = "room"
@@ -54,17 +55,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [4.6, 4.2]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [3.5, 4.2]
+face = "nw"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.4, 1.6]
-face = "se"
+at = [2.1, 2.4]
+face = "sw"
 label = "by her fire"

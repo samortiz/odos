@@ -14,7 +14,7 @@ export const haldor: PersonDef = {
     { from: 23, at: "int_gull_tavern/haldor_bed", sleep: true },
   ],
   asleep: ["...haul away... haul..."],
-  gifts: { love: ["dish_fish_stew", "fishing_rod"], like: ["@fish", "@drink"], dislike: ["@flowers"], hint: "fishing tackle; he'd rather be at sea. A fisherman's stew, for want of it." },
+  gifts: { love: ["fishermans_stew", "fishing_rod"], like: ["@fish", "@drink"], dislike: ["@flowers"], hint: "fishing tackle; he'd rather be at sea. A fisherman's stew, for want of it." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

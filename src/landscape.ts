@@ -45,6 +45,10 @@ export interface LandscapeAssetMeta {
     circles?: [number, number, number][];
     /** Chimney flues [x, y, height] in metres at yaw 0, where smoke rises from. */
     chimneys?: [number, number, number][];
+    /** What it blocks, when not its whole footprint: boxes [x0, y0, x1, y1] in metres from the
+     *  footprint's centre at yaw 0 (its walls, a boat on the stocks), so the ground between
+     *  them can be walked (a boatyard's yard, up to its door). It sorts by their front edges. */
+    boxes?: [number, number, number, number][];
   };
   /** Named states (a gate shut or open): whether each blocks movement. */
   states?: Record<string, { blocks_movement: boolean }>;
@@ -201,4 +205,80 @@ export function opaqueAt(asset: LandscapeAsset, v: VariantMeta, dx: number, dy: 
   const w = Math.floor(dy + v.anchor[1]);
   if (u < 0 || w < 0 || u >= v.w || w >= v.h) return false;
   return asset.alpha[(v.y + w) * asset.atlasWidth + v.x + u] > 0;
+}
+
+/** Where a standing tree can be clicked: a box round its trunk, in zoom-1 pixels from the
+ *  variant's anchor (`cx` its middle, `hw` half its width, `up` how far above the ground it
+ *  goes). Null when the whole sprite answers (a shrub, a stump, a log, a bare dead tree). */
+export interface TrunkBox {
+  cx: number;
+  hw: number;
+  up: number;
+}
+
+/** Sprites shorter than this (zoom-1 pixels) are shrubs: all of them answers a click. */
+const TREE_MIN_HEIGHT = 150;
+/** A row this many times as wide as the trunk's foot (or CROWN_SPREAD pixels wider) is the
+ *  bottom of the crown. */
+const CROWN_RATIO = 3;
+const CROWN_SPREAD = 20;
+/** A foot wider than this is foliage down to the ground (a spruce): only its base answers. */
+const SKIRT_WIDTH = 40;
+/** How far up a skirted tree's base answers, and the least of any trunk, in pixels. */
+const BASE_UP = 50;
+const TRUNK_MIN_UP = 40;
+/** Pixels of slack round a trunk, so a thin one is easy to hit. */
+const TRUNK_SLACK = 4;
+
+const trunkBoxes = new WeakMap<VariantMeta, TrunkBox | null>();
+
+/**
+ * The trunk of a standing tree, found in its pixels once per variant: rows are measured up
+ * from the ground until one widens into the crown. A click on the crown passes through to
+ * whatever is behind it, so trees standing close together can each be picked by their trunk.
+ */
+export function trunkBox(asset: LandscapeAsset, v: VariantMeta): TrunkBox | null {
+  if (trunkBoxes.has(v)) return trunkBoxes.get(v)!;
+  const m = asset.meta;
+  let box: TrunkBox | null = null;
+  if (m.collision_radius && m.fade_behind && !m.collision_box && !m.structure && v.h >= TREE_MIN_HEIGHT) {
+    const [ax, ay] = v.anchor;
+    const span = (row: number): [number, number, number] => {
+      let n = 0, lo = v.w, hi = -1;
+      if (row >= 0 && row < v.h) {
+        for (let u = 0; u < v.w; u++) {
+          if (asset.alpha[(v.y + row) * asset.atlasWidth + v.x + u] > 0) {
+            n++;
+            lo = Math.min(lo, u);
+            hi = Math.max(hi, u);
+          }
+        }
+      }
+      return [n, lo, hi];
+    };
+    const foot = [2, 4, 6, 8].map((k) => span(ay - k)).filter(([n]) => n > 0);
+    if (foot.length) {
+      const w0 = Math.max(...foot.map(([n]) => n));
+      const mid = foot.reduce((a, [, lo, hi]) => a + (lo + hi) / 2, 0) / foot.length - ax;
+      let crown = 0;
+      for (let k = 10; k < ay; k++) {
+        if (span(ay - k)[0] > Math.max(CROWN_RATIO * w0, w0 + CROWN_SPREAD)) {
+          crown = k;
+          break;
+        }
+      }
+      if (crown) box = { cx: mid, hw: w0 / 2 + TRUNK_SLACK, up: Math.max(TRUNK_MIN_UP, crown) };
+      else if (w0 >= SKIRT_WIDTH) box = { cx: mid, hw: SKIRT_WIDTH / 2, up: BASE_UP };
+    }
+  }
+  trunkBoxes.set(v, box);
+  return box;
+}
+
+/** Does a click (zoom-1 pixels from the anchor) hit a tree: its trunk if it is a standing
+ *  tree, otherwise any opaque pixel? */
+export function treeHitAt(asset: LandscapeAsset, v: VariantMeta, dx: number, dy: number): boolean {
+  const box = trunkBox(asset, v);
+  if (!box) return opaqueAt(asset, v, dx, dy);
+  return Math.abs(dx - box.cx) <= box.hw && dy <= TRUNK_SLACK && dy >= -box.up;
 }

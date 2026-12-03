@@ -1,0 +1,35 @@
+# Grey heron: ash-grey back and wings, white neck and face streaked black down the front, a
+# black stripe from the eye back into a thin black crest, black flight feathers, a long
+# yellow dagger bill, yellowish-brown legs.
+body = "heron"
+
+[materials]
+skin = "#9ea4a8"        # ash grey back
+head = "#e6e4dc"        # white face and neck
+wing = "#8c9398"        # grey wing coverts
+wingtip = "#26282c"     # black flight feathers
+tail = "#8a9094"
+breast = "#dcdad2"      # pale breast
+legs = "#a48a52"        # yellowish brown
+beak = "#d8b040"        # yellow bill
+crest = "#1e1e22"       # the black crest
+eye = "#e8d040"
+
+[[parts]]
+type = "bird_face"
+eye = "eye"
+
+[[parts]]
+type = "beak"
+style = "pointed"
+material = "beak"
+
+[[parts]]
+type = "crest"
+material = "crest"
+length = 2.6
+back_deg = 75
+
+[[parts]]
+type = "breast"
+material = "breast"

@@ -9,11 +9,11 @@ size = 24
 seed = 5701
 floor = "flagstones"
 walls = "prp_015"
-outline = [[2, 2], [22, 2], [22, 22], [13, 22], [12.5, 24], [11.5, 24], [11, 22], [2, 22]]
-start = [12, 22.5]
+outline = [[2, 2], [2, 22], [22, 22], [22, 13], [24, 12.5], [24, 11.5], [22, 11], [22, 2]]
+start = [22.5, 12]
 
 [[door]]                        # out through the dragon's gate, onto the Greyspine
-at = [12, 24]
+at = [24, 12]
 to = "greyspine"
 place = "dragon_gate"
 
@@ -23,17 +23,17 @@ asset = "prp_120"
 at = [7, 7]
 [[place]]
 asset = "prp_120"
-at = [17, 7]
+at = [7, 17]
 variant = 1
 [[place]]
 asset = "prp_121"
-at = [7, 12]
+at = [12, 7]
 [[place]]
 asset = "prp_120"
-at = [17, 12]
+at = [12, 17]
 [[place]]
 asset = "prp_120"
-at = [7, 17]
+at = [17, 7]
 variant = 1
 [[place]]
 asset = "prp_121"
@@ -43,35 +43,36 @@ variant = 1
 # ---- the hoard, heaped against the back wall ---------------------------------------------------
 [[place]]
 asset = "prp_122"
-at = [12, 4.6]
+at = [4.6, 12]
 [[place]]
 asset = "prp_122"
-at = [5, 4.5]
+at = [4.5, 5]
 variant = 1
 [[place]]
+id = "chest"
 asset = "prp_020"               # a dwarf chest the dragon never opened
-at = [19.5, 4]
-yaw = 90
+at = [4, 19.5]
+yaw = 0
 
 # ---- bones of carried-off livestock --------------------------------------------------------------
 [[place]]
 asset = "prp_123"
-at = [10, 15]
+at = [15, 10]
 [[place]]
 asset = "prp_123"
-at = [15, 19]
+at = [19, 15]
 variant = 1
 [[place]]
 asset = "prp_123"
-at = [4.5, 10]
+at = [10, 4.5]
 variant = 2
 [[place]]
 asset = "prp_123"
-at = [19.5, 14]
+at = [14, 19.5]
 
 [[spawn]]
 kind = "dragon"
-at = [12, 10]
+at = [10, 12]
 spread = 0
 
 [[view]]

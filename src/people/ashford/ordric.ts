@@ -1,4 +1,4 @@
-// Ordric, thatcher (int_ash_thatcher): cuts reed on the shore of Reedmere of a morning and
+// Ordric, thatcher (int_ash_thatcher): cuts reed on the shore of Wend Lake of a morning and
 // thatches roofs in the afternoon. Married to Wynn.
 
 import type { PersonDef } from "../../talk";
@@ -22,7 +22,7 @@ export const ordric: PersonDef = {
     nodes: {
       cold: { say: "Clear off." },
       first: {
-        say: "Ordric. Thatcher. Half the roofs on the lake road are mine. The reed comes off the mere: best water reed this side of the Sallows.",
+        say: "Ordric. Thatcher. Half the roofs on the lake road are mine. The reed comes off the lake: best water reed this side of the Sallows.",
         options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
       },
       hub: {

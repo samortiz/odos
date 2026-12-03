@@ -16,7 +16,7 @@ export const ivo: PersonDef = {
     { from: 20, at: "int_hill_shepherd/ivo_bed", sleep: true },
   ],
   asleep: ["...I'm dead... I'm still dead..."],
-  gifts: { love: ["dish_pudding", "@berries"], like: ["bread"], dislike: ["@herbs"], hint: "berries, and hedgerow pudding." },
+  gifts: { love: ["hedgerow_pudding", "@berries"], like: ["loaf_of_bread"], dislike: ["@herbs"], hint: "berries, and hedgerow pudding." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

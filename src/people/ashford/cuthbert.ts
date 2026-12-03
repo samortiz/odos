@@ -14,10 +14,10 @@ export const cuthbert: PersonDef = {
     { from: 12, at: "int_ash_store/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "ashford/market", doing: "errands", wander: 5 },
     { from: 17, at: "int_ash_store/home", doing: "home", wander: 1.5 },
-    { from: 20, at: "int_ash_store/cuthbert_bed", sleep: true },
+    { from: 20, at: "int_ash_store_upper/cuthbert_bed", sleep: true },
   ],
   asleep: ["...I'll be a pedlar... a pack this big..."],
-  gifts: { love: ["honey_fungus"], like: ["@berries", "bread", "cheese"], dislike: ["@clothes"], hint: "sweet things and berries. He doesn't care for clothes." },
+  gifts: { love: ["honey_fungus"], like: ["@berries", "loaf_of_bread", "wedge_of_cheese"], dislike: ["@clothes"], hint: "sweet things and berries. He doesn't care for clothes." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

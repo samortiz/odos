@@ -13,7 +13,7 @@ export const jory: PersonDef = {
     { from: 12, at: "int_hill_armourer/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_hill_armourer/home", doing: "work", wander: 1.5, acts: ["work"] },
     { from: 18, at: "hillcrest/crest", doing: "crest", wander: 2, acts: ["talk"] },
-    { from: 21, at: "int_hill_armourer/jory_bed", sleep: true },
+    { from: 21, at: "int_hill_armourer_upper/jory_bed", sleep: true },
   ],
   asleep: ["...four rings through one... four..."],
   gifts: { love: ["leather_gloves"], like: ["@food", "@drink"], dislike: ["@trophies"], hint: "gloves; riveting is murder on the hands." },

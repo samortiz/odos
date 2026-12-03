@@ -15,12 +15,12 @@ to = "hillcrest"
 place = "hill_inn"
 
 [[door]]                        # the foot of the stair up to the chambers
-at = [0, 15.75]
+at = [0, 15.4]
 to = "int_hill_inn_chambers"
 
 [[place]]                       # the stair up to the chambers
 asset = "prp_124"
-at = [0.55, 13.55]
+at = [0.55, 13.2]
 yaw = 90
 
 [[place]]

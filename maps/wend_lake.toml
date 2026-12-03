@@ -1,0 +1,112 @@
+# Wend Lake: generated from the world plan (tools/world_build.py), cell 3,-1; origin 480, -240
+# in world.toml. Tune by hand from here.
+name = "Wend Lake"
+size = 160
+seed = 7414
+default_ground = "grass"
+scatter = "meadow"
+start = [73.6, 86.4]
+
+[edges]
+nw = { border = "forest" }      # across: eastwold_south, ashford
+se = { border = "sea" }
+ne = { border = "sea" }
+sw = { border = "forest" }      # across: sallows
+
+[[lake]]                        # the sea
+name = "the sea"
+fish = "sea"
+outline = [[-16, 16], [0, 28], [16, 42], [34, 64], [52, 88], [70, 108], [84, 124], [101.8, 176], [176, 176], [176, -16], [-16, -16]]
+depth = 4
+bank_width = 2.2
+scatter = "shore"
+edge_jitter = 1.5
+
+[[view]]
+name = "start"
+at = [73.6, 86.4]
+
+# Small woods breaking up the open ground.
+
+[[area]]                        # a copse
+outline = [[-3.7, 90.6], [-0.5, 87.5], [0.5, 82.2], [5, 75.2], [1.5, 68.4], [-4.7, 68.7], [-8.6, 67.6], [-12, 70.3], [-16, 71.3], [-15.9, 89.6], [-12.5, 95.3], [-7.4, 92.1]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+[[area]]                        # a copse
+outline = [[48, 156.6], [61.7, 143.7], [58.7, 135.8], [57.7, 128.8], [53.9, 122], [48, 117], [40.5, 114.1], [37.2, 122.1], [39.3, 131.1], [37, 136.2], [37.7, 143.7], [41.6, 151.2]]
+ground = "forest_floor"
+scatter = "oak_wood"
+
+# ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
+# What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
+
+[[spawn]]
+kind = "duck"
+count = 5
+at = [67.5, 139.6]
+spread = 4
+
+[[spawn]]
+kind = "river_otter"
+count = 3
+at = [8.2, 45.6]
+spread = 3
+
+[[spawn]]
+kind = "seagull"
+count = 3
+at = [48.4, 88.9]
+spread = 6
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [10.9, 136.8]
+spread = 8
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [9.7, 91.1]
+spread = 10
+
+[[spawn]]
+kind = "red_fox"
+at = [41.6, 119.4]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [40.1, 146.3]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [50.4, 133.4]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [30.5, 63.5]
+spread = 8
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [71.5, 113.5]
+spread = 6
+
+[[spawn]]                       # herons along the reed beds
+kind = "heron"
+count = 2
+at = [84.4, 151.9]
+spread = 12
+
+[[spawn]]                       # beavers on the lake
+kind = "beaver"
+count = 2
+at = [80.3, 129.6]
+spread = 4

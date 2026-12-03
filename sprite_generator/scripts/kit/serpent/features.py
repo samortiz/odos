@@ -75,6 +75,15 @@ def part_back_pattern(snake, spec):
             u = 0.08 + 0.86 * (i + 0.5) / count
             snake.loft(f"pattern_band_{i}", u - width, u + width, lambda u: (-0.35, math.pi + 0.35),
                        1.035, material, rings=4)
+    elif style == "stripes":
+        # Two (or `count`) lines running the length of the back, `apart_deg` either side of
+        # the spine's top, each `width_deg` across (a leech's).
+        count = spec.get("count", 2)
+        apart = math.radians(spec.get("apart_deg", 34))
+        half = math.radians(spec.get("width_deg", 9))
+        for i in range(count):
+            c = TOP + apart * (2 * i / max(1, count - 1) - 1) if count > 1 else TOP
+            snake.loft(f"pattern_stripe_{i}", 0.02, 0.97, lambda u, c=c: (c - half, c + half), 1.035, material)
     else:  # blotches
         count = spec.get("count", 10)
         for i in range(count):
@@ -113,3 +122,22 @@ def part_hood(snake, spec):
         seg = snake.joints[f"seg_{i}"]
         r = radius_at(m, i / (segment_count(m) - 1))
         b.ball(seg, (0, 0, r * 0.1), (width * (1.15 - 0.25 * i), r * 1.7, r * 0.42), spec.get("material", "skin"))
+
+
+@part("sucker", materials=["mouth"])
+def part_sucker(snake, spec):
+    """A leech's: a fleshy ring of a sucker round a dark round mouth at the front of the head,
+    and a broad disc of a sucker under the tail end. No eyes to speak of."""
+    from kit.shapes import torus
+    b, m = snake.b, snake.body
+    hr, head = m["head_radius"], snake.joints["head"]
+    material = spec.get("material", "sucker")
+    mouth = spec.get("mouth", "ink")
+    size = spec.get("size", 1.0)
+    # The front sucker faces forward and down a little.
+    torus(b, head, (0, -hr * 1.7, -hr * 0.05), hr * 0.5 * size, hr * 0.2 * size, material,
+          (math.radians(80), 0, 0))
+    b.ball(head, (0, -hr * 1.72, -hr * 0.05), (hr * 0.4 * size, hr * 0.12, hr * 0.4 * size), mouth)
+    last = snake.joints[f"seg_{segment_count(m) - 1}"]
+    r = m["radius"] * 0.9 * size
+    b.ball(last, (0, r * 0.2, -m["radius"] * 0.15), (r, r * 0.9, r * 0.32), material)

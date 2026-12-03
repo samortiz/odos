@@ -1,43 +1,43 @@
-// Ealdred, reeve of Ashford: hears the town at the moot hall (int_ash_moot) mornings and late
+// Ealdred, mayor of Ashford: hears the town at the moot hall (int_ash_moot) mornings and late
 // afternoons, walks the square after his dinner, and holds court at the Ford House's long table
-// of an evening. Lives on the north road (int_ash_reeve) with his wife Aldith. Gives the bigger
+// of an evening. Lives on the north road (int_ash_mayor) with his wife Aldith. Gives the bigger
 // job: the pack at the Wend spring, in the hard country up the Pass (quest "wend_spring").
 
 import type { PersonDef } from "../../talk";
 
 export const ealdred: PersonDef = {
   name: "Ealdred",
-  title: "reeve of Ashford",
-  ties: [{ who: "aldith", is: "wife" }, { who: "aldous", is: "brother reeve, in Millbrook (they meet at the hundred-moot)" },
+  title: "mayor of Ashford",
+  ties: [{ who: "aldith", is: "wife" }, { who: "aldous", is: "fellow mayor, in Millbrook (they meet at the hundred-moot)" },
     { who: "leofric", is: "friend" }, { who: "wulfstan", is: "the town's toll-keeper, answers to him" }],
   looks: { kind: "village_elder", variant: "sky_white" },
   day: [
-    { from: 6, at: "int_ash_reeve/home", doing: "home", wander: 1 },
+    { from: 6, at: "int_ash_mayor/home", doing: "home", wander: 1 },
     { from: 8, at: "int_ash_moot/moot", doing: "moot", wander: 0.5, acts: ["talk"] },
-    { from: 12, at: "int_ash_reeve/supper", doing: "home", wander: 0.5 },
+    { from: 12, at: "int_ash_mayor/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "ashford/square", wander: 4, acts: ["talk"] },
     { from: 16, at: "int_ash_moot/moot", doing: "moot", wander: 0.5, acts: ["talk"] },
     { from: 19, at: "int_ash_inn/long_table", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 22, at: "int_ash_reeve/ealdred_bed", sleep: true },
+    { from: 22, at: "int_ash_mayor/ealdred_bed", sleep: true },
   ],
   asleep: ["...the hundred will hear it... next moot..."],
   gifts: {
-    love: ["mead", "copper_ring"],
+    love: ["flask_of_mead", "knotwork_ring"],
     like: ["@drink", "@food"],
     dislike: ["@trophies"],
-    say: { love: "{item}! You know the way to an old reeve's heart.", dislike: "Ears? On my table? Take them to the bounty-man, wherever he is." },
+    say: { love: "{item}! You know the way to an old mayor's heart.", dislike: "Ears? On my table? Take them to the bounty-man, wherever he is." },
     hint: "mead, and a good ring. Not goblin ears on his table.",
   },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
-      cold: { say: "The reeve of Ashford has nothing to say to you, except: leave." },
+      cold: { say: "The mayor of Ashford has nothing to say to you, except: leave." },
       first: {
         say: [
-          { if: { at: "moot" }, text: "Another quarrel? No? Then sit. Ealdred, reeve of Ashford. I hear the town's grievances, keep its rolls, and answer for it to the hundred." },
-          "Ealdred, reeve of Ashford. You'll be the traveller Leofric's been talking about. Welcome. Keep the peace and we'll get on.",
+          { if: { at: "moot" }, text: "Another quarrel? No? Then sit. Ealdred, mayor of Ashford. I hear the town's grievances, keep its rolls, and answer for it to the hundred." },
+          "Ealdred, mayor of Ashford. You'll be the traveller Leofric's been talking about. Welcome. Keep the peace and we'll get on.",
         ],
-        options: [{ text: "Is there work for me?", goto: "work" }, { text: "Good to meet you, Reeve.", do: { opinion: 3 }, goto: "hub" }],
+        options: [{ text: "Is there work for me?", goto: "work" }, { text: "Good to meet you, Mayor.", do: { opinion: 3 }, goto: "hub" }],
       },
       hub: {
         say: [
@@ -68,7 +68,7 @@ export const ealdred: PersonDef = {
         ],
       },
       spring_accept: {
-        say: "God go with you. North-west, up the Pass through Greystone Pines and into the Greyfells; the spring's where the Wend rises, below the crags. Take potions, and don't fight the whole pack at once if you can help it.",
+        say: "God go with you. North-west, up the Pass through Greystone Pines and into the Greyfells; the spring's where the Wend River rises, below the crags. Take potions, and don't fight the whole pack at once if you can help it.",
         options: [{ text: "I'll be back.", goto: "hub" }],
       },
       spring_remind: {

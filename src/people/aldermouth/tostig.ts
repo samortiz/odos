@@ -15,6 +15,6 @@ export const tostig: PersonDef = {
     { from: 20, at: "int_ald_tostig/tostig_bed", sleep: true },
   ],
   asleep: ["...knot... the great storm of '09..."],
-  gifts: { love: ["dish_trencher", "ale"], like: ["@drink"], dislike: ["@flowers"], hint: "ale, and a loaded trencher." },
+  gifts: { love: ["loaded_trencher", "jug_of_ale"], like: ["@drink"], dislike: ["@flowers"], hint: "ale, and a loaded trencher." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Tostig. Nets. I remember the great storm of '09; want to hear about it? No? Nobody does." }, "Eh?"], options: [{ text: "Farewell." }] } } },
 };

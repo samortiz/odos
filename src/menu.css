@@ -53,3 +53,10 @@
 }
 #menu .field input:focus { border-color: #ecd27a; }
 #menu p.warn { color: #ff9a7a; background: #2e1612; border: 1px solid #7a2b2c; border-radius: 4px; padding: 8px 10px; font-size: 13px; }
+
+/* Opened as the game starts: the title page, over a darker game. */
+#menu.title { background: radial-gradient(ellipse at 50% 40%, rgba(8, 10, 12, 0.45), rgba(4, 6, 8, 0.85) 80%); }
+#menu.title h1 { font-size: 44px; margin-bottom: 2px; text-shadow: 0 2px 12px #000; }
+#menu .tag { text-align: center; margin: 0 0 18px; color: #a89a7c; font-style: italic; letter-spacing: 0.04em; }
+#menu .btn.primary { border-color: #8a6a32; background: #33271a; font-size: 17px; }
+#menu .btn.primary:hover { border-color: #ecd27a; background: #3d2f1e; }

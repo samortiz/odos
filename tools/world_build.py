@@ -29,7 +29,7 @@ NAME_FIX = {
     (-1, -2): ("greyspine_north", "The Greyspine, north"), (-1, -1): ("greyspine", "The Greyspine"),
     (1, -1): ("wend_valley", "The Wend valley"), (3, 1): ("gullhaven_downs_east", "Gullhaven Downs, east"),
     (3, 2): ("gullhaven_downs_south", "Gullhaven Downs, south"), (4, 1): ("east_coast", "The east coast"),
-    (4, 2): ("gull_point", "Gull Point"), (-1, 0): ("grey_mere", "Grey Mere"), (-1, 1): ("greyfells", "The Greyfells"),
+    (4, 2): ("gull_point", "Gull Point"), (-1, 0): ("grey_lake", "Grey Lake"), (-1, 1): ("greyfells", "The Greyfells"),
     (-1, 2): ("greyfells_coast", "The coast below the Greyfells"), (0, 2): ("saltwood_west", "Saltwood, west"),
     (1, 2): ("saltwood", "Saltwood"), (2, 2): ("saltwood_east", "Saltwood, east"), (1, 3): ("saltwood_south", "Saltwood, south"),
     (2, 3): ("saltwood_coast", "The coast by Saltwood"),
@@ -112,7 +112,7 @@ REG = []
 for r in PLAN["regions"]:
     REG.append((r["kind"], r["name"], poly(r["outline"])))
 LAKES = {l["name"]: poly(l["outline"]) for l in PLAN["lakes"]}
-LAKE_DEPTH = {"Glasswater": 3, "Cold Tarn": 3, "Reedmere": 1.8, "Grey Mere": 3.5}
+LAKE_DEPTH = {"Glasswater": 3, "Cold Tarn": 3, "Wend Lake": 1.8, "Grey Lake": 3.5}
 mountains = unary_union([g for k, _, g in REG if k == "mountain"])
 water = unary_union(list(LAKES.values()))
 sea = box(-1200, -1200, 1200, 1200).difference(island)
@@ -133,7 +133,7 @@ river_geom = unary_union([line(r["points"]).buffer(max(r["widths"]) / 2 + 1) for
 
 # Roads for world.toml. The plan's new roads, and the old road and lane through the built maps
 # rebuilt: the old road from the clearing on to Ashford, bending south into the lane at the
-# Ash bridge (no crossroads), and the west end down to Meresend now a footpath.
+# Ash bridge (no crossroads), and the west end down to the shore of Grey Lake now a footpath.
 plan_roads = {r["name"]: r for r in PLAN["roads"] if not r["change"] and r["name"]}
 ROADS = [
     {"name": "the North Road", "points": plan_roads["the North Road"]["points"], "width": 4, "milestones": 80},
@@ -148,7 +148,7 @@ ROADS = [
 ]
 for p in PLAN["paths"]:
     pts = p["points"]
-    if p["name"] == "the Meresend path":
+    if p["name"] == "the shore path":
         pts = [[110, 59], [95, 53], [70, 52], [46, 57], [31, 60]]
     ROADS.append({"name": p["name"], "points": pts, "width": 1.2, "ruts": False})
 road_lines = [(r, line(r["points"])) for r in ROADS]
@@ -345,7 +345,7 @@ for name, t in PLAN["towns"].items():
     TOWNS[name] = town(name, t["kind"], t["at"], trng)
 TOWNS["Aldermouth"]["docks"] = find_docks(PLAN["towns"]["Aldermouth"]["at"], sea, 2, trng, 80)
 TOWNS["Gullhaven"]["docks"] = find_docks(PLAN["towns"]["Gullhaven"]["at"], sea, 3, trng, 60)
-TOWNS["Ashford"]["docks"] = find_docks(PLAN["towns"]["Ashford"]["at"], LAKES["Reedmere"], 1, trng, 90)
+TOWNS["Ashford"]["docks"] = find_docks(PLAN["towns"]["Ashford"]["at"], LAKES["Wend Lake"], 1, trng, 90)
 town_zone = unary_union([t["ground"].buffer(2) for t in TOWNS.values()])
 
 # ------------------------------------------------------------------ names and ids
@@ -814,14 +814,14 @@ def write_world():
     w("# The Ash comes down out of Pine Marsh, north-west through the pines, and west into the lake")
     w("# in Ashford Vale.")
     w("[[river]]")
-    w('name = "the Ash"')
+    w('name = "Ash River"')
     w("points = [[212, 175], [204, 151], [190, 139], [170, 131], [150, 129], [130, 126], [110, 121], [90, 124], [66, 120]]")
     w("width = [3.5, 4, 4, 4.5, 4.5, 4.5, 4.5, 4.5, 5]")
     w("")
-    w("# The Mill Brook rises under the mountains above Millbrook, runs across the meadow's north")
+    w("# Millbrook Creek rises under the mountains above Millbrook, runs across the meadow's north")
     w("# corner, and down through the wood into the lake. Narrow enough to ford.")
     w("[[river]]")
-    w('name = "the Mill Brook"')
+    w('name = "Millbrook Creek"')
     w("points = [[4, 196], [16, 194], [28, 190], [38, 182], [44, 172], [47, 160], [51, 150], [54, 140], [56, 129]]")
     w("width = [0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.5, 1.6, 1.8]")
     w("")

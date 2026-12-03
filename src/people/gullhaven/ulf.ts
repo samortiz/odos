@@ -30,7 +30,7 @@ export const ulf: PersonDef = {
     ],
   ],
   asleep: ["...pull, lads... pull..."],
-  gifts: { love: ["dish_baked_fish", "sea_bass", "mead"], like: ["@fish", "@drink"], dislike: ["@flowers"], hint: "a good sea bass, fish baked with herbs, a cup of mead." },
+  gifts: { love: ["baked_fish_with_herbs", "sea_bass", "flask_of_mead"], like: ["@fish", "@drink"], dislike: ["@flowers"], hint: "a good sea bass, fish baked with herbs, a cup of mead." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
@@ -50,7 +50,7 @@ export const ulf: PersonDef = {
         ],
       },
       webs: {
-        say: "My Ketil. He followed a stray dog into the Saltwood, west of here, deep in toward the south coast, and came out white and shaking. Spiders, he says, big as a calf, with webs between the pines. He's not slept right since. Kill three of them and I'll show him they can die.",
+        say: "My Ketil. He followed a stray dog into the Saltwood, north-west of here, deep in toward the south-west coast, and came out white and shaking. Spiders, he says, big as a calf, with webs between the pines. He's not slept right since. Kill three of them and I'll show him they can die.",
         options: [{ text: "I'll go into the Saltwood.", do: { quest: ["saltwood_webs", "kill"] }, goto: "webs_accept" }, { text: "Not now.", goto: "hub" }],
       },
       webs_accept: { say: "West, then south, toward the sea, where the pines are thickest. Take an antidote; Agatha has them.", options: [{ text: "Something else.", goto: "hub" }] },

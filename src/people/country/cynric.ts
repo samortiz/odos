@@ -18,8 +18,8 @@ export const cynric: PersonDef = {
     { from: 21, at: "vale_02/clamps", doing: "clamps", wander: 2, acts: ["work"] },
   ],
   asleep: ["...the clamp... don't let it flare..."],
-  shop: { name: "The Clamps", kinds: ["timber"], say: ["Charcoal by the sack, firewood by the armful."], sells: [{ item: "charcoal", price: 2 }, { item: "firewood", price: 2 }], buys: buys(["timber", "firewood"], 0.7) },
-  gifts: { love: ["dish_stew", "ale"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "a drink; it's thirsty work. A hunter's stew at the clamps." },
+  shop: { name: "The Clamps", kinds: ["timber"], say: ["Charcoal by the sack, firewood by the armful."], sells: [{ item: "charcoal", price: 2 }, { item: "firewood", price: 2 }], buys: buys(["sound_timber", "firewood"], 0.7) },
+  gifts: { love: ["hunters_stew", "jug_of_ale"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "a drink; it's thirsty work. A hunter's stew at the clamps." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

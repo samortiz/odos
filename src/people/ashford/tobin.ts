@@ -17,7 +17,7 @@ export const tobin: PersonDef = {
     { from: 20, at: "int_ash_ebba/tobin_bed", sleep: true },
   ],
   asleep: ["...hey nonny... nonny..."],
-  gifts: { love: ["dish_pudding", "@berries"], like: ["bread", "cheese"], dislike: ["@herbs"], hint: "berries and hedgerow pudding; Gran gives him herbs every day and he's sick of them." },
+  gifts: { love: ["hedgerow_pudding", "@berries"], like: ["loaf_of_bread", "wedge_of_cheese"], dislike: ["@herbs"], hint: "berries and hedgerow pudding; Gran gives him herbs every day and he's sick of them." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

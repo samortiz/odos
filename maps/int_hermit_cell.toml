@@ -27,8 +27,8 @@ yaw = 0
 [[place]]                       # the pilgrims' cot: Wenlock the palmer sleeps here on his round
 id = "wenlock_bed"
 asset = "prp_019"
-at = [5.6, 1]
-yaw = 90
+at = [1.15, 5.4]
+yaw = 0
 
 [[place]]
 asset = "prp_017"
@@ -47,7 +47,7 @@ yaw = 90
 
 [[place]]
 asset = "prp_025"
-at = [2.4, 1.6]
+at = [5.3, 0.4]
 
 [[view]]
 name = "room"
@@ -66,6 +66,6 @@ label = "at the table"
 
 [[spot]]
 name = "prayer"
-at = [2.4, 1.6]
+at = [5.2, 0.9]
 face = "se"
 label = "at his prayers"

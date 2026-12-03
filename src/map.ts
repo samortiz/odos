@@ -14,7 +14,7 @@
 
 import type { Vec2 } from "./iso";
 import { type CompiledMap, EDGES, deckDistance, MASSIF, type Edge, type Fields, NO_ROAD, NO_WATER, edgeCoords, nearest, neighbourAt, sample, waterFeatures } from "./mapdata";
-import type { Waters } from "./rpg";
+import { DEEP_WATER, type FishingSpot, type Haunt, OUT_FROM_BANK, type Waters } from "./rpg";
 
 export enum Tile {
   /** Water too deep to wade. */
@@ -68,6 +68,10 @@ function insideTurned(b: TurnedBox, x: number, y: number, grow = 0): boolean {
 /** A box blocks the cells whose centres are this close to it, metres. */
 const BOX_REACH = 0.45;
 
+/** How far (cells) a path may stop short of a goal that stands in something solid (a bed, a
+ *  counter): the nearest cell beside it that can be walked to. */
+const NEAR_GOAL = 3;
+
 /** Water shallower than this (metres deep) can be waded. */
 export const WADE_DEPTH = 0.5;
 /** Speed, as a share of normal, wading, on a road, and on ground materials named here. */
@@ -89,6 +93,9 @@ export class GameMap {
   readonly tiles: Uint8Array;
   /** Pathfinding cost per cell: 1 / its speed. */
   private readonly costs: Float32Array;
+  /** Cell costs for bodies with their own paces in water and on land (CharacterDef.paces),
+   *  by "water/land": worked out the first time one asks. */
+  private readonly paceCosts = new Map<string, Float32Array>();
   readonly spawn: Vec2;
   private readonly groundSpeed: number[];
   /** Blockers to test points against, by cell: circles in their centre's cell, boxes in
@@ -150,6 +157,48 @@ export class GameMap {
     const f = waterFeatures(this.data)[id];
     const kind = f?.fish ?? "lake";
     return { kind, name: f?.name ?? `the ${kind}` };
+  }
+
+  /**
+   * What a cast at a point lies in (rpg.ts, FishingSpot; pressure is left at 0 for the game to
+   * fill): the water there and any other within a few metres of it (where two meet), how far
+   * out from the bank, and its haunts. A river's middle (over three quarters of its centre
+   * depth) is fast water and its edge slack, as is any lake or marsh; a deck within a couple
+   * of metres gives shade. Null away from water.
+   */
+  fishingSpot(x: number, y: number): FishingSpot | null {
+    const here = this.watersAt(x, y);
+    if (!here) return null;
+    const features = waterFeatures(this.data);
+    const f = this.fields;
+    const id = nearest(f.waterId, f.n, x, y);
+    const depth = this.depthAt(x, y);
+    const offshore = Math.max(0, -sample(f.water, f.n, x, y));
+    const waters: Waters[] = [here.kind];
+    const names: string[] = [here.name];
+    // Other waters close by: a ring of samples round the float.
+    for (const r of [3, 6]) {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const sx = x + Math.cos(a) * r, sy = y + Math.sin(a) * r;
+        if (!this.contains(sx, sy) || sample(f.water, f.n, sx, sy) >= 0) continue;
+        const other = nearest(f.waterId, f.n, sx, sy);
+        if (other === NO_WATER || other === id) continue;
+        const name = features[other]?.name ?? `the ${features[other]?.fish ?? "lake"}`;
+        if (names.includes(name)) continue;
+        names.push(name);
+        waters.push(features[other]?.fish ?? "lake");
+      }
+    }
+    const haunts: Haunt[] = [];
+    if (depth >= DEEP_WATER) haunts.push("deep");
+    if (offshore >= OUT_FROM_BANK) haunts.push("out");
+    if (names.length > 1) haunts.push("meeting");
+    const river = id < this.data.rivers.length ? this.data.rivers[id] : undefined;
+    if (river && (here.kind === "river" || here.kind === "brook")) haunts.push(depth >= 0.75 * river.depth ? "fast" : "slack");
+    else if (here.kind === "lake" || here.kind === "marsh") haunts.push("slack");
+    if (this.data.decks.some((d) => deckDistance(d, x, y) <= 2)) haunts.push("cover");
+    return { waters, names, depth, offshore, haunts, pressure: 0 };
   }
 
   /** Is a point on a dock or bridge? */
@@ -381,13 +430,43 @@ export class GameMap {
    * The grid is first searched only through cells whose centre has room for the body (its
    * radius clear of every trunk, wall and fence), so the path does not lead into a gap too
    * narrow to pass, where the walker would stick; if that finds no way, through any open cell.
+   *
+   * `paces` weighs the cells by a body's own speed in water and on land instead of the
+   * ground's (a giant leech: water quick, land slow), so it goes round by water where it can.
    */
-  findPath(from: Vec2, to: Vec2, radius: number, swim = false): Vec2[] | null {
-    return this.search(from, to, radius, swim, true) ?? this.search(from, to, radius, swim, false);
+  findPath(from: Vec2, to: Vec2, radius: number, swim = false, paces?: { water: number; land: number }): Vec2[] | null {
+    return this.search(from, to, radius, swim, true, paces) ?? this.search(from, to, radius, swim, false, paces);
   }
 
-  private search(from: Vec2, to: Vec2, radius: number, swim: boolean, roomy: boolean): Vec2[] | null {
+  /** Whether a point is in water, for paces (CharacterDef.paces). */
+  private wet(x: number, y: number): boolean {
+    return this.depthAt(x, y) > 0.05;
+  }
+
+  private costsFor(paces: { water: number; land: number }): Float32Array {
+    const key = `${paces.water}/${paces.land}`;
+    let costs = this.paceCosts.get(key);
+    if (!costs) {
+      const n = this.size;
+      costs = new Float32Array(n * n);
+      for (let k = 0; k < n * n; k++) costs[k] = 1 / (this.wet((k % n) + 0.5, Math.floor(k / n) + 0.5) ? paces.water : paces.land);
+      this.paceCosts.set(key, costs);
+    }
+    return costs;
+  }
+
+  /** The share of a straight line from a to b that lies in water. */
+  private lineWet(a: Vec2, b: Vec2): number {
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
+    let wet = 0;
+    for (let i = 0; i <= steps; i++) if (this.wet(a.x + ((b.x - a.x) * i) / steps, a.y + ((b.y - a.y) * i) / steps)) wet++;
+    return wet / (steps + 1);
+  }
+
+  private search(from: Vec2, to: Vec2, radius: number, swim: boolean, roomy: boolean, paces?: { water: number; land: number }): Vec2[] | null {
     const n = this.size;
+    const costs = paces ? this.costsFor(paces) : this.costs;
+    const fastest = paces ? Math.max(paces.water, paces.land) : FASTEST;
     // A swimmer can cross deep water (never past the map's edge, where tileAt says Water).
     const tileOpen = (tx: number, ty: number) =>
       tx >= 0 && ty >= 0 && tx < n && ty < n && (swim ? swimmable : passable)(this.tileAt(tx, ty));
@@ -406,13 +485,22 @@ export class GameMap {
     const sy = Math.floor(from.y);
     let gx = Math.floor(to.x);
     let gy = Math.floor(to.y);
+    // The point asked for, when the search must end in a cell beside it: walked to at the last
+    // if a straight line reaches it from there (a door beside a stair, the keeper's place
+    // behind a counter), as the cell grid is coarser than the furniture.
+    let last: Vec2 | null = null;
     if (!tileOpen(gx, gy)) {
-      const near = this.nearestPassable(gx, gy);
+      // Into a thing that blocks (a bed, the far side of a counter): the nearest cell beside it
+      // that can be got to from here, not one walled off behind other furniture; failing that,
+      // the nearest open cell at all.
+      const near = this.nearestReachable(Math.floor(from.x), Math.floor(from.y), gx, gy, tileOpen, NEAR_GOAL) ?? this.nearestPassable(gx, gy);
       if (!near) return null;
       [gx, gy] = near;
-      to = { x: gx + 0.5, y: gy + 0.5 };
+      const cell = { x: gx + 0.5, y: gy + 0.5 };
+      if (this.isClear(to.x, to.y, radius, true, swim) && this.lineClear(cell, to, radius, swim)) last = to;
+      to = cell;
     }
-    if (sx === gx && sy === gy) return [to];
+    if (sx === gx && sy === gy) return last ? [to, last] : [to];
 
     const start = sy * n + sx;
     const goal = gy * n + gx;
@@ -424,7 +512,7 @@ export class GameMap {
     const h = (i: number) => {
       const dx = Math.abs((i % n) - gx);
       const dy = Math.abs(Math.floor(i / n) - gy);
-      return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) / FASTEST;
+      return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) / fastest;
     };
     g[start] = 0;
     heap.push(start, h(start));
@@ -448,7 +536,7 @@ export class GameMap {
           if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
           const ni = ny * n + nx;
           if (closed[ni]) continue;
-          const cost = g[cur] + (dx && dy ? Math.SQRT2 : 1) * (this.costs[cur] + this.costs[ni]) * 0.5;
+          const cost = g[cur] + (dx && dy ? Math.SQRT2 : 1) * (costs[cur] + costs[ni]) * 0.5;
           if (cost < g[ni]) {
             g[ni] = cost;
             came[ni] = cur;
@@ -478,7 +566,13 @@ export class GameMap {
       const ok = (j: number) => {
         let slowest = this.speedAt(anchor.x, anchor.y);
         for (let k = i; k <= j; k++) slowest = Math.min(slowest, speeds[k]);
-        // A swimmer is not slowed by water, so only clearance matters for it.
+        // A swimmer is not slowed by water, so only clearance matters for it. One with its own
+        // paces must not cut across land the search went round by water.
+        if (paces) {
+          let allWet = this.wet(anchor.x, anchor.y);
+          for (let k = i; k <= j && allWet; k++) allWet = this.wet(cells[k].x, cells[k].y);
+          return this.lineClear(anchor, cells[j], radius, swim) && (!allWet || this.lineWet(anchor, cells[j]) >= 0.999);
+        }
         return this.lineClear(anchor, cells[j], radius, swim) && (swim || this.lineSpeed(anchor, cells[j]) >= slowest * 0.85);
       };
       while (j > i && !ok(j)) j--;
@@ -486,7 +580,42 @@ export class GameMap {
       anchor = cells[j];
       i = j + 1;
     }
+    if (last) out.push(last);
     return out;
+  }
+
+  /** The open cell nearest a blocked goal (within `reach` cells of it) that can be walked to
+   *  from (sx, sy), found by flooding out from there; null if none is that near. */
+  private nearestReachable(sx: number, sy: number, gx: number, gy: number, open: (tx: number, ty: number) => boolean, reach: number): [number, number] | null {
+    const n = this.size;
+    if (!open(sx, sy) || Math.max(Math.abs(sx - gx), Math.abs(sy - gy)) > 80) return null;
+    const seen = new Uint8Array(n * n);
+    const queue = [sy * n + sx];
+    seen[queue[0]] = 1;
+    let best: [number, number] | null = null;
+    let bestD = reach * reach + 0.5;
+    for (let q = 0; q < queue.length; q++) {
+      const cx = queue[q] % n;
+      const cy = Math.floor(queue[q] / n);
+      const d = (cx - gx) ** 2 + (cy - gy) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = [cx, cy];
+      }
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= n || ny >= n || seen[ny * n + nx]) continue;
+          // Only as far out as the goal could still be near: a short walk, not the whole map.
+          if (Math.abs(nx - gx) > 80 || Math.abs(ny - gy) > 80 || !open(nx, ny)) continue;
+          if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
+          seen[ny * n + nx] = 1;
+          queue.push(ny * n + nx);
+        }
+      }
+    }
+    return best;
   }
 
   private nearestPassable(tx: number, ty: number): [number, number] | null {

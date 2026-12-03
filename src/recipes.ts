@@ -18,9 +18,9 @@
 // A mix that makes nothing is lost. The journal keeps every mix tried (recipes, and failures).
 // A person can teach a recipe (the `recipe` effect): a mix that works, drawn from the seed.
 
-import { DISHES, type Fare, type Tier, VIRTUES, VIRTUE_IDS, type Virtue, draughtId } from "./dishes";
+import { DISHES, type Fare, type Tier, VIRTUES, VIRTUE_IDS, type Virtue, potionId } from "./dishes";
 import { FORAGE_ITEMS, HABITAT, type Habitat, PLANTS } from "./forage";
-import { FISH, ITEMS } from "./rpg";
+import { FISH, ITEMS, sortOf } from "./rpg";
 
 export type Mode = "cook" | "brew";
 /** Fewest and most ingredients in a pot. */
@@ -34,13 +34,13 @@ export type Sort = "herb" | "flower" | "berry" | "root" | "mushroom" | "sap" | "
 export type Sign = `hue:${Hue}` | `sort:${Sort}` | `home:${Habitat}` | "time:night" | "time:dawn";
 
 /** Kitchen staples that go in a pot as well as what is gathered, caught and butchered. */
-const STAPLES = new Set(["bread", "cheese"]);
+const STAPLES = new Set(["loaf_of_bread", "wedge_of_cheese"]);
 
 /** Can it go in the pot? Foraged goods, fish, raw meat, bread and cheese. */
 export function isIngredient(id: string): boolean {
   const d = ITEMS[id];
-  if (!d || d.dish || d.boon) return false;
-  return !!d.forage || d.icon === "fish" || d.icon === "meat" || STAPLES.has(id);
+  if (!d || d.dish || d.boon || d.bait) return false;
+  return !!d.forage || sortOf(d) === "fish" || sortOf(d) === "meat" || STAPLES.has(id);
 }
 
 /** A colour's name, from an item's tint. */
@@ -89,9 +89,9 @@ export function signsOf(id: string): Sign[] {
   const out: Sign[] = [];
   if (d && isIngredient(id)) {
     out.push(`hue:${hueOf(d.tint)}`);
-    const sort = d.icon === "fish" || d.icon === "meat" ? d.icon : FORAGE_ITEMS[id] ? d.sort ?? d.icon : null;
+    const sort = sortOf(d) === "fish" || sortOf(d) === "meat" || FORAGE_ITEMS[id] ? sortOf(d) : null;
     if (sort) out.push(`sort:${sort as Sort}`);
-    const home = HABITAT[id] ?? (d.icon === "fish" ? "water" : undefined);
+    const home = HABITAT[id] ?? (sortOf(d) === "fish" ? "water" : undefined);
     if (home) out.push(`home:${home}`);
     const t = timeOf(id);
     if (t) out.push(`time:${t}`);
@@ -154,6 +154,8 @@ const SIGN_WEIGHT: Partial<Record<Sign, number>> = { "time:night": 2 };
  *  Fish are priced for the time they take to land, so a fish is rare by the Fishing level it
  *  bites from instead (smoked eel as an eel). */
 const RARE_VALUE = 12;
+/** Meat is priced by the size of the beast, so only a prime cut of good game or stock is rare. */
+const RARE_MEAT_VALUE = 22;
 const RARE_FISH_LEVEL = 14;
 const RARE_SCALE = 1.5;
 
@@ -161,8 +163,9 @@ const RARE_SCALE = 1.5;
 function rare(id: string): boolean {
   const d = ITEMS[id];
   if (!d) return false;
-  if (d.icon !== "fish") return d.value >= RARE_VALUE;
-  const f = FISH.find((x) => x.id === id || `smoked_${x.id}` === id);
+  if (sortOf(d) === "meat") return d.value >= RARE_MEAT_VALUE;
+  if (sortOf(d) !== "fish") return d.value >= RARE_VALUE;
+  const f = FISH.find((x) => x.id === id || `smoked_${x.id}` === id || `prime_${x.id}` === id);
   return !!f && f.min >= RARE_FISH_LEVEL;
 }
 /** Some goods hold a little of a virtue none of their signs explain (the seed's whim). */
@@ -269,26 +272,26 @@ export function virtuesOf(seed: number, id: string): Partial<Record<Virtue, numb
 
 /** Poisonous: no cook puts them in a pot to eat. */
 const TOXIC = new Set([
-  "hemlock_root", "foxglove_leaf", "fairy_thimbles", "yew_berries", "fly_agaric_cap", "holly_berries", "bluebell_bulb",
+  "hemlock_root", "foxglove_leaf", "fairy_thimble_bells", "yew_berries", "fly_agaric_cap", "holly_berries", "bluebell_bulb",
   "spindle_berries", "crowfoot_sap", "buttercup_petals", "box_leaves", "poppy_milk",
-  "may_lily_bells", "corncockle_petals", "corncockle_seed", "pasqueflower", "truelove_berry", "dwale_berries", "dwale_root",
+  "lily_of_the_valley_bells", "corncockle_petals", "corncockle_seed", "pasqueflower", "truelove_berry", "dwale_berries", "dwale_root",
 ]);
 /** Fare that is not what its sort suggests. */
 const FARE: Record<string, Fare | null> = {
-  wild_oats: "grain", slippery_elm_bark: "grain", bread: "bread", cheese: "cheese",
+  wild_oats: "grain", slippery_elm_bark: "grain", loaf_of_bread: "bread", wedge_of_cheese: "cheese",
   field_maple_sap: "sweet", birch_sap: "sweet", flame_maple_sap: "sweet", clover_blossom: "sweet", lime_blossom: "sweet",
   crab_apples: "fruit", haws: "fruit", rose_hips: "fruit",
   cow_parsley_seed: "green", blessed_thistle_seed: "green", beechnuts: "nut", hazelnuts: "nut", acorns: "nut", ash_keys: "green",
   bulrush_root: "root", arrowhead_tuber: "root", dandelion_root: "root",
   // Not food, though gathered with it.
   nettle_fibre: null, thistle_down: null, cattail_fluff: null, rush_pith: null, horsetail_stems: null, pine_resin: null,
-  tinder_fungus: null, birch_polypore: null, turkey_tail: null, ghostlight_cap: null, oak_gall: null, brandy_bottle: null,
-  four_leaf_clover: null, white_heather: null, fern_seed: null, wishing_clock_seeds: null, witchwood_twig: null,
-  elder_mother_bark: null, winter_berry_root: null, hags_taper: null, flag_iris_root: null, water_lily_root: null, cushion_moss: null,
+  tinder_fungus: null, birch_polypore: null, turkey_tail_bracket: null, ghostlight_cap: null, oak_gall: null, brandy_bottle_seedhead: null,
+  four_leaf_clover: null, white_heather_sprig: null, fern_seed: null, wishing_clock_seeds: null, witchwood_twig: null,
+  elder_mothers_bark: null, winter_berry_root: null, hags_taper_spike: null, flag_iris_root: null, water_lily_root: null, cushion_moss: null,
   dewmoss: null, mullein_leaf: null, yellow_dock_root: null, kingcup_petals: null,
-  fatwood: null, sundew_leaf: null, sea_pinks: null, harebell_flowers: null, valerian_root: null, valerian_flowers: null,
-  orchid_flowers: null, roseroot: null, cowslip_root: null, meadowsweet_flowers: null,
-  fat_hen_seed: "grain", cowslip_flowers: "sweet",
+  fatwood: null, sundew: null, sea_pinks: null, harebells: null, valerian_root: null, valerian_flowers: null,
+  marsh_orchid: null, roseroot: null, cowslip_root: null, meadowsweet: null, bladderwrack: null,
+  fat_hen_seed: "grain", cowslips: "sweet",
 };
 const SORT_FARE: Partial<Record<string, Fare>> = {
   meat: "meat", fish: "fish", root: "root", herb: "green", flower: "green", berry: "fruit", nut: "nut", mushroom: "fungus",
@@ -299,7 +302,7 @@ export function fareOf(id: string): Fare | null {
   if (TOXIC.has(id)) return null;
   if (id in FARE) return FARE[id];
   const d = ITEMS[id];
-  return (d && SORT_FARE[d.sort ?? d.icon]) ?? null;
+  return (d && SORT_FARE[sortOf(d)]) ?? null;
 }
 
 export function isToxic(id: string): boolean {
@@ -350,7 +353,7 @@ function brew(seed: number, items: string[]): Outcome {
   }
   if (n < BREW_LEAST) return { ok: false, why: `There is a little ${VIRTUES[v].name.toLowerCase()} in it, but not enough to take: it fades as it cools. It wants more of the same.` };
   const tier: Tier = n < TIER_UP[0] ? 1 : n < TIER_UP[1] ? 2 : 3;
-  return { ok: true, item: draughtId(v, tier), qty: 1, virtue: v, tier };
+  return { ok: true, item: potionId(v, tier), qty: 1, virtue: v, tier };
 }
 
 function cook(items: string[]): Outcome {
@@ -372,9 +375,9 @@ function cook(items: string[]): Outcome {
 
 // ------------------------------------------------------------------ teaching
 
-/** What can be taught: a potion of a virtue ("draught_fire"), or a dish ("dish_stew"). */
+/** What can be taught: a potion of a virtue ("potion_fire"), or a dish ("hunters_stew"). */
 export function teachable(what: string): boolean {
-  return what.startsWith("draught_") ? VIRTUE_IDS.includes(what.slice(8) as Virtue) : !!DISHES[what];
+  return what.startsWith("potion_") ? VIRTUE_IDS.includes(what.slice(7) as Virtue) : !!DISHES[what];
 }
 
 /** The lowest Foraging level a good is found at (1 for anything not foraged). */
@@ -384,10 +387,11 @@ function forageLevel(id: string): number {
   return lo === Infinity ? 1 : lo;
 }
 
-/** Common things a teacher would use: cheap, found early, not gathered only at odd hours. */
+/** Common things a teacher would use: gathered, not bought (bread, cheese, smoked fish), cheap,
+ *  found early, not gathered only at odd hours. */
 function common(id: string): boolean {
   const d = ITEMS[id];
-  if (!d || !isIngredient(id) || rare(id) || id.startsWith("prime_")) return false;
+  if (!d || !isIngredient(id) || rare(id) || id.startsWith("prime_") || id.startsWith("smoked_") || STAPLES.has(id)) return false;
   return !d.forage || (forageLevel(id) <= 5 && !timeOf(id));
 }
 
@@ -400,10 +404,10 @@ export function teachRecipe(seed: number, what: string): { mode: Mode; items: st
 }
 
 function findMix(seed: number, what: string, pool: string[]): { mode: Mode; items: string[]; result: string } | null {
-  const mode: Mode = what.startsWith("draught_") ? "brew" : "cook";
+  const mode: Mode = what.startsWith("potion_") ? "brew" : "cook";
   const rnd = seeded(seed ^ hash(what));
   if (mode === "brew") {
-    const v = what.slice(8) as Virtue;
+    const v = what.slice(7) as Virtue;
     const holds = pool.filter((id) => (virtuesOf(seed, id)[v] ?? 0) > 0);
     for (const want of [2, 1, 3] as Tier[]) {
       for (let i = 0; i < 2000; i++) {
@@ -442,7 +446,7 @@ export function checkRecipes(seeds = 200): string[] {
       continue;
     }
     if (s > 40) continue;
-    for (const v of VIRTUE_IDS) if (!teachRecipe(seed, `draught_${v}`)) errs.push(`recipes: seed ${seed}: no mix makes a ${VIRTUES[v].draught}`);
+    for (const v of VIRTUE_IDS) if (!teachRecipe(seed, `potion_${v}`)) errs.push(`recipes: seed ${seed}: no mix makes a ${VIRTUES[v].potion}`);
     for (const d of Object.keys(DISHES)) if (!teachRecipe(seed, d)) errs.push(`recipes: seed ${seed}: no mix makes ${DISHES[d].name}`);
   }
   for (const id of Object.keys(FARE)) if (!ITEMS[id]) errs.push(`recipes: fare for unknown item ${id}`);

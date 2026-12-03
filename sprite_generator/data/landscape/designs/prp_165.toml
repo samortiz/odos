@@ -1,0 +1,22 @@
+# Spider web: a sheet web slung low between grass stems, which holds whoever walks into it
+# until they tear free (src/game.ts, webs). Torn (cut with a blade, or burned): broken spokes
+# and loose ends, and it holds no one; it is spun again a while later.
+generator = "ground_web"
+default_state = "whole"
+outline = false
+
+[materials]
+silk = "web_silk"
+stem = "grass"
+
+[params]
+radius = [0.75, 0.95]
+spokes = [7, 9]
+rings = [4, 5]
+torn = 0
+
+[states.whole]
+torn = 0
+
+[states.torn]
+torn = 1

@@ -67,42 +67,140 @@ scatter = "clearing"
 [[spawn]]                       # a pack in the Eastwold
 kind = "wolf"
 count = 4
-at = [128.4, 105.4]
+at = [133.8, 115.9]
 spread = 2.5
 pack = "eastwold_wolves"
 
 [[spawn]]
 kind = "red_deer_hind"
 count = 3
-at = [9.7, 135.5]
+at = [9.4, 97.4]
 spread = 4
 
 [[spawn]]
 kind = "wild_boar"
 count = 2
-at = [67.8, 73.3]
+at = [85.2, 59.8]
 spread = 3
 
 [[spawn]]
 kind = "spider"
 count = 2
-at = [74.3, 151.7]
+at = [65.7, 133.6]
 spread = 3
 
 [[spawn]]
 kind = "brown_hare"
 count = 2
-at = [8.7, 8.8]
+at = [8.8, 8.5]
 spread = 8
 
 [[spawn]]
 kind = "skylark"
 count = 2
-at = [84.8, 8.5]
+at = [62.5, 10.6]
 spread = 10
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [122.2, 51.6]
+at = [128.4, 68.8]
 spread = 6
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [10.2, 151.4]
+spread = 1
+
+[[spawn]]
+kind = "badger"
+at = [57.2, 92.6]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [106.8, 151.8]
+spread = 6
+
+[[spawn]]
+kind = "wild_boar"
+count = 2
+at = [93.5, 107.5]
+spread = 3
+
+[[spawn]]
+kind = "brigand"
+count = 2
+at = [36.5, 53.5]
+spread = 2.5
+pack = "eastwold_north_fill0"
+
+[[spawn]]
+kind = "adder"
+at = [115.5, 35.5]
+spread = 1
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [51.5, 21.5]
+spread = 4
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [52.5, 83.5]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [110.5, 112.5]
+spread = 1
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [78.5, 138.5]
+spread = 3
+pack = "eastwold_north_fill5"
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [116.5, 66.5]
+spread = 3
+pack = "eastwold_north_fill6"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [117.7, 67.3]
+spread = 2
+pack = "eastwold_north_fill6"
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [15.5, 73.5]
+spread = 10
+
+[[spawn]]
+kind = "red_fox"
+at = [96.5, 85.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [75.5, 34.5]
+spread = 8
+
+[[spawn]]
+kind = "red_fox"
+at = [13.5, 39.5]
+spread = 1
+
+[[spawn]]
+kind = "giant_rat"
+at = [26.4, 126.8]
+spread = 2

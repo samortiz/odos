@@ -12,7 +12,7 @@ export const rainald: PersonDef = {
     { from: 12, at: "int_ald_clothier/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ald_clothier/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 18, at: "aldermouth/quay", doing: "quay", wander: 3 },
-    { from: 21, at: "int_ald_clothier/rainald_bed", sleep: true },
+    { from: 21, at: "int_ald_clothier_upper/rainald_bed", sleep: true },
   ],
   asleep: ["...a span and a half at the shoulder..."],
   gifts: { love: ["madder_hose"], like: ["@clothes"], dislike: ["@hides"], hint: "fine hose." },

@@ -214,17 +214,109 @@ spread = 10
 [[spawn]]
 kind = "goat"
 count = 3
-at = [151.5, 21.4]
+at = [151.7, 18.7]
 spread = 4
 
-[[spawn]]                       # a bear in the pines at the mountains' foot
+[[spawn]]                       # the bear in the pines up behind Aylmer's farm, under the mountains (quest fields_bear)
 kind = "brown_bear"
-at = [108.6, 41.8]
+at = [97.5, 31.5]
 spread = 1
 
 [[spawn]]                       # hobgoblins down out of the Crowns, keeping to the pines
 kind = "hobgoblin"
 count = 3
-at = [96.5, 14.5]
+at = [95.6, 14.6]
 spread = 2
 pack = "crowns_patrol"
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [11.7, 52.5]
+spread = 6
+
+[[spawn]]
+kind = "red_fox"
+at = [37.8, 26.9]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [109.5, 109.5]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [57.5, 124.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [127.5, 66.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [136.5, 136.5]
+spread = 10
+
+[[spawn]]
+kind = "adder"
+at = [91.5, 77.5]
+spread = 1
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [89.5, 138.5]
+spread = 8
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [24.5, 139.5]
+spread = 4
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [140.5, 97.5]
+spread = 6
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [50.5, 44.5]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [127.5, 36.5]
+spread = 8
+
+[[spawn]]
+kind = "red_fox"
+at = [79.5, 104.5]
+spread = 1
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [16.5, 80.5]
+spread = 3
+pack = "aldermouth_fields_east_fill11"
+
+[[spawn]]
+kind = "goblin_swordsman"
+at = [17.7, 81.3]
+spread = 2
+pack = "aldermouth_fields_east_fill11"
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [78.5, 53.5]
+spread = 10

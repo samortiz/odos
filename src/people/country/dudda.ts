@@ -17,7 +17,7 @@ export const dudda: PersonDef = {
     [{ from: 5, at: "ashford/inn_yard", doing: "loading", wander: 2, acts: ["work"] }, { from: 8, at: "hollin_wood/hill_road", doing: "road", wander: 2 }, { from: 14, at: "hillcrest/gate", doing: "home again", wander: 1 }, { from: 16, at: "hillcrest/drove_yard", doing: "unloading", wander: 2, acts: ["work"] }, { from: 19, at: "int_hill_inn/bar_c", doing: "inn", wander: 0.5, acts: ["talk"] }, { from: 22, at: "int_hill_inn_chambers/dudda_bed", sleep: true }],
   ],
   asleep: ["...gee up... it's a long hill..."],
-  gifts: { love: ["dish_stew", "riding_boots"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "boots; he walks beside the cart. A hunter's stew at the stopping place." },
+  gifts: { love: ["hunters_stew", "riding_boots"], like: ["@drink", "@food"], dislike: ["@flowers"], hint: "boots; he walks beside the cart. A hunter's stew at the stopping place." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

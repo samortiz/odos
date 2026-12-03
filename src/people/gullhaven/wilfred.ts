@@ -31,10 +31,10 @@ export const wilfred: PersonDef = {
         ],
       },
       wolves: {
-        say: "A pair of wolves, on the downs south of the Salt Road. Two ewes this month, and they're getting bolder. Kill them both. My brother shepherd Cola, over at Ashford, says he's the same trouble.",
+        say: "A pair of wolves, on the downs between here and Gull Point. Two ewes this month, and they're getting bolder. Kill them both. My brother shepherd Cola, over at Ashford, says he's the same trouble.",
         options: [{ text: "I'll hunt them.", do: { quest: ["downs_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
-      wolves_remind: { say: "The downs south of the Salt Road, among the pines. Two of them.", options: [{ text: "Something else.", goto: "hub" }] },
+      wolves_remind: { say: "The downs toward Gull Point. Two of them.", options: [{ text: "Something else.", goto: "hub" }] },
       wolves_done: {
         say: "Both! Rose, come here! ...She's made you something. Sea pinks, for luck. And forty copper from me.",
         do: { quest: ["downs_wolves", "done"], world: "downs_wolves_killed", give: ["sea_pinks", 2], coins: 40, opinion: 20, xp: 30 },

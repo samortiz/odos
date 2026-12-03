@@ -17,7 +17,7 @@ export const rose: PersonDef = {
     { from: 21, at: "int_gull_wilfred/rose_bed", sleep: true },
   ],
   asleep: ["...thrift... pink as a shell..."],
-  gifts: { love: ["dish_pudding", "@flowers"], like: ["@berries", "@trinkets"], dislike: ["@meat"], hint: "flowers; any at all. Hedgerow pudding." },
+  gifts: { love: ["hedgerow_pudding", "@flowers"], like: ["@berries", "@trinkets"], dislike: ["@meat"], hint: "flowers; any at all. Hedgerow pudding." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

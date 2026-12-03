@@ -14,14 +14,20 @@ export const bartholomew: PersonDef = {
     { from: 12, at: "int_ald_armourer/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "int_ald_armourer/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 18, at: "int_ald_inn/fire_b", doing: "inn", sit: true, acts: ["talk"] },
-    { from: 21, at: "int_ald_armourer/bartholomew_bed", sleep: true },
+    { from: 21, at: "int_ald_armourer_upper/bartholomew_bed", sleep: true },
   ],
   asleep: ["...Osric, the rivets, boy... the rivets..."],
   shop: {
     name: "Bartholomew's", kinds: ["armour"],
     say: [{ if: { opinion: 30 }, text: "You've earned the black plate. Wear it well." }, "Plate fit for the earl's knights. Mail too, for those who can't afford better."],
     sells: [{ item: "mail_coif" }, { item: "mail_shirt" }, { item: "mail_gauntlets" }, { item: "mail_chausses" }, { item: "steel_helm" }, { item: "plate_vambraces" },
-      { item: "plate_greaves" }, { item: "lacquered_cuirass" }, { item: "breastplate", opinion: 20 }, { item: "black_breastplate", opinion: 40 }],
+      { item: "plate_greaves" }, { item: "lacquered_cuirass" }, { item: "breastplate", opinion: 20 }, { item: "blackened_breastplate", opinion: 40 },
+      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      { item: "spangenhelm" }, { item: "bascinet" }, { item: "brigandine" }, { item: "scale_hauberk" }, { item: "iron_sabatons" },
+      { item: "steel_sabatons" }, { item: "scale_chausses" }, { item: "blued_gauntlets" }, { item: "blued_greaves" },
+      { item: "steel_gorget" }, { item: "great_helm", opinion: 20 }, { item: "gauntlets_of_precision", opinion: 25 },
+      { item: "stone_gauntlets", opinion: 30 }, { item: "gilded_helm", opinion: 35 }, { item: "knights_plate", opinion: 40 },
+      { item: "salamander_shield", opinion: 40 }],
     buysKinds: ["armour"], share: 0.4, buys: [{ item: "charcoal", each: 5 }],
   },
   gifts: { love: ["dragon_scale", "chitin_plate"], like: ["@armour"], dislike: ["@flowers"], hint: "dragon scale, or strange plate to work." },
@@ -42,7 +48,7 @@ export const bartholomew: PersonDef = {
       },
       golem: {
         say: [
-          { if: { level: 7 }, text: "There's a stone man on the Crowns, north-east of the fields, that's stood there since before the city. Dwarf-work. It kills whoever comes close. I want to know what it guards, and I want its stone. Steel just chips it; a hammer, a mace, a staff: crushing blows tell. Break it, and I'll make you the best plate of my life." },
+          { if: { level: 7 }, text: "There's a stone man on the Crowns, east of the fields, that's stood there since before the city. Dwarf-work. It kills whoever comes close. I want to know what it guards, and I want its stone. Steel just chips it; a hammer, a mace, a staff: crushing blows tell. Break it, and I'll make you the best plate of my life." },
           "There's a thing on the Crowns no one comes back from. Come back when you'd be a loss to the city.",
         ],
         options: [{ text: "I'll break it.", if: { level: 7 }, do: { quest: ["stone_guardian", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
@@ -50,7 +56,7 @@ export const bartholomew: PersonDef = {
       golem_remind: { say: "On the Crowns, among the stony ground. Crushing blows. It doesn't heal; wear it down.", options: [{ text: "Something else.", goto: "hub" }] },
       golem_done: {
         say: "Broken! Here: the black breastplate, the best I've made in forty years. And three silver. And when you've a moment, tell me everything it was guarding.",
-        do: { quest: ["stone_guardian", "done"], world: "golem_broken", give: "black_breastplate", coins: 300, opinion: 30, xp: 220 },
+        do: { quest: ["stone_guardian", "done"], world: "golem_broken", give: "blackened_breastplate", coins: 300, opinion: 30, xp: 220 },
         options: [{ text: "Thank you, Master.", goto: "hub" }],
       },
     },

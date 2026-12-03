@@ -1,5 +1,5 @@
-// Leof, eel-catcher (int_ash_eel): sets willow traps in the reeds where the Wend runs into
-// Reedmere, sells his eels to Gytha, and keeps to himself.
+// Leof, eel-catcher (int_ash_eel): sets willow traps in the reeds where the Wend River runs into
+// Wend Lake, sells his eels to Gytha, and keeps to himself.
 
 import type { PersonDef } from "../../talk";
 
@@ -23,7 +23,7 @@ export const leof: PersonDef = {
       cold: { say: "..." },
       first: { say: "Leof. Eels. Don't touch the traps.", options: [{ text: "I won't.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: [{ if: { opinion: 20 }, text: "Oh. You. Sit, if you like. Quiet, mind." }, "What?"], options: [{ text: "Any eels?", goto: "eels" }, { text: "Farewell." }] },
-      eels: { say: "Some. Where the Wend runs into the mere, in the reeds, at night. Alnoth says they're his. They're not. They're mine. Gytha pays the same either way.", options: [{ text: "Something else.", goto: "hub" }] },
+      eels: { say: "Some. Where the Wend River runs into the lake, in the reeds, at night. Alnoth says they're his. They're not. They're mine. Gytha pays the same either way.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

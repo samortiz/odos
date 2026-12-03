@@ -16,8 +16,8 @@ export const wenna: PersonDef = {
   ],
   asleep: ["Edwy... no, I'm not... Mother's listening..."],
   gifts: {
-    love: ["copper_ring", "bone_charm"],
-    like: ["@flowers", "@trinkets", "cider"],
+    love: ["knotwork_ring", "bone_charm"],
+    like: ["@flowers", "@trinkets", "jug_of_cider"],
     dislike: ["@hides", "@fish"],
     say: { love: "For me? Oh! Don't tell Mother.", dislike: "Ugh. I smell enough fish at Gytha's, thank you." },
     hint: "trinkets and flowers. Not fish; she's sick of it.",
@@ -48,13 +48,13 @@ export const wenna: PersonDef = {
       },
       edwy: {
         say: [
-          { if: { opinion: 20 }, text: "Hereward's son. He rows the boat on Reedmere. He's... he's very good with the boat. Don't tell anyone I said so. Especially not Ivetta; she'll tell the whole of Market Street." },
+          { if: { opinion: 20 }, text: "Hereward's son. He rows the boat on Wend Lake. He's... he's very good with the boat. Don't tell anyone I said so. Especially not Ivetta; she'll tell the whole of Market Street." },
           "Nobody. Hereward's boy. Why? Who's been talking?",
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },
       town: {
-        say: "Market day's every day here, more or less. Edwy takes folk across Reedmere in his father's boat. Old Ebba tells fortunes if you bring her something sweet. And Dunstan will tell you about the wars until you beg him to stop.",
+        say: "Market day's every day here, more or less. Edwy takes folk across Wend Lake in his father's boat. Old Ebba tells fortunes if you bring her something sweet. And Dunstan will tell you about the wars until you beg him to stop.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
     },

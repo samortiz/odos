@@ -59,29 +59,102 @@ scatter = "pine_wood"
 [[spawn]]
 kind = "red_deer_hind"
 count = 2
-at = [123.5, 41.2]
+at = [133.8, 13.4]
 spread = 4
 
 [[spawn]]
 kind = "wild_boar"
 count = 3
-at = [76.4, 10.6]
+at = [74.6, 9.5]
 spread = 3
 
 [[spawn]]                       # a nest of giant spiders, deep in the Saltwood
 kind = "spider"
 count = 3
-at = [146.5, 9.3]
+at = [151.7, 65.9]
 spread = 3
 pack = "saltwood_webs"
 
 [[spawn]]
 kind = "seagull"
 count = 4
-at = [9.2, 62.6]
+at = [11.5, 63.2]
 spread = 6
 
 [[spawn]]
 kind = "badger"
-at = [151.3, 66.8]
+at = [120.6, 45.8]
 spread = 1
+
+[[spawn]]
+kind = "red_deer_stag"
+at = [93.7, 32.3]
+spread = 1
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 2
+at = [151.8, 31.6]
+spread = 4
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [106.8, 14.8]
+spread = 6
+
+[[spawn]]
+kind = "red_fox"
+at = [137.5, 48.5]
+spread = 1
+
+[[spawn]]
+kind = "skunk"
+at = [58.8, 8.1]
+spread = 1
+
+[[spawn]]
+kind = "adder"
+at = [66.5, 83.5]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [112.5, 89.5]
+spread = 1
+
+[[spawn]]
+kind = "skylark"
+count = 3
+at = [46.5, 47.5]
+spread = 10
+
+[[spawn]]
+kind = "wolf"
+count = 3
+at = [22.5, 21.5]
+spread = 3
+pack = "saltwood_south_fill3"
+
+[[spawn]]
+kind = "red_deer_hind"
+count = 3
+at = [92.5, 64.5]
+spread = 4
+
+[[spawn]]
+kind = "brown_hare"
+count = 3
+at = [35.5, 75.5]
+spread = 8
+
+[[spawn]]
+kind = "badger"
+at = [140.5, 88.5]
+spread = 1
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [73.5, 45.5]
+spread = 6

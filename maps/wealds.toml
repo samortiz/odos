@@ -9,7 +9,7 @@ start = [107.6, 52.4]
 
 [edges]
 nw = { border = "sea" }
-se = { border = "forest" }      # across: grey_mere, greyfells
+se = { border = "forest" }      # across: grey_lake, greyfells
 ne = { border = "forest" }      # across: aldermouth
 sw = { border = "sea" }
 
@@ -109,22 +109,43 @@ spread = 4
 
 [[spawn]]
 kind = "red_deer_stag"
-at = [143.3, 64.5]
+at = [129.3, 67.5]
 spread = 1
 
 [[spawn]]
 kind = "wild_boar"
 count = 4
-at = [111.4, 56.2]
+at = [107.4, 40.2]
 spread = 3
 
 [[spawn]]
 kind = "brown_bear"
-at = [151.1, 39.9]
+at = [151.2, 35.6]
 spread = 1
 
 [[spawn]]
 kind = "seagull"
 count = 3
-at = [148.4, 111.8]
+at = [149.5, 108.9]
 spread = 6
+
+[[spawn]]
+kind = "pheasant"
+count = 3
+at = [115.6, 9.4]
+spread = 6
+
+[[spawn]]
+kind = "badger"
+at = [147.4, 10.3]
+spread = 1
+
+[[spawn]]
+kind = "red_fox"
+at = [150.8, 63.6]
+spread = 1
+
+[[spawn]]
+kind = "skunk"
+at = [138.7, 49.2]
+spread = 1

@@ -1,0 +1,13 @@
+# Clam bed: pale ribbed clam shells half sunk in the wet sand.
+generator = "shell_bed"
+decor = true
+
+[materials]
+shell = "clam_shell"
+
+[params]
+clam = 1                 # clams, half sunk
+radius = [0.3, 0.45]
+shells = [5, 8]
+shell_size = [0.13, 0.17]   # larger than life, so they read at game scale
+sink = 0.45

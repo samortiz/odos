@@ -15,7 +15,7 @@ export const margery: PersonDef = {
     { from: 16, at: "int_ald_margery/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 21, at: "int_ald_margery/margery_bed", sleep: true },
   ],
-  asleep: ["...wine on the port-reeve's shirt... again..."],
+  asleep: ["...wine on the mayor's shirt... again..."],
   gifts: { love: ["@flowers"], like: ["@food", "@drink"], dislike: ["@hides"], hint: "flowers, to sweeten the wash." },
   talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Margery. I wash for Quay Street. You'd be amazed what's on a rich man's shirt." }, "Mind the tub."], options: [{ text: "Farewell." }] } } },
 };
