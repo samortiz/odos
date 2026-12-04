@@ -318,7 +318,7 @@ ground = "forest_floor"
 scatter = "pine_wood"
 
 [[area]]                        # pines at the foot of the mountains
-outline = [[-14.2, 46.2], [-10.5, 44.7], [-9.4, 40.6], [-10.4, 36.2], [-14.2, 34.7], [-16, 35.5], [-16, 48]]
+outline = [[-1.9, 78.7], [-3, 79.5], [-3, 98.5], [-0.4, 97.4], [0, 96.5], [0, 79.8]]
 ground = "forest_floor"
 scatter = "pine_wood"
 
@@ -328,7 +328,7 @@ ground = "forest_floor"
 scatter = "pine_wood"
 
 [[area]]                        # pines at the foot of the mountains
-outline = [[-14.5, 98.7], [-8.8, 97.9], [-4.7, 99.3], [-0.4, 97.4], [1.4, 93.5], [4.4, 90.1], [6.4, 84.9], [2.5, 81.3], [-1.9, 78.7], [-7.1, 82.4], [-9.8, 85], [-15.7, 85.4], [-16, 85.9], [-16, 96.6]]
+outline = [[6.4, 84.9], [2.5, 81.3], [-1.9, 78.7], [-3, 79.5], [-3, 98.5], [-0.4, 97.4], [1.4, 93.5], [4.4, 90.1]]
 ground = "forest_floor"
 scatter = "pine_wood"
 

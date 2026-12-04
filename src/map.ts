@@ -13,7 +13,7 @@
 // count their blockers rather than being overwritten.
 
 import type { Vec2 } from "./iso";
-import { type CompiledMap, EDGES, deckDistance, MASSIF, type Edge, type Fields, NO_ROAD, NO_WATER, edgeCoords, nearest, neighbourAt, sample, waterFeatures } from "./mapdata";
+import { type CompiledMap, deckDistance, MASSIF, type Fields, NO_ROAD, NO_WATER, nearest, sample, waterFeatures } from "./mapdata";
 import { DEEP_WATER, type FishingSpot, type Haunt, OUT_FROM_BANK, type Waters } from "./rpg";
 
 export enum Tile {
@@ -65,6 +65,8 @@ function insideTurned(b: TurnedBox, x: number, y: number, grow = 0): boolean {
   return Math.abs(dx * b.ux + dy * b.uy) < b.hu + grow && Math.abs(-dx * b.uy + dy * b.ux) < b.hv + grow;
 }
 
+const NONE: readonly Blocker[] = [];
+
 /** A box blocks the cells whose centres are this close to it, metres. */
 const BOX_REACH = 0.45;
 
@@ -81,7 +83,6 @@ const GROUND_SPEED: Record<string, number> = { mud: 0.75 };
 /** The fastest ground, for an A* heuristic that never overestimates. */
 const FASTEST = ROAD_SPEED;
 /** How far past an open edge a body may step before the next map loads, metres. */
-const EXIT_REACH = 2;
 
 export { fbm, hash2, mulberry32, valueNoise } from "./noise";
 
@@ -100,7 +101,7 @@ export class GameMap {
   private readonly groundSpeed: number[];
   /** Blockers to test points against, by cell: circles in their centre's cell, boxes in
    *  every cell they overlap. */
-  private readonly blockers: Blocker[][];
+  private readonly blockers: (Blocker[] | undefined)[];
   /** How many blockers mark each cell Blocked. */
   private readonly blockCount: Uint16Array;
   /** The cells each blocker marked, to unmark when it is removed. */
@@ -136,7 +137,7 @@ export class GameMap {
       }
     }
     this.spawn = { x: data.start[0], y: data.start[1] };
-    this.blockers = Array.from({ length: size * size }, () => []);
+    this.blockers = new Array(size * size); // a cell's list is made when a blocker first needs it
     this.blockCount = new Uint16Array(size * size);
   }
 
@@ -222,21 +223,6 @@ export class GameMap {
     return nearest(this.fields.blocked, this.fields.n, x, y) > 0;
   }
 
-  /** The open edge a point has stepped past (inside one of its gaps), and the map across it
-   *  there, or null. */
-  exitAt(x: number, y: number): { edge: Edge; to: string } | null {
-    for (const edge of EDGES) {
-      const info = this.data.edges[edge];
-      if (!info.neighbours.length) continue;
-      const { inward, along } = edgeCoords(edge, x, y, this.size);
-      if (inward >= 0 || inward < -EXIT_REACH) continue;
-      if (!info.gaps.some(([a, b]) => along >= a && along <= b)) continue;
-      const to = neighbourAt(info, along);
-      if (to) return { edge, to };
-    }
-    return null;
-  }
-
   /** Is a point inside the map (not past an edge)? */
   contains(x: number, y: number): boolean {
     return x >= 0 && y >= 0 && x <= this.size && y <= this.size;
@@ -310,13 +296,13 @@ export class GameMap {
   removeBlocker(b: Blocker): void {
     const m = this.marked.get(b);
     if (!m) return;
-    for (const k of m.tests) this.blockers[k] = this.blockers[k].filter((o) => o !== b);
+    for (const k of m.tests) this.blockers[k] = this.blockers[k]?.filter((o) => o !== b);
     for (const k of m.cells) this.blockCount[k]--;
     this.marked.delete(b);
   }
 
   private register(b: Blocker, tests: number[], cells: number[]): void {
-    for (const k of tests) this.blockers[k].push(b);
+    for (const k of tests) (this.blockers[k] ??= []).push(b);
     for (const k of cells) this.blockCount[k]++;
     this.marked.set(b, { cells, tests });
   }
@@ -328,7 +314,7 @@ export class GameMap {
   /** Blockers tested in a cell, for debug drawing. */
   blockersIn(tx: number, ty: number): readonly Blocker[] {
     const k = this.cellIndex(tx, ty);
-    return k < 0 ? [] : this.blockers[k];
+    return k < 0 ? NONE : (this.blockers[k] ?? NONE);
   }
 
   private insideObstacle(x: number, y: number): boolean {
@@ -354,10 +340,11 @@ export class GameMap {
     return this.insideObstacle(x, y);
   }
 
-  /** Can a body stand at this point? Past an edge only inside an exit gap. band = false
+  /** Can a body stand at this point? Never past the map's edge (the map across answers for
+   *  that ground: World). band = false
    *  leaves the border band out, to test that the props walling it off hold by themselves. */
   isWalkable(x: number, y: number, band = true, swim = false): boolean {
-    if (!this.contains(x, y)) return !swim && this.exitAt(x, y) !== null;
+    if (!this.contains(x, y)) return false;
     if (this.onDeck(x, y)) return !this.insideObstacle(x, y);
     // A swimmer may go into water of any depth; walkers only wade the shallows.
     return (swim || this.depthAt(x, y) < WADE_DEPTH) && !(band && this.bandAt(x, y)) && !this.insideObstacle(x, y);
@@ -392,17 +379,6 @@ export class GameMap {
     return true;
   }
 
-  /** The slowest ground along a straight line, sampled every half metre. */
-  private lineSpeed(a: Vec2, b: Vec2): number {
-    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
-    let slowest = Infinity;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      slowest = Math.min(slowest, this.speedAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
-    }
-    return slowest;
-  }
-
   /** The nearest clear point to p, searching outward in rings. */
   nearestClear(p: Vec2, r: number): Vec2 {
     if (this.contains(p.x, p.y) && this.isClear(p.x, p.y, r)) return p;
@@ -435,209 +411,317 @@ export class GameMap {
    * ground's (a giant leech: water quick, land slow), so it goes round by water where it can.
    */
   findPath(from: Vec2, to: Vec2, radius: number, swim = false, paces?: { water: number; land: number }): Vec2[] | null {
-    return this.search(from, to, radius, swim, true, paces) ?? this.search(from, to, radius, swim, false, paces);
+    return findPathIn(this, from, to, radius, swim, paces);
   }
 
-  /** Whether a point is in water, for paces (CharacterDef.paces). */
-  private wet(x: number, y: number): boolean {
-    return this.depthAt(x, y) > 0.05;
-  }
-
-  private costsFor(paces: { water: number; land: number }): Float32Array {
+  /** Pathfinding cost per cell (1 / its speed), or by a body's own paces in water and on land
+   *  (CharacterDef.paces), worked out the first time one asks. */
+  costArray(paces?: { water: number; land: number }): Float32Array {
+    if (!paces) return this.costs;
     const key = `${paces.water}/${paces.land}`;
     let costs = this.paceCosts.get(key);
     if (!costs) {
       const n = this.size;
       costs = new Float32Array(n * n);
-      for (let k = 0; k < n * n; k++) costs[k] = 1 / (this.wet((k % n) + 0.5, Math.floor(k / n) + 0.5) ? paces.water : paces.land);
+      for (let k = 0; k < n * n; k++) costs[k] = 1 / (this.depthAt((k % n) + 0.5, Math.floor(k / n) + 0.5) > 0.05 ? paces.water : paces.land);
       this.paceCosts.set(key, costs);
     }
     return costs;
   }
+}
 
-  /** The share of a straight line from a to b that lies in water. */
-  private lineWet(a: Vec2, b: Vec2): number {
-    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
-    let wet = 0;
-    for (let i = 0; i <= steps; i++) if (this.wet(a.x + ((b.x - a.x) * i) / steps, a.y + ((b.y - a.y) * i) / steps)) wet++;
-    return wet / (steps + 1);
+/** What a path search runs over: a square of `size` x `size` tiles, its own coordinates from
+ *  its (0, 0) corner. A GameMap, or a window of the world across regions (world.ts). */
+export interface PathSpace {
+  readonly size: number;
+  tileAt(tx: number, ty: number): Tile;
+  costArray(paces?: { water: number; land: number }): Float32Array;
+  isClear(x: number, y: number, r: number, band?: boolean, swim?: boolean): boolean;
+  lineClear(a: Vec2, b: Vec2, r: number, swim?: boolean): boolean;
+  speedAt(x: number, y: number): number;
+  depthAt(x: number, y: number): number;
+}
+
+/**
+ * A* over a space's tile grid (8-way, no corner cutting), followed by string pulling so paths
+ * are straight lines rather than tile staircases. Returns waypoints in the space's
+ * coordinates, excluding the start, or null if unreachable.
+ *
+ * The grid is first searched only through cells whose centre has room for the body (its
+ * radius clear of every trunk, wall and fence), so the path does not lead into a gap too
+ * narrow to pass, where the walker would stick; if that finds no way, through any open cell.
+ *
+ * `paces` weighs the cells by a body's own speed in water and on land instead of the
+ * ground's (a giant leech: water quick, land slow), so it goes round by water where it can.
+ */
+export function findPathIn(space: PathSpace, from: Vec2, to: Vec2, radius: number, swim = false, paces?: { water: number; land: number }): Vec2[] | null {
+  return search(space, from, to, radius, swim, true, paces) ?? search(space, from, to, radius, swim, false, paces);
+}
+
+/** Whether a point is in water, for paces (CharacterDef.paces). */
+function wet(space: PathSpace, x: number, y: number): boolean {
+  return space.depthAt(x, y) > 0.05;
+}
+
+/** The share of a straight line from a to b that lies in water. */
+function lineWet(space: PathSpace, a: Vec2, b: Vec2): number {
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
+  let n = 0;
+  for (let i = 0; i <= steps; i++) if (wet(space, a.x + ((b.x - a.x) * i) / steps, a.y + ((b.y - a.y) * i) / steps)) n++;
+  return n / (steps + 1);
+}
+
+/** The slowest ground along a straight line, sampled every half metre. */
+function lineSpeed(space: PathSpace, a: Vec2, b: Vec2): number {
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
+  let slowest = Infinity;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    slowest = Math.min(slowest, space.speedAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
   }
+  return slowest;
+}
 
-  private search(from: Vec2, to: Vec2, radius: number, swim: boolean, roomy: boolean, paces?: { water: number; land: number }): Vec2[] | null {
-    const n = this.size;
-    const costs = paces ? this.costsFor(paces) : this.costs;
-    const fastest = paces ? Math.max(paces.water, paces.land) : FASTEST;
-    // A swimmer can cross deep water (never past the map's edge, where tileAt says Water).
-    const tileOpen = (tx: number, ty: number) =>
-      tx >= 0 && ty >= 0 && tx < n && ty < n && (swim ? swimmable : passable)(this.tileAt(tx, ty));
-    // Room for the body at a cell's centre, worked out once a cell (0 unknown, 1 yes, 2 no).
-    const room = roomy ? new Uint8Array(n * n) : null;
-    let ends = [-1, -1];
-    const open = (tx: number, ty: number) => {
-      if (!tileOpen(tx, ty)) return false;
-      if (!room) return true;
-      const k = ty * n + tx;
-      if (k === ends[0] || k === ends[1]) return true;
-      if (!room[k]) room[k] = this.isClear(tx + 0.5, ty + 0.5, radius, true, swim) ? 1 : 2;
-      return room[k] === 1;
-    };
-    const sx = Math.floor(from.x);
-    const sy = Math.floor(from.y);
-    let gx = Math.floor(to.x);
-    let gy = Math.floor(to.y);
-    // The point asked for, when the search must end in a cell beside it: walked to at the last
-    // if a straight line reaches it from there (a door beside a stair, the keeper's place
-    // behind a counter), as the cell grid is coarser than the furniture.
-    let last: Vec2 | null = null;
-    if (!tileOpen(gx, gy)) {
-      // Into a thing that blocks (a bed, the far side of a counter): the nearest cell beside it
-      // that can be got to from here, not one walled off behind other furniture; failing that,
-      // the nearest open cell at all.
-      const near = this.nearestReachable(Math.floor(from.x), Math.floor(from.y), gx, gy, tileOpen, NEAR_GOAL) ?? this.nearestPassable(gx, gy);
-      if (!near) return null;
-      [gx, gy] = near;
-      const cell = { x: gx + 0.5, y: gy + 0.5 };
-      if (this.isClear(to.x, to.y, radius, true, swim) && this.lineClear(cell, to, radius, swim)) last = to;
-      to = cell;
+function search(space: PathSpace, from: Vec2, to: Vec2, radius: number, swim: boolean, roomy: boolean, paces?: { water: number; land: number }): Vec2[] | null {
+  const n = space.size;
+  const costs = space.costArray(paces);
+  const fastest = paces ? Math.max(paces.water, paces.land) : FASTEST;
+  // A swimmer can cross deep water (never past the space's edge).
+  const tileOpen = (tx: number, ty: number) =>
+    tx >= 0 && ty >= 0 && tx < n && ty < n && (swim ? swimmable : passable)(space.tileAt(tx, ty));
+  // The pooled scratch arrays (begun below, after any flood for a blocked goal, which uses
+  // them too): a cell's entries count only when stamped with this search's mark.
+  const sc = scratch(n);
+  const { roomMark, room, gMark, g, came, closed } = sc;
+  let mark = 0;
+  // Room for the body at a cell's centre, worked out once a cell (1 yes, 2 no).
+  let ends = [-1, -1];
+  const open = (tx: number, ty: number) => {
+    if (!tileOpen(tx, ty)) return false;
+    if (!roomy) return true;
+    const k = ty * n + tx;
+    if (k === ends[0] || k === ends[1]) return true;
+    if (roomMark[k] !== mark) {
+      roomMark[k] = mark;
+      room[k] = space.isClear(tx + 0.5, ty + 0.5, radius, true, swim) ? 1 : 2;
     }
-    if (sx === gx && sy === gy) return last ? [to, last] : [to];
+    return room[k] === 1;
+  };
+  const sx = Math.floor(from.x);
+  const sy = Math.floor(from.y);
+  let gx = Math.floor(to.x);
+  let gy = Math.floor(to.y);
+  // The point asked for, when the search must end in a cell beside it: walked to at the last
+  // if a straight line reaches it from there (a door beside a stair, the keeper's place
+  // behind a counter), as the cell grid is coarser than the furniture.
+  let last: Vec2 | null = null;
+  if (!tileOpen(gx, gy)) {
+    // Into a thing that blocks (a bed, the far side of a counter): the nearest cell beside it
+    // that can be got to from here, not one walled off behind other furniture; failing that,
+    // the nearest open cell at all.
+    const near = nearestReachable(space, Math.floor(from.x), Math.floor(from.y), gx, gy, tileOpen, NEAR_GOAL) ?? nearestPassable(space, gx, gy);
+    if (!near) return null;
+    [gx, gy] = near;
+    const cell = { x: gx + 0.5, y: gy + 0.5 };
+    if (space.isClear(to.x, to.y, radius, true, swim) && space.lineClear(cell, to, radius, swim)) last = to;
+    to = cell;
+  }
+  if (sx === gx && sy === gy) return last ? [to, last] : [to];
 
-    const start = sy * n + sx;
-    const goal = gy * n + gx;
-    ends = [start, goal];  // the walker is already at one, and asked for the other
-    const g = new Float32Array(n * n).fill(Infinity);
-    const came = new Int32Array(n * n).fill(-1);
-    const closed = new Uint8Array(n * n);
-    const heap = new MinHeap();
-    const h = (i: number) => {
-      const dx = Math.abs((i % n) - gx);
-      const dy = Math.abs(Math.floor(i / n) - gy);
-      return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) / fastest;
-    };
-    g[start] = 0;
-    heap.push(start, h(start));
-    let found = false;
-    while (heap.size > 0) {
-      const cur = heap.pop();
-      if (cur === goal) {
-        found = true;
-        break;
-      }
-      if (closed[cur]) continue;
-      closed[cur] = 1;
-      const cx = cur % n;
-      const cy = Math.floor(cur / n);
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (!dx && !dy) continue;
-          const nx = cx + dx;
-          const ny = cy + dy;
-          if (!open(nx, ny)) continue;
-          if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
-          const ni = ny * n + nx;
-          if (closed[ni]) continue;
-          const cost = g[cur] + (dx && dy ? Math.SQRT2 : 1) * (costs[cur] + costs[ni]) * 0.5;
-          if (cost < g[ni]) {
-            g[ni] = cost;
-            came[ni] = cur;
-            heap.push(ni, cost + h(ni));
-          }
+  mark = sc.begin();
+  const start = sy * n + sx;
+  const goal = gy * n + gx;
+  ends = [start, goal];  // the walker is already at one, and asked for the other
+  const cost = (i: number) => (gMark[i] === mark ? g[i] : Infinity);
+  const heap = sc.heap;
+  heap.clear();
+  const h = (i: number) => {
+    const dx = Math.abs((i % n) - gx);
+    const dy = Math.abs(Math.floor(i / n) - gy);
+    return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) / fastest;
+  };
+  g[start] = 0;
+  gMark[start] = mark;
+  came[start] = -1;
+  heap.push(start, h(start));
+  let found = false;
+  while (heap.size > 0) {
+    const cur = heap.pop();
+    if (cur === goal) {
+      found = true;
+      break;
+    }
+    if (closed[cur] === mark) continue;
+    closed[cur] = mark;
+    const cx = cur % n;
+    const cy = Math.floor(cur / n);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (!open(nx, ny)) continue;
+        if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
+        const ni = ny * n + nx;
+        if (closed[ni] === mark) continue;
+        const step = g[cur] + (dx && dy ? Math.SQRT2 : 1) * (costs[cur] + costs[ni]) * 0.5;
+        if (step < cost(ni)) {
+          g[ni] = step;
+          gMark[ni] = mark;
+          came[ni] = cur;
+          heap.push(ni, step + h(ni));
         }
       }
     }
-    if (!found) return null;
-
-    const cells: Vec2[] = [];
-    for (let c = goal; c !== start && c !== -1; c = came[c]) {
-      cells.push({ x: (c % n) + 0.5, y: Math.floor(c / n) + 0.5 });
-    }
-    cells.reverse();
-    cells[cells.length - 1] = to;
-
-    // String pulling: skip waypoints that have a clear straight line, as long as the line
-    // is not much slower than the cells it replaces (it must not cut through water or mud
-    // that A* went round; leaving a road for grass is fine).
-    const speeds = cells.map((c) => this.speedAt(c.x, c.y));
-    const out: Vec2[] = [];
-    let anchor = from;
-    let i = 0;
-    while (i < cells.length) {
-      let j = cells.length - 1;
-      const ok = (j: number) => {
-        let slowest = this.speedAt(anchor.x, anchor.y);
-        for (let k = i; k <= j; k++) slowest = Math.min(slowest, speeds[k]);
-        // A swimmer is not slowed by water, so only clearance matters for it. One with its own
-        // paces must not cut across land the search went round by water.
-        if (paces) {
-          let allWet = this.wet(anchor.x, anchor.y);
-          for (let k = i; k <= j && allWet; k++) allWet = this.wet(cells[k].x, cells[k].y);
-          return this.lineClear(anchor, cells[j], radius, swim) && (!allWet || this.lineWet(anchor, cells[j]) >= 0.999);
-        }
-        return this.lineClear(anchor, cells[j], radius, swim) && (swim || this.lineSpeed(anchor, cells[j]) >= slowest * 0.85);
-      };
-      while (j > i && !ok(j)) j--;
-      out.push(cells[j]);
-      anchor = cells[j];
-      i = j + 1;
-    }
-    if (last) out.push(last);
-    return out;
   }
+  if (!found) return null;
 
-  /** The open cell nearest a blocked goal (within `reach` cells of it) that can be walked to
-   *  from (sx, sy), found by flooding out from there; null if none is that near. */
-  private nearestReachable(sx: number, sy: number, gx: number, gy: number, open: (tx: number, ty: number) => boolean, reach: number): [number, number] | null {
-    const n = this.size;
-    if (!open(sx, sy) || Math.max(Math.abs(sx - gx), Math.abs(sy - gy)) > 80) return null;
-    const seen = new Uint8Array(n * n);
-    const queue = [sy * n + sx];
-    seen[queue[0]] = 1;
+  const cells: Vec2[] = [];
+  for (let c = goal; c !== start && c !== -1; c = came[c]) {
+    cells.push({ x: (c % n) + 0.5, y: Math.floor(c / n) + 0.5 });
+  }
+  cells.reverse();
+  cells[cells.length - 1] = to;
+
+  // String pulling: skip waypoints that have a clear straight line, as long as the line
+  // is not much slower than the cells it replaces (it must not cut through water or mud
+  // that A* went round; leaving a road for grass is fine).
+  const speeds = cells.map((c) => space.speedAt(c.x, c.y));
+  const out: Vec2[] = [];
+  let anchor = from;
+  let i = 0;
+  while (i < cells.length) {
+    let j = cells.length - 1;
+    const ok = (j: number) => {
+      let slowest = space.speedAt(anchor.x, anchor.y);
+      for (let k = i; k <= j; k++) slowest = Math.min(slowest, speeds[k]);
+      // A swimmer is not slowed by water, so only clearance matters for it. One with its own
+      // paces must not cut across land the search went round by water.
+      if (paces) {
+        let allWet = wet(space, anchor.x, anchor.y);
+        for (let k = i; k <= j && allWet; k++) allWet = wet(space, cells[k].x, cells[k].y);
+        return space.lineClear(anchor, cells[j], radius, swim) && (!allWet || lineWet(space, anchor, cells[j]) >= 0.999);
+      }
+      return space.lineClear(anchor, cells[j], radius, swim) && (swim || lineSpeed(space, anchor, cells[j]) >= slowest * 0.85);
+    };
+    while (j > i && !ok(j)) j--;
+    out.push(cells[j]);
+    anchor = cells[j];
+    i = j + 1;
+  }
+  if (last) out.push(last);
+  return out;
+}
+
+/** The open cell nearest a blocked goal (within `reach` cells of it) that can be walked to
+ *  from (sx, sy), found by flooding out from there; null if none is that near. */
+function nearestReachable(space: PathSpace, sx: number, sy: number, gx: number, gy: number, open: (tx: number, ty: number) => boolean, reach: number): [number, number] | null {
+  const n = space.size;
+  if (!open(sx, sy) || Math.max(Math.abs(sx - gx), Math.abs(sy - gy)) > 80) return null;
+  const sc = scratch(n);
+  const mark = sc.begin();
+  const seen = sc.closed;
+  const queue = sc.queue;
+  queue.length = 0;
+  queue.push(sy * n + sx);
+  seen[queue[0]] = mark;
+  let best: [number, number] | null = null;
+  let bestD = reach * reach + 0.5;
+  for (let q = 0; q < queue.length; q++) {
+    const cx = queue[q] % n;
+    const cy = Math.floor(queue[q] / n);
+    const d = (cx - gx) ** 2 + (cy - gy) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = [cx, cy];
+    }
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= n || ny >= n || seen[ny * n + nx] === mark) continue;
+        // Only as far out as the goal could still be near: a short walk, not the whole map.
+        if (Math.abs(nx - gx) > 80 || Math.abs(ny - gy) > 80 || !open(nx, ny)) continue;
+        if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
+        seen[ny * n + nx] = mark;
+        queue.push(ny * n + nx);
+      }
+    }
+  }
+  return best;
+}
+
+function nearestPassable(space: PathSpace, tx: number, ty: number): [number, number] | null {
+  for (let r = 1; r < 24; r++) {
     let best: [number, number] | null = null;
-    let bestD = reach * reach + 0.5;
-    for (let q = 0; q < queue.length; q++) {
-      const cx = queue[q] % n;
-      const cy = Math.floor(queue[q] / n);
-      const d = (cx - gx) ** 2 + (cy - gy) ** 2;
-      if (d < bestD) {
-        bestD = d;
-        best = [cx, cy];
-      }
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const nx = cx + dx;
-          const ny = cy + dy;
-          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= n || ny >= n || seen[ny * n + nx]) continue;
-          // Only as far out as the goal could still be near: a short walk, not the whole map.
-          if (Math.abs(nx - gx) > 80 || Math.abs(ny - gy) > 80 || !open(nx, ny)) continue;
-          if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
-          seen[ny * n + nx] = 1;
-          queue.push(ny * n + nx);
-        }
-      }
-    }
-    return best;
-  }
-
-  private nearestPassable(tx: number, ty: number): [number, number] | null {
-    for (let r = 1; r < 24; r++) {
-      let best: [number, number] | null = null;
-      let bestD = Infinity;
-      for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-          if (passable(this.tileAt(tx + dx, ty + dy))) {
-            const d = dx * dx + dy * dy;
-            if (d < bestD) {
-              bestD = d;
-              best = [tx + dx, ty + dy];
-            }
+    let bestD = Infinity;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (passable(space.tileAt(tx + dx, ty + dy))) {
+          const d = dx * dx + dy * dy;
+          if (d < bestD) {
+            bestD = d;
+            best = [tx + dx, ty + dy];
           }
         }
       }
-      if (best) return best;
     }
-    return null;
+    if (best) return best;
   }
+  return null;
+}
+
+/**
+ * Scratch arrays for searches on an n x n grid, made once per grid size and reused by every
+ * search: a cell's entry counts only when stamped with the current search's mark (`begin`),
+ * so a search neither allocates nor clears them. Searches never nest (a search's own helpers
+ * that need scratch, nearestReachable, run before it begins), so one set per size is enough.
+ */
+class Scratch {
+  private mark = 0;
+  readonly gMark: Uint32Array;
+  readonly g: Float32Array;
+  readonly came: Int32Array;
+  /** Closed cells in the A* search; cells seen in nearestReachable's flood. */
+  readonly closed: Uint32Array;
+  readonly roomMark: Uint32Array;
+  readonly room: Uint8Array;
+  readonly heap = new MinHeap();
+  readonly queue: number[] = [];
+
+  constructor(n: number) {
+    const count = n * n;
+    this.gMark = new Uint32Array(count);
+    this.g = new Float32Array(count);
+    this.came = new Int32Array(count);
+    this.closed = new Uint32Array(count);
+    this.roomMark = new Uint32Array(count);
+    this.room = new Uint8Array(count);
+  }
+
+  /** Starts a search: a fresh mark, after which every cell reads as untouched. */
+  begin(): number {
+    if (++this.mark === 0xffffffff) {
+      this.mark = 1;
+      this.gMark.fill(0);
+      this.closed.fill(0);
+      this.roomMark.fill(0);
+    }
+    return this.mark;
+  }
+}
+
+const scratches = new Map<number, Scratch>();
+
+/** Scratch for an n x n grid: one set per power of two at least n, as world windows
+ *  (world.ts) come in many sizes. */
+function scratch(n: number): Scratch {
+  let size = 16;
+  while (size < n) size *= 2;
+  let s = scratches.get(size);
+  if (!s) scratches.set(size, (s = new Scratch(size)));
+  return s;
 }
 
 class MinHeap {
@@ -645,6 +729,10 @@ class MinHeap {
   private prio: number[] = [];
   get size() {
     return this.items.length;
+  }
+  clear() {
+    this.items.length = 0;
+    this.prio.length = 0;
   }
   push(item: number, p: number) {
     const a = this.items;

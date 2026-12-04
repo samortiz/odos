@@ -12,6 +12,9 @@
 // column, so a character beside a long hall is in front of one end and behind the other.
 //
 // Props with states (a gate) can change: setState swaps the variant and the collision.
+//
+// A prop's position is in world metres; its blockers live in its region's GameMap, in that
+// map's own coordinates, so the functions that change them take the region (`Ground`).
 
 import { HALF_W, type Vec2 } from "./iso";
 import type { Landscape, LandscapeAsset, VariantMeta } from "./landscape";
@@ -33,6 +36,10 @@ export interface Prop {
   alpha: number;
   /** Its place in the map's prop list (what People.foraged keys a gathered plant by). */
   index?: number;
+  /** The map it was placed on (its region's id). */
+  region?: string;
+  /** Put down by the game, not the map (a spider's lair): taken away when the map is left. */
+  added?: boolean;
   /** Its id in the map, for props that can change state. */
   id?: string;
   state?: string;
@@ -40,6 +47,12 @@ export interface Prop {
   sign?: string;
   slices?: Slice[];
   blockers?: Blocker[];
+}
+
+/** Where props stand: a region's map and the world position of its (0, 0) (world.ts, Region). */
+export interface Ground {
+  map: GameMap;
+  origin: Vec2;
 }
 
 export interface WorldBox {
@@ -312,11 +325,14 @@ function variantFor(asset: LandscapeAsset, v: VariantMeta, state: string): Varia
   return asset.meta.variants.find((o) => o.seed === v.seed && o.yaw === v.yaw && o.state === state) ?? v;
 }
 
-function block(map: GameMap, prop: Prop): void {
+/** Adds a prop's blockers to its region's map, at its place in the map's own coordinates. */
+function block(ground: Ground, prop: Prop): void {
+  const { map, origin } = ground;
   const m = prop.asset.meta;
-  const circles = footCircles(prop.asset, prop.variant, prop.pos);
-  const parts = circles ? null : partBoxes(prop.asset, prop.variant, prop.pos);
-  const shape = circles || parts ? null : collisionShape(prop.asset, prop.variant, prop.pos);
+  const pos = { x: prop.pos.x - origin.x, y: prop.pos.y - origin.y };
+  const circles = footCircles(prop.asset, prop.variant, pos);
+  const parts = circles ? null : partBoxes(prop.asset, prop.variant, pos);
+  const shape = circles || parts ? null : collisionShape(prop.asset, prop.variant, pos);
   if (circles) prop.blockers = circles.map((c) => map.addObstacle(c.x, c.y, c.r));
   else if (parts) {
     prop.blockers = parts.map(({ corners, box }) => {
@@ -333,22 +349,22 @@ function block(map: GameMap, prop: Prop): void {
   else if (shape?.kind === "box") prop.blockers = [map.addBox(shape.box.x0, shape.box.y0, shape.box.x1, shape.box.y1)];
   else if (shape?.kind === "turned") prop.blockers = [map.addTurnedBox(shape.x, shape.y, shape.ux, shape.uy, shape.hu, shape.hv)];
   else if (m.collision_radius && !(prop.state && m.states?.[prop.state]?.blocks_movement === false)) {
-    prop.blockers = [map.addObstacle(prop.pos.x, prop.pos.y, m.collision_radius)];
+    prop.blockers = [map.addObstacle(pos.x, pos.y, m.collision_radius)];
   } else prop.blockers = [];
 }
 
 /** Changes a prop's state: its sprite and what it blocks. */
-export function setState(map: GameMap, prop: Prop, state: string): void {
+export function setState(ground: Ground, prop: Prop, state: string): void {
   if (!prop.asset.meta.states?.[state]) return;
-  for (const b of prop.blockers ?? []) map.removeBlocker(b);
+  for (const b of prop.blockers ?? []) ground.map.removeBlocker(b);
   prop.state = state;
   prop.variant = variantFor(prop.asset, prop.variant, state);
-  block(map, prop);
+  block(ground, prop);
 }
 
 /** Takes a prop's blockers off the map, while it is being moved (setDown puts them back). */
-export function lift(map: GameMap, prop: Prop): void {
-  for (const b of prop.blockers ?? []) map.removeBlocker(b);
+export function lift(ground: Ground, prop: Prop): void {
+  for (const b of prop.blockers ?? []) ground.map.removeBlocker(b);
   prop.blockers = [];
 }
 
@@ -360,29 +376,33 @@ export function yawsOf(prop: Prop): number[] {
 
 /** Sets a prop down somewhere else, at a yaw it is drawn at (its variants'): its sprite,
  *  depth slices and blockers follow. A lifted one (lift) is solid again. */
-export function setDown(map: GameMap, prop: Prop, pos: Vec2, yaw = prop.variant.yaw): void {
-  lift(map, prop);
+export function setDown(ground: Ground, prop: Prop, pos: Vec2, yaw = prop.variant.yaw): void {
+  lift(ground, prop);
   const v = prop.variant;
   prop.variant = prop.asset.meta.variants.find((o) => o.seed === v.seed && o.state === v.state && o.yaw === yaw) ?? v;
   prop.pos = { ...pos };
   prop.slices = sliceStructure(prop.asset, prop.variant, prop.pos);
-  block(map, prop);
+  block(ground, prop);
 }
 
 /**
- * The compiled props as sprites; solid ones become blockers on the map. Unknown asset ids
- * are skipped (the compiler reports them). `saved` holds states changed in earlier visits,
- * by prop id.
+ * The compiled props as sprites, at world positions (the map's own plus `ground.origin`);
+ * solid ones become blockers on the map. Unknown asset ids are skipped (the compiler reports
+ * them). `saved` holds states changed in earlier visits, by prop id.
  */
-export function placeProps(map: GameMap, landscape: Landscape, data: CompiledMap, saved: Record<string, string> = {}): Prop[] {
+export function placeProps(
+  ground: Ground, landscape: Landscape, data: CompiledMap, saved: Record<string, string> = {},
+  /** Only the props numbered from..until (to place a map over several frames). */
+  from = 0, until = Infinity,
+): Prop[] {
   const props: Prop[] = [];
-  const named = new Map((data.named ?? []).map((n) => [n.prop, n]));
-  for (let i = 0; i < data.props.length; i += 4) {
+  const named = new Map((data.named ?? []).filter((n) => n.prop >= from && n.prop < until).map((n) => [n.prop, n]));
+  for (let i = from * 4; i < Math.min(data.props.length, until * 4); i += 4) {
     const asset = landscape.assets[data.propAssets[data.props[i]]];
     if (!asset) continue;
     let variant = asset.meta.variants[data.props[i + 1] % asset.meta.variants.length];
-    const pos = { x: data.props[i + 2], y: data.props[i + 3] };
-    const prop: Prop = { asset, variant, pos, alpha: 1, index: i / 4 };
+    const pos = { x: data.props[i + 2] + ground.origin.x, y: data.props[i + 3] + ground.origin.y };
+    const prop: Prop = { asset, variant, pos, alpha: 1, index: i / 4, region: data.id };
     const n = named.get(i / 4);
     if (n) prop.id = n.id;
     if (n?.sign) prop.sign = n.sign;
@@ -395,7 +415,7 @@ export function placeProps(map: GameMap, landscape: Landscape, data: CompiledMap
       }
     }
     prop.slices = sliceStructure(asset, variant, pos);
-    block(map, prop);
+    block(ground, prop);
     props.push(prop);
   }
   return props;

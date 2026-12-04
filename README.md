@@ -50,8 +50,8 @@ npm run maps       # compile maps/*.toml into public/assets/maps/ (previews in o
 | [docs/maps.md](docs/maps.md) | map file format and the compiler |
 | [maps/MAPMAKING.md](maps/MAPMAKING.md) | the rules for making maps, towns, interiors, spawns |
 | [sprite_generator/README.md](sprite_generator/README.md) | the art pipeline |
-| [docs/design/](docs/design/) | design documents: the landscape pipeline (built), a continuous world (proposal) |
-| [TODO-odos.md](TODO-odos.md) | the work list |
+| [docs/design/](docs/design/) | design documents: the landscape pipeline (built), a continuous world (built) |
+| [docs/design/TODO-odos.md](docs/design/TODO-odos.md) | the work list |
 
 Character art: `public/assets/characters/`, landscape: `public/assets/landscape/` (both built by
 `sprite_generator/`). Motion: Universal Animation Library by Quaternius (CC0).

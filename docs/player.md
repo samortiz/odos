@@ -13,7 +13,7 @@ when something needs you: a quest moved on, new almanac entries, a companion's r
 - **Map**: the island (`world.toml`'s overworld) with the player (indoors, at the way in,
   `Game.outside`), quest flags and any place a link asked for (zoomed in on it). Click a place to
   travel there. The wheel or its + / − zoom it (1× to `MAP_ZOOM_MAX`, about the pointer), a drag
-  looks about. Names come in as it zooms (`Game.mapNames`): towns, then the island's features
+  looks about. Names come in as it zooms (`IslandMap.mapNames`): towns, then the island's features
   and waters, then each stretch of country (an outdoor map, not its ", east" parts) from 2.2×,
   then houses, shops and halls at their doors from 4×; one never drawn over another, the more
   wanted first.

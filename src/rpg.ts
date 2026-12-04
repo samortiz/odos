@@ -847,7 +847,7 @@ const BASE_CRIT = 0.12;
 const SAVE_KEY = "odos.hero";
 /** Saves (the character and the chests) from another version are discarded, not converted:
  *  bump this when items, slots, or skills change shape. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -1822,15 +1822,17 @@ const CHESTS_KEY = "odos.chests";
 
 /** Every chest's contents, by "<map id>/<place id>", saved in localStorage. */
 /** Things set down on a map (game.ts, Game.piles): a stack, where it lies, and the clock it
- *  was put there. */
+ *  was put there. Saved in the map's own coordinates; the game has them in world metres. */
 export interface Pile {
   id: string;
   qty: number;
+  /** World metres. */
   pos: { x: number; y: number };
   at?: number;
 }
 
-/** A chest the player has moved (in their own cottage): where it stands now, and its turn. */
+/** A chest the player has moved (in their own cottage): where it stands now (world metres),
+ *  and its turn. */
 export interface Moved {
   x: number;
   y: number;
@@ -1872,7 +1874,8 @@ export class Chests {
     };
   }
 
-  /** The piles lying on a map (the list itself: the game adds to it and takes from it). */
+  /** The piles lying on a map, world metres (the list itself: the game adds to it and takes
+   *  from it). */
   pilesOn(map: string): Pile[] {
     return (this.piles[map] ??= []);
   }

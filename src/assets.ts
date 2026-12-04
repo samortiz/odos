@@ -1,4 +1,5 @@
 // Loading of character sprite sheets and their generated metadata.
+import { recolourPixels } from "./pixels";
 
 /** A frame's rectangle in the sheet. Sheets are packed: each frame is trimmed to its pixels,
  *  and ox, oy is where that rectangle sits inside the frame_size cell the anchor refers to. */
@@ -103,14 +104,8 @@ export function recolour(sheet: SpriteSheet, variant: string): SpriteSheet {
  * four new colours, dark to light), named `name`. The player's gear is drawn this way.
  */
 export function recolourWith(sheet: SpriteSheet, changes: Record<string, string[]> | undefined, name: string): SpriteSheet {
-  const materials = sheet.meta.materials;
-  if (!changes || !materials) return sheet;
-  const swap = new Map<number, number>();
-  for (const [material, bands] of Object.entries(changes)) {
-    const old = materials[material];
-    if (!old) continue;
-    old.forEach((c, i) => swap.set(hex(c), hex(bands[i])));
-  }
+  const swap = swapFor(sheet, changes);
+  if (!swap) return sheet;
   const { image } = sheet;
   const canvas = document.createElement("canvas");
   canvas.width = image.width;
@@ -118,23 +113,57 @@ export function recolourWith(sheet: SpriteSheet, changes: Record<string, string[
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0);
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const d = pixels.data;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] === 0) continue;
-    const to = swap.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
-    if (to === undefined) continue;
-    d[i] = to >> 16;
-    d[i + 1] = (to >> 8) & 255;
-    d[i + 2] = to & 255;
-  }
+  recolourPixels(pixels.data, swap);
   ctx.putImageData(pixels, 0, 0);
-  // The work canvas reads back fast but lives in CPU memory, which makes it slow to draw
-  // every frame; the sheet is a plain (GPU) copy.
-  const sheetCanvas = document.createElement("canvas");
-  sheetCanvas.width = canvas.width;
-  sheetCanvas.height = canvas.height;
-  sheetCanvas.getContext("2d")!.drawImage(canvas, 0, 0);
-  return { meta: sheet.meta, image: sheetCanvas, variant: name };
+  return { meta: sheet.meta, image: gpuCopy(canvas), variant: name };
+}
+
+/** The colours a recolouring swaps (each material's four bands), or null if none. */
+function swapFor(sheet: SpriteSheet, changes: Record<string, string[]> | undefined): Map<number, number> | null {
+  const materials = sheet.meta.materials;
+  if (!changes || !materials) return null;
+  const swap = new Map<number, number>();
+  for (const [material, bands] of Object.entries(changes)) {
+    const old = materials[material];
+    if (!old) continue;
+    old.forEach((c, i) => swap.set(hex(c), hex(bands[i])));
+  }
+  return swap;
+}
+
+/** A plain canvas copy of an image. A work canvas that reads back fast lives in CPU memory,
+ *  which makes it slow to draw every frame; the copy is drawn from the GPU. */
+function gpuCopy(image: CanvasImageSource & { width: number; height: number }): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas.getContext("2d")!.drawImage(image, 0, 0);
+  return canvas;
+}
+
+let recolourer: Worker | null = null;
+let recolourJobs = 0;
+const recolourWaiting = new Map<number, (image: ImageBitmap) => void>();
+
+/** recolour in a worker (recolour.worker.ts), so the main thread only copies the result. */
+export async function recolourAsync(sheet: SpriteSheet, variant: string): Promise<SpriteSheet> {
+  const swap = swapFor(sheet, sheet.meta.variants?.[variant]);
+  if (!swap) return sheet;
+  if (!recolourer) {
+    recolourer = new Worker(new URL("./recolour.worker.ts", import.meta.url), { type: "module" });
+    recolourer.onmessage = (e: MessageEvent<{ id: number; image: ImageBitmap }>) => {
+      recolourWaiting.get(e.data.id)?.(e.data.image);
+      recolourWaiting.delete(e.data.id);
+    };
+  }
+  const id = ++recolourJobs;
+  const bitmap = await createImageBitmap(sheet.image);
+  const done = new Promise<ImageBitmap>((resolve) => recolourWaiting.set(id, resolve));
+  recolourer.postMessage({ id, image: bitmap, swap: [...swap] }, [bitmap]);
+  const out = await done;
+  const image = gpuCopy(out);
+  out.close();
+  return { meta: sheet.meta, image, variant };
 }
 
 const BASE = `${import.meta.env.BASE_URL}assets/characters/`;

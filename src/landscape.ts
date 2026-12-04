@@ -82,9 +82,16 @@ export interface LandscapeAsset {
   id: string;
   meta: LandscapeAssetMeta;
   image: HTMLImageElement;
-  /** Alpha of the whole atlas, for pixel tests (fading when a character is behind). */
+  /** Alpha of the whole atlas, for pixel tests (fading when a character is behind), and the
+   *  shadows baked into the ground (terrain.ts). */
   alpha: Uint8ClampedArray;
   atlasWidth: number;
+  /** A deck's or decoration's variants, cut from the atlas as RGBA when it loads (all of them
+   *  come to a few MB), for the paint workers to bake into the ground. */
+  cuts: Map<FrameRect, Uint8ClampedArray> | null;
+  /** The colour of the atlas's shadows: the sprite generator draws every shadow in one flat
+   *  colour, so a shadow is baked from its alpha and this. */
+  shadowRgb: RGB;
 }
 
 export type RGB = [number, number, number];
@@ -173,11 +180,34 @@ async function fetchJson<T>(name: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function alphaOf(image: HTMLImageElement): Uint8ClampedArray {
-  const rgba = pixelsOf(image);
-  const alpha = new Uint8ClampedArray(image.width * image.height);
+function alphaOf(rgba: Uint8ClampedArray): Uint8ClampedArray {
+  const alpha = new Uint8ClampedArray(rgba.length / 4);
   for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
   return alpha;
+}
+
+/** A rectangle of an atlas's pixels, as RGBA. */
+function cutOf(rgba: Uint8ClampedArray, width: number, r: FrameRect): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(r.w * r.h * 4);
+  for (let y = 0; y < r.h; y++) out.set(rgba.subarray(((r.y + y) * width + r.x) * 4, ((r.y + y) * width + r.x + r.w) * 4), y * r.w * 4);
+  return out;
+}
+
+/** The colour of an atlas's shadows: the first solid pixel of the first shadow. */
+function shadowColour(rgba: Uint8ClampedArray, width: number, assets: LandscapeAssetMeta[]): RGB {
+  for (const meta of assets) {
+    for (const v of meta.variants) {
+      const s = v.shadow;
+      if (!s) continue;
+      for (let y = s.y; y < s.y + s.h; y++) {
+        for (let x = s.x; x < s.x + s.w; x++) {
+          const o = (y * width + x) * 4;
+          if (rgba[o + 3] >= 128) return [rgba[o], rgba[o + 1], rgba[o + 2]];
+        }
+      }
+    }
+  }
+  return [0, 0, 0];
 }
 
 export async function loadLandscape(): Promise<Landscape> {
@@ -190,9 +220,12 @@ export async function loadLandscape(): Promise<Landscape> {
     index.atlases.map(async (file) => {
       const atlas = await fetchJson<AtlasMeta>(file);
       const image = await loadImage(`${BASE}${atlas.image}`);
-      const alpha = alphaOf(image);
+      const rgba = pixelsOf(image);
+      const alpha = alphaOf(rgba);
+      const shadowRgb = shadowColour(rgba, image.width, Object.values(atlas.assets));
       for (const [id, meta] of Object.entries(atlas.assets)) {
-        assets[id] = { id, meta, image, alpha, atlasWidth: image.width };
+        const cuts = meta.decor || meta.deck ? new Map(meta.variants.map((v) => [v as FrameRect, cutOf(rgba, image.width, v)])) : null;
+        assets[id] = { id, meta, image, alpha, atlasWidth: image.width, cuts, shadowRgb };
       }
     }),
   );

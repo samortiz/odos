@@ -416,7 +416,7 @@ export interface CharacterDef {
    *  with room), lying low until the danger has gone off (ai.ts, AnimalBrain). A monster's
    *  lair (a spider's) is given by the game instead. */
   dens?: DenHabitat[];
-  /** A spider that spins ground webs about its lair (game.ts, webs): how many, and how far
+  /** A spider that spins ground webs about its lair (living.ts, webs): how many, and how far
    *  from the lair at most, metres. Outdoors only. */
   spins?: { webs: number; reach: number };
   /** A farm dog: it goes for anyone who hurts the farm's stock (kept animals) within this many
@@ -449,7 +449,13 @@ export const DENS: Record<string, { habitat: DenHabitat; room: number }> = {
   prp_164: { habitat: "rock", room: 1 },
 };
 
-/** The ground web spiders spin (game.ts, webs), and the den a spider lies in wait in. */
+/** The ground web spiders spin (living.ts, webs), and the den a spider lies in wait in. */
+/** People walking their day between stops (schedule.ts, routeOf): their pace, metres a real
+ *  second (a villager's walk), for working out where they are while no one sees them; and the
+ *  longest, game hours, any trip between two stops takes them so (a game hour is 25 s, too
+ *  short to walk far in). */
+export const DAY_WALK = 0.75;
+export const DAY_TRIP_HOURS = 0.5;
 export const WEB_ASSET = "prp_165";
 export const LAIR_ASSET = "prp_164";
 

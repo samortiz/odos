@@ -2,12 +2,12 @@
 //
 // Every traveller can forage (the skill starts at level 1); lessons from people who know plants
 // raise it (the `boost` effect in a conversation). Clicking a plant walks there and gathers under
-// a progress bar (game.ts, the "forage" work). What a plant gives is by its landscape prop name
+// a progress bar (trades.ts, the "forage" work). What a plant gives is by its landscape prop name
 // (PLANTS): its parts, each found from a skill level, some only at certain hours.
 //
 // - Small plants (decoration props: flowers, herbs, toadstools) give one gathering and are gone;
-//   they grow back after a day or two of game time. They are drawn each frame rather than baked
-//   into the ground (game.ts, drawPlants) so they can go.
+//   they grow back after a day or two of game time. They are baked into the ground like other
+//   decoration, and left out of it while gathered (Terrain.hidden, Trades.regrowing).
 // - Larger ones (shrubs, trees, dead wood) give a few gatherings (`loads`) and are then picked
 //   over until they bear again (`regrow`).
 // What has been picked, and when it grows back, is kept per map in People.foraged (talk.ts).

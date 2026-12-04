@@ -21,7 +21,7 @@ import type { Character } from "./character";
 import type { Activity, AltAttack, DenHabitat, HuntDef } from "./defs";
 import { SPELLS } from "./magic";
 import type { Vec2 } from "./iso";
-import type { GameMap } from "./map";
+import type { World } from "./world";
 
 /** How far away the player is noticed, as a share of the normal radius: sneaking halves
  *  it, running (the opposite of crouching) makes it half again as far, and a potion of
@@ -40,7 +40,7 @@ type Mode = "idle" | "wander" | "chase" | "return" | "hunt" | "flee" | "lure";
 /** What the game needs from any NPC's brain. */
 export interface NpcBrain {
   home: Vec2;
-  update(dt: number, player: Character, map: GameMap): void;
+  update(dt: number, player: Character, world: World): void;
   /** Called when this NPC is damaged. */
   /** Damaged by `by` (the player, a companion...). */
   provoke(by?: Character): void;
@@ -75,11 +75,11 @@ export interface Wild {
   creatures(): readonly { c: Character; brain: NpcBrain }[];
   /** The player and the party with them. */
   side(): readonly Character[];
-  /** The dens on the map (defs.ts, DENS), for cover. */
+  /** The dens on the live maps (defs.ts, DENS), for cover. */
   dens?(): readonly DenSpot[];
 }
 
-/** A den on the map that animals may bolt into (defs.ts, DENS): its mouth, its ground, how many
+/** A den that animals may bolt into (defs.ts, DENS): its mouth, its ground, how many
  *  it holds, and who is in it now. */
 export interface DenSpot {
   at: Vec2;
@@ -261,7 +261,7 @@ export class Tactics {
 
   /** Uses a trick on `t` if one is ready and fits; `band` is whom a healing spell may mend.
    *  Returns true if it started one. */
-  use(t: Character, map: GameMap, band: Character[], crowd: (r: number) => number): boolean {
+  use(t: Character, world: World, band: Character[], crowd: (r: number) => number): boolean {
     const me = this.me;
     if (me.isAttacking || me.charging || !me.alive || me.stunned) return false;
     const def = me.def;
@@ -269,7 +269,7 @@ export class Tactics {
     const d = Math.hypot(to.x, to.y);
     const gap = d - me.radius - t.radius;
     const melee = def.attack.range + me.radius + t.radius;
-    const clear = () => map.lineClear(me.pos, t.pos, 0.05);
+    const clear = () => world.lineClear(me.pos, t.pos, 0.05);
     // Spells: mend the worst hurt of its band, or a bolt at the foe.
     (def.spells ?? []).forEach((s, i) => {
       if (this.spellWait[i] > 0 || me.isAttacking) return;
@@ -288,7 +288,7 @@ export class Tactics {
     if (me.isAttacking) return true;
     // A charge, from far enough to get going and near enough to aim true.
     const ch = def.charge;
-    if (ch && this.chargeWait <= 0 && gap >= ch.from && gap <= ch.to && map.lineClear(me.pos, t.pos, me.radius)) {
+    if (ch && this.chargeWait <= 0 && gap >= ch.from && gap <= ch.to && world.lineClear(me.pos, t.pos, me.radius)) {
       if (me.tryCharge(ch, { x: to.x / d, y: to.y / d })) {
         this.chargeWait = ch.every[0] + this.rng() * (ch.every[1] - ch.every[0]);
         return true;
@@ -299,7 +299,7 @@ export class Tactics {
     for (let i = 0; i < alts.length; i++) {
       if (this.altsWait[i] > 0) continue;
       const a = alts[i];
-      if (!this.fits(a, t, to, d, melee, map, crowd)) continue;
+      if (!this.fits(a, t, to, d, melee, world, crowd)) continue;
       if (me.tryAlt(a, to, 0)) {
         this.altsWait[i] = this.again(a);
         return true;
@@ -311,7 +311,7 @@ export class Tactics {
     let fits: boolean;
     let leap = 0;
     if (alt.leap) {
-      fits = gap >= alt.leap.from && gap <= alt.leap.to && map.lineClear(me.pos, t.pos, me.radius);
+      fits = gap >= alt.leap.from && gap <= alt.leap.to && world.lineClear(me.pos, t.pos, me.radius);
       leap = gap - alt.range * 0.5;
     } else if (alt.when === "far") {
       fits = d > melee + 1 && d <= alt.range + me.radius + t.radius && clear();
@@ -326,7 +326,7 @@ export class Tactics {
   }
 
   /** Whether the foe is placed for one of its further attacks (alts). */
-  private fits(a: AltAttack, t: Character, to: Vec2, d: number, melee: number, map: GameMap, crowd: (r: number) => number): boolean {
+  private fits(a: AltAttack, t: Character, to: Vec2, d: number, melee: number, world: World, crowd: (r: number) => number): boolean {
     const me = this.me;
     const reach = a.range + me.radius + t.radius;
     if (d > reach) return false;
@@ -335,9 +335,9 @@ export class Tactics {
       const ahead = d > 0.01 ? (to.x * me.aimDir.x + to.y * me.aimDir.y) / d : 1;
       return ahead < Math.cos(Math.PI / 3);
     }
-    if (a.when === "far") return d > melee + 1 && map.lineClear(me.pos, t.pos, 0.05);
+    if (a.when === "far") return d > melee + 1 && world.lineClear(me.pos, t.pos, 0.05);
     if (a.when === "crowded") return crowd(a.range + me.radius) >= 2;
-    if (a.breath) return map.lineClear(me.pos, t.pos, 0.05);
+    if (a.breath) return world.lineClear(me.pos, t.pos, 0.05);
     return true;
   }
 }
@@ -545,7 +545,7 @@ export class Brain implements NpcBrain {
     this.hunt?.drop();
   }
 
-  update(dt: number, player: Character, map: GameMap): void {
+  update(dt: number, player: Character, world: World): void {
     const me = this.self;
     me.moveDir = { x: 0, y: 0 };
     me.precise = false;
@@ -573,7 +573,7 @@ export class Brain implements NpcBrain {
       }
     }
     if (def.flyer) {
-      this.flyUpdate(dt, player, map);
+      this.flyUpdate(dt, player, world);
       return;
     }
     if (this.lair && this.keepLair(player)) return;
@@ -628,13 +628,13 @@ export class Brain implements NpcBrain {
             break;
           }
           if (this.hunt.kill) {
-            this.byKill(this.hunt.kill, map);
+            this.byKill(this.hunt.kill, world);
             break;
           }
         }
         if (this.mode === "idle") {
           // A lurker keeps still where it lies in wait.
-          if (this.timer <= 0 && !def.lurks) this.choose(map, up);
+          if (this.timer <= 0 && !def.lurks) this.choose(world, up);
         } else if (!this.follow() || this.timer <= 0) {
           this.mode = "idle";
           this.timer = up ? 1 + this.rng() * 3 : 4 + this.rng() * 8;
@@ -652,7 +652,7 @@ export class Brain implements NpcBrain {
         }
         const d = Math.hypot(prey.pos.x - me.pos.x, prey.pos.y - me.pos.y);
         // Creeps up at a walk, then rushes; once the quarry bolts, runs it down.
-        this.pursue(prey, map, d < RUSH_DIST || prey.wantRun);
+        this.pursue(prey, world, d < RUSH_DIST || prey.wantRun);
         break;
       }
 
@@ -665,7 +665,7 @@ export class Brain implements NpcBrain {
         // One that keeps to the water lets a foe go once it is out on dry ground and they are
         // a few metres off, unless they have shot at it.
         const shore = def.lurks?.shore;
-        if (shore && !this.goaded && map.depthAt(me.pos.x, me.pos.y) < 0.05 && distPlayer > shore) {
+        if (shore && !this.goaded && world.depthAt(me.pos.x, me.pos.y) < 0.05 && distPlayer > shore) {
           this.mode = "return";
           this.path = null;
           this.shy = SHORE_SHY;
@@ -673,16 +673,16 @@ export class Brain implements NpcBrain {
         }
         // An ambusher strikes from where it lies before it follows.
         if (waiting) {
-          this.ambush(player, map, distPlayer);
+          this.ambush(player, world, distPlayer);
           break;
         }
         // A stalker creeps up at a walk, unseen, and runs only at the last.
-        this.pursue(player, map, def.runWhenChasing && (!def.stalks || distPlayer < def.stalks));
+        this.pursue(player, world, def.runWhenChasing && (!def.stalks || distPlayer < def.stalks));
         break;
       }
 
       case "lure": {
-        this.leadOn(dt, player, map, distPlayer, distHome, aggro, leash);
+        this.leadOn(dt, player, world, distPlayer, distHome, aggro, leash);
         break;
       }
 
@@ -696,7 +696,7 @@ export class Brain implements NpcBrain {
         // Straight away from the player, or aside when that is blocked.
         const away = { x: -toPlayer.x / (distPlayer || 1), y: -toPlayer.y / (distPlayer || 1) };
         const tries = [away, { x: -away.y, y: away.x }, { x: away.y, y: -away.x }];
-        me.moveDir = tries.find((v) => map.isClear(me.pos.x + v.x, me.pos.y + v.y, me.radius)) ?? away;
+        me.moveDir = tries.find((v) => world.isClear(me.pos.x + v.x, me.pos.y + v.y, me.radius)) ?? away;
         break;
       }
 
@@ -714,7 +714,7 @@ export class Brain implements NpcBrain {
         }
         if (!this.path || this.repath <= 0) {
           this.repath = 1;
-          this.path = this.route(this.home, map, false);
+          this.path = this.route(this.home, world, false);
         }
         if (!this.follow()) this.repath = 0;
         break;
@@ -733,7 +733,7 @@ export class Brain implements NpcBrain {
   /** An ambusher, risen: it keeps its place and strikes at `t` when it can (its grab from
    *  afar, its lash close in); once it has struck it may follow. If `t` gets back out of reach
    *  first, it gives up and goes back to lying in wait. */
-  private ambush(t: Character, map: GameMap, d: number): void {
+  private ambush(t: Character, world: World, d: number): void {
     const me = this.self;
     if (me.isAttacking) {
       this.struck = true;
@@ -747,7 +747,7 @@ export class Brain implements NpcBrain {
     }
     const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
     me.face(to);
-    if (d <= reach && this.tactics.use(t, map, [], (r) => this.crowd(r))) {
+    if (d <= reach && this.tactics.use(t, world, [], (r) => this.crowd(r))) {
       this.struck = true;
       return;
     }
@@ -760,7 +760,7 @@ export class Brain implements NpcBrain {
       return;
     }
     // Too near to grab and too far to lash: it closes the last step or two.
-    if (d <= reach) this.pursue(t, map, false);
+    if (d <= reach) this.pursue(t, world, false);
   }
 
   /** In a band (Pack.band) whose fight goes on: another of it is fighting, and the foe is
@@ -793,7 +793,7 @@ export class Brain implements NpcBrain {
 
   /** Somewhere to go while idle: by night with the pack, roaming; by day, a step or two
    *  about where it lies up, now and then. A band with a chief keeps close about it. */
-  private choose(map: GameMap, up: boolean): void {
+  private choose(world: World, up: boolean): void {
     const me = this.self;
     let goal: Vec2;
     const pack = this.pack;
@@ -807,7 +807,7 @@ export class Brain implements NpcBrain {
       goal = { x: leader.self.pos.x + Math.cos(a) * r, y: leader.self.pos.y + Math.sin(a) * r };
     } else if (up && pack) {
       if (!pack.goal || pack.timer <= 0) {
-        pack.goal = this.roamGoal(map);
+        pack.goal = this.roamGoal(world);
         pack.owner = this;
         pack.timer = ROAM_TIME[0] + this.rng() * (ROAM_TIME[1] - ROAM_TIME[0]);
       }
@@ -824,27 +824,27 @@ export class Brain implements NpcBrain {
       const r = up ? 2 + this.rng() * 8 : 0.5 + this.rng() * 1.5;
       goal = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
     }
-    this.path = map.isClear(goal.x, goal.y, me.radius, true, this.over) ? map.findPath(me.pos, goal, me.radius, this.over, me.def.paces) : null;
+    this.path = world.isClear(goal.x, goal.y, me.radius, true, this.over) ? world.findPath(me.pos, goal, me.radius, this.over, me.def.paces) : null;
     this.mode = this.path ? "wander" : "idle";
     this.timer = this.path ? 20 : 1 + this.rng() * 2;
   }
 
   /** A clear place within ROAM of home that can be walked to. */
-  private roamGoal(map: GameMap): Vec2 {
+  private roamGoal(world: World): Vec2 {
     const smell = this.hunt?.prowling && this.wild ? this.hunt.scent(this.self, this.home, this.wild) : null;
-    if (smell && map.contains(smell.x, smell.y) && map.isClear(smell.x, smell.y, 0.6)) return smell;
+    if (smell && world.onGround(smell.x, smell.y) && world.isClear(smell.x, smell.y, 0.6)) return smell;
     for (let i = 0; i < 8; i++) {
       const a = this.rng() * Math.PI * 2;
       const roam = this.hunt?.prowling ? Math.max(ROAM, this.hunt.def.range * 0.8) : ROAM;
       const r = roam * (0.3 + this.rng() * 0.7);
       const g = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
-      if (map.contains(g.x, g.y) && map.isClear(g.x, g.y, 0.6) && map.findPath(this.self.pos, g, this.self.radius)) return g;
+      if (world.onGround(g.x, g.y) && world.isClear(g.x, g.y, 0.6) && world.findPath(this.self.pos, g, this.self.radius)) return g;
     }
     return { ...this.home };
   }
 
   /** Stays by its kill while it eats. */
-  private byKill(kill: Character, map: GameMap): void {
+  private byKill(kill: Character, world: World): void {
     const me = this.self;
     const d = Math.hypot(kill.pos.x - me.pos.x, kill.pos.y - me.pos.y);
     this.mode = "idle";
@@ -855,14 +855,14 @@ export class Brain implements NpcBrain {
     }
     if (!this.path || this.repath <= 0) {
       this.repath = 1;
-      this.path = map.lineClear(me.pos, kill.pos, me.radius) ? [{ ...kill.pos }] : map.findPath(me.pos, kill.pos, me.radius);
+      this.path = world.lineClear(me.pos, kill.pos, me.radius) ? [{ ...kill.pos }] : world.findPath(me.pos, kill.pos, me.radius);
     }
     this.follow();
   }
 
   /** Goes for `t` and strikes when in reach. An archer shoots from where it stands once it
    *  has a clear line, and between shots backs off from a foe that comes too close. */
-  private pursue(t: Character, map: GameMap, run: boolean): void {
+  private pursue(t: Character, world: World, run: boolean): void {
     const me = this.self;
     const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
     const d = Math.hypot(to.x, to.y);
@@ -871,7 +871,7 @@ export class Brain implements NpcBrain {
     const casts = this.tactics.caster;
     if ((shot || casts) && d > 0.01 && d < ARCHER_SPACE && me.cooldown > 0 && !me.isAttacking) {
       const away = { x: me.pos.x - (to.x / d) * 0.8, y: me.pos.y - (to.y / d) * 0.8 };
-      if (map.isClear(away.x, away.y, me.radius)) {
+      if (world.isClear(away.x, away.y, me.radius)) {
         me.wantRun = false;
         me.moveDir = { x: -to.x / d, y: -to.y / d };
         return;
@@ -879,15 +879,15 @@ export class Brain implements NpcBrain {
     }
     // Its tricks: a second attack, a charge, a spell.
     const band = (this.pack?.members ?? []).filter((b) => b !== this).map((b) => b.self);
-    if (this.tactics.use(t, map, band, (r) => this.crowd(r))) return;
+    if (this.tactics.use(t, world, band, (r) => this.crowd(r))) return;
     const melee = me.def.attack.range + me.radius + t.radius;
     // A caster stands off at spell's reach and waits for its spells; one close enough it strikes.
-    if (casts && d > melee * 0.9 && d <= casts * 0.8 && map.lineClear(me.pos, t.pos, 0.05)) {
+    if (casts && d > melee * 0.9 && d <= casts * 0.8 && world.lineClear(me.pos, t.pos, 0.05)) {
       if (!me.isAttacking) me.face(to);
       return;
     }
     const reach = shot ? shot.range * 0.75 : melee;
-    if (d <= reach * 0.9 && (!shot || map.lineClear(me.pos, t.pos, 0.05))) {
+    if (d <= reach * 0.9 && (!shot || world.lineClear(me.pos, t.pos, 0.05))) {
       // In reach: stop, face, and swing when the cooldown allows. Never turn mid-swing:
       // committing to a direction is what makes the wind-up dodgeable.
       if (!me.isAttacking) {
@@ -897,16 +897,16 @@ export class Brain implements NpcBrain {
       return;
     }
     me.wantRun = run || !!this.pack?.band;
-    const goal = this.flank(t, d, map) ?? t.pos;
+    const goal = this.flank(t, d, world) ?? t.pos;
     // Caught on a rock: search a way round now, and walk it exactly (no zigzag) until free.
     const stuck = me.stuckTime > STUCK_REPATH;
     if (stuck && this.unstickWait <= 0) {
       this.unstickWait = 0.6;
-      this.path = this.route(goal, map, false);
+      this.path = this.route(goal, world, false);
       this.repath = 0.8;
     } else if (this.repath <= 0 || !this.path) {
       this.repath = 0.4 + this.rng() * 0.2;
-      this.path = this.route(goal, map, true);
+      this.path = this.route(goal, world, true);
     }
     if (this.unstickWait > 0) me.precise = true;
     this.follow();
@@ -914,7 +914,7 @@ export class Brain implements NpcBrain {
 
   /** In a band, a melee fighter still some way off makes for its own side of the foe, so they
    *  come at them from every side. */
-  private flank(t: Character, d: number, map: GameMap): Vec2 | null {
+  private flank(t: Character, d: number, world: World): Vec2 | null {
     const p = this.pack;
     if (!p?.band || !p.members || this.self.def.attack.shot || this.tactics.caster || d < FLANK_NEAR) return null;
     const fighters = p.members.filter((b) => b.self.alive && !b.self.def.attack.shot && !b.tactics.caster);
@@ -924,26 +924,26 @@ export class Brain implements NpcBrain {
     // fans out round the foe rather than queueing up behind one another.
     const a = Math.atan2(this.self.pos.y - t.pos.y, this.self.pos.x - t.pos.x) + ((i % 5) - 2) * 0.55;
     const g = { x: t.pos.x + Math.cos(a) * FLANK, y: t.pos.y + Math.sin(a) * FLANK };
-    return map.contains(g.x, g.y) && map.isClear(g.x, g.y, this.self.radius) ? g : null;
+    return world.onGround(g.x, g.y) && world.isClear(g.x, g.y, this.self.radius) ? g : null;
   }
 
   /** A way to a point that keeps STEER_ROOM clear of rocks and walls where there is room,
    *  and squeezes by at the body's own width where there is not. Straight there when the
    *  line is clear (`direct`), unless it has its own paces in water and on land (a leech),
    *  which always searches, to keep to the water where that is the quicker way round. */
-  private route(goal: Vec2, map: GameMap, direct: boolean): Vec2[] | null {
+  private route(goal: Vec2, world: World, direct: boolean): Vec2[] | null {
     const me = this.self;
     const wide = me.radius + STEER_ROOM;
-    if (direct && !me.def.paces && map.lineClear(me.pos, goal, wide, this.over)) return [{ ...goal }];
-    return map.findPath(me.pos, goal, wide, this.over, me.def.paces)
-      ?? map.findPath(me.pos, goal, me.radius, this.over, me.def.paces);
+    if (direct && !me.def.paces && world.lineClear(me.pos, goal, wide, this.over)) return [{ ...goal }];
+    return world.findPath(me.pos, goal, wide, this.over, me.def.paces)
+      ?? world.findPath(me.pos, goal, me.radius, this.over, me.def.paces);
   }
 
   // ---------------------------------------------------------------- flyers
 
   /** Flies toward a point (straight, over everything), jinking if it is erratic. Sends `fly`
    *  to an always-flying creature (a bat) at rest. Returns the distance left. */
-  private flyTo(goal: Vec2, map: GameMap): number {
+  private flyTo(goal: Vec2, world: World): number {
     const me = this.self;
     const f = me.def.flyer!;
     const to = { x: goal.x - me.pos.x, y: goal.y - me.pos.y };
@@ -954,7 +954,7 @@ export class Brain implements NpcBrain {
     let a = Math.atan2(to.y, to.x);
     if (f.erratic) a += this.jink;
     const dir = { x: Math.cos(a), y: Math.sin(a) };
-    if (!map.contains(me.pos.x + dir.x, me.pos.y + dir.y)) {
+    if (!world.onGround(me.pos.x + dir.x, me.pos.y + dir.y)) {
       me.moveDir = { x: to.x / d, y: to.y / d };
     } else me.moveDir = dir;
     return d;
@@ -967,7 +967,7 @@ export class Brain implements NpcBrain {
   }
 
   /** A flying monster's turn (see the modes above). */
-  private flyUpdate(dt: number, player: Character, map: GameMap): void {
+  private flyUpdate(dt: number, player: Character, world: World): void {
     const me = this.self;
     const def = me.def;
     const f = def.flyer!;
@@ -1000,7 +1000,7 @@ export class Brain implements NpcBrain {
         const a = Math.atan2(-toPlayer.y, -toPlayer.x) + (this.rng() - 0.5);
         this.offTo = { x: me.pos.x + Math.cos(a) * 8, y: me.pos.y + Math.sin(a) * 8 };
       }
-      if (this.flyTo(this.offTo, map) < 0.6) this.offTo = null;
+      if (this.flyTo(this.offTo, world) < 0.6) this.offTo = null;
       return;
     }
     // Down again: the landing blow (a dragon's slam), at once.
@@ -1023,20 +1023,20 @@ export class Brain implements NpcBrain {
         return;
       }
       if (!me.flying) {
-        this.groundFight(dt, player, map, dist, distHome, aggro, leash);
+        this.groundFight(dt, player, world, dist, distHome, aggro, leash);
         return;
       }
       this.airLeft -= dt;
       if (this.airLeft <= 0 && state === "fly") {
         // Down again, somewhere it can stand.
-        if (map.isClear(me.pos.x, me.pos.y, me.radius)) {
+        if (world.isClear(me.pos.x, me.pos.y, me.radius)) {
           me.anim.send("land");
           return;
         }
-        this.flyTo(player.pos, map);
+        this.flyTo(player.pos, world);
         return;
       }
-      this.wheelAndSwoop(player, map, dist);
+      this.wheelAndSwoop(player, world, dist);
       return;
     }
     // Always on the wing (a bat).
@@ -1052,7 +1052,7 @@ export class Brain implements NpcBrain {
     if (this.mode === "chase") {
       if (this.offFor > 0 && this.offTo) {
         // Wheeling away after a bite, before it comes in again.
-        if (this.flyTo(this.offTo, map) < 0.6) this.offTo = null;
+        if (this.flyTo(this.offTo, world) < 0.6) this.offTo = null;
         return;
       }
       const reach = def.attack.range + me.radius + player.radius;
@@ -1068,11 +1068,11 @@ export class Brain implements NpcBrain {
         }
         return;
       }
-      this.flyTo(player.pos, map);
+      this.flyTo(player.pos, world);
       return;
     }
     if (this.mode === "return") {
-      if (this.flyTo(this.home, map) < 1) {
+      if (this.flyTo(this.home, world) < 1) {
         this.mode = "idle";
         this.timer = 1;
       }
@@ -1080,7 +1080,7 @@ export class Brain implements NpcBrain {
     }
     // Flitting about home.
     if (this.mode === "wander" && this.offTo) {
-      if (this.flyTo(this.offTo, map) < 0.6 || this.timer <= 0) {
+      if (this.flyTo(this.offTo, world) < 0.6 || this.timer <= 0) {
         this.offTo = null;
         this.mode = "idle";
         this.timer = 0.5 + this.rng() * 2;
@@ -1092,7 +1092,7 @@ export class Brain implements NpcBrain {
       const a = this.rng() * Math.PI * 2;
       const r = 1 + this.rng() * (up ? 6 : 2);
       const g = { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
-      if (map.contains(g.x, g.y)) {
+      if (world.onGround(g.x, g.y)) {
         this.offTo = g;
         this.mode = "wander";
         this.timer = 4;
@@ -1101,7 +1101,7 @@ export class Brain implements NpcBrain {
   }
 
   /** A ground fighter between flights: the usual chase, strike and return. */
-  private groundFight(dt: number, player: Character, map: GameMap, dist: number, distHome: number, aggro: number, leash: number): void {
+  private groundFight(dt: number, player: Character, world: World, dist: number, distHome: number, aggro: number, leash: number): void {
     const me = this.self;
     if ((this.mode === "idle" || this.mode === "wander") && player.alive && dist < aggro) this.mode = "chase";
     if (this.mode === "chase") {
@@ -1110,7 +1110,7 @@ export class Brain implements NpcBrain {
         this.path = null;
         return;
       }
-      this.pursue(player, map, false);
+      this.pursue(player, world, false);
       return;
     }
     if (this.mode === "return") {
@@ -1124,7 +1124,7 @@ export class Brain implements NpcBrain {
       }
       if (!this.path || this.repath <= 0) {
         this.repath = 1;
-        this.path = map.findPath(me.pos, this.home, me.radius);
+        this.path = world.findPath(me.pos, this.home, me.radius);
       }
       if (!this.follow()) this.repath = 0;
       return;
@@ -1136,11 +1136,11 @@ export class Brain implements NpcBrain {
       }
       return;
     }
-    if (this.timer <= 0) this.choose(map, this.up);
+    if (this.timer <= 0) this.choose(world, this.up);
   }
 
   /** In the air (a wyvern): circles its foe out of reach, and swoops on them now and then. */
-  private wheelAndSwoop(player: Character, map: GameMap, dist: number): void {
+  private wheelAndSwoop(player: Character, world: World, dist: number): void {
     const me = this.self;
     const f = me.def.flyer!;
     const sw = f.swoop;
@@ -1159,14 +1159,14 @@ export class Brain implements NpcBrain {
     const along = { x: -out.y, y: out.x };
     const pull = (d - ring) / ring;
     const goal = { x: me.pos.x + along.x * 3 - out.x * pull * 3, y: me.pos.y + along.y * 3 - out.y * pull * 3 };
-    this.flyTo(goal, map);
+    this.flyTo(goal, world);
   }
 
   /** How bad the ground is here for someone on foot, 0 to 1: deep water, bog, or near a mire
    *  toad (or another lurking thing a wisp might lead you to). */
-  private badness(map: GameMap, p: Vec2): number {
-    if (!map.contains(p.x, p.y)) return 0;
-    let bad = map.depthAt(p.x, p.y) > 0.4 ? 1 : map.speedAt(p.x, p.y) < 0.8 ? 0.6 : 0;
+  private badness(world: World, p: Vec2): number {
+    if (!world.onGround(p.x, p.y)) return 0;
+    let bad = world.depthAt(p.x, p.y) > 0.4 ? 1 : world.speedAt(p.x, p.y) < 0.8 ? 0.6 : 0;
     for (const { c } of this.wild?.creatures() ?? []) {
       if (c.alive && (c.def.sheet === "mire_toad" || c.def.sheet === "bog_lurker" || c.def.sheet === "giant_leech") && gap(c.pos, p) < 5) bad = Math.max(bad, 1);
     }
@@ -1176,7 +1176,7 @@ export class Brain implements NpcBrain {
   /** Leading the player astray (defs.ts, lures): keeps about `ahead` metres in front of them,
    *  drifting toward worse ground and never far from home, until they are in it, come too
    *  close, or it tires of the game; then it turns on them. */
-  private leadOn(dt: number, player: Character, map: GameMap, dist: number, distHome: number, aggro: number, leash: number): void {
+  private leadOn(dt: number, player: Character, world: World, dist: number, distHome: number, aggro: number, leash: number): void {
     const me = this.self;
     const lure = me.def.lures!;
     this.lureTime += dt;
@@ -1191,7 +1191,7 @@ export class Brain implements NpcBrain {
       this.path = null;
       return;
     }
-    if (dist < aggro || this.lureTime > lure.patience || this.badness(map, player.pos) >= 0.6) {
+    if (dist < aggro || this.lureTime > lure.patience || this.badness(world, player.pos) >= 0.6) {
       this.mode = "chase";
       this.path = null;
       return;
@@ -1211,8 +1211,8 @@ export class Brain implements NpcBrain {
       for (let i = 0; i < 9; i++) {
         const a = away + (i - 4) * 0.35;
         const g = { x: me.pos.x + Math.cos(a) * 3, y: me.pos.y + Math.sin(a) * 3 };
-        if (!map.contains(g.x, g.y) || !map.isClear(g.x, g.y, me.radius, true, true)) continue;
-        const score = Math.cos(a - away) + this.badness(map, g) * 1.5 - Math.max(0, gap(g, this.home) - leash * 0.6) * 0.3
+        if (!world.onGround(g.x, g.y) || !world.isClear(g.x, g.y, me.radius, true, true)) continue;
+        const score = Math.cos(a - away) + this.badness(world, g) * 1.5 - Math.max(0, gap(g, this.home) - leash * 0.6) * 0.3
           + this.rng() * 0.2;
         if (score > bestScore) {
           bestScore = score;
@@ -1480,7 +1480,7 @@ export class AnimalBrain implements NpcBrain {
     this.repath = 0;
   }
 
-  update(dt: number, player: Character, map: GameMap): void {
+  update(dt: number, player: Character, world: World): void {
     const me = this.self;
     me.moveDir = { x: 0, y: 0 };
     me.precise = false;
@@ -1502,7 +1502,7 @@ export class AnimalBrain implements NpcBrain {
     const state = me.anim.state;
     if (state === "take_off" || state === "land") return; // plays in place
     if (state === "fly") {
-      this.fly(map);
+      this.fly(world);
       return;
     }
     if (this.mode === "air") this.mode = "idle"; // landed
@@ -1554,7 +1554,7 @@ export class AnimalBrain implements NpcBrain {
     if (this.mode === "fight") {
       const foe = this.foe?.alive ? this.foe : player;
       if (this.anger > 0 && foe.alive && !foe.hidden && Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) < Math.max(this.fightLeash, me.def.leashRadius)) {
-        this.fight(foe, map);
+        this.fight(foe, world);
         return;
       }
       this.mode = "idle";
@@ -1570,14 +1570,14 @@ export class AnimalBrain implements NpcBrain {
       const off = { x: me.pos.x - danger.pos.x, y: me.pos.y - danger.pos.y };
       const d = Math.hypot(off.x, off.y);
       if (this.kind.flies && me.anim.accepts("take_off")) {
-        this.flightGoal = this.landingPlace(map, off, d);
+        this.flightGoal = this.landingPlace(world, off, d);
         if (this.flightGoal) {
           me.anim.send("take_off");
           this.mode = "air";
           return;
         }
       }
-      this.flee(map, off, d);
+      this.flee(world, off, d);
       return;
     }
 
@@ -1593,14 +1593,14 @@ export class AnimalBrain implements NpcBrain {
     }
     if (threat.alive && frightened && (hurt || dist < reach)) {
       if (this.kind.flies && me.anim.accepts("take_off")) {
-        this.flightGoal = this.landingPlace(map, away, dist);
+        this.flightGoal = this.landingPlace(world, away, dist);
         if (this.flightGoal) {
           me.anim.send("take_off");
           this.mode = "air";
           return;
         }
       }
-      this.flee(map, away, dist);
+      this.flee(world, away, dist);
       return;
     }
     if (this.mode === "flee") {
@@ -1633,14 +1633,14 @@ export class AnimalBrain implements NpcBrain {
     }
     // Far out when its hours end, it lopes home rather than strolls.
     if (this.toDen && this.den) me.wantRun = Math.hypot(me.pos.x - this.den.x, me.pos.y - this.den.y) > 10;
-    if (this.hunt && up && this.wild && !this.goal && this.soothed <= 0 && this.stalk(dt, map)) return;
+    if (this.hunt && up && this.wild && !this.goal && this.soothed <= 0 && this.stalk(dt, world)) return;
     if (this.mode === "hunt") {
       this.mode = "idle";
       this.path = null;
       this.timer = 0.5;
     }
     if (this.goal) {
-      this.travel(map, dt);
+      this.travel(world, dt);
       return;
     }
     switch (this.mode) {
@@ -1660,7 +1660,7 @@ export class AnimalBrain implements NpcBrain {
         }
         break;
       case "idle":
-        if (this.timer <= 0) this.choose(map);
+        if (this.timer <= 0) this.choose(world);
         break;
     }
   }
@@ -1703,7 +1703,7 @@ export class AnimalBrain implements NpcBrain {
   }
 
   /** Something to do while calm: graze or peck, wander, take a short flight, or stand. */
-  private choose(map: GameMap): void {
+  private choose(world: World): void {
     const me = this.self;
     const roll = this.rng();
     if (!this.up && this.rng() < 0.75 && Math.hypot(me.pos.x - this.home.x, me.pos.y - this.home.y) < 6) {
@@ -1722,7 +1722,7 @@ export class AnimalBrain implements NpcBrain {
     }
     if (this.kind.flies && roll > 0.93 && me.anim.accepts("take_off")) {
       const a = this.rng() * Math.PI * 2;
-      this.flightGoal = this.landingPlace(map, { x: Math.cos(a), y: Math.sin(a) }, 1, 6);
+      this.flightGoal = this.landingPlace(world, { x: Math.cos(a), y: Math.sin(a) }, 1, 6);
       if (this.flightGoal) {
         me.anim.send("take_off");
         this.mode = "air";
@@ -1741,8 +1741,8 @@ export class AnimalBrain implements NpcBrain {
     else if (this.hunt?.prowling) r = this.hunt.def.range * (0.3 + this.rng() * 0.6);
     const smell = this.up && this.hunt?.prowling && this.wild ? this.hunt.scent(me, this.home, this.wild) : null;
     const goal = smell ?? { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
-    this.path = map.isClear(goal.x, goal.y, me.radius, true, this.swim)
-      ? map.findPath(me.pos, goal, me.radius, this.swim)
+    this.path = world.isClear(goal.x, goal.y, me.radius, true, this.swim)
+      ? world.findPath(me.pos, goal, me.radius, this.swim)
       : null;
     this.mode = this.path ? "wander" : "idle";
     this.timer = this.path ? (this.hunt?.prowling ? 30 : 10) : 1 + this.rng() * 3;
@@ -1750,7 +1750,7 @@ export class AnimalBrain implements NpcBrain {
 
   /** Walks to the goal, finding the way again now and then (doors open and shut, bodies
    *  get in the way); on reaching it, stands. */
-  private travel(map: GameMap, dt: number): void {
+  private travel(world: World, dt: number): void {
     const me = this.self;
     const goal = this.goal!;
     this.travelled += dt;
@@ -1770,7 +1770,7 @@ export class AnimalBrain implements NpcBrain {
     }
     if (!this.path || this.repath <= 0) {
       this.repath = 4;
-      this.path = map.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : map.findPath(me.pos, goal, me.radius);
+      this.path = world.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : world.findPath(me.pos, goal, me.radius);
       if (!this.path) this.lost++;
     }
     if (!this.follow()) {
@@ -1805,7 +1805,7 @@ export class AnimalBrain implements NpcBrain {
 
   /** Frightened, one that keeps to dens (defs.ts, dens) runs for the nearest with room that is
    *  not toward the danger, and goes in. True while it is doing so. */
-  private takeCover(map: GameMap, from: Vec2): boolean {
+  private takeCover(world: World, from: Vec2): boolean {
     const me = this.self;
     const kinds = me.def.dens;
     const dens = this.wild?.dens?.();
@@ -1828,7 +1828,7 @@ export class AnimalBrain implements NpcBrain {
         bestD = dm;
       }
       if (!best) return false;
-      const path = map.findPath(me.pos, best.at, me.radius, this.swim);
+      const path = world.findPath(me.pos, best.at, me.radius, this.swim);
       if (!path) return false;
       this.cover = best;
       this.path = path;
@@ -1849,7 +1849,7 @@ export class AnimalBrain implements NpcBrain {
     }
     if (!this.path || this.repath <= 0) {
       this.repath = 1;
-      this.path = map.lineClear(me.pos, den.at, me.radius, this.swim) ? [{ ...den.at }] : map.findPath(me.pos, den.at, me.radius, this.swim);
+      this.path = world.lineClear(me.pos, den.at, me.radius, this.swim) ? [{ ...den.at }] : world.findPath(me.pos, den.at, me.radius, this.swim);
       if (!this.path) {
         this.cover = null;
         return false;
@@ -1861,10 +1861,10 @@ export class AnimalBrain implements NpcBrain {
 
   /** Runs away from the player along a path, choosing a new goal every second or so; to a
    *  den, if it keeps to them and one is near. */
-  private flee(map: GameMap, away: Vec2, dist: number): void {
+  private flee(world: World, away: Vec2, dist: number): void {
     const me = this.self;
     me.wantRun = true;
-    if (this.takeCover(map, { x: me.pos.x - away.x, y: me.pos.y - away.y })) return;
+    if (this.takeCover(world, { x: me.pos.x - away.x, y: me.pos.y - away.y })) return;
     if (this.mode !== "flee" || this.repath <= 0 || !this.path) {
       this.mode = "flee";
       this.repath = 0.8 + this.rng() * 0.4;
@@ -1873,8 +1873,8 @@ export class AnimalBrain implements NpcBrain {
       for (const turn of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
         const a = base + turn + (this.rng() - 0.5) * 0.3;
         const goal = { x: me.pos.x + Math.cos(a) * FLEE_DIST, y: me.pos.y + Math.sin(a) * FLEE_DIST };
-        if (!map.contains(goal.x, goal.y) || !map.isClear(goal.x, goal.y, me.radius, true, this.swim)) continue;
-        this.path = map.findPath(me.pos, goal, me.radius, this.swim);
+        if (!world.onGround(goal.x, goal.y) || !world.isClear(goal.x, goal.y, me.radius, true, this.swim)) continue;
+        this.path = world.findPath(me.pos, goal, me.radius, this.swim);
         if (this.path) break;
       }
     }
@@ -1885,7 +1885,7 @@ export class AnimalBrain implements NpcBrain {
   }
 
   /** A clear place to land roughly along `dir`, from which home can be walked back to. */
-  private landingPlace(map: GameMap, dir: Vec2, len: number, distance = FLIGHT_DIST): Vec2 | null {
+  private landingPlace(world: World, dir: Vec2, len: number, distance = FLIGHT_DIST): Vec2 | null {
     const me = this.self;
     const base = Math.atan2(dir.y, dir.x);
     const ux = len > 0 ? 1 : 0;
@@ -1893,13 +1893,13 @@ export class AnimalBrain implements NpcBrain {
       const a = base + (this.rng() - 0.5) * (0.6 + i * 0.25) * ux;
       const d = distance * (0.7 + this.rng() * 0.6);
       const goal = { x: me.pos.x + Math.cos(a) * d, y: me.pos.y + Math.sin(a) * d };
-      if (!map.contains(goal.x, goal.y) || !map.isClear(goal.x, goal.y, me.radius, true, this.swim)) continue;
-      if (map.findPath(goal, this.home, me.radius, this.swim)) return goal;
+      if (!world.onGround(goal.x, goal.y) || !world.isClear(goal.x, goal.y, me.radius, true, this.swim)) continue;
+      if (world.findPath(goal, this.home, me.radius, this.swim)) return goal;
     }
     return null;
   }
 
-  private fly(map: GameMap): void {
+  private fly(world: World): void {
     const me = this.self;
     const goal = this.flightGoal;
     this.mode = "air";
@@ -1910,13 +1910,13 @@ export class AnimalBrain implements NpcBrain {
     const dx = goal.x - me.pos.x;
     const dy = goal.y - me.pos.y;
     const d = Math.hypot(dx, dy);
-    if (d < 0.4 || !map.contains(me.pos.x + dx / d, me.pos.y + dy / d)) {
-      if (map.isClear(me.pos.x, me.pos.y, me.radius, true, this.swim)) {
+    if (d < 0.4 || !world.onGround(me.pos.x + dx / d, me.pos.y + dy / d)) {
+      if (world.isClear(me.pos.x, me.pos.y, me.radius, true, this.swim)) {
         me.anim.send("land");
         this.flightGoal = null;
         this.timer = 2 + this.rng() * 3;
       } else {
-        this.flightGoal = this.landingPlace(map, { x: dx || 1, y: dy }, 1, 4);
+        this.flightGoal = this.landingPlace(world, { x: dx || 1, y: dy }, 1, 4);
       }
       return;
     }
@@ -1924,16 +1924,16 @@ export class AnimalBrain implements NpcBrain {
   }
 
   /** Chases whoever hurt it and bites or butts when in reach, as a monster does. */
-  private fight(foe: Character, map: GameMap): void {
-    this.pursue(foe, map, true);
+  private fight(foe: Character, world: World): void {
+    this.pursue(foe, world, true);
   }
 
   /** Goes for `t` and strikes when in reach. */
-  private pursue(t: Character, map: GameMap, run: boolean): void {
+  private pursue(t: Character, world: World, run: boolean): void {
     const me = this.self;
     const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
     const reach = me.def.attack.range + me.radius + t.radius;
-    if (this.tactics.use(t, map, [], () => 1)) return;
+    if (this.tactics.use(t, world, [], () => 1)) return;
     if (Math.hypot(to.x, to.y) <= reach * 0.9) {
       if (!me.isAttacking) {
         me.face(to);
@@ -1944,16 +1944,16 @@ export class AnimalBrain implements NpcBrain {
     me.wantRun = run;
     if (this.repath <= 0 || !this.path) {
       this.repath = 0.4 + this.rng() * 0.2;
-      this.path = map.lineClear(me.pos, t.pos, me.radius, this.swim)
+      this.path = world.lineClear(me.pos, t.pos, me.radius, this.swim)
         ? [{ ...t.pos }]
-        : map.findPath(me.pos, t.pos, me.radius, this.swim);
+        : world.findPath(me.pos, t.pos, me.radius, this.swim);
     }
     this.follow();
   }
 
   /** Hunting (a predator in its hours): goes after prey, or stays by its kill. Returns false
    *  when it has nothing to hunt just now. */
-  private stalk(dt: number, map: GameMap): boolean {
+  private stalk(dt: number, world: World): boolean {
     const me = this.self;
     const h = this.hunt!;
     const prey = h.update(dt, me, this.home, this.wild!);
@@ -1961,7 +1961,7 @@ export class AnimalBrain implements NpcBrain {
       this.mode = "hunt";
       const d = Math.hypot(prey.pos.x - me.pos.x, prey.pos.y - me.pos.y);
       // Creeps up at a walk, then rushes; once the quarry bolts, runs it down.
-      this.pursue(prey, map, d < RUSH_DIST || prey.wantRun);
+      this.pursue(prey, world, d < RUSH_DIST || prey.wantRun);
       return true;
     }
     const kill = h.kill;
@@ -1975,7 +1975,7 @@ export class AnimalBrain implements NpcBrain {
     }
     if (this.repath <= 0 || !this.path) {
       this.repath = 1;
-      this.path = map.lineClear(me.pos, kill.pos, me.radius, this.swim) ? [{ ...kill.pos }] : map.findPath(me.pos, kill.pos, me.radius, this.swim);
+      this.path = world.lineClear(me.pos, kill.pos, me.radius, this.swim) ? [{ ...kill.pos }] : world.findPath(me.pos, kill.pos, me.radius, this.swim);
     }
     this.follow();
     return true;
@@ -2083,7 +2083,7 @@ export class CompanionBrain implements NpcBrain, Listener {
     this.repath = 0;
   }
 
-  update(dt: number, player: Character, map: GameMap): void {
+  update(dt: number, player: Character, world: World): void {
     const me = this.self;
     me.moveDir = { x: 0, y: 0 };
     me.precise = false;
@@ -2100,13 +2100,13 @@ export class CompanionBrain implements NpcBrain, Listener {
     }
     if (this.target) {
       me.crouched = false;
-      this.fight(this.target, map);
+      this.fight(this.target, world);
       return;
     }
     me.crouched = player.crouched;
     // No fight: put the weapon away after a while.
     if (me.armed && me.sinceCombat > 6 && me.anim.is("guard")) me.toggleWeapon();
-    this.follow(player, map, toPlayer);
+    this.follow(player, world, toPlayer);
   }
 
   private chooseTarget(player: Character, toPlayer: number): Character | null {
@@ -2133,13 +2133,13 @@ export class CompanionBrain implements NpcBrain, Listener {
     return best;
   }
 
-  private fight(t: Character, map: GameMap): void {
+  private fight(t: Character, world: World): void {
     const me = this.self;
     const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
     const d = Math.hypot(to.x, to.y);
     const ranged = this.sight.ranged();
     const reach = ranged ? SHOOT_RANGE : me.attack.range + me.radius + t.radius;
-    if (d <= reach * 0.9 && (!ranged || map.lineClear(me.pos, t.pos, 0.05))) {
+    if (d <= reach * 0.9 && (!ranged || world.lineClear(me.pos, t.pos, 0.05))) {
       if (!me.isAttacking) {
         me.face(to);
         if (this.pause <= 0 && me.tryAttack(to)) this.pause = SWING_PAUSE + (ranged ? 0.6 : 0);
@@ -2149,13 +2149,13 @@ export class CompanionBrain implements NpcBrain, Listener {
     me.wantRun = true;
     if (this.repath <= 0 || !this.path) {
       this.repath = 0.35;
-      this.path = map.lineClear(me.pos, t.pos, me.radius) ? [{ ...t.pos }] : map.findPath(me.pos, t.pos, me.radius);
+      this.path = world.lineClear(me.pos, t.pos, me.radius) ? [{ ...t.pos }] : world.findPath(me.pos, t.pos, me.radius);
     }
     this.walk();
   }
 
   /** Keeps to a spot a little behind the player, by its place in the line. */
-  private follow(player: Character, map: GameMap, toPlayer: number): void {
+  private follow(player: Character, world: World, toPlayer: number): void {
     const me = this.self;
     if (toPlayer < FOLLOW_NEAR && !this.path) return;
     const back = player.aimDir;
@@ -2164,7 +2164,7 @@ export class CompanionBrain implements NpcBrain, Listener {
       x: player.pos.x - back.x * (1.3 + (this.slot === 0 ? 0 : 0.6)) - back.y * side * 0.9,
       y: player.pos.y - back.y * (1.3 + (this.slot === 0 ? 0 : 0.6)) + back.x * side * 0.9,
     };
-    const goal = map.isClear(spot.x, spot.y, me.radius) ? spot : player.pos;
+    const goal = world.isClear(spot.x, spot.y, me.radius) ? spot : player.pos;
     const dGoal = Math.hypot(goal.x - me.pos.x, goal.y - me.pos.y);
     if (dGoal < 0.4 || (toPlayer < FOLLOW_NEAR && dGoal < 1.2)) {
       this.path = null;
@@ -2173,7 +2173,7 @@ export class CompanionBrain implements NpcBrain, Listener {
     me.wantRun = toPlayer > FOLLOW_RUN || player.running;
     if (this.repath <= 0 || !this.path) {
       this.repath = 0.5;
-      this.path = map.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : map.findPath(me.pos, goal, me.radius);
+      this.path = world.lineClear(me.pos, goal, me.radius) ? [{ ...goal }] : world.findPath(me.pos, goal, me.radius);
     }
     this.walk();
   }

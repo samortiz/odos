@@ -26,11 +26,11 @@ better.
 ### Fishing (rod, held in the main hand; Edwin on the Ashford dock)
 
 - Click deep water within 6 m of the bank. You fight bare-handed holding the rod; it is drawn
-  only while fishing (the `fish` state, `rod` layer). The cast is `Cast` in `game.ts`.
+  only while fishing (the `fish` state, `rod` layer). The cast is `Cast` in `trades.ts`.
 - The float rocks; a fish nibbles (small bounce, ripples), then takes (float goes under or is
   drawn away). Strike (click water or float, or Space) within about a second (`strikeWindow`,
   longer with practice); quicker strikes land more (`fishLand`). Striking a nibble loses it; too
-  late it is gone, bar `LATE_LAND`. 10% of nibblers swim off (`NIBBLE_LEAVES`). Clicking water in
+  late it is gone, bar `LATE_LAND`. Some nibblers swim off: each fish's own chance (`leaves` in its `FISH` ways, 5–15%). Clicking water in
   reach recasts; further out walks off. It keeps casting until you move.
 - **Fish by water** (`FISH`, each from a level): lake roach, perch, bream (3), tench (7), eel (10),
   pike (18, deep); river gudgeon, roach, perch, chub (4), trout (5), grayling (9), eel, salmon
@@ -89,7 +89,7 @@ worth). A workable carcass lies 90 s instead of fading. Yields are the creature'
   steps for adding a plant).
 - **Drawing**: small plants are baked into the ground; a gathered one is left out
   (`Terrain.hidden`) and its chunks repainted (`Terrain.refresh`), again on regrowth. A picked-over
-  shrub, tree or log shows its `picked` landscape state (`Game.showPicked`; see
+  shrub, tree or log shows its `picked` landscape state (`Trades.showPicked`; see
   `sprite_generator/docs/landscape.md`), with its baked shadow moved (`Terrain.refresh(prop,
   before)`). The grown state shows what there is (acorns, mast, keys, blossom, catkins, berries,
   fungi).
@@ -98,9 +98,9 @@ worth). A workable carcass lies 90 s instead of fading. Yields are the creature'
 
 - Click a riding horse to mount; X dismounts and the horse stays. Shift walks (1.8 m/s), otherwise
   it gallops (6.2 m/s), +1% a Riding level up to 40%. Mounted you can't fight, work, sneak, cast or
-  use doors. Riding trains the skill, galloping fastest. The horse follows through map exits.
+  use doors. Riding trains the skill, galloping fastest. The horse carries you over the edges between maps.
 - A horse left away from its spawn is remembered (`People.horses`, by home spawn slot): it stands
-  there, wanders after 6 game hours, and is home a day after (walking if its spawn is on that map),
+  there, wanders after 6 game hours, and is home a day after (walking there if its spawn's map is live),
   or overnight if you sleep elsewhere. Its spawn is empty meanwhile. Dismounting within 12 m of its
   spawn sends it straight home.
 - Drawing: the horse NPC leaves the map while ridden (`Character.mount`); its sheet is drawn with

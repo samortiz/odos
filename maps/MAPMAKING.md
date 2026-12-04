@@ -43,11 +43,20 @@ wrong, fix it here. The tables below are the catalogue to reuse from.
   y = 0 is `ne`, y = size is `sw`. On screen north is up: the corner between the `nw` and
   `ne` edges.
 - **Open edges:** every stretch of edge shared with another map is open all the way along.
-  Walking off it loads the map across. Only the rim of the world keeps a `border`
+  The world is continuous: the maps around the player are placed beside each other, so walking
+  over an edge goes straight on into the map across with no load, and everything near a seam
+  is seen from both sides. Only the rim of the world keeps a `border`
   (`forest`, `rocks`, `mountains`, `sea`), and the compiler lays a wall of solid props there.
 - **The sea at the rim:** keep the sea at least about 25 m deep over every rim stretch. A
   coast must cross into the neighbouring map well away from the rim corner, and both maps' sea
   outlines must agree there.
+- **Seams:** an area, lake or swamp that reaches an edge must go on in the neighbour with the
+  same shape there: the same ground, the same name and depth for water. A hill belongs to the
+  map that holds its centre; if it reaches over the edge, draw it in the neighbour too
+  (comment `# drawn here too: it reaches over from <map>`). Noise and scatter are seeded by
+  the world, so they agree by themselves. `tools/seam_stitch.py` (needs shapely; dry run
+  first, then `--write`, until it changes nothing) splices outlines across every seam and
+  lists what it cannot match.
 - **The plan:** `tools/world_plan.py` draws `output/plan/world_plan.png`.
   `tools/world_build.py` scaffolded the first maps from it. Don't rerun it over tuned maps.
 - **Roads and rivers** that cross maps are drawn once, in world metres, in `world.toml`. Every
@@ -593,7 +602,11 @@ python3 tools/town_layout.py check              # town buildings clear of roads 
 ```
 
 Look for:
-- Edges agreeing with the neighbouring maps.
+- Edges agreeing with the neighbouring maps: the `WARNING seam` lines (`tools/seams.ts`:
+  ground, road and water that differ across the line, a hill reaching the edge on one side
+  only, solid props whose blockers cross it, a strip of props much denser on one side, a door
+  or spot within a metre of it), and the seam previews in `output/maps/seams/`. In the game (and `tools/screenshot.mjs`), the maps around the
+  player are drawn too, so a seam shows as it will be played.
 - Doors facing their streets and nothing hiding them.
 - Plants placed where intended; count them per map from the compiled JSON if unsure.
 - Labels not overlapping.

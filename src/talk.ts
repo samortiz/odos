@@ -280,7 +280,8 @@ export interface WildState {
 }
 
 /** A riding horse away from its spawn (People.horses): the map and spot it was left at (or,
- *  while ridden, where the rider is), the clock it was left, and its home spawn's point. */
+ *  while ridden, where the rider is), the clock it was left, and its home spawn's point; all
+ *  in world metres. */
 export interface HorseState {
   /** Its sheet ("riding_horse"). */
   kind: string;

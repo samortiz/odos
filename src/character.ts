@@ -77,7 +77,8 @@ const FEVER_SLOW = 0.15;
 /** How fast a dodge roll throws the body aside, m/s (it slows quickly: about a metre). */
 const DODGE_SPEED = 9;
 
-export interface World {
+/** What a character moves and fights in (the game). */
+export interface Surroundings {
   moveBody(c: Character, dx: number, dy: number): void;
   /** Water depth at a point, metres (0 on land and on decks). */
   waterDepth(p: Vec2): number;
@@ -357,7 +358,7 @@ export class Character {
   }
 
   /** Starts casting a spell (its sheet's `cast` state): it takes effect on the hit frame
-   *  (World.resolveAttack sees `casting`). */
+   *  (Surroundings.resolveAttack sees `casting`). */
   tryCast(spell: MonsterSpell, on: Character | null, dir?: Vec2): boolean {
     if (!this.alive || this.stunned || !this.anim.accepts("cast")) return false;
     if (dir) this.face(dir);
@@ -444,7 +445,7 @@ export class Character {
     this.anim.set(state);
   }
 
-  update(dt: number, world: World): void {
+  update(dt: number, world: Surroundings): void {
     this.invuln = Math.max(0, this.invuln - dt);
     this.blink = Math.max(0, this.blink - dt);
     this.cooldown = Math.max(0, this.cooldown - dt);
@@ -650,7 +651,7 @@ export class Character {
   }
 
   /** Counts down its ailments, and hurts it each second it is poisoned or bleeding. */
-  private tickAilments(dt: number, world: World): void {
+  private tickAilments(dt: number, world: Surroundings): void {
     for (const name of Object.keys(this.ailments) as Ailment[]) {
       const a = this.ailments[name]!;
       const left = Math.min(dt, a.seconds);

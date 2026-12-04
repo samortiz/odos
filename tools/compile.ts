@@ -1,8 +1,9 @@
 // The map compiler, run in a headless browser page by tools/maps.mjs (npm run maps). It uses
 // the game's own code, so previews look exactly like the game.
 //
-// For each map in maps/: joins it to its neighbours in the world file, adds exit gaps where
-// roads cross shared edges, fills sea borders with water, lays docks, bridges and fences,
+// For each map in maps/: joins it to its neighbours in the world file (every stretch of edge
+// shared with one is open; road crossings are recorded as people's ways between maps), fills
+// sea borders with water, lays docks, bridges and fences,
 // places structures, builds the fields, runs the scatter rules (with edge rules along the
 // water), checks everything, and renders previews. Interiors (interior = true) are maps
 // outside the world: a floor, walls along its far sides, and doors. When every map is
@@ -52,10 +53,14 @@ import {
   segmentDistance,
   smooth,
   smoothClosed,
+  WORLD_SEED,
+  placedAt,
+  worldAlong,
 } from "../src/mapdata";
 import { type Prop, type WorldBox, collisionShape, doorPoints, footprintBox, placeProps } from "../src/props";
 import { EDGE_REACH, type Placed, type ScatterRules, resolveRules, scatter } from "../src/scatter";
 import { Terrain } from "../src/terrain";
+import { type SeamMap, checkSeams, seamPreview, seamsOf } from "./seams";
 
 interface RoadSrc {
   points: Pt[];
@@ -355,11 +360,12 @@ function crossings(points: Pt[], edge: Edge, size: number): number[] {
   return out;
 }
 
-/** A wavy strip of sea along an edge, BAND deep and reaching past the map. */
-function seaStrip(edge: Edge, size: number, seed: number): Pt[] {
+/** A wavy strip of sea along an edge, BAND deep and reaching past the map. Its shore wanders
+ *  with world noise along the edge, so two maps side by side on one coast agree. */
+function seaStrip(edge: Edge, size: number, origin: Pt): Pt[] {
   const shore: Pt[] = [];
   for (let along = -20; along <= size + 20; along += 4) {
-    const depth = BAND * 0.75 + (valueNoise(along / 14, EDGES.indexOf(edge) * 7, seed) - 0.5) * 8;
+    const depth = BAND * 0.75 + (valueNoise(worldAlong(edge, along, origin) / 14, EDGES.indexOf(edge) * 7, WORLD_SEED + 90) - 0.5) * 8;
     shore.push(fromEdge(edge, depth, along, size));
   }
   return [...shore, fromEdge(edge, -30, size + 20, size), fromEdge(edge, -30, -20, size)];
@@ -391,6 +397,8 @@ function compileMap(
   const size = src.size;
   const interior = !!src.interior;
   const origin = input.world.maps[id]?.origin ?? [0, 0];
+  // Where its noise is read: the map's place in the world (an interior at (0, 0)).
+  const placed0 = placedAt({ interior, origin });
   const materials = [interior ? "void" : (src.default_ground ?? "grass")];
   const material = (name: string | undefined, fallback: string) => {
     const m = name ?? fallback;
@@ -504,20 +512,20 @@ function compileMap(
     edges[edge] = { neighbours: across, border, gaps };
   }
 
-  const lakes: Lake[] = (src.lake ?? []).map((l, i) => ({
-    outline: smoothClosed(l.outline, 1, l.edge_jitter ?? 1.2, src.seed + 40 + i),
+  const lakes: Lake[] = (src.lake ?? []).map((l) => ({
+    outline: smoothClosed(l.outline, 1, l.edge_jitter ?? 1.2, placed0),
     depth: l.depth ?? 2,
     ...banks(l, "sand", "lake_bank"),
     ...waters(l, "lake"),
   }));
   for (const edge of EDGES) {
     if (edges[edge].border !== "sea") continue;
-    lakes.push({ outline: seaStrip(edge, size, src.seed), depth: 4, ...banks({ bank_width: 2.2 }, "sand", "shore"), fish: "sea", name: "the sea" });
+    lakes.push({ outline: seaStrip(edge, size, placed0), depth: 4, ...banks({ bank_width: 2.2 }, "sand", "shore"), fish: "sea", name: "the sea" });
   }
   const swamps: Swamp[] = (src.swamp ?? []).map((w) => {
     if (w.water !== undefined && (w.water < 0 || w.water > 1)) errors.push(`${where}: a swamp's water is a share from 0 to 1`);
-    const islands = (w.islands ?? []).map((o, i) => smoothClosed(o, 1, 0.8, src.seed + 70 + i));
-    return { outline: smoothClosed(w.outline, 1, 1.5, src.seed + 60), share: w.water ?? 0.35, ...banks({ bank_width: 0.5 }, w.ground ?? "mud", null),
+    const islands = (w.islands ?? []).map((o) => smoothClosed(o, 1, 0.8, placed0));
+    return { outline: smoothClosed(w.outline, 1, 1.5, placed0), share: w.water ?? 0.35, ...banks({ bank_width: 0.5 }, w.ground ?? "mud", null),
       ...waters(w, "marsh"), ...(islands.length ? { islands } : {}) };
   });
   if (rivers.length + lakes.length + swamps.length > 250) errors.push(`${where}: more than 250 rivers, lakes and swamps`);
@@ -713,7 +721,7 @@ function compileMap(
       if (pts.length) placeDoors.push({ id: pl.id ?? null, to: pl.door?.to ?? null, ...pts[0] });
     }
   }
-  if (!interior) placed.push(...layBorderWalls(edges, size, src.seed, landscape, bare, keepOut, where, errors));
+  if (!interior) placed.push(...layBorderWalls(edges, size, src.seed, placed0, landscape, bare, keepOut, where, errors));
   if (!interior) placed.push(...layRangeWalls(data, src.seed, landscape, bare, keepOut, where, errors));
   for (const r of roads) if (r.milestones) placed.push(...layMilestones(r, size, landscape, bare, `${where}: road`, errors));
   for (const f of src.fence ?? []) placed.push(...layFence(f.from, f.to, landscape, `${where}: fence ${JSON.stringify(f.from)}`, errors));
@@ -745,7 +753,7 @@ function compileMap(
       return { x, y };
     })),
   ];
-  let scattered = interior ? [] : scatter(bare, landscape, rules, ruleAt, src.seed, keepClear, placed, edgeRuleAt, keepOut);
+  let scattered = interior ? [] : scatter(bare, landscape, rules, ruleAt, placed0, keepClear, placed, edgeRuleAt, keepOut);
   for (const r of src.remove ?? []) scattered = scattered.filter((p) => Math.hypot(p.x - r.at[0], p.y - r.at[1]) > r.radius);
   for (const p of [...placed, ...scattered]) {
     let a = data.propAssets.indexOf(p.asset);
@@ -772,7 +780,7 @@ function compileMap(
   }
 
   const map = new GameMap(data, fields);
-  const props = placeProps(map, landscape, data);
+  const props = placeProps({ map, origin: { x: 0, y: 0 } }, landscape, data);
   // Every building's door can be walked up to: open ground straight out in front of it.
   for (const d of placeDoors) {
     if (!d.to) continue;
@@ -1069,6 +1077,7 @@ function layBorderWalls(
   edges: Record<Edge, EdgeInfo>,
   size: number,
   seed: number,
+  origin: Pt,
   landscape: Landscape,
   map: GameMap,
   keepOut: WorldBox[],
@@ -1118,7 +1127,7 @@ function layBorderWalls(
       if (st[0] <= 0 && openCorner(0)) st[2] = true;
       if (st[1] >= size && openCorner(size)) st[3] = true;
     }
-    const line = (along: number) => bandLine(edge, along, seed) + (valueNoise(along / 2.4, e * 5.3, seed + 79) - 0.5) * 1.1;
+    const line = (along: number) => bandLine(edge, along, origin) + (valueNoise(worldAlong(edge, along, origin) / 2.4, EDGES.indexOf(edge) * 5.3, WORLD_SEED + 79) - 0.5) * 1.1;
     for (const [s0, s1, spurStart, spurEnd] of stretches) {
       const path: Pt[] = [];
       const spur = (along: number, outward: boolean) => {
@@ -1142,7 +1151,7 @@ function layBorderWalls(
           if (other === edge) return false;
           const c = edgeCoords(other, x, y, size);
           if (edges[other].gaps.some(([a, b]) => c.along >= a - BAND_BEHIND && c.along <= b + BAND_BEHIND)) return false;
-          return c.inward < bandLine(other, c.along, seed) - BAND_BEHIND;
+          return c.inward < bandLine(other, c.along, origin) - BAND_BEHIND;
         });
         const deep = map.depthAt(x, y) >= 0.5 && !map.onDeck(x, y);
         const built = keepOut.some((b) => x > b.x0 - r && x < b.x1 + r && y > b.y0 - r && y < b.y1 + r);
@@ -1722,8 +1731,8 @@ async function compileAll(input: Input) {
   const pieces: {
     id: string;
     canvas: HTMLCanvasElement;
-    originX: number;
-    originY: number;
+    left: number;
+    top: number;
     data: CompiledMap;
     standing: Prop[];
   }[] = [];
@@ -1745,7 +1754,7 @@ async function compileAll(input: Input) {
     for (const v of src.view ?? []) {
       files.push({ path: `output/maps/${id}_${v.name}.png`, png: pngOf(await closeUp(terrain, standing, v.at)) });
     }
-    if (!src.interior) pieces.push({ id, data, standing, ...terrain.overview(OVERWORLD_STEP, []) });
+    if (!src.interior) pieces.push({ id, data, standing, ...terrain.overworldPiece(OVERWORLD_STEP) });
     const solid = props.filter((p) => p.blockers?.length).length;
     log.push(`${id}: ${data.props.length / 4} props (${solid} solid), ${data.roads.length} roads, ${data.rivers.length} rivers, ` +
       `${data.doors.length} doors, ` +
@@ -1753,8 +1762,27 @@ async function compileAll(input: Input) {
       `${Math.round(performance.now() - t0)} ms`);
   }
 
-  // The overworld: every map's ground placed at its world position, clipped to its own
-  // diamond so the ocean padding around one map does not cover its neighbour; then every
+  // Seams: where neighbours disagree along a shared edge, and a close-up of each along it.
+  const seams = seamsOf(compiled.map((c) => ({ id: c.id, data: c.data, map: c.map, props: c.props })));
+  warnings.push(...checkSeams(seams));
+  const terrains = new Map<string, Terrain>();
+  const terrainOf = (m: SeamMap) => {
+    let t = terrains.get(m.id);
+    if (t) terrains.delete(m.id);
+    else t = new Terrain(m.map, landscape.ground, m.props, landscape.shadowOpacity);
+    terrains.set(m.id, t);
+    // A few kept, the least recently used let go (each holds its painted chunks).
+    for (const id of terrains.keys()) if (terrains.size > 4) terrains.delete(id);
+    return t;
+  };
+  for (const s of seams) {
+    files.push({ path: `output/maps/seams/${s.a.id}_${s.edge}_${s.b.id}.png`, png: pngOf(await seamPreview(s, terrainOf)) });
+  }
+  terrains.clear();
+  log.push(`seams: ${seams.length} shared stretches, previews in output/maps/seams/`);
+
+  // The overworld: every map's ground placed at its world position (Terrain.overworldPiece:
+  // transparent outside its own diamond, so it never covers a neighbour); then every
   // map's standing props in one depth order, so trees at a shared edge overlap correctly.
   let minX = Infinity;
   let minY = Infinity;
@@ -1776,28 +1804,11 @@ async function compileAll(input: Input) {
   const octx = ow.getContext("2d")!;
   octx.fillStyle = "#16323f";
   octx.fillRect(0, 0, ow.width, ow.height);
-  const originX = margin - minX;
-  const originY = margin - minY;
-  for (const p of pieces) {
-    const corner = (x: number, y: number) => {
-      const s = worldToScreen(p.data.origin[0] + x * p.data.size, p.data.origin[1] + y * p.data.size);
-      return [s.x / OVERWORLD_STEP + originX, s.y / OVERWORLD_STEP + originY] as const;
-    };
-    octx.save();
-    octx.beginPath();
-    // The clip grows a pixel past the diamond, so neighbouring maps overlap with no seam.
-    const [cx, cy] = corner(0.5, 0.5);
-    for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 1]] as Pt[]) {
-      const [px, py] = corner(x, y);
-      const len = Math.hypot(px - cx, py - cy) || 1;
-      octx.lineTo(px + ((px - cx) / len) * 1.5, py + ((py - cy) / len) * 1.5);
-    }
-    octx.closePath();
-    octx.clip();
-    const s = worldToScreen(p.data.origin[0], p.data.origin[1]);
-    octx.drawImage(p.canvas, s.x / OVERWORLD_STEP + originX - p.originX, s.y / OVERWORLD_STEP + originY - p.originY);
-    octx.restore();
-  }
+  // A whole number of pixels, so each map's piece (painted on this same pixel grid) lands on
+  // whole pixels: every pixel comes from the one map its centre is in, with no seam.
+  const originX = Math.round(margin - minX);
+  const originY = Math.round(margin - minY);
+  for (const p of pieces) octx.drawImage(p.canvas, p.left + originX, p.top + originY);
   const everyProp = pieces.flatMap((p) =>
     p.standing.map((prop) => ({ prop, x: prop.pos.x + p.data.origin[0], y: prop.pos.y + p.data.origin[1] })),
   );

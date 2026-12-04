@@ -41,7 +41,7 @@ hover label shows a met person's name coloured by opinion. Grudges fade: from `G
 the last ill turn (`Memory.soured`), lowered opinion recovers 8 a day toward the start (never past
 0). Someone too cold to talk still accepts a gift, so no quest is stuck behind a grudge.
 
-## Days (`day`, `src/schedule.ts`; carried out by `Game.keepDays`)
+## Days (`day`, `src/schedule.ts`; carried out by `Living.keepDays`)
 
 Every named person has `looks` (sheet kind and colour variant) and a `day`: stops, each from an
 hour until the next's, the last wrapping past midnight. A stop names `"<map>/<spot>"` (a
@@ -53,9 +53,15 @@ name), `wander` (metres) and `acts` (what they do there). `sleep: true` beds the
   town does not all walk to work or leave the inn at once. The written `from` is the nominal hour
   (the almanac shows it); everything else (placing, walking, conversations' `at`, quest marks)
   goes by the hour actually kept. A stop at 0 stays at midnight.
-- The game places people where their day has them on entering a map (asleep at night). Twice a
-  second it checks the clock: someone whose stop changed walks to the new spot, or to the door or
-  edge gap toward another map, and vanishes there; people arriving walk in from the right way.
+- People are where the clock has them, in every live map (the player's and those within 40 m):
+  at their stop's spot once the trip there is done (asleep at night), and before that on their
+  way, as far along it as the time since the stop began goes (`routeOf`: the spot they left, the
+  ways out and in between maps, the new spot; walking pace `DAY_WALK`, but no trip takes longer
+  than `DAY_TRIP_HOURS`, a game hour being 25 s). They are placed out of sight, or, in sight,
+  at the door they came in by. Twice a second the game checks the clock: someone whose stop
+  changed walks toward it, map to map, over the edges between outdoor maps (the player can
+  follow them), and goes out of sight through a door or into a map not loaded, carried on by
+  the clock from there. Someone held up 90 m of walking, out of sight, is simply there.
 - `sit: true` seats them (stool or bench) in the `sit` state facing the spot's `face` or the
   nearest table; with `talk` in `acts` they chat (`sit_talk`). Seated people are drawn just after
   their seat so the table hides their legs. **One seat, one sitter**: the check doesn't catch two.
@@ -68,7 +74,8 @@ name), `wander` (metres) and `acts` (what they do there). `sleep: true` beds the
   The almanac shows today's stops and the day of the round.
 - `npm run maps` checks every day: real spots, hours in order, a bed, a way between consecutive
   stops, no one in another's bed, no person also spawned by a map.
-- Helpers: `daysOf`, `stopNow`, `stopAndPrior`, `wayOut`.
+- Helpers: `daysOf`, `stopNow`, `stopAndPrior`, `stopSince`, `wayOut`, `nextWay`, `routeOf`,
+  `alongRoute`.
 
 ## Shops (`src/shop.ts`)
 

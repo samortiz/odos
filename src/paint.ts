@@ -18,9 +18,14 @@
 // Water is painted from depth and ripple noise: a foam line at the shore, then shallow,
 // open and deep water. Ripples are noise in world space, stretched along a river's current,
 // so they never repeat. The painter also records where moving-water overlays go (spots).
+//
+// Everything is read in the world, not the map: every noise at world metres with the world
+// seed, and the swatches and dither tiled on world screen pixels, so the ground runs on across
+// a map's edge into its neighbour's. Materials and water features are the world palette's
+// (Palette): a window's ground, road and waterId are already turned into its numbers.
 
-import { HALF_H, HALF_W } from "./iso";
-import { NO_ROAD, NO_WATER, RES } from "./mapdata";
+import { HALF_H, HALF_W, worldToScreen } from "./iso";
+import { NO_ROAD, type Pt, RES, WORLD_SEED } from "./mapdata";
 import { hash2, valueNoise } from "./noise";
 
 export type RGB = [number, number, number];
@@ -33,30 +38,51 @@ export interface PaintSwatch {
   colours: RGB[][];
 }
 
+/** The map being painted: where it is, on its canvas and in the world. */
 export interface PaintSetup {
-  seed: number;
   size: number;
-  /** Canvas pixel position of world origin (0, 0). */
+  /** Canvas pixel position of the map's own (0, 0). */
   originX: number;
   originY: number;
-  /** Paint per ground material index (map.data.materials). */
-  materials: (PaintSwatch | null)[];
-  /** Sand under wet ground: the sand swatch with the wet sand ramp. */
-  wetSand: PaintSwatch | null;
-  sandIndex: number;
-  /** The "void" material (an interior's dark outside), or -1. */
-  voidIndex: number;
+  /** The map's (0, 0) in world metres (its region's origin), where noise is read. */
+  origin: Pt;
   /** An interior: outside the map is void too, not darkened ground. */
   interior: boolean;
+  /** The world's ground (WorldTerrain): the canvas is the world's screen (origin (0, 0)), the
+   *  window's samples are world samples, and the ground is what lies in its `rects`. */
+  world?: boolean;
+}
+
+/** A water feature in the world palette: its bank material (a world material, -1 for none),
+ *  how far the bank reaches, and whether its water is murky (swamps). */
+export interface PaintBank {
+  material: number;
+  width: number;
+  murky: boolean;
+}
+
+/** The world palette: every ground material and water feature of the maps placed so far, by
+ *  world number, and the paint that is the same everywhere. It only grows. */
+export interface Palette {
+  /** Paint per world material. */
+  materials: (PaintSwatch | null)[];
+  /** Per world water feature (a window's waterId). */
+  banks: PaintBank[];
+  /** Sand under wet ground: the sand swatch with the wet sand ramp. */
+  wetSand: PaintSwatch | null;
+  /** World numbers of sand and of "void" (an interior's dark outside), or -1. */
+  sandIndex: number;
+  voidIndex: number;
   /** Paint for blocked border ground, by blocked value (thicket, scree). */
   borders: (PaintSwatch | null)[];
-  /** Per water feature (waterId): its bank material (-1 for none), how far it reaches, and
-   *  whether its water is murky (swamps). */
-  banks: { material: number; width: number; murky: boolean }[];
   water: { shallow: RGB[]; open: RGB[]; deep: RGB[]; foam: RGB[]; murky: RGB[] };
 }
 
-/** A rectangle of field samples, i0..i0+w-1 by j0..j0+h-1, with its own copy of each field. */
+/** No water feature here, in a window's waterId. */
+export const WORLD_NO_WATER = 0xffff;
+
+/** A rectangle of field samples, i0..i0+w-1 by j0..j0+h-1, with its own copy of each field;
+ *  ground, road and waterId in the world palette's numbers. */
 export interface FieldWindow {
   i0: number;
   j0: number;
@@ -70,8 +96,11 @@ export interface FieldWindow {
   ground: Uint8Array;
   road: Uint8Array;
   rut: Uint8Array;
-  waterId: Uint8Array;
+  waterId: Uint16Array;
   blocked: Uint8Array;
+  /** The world's ground: the squares of the regions placed by the window (x0, y0, x1, y1 in
+   *  world metres, four numbers each). Outside them all is beyond. */
+  rects?: Float32Array;
 }
 
 /** Overlay spot kinds: a glint, a streak drifting with the current, a ring on still water. */
@@ -120,14 +149,38 @@ function sampleW(values: ArrayLike<number>, win: FieldWindow, x: number, y: numb
   return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
 }
 
-function nearestW(values: Uint8Array, win: FieldWindow, x: number, y: number): number {
+function nearestW(values: Uint8Array | Uint16Array, win: FieldWindow, x: number, y: number): number {
   const i = Math.min(win.w - 1, Math.max(0, Math.round(x * RES) - win.i0));
   const j = Math.min(win.h - 1, Math.max(0, Math.round(y * RES) - win.j0));
   return values[j * win.w + i];
 }
 
+function inRects(rects: Float32Array, x: number, y: number): boolean {
+  for (let k = 0; k < rects.length; k += 4) if (x >= rects[k] && y >= rects[k + 1] && x <= rects[k + 2] && y <= rects[k + 3]) return true;
+  return false;
+}
+
+/** A swatch's value at a world screen pixel (tiled, so it runs on across maps). */
+function swatchAt(paint: PaintSwatch, gx: number, gy: number): number {
+  const u = ((gx % paint.w) + paint.w) % paint.w;
+  const v = ((gy % paint.h) + paint.h) % paint.h;
+  return paint.index[v * paint.w + u];
+}
+
 export class Painter {
-  constructor(readonly setup: PaintSetup) {}
+  /** The map's (0, 0) on the world's screen at zoom 1, pixels (fractional). */
+  private readonly shiftX: number;
+  private readonly shiftY: number;
+
+  constructor(
+    readonly setup: PaintSetup,
+    /** Shared and growing: read at each pixel, never copied. */
+    readonly palette: Palette,
+  ) {
+    const shift = worldToScreen(setup.origin[0], setup.origin[1]);
+    this.shiftX = shift.x;
+    this.shiftY = shift.y;
+  }
 
   /**
    * The colour of one ground pixel (canvas coordinates at zoom 1). Records overlay spots
@@ -143,22 +196,31 @@ export class Painter {
     const y = (b - a) / 2;
     // Outside the map: nothing. The map's own edges (water, mountains, rocks, thicket)
     // show where the world stops.
-    if (Math.max(-x, -y, x - s.size, y - s.size) > 0) return s.interior ? VOID : BEYOND;
+    if (s.world ? !inRects(win.rects!, x, y) : Math.max(-x, -y, x - s.size, y - s.size) > 0) return s.interior ? VOID : BEYOND;
     const water = sampleW(win.water, win, x, y);
-    const dither = BAYER4[(py & 3) * 4 + (px & 3)];
-    return water < 0 ? this.waterColour(px, py, x, y, water, dither, win, spots) : this.groundColour(px, py, x, y, water, dither, win);
+    // The pixel on the world's screen: what the dither and the swatches tile on.
+    const gx = Math.floor(sx + this.shiftX);
+    const gy = Math.floor(sy + this.shiftY);
+    const dither = BAYER4[(gy & 3) * 4 + (gx & 3)];
+    return water < 0
+      ? this.waterColour(px, py, gx, gy, x, y, water, dither, win, spots)
+      : this.groundColour(gx, gy, x, y, water, dither, win);
   }
 
-  private waterColour(px: number, py: number, x: number, y: number, water: number, dither: number, win: FieldWindow, spots?: number[]): RGB {
+  private waterColour(px: number, py: number, gx: number, gy: number, x: number, y: number, water: number, dither: number, win: FieldWindow, spots?: number[]): RGB {
     const s = this.setup;
-    const ramps = s.water;
-    const seed = s.seed + 11;
+    const pal = this.palette;
+    const ramps = pal.water;
+    const seed = WORLD_SEED + 11;
+    // World metres, where the noise is read.
+    const X = x + s.origin[0];
+    const Y = y + s.origin[1];
     // Which feature's water this is, looked up through a little noise: where a clear creek
     // runs into a murky pool, the grid of the field would otherwise show as a row of teeth.
-    const wx0 = (valueNoise(x * 1.3, y * 1.3, seed + 5) - 0.5) * 0.9;
-    const wy0 = (valueNoise(x * 1.3, y * 1.3, seed + 6) - 0.5) * 0.9;
+    const wx0 = (valueNoise(X * 1.3, Y * 1.3, seed + 5) - 0.5) * 0.9;
+    const wy0 = (valueNoise(X * 1.3, Y * 1.3, seed + 6) - 0.5) * 0.9;
     const id = nearestW(win.waterId, win, x + wx0, y + wy0);
-    const murky = id !== NO_WATER && s.banks[id]?.murky;
+    const murky = id !== WORLD_NO_WATER && pal.banks[id]?.murky;
     // The foam line where the water meets the bank; in a swamp, a dull scum line.
     if (water > -0.1 - dither * 0.08) return murky ? ramps.murky[dither > 0.5 ? 3 : 2] : ramps.foam[dither > 0.5 ? 3 : 2];
     const depth = sampleW(win.depth, win, x, y);
@@ -166,8 +228,8 @@ export class Painter {
     const fy = sampleW(win.flowY, win, x, y);
     const speed = Math.hypot(fx, fy);
     // Noise moves where the ripples are looked up, so they wander instead of lining up in rows.
-    const wx = x + (valueNoise(x * 0.23, y * 0.23, seed + 2) - 0.5) * 5;
-    const wy = y + (valueNoise(x * 0.23, y * 0.23, seed + 3) - 0.5) * 5;
+    const wx = X + (valueNoise(X * 0.23, Y * 0.23, seed + 2) - 0.5) * 5;
+    const wy = Y + (valueNoise(X * 0.23, Y * 0.23, seed + 3) - 0.5) * 5;
     let ripple: number;
     if (speed > 0.02) {
       // Along (u) and across (v) the current: long, thin ripples that follow the river.
@@ -179,68 +241,72 @@ export class Painter {
       ripple = valueNoise(wx * 0.38, wy * 0.45, seed) * 0.65 + valueNoise(wx * 1.3, wy * 1.5, seed + 1) * 0.35;
     }
     // Depth wanders a little too, so a lake's bands do not just echo its shoreline.
-    const d = depth + (valueNoise(x * 0.12, y * 0.12, seed + 4) - 0.5) * 0.9 + (ripple - 0.5) * 0.3 + (dither - 0.5) * 0.2;
+    const d = depth + (valueNoise(X * 0.12, Y * 0.12, seed + 4) - 0.5) * 0.9 + (ripple - 0.5) * 0.3 + (dither - 0.5) * 0.2;
     const ramp = murky ? ramps.murky : d < 0.42 ? ramps.shallow : d < 1.35 ? ramps.open : ramps.deep;
     let v = ripple + (dither - 0.5) * 0.2;
     if (water > -0.6) v += 0.16; // lighter where it laps the shore
     // Mostly one band, with light streaks and a few dark troughs.
     const band = v < 0.24 ? 0 : v < 0.64 ? 1 : v < 0.78 ? 2 : 3;
 
-    if (spots && depth > 0.25 && hash2(px, py, s.seed + 13) < SPOT_CHANCE) {
-      const pick = hash2(px, py, s.seed + 17);
+    if (spots && depth > 0.25 && hash2(gx, gy, WORLD_SEED + 13) < SPOT_CHANCE) {
+      const pick = hash2(gx, gy, WORLD_SEED + 17);
       const kind = speed > 0.05 ? (pick < 0.7 ? STREAK : SPARKLE) : pick < 0.35 ? RIPPLE : SPARKLE;
       spots.push(px - s.originX, py - s.originY, kind, (fx - fy) * HALF_W, (fx + fy) * HALF_H);
     }
     return ramp[band];
   }
 
-  private groundColour(px: number, py: number, x: number, y: number, water: number, dither: number, win: FieldWindow): RGB {
+  private groundColour(gx: number, gy: number, x: number, y: number, water: number, dither: number, win: FieldWindow): RGB {
     const s = this.setup;
-    const seed = s.seed + 7;
+    const pal = this.palette;
+    const seed = WORLD_SEED + 7;
+    // World metres, where the noise is read.
+    const X = x + s.origin[0];
+    const Y = y + s.origin[1];
     // Ragged edges: noise moves where the material is looked up, and the dither breaks the
     // last pixel step.
-    const nx = valueNoise(x * 1.7, y * 1.7, seed + 3) - 0.5 + (dither - 0.5) * 0.25;
-    const ny = valueNoise(x * 1.7, y * 1.7, seed + 4) - 0.5 + (dither - 0.5) * 0.25;
+    const nx = valueNoise(X * 1.7, Y * 1.7, seed + 3) - 0.5 + (dither - 0.5) * 0.25;
+    const ny = valueNoise(X * 1.7, Y * 1.7, seed + 4) - 0.5 + (dither - 0.5) * 0.25;
     let paint: PaintSwatch | null = null;
     let wet = false;
-    const id = water < 4 ? nearestW(win.waterId, win, x, y) : NO_WATER;
-    const bank = id !== NO_WATER ? s.banks[id] : undefined;
+    const id = water < 4 ? nearestW(win.waterId, win, x, y) : WORLD_NO_WATER;
+    const bank = id !== WORLD_NO_WATER ? pal.banks[id] : undefined;
     if (water < 0.3 + nx * 0.4) wet = true;
     if (bank && bank.material >= 0 && water < bank.width + nx * 0.8) {
-      paint = wet && bank.material === s.sandIndex ? s.wetSand : s.materials[bank.material];
-      if (paint === s.wetSand) wet = false;
+      paint = wet && bank.material === pal.sandIndex ? pal.wetSand : pal.materials[bank.material];
+      if (paint === pal.wetSand) wet = false;
     }
     let rut = false;
     if (!paint && !s.interior) {
       const kind = nearestW(win.blocked, win, x + nx * BORDER_WARP, y + ny * BORDER_WARP);
-      if (kind) paint = s.borders[kind] ?? null;
+      if (kind) paint = pal.borders[kind] ?? null;
     }
     if (!paint) {
       const road = nearestW(win.road, win, x + nx * ROAD_WARP, y + ny * ROAD_WARP);
       // Wheel ruts: a band darker near each rut's line, wider and narrower as noise wanders
       // along the road, sometimes worn away.
       if (road !== NO_ROAD) {
-        const wander = valueNoise(x * 0.7, y * 0.7, seed + 9);
+        const wander = valueNoise(X * 0.7, Y * 0.7, seed + 9);
         rut = wander > 0.18 && sampleW(win.rut, win, x, y) < 7 + wander * 12 + (dither - 0.5) * 6;
       }
       let index = road;
       if (road === NO_ROAD) {
-        const px1 = (valueNoise(x * 0.21, y * 0.21, seed + 21) - 0.5) * PATCH_WARP[0] + (valueNoise(x * 0.62, y * 0.62, seed + 23) - 0.5) * PATCH_WARP[1];
-        const py1 = (valueNoise(x * 0.21, y * 0.21, seed + 22) - 0.5) * PATCH_WARP[0] + (valueNoise(x * 0.62, y * 0.62, seed + 24) - 0.5) * PATCH_WARP[1];
+        const px1 = (valueNoise(X * 0.21, Y * 0.21, seed + 21) - 0.5) * PATCH_WARP[0] + (valueNoise(X * 0.62, Y * 0.62, seed + 23) - 0.5) * PATCH_WARP[1];
+        const py1 = (valueNoise(X * 0.21, Y * 0.21, seed + 22) - 0.5) * PATCH_WARP[0] + (valueNoise(X * 0.62, Y * 0.62, seed + 24) - 0.5) * PATCH_WARP[1];
         // Which ragged chunk this pixel is in, and how far that chunk looks for its ground.
-        const cx = Math.floor((x + nx * 0.9) / CHUNK_CELL);
-        const cy = Math.floor((y + ny * 0.9) / CHUNK_CELL);
+        const cx = Math.floor((X + nx * 0.9) / CHUNK_CELL);
+        const cy = Math.floor((Y + ny * 0.9) / CHUNK_CELL);
         const pick = hash2(cx, cy, seed + 31);
         const jx = pick < 0.35 ? (hash2(cx, cy, seed + 32) - 0.5) * 2 * CHUNK_JUMP : 0;
         const jy = pick < 0.35 ? (hash2(cx, cy, seed + 33) - 0.5) * 2 * CHUNK_JUMP : 0;
         index = nearestW(win.ground, win, x + nx * AREA_WARP + px1 + jx, y + ny * AREA_WARP + py1 + jy);
       }
-      if (index === s.voidIndex) return VOID;
-      paint = s.materials[index] ?? null;
+      if (index === pal.voidIndex) return VOID;
+      paint = pal.materials[index] ?? null;
     }
     if (!paint) return FALLBACK_GRASS;
 
-    const value = paint.index[(py % paint.h) * paint.w + (px % paint.w)];
+    const value = swatchAt(paint, gx, gy);
     const slot = value >> 2;
     let shift = Math.round(sampleW(win.shade, win, x, y) + dither - 0.5);
     shift = Math.max(-1, Math.min(1, shift));

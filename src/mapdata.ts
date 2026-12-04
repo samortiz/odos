@@ -75,9 +75,26 @@ export const BAND_WANDER = 3.5;
  *  wall's props are what a body meets, never bare ground. Gaps are widened by as much. */
 export const BAND_BEHIND = 1.1;
 
-/** Where a closed edge's wall stands: metres in from the edge, at a point along it. */
-export function bandLine(edge: Edge, along: number, seed: number): number {
-  return BAND + (fbm(along / 11, EDGES.indexOf(edge) * 13.7, seed + 71, 2) - 0.5) * 2 * BAND_WANDER;
+/** The one seed of every noise that paints the ground or shapes its fields (relief, swamp
+ *  pools, shores, the border band, ground patches, ripples). Read at world metres, so each map
+ *  is a window onto one landscape and neighbours agree at their shared edge. */
+export const WORLD_SEED = 7331;
+
+/** Where a map's (0, 0) stands in the world, metres: its origin outdoors; an interior, a place
+ *  of its own, at (0, 0). */
+export function placedAt(m: { interior?: boolean; origin?: Pt }): Pt {
+  return m.interior ? [0, 0] : (m.origin ?? [0, 0]);
+}
+
+/** A position along an edge (edgeCoords' `along`) in world metres, for a map at `origin`. */
+export function worldAlong(edge: Edge, along: number, origin: Pt): number {
+  return along + (edge === "ne" || edge === "sw" ? origin[0] : origin[1]);
+}
+
+/** Where a closed edge's wall stands: metres in from the edge, at a point along it, for a map
+ *  at `origin` (so maps side by side along one rim agree where they meet). */
+export function bandLine(edge: Edge, along: number, origin: Pt): number {
+  return BAND + (fbm(worldAlong(edge, along, origin) / 11, EDGES.indexOf(edge) * 13.7, WORLD_SEED + 71, 2) - 0.5) * 2 * BAND_WANDER;
 }
 /** Border kinds that block, in the order the blocked field numbers them, and the ground
  *  each is painted with. */
@@ -161,7 +178,7 @@ export function rangeDepth(m: CompiledMap): ((x: number, y: number) => number) |
     const ty = Math.min(1, Math.max(0, fy - j));
     const k = j * n + i;
     const depth = ((d[k] * (1 - tx) + d[k + 1] * tx) * (1 - ty) + (d[k + n] * (1 - tx) + d[k + n + 1] * tx) * ty) / RES;
-    return depth - rangeLine(x + (m.origin?.[0] ?? 0), y + (m.origin?.[1] ?? 0));
+    return depth - rangeLine(x + placedAt(m)[0], y + placedAt(m)[1]);
   };
 }
 
@@ -188,11 +205,6 @@ export interface Neighbour {
   to: string;
   from: number;
   until: number;
-}
-
-/** The map across an edge at a point along it, or null. */
-export function neighbourAt(info: EdgeInfo, along: number): string | null {
-  return info.neighbours.find((n) => along >= n.from && along <= n.until)?.to ?? null;
 }
 
 export interface Door {
@@ -271,7 +283,7 @@ export interface CompiledMap {
   }[];
   /** Ambushes ([[ambush]]): a `sentry` posted at the spot `at`; once it has seen the player
    *  (or been struck), the `foes` come out of the cave mouths `from` (placed structures with a
-   *  door point, by id) and fight as one band (game.ts, springAmbush). */
+   *  door point, by id) and fight as one band (living.ts, springAmbush). */
   ambushes?: Ambush[];
   start: Pt;
 }
@@ -393,8 +405,10 @@ export function smooth(points: Pt[], step = 1, values?: number[]): { points: Pt[
 }
 
 /** A closed outline smoothed the same way, about `step` metres apart, then pushed in and out
- *  along its normals by up to `jitter` metres of smooth noise, so a shore is not a polygon. */
-export function smoothClosed(points: Pt[], step: number, jitter: number, seed: number): Pt[] {
+ *  along its normals by up to `jitter` metres of smooth noise, so a shore is not a polygon.
+ *  The noise is read at world metres (the map at `origin`), so a shore drawn the same in two
+ *  maps either side of an edge is pushed the same in both. */
+export function smoothClosed(points: Pt[], step: number, jitter: number, origin: Pt): Pt[] {
   const n = points.length;
   if (n < 3) return points.slice();
   const ring = [points[n - 1], ...points, points[0], points[1]];
@@ -407,13 +421,20 @@ export function smoothClosed(points: Pt[], step: number, jitter: number, seed: n
     out.push(...part.slice(Math.max(0, start), end < 0 ? undefined : end));
   }
   if (jitter <= 0) return out;
-  let along = 0;
+  // The same push outward whichever way the outline runs, so a shore drawn either way round
+  // in two maps is pushed alike.
+  let area = 0;
+  for (let i = 0; i < out.length; i++) {
+    const a = out[i];
+    const b = out[(i + 1) % out.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  const turn = area < 0 ? -1 : 1;
   return out.map((p, i) => {
     const a = out[(i + out.length - 1) % out.length];
     const b = out[(i + 1) % out.length];
-    along += Math.hypot(p[0] - a[0], p[1] - a[1]);
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const push = (fbm(along / 9, 0.5, seed, 2) - 0.5) * 2 * jitter;
+    const push = turn * (fbm((p[0] + origin[0]) / 6, (p[1] + origin[1]) / 6, WORLD_SEED + 40, 2) - 0.5) * 2 * jitter;
     return [p[0] + ((b[1] - a[1]) / len) * push, p[1] - ((b[0] - a[0]) / len) * push] as Pt;
   });
 }
@@ -563,9 +584,11 @@ export function buildFields(m: CompiledMap): Fields {
   }
   for (const [k, { d, track }] of rutDist) rut[k] = Math.round(Math.min(255, Math.abs(d - track) * 100));
 
-  // Relief: gentle rolling ground everywhere, plus the map's hills.
+  // Relief: gentle rolling ground everywhere (world noise, so it runs on over the edges),
+  // plus the map's hills.
+  const [ox, oy] = placedAt(m);
   for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) relief[j * n + i] = fbm(i / RES / 18, j / RES / 18, m.seed + 5) * 3;
+    for (let i = 0; i < n; i++) relief[j * n + i] = fbm((i / RES + ox) / 18, (j / RES + oy) / 18, WORLD_SEED + 5) * 3;
   }
   for (const h of m.hills) {
     const reach: Pt[] = [
@@ -618,7 +641,7 @@ export function buildFields(m: CompiledMap): Fields {
       for (let i = 0; i < n; i++) {
         const { inward, along } = edgeCoords(edge, i / RES, j / RES, m.size);
         if (inward >= BAND + BAND_WANDER) continue;
-        if (inward >= bandLine(edge, along, m.seed) - BAND_BEHIND) continue;
+        if (inward >= bandLine(edge, along, placedAt(m)) - BAND_BEHIND) continue;
         if (info.gaps.some(([a, b]) => along >= a - BAND_BEHIND && along <= b + BAND_BEHIND)) continue;
         if (!blocked[j * n + i]) blocked[j * n + i] = 1 + kind;
       }
@@ -634,6 +657,7 @@ export function buildFields(m: CompiledMap): Fields {
  */
 function buildWater(m: CompiledMap, n: number) {
   const count = n * n;
+  const [ox, oy] = placedAt(m);
   const water = new Float32Array(count).fill(WATER_REACH);
   const depth = new Float32Array(count);
   const flowX = new Float32Array(count);
@@ -729,7 +753,7 @@ function buildWater(m: CompiledMap, n: number) {
       if (islandScans.some((i) => i.inside(x, y))) return;
       touch(k, f);
       const edge = own[k];
-      const signed = Math.max((fbm(x / 7, y / 7, m.seed + 31, 3) - level) * 16, 2.5 - edge);
+      const signed = Math.max((fbm((x + ox) / 7, (y + oy) / 7, WORLD_SEED + 31, 3) - level) * 16, 2.5 - edge);
       if (signed >= prior[k]) return;
       water[k] = signed;
       waterId[k] = f;

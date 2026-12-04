@@ -87,6 +87,7 @@ async function main() {
       expression: `window.compileMaps(${JSON.stringify(input)})`, awaitPromise: true, returnByValue: true,
     });
     if (reply.result?.exceptionDetails) throw new Error(reply.result.exceptionDetails.exception?.description);
+    if (!reply.result?.result) throw new Error(`the compiler page gave no result: ${JSON.stringify(reply).slice(0, 500)}`);
     result = reply.result.result.value;
     ws.close();
   } finally {
@@ -99,7 +100,7 @@ async function main() {
   for (const e of result.errors) console.log(`ERROR ${e}`);
   if (result.errors.length) process.exit(1);
   // Replace the previous build's files so removed maps and views disappear.
-  for (const folder of ["public/assets/maps", "output/maps"]) {
+  for (const folder of ["public/assets/maps", "output/maps", "output/maps/seams"]) {
     const dir = join(ROOT, folder);
     mkdirSync(dir, { recursive: true });
     for (const name of readdirSync(dir)) if (/\.(json|png)$/.test(name)) rmSync(join(dir, name));

@@ -7,7 +7,7 @@
 // bed with an id). The last stop runs on past midnight into the first.
 //
 // Spots are named in the maps: [[spot]] entries, and every [[place]] with an id. The map
-// compiler writes every map's spots and its ways to other maps (doors, and gaps in its
+// compiler writes every map's spots and its ways to other maps (doors, and roads crossing its
 // edges) into world.json, so a person can walk out of one map toward another, and walk in
 // where someone coming from there would.
 
@@ -59,12 +59,6 @@ export interface WorldIndex {
     labels?: { name: string; at: [number, number]; kind: "town" | "feature" | "water"; angle?: number }[];
   };
   places: Record<string, MapPlaces>;
-}
-
-/** The stop before this one (the last of the day before the first). */
-export function stopBefore(day: readonly Stop[], stop: Stop): Stop {
-  const i = day.indexOf(stop);
-  return day[(i - 1 + day.length) % day.length];
 }
 
 /** A stop's map and spot. */
@@ -199,19 +193,31 @@ export function doingAt(stop: Stop): string {
 /** The way out of `from` that starts the shortest trip (fewest maps) to `to`, or null when
  *  `to` cannot be reached (or is `from`). */
 export function wayOut(places: Record<string, MapPlaces>, from: string, to: string): Pt | null {
+  return nextWay(places, from, to)?.at ?? null;
+}
+
+/** The way out of `from` (the map it leads to, and where to take it) that starts the
+ *  shortest trip to `to`: of the ways into that first map, the one nearest `near` (a point in
+ *  `from`), if given. Null when `to` cannot be reached, or is `from`. */
+export function nextWay(places: Record<string, MapPlaces>, from: string, to: string, near?: Pt): { to: string; at: Pt } | null {
   if (from === to || !places[from] || !places[to]) return null;
-  // Breadth first from `from`, remembering for every map reached the way out of `from` it
+  // Breadth first from `from`, remembering for every map reached the map out of `from` it
   // was first reached through.
-  const first = new Map<string, Pt>();
+  const first = new Map<string, string>();
   const queue: string[] = [];
   for (const l of places[from].links) {
     if (first.has(l.to) || l.to === from) continue;
-    first.set(l.to, l.at);
+    first.set(l.to, l.to);
     queue.push(l.to);
   }
   while (queue.length) {
     const m = queue.shift()!;
-    if (m === to) return first.get(m)!;
+    if (m === to) {
+      const via = first.get(m)!;
+      const ways = places[from].links.filter((l) => l.to === via);
+      const at = near ? ways.reduce((a, b) => (dist(b.at, near) < dist(a.at, near) ? b : a)).at : ways[0].at;
+      return { to: via, at };
+    }
     for (const l of places[m]?.links ?? []) {
       if (l.to === from || first.has(l.to)) continue;
       first.set(l.to, first.get(m)!);
@@ -219,6 +225,99 @@ export function wayOut(places: Record<string, MapPlaces>, from: string, to: stri
     }
   }
   return null;
+}
+
+const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** A point on someone's way, in a map's own metres. */
+export interface RoutePoint {
+  map: string;
+  at: Pt;
+}
+
+/**
+ * The way someone walks from one place to another (people.md, days): from where they were,
+ * to the way out toward the next map, in at the way back on the other side, and so on to the
+ * place. `origins` (world.json) puts the outdoor maps in the world, so a way in is the one
+ * across the edge from the way out. Null when there is no way.
+ */
+export function routeOf(places: Record<string, MapPlaces>, origins: Record<string, [number, number]>, from: RoutePoint, to: RoutePoint): RoutePoint[] | null {
+  const route = [from];
+  let cur = from;
+  for (let hops = 0; cur.map !== to.map; hops++) {
+    if (hops > 16) return null;
+    const way = nextWay(places, cur.map, to.map, cur.at);
+    if (!way) return null;
+    route.push({ map: cur.map, at: way.at });
+    const out = worldAt(places, origins, { map: cur.map, at: way.at });
+    const back = (places[way.to]?.links ?? []).filter((l) => l.to === cur.map);
+    let entry = back[0]?.at ?? way.at;
+    if (out && back.length > 1) {
+      entry = back.reduce((a, b) => {
+        const wa = worldAt(places, origins, { map: way.to, at: a.at })!;
+        const wb = worldAt(places, origins, { map: way.to, at: b.at })!;
+        return dist(wb, out) < dist(wa, out) ? b : a;
+      }).at;
+    }
+    cur = { map: way.to, at: entry };
+    route.push(cur);
+  }
+  route.push(to);
+  return route;
+}
+
+/** A point in world metres, for an outdoor map (null indoors). */
+function worldAt(places: Record<string, MapPlaces>, origins: Record<string, [number, number]>, p: RoutePoint): Pt | null {
+  const o = origins[p.map];
+  return o && !places[p.map]?.interior ? [p.at[0] + o[0], p.at[1] + o[1]] : null;
+}
+
+/** How far it is from one point of a way to the next: walked within a map, or over the seam
+ *  between two outdoor maps; nothing through a door. */
+function legLength(places: Record<string, MapPlaces>, origins: Record<string, [number, number]>, a: RoutePoint, b: RoutePoint): number {
+  if (a.map === b.map) return dist(a.at, b.at);
+  const wa = worldAt(places, origins, a);
+  const wb = worldAt(places, origins, b);
+  return wa && wb ? dist(wa, wb) : 0;
+}
+
+/** The whole length of a way, metres. */
+export function routeLength(places: Record<string, MapPlaces>, origins: Record<string, [number, number]>, route: readonly RoutePoint[]): number {
+  let d = 0;
+  for (let i = 1; i < route.length; i++) d += legLength(places, origins, route[i - 1], route[i]);
+  return d;
+}
+
+/** Where someone is who has walked `d` metres along a way: the point (in its map), and the
+ *  index of the next point ahead (route.length when there). */
+export function alongRoute(places: Record<string, MapPlaces>, origins: Record<string, [number, number]>, route: readonly RoutePoint[], d: number): { at: RoutePoint; next: number } {
+  for (let i = 1; i < route.length; i++) {
+    const a = route[i - 1];
+    const b = route[i];
+    const leg = legLength(places, origins, a, b);
+    if (d >= leg) {
+      d -= leg;
+      continue;
+    }
+    // Part way: over a seam, on whichever side the point falls (the nearer end will do).
+    const t = leg > 0 ? d / leg : 0;
+    if (a.map !== b.map) return { at: t < 0.5 ? a : b, next: t < 0.5 ? i : i + 1 };
+    return { at: { map: a.map, at: [a.at[0] + (b.at[0] - a.at[0]) * t, a.at[1] + (b.at[1] - a.at[1]) * t] }, next: i };
+  }
+  return { at: route[route.length - 1], next: route.length };
+}
+
+/** The game clock at which someone's present stop began (as they actually kept it,
+ *  `startsOn`); null for those who keep no days. */
+export function stopSince(p: Keeps, clock: number): number | null {
+  const days = daysOf(p);
+  if (!days.length) return null;
+  const n = Math.floor(clock / 24);
+  const t = roundDay(p, clock);
+  const i = indexOn(p, days[t], n, clock - n * 24);
+  if (i >= 0) return n * 24 + startsOn(p, days[t], n)[i];
+  const d = (t - 1 + days.length) % days.length;
+  return (n - 1) * 24 + startsOn(p, days[d], n - 1)[days[d].length - 1];
 }
 
 /** Every person's day checked against the maps: real places, hours in order, a bed to

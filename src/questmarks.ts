@@ -1,4 +1,4 @@
-// Quest marks: where the overworld map (game.ts, drawOverworld) shows that a quest wants the
+// Quest marks: where the island map (islandmap.ts, drawMap) shows that a quest wants the
 // player next. Worked out from what the quest's step asks, so new quests get marks without
 // any extra writing:
 //

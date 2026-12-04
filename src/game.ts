@@ -1,30 +1,41 @@
 import { ScaledCache } from "./scaled";
-import { AnimalBrain, Brain, CompanionBrain, type DenSpot, type NpcBrain, type Pack, type Wild, listens } from "./ai";
-import { type SpriteSheet, loadLayer, loadSheet, recolour, recolourWith, variantNames } from "./assets";
+import { AnimalBrain, Brain, CompanionBrain, type NpcBrain, type Pack, type Wild, listens } from "./ai";
+import {
+  type SpriteSheet, loadLayer, loadSheet, recolour, recolourAsync, recolourWith, variantNames,
+} from "./assets";
 import { type DepthLayer, mergeLayers, pixelsOf } from "./layers";
 import { Animator } from "./animator";
-import { CORPSE_SECS, Character, STALK, type World } from "./character";
-import { AILMENTS, type Ailment, type AttackDef, DENS, DEFS, type DamageKind, type Inflict, type Kin, RIDER_SHEET, SHEETS, type SheetKey, LAIR_ASSET, WEAPONS, WEB_ASSET, ofKin } from "./defs";
+import { CORPSE_SECS, Character, STALK, type Surroundings } from "./character";
+import {
+  AILMENTS, type Ailment, type AttackDef, DEFS, type DamageKind, type Inflict, type Kin, RIDER_SHEET, SHEETS, type SheetKey, WEAPONS, ofKin,
+} from "./defs";
 import type { Edge as WeaponEdge } from "./gear";
 import { Input } from "./input";
-import { type Facing, HALF_W, PIXELS_PER_METER, compassDirToWorld, facingFor, facingVector, screenToWorld, worldToScreen, type Vec2 } from "./iso";
-import { type Landscape, baseVariants, opaqueAt, treeHitAt } from "./landscape";
+import {
+  HALF_W, PIXELS_PER_METER, compassDirToWorld, facingFor, facingVector, screenToWorld, worldToScreen, type Vec2,
+} from "./iso";
+import { type Landscape, baseVariants, opaqueAt } from "./landscape";
 import { GameMap, mulberry32 } from "./map";
-import { AMBUSH_MOUTH, type Ambush, type CompiledMap, type Door, EDGES, type Edge, buildFields, deckDistance, edgeCoords, fromEdge } from "./mapdata";
-import { type Prop, type Slice, chimneyPoints, doorPoints, frontDepth, lift, placeProps, setDown, setState, yawOffset, yawsOf } from "./props";
+import { type CompiledMap, type Door, EDGES, type Fields, RES, deckDistance } from "./mapdata";
+import { DroppedBuild, MapBuilder } from "./mapbuild";
+import {
+  type Prop, type Slice, chimneyPoints, frontDepth, lift, placeProps, setDown, setState, yawOffset, yawsOf,
+} from "./props";
 import { RIPPLE, SPARKLE, SPOT_STRIDE, STREAK } from "./paint";
-import { Terrain } from "./terrain";
+import { type ChunkedGround, Terrain, WorldTerrain } from "./terrain";
+import { BUILT_RADIUS, LIVE_RADIUS, PLACED_RADIUS, Region, World } from "./world";
 import { Panel } from "./panel";
 import { CONTROLS, Menu, type SlotInfo } from "./menu";
 import {
-  BLOCK_STOPS, CHOP_TIME, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, type Pile, type Look, DRESS_TIME, FISH_EMPTY, FISH_FORGET, FISH_PRESSURE, FISH_REACH, FISH_STOCK, FISH_WAIT, type FishingSpot, HAUNT_TEXT, LATE_LAND, MEAL_SECS, strikeWindow, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type SkillId, type Stack,
-  RIDE_SPEED, TREE_LOADS, WOOD, bigChance, biteScale, castReach, fishLand, hideChance, meatShare, pickFish, primeChance, timberChance, sortOf, weaponPractice, workScale, yewChance,
+  BLOCK_STOPS, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, type Pile, type Look, MEAL_SECS, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type Stack, RIDE_SPEED, pickFish, sortOf, weaponPractice,
 } from "./rpg";
 import { Dialogue } from "./dialogue";
 import { iconSvg } from "./icons";
-import { FORAGE_TIME, PLANTS, type PlantDef, SMALL_REGROW, firstLevel, forageDouble, forageSpoil, partXp, pickPart, plantLoads, plantRegrow } from "./forage";
+import { PLANTS } from "./forage";
 import { Hotbar } from "./hotbar";
-import { SPELLS, type SpellDef, type SpellEffect, type SpellId, cannotCast, spellKind, spellPower } from "./magic";
+import {
+  SPELLS, type SpellDef, type SpellEffect, type SpellId, cannotCast, spellKind, spellPower,
+} from "./magic";
 import { Almanac } from "./almanac";
 import { BOOK_TABS, Book, type BookTab } from "./book";
 import { Cooking } from "./cooking";
@@ -33,12 +44,18 @@ import { type Place, areaOf } from "./journal";
 import { Shop, ShopWindow } from "./shop";
 import { BankWindow } from "./bank";
 import { GiftWindow, noteHint } from "./gifts";
-import { type HorseState, People, type PersonDef, Talk, opinionWord } from "./talk";
-import { questMarks, worldPoint } from "./questmarks";
-import { PEOPLE, personFor } from "./people";
+import { People, type PersonDef, Talk, opinionWord } from "./talk";
+import { worldPoint } from "./questmarks";
+import { PEOPLE } from "./people";
 import { MAX_PARTY, Party, pickProvision } from "./party";
-import { DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dayOf, hourOf, wakeClock } from "./daytime";
-import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, placeOf, stopAndPrior, stopNow, stopsOf, wayOut } from "./schedule";
+import {
+  DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dayOf, hourOf, wakeClock,
+} from "./daytime";
+import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, stopNow } from "./schedule";
+
+import { Living } from "./living";
+import { Trades } from "./trades";
+import { IslandMap } from "./islandmap";
 
 export type { WorldIndex } from "./schedule";
 
@@ -47,28 +64,23 @@ export type { WorldIndex } from "./schedule";
 // per metre of sprite scale (the camera looks down at 30 degrees: cos 30).
 /** How near (m) a plant that can be foraged must come to be known (the almanac's Plants). */
 const PLANT_KNOW = 7;
-/** How far the book's map zooms in, from the whole island. */
-const MAP_ZOOM_MAX = 8;
-/** A name on the book's map, and the zoom from which it shows (Game.mapNames). */
-interface MapName {
-  name: string;
-  at: [number, number];
-  kind: "town" | "feature" | "water" | "country" | "house";
-  angle?: number;
-  from: number;
-}
 
 const SMOKE_PUFFS = 16;
 const SMOKE_LIFE = 5.5;
 const SMOKE_RISE = 3.6;
 const SMOKE_WIND = 1.4;
-const SMOKE_UP = Math.cos(Math.PI / 6);
+export const SMOKE_UP = Math.cos(Math.PI / 6);
 
 const ZOOMS = [0.75, 1, 1.5, 2];
 /** Seconds to fade out (and in again) when changing maps. */
 const FADE = 0.35;
-/** How far inside the new map the player arrives, metres. */
-const ARRIVE_INSET = 1.5;
+/** How far past the edge of their map the player walks into the neighbour there, metres. */
+const CROSS_MARGIN = 0.5;
+/** Seconds between the streamer's looks at which regions to build, place and drop. */
+const STREAM_EVERY = 0.25;
+/** Milliseconds a frame spent placing a streamed region, and props placed in one step. */
+const PLACE_BUDGET_MS = 4;
+const PLACE_BATCH = 1500;
 /** Opacity of a prop with a character behind it. */
 const FADED = 0.45;
 /** Half a character sprite's width, in screen columns (one column per metre of x - y). */
@@ -89,8 +101,6 @@ const HOME_BED = { map: "int_player_home", at: { x: 4.5, y: 2.2 } };
 /** The share of the purse lost with a death (whoever found the body helped themselves).
  *  Coin in the bank (bank.ts) is safe. */
 const DEATH_PURSE_LOSS = 0.25;
-/** How far round a fallen log's ground a click still picks it, metres (Game.onLog). */
-const LOG_PICK = 0.5;
 /** How close the player comes to someone to talk, metres between their edges (far enough to
  *  talk across a shop's counter), and how far apart they may drift before the conversation is
  *  broken off. */
@@ -109,25 +119,9 @@ const STOCK_OPINION = -15;
 const STOCK_WITNESS = 18;
 /** How close the player must be to a prop to change its state (open a gate), metres. */
 const USE_REACH = 2.2;
-/** How deep water must be to fish in (how far out a line goes is castReach in rpg.ts, by
- *  Fishing level); how close the player comes to a tree or a carcass to work it. */
-const FISH_DEPTH = 0.3;
 /** Water glints and ripples this close to a bridge or dock, metres, are not drawn (they would
  *  show on the deck, or drift onto it). */
 const DECK_SPOT_MARGIN = 0.6;
-/** A cast's haunts, in a word each, for the label over the player while fishing. */
-const SPOT_WORD: Record<keyof typeof HAUNT_TEXT, string> = { deep: "deep", fast: "fast water", slack: "slack water", cover: "shade", meeting: "where waters meet", out: "well out" };
-/** How fast a fish taking the bait draws the float along the water, m/s. */
-const FLOAT_DRIFT = 0.9;
-const CHOP_REACH = 1.4;
-/** Where the rod's tip is in the explorer's fish state: metres ahead of the feet and up. */
-const ROD_TIP: [ahead: number, up: number] = [1.15, 2.0];
-const DRESS_REACH = 1.0;
-/** A fish's shadow coming to the float: from how far (metres), how near its mouth hangs, and its
- *  opacity. Its kind's `ways` (rpg.ts) give its size, shape and how quickly it swims in. */
-const FISH_SHADOW = { far: 2.6, near: 0.2, alpha: 0.2 };
-/** Seconds to take what a body gives by hand (a leech's bait: its def's `remains`). */
-const REMAINS_TIME = 1.2;
 /** How close the player comes to a pile on the ground to pick it up, metres; how far from
  *  the player a dropped stack lands; and a pile's icon size, zoom-1 pixels. */
 const PICKUP_REACH = 1.2;
@@ -139,55 +133,27 @@ const PILE_SIZE = 13;
 const ARROW_FOUND = 0.5;
 const ARROW_PULLED = 0.85;
 const ARROW_GATHER = 0.6;
-const PULL_TIME = 0.8;
 /** Game hours things set down on an outdoor map lie there before someone takes them (indoors
  *  they stay). */
 const PILE_HOURS = 72;
 /** How near the player sets a thing down, metres from where it goes (further off, they walk
  *  there first). */
 const PLACE_REACH = 1.6;
-/** How close the player comes to a plant to gather from it, metres (past a shrub's or tree's
- *  collision radius); and how far round a small plant's middle a click still takes it, in
- *  sprite pixels at zoom 1 (they are tiny). */
-const FORAGE_REACH = 1.1;
-const PLANT_PICK = 7;
-/** A plant shorter than this on its sheet (pixels) is gathered kneeling; a tree standing. */
-const LOW_PLANT = 160;
 /** The landscape state a foraged shrub, tree or log shows while picked over. */
-const PICKED = "picked";
+export const PICKED = "picked";
 /** How close the player comes to a horse to get up on it, metres between their edges. */
 const MOUNT_REACH = 0.8;
 /** The kinds of horse that carry a saddle (the others are farm or pack beasts). */
-const SADDLED: SheetKey[] = ["riding_horse"];
+export const SADDLED: SheetKey[] = ["riding_horse"];
 /** The speed the riding horse's walk legs are drawn for at its normal rate, m/s (its sheet's
  *  own walk speed reads low), and its gallop's (the sheet's run speed). */
 const HORSE_STRIDE = { walk: 1.3, run: 1.976 };
-/** A riding horse left away from home (People.horses): it stands about where it was left
- *  (within STRAY_STAND metres), starts to wander (STRAY_RANGE) after STRAY_WANDER game hours
- *  (about two and a half minutes), and is home again STRAY_HOME hours (a day) after it was
- *  left. One got down from within HOME_NEAR of its home spawn is simply home. */
-const STRAY_STAND = 1.2;
-const STRAY_RANGE = 9;
-const STRAY_WANDER = 6;
-const STRAY_HOME = 24;
 const HOME_NEAR = 12;
-/** Seconds a carcass the player could still butcher or skin lies before it fades. */
-const CARCASS_KEEP = 300;
-/** Game hours before a wild creature that was killed comes back (on or off its map). */
-const RESPAWN_HOURS = 24;
-/** Game hours before a killed creature of this kind comes back: its def's `respawn` (real
- *  seconds), or RESPAWN_HOURS. */
-const respawnHours = (key: SheetKey): number => {
-  const secs = DEFS[key]?.respawn;
-  return secs ? (24 * secs) / DAY_SECONDS : RESPAWN_HOURS;
-};
-/** Share of its max HP a hurt wild creature mends a game hour while the player is away. */
-const WILD_MEND = 0.08;
 /** Where changed prop states are kept between visits and sessions. */
 const SAVE_KEY = "odos.states";
 /** Water at least this deep (metres) is a pool a lurker can lie in, and how far from its
  *  spawn point it looks for one (game.ts, poolNear). */
-const POOL_DEPTH = 0.12;
+export const POOL_DEPTH = 0.12;
 const POOL_REACH = 16;
 /** How far a wading body sinks below the waterline, as a share of the water's depth. */
 const SINK = 0.8;
@@ -205,6 +171,7 @@ interface Snapshot {
   name?: string;
   map: string;
   mapName: string;
+  /** World metres (an interior's own, as an interior stands at (0, 0)). */
   pos: Vec2;
   hp: number;
   hero: HeroData;
@@ -244,7 +211,6 @@ const SLEEP_FOE = 18;
 /** Seconds between looks at everyone's day, and seconds someone may take to walk to a spot
  *  before they are simply put there (or, walking out, gone). */
 const DAY_TICK = 0.5;
-const DAY_WALK_LIMIT = 90;
 /** How high a mattress is, metres: a sleeper is drawn lying on it. */
 const BED_TOP = 0.42;
 /** Blankets over sleepers: how much of the bed's head end is left uncovered (pillow and
@@ -256,8 +222,6 @@ const BLANKET_HANG = 0.22;
 /** Half the width of the pillow end a sleeper's head may show in, metres (their arms, flung
  *  out in the pose, are cut off outside it). */
 const PILLOW_HALF = 0.3;
-/** How far toward the pillow a sleeper lies from the middle of the bed, metres. */
-const SLEEPER_UP = 0.18;
 const BLANKET_WOOLS: [number, number, number][] = [[150, 58, 44], [62, 84, 128], [168, 142, 104], [86, 104, 64], [120, 70, 96]];
 const LINEN: [number, number, number] = [226, 218, 196];
 /** What someone woken mumbles, when they have nothing of their own to say. */
@@ -266,51 +230,9 @@ const MUMBLES = ["Mmph... go 'way...", "Zzz... wha'? ...No.", "Is it morning? It
 const CLOCK_SAVE_EVERY = 10;
 
 
-/** A trade the player is at, or walking to: fishing at a spot in the water, cutting a tree,
- *  or butchering or skinning a carcass. `t` counts up to `need` seconds. */
-type Work = ({ kind: "fish"; spot: Vec2; cast?: Cast; at?: FishingSpot } | { kind: "chop"; prop: Prop } | { kind: "dress"; body: Character; skill: "butchery" | "skinning" }
-  | { kind: "remains"; body: Character }
-  | { kind: "arrows"; body: Character }
-  | { kind: "forage"; prop: Prop; plant: PlantDef; small: boolean })
-  & { t: number; need: number; swing: number };
 
-/**
- * A line in the water. It waits for a fish (the float rocks gently, job.t up to job.need),
- * then a fish nibbles (the float bounces: striking now is too soon and loses it), then it takes
- * the bait: the float goes under, or is drawn steadily sideways, and the player has
- * strikeWindow seconds to strike (a click on the water or Space). Too slow, and it is usually
- * gone. `t` counts seconds in the phase, `until` is when the phase ends.
- */
-interface Cast {
-  phase: "wait" | "nibble" | "take";
-  t: number;
-  until: number;
-  /** When each bounce of a nibble starts, seconds into it. */
-  bounces: number[];
-  /** Whether the nibbling fish will take the bait, or lose interest. */
-  takes: boolean;
-  /** How it takes: under, or away along `dir` (world, unit). */
-  how: "sink" | "drift";
-  dir: Vec2;
-  /** The way the coming fish's shadow swims in to the float from (world, unit), and, after one
-   *  has swum off, the way it went and when (seconds into this wait). */
-  from: Vec2;
-  gone?: { dir: Vec2; t: number; fish: Fish };
-  /** The fish coming to the bait (it decides how it bites, and its shadow). */
-  fish: Fish;
-}
-type Fish = ReturnType<typeof pickFish>;
+export type Fish = ReturnType<typeof pickFish>;
 
-/** Water being fished: within FISH_REACH of (x, y), it held `stock` fish and `caught` have been
- *  taken, the last at game hour `last`; emptied, it is fished out until game hour `empty`. */
-interface FishGround {
-  x: number;
-  y: number;
-  stock: number;
-  caught: number;
-  last: number;
-  empty?: number;
-}
 
 /** What a character is drawn in and fights with, as last set (dress). */
 interface Outfit {
@@ -319,7 +241,7 @@ interface Outfit {
   /** The weapon kind armed, and whether it shoots (a charged item does while it has charges). */
   weapon: string;
 }
-const newOutfit = (): Outfit => ({ look: "", layers: "", weapon: "" });
+export const newOutfit = (): Outfit => ({ look: "", layers: "", weapon: "" });
 
 interface Floater {
   pos: Vec2;
@@ -440,7 +362,7 @@ const LUNGE = 0.8;
 const ARROW_HEIGHT = 1.3;
 const ARROW_LENGTH = 0.75;
 
-interface Npc {
+export interface Npc {
   c: Character;
   brain: NpcBrain;
   key: SheetKey;
@@ -478,31 +400,15 @@ interface Npc {
   lair?: Vec2;
   /** A wild creature's spawn slot ("<group>.<index>"), under which People.wild keeps it. */
   slot?: string;
+  /** The map it belongs to, and is about while that map is live: a creature's home (where it
+   *  was spawned; its slot is that map's), wherever it goes; for someone with a day, the map
+   *  they are in now (keepDays). The party goes where the player goes (travels). */
+  region?: string;
   /** A riding horse: its home spawn ("<map>/<slot>", its People.horses key), and the point
    *  of that spawn on its home map. */
   horse?: string;
   stable?: Vec2;
 }
-
-/** A wild creature killed on this map, waiting out RESPAWN_HOURS (from `due`) to come back. */
-type Unborn = Pick<Npc, "key" | "home" | "variant" | "keep" | "hours" | "den" | "pack" | "lair"> & { slot: string; due: number };
-
-/** A spider's ground web (defs.ts, spins): it holds whoever walks into it for WEB_HOLD seconds
- *  (and rouses the spiders in the lair by it), until it is cut with a blade or burned; torn,
- *  it is spun again WEB_RESPIN seconds later while a spider of its lair lives. */
-interface Web {
-  prop: Prop;
-  r: number;
-  lair: Vec2;
-  /** Seconds until it is whole again; 0: whole. */
-  torn: number;
-  /** Who it holds just now. */
-  holding: Character | null;
-}
-const WEB_HOLD = 4;
-const WEB_RESPIN = 90;
-/** Share of a web's radius that catches a body walking in. */
-const WEB_CATCH = 0.6;
 
 /** A line spoken over someone's head. */
 interface Bark {
@@ -515,93 +421,68 @@ interface Bark {
 const MAPS = `${import.meta.env.BASE_URL}assets/maps/`;
 
 /** The character kinds a map spawns. */
-function spawnKinds(data: CompiledMap): SheetKey[] {
+export function spawnKinds(data: CompiledMap): SheetKey[] {
   const ambush = (data.ambushes ?? []).flatMap((a) => [a.sentry, ...a.foes.map((f) => f.kind)]);
   return [...new Set([...data.spawns.map((g) => g.kind), ...ambush].filter((k): k is SheetKey => k in DEFS && k !== "explorer"))];
 }
 
-/** An ambush on this map (mapdata.ts, Ambush), as it stands: its sentry, and once sprung, the
- *  band that came out of the caves. */
-interface AmbushRun {
-  def: Ambush;
-  sentry: Npc;
-  band: Npc[];
-  sprung: boolean;
-  pack: Pack;
-}
-/** The People.wild key under which a beaten ambush is remembered until it is back. */
-const ambushKey = (id: string) => `ambush:${id}`;
 
-/** The kinds of the people whose day takes them into a map at some hour. */
-function dayKinds(map: string): SheetKey[] {
-  return Object.values(PEOPLE)
-    .filter((p) => p.looks && stopsOf(p).some((s) => placeOf(s).map === map))
-    .map((p) => p.looks!.kind as SheetKey);
-}
+export class Game implements Surroundings {
+  /** The living world (living.ts): which maps are live and what moves in them. */
+  readonly living = new Living(this);
+  /** The player's work (trades.ts): foraging, wood, butchery and skinning, fishing. */
+  readonly trades = new Trades(this);
+  /** The book's map of the island (islandmap.ts), and travel from it. */
+  readonly islandMap = new IslandMap(this);
 
-export class Game implements World {
-  map!: GameMap;
-  terrain!: Terrain;
+  /** The ground drawn: the world's outdoors, an interior's own indoors. */
+  terrain!: ChunkedGround;
+  /** The world's ground outdoors, over every placed region. */
+  private worldTerrain: WorldTerrain | null = null;
+  /** Seconds until the streamer looks again, and the map it is placing now. */
+  private streamTimer = 0;
+  private streaming: string | null = null;
+  /** The region being placed a few milliseconds a frame (placeSteps), if any. */
+  private placingSteps: Generator<void, void> | null = null;
+  /** Counts resets of the world (a new game, a game loaded), so a region built for the game
+   *  before is not placed in this one. */
+  private worldGen = 0;
+  /** The regions placed are another game's: let go of at the next map load. */
+  private worldStale = false;
   readonly input: Input;
-  /** Props drawn each frame, sorted with the characters (decoration is in the terrain). */
-  private props: Prop[] = [];
-  /** Small plants that can be foraged: decoration, baked into the ground like the rest, but
-   *  left out of it while gathered (Terrain.hidden), by prop index. */
-  private plants = new Map<number, Prop>();
-  /** Shrubs, trees and dead wood that can be foraged, by prop index: shown in their
-   *  "picked" state while picked over (see showPicked). */
-  private bushes = new Map<number, Prop>();
-  /** Seconds until gathered plants are next checked for having grown back. */
-  private regrowTimer = 0;
   private mapName = "";
   /** Changing maps: fading out, loading, then fading in. */
-  private transition: { t: number; phase: "out" | "loading" | "in" } | null = null;
+  transition: { t: number; phase: "out" | "loading" | "in"; fade: number } | null = null;
   /** The book (book.ts): the map, almanac, bag, quests, party and cooking, one tab at a time. */
-  private book!: Book;
-  /** A place the book's map is showing (a quest's, from its link): world metres, and its name. */
-  private mapFocus: { at: [number, number]; caption: string } | null = null;
-  /** How the book's map is zoomed (1: the whole island fits) and the point of the island
-   *  picture (its pixels) at the middle of the view. */
-  private mapView = { zoom: 1, cx: 0, cy: 0 };
-  /** The book map's names, made once (mapNames). */
-  private mapNameList: MapName[] | null = null;
+  book!: Book;
   /** Where the player stepped indoors from the island (world metres), to mark them on the map
    *  while they are inside; null out of doors. */
-  private outside: Vec2 | null = null;
+  outside: Vec2 | null = null;
   /** The left button was down when the book closed: ignored until it is released. */
-  private mouseHeld = false;
+  mouseHeld = false;
   /** Set on arriving in a map; cleared once the player is away from every door, so arriving
    *  on a door does not walk straight back out. */
   private doorLock = true;
-  /** The trade the player is at (fishing, woodcutting, butchery, skinning), and one walked
-   *  toward, begun on arrival. */
-  private work: Work | null = null;
-  private pendingWork: Work | null = null;
-  /** Loads of wood left in each tree cut on this map. */
-  private treeLoads = new Map<Prop, number>();
-  /** Gatherings left in each shrub or tree foraged on this map (until it is picked over). */
-  private plantLoads = new Map<Prop, number>();
-  /** Wild creatures killed on this map, not back yet. */
-  private unborn: Unborn[] = [];
-  /** Carcasses: the trades already worked on each, and how long it has lain. */
-  private carcasses = new Map<Character, { done: SkillId[]; age: number }>();
   /** The player's arrows stuck in creatures (alive or dead), by item id: pulled from the body. */
-  private stuck = new Map<Character, Record<string, number>>();
+  stuck = new Map<Character, Record<string, number>>();
   /** Seconds since "No arrows" was last said, so holding the button doesn't repeat it. */
   private noArrowsSaid = 9;
   /** Bodies whose `remains` have been taken. */
-  private picked = new WeakSet<Character>();
+  picked = new WeakSet<Character>();
   /** The horse under the player (its NPC, off the map while ridden), and one walked toward
    *  to mount. The rider sheet (the explorer seated) loads with the game. */
-  private ridden: Npc | null = null;
+  ridden: Npc | null = null;
   private mountTarget: Npc | null = null;
   private riderSheet: SpriteSheet | null = null;
   private riderOutfit = newOutfit();
   /** A prop the player walked toward to use (open a gate), used on reaching it. */
   private pendingUse: Prop | null = null;
-  /** Stacks set down on the ground, this map's (Chests.pilesOn, saved): they lie until picked
-   *  up, outdoors for PILE_HOURS. */
-  private piles: Pile[] = [];
+  /** Stacks set down on the ground, the player's map's (Chests.pilesOn, saved): they lie
+   *  until picked up, outdoors for PILE_HOURS. Those of every placed map: placedPiles. */
+  private get piles(): Pile[] {
+    return this.chests.pilesOn(this.region.data.id);
+  }
+
   /** Something being set down where the player chooses: a stack from the bag (right-click in
    *  the bag), or a chest of their own being moved (its blockers lifted meanwhile). A left
    *  click sets it down, walking there first if it is out of reach (`pendingPlace`); a right
@@ -615,53 +496,45 @@ export class Game implements World {
   private iconImages = new Map<string, HTMLImageElement>();
   /** The light map multiplied over the world at dusk, night and dawn (daytime.ts). */
   private readonly lighting = new Lighting();
-  /** Doors of buildings on this map, whose windows and doorways glow after dark. */
-  private litDoors: Vec2[] = [];
+  /** Where a placed region's building doors light up at night (litDoorsOf), worked out once. */
+  private litDoors = new WeakMap<Region, Vec2[]>();
   /** Asleep in a bed: seconds since lying down; the clock jumps to morning in the dark. */
   private sleep: { t: number; woke: boolean } | null = null;
-  /** Seconds until the next look at everyone's day; and set once this map's people have
-   *  been put where their day has them (until then, nobody walks in). */
-  private dayTimer = 0;
-  private dayPlaced = false;
-  /** Blankets drawn for the beds of this map, made once each (see blanket). */
+  /** Blankets drawn for beds, made once each (see blanket). */
   private blankets = new Map<Prop, { canvas: HTMLCanvasElement; ox: number; oy: number }>();
   private clockSaveTimer = CLOCK_SAVE_EVERY;
   /** Prop states changed by the player: map id -> prop id -> state. */
   private saved: Record<string, Record<string, string>> = loadSaved();
-  private overworld: HTMLImageElement | null = null;
   player!: Character;
-  npcs: Npc[] = [];
-  private brains = new Map<Character, NpcBrain>();
+  /** Everyone about (the live state's: Living.state). */
+  get npcs(): Npc[] {
+    return this.living.state.npcs;
+  }
+  set npcs(list: Npc[]) {
+    this.living.state.npcs = list;
+  }
+  brains = new Map<Character, NpcBrain>();
   /** What brains see of the wild: the hour and the creatures about (ai.ts, Wild). */
   private wildList: { c: Character; brain: NpcBrain }[] = [];
-  private readonly wild: Wild = {
+  readonly wild: Wild = {
     hour: 12,
     creatures: () => this.wildList,
     side: () => [this.player, ...this.npcs.filter((n) => n.c.faction === "player").map((n) => n.c)],
-    dens: () => this.denSpots,
+    dens: () => this.living.denSpots,
   };
   /** Sheets loading or loaded, by kind: each is fetched once and kept. */
   private sheetLoads = new Map<SheetKey, Promise<SpriteSheet>>();
-  /** This map's webs, and the dens animals may hide in (ai.ts, DenSpot). */
-  private webs: Web[] = [];
-  private denSpots: DenSpot[] = [];
-  /** Spawn groups (by index) whose lair and webs are laid this visit. */
-  private webbed = new Map<number, Vec2 | null>();
-  /** This map's ambushes (springAmbush). */
-  private ambushes: AmbushRun[] = [];
-  /** The current map's named packs (a spawn's `pack`), so spawns of different kinds run as one. */
-  private namedPacks = new Map<string, Pack>();
+  /** Kinds whose colour variants are being made, or made (variants). */
+  private variantLoads = new Map<SheetKey, Promise<void>>();
   /** Recoloured copies of sheets, by "kind/variant", made when first needed. */
   private variantSheets = new Map<string, SpriteSheet>();
-  /** Compiled maps loading or loaded, as text: parsed afresh on each visit. */
+  /** Compiled maps loading or loaded, as text: parsed afresh (in a worker) on each visit. */
   private mapLoads = new Map<string, Promise<string>>();
-  /** Every prop placed on the current map, decoration included (`props` is the standing ones). */
-  private placed: Prop[] = [];
-  /** The outdoor map left for an interior, kept built for the way back out (loadMap). */
-  private kept: { map: GameMap; props: Prop[]; terrain: Terrain } | null = null;
+  /** Maps parsed and their fields built in workers, the next ones built ahead (mapbuild.ts). */
+  private readonly builder: MapBuilder;
   /** Counts map loads, so a sheet that arrives after the player has left spawns nothing. */
   private loads = 0;
-  private rng = mulberry32(1234);
+  rng = mulberry32(1234);
 
   private zoomIndex = ZOOMS.length - 1;
   /** Sprites resampled for the current zoom when zoomed out. */
@@ -669,8 +542,8 @@ export class Game implements World {
   private cam: Vec2 = { x: 0, y: 0 };
   private shake = 0;
   private hitStop = 0;
-  private time = 0;
-  private floaters: Floater[] = [];
+  time = 0;
+  floaters: Floater[] = [];
   private arrows: Arrow[] = [];
   private bolts: Bolt[] = [];
   private breaths: Breath[] = [];
@@ -688,11 +561,11 @@ export class Game implements World {
   private wispRadius = 7;
   /** What the player is drawn in and fights with. */
   private playerOutfit = newOutfit();
-  private barks: Bark[] = [];
+  barks: Bark[] = [];
   private marker: { pos: Vec2; t: number } | null = null;
 
   // Player click-to-move / click-to-attack state.
-  private playerPath: Vec2[] | null = null;
+  playerPath: Vec2[] | null = null;
   /** The current walk has already been re-planned once after sticking. */
   private stuckRetried = false;
   private attackTarget: Character | null = null;
@@ -704,20 +577,15 @@ export class Game implements World {
   private holdMoveTimer = 0;
   private hovered: Character | null = null;
   /** Someone the player is walking up to, to talk to; and the conversation once there. */
-  private talkTarget: Npc | null = null;
+  talkTarget: Npc | null = null;
   /** The conversation going on. `from`: they started it, at that node; `held`: keys or the
    *  mouse were already held when it began, so they don't end it until let go. */
-  private talking: { npc: Npc; talk: Talk; from?: string; held?: boolean } | null = null;
+  talking: { npc: Npc; talk: Talk; from?: string; held?: boolean } | null = null;
   /** What everyone remembers of the player (talk.ts), saved with the game. */
-  private people = People.load();
+  people = People.load();
   private dialogue!: Dialogue;
   private shopWindow!: ShopWindow;
   private bankWindow!: BankWindow;
-  /** Where fish have been caught lately, per map (game clock hours): a spot fished hard goes
-   *  quiet until it rests (FISH_PRESSURE). Not saved. */
-  private catches = new Map<string, { x: number; y: number; at: number }[]>();
-  /** Fishing grounds fished lately, per map (FishGround). Not saved. */
-  private grounds = new Map<string, FishGround[]>();
   /** Water spots hidden under bridges and docks, per terrain chunk (spotsUnderDecks). */
   private deckSpots = new WeakMap<Float32Array, Uint8Array>();
   private giftWindow!: GiftWindow;
@@ -756,21 +624,29 @@ export class Game implements World {
   /** Recent outfits' layers merged into one sheet, by outfit. */
   private mergedLayers = new Map<string, SpriteSheet>();
 
-  private readonly ctx: CanvasRenderingContext2D;
-  private dpr = 1;
+  readonly ctx: CanvasRenderingContext2D;
+  /** The regions loaded and every spatial question about them, in world metres (world.ts). */
+  readonly world: World;
+  dpr = 1;
   /** Who travels with the player (party.ts); their state is kept in `people`. */
-  private readonly party: Party;
+  readonly party: Party;
   /** The member whose gear and bag are open in the panel. */
   private trading: string | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     /** Loaded sheets: the explorer always, others for the current map's spawns (loadMap). */
-    private readonly sheets: Partial<Record<SheetKey, SpriteSheet>>,
-    private readonly landscape: Landscape,
-    readonly world: WorldIndex,
+    readonly sheets: Partial<Record<SheetKey, SpriteSheet>>,
+    readonly landscape: Landscape,
+    index: WorldIndex,
   ) {
+    this.world = new World(index);
     this.ctx = canvas.getContext("2d")!;
+    this.builder = new MapBuilder(
+      (id) => this.fetchMap(id),
+      // An outdoor map's fields: (size * RES + 1)^2 samples of 29 bytes.
+      (id) => (index.maps[id] ? (index.maps[id].size * RES + 1) ** 2 * 29 : null),
+    );
     // Companions are drawn on the explorer's sheet.
     sheets.adventurer = sheets.explorer;
     loadSheet(RIDER_SHEET)
@@ -845,13 +721,13 @@ export class Game implements World {
       picture: (kind, variant, person) => this.picture(kind, variant, person),
       plant: (name) => this.plantArt(name),
       inParty: (id) => this.party.has(id),
-      get places() { return game.world.places ?? {}; },
-      island: () => (this.overworld ? { image: this.overworld, view: this.world.overworld, maps: this.world.maps } : null),
+      get places() { return game.world.index.places ?? {}; },
+      island: () => (this.islandMap.overworld ? { image: this.islandMap.overworld, view: this.world.index.overworld, maps: this.world.index.maps } : null),
       section: (s) => this.openBook(s),
       showOnMap: (at, caption) => {
         this.openBook("map");
-        this.mapFocus = { at, caption };
-        this.mapLookAt(at, Math.max(this.mapView.zoom, 2.5));
+        this.islandMap.mapFocus = { at, caption };
+        this.islandMap.mapLookAt(at, Math.max(this.islandMap.mapView.zoom, 2.5));
       },
       cook: (key) => {
         this.openBook("cooking");
@@ -886,9 +762,9 @@ export class Game implements World {
       choose: (tab) => (this.book.open && this.book.tab === tab ? this.closeBook() : this.openBook(tab)),
       turnTo: (tab) => this.openBook(tab),
       close: () => this.closeBook(),
-      mapClick: (x, y) => this.mapClick(x, y),
-      mapZoom: (by, at) => this.mapZoom(by, at),
-      mapPan: (dx, dy) => this.mapPan(dx, dy),
+      mapClick: (x, y) => this.islandMap.mapClick(x, y),
+      mapZoom: (by, at) => this.islandMap.mapZoom(by, at),
+      mapPan: (dx, dy) => this.islandMap.mapPan(dx, dy),
     }, {
       bag: this.panel.root, party: this.panel.root, almanac: this.almanac.root, quests: this.almanac.root, cooking: this.cooking.root,
     });
@@ -903,88 +779,83 @@ export class Game implements World {
     // The canvas fills what the panel leaves; it changes with the window and the panel.
     new ResizeObserver(() => this.resize()).observe(canvas);
     const img = new Image();
-    img.onload = () => (this.overworld = img);
-    img.src = `${MAPS}${world.overworld.image}`;
+    img.onload = () => (this.islandMap.overworld = img);
+    img.src = `${MAPS}${index.overworld.image}`;
   }
 
   // ------------------------------------------------------------------- maps
 
+  /** The region the player is in (a map loaded): its data, and its GameMap for changing props. */
+  get region(): Region {
+    return this.world.here!;
+  }
+
   /**
-   * Loads a compiled map and puts the player in it: at `arrival` (metres, this map's
-   * coordinates) when coming from another map, otherwise at the map's start.
+   * Loads a compiled map and puts the player in it: at `arrival` (metres, in this map's own
+   * coordinates, as doors, exits and saves give it) when coming from another map, otherwise at
+   * the map's start.
    */
   async loadMap(id: string, arrival: Vec2 | null = null): Promise<void> {
-    // Coming back out to the map kept when going indoors: it is used as it was left.
-    const kept = this.kept?.map.data.id === id ? this.kept : null;
-    const data = kept ? kept.map.data : (JSON.parse(await this.fetchMap(id)) as CompiledMap);
-    this.noteWild();  // the map being left: who there is dead or hurt
-    this.unborn = [];
-    this.shutChest();
-    // Going indoors keeps the outdoor map, built and with its ground painted, for the way
-    // back out; going to another outdoor map lets it go. Interiors are quick to build anew.
-    if (this.map && !this.map.data.interior && data.interior) {
-      this.kept = { map: this.map, props: this.placed, terrain: this.terrain };
-      const here = this.world.maps[this.map.data.id];
-      this.outside = here && this.player ? { x: this.player.pos.x + here.origin[0], y: this.player.pos.y + here.origin[1] } : null;
-    } else if (!data.interior) {
-      this.kept = null;
-      this.outside = null;
+    // A region half placed by the streamer is finished first (during the fade).
+    if (this.placingSteps) {
+      while (!this.placingSteps.next().done);
+      this.placingSteps = null;
     }
+    // An outdoor map placed already (a neighbour streamed in, or the map left for an
+    // interior) is used as it is: built, its props placed and its ground painted.
+    const stale = this.worldStale;
+    const placed = stale ? null : (this.world.placed(id) ?? null);
+    const built = placed ? null : await this.builder.take(id);
+    const data = placed ? placed.data : built!.data;
+    if (!stale) this.living.noteAll();  // the maps being left: who there is dead or hurt
+    // Leaving the outdoors for an interior: the world there is set aside as it is, its
+    // creatures and people where they stood, for the way back out (section 9 of the design).
+    if (!stale && this.world.here && !this.region.data.interior && data.interior) this.living.suspend();
+    this.shutChest();
+    if (this.world.here && !this.region.data.interior && data.interior) this.outside = this.player ? { ...this.player.pos } : null;
+    else if (!data.interior) this.outside = null;
     if (data.interior && !this.outside) {
       // Indoors without having come in (a game loaded there): the door leading in.
-      const origins = Object.fromEntries(Object.entries(this.world.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
-      const w = worldPoint(id, [0, 0], this.world.places ?? {}, origins, 0);
+      const origins = Object.fromEntries(Object.entries(this.world.index.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
+      const w = worldPoint(id, [0, 0], this.world.index.places ?? {}, origins, 0);
       this.outside = w ? { x: w[0], y: w[1] } : null;
     }
-    this.map = kept ? kept.map : new GameMap(data, buildFields(data));
-    const props = kept ? kept.props : placeProps(this.map, this.landscape, data, this.saved[id] ?? {});
-    // Chests the player has moved stand where they were put (before the ground is painted).
-    if (!kept) {
-      for (const pr of props) {
-        const m = pr.id && isChest(pr) ? this.chests.movedTo(id, pr.id) : undefined;
-        if (m) setDown(this.map, pr, { x: m.x, y: m.y }, m.yaw);
-      }
+    const wasIndoors = !this.world.here || this.region.data.interior;
+    // Another game's regions (a game loaded, a new one) go now, as the new one comes in.
+    if (stale) {
+      this.worldStale = false;
+      this.resetWorld();
     }
-    this.placed = props;
-    this.plants = new Map(props.filter((p) => p.asset.meta.decor && PLANTS[p.asset.meta.name]).map((p) => [p.index!, p]));
-    this.bushes = new Map(props.filter((p) => !p.asset.meta.decor && PLANTS[p.asset.meta.name]).map((p) => [p.index!, p]));
-    if (kept) {
-      this.terrain = kept.terrain;
-      this.terrain.resume();
-      // Plants that grew back while the player was indoors come back now.
-      this.regrow();
+    // Placed by the streamer while this load was building it: this load's copy is used.
+    const twin = placed ? null : this.world.placed(id);
+    if (twin) this.dropRegion(twin);
+    if (stale) this.living.suspended = null;
+    const region = this.world.enter(placed ?? this.placeRegion(data, built!.fields));
+    const resumed = !data.interior && this.living.suspended?.region === region ? this.living.suspended : null;
+    // Out to another map than the one set aside: what the game put down there goes.
+    if (!data.interior && this.living.suspended && !resumed) this.living.stripAdded([...this.living.suspended.state.live.keys()]);
+    this.living.suspended = data.interior ? this.living.suspended : null;
+    if (data.interior) {
+      this.terrain = new Terrain(region.map, this.landscape.ground, region.props, this.landscape.shadowOpacity, region.origin);
+      this.terrain.hidden = (p) => this.trades.regrowing(p);
     } else {
-      // Plants grown back since they were gathered are forgotten; the rest are left out of the
-      // ground until they have.
-      const picked = this.people.foraged[id];
-      if (picked) for (const [k, until] of Object.entries(picked)) if (until <= this.people.clock) delete picked[+k];
-      for (const k of Object.keys(picked ?? {})) {
-        const bush = this.bushes.get(+k);
-        if (bush) setState(this.map, bush, PICKED);
-      }
-      this.terrain = new Terrain(this.map, this.landscape.ground, props, this.landscape.shadowOpacity);
-      this.terrain.hidden = (p) => this.regrowing(p);
+      if (!this.worldTerrain) {
+        this.worldTerrain = new WorldTerrain(this.landscape.ground, this.landscape.shadowOpacity);
+        this.worldTerrain.hidden = (p) => this.trades.regrowing(p);
+      } else if (wasIndoors) this.worldTerrain.resume();
+      this.worldTerrain.add(region);
+      this.terrain = this.worldTerrain;
+      // A teleport (travel, a game loaded) leaves the regions placed before far behind.
+      const at = arrival ? region.at(arrival) : region.spawn;
+      for (const r of [...this.world.regions]) if (r !== region && r.distance(at.x, at.y) > PLACED_RADIUS * 1.5) this.dropRegion(r);
     }
-    this.props = props.filter((p) => !p.asset.meta.decor && !p.asset.meta.deck);
-    this.webs = [];
-    this.webbed.clear();
-    this.denSpots = this.props.filter((p) => DENS[p.asset.id]).map((p) => ({
-      at: this.map.nearestClear({ x: p.pos.x + yawOffset(0.6, 0, p.variant.yaw).x, y: p.pos.y + yawOffset(0.6, 0, p.variant.yaw).y }, 0.3),
-      habitat: DENS[p.asset.id].habitat, room: DENS[p.asset.id].room, inside: [],
-    }));
-    this.mapName = data.name;
-    // A door lights up at night if it is a building's (not a cave mouth's).
-    const buildings = this.props.filter((p) => p.asset.meta.structure);
-    this.litDoors = data.interior ? [] : data.doors
-      .filter((d) => buildings.some((b) => {
-        const [fw, fh] = b.asset.meta.structure!.footprint;
-        return Math.hypot(d.x - b.pos.x, d.y - b.pos.y) < Math.max(fw, fh) / 2 + 1.5;
-      }))
-      .map((d) => ({ x: d.x - d.inX * 0.4, y: d.y - d.inY * 0.4 }));
+    this.takeRegion(region);
+    // Plants that grew back while the player was elsewhere come back now.
+    if (placed) this.trades.regrow();
     this.sleep = null;
     this.blankets.clear();
 
-    const at = this.map.nearestClear(arrival ?? this.map.spawn, 0.4);
+    const at = this.world.nearestClear(arrival ? region.at(arrival) : region.spawn, 0.4);
     if (!this.player) this.spawnPlayer(at);
     else {
       this.player.pos = at;
@@ -993,20 +864,7 @@ export class Game implements World {
       this.attackOnArrival = false;
     }
     this.doorLock = true;
-    this.pendingUse = null;
-    // What lies on the ground here: things set down on an outdoor map are gone after a few
-    // days (someone came by); indoors they stay.
-    if (!data.interior) this.chests.forgetPiles(id, this.people.clock - PILE_HOURS);
-    this.piles = this.chests.pilesOn(id);
-    this.pendingPickup = null;
-    this.hoveredPile = null;
-    this.placing = null;
-    this.pendingPlace = null;
-    this.work = null;
-    this.pendingWork = null;
-    this.treeLoads.clear();
-    this.plantLoads.clear();
-    this.carcasses.clear();
+    this.trades.carcasses.clear();
     this.stuck.clear();
     this.trading = null;
     this.endTalk();
@@ -1026,30 +884,219 @@ export class Game implements World {
     }
     this.npcs = [];
     this.brains.clear();
-    this.namedPacks.clear();
-    this.ambushes = [];
     this.barks = [];
+    if (resumed) {
+      // Back out to the world as it was left: everyone where they stood. The clock has moved
+      // on, and the day, respawns and regrowth catch up as they run.
+      this.living.resume(resumed);
+      for (const n of this.npcs) this.brains.set(n.c, n.brain);
+      this.spawnParty(at);
+      ++this.loads;
+      this.living.dayPlaced = true;
+      this.prefetchNeighbours(data);
+      return;
+    }
+    this.living.clearLive();
     this.spawnParty(at);
     const load = ++this.loads;
-    this.dayPlaced = false;
-    const strayKinds = Object.values(this.people.horses).filter((h) => h.map === data.id).map((h) => h.kind as SheetKey);
-    const kinds = [...new Set([...spawnKinds(data), ...dayKinds(data.id), ...strayKinds])];
-    const arrivals = kinds.map((kind) =>
-      this.sheet(kind)
-        .then(() => {
-          if (load !== this.loads) return;
-          this.spawnNpcs(data, kind);
-          this.spawnStrays(data, kind);
-          this.placePeople(kind);
-        })
-        .catch((err) => console.error(`${kind}:`, err)),
-    );
-    await Promise.all(arrivals);
+    this.living.dayPlaced = false;
+    await this.living.goLive(region, false);
     if (load !== this.loads) return;
-    this.postSentries(data);
-    this.dayPlaced = true;
+    this.living.dayPlaced = true;
     // Neighbours load once this map's own animals are in, so they never compete with them.
-    this.prefetchNeighbours(data);
+    if (this.region === region) this.prefetchNeighbours(data);
+  }
+
+  /** Makes a region the player's map for the game's own purposes: its props, piles and name.
+   *  Arriving by a load (a door, a teleport), nothing is held over from the map before (work,
+   *  things being placed or walked to); walking over a seam (`crossing`), all of it goes on,
+   *  since the map behind is still there. */
+  private takeRegion(region: Region, crossing = false): void {
+    const data = region.data;
+    this.mapName = data.name;
+    // What lies on the ground here: things set down on an outdoor map are gone after a few
+    // days (someone came by); indoors they stay.
+    if (!data.interior) this.chests.forgetPiles(data.id, this.people.clock - PILE_HOURS);
+    if (crossing) return;
+    this.pendingUse = null;
+    this.pendingPickup = null;
+    this.hoveredPile = null;
+    this.placing = null;
+    this.pendingPlace = null;
+    this.trades.work = null;
+    this.trades.pendingWork = null;
+    this.trades.treeLoads.clear();
+    this.trades.plantLoads.clear();
+  }
+
+  /** A region by its map's id, if it is placed (the player's, or an outdoor one). */
+  regionById(id: string): Region | null {
+    return this.world.here?.id === id ? this.region : (this.world.placed(id) ?? null);
+  }
+
+  /** The region a prop stands in (the player's, if it is not placed now). */
+  regionOfProp(prop: Prop): Region {
+    return (prop.region !== undefined && this.regionById(prop.region)) || this.region;
+  }
+
+  /** The standing props of every placed region: what can be seen, clicked and used, across a
+   *  seam too (indoors, only the room's). */
+  standingProps(): Prop[] {
+    const rs = this.world.regions;
+    return rs.length === 1 ? rs[0].standing : rs.flatMap((r) => r.standing);
+  }
+
+
+
+
+
+
+
+
+
+  /**
+   * Walks the player on into a placed neighbour, with no fade: it becomes the player's map.
+   * It is live already (they came within the live radius of it), so its creatures and
+   * people are about.
+   */
+  private crossInto(region: Region): void {
+    this.world.enter(region);
+    this.takeRegion(region, true);
+    this.trades.regrow();
+    if (!this.living.state.live.has(region.id)) void this.living.goLive(region, true);
+    this.prefetchNeighbours(region.data);
+  }
+
+
+
+  /**
+   * A built map as a region, its props placed (as saved: states changed, chests moved, plants
+   * picked over), not yet in the world. Grown-back plants are forgotten.
+   */
+  private placeRegion(data: CompiledMap, fields: Fields): Region {
+    const steps = this.regionSteps(data, fields);
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    return step.value;
+  }
+
+  /** placeRegion a step at a time (the map, then its props a batch at a time), yielding
+   *  between them. */
+  private *regionSteps(data: CompiledMap, fields: Fields): Generator<void, Region> {
+    const id = data.id;
+    const region = new Region(new GameMap(data, fields));
+    const props: Prop[] = [];
+    const count = data.props.length / 4;
+    for (let from = 0; from < count; from += PLACE_BATCH) {
+      yield;
+      props.push(...placeProps(region, this.landscape, data, this.saved[id] ?? {}, from, from + PLACE_BATCH));
+    }
+    // Chests the player has moved stand where they were put (before the ground is painted).
+    for (const pr of props) {
+      const m = pr.id && isChest(pr) ? this.chests.movedTo(id, pr.id) : undefined;
+      if (m) setDown(region, pr, { x: m.x, y: m.y }, m.yaw);
+    }
+    const picked = this.people.foraged[id];
+    if (picked) for (const [k, until] of Object.entries(picked)) if (until <= this.people.clock) delete picked[+k];
+    for (const k of Object.keys(picked ?? {})) {
+      const bush = props[+k];
+      if (bush && !bush.asset.meta.decor && PLANTS[bush.asset.meta.name]) setState(region, bush, PICKED);
+    }
+    region.props = props;
+    region.standing = props.filter((p) => !p.asset.meta.decor && !p.asset.meta.deck);
+    return region;
+  }
+
+  /** Places a map built around the player into the world and its ground, a step at a time. */
+  private *placeSteps(data: CompiledMap, fields: Fields, gen: number): Generator<void, void> {
+    const region = yield* this.regionSteps(data, fields);
+    yield;
+    if (gen !== this.worldGen || this.world.placed(data.id)) return;
+    this.world.place(region);
+    yield;
+    yield* this.worldTerrain!.adding(region);
+    // Sheets for its creatures, ready for when the player walks in.
+    for (const k of spawnKinds(data)) this.sheet(k).catch(() => {});
+  }
+
+  /** Lets go of an outdoor region placed around the player: its blockers and ground. */
+  private dropRegion(region: Region): void {
+    this.living.goCold(region.id);
+    this.world.drop(region);
+    this.worldTerrain?.remove(region);
+  }
+
+  /** Lets go of every region placed (a new game, a game loaded: their props' states are the
+   *  old game's). */
+  private resetWorld(): void {
+    for (const r of [...this.world.regions]) if (!r.data.interior) this.worldTerrain?.remove(r);
+    this.world.clear();
+    this.worldGen++;
+    this.placingSteps = null;
+    this.streaming = null;
+  }
+
+  /**
+   * Streams the regions around the player outdoors (section 8 of the design): those within
+   * BUILT_RADIUS are built ahead in the workers, the nearest within PLACED_RADIUS not yet
+   * placed is placed (one at a time), and those past 1.5 times that are dropped.
+   */
+  private stream(dt: number): void {
+    // A region being placed goes on, a few milliseconds a frame.
+    if (this.placingSteps) {
+      const until = performance.now() + PLACE_BUDGET_MS;
+      do {
+        if (this.placingSteps.next().done) {
+          this.placingSteps = null;
+          break;
+        }
+      } while (performance.now() < until);
+    }
+    if ((this.streamTimer -= dt) > 0) return;
+    this.streamTimer = STREAM_EVERY;
+    if (!this.player || !this.world.here || this.region.data.interior || !this.worldTerrain) return;
+    const p = this.player.pos;
+    let next: { id: string; d: number } | null = null;
+    for (const [id, m] of Object.entries(this.world.index.maps)) {
+      const dx = Math.max(0, m.origin[0] - p.x, p.x - (m.origin[0] + m.size));
+      const dy = Math.max(0, m.origin[1] - p.y, p.y - (m.origin[1] + m.size));
+      const d = Math.hypot(dx, dy);
+      const placed = this.world.placed(id);
+      if (placed) {
+        if (placed !== this.region && d > PLACED_RADIUS * 1.5) this.dropRegion(placed);
+        continue;
+      }
+      if (d < BUILT_RADIUS && id !== this.streaming) {
+        this.builder.ahead(id).catch((err) => {
+          if (!(err instanceof DroppedBuild)) console.warn(`build ${id}:`, err);
+        });
+      }
+      if (d < PLACED_RADIUS && (!next || d < next.d)) next = { id, d };
+    }
+    // Regions near enough go live, ahead of the player; far enough, cold. Not while a map is
+    // loading (it makes its own live).
+    if (this.living.dayPlaced) {
+      for (const r of this.world.regions) {
+        const d = r.distance(p.x, p.y);
+        if (r === this.region || d <= LIVE_RADIUS) void this.living.goLive(r, true);
+        else if (d > LIVE_RADIUS * 1.5) this.living.goCold(r.id);
+      }
+    }
+    if (!next || this.streaming || this.placingSteps) return;
+    const id = next.id;
+    const gen = this.worldGen;
+    this.streaming = id;
+    this.builder.take(id).then(
+      (b) => {
+        if (this.streaming === id) this.streaming = null;
+        if (gen !== this.worldGen || this.world.placed(id)) return;
+        this.placingSteps = this.placeSteps(b.data, b.fields, gen);
+      },
+      (err) => {
+        if (this.streaming === id) this.streaming = null;
+        console.warn(`place ${id}:`, err);
+      },
+    );
   }
 
   /** A compiled map's JSON, fetched once (prefetching starts it early). */
@@ -1066,44 +1113,33 @@ export class Game implements World {
     return load;
   }
 
-  /** Starts loading the maps reachable from this one (through exits and doors) and the
-   *  sheets their spawns need, so walking through is quick. Errors only cost the head start. */
+  /** Starts loading and building the maps reachable from this one (through exits and doors)
+   *  and the sheets their spawns need, so walking through is quick. Errors only cost the head
+   *  start. */
   private prefetchNeighbours(data: CompiledMap): void {
     const next = new Set<string>();
-    for (const edge of EDGES) {
-      const info = data.edges[edge];
-      for (const n of info.neighbours) if (info.gaps.some(([a, b]) => b >= n.from && a <= n.until)) next.add(n.to);
-    }
+    for (const edge of EDGES) for (const n of data.edges[edge].neighbours) next.add(n.to);
     for (const door of data.doors) next.add(door.to);
     for (const id of next) {
-      this.fetchMap(id)
-        .then((text) => Promise.all(spawnKinds(JSON.parse(text) as CompiledMap).map((k) => this.sheet(k))))
-        .catch((err) => console.warn(`prefetch ${id}:`, err));
+      if (this.world.placed(id)) continue;
+      this.builder
+        .ahead(id)
+        .then((b) => Promise.all(spawnKinds(b.data).map((k) => this.sheet(k))))
+        .catch((err) => {
+          if (!(err instanceof DroppedBuild)) console.warn(`prefetch ${id}:`, err);
+        });
     }
   }
 
-  /** Starts the fade to the neighbouring map when the player has walked out of an exit. */
-  private checkExit(): void {
-    const p = this.player;
-    if (this.transition || this.map.contains(p.pos.x, p.pos.y)) return;
-    const exit = this.map.exitAt(p.pos.x, p.pos.y);
-    const here = this.world.maps[this.map.data.id];
-    const there = exit && this.world.maps[exit.to];
-    if (!exit || !here || !there) return;
-    // Same world position in the next map's coordinates, stepped in from its edge.
-    const wx = p.pos.x + here.origin[0] - there.origin[0];
-    const wy = p.pos.y + here.origin[1] - there.origin[1];
-    const inset: Record<Edge, Vec2> = {
-      se: { x: ARRIVE_INSET, y: 0 },
-      nw: { x: -ARRIVE_INSET, y: 0 },
-      sw: { x: 0, y: ARRIVE_INSET },
-      ne: { x: 0, y: -ARRIVE_INSET },
-    };
-    const arrival = {
-      x: Math.min(there.size - ARRIVE_INSET, Math.max(ARRIVE_INSET, wx + inset[exit.edge].x)),
-      y: Math.min(there.size - ARRIVE_INSET, Math.max(ARRIVE_INSET, wy + inset[exit.edge].y)),
-    };
-    this.changeMap(exit.to, arrival);
+  /** When the player has walked on past the edge of their map into a placed neighbour, a
+   *  little past it (CROSS_MARGIN) so stepping to and fro on the edge does not change maps
+   *  each step: crossInto, no fade. Ground not yet placed can't be walked on (World). */
+  private checkCrossing(): void {
+    if (this.transition || this.region.data.interior) return;
+    const p = this.player.pos;
+    if (this.region.holds(p.x, p.y)) return;
+    const there = this.world.regionAt(p.x, p.y);
+    if (there && there !== this.region && this.region.distance(p.x, p.y) > CROSS_MARGIN) this.crossInto(there);
   }
 
   /** Goes through a door (a building, a cave mouth, an interior's way out) when the player
@@ -1111,7 +1147,7 @@ export class Game implements World {
   private checkDoor(): void {
     if (this.transition) return;
     const p = this.player.pos;
-    const door = this.map.data.doors.find((d) => Math.hypot(p.x - d.x, p.y - d.y) < DOOR_REACH);
+    const door = this.region.doors.find((d) => Math.hypot(p.x - d.x, p.y - d.y) < DOOR_REACH);
     if (!door) {
       this.doorLock = false;
       return;
@@ -1132,14 +1168,14 @@ export class Game implements World {
 
   /** Fades out, loads another map with the player at `arrival`, and fades in. */
   /** Fades out, loads a map (arriving at `arrival`, or its start), runs `then`, fades in. */
-  private changeMap(to: string, arrival: Vec2 | null, then?: () => void): void {
-    this.transition = { t: 0, phase: "out" };
+  changeMap(to: string, arrival: Vec2 | null, then?: () => void, fade = FADE): void {
+    this.transition = { t: 0, phase: "out", fade };
     const go = async () => {
-      await new Promise((r) => setTimeout(r, FADE * 1000));
-      this.transition = { t: 0, phase: "loading" };
+      await new Promise((r) => setTimeout(r, fade * 1000));
+      this.transition = { t: 0, phase: "loading", fade };
       await this.loadMap(to, arrival);
       then?.();
-      this.transition = { t: 0, phase: "in" };
+      this.transition = { t: 0, phase: "in", fade };
     };
     go().catch((err) => {
       console.error(err);
@@ -1150,14 +1186,12 @@ export class Game implements World {
   /** The door under the cursor: the ground round its door point, or the doorway drawn above
    *  it (outside, the door stands a step behind its point, into the building). The nearest. */
   private pickDoor(cssX: number, cssY: number): Door | null {
-    const cam = this.camScreen();
-    const sx = (cssX * this.dpr - this.canvas.width / 2) / this.scale + cam.x;
-    const sy = (cssY * this.dpr - this.canvas.height / 2) / this.scale + cam.y;
+    const { x: sx, y: sy } = this.cursorScreen(cssX, cssY);
     const ground = screenToWorld(sx, sy);
-    const back = this.map.data.interior ? 0 : 0.5;
+    const back = this.region.data.interior ? 0 : 0.5;
     let best: Door | null = null;
     let near = Infinity;
-    for (const d of this.map.data.doors) {
+    for (const d of this.region.doors) {
       const on = Math.hypot(ground.x - d.x, ground.y - d.y);
       const at = worldToScreen(d.x + d.inX * back, d.y + d.inY * back);
       const up = at.y - sy;
@@ -1174,11 +1208,9 @@ export class Game implements World {
 
   /** The prop that can be used (a gate, a chest, a bed) under the cursor, if any. */
   private pickUsable(cssX: number, cssY: number): Prop | null {
-    const cam = this.camScreen();
-    const sx = (cssX * this.dpr - this.canvas.width / 2) / this.scale + cam.x;
-    const sy = (cssY * this.dpr - this.canvas.height / 2) / this.scale + cam.y;
+    const { x: sx, y: sy } = this.cursorScreen(cssX, cssY);
     let best: Prop | null = null;
-    for (const prop of this.props) {
+    for (const prop of this.standingProps()) {
       // A chest opens only if it is placed with an id (it holds things); other props with
       // states (a gate) change state. A plant's states (picked over) are the game's to set,
       // not the player's: clicking one forages it (jobAt).
@@ -1206,9 +1238,9 @@ export class Game implements World {
       }
       this.shutChest();
       this.trading = null;
-      this.openChest = { prop, title: prop.asset.meta.name, items: this.chests.get(this.map.data.id, prop.id!) };
+      this.openChest = { prop, title: prop.asset.meta.name, items: this.chests.get(this.regionOfProp(prop).id, prop.id!) };
       for (const st of this.openChest.items) if (st) this.people.journal.item(st.id);
-      setState(this.map, prop, "open");
+      setState(this.regionOfProp(prop), prop, "open");
       this.openBook("bag");
       return;
     }
@@ -1221,13 +1253,14 @@ export class Game implements World {
     if (!states.length || !prop.state) return;
     const before = prop.state;
     const next = states[(states.indexOf(before) + 1) % states.length];
-    setState(this.map, prop, next);
-    if (this.characters.some((c) => c.alive && !this.map.isClear(c.pos.x, c.pos.y, c.radius * 0.6))) {
-      setState(this.map, prop, before);
+    const region = this.regionOfProp(prop);
+    setState(region, prop, next);
+    if (this.characters.some((c) => c.alive && !this.world.isClear(c.pos.x, c.pos.y, c.radius * 0.6))) {
+      setState(region, prop, before);
       return;
     }
     if (prop.id) {
-      const id = this.map.data.id;
+      const id = region.id;
       this.saved[id] = { ...(this.saved[id] ?? {}), [prop.id]: next };
       this.saveStates();
     }
@@ -1239,7 +1272,8 @@ export class Game implements World {
     const open = this.openChest;
     if (!open) return;
     this.openChest = null;
-    if (this.props.includes(open.prop)) setState(this.map, open.prop, "closed");
+    const region = this.regionOfProp(open.prop);
+    if (region.standing.includes(open.prop)) setState(region, open.prop, "closed");
   }
 
   private saveStates(): void {
@@ -1263,7 +1297,7 @@ export class Game implements World {
   // ---------------------------------------------------------------- spawning
 
   /** A kind's sheet, fetched once and kept (the explorer's comes with the game). */
-  private sheet(key: SheetKey): Promise<SpriteSheet> {
+  sheet(key: SheetKey): Promise<SpriteSheet> {
     let load = this.sheetLoads.get(key);
     if (!load) {
       load = loadSheet(SHEETS[key]).then((sheet) => (this.sheets[key] = sheet));
@@ -1274,7 +1308,22 @@ export class Game implements World {
   }
 
   /** A loaded sheet in a colour variant, recoloured the first time it is asked for. */
-  private sheetIn(key: SheetKey, variant: string): SpriteSheet {
+  /** Makes every colour variant of a kind's sheet ready (recoloured in a worker), so its
+   *  creatures spawn without recolouring in the frame. Once a kind. */
+  variants(key: SheetKey): Promise<void> {
+    let ready = this.variantLoads.get(key);
+    if (!ready) {
+      const base = this.sheets[key]!;
+      ready = Promise.all(variantNames(base).filter((v) => v !== "base").map(async (v) => {
+        const sheet = await recolourAsync(base, v);
+        if (!this.variantSheets.has(`${key}/${v}`)) this.variantSheets.set(`${key}/${v}`, sheet);
+      })).then(() => undefined, (err) => console.warn(`${key} variants:`, err));
+      this.variantLoads.set(key, ready);
+    }
+    return ready;
+  }
+
+  sheetIn(key: SheetKey, variant: string): SpriteSheet {
     const base = this.sheets[key]!;
     if (variant === "base") return base;
     const id = `${key}/${variant}`;
@@ -1286,7 +1335,7 @@ export class Game implements World {
     return sheet;
   }
 
-  private spawnPlayer(at: Vec2 = this.map.nearestClear(this.map.spawn, 0.4)): void {
+  private spawnPlayer(at: Vec2 = this.world.nearestClear(this.region.spawn, 0.4)): void {
     this.ridden = null;
     this.mountTarget = null;
     this.player = new Character(DEFS.explorer, this.sheets.explorer!, "player", { ...at });
@@ -1326,8 +1375,8 @@ export class Game implements World {
     this.hero.coins -= lost;
     if (lost) this.saveHero();
     this.changeMap(HOME_BED.map, HOME_BED.at, () => {
-      this.spawnPlayer(this.map.nearestClear(HOME_BED.at, 0.4));
-      const bed = this.props.find((pr) => pr.id === "home_bed");
+      this.spawnPlayer(this.world.nearestClear(this.region.at(HOME_BED.at), 0.4));
+      const bed = this.region.standing.find((pr) => pr.id === "home_bed");
       if (bed) this.player.anim.facing = facingFor(bed.pos.x - this.player.pos.x, bed.pos.y - this.player.pos.y, "s");
       this.note({ text: "You wake in your cottage", color: "#f3ead0", big: true });
       if (lost) this.note({ text: `Your purse is ${coinText(lost)} lighter`, color: "#ff7a64" });
@@ -1336,440 +1385,36 @@ export class Game implements World {
 
   /** The nearest water a body can stand in (a swamp pool, a lake's shallows), within
    *  POOL_REACH metres of a point; the point itself if there is none. */
-  private poolNear(p: Vec2): Vec2 {
+  poolNear(p: Vec2): Vec2 {
     for (let ring = 0; ring <= POOL_REACH; ring += 0.5) {
       const steps = ring === 0 ? 1 : Math.max(8, Math.round(ring * 6));
       for (let a = 0; a < steps; a++) {
         const q = { x: p.x + Math.cos((a / steps) * Math.PI * 2) * ring, y: p.y + Math.sin((a / steps) * Math.PI * 2) * ring };
-        if (this.map.contains(q.x, q.y) && this.map.depthAt(q.x, q.y) > POOL_DEPTH + 0.05 && this.map.isClear(q.x, q.y, 0.5)) return q;
+        if (this.world.onGround(q.x, q.y) && this.world.depthAt(q.x, q.y) > POOL_DEPTH + 0.05 && this.world.isClear(q.x, q.y, 0.5)) return q;
       }
     }
     return p;
   }
 
-  /** The map's spawn groups of one kind, each spread around its point. */
-  private spawnNpcs(data: CompiledMap, kind: SheetKey): void {
-    for (const [gi, g] of data.spawns.entries()) {
-      if (g.kind !== kind) continue;
-      // Some come only once the world has moved on (a quest finished): `after`, a world flag.
-      if (g.after && !this.people.world.includes(g.after)) continue;
-      const key = g.kind as SheetKey;
-      // Each animal takes one of its sheet's colour variants at random, unless the spawn
-      // names one (variant = "black").
-      const names = variantNames(this.sheets[key]!);
-      if (g.variant && !names.includes(g.variant)) console.warn(`${data.id}: ${key} has no variant ${g.variant}`);
-      const near = this.map.nearestClear({ x: g.at[0], y: g.at[1] }, 0.5);
-      // A lurker lies in wait in the water: its home is the nearest pool (defs.ts, lurks).
-      const lurks = !!DEFS[key].lurks;
-      const centre = lurks ? this.poolNear(near) : near;
-      let den = g.den ? this.denMouth(g.den) : null;
-      if (den && !this.map.findPath(den, centre, DEFS[key].radius)) {
-        console.warn(`${data.id}: ${key}'s den ${g.den} cannot be walked to from its spawn`);
-        den = centre;
-      }
-      // A group of monsters runs as a pack; spawns that name the same pack run as one (a
-      // chief and its band).
-      let pack: Pack | undefined;
-      if (!DEFS[key].animal && g.pack) {
-        pack = this.namedPacks.get(g.pack);
-        if (!pack) this.namedPacks.set(g.pack, (pack = { goal: null, timer: 0, owner: null, prey: null, members: [] }));
-      } else if (!DEFS[key].animal && g.count > 1) pack = { goal: null, timer: 0, owner: null, prey: null, members: [] };
-      const hours = g.active || g.vanishes ? { active: g.active, vanishes: g.vanishes } : undefined;
-      const lair = this.spinWebs(data, gi, key, centre) ?? undefined;
-      for (let i = 0; i < g.count; i++) {
-        // Townsfolk are someone: a named person, or a nameless one remembered by where they
-        // were spawned. The dead stay dead.
-        const who = personFor(key, `${data.id}/${gi}.${i}`, g.person);
-        if (who && this.people.all[who.id]?.dead) continue;
-        if (who && this.party.has(who.id)) continue;  // already here, with the player
-        let home = centre;
-        for (let tries = 0; tries < 20 && g.spread > 0; tries++) {
-          const p = {
-            x: centre.x + (this.rng() - 0.5) * 2 * g.spread,
-            y: centre.y + (this.rng() - 0.5) * 2 * g.spread,
-          };
-          if (this.map.isClear(p.x, p.y, 0.5) && (!lurks || this.map.depthAt(p.x, p.y) > POOL_DEPTH)) {
-            home = p;
-            break;
-          }
-        }
-        const variant = g.variant && names.includes(g.variant) ? g.variant : names[Math.floor(this.rng() * names.length)];
-        // A wild one killed less than a day ago is not back yet; one left hurt is still hurt,
-        // less what it has mended since.
-        const slot = who ? undefined : `${gi}.${i}`;
-        // A riding horse left elsewhere (or here, or ridden) is not at its spawn; one away a
-        // day has come home.
-        const horse = slot && SADDLED.includes(key) ? `${data.id}/${slot}` : undefined;
-        if (horse && this.people.horses[horse]) {
-          if (this.ridden?.horse === horse || !this.strayHome(this.people.horses[horse])) continue;
-          delete this.people.horses[horse];
-        }
-        const rec = slot ? this.people.wild[data.id]?.[slot] : undefined;
-        if (slot && rec?.dead !== undefined) {
-          const due = rec.dead + respawnHours(key);
-          if (this.people.clock < due) {
-            this.unborn.push({ key, home, variant, keep: { wander: g.wander, acts: g.acts }, hours, den, pack, lair, slot, due });
-            continue;
-          }
-          delete this.people.wild[data.id][slot];
-        }
-        const npc = this.makeNpc(key, home, variant, who);
-        npc.c.pos = { ...home };
-        npc.keep = { wander: g.wander, acts: g.acts };
-        npc.hours = hours;
-        npc.den = den;
-        npc.pack = pack;
-        npc.lair = lair;
-        npc.slot = slot;
-        if (horse) {
-          npc.horse = horse;
-          npc.stable = { ...home };
-        }
-        if (slot && rec?.hp !== undefined) {
-          const def = DEFS[key];
-          const hours = Math.max(0, this.people.clock - (rec.at ?? this.people.clock));
-          const mended = def.unmending ? 0 : (def.regen ? Infinity : npc.c.maxHp * WILD_MEND * hours);
-          npc.c.hp = Math.max(1, Math.min(npc.c.maxHp, Math.round(rec.hp + mended)));
-          if (npc.c.hp >= npc.c.maxHp) delete this.people.wild[data.id][slot];
-        }
-        this.wildHabits(npc);
-        this.npcs.push(npc);
-      }
-    }
-  }
 
-  /** A spinning spider's spawn group (defs.ts, spins), outdoors: its lair (a rock den near
-   *  where it was put) and its webs about it, laid the same way each visit. Returns the lair's
-   *  mouth, or null for kinds that do not spin. */
-  private spinWebs(data: CompiledMap, gi: number, key: SheetKey, centre: Vec2): Vec2 | null {
-    const spins = DEFS[key].spins;
-    if (!spins || data.interior) return null;
-    if (this.webbed.has(gi)) return this.webbed.get(gi)!;
-    const den = this.landscape.assets[LAIR_ASSET];
-    const web = this.landscape.assets[WEB_ASSET];
-    if (!den || !web) {
-      this.webbed.set(gi, null);
-      return null;
-    }
-    // Seeded by the map and the group, so the webs lie where they lay last time.
-    let seed = (data.seed ^ Math.imul(gi + 1, 0x9e3779b1)) >>> 0;
-    const rand = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    const pick = (a: typeof den) => {
-      const vs = baseVariants(a.meta);
-      return a.meta.variants[vs[Math.floor(rand() * vs.length)]];
-    };
-    const at = this.map.nearestClear(centre, 0.8);
-    const dv = pick(den);
-    this.props.push({ asset: den, variant: dv, pos: at, alpha: 1 });
-    const out = yawOffset(0.7, 0, dv.yaw);
-    const mouth = this.map.nearestClear({ x: at.x + out.x, y: at.y + out.y }, DEFS[key].radius);
-    this.webbed.set(gi, mouth);
-    const laid: Vec2[] = [at];
-    for (let k = 0; k < spins.webs; k++) {
-      for (let tries = 0; tries < 16; tries++) {
-        const a = rand() * Math.PI * 2;
-        const d = 2.5 + rand() * (spins.reach - 2.5);
-        const p = { x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d };
-        if (!this.map.contains(p.x, p.y) || !this.map.isClear(p.x, p.y, 0.6) || this.map.depthAt(p.x, p.y) > 0.05) continue;
-        if (laid.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 2.4)) continue;
-        laid.push(p);
-        const v = pick(web);
-        this.webs.push({ prop: { asset: web, variant: v, pos: p, alpha: 1, state: web.meta.default_state }, r: 0.85, lair: mouth, torn: 0, holding: null });
-        break;
-      }
-    }
-    return mouth;
-  }
 
-  /** Spiders and their kin walk their own webs. */
-  private spiderKin(c: Character): boolean {
-    return c.def.sheet === "spider" || c.def.kin === "spider" || !!c.def.spins;
-  }
 
-  /** Each frame: whole webs catch whoever walks into them (and rouse the spiders of their
-   *  lair if it is the player's side); a hold runs out with the web torn; torn webs are spun
-   *  again in time while a spider of their lair lives. */
-  private updateWebs(dt: number): void {
-    for (const w of this.webs) {
-      if (w.torn > 0) {
-        w.torn -= dt;
-        if (w.torn <= 0) {
-          const spinner = this.npcs.some((n) => n.lair && n.c.alive && Math.hypot(n.lair.x - w.lair.x, n.lair.y - w.lair.y) < 0.1);
-          if (spinner && !this.onScreen(w.prop.pos)) setState(this.map, w.prop, "whole");
-          else w.torn = 10;
-        }
-        continue;
-      }
-      if (w.holding) {
-        const c = w.holding;
-        if (!c.alive || c.rooted <= 0) this.tearWeb(w, c.alive ? "Tore free" : null);
-        continue;
-      }
-      for (const c of this.characters) {
-        if (!c.alive || c.hidden || c.flying || c.def.floats || this.spiderKin(c) || c.mount) continue;
-        if (this.webs.some((o) => o.holding === c)) continue;
-        if (Math.hypot(c.pos.x - w.prop.pos.x, c.pos.y - w.prop.pos.y) > w.r * WEB_CATCH + c.radius * 0.5) continue;
-        // Gear against being seized: the web tears as it is walked into.
-        if (c.faction === "player" && this.kitOf(c)?.charm.ward?.grab && this.shrugs(c, "grab")) {
-          this.tearWeb(w, null);
-          continue;
-        }
-        w.holding = c;
-        c.rooted = Math.max(c.rooted, WEB_HOLD);
-        this.floaters.push({ pos: { ...c.pos }, text: "Caught in a web", color: "#e8e6dc", t: 0, big: false });
-        if (c.faction === "player") {
-          for (const n of this.npcs) {
-            if (n.lair && n.brain instanceof Brain && Math.hypot(n.lair.x - w.lair.x, n.lair.y - w.lair.y) < 0.1) n.brain.rouse();
-          }
-          if (c === this.player && this.playerPath) this.playerPath = null;
-        }
-        break;
-      }
-    }
-  }
 
-  /** A web torn (cut, burned, or broken out of): whoever it held goes free. */
-  private tearWeb(w: Web, text: string | null): void {
-    if (w.torn > 0) return;
-    const c = w.holding;
-    w.holding = null;
-    if (c) c.cure("root");
-    w.torn = WEB_RESPIN;
-    setState(this.map, w.prop, "torn");
-    if (text) this.floaters.push({ pos: { ...w.prop.pos }, text, color: "#e8e6dc", t: 0, big: false });
-  }
 
-  /** A blade swung (`att`'s): it cuts the whole webs in front of it, and the one it is caught in. */
-  private cutWebs(att: Character): void {
-    const reach = att.attack.range + att.radius;
-    const at = { x: att.pos.x + att.aimDir.x * reach * 0.8, y: att.pos.y + att.aimDir.y * reach * 0.8 };
-    for (const w of this.webs) {
-      if (w.torn > 0) continue;
-      if (w.holding === att || Math.hypot(at.x - w.prop.pos.x, at.y - w.prop.pos.y) < w.r + 0.3) this.tearWeb(w, "Cut");
-    }
-  }
 
-  /** Fire or a magic burst at `pos`: the webs within `r` burn away. */
-  private burnWebs(pos: Vec2, r: number, kind: DamageKind | undefined): void {
-    if (kind !== "fire" && kind !== "magic") return;
-    for (const w of this.webs) {
-      if (w.torn <= 0 && Math.hypot(pos.x - w.prop.pos.x, pos.y - w.prop.pos.y) < r + w.r) this.tearWeb(w, kind === "fire" ? "Burned" : "Blasted");
-    }
-  }
 
-  private drawWebs(cam: Vec2): void {
-    for (const w of this.webs) this.drawProp(w.prop, cam);
-  }
 
-  /** Posts each ambush's sentry at its spot, unless the ambush was beaten less than a day ago. */
-  private postSentries(data: CompiledMap): void {
-    const wild = this.people.wild[data.id];
-    for (const def of data.ambushes ?? []) {
-      const key = ambushKey(def.id);
-      const beaten = wild?.[key]?.dead;
-      if (beaten !== undefined && this.people.clock < beaten + RESPAWN_HOURS) continue;
-      if (wild) delete wild[key];
-      const at = this.spotPoint(def.at);
-      if (!at || !(def.sentry in DEFS)) continue;
-      const pack: Pack = { goal: null, timer: 0, owner: null, prey: null, members: [], band: true };
-      const sentry = this.makeNpc(def.sentry as SheetKey, at);
-      sentry.c.pos = { ...at };
-      sentry.pack = pack;
-      this.wildHabits(sentry);
-      this.npcs.push(sentry);
-      this.ambushes.push({ def, sentry, band: [], sprung: false, pack });
-    }
-  }
 
-  /** Each frame: an ambush whose sentry has seen the player (or been struck, even to death)
-   *  is sprung; one whose sentry and band are all dead is remembered as beaten. */
-  private watchAmbushes(): void {
-    for (const run of this.ambushes) {
-      const brain = run.sentry.brain;
-      if (!run.sprung && brain instanceof Brain && brain.mode === "chase") this.springAmbush(run);
-      if (run.sprung && !run.sentry.c.alive && run.band.every((n) => !n.c.alive)) {
-        (this.people.wild[this.map.data.id] ??= {})[ambushKey(run.def.id)] = { dead: this.people.clock };
-        run.band = [];
-        run.sprung = false;
-        this.ambushes = this.ambushes.filter((r) => r !== run);
-        return;
-      }
-    }
-  }
 
-  /** The ambush's foes come out of its cave mouths, in turn, and go for the player at once as
-   *  one band (ai.ts, Pack.band), coming at them from every side. */
-  private springAmbush(run: AmbushRun): void {
-    run.sprung = true;
-    const mouths: Vec2[] = [];
-    for (const id of run.def.from) {
-      const prop = this.props.find((p) => p.id === id);
-      const door = prop ? doorPoints(prop.asset, prop.variant, prop.pos)[0] : undefined;
-      if (door) mouths.push({ x: door.x - door.in.x * AMBUSH_MOUTH, y: door.y - door.in.y * AMBUSH_MOUTH });
-    }
-    const home = this.spotPoint(run.def.at) ?? run.sentry.home;
-    if (!mouths.length) mouths.push(home);
-    let i = 0;
-    for (const f of run.def.foes) {
-      const key = f.kind as SheetKey;
-      if (!DEFS[key]) continue;
-      for (let k = 0; k < f.count; k++, i++) {
-        const mouth = mouths[i % mouths.length];
-        const at = this.map.nearestClear({ x: mouth.x + (this.rng() - 0.5) * 1.2, y: mouth.y + (this.rng() - 0.5) * 1.2 }, DEFS[key].radius);
-        const npc = this.makeNpc(key, home);
-        npc.c.pos = at;
-        npc.pack = run.pack;
-        this.wildHabits(npc);
-        npc.brain.provoke(this.player);
-        this.npcs.push(npc);
-        run.band.push(npc);
-      }
-    }
-    this.note({ text: "An ambush!", color: "#ff8a6a", big: true });
-  }
 
-  /** Whether a riding horse left away has been gone long enough to be home. */
-  private strayHome(h: HorseState): boolean {
-    return this.people.clock - h.left >= STRAY_HOME;
-  }
 
-  /** The habits a horse left away has: standing about where it was left, then wandering. */
-  private strayKeep(h: HorseState, acts?: string[]): AnimalBrain["keep"] {
-    return { wander: this.people.clock - h.left >= STRAY_WANDER ? STRAY_RANGE : STRAY_STAND, acts };
-  }
 
-  /** Riding horses left on this map (People.horses), where they were left, as hurt as they
-   *  were. One a day gone has gone home instead (spawnNpcs puts it back at its spawn). */
-  private spawnStrays(data: CompiledMap, kind: SheetKey): void {
-    for (const [id, h] of Object.entries(this.people.horses)) {
-      if (h.map !== data.id || h.kind !== kind || this.ridden?.horse === id) continue;
-      if (this.npcs.some((n) => n.horse === id)) continue;
-      if (this.strayHome(h)) {
-        delete this.people.horses[id];
-        continue;
-      }
-      const at = this.map.nearestClear({ x: h.x, y: h.y }, DEFS[kind].radius);
-      const variant = variantNames(this.sheets[kind]!).includes(h.variant) ? h.variant : "base";
-      const npc = this.makeNpc(kind, at, variant);
-      npc.c.pos = { ...at };
-      npc.horse = id;
-      npc.stable = { x: h.home[0], y: h.home[1] };
-      const homeMap = id.slice(0, id.lastIndexOf("/"));
-      if (homeMap === data.id) npc.slot = id.slice(homeMap.length + 1);
-      if (h.hp !== undefined) npc.c.hp = Math.max(1, Math.min(npc.c.maxHp, h.hp));
-      npc.keep = this.strayKeep(h);
-      this.wildHabits(npc);
-      this.npcs.push(npc);
-    }
-  }
 
-  /** Notes where the riding horses away from home are now (a ridden one is where its rider
-   *  is), and forgets one killed (its spawn comes back a day later, like any wild one's). */
-  private noteHorses(): void {
-    const here = this.map.data.id;
-    const ridden = this.ridden;
-    if (ridden?.horse) {
-      const h = this.people.horses[ridden.horse];
-      if (h) {
-        const at = this.map.nearestClear(this.player.pos, ridden.c.radius);
-        Object.assign(h, { map: here, x: at.x, y: at.y, left: this.people.clock });
-      }
-    }
-    for (const n of this.npcs) {
-      const h = n.horse ? this.people.horses[n.horse] : undefined;
-      if (!h || h.map !== here) continue;
-      if (!n.c.alive) {
-        delete this.people.horses[n.horse!];
-        const homeMap = n.horse!.slice(0, n.horse!.lastIndexOf("/"));
-        if (homeMap !== here) {
-          const slot = n.horse!.slice(homeMap.length + 1);
-          (this.people.wild[homeMap] ??= {})[slot] = { dead: this.people.clock };
-        }
-        continue;
-      }
-      h.x = n.c.pos.x;
-      h.y = n.c.pos.y;
-      h.hp = n.c.hp < n.c.maxHp ? n.c.hp : undefined;
-    }
-  }
 
-  /** Horses left about this map: one left a while starts to wander; one a day gone heads for
-   *  its spawn if that is on this map (otherwise it is home once the player leaves). */
-  private tendHorses(): void {
-    const here = this.map.data.id;
-    for (const n of this.npcs) {
-      const h = n.horse ? this.people.horses[n.horse] : undefined;
-      if (!h || h.map !== here || !n.c.alive || !(n.brain instanceof AnimalBrain)) continue;
-      const brain = n.brain;
-      if (this.strayHome(h)) {
-        if (!n.horse!.startsWith(`${here}/`) || !n.stable) continue;
-        delete this.people.horses[n.horse!];
-        n.slot = n.horse!.slice(here.length + 1);
-        n.home = { ...n.stable };
-        brain.home = { ...n.stable };
-        brain.keep = n.keep = this.spawnKeep(n.slot);
-        continue;
-      }
-      const keep = this.strayKeep(h, brain.keep.acts);
-      if (keep.wander !== brain.keep.wander) brain.keep = n.keep = keep;
-    }
-  }
 
-  /** A spawn slot's own habits on this map ("<group>.<index>"). */
-  private spawnKeep(slot: string): AnimalBrain["keep"] {
-    const g = this.map.data.spawns[+slot.split(".")[0]];
-    return g ? { wander: g.wander, acts: g.acts } : {};
-  }
 
-  /** Where a den spot's creatures go in and come out: in front of a burrow's mouth (which
-   *  faces the prop's yaw), or the spot itself. */
-  private denMouth(spot: string): Vec2 | null {
-    const at = this.map.data.spots[spot];
-    if (!at) return null;
-    const prop = this.props.find((p) => p.id === spot);
-    const out = prop ? yawOffset(0.8, 0, prop.variant.yaw) : { x: 0, y: 0 };
-    return this.map.nearestClear({ x: at[0] + out.x, y: at[1] + out.y }, 0.3);
-  }
 
-  /** Gives a wild creature its spawn's habits, den and pack, and puts it in its den if it
-   *  is out of its hours. */
-  private wildHabits(npc: Npc): void {
-    const b = npc.brain;
-    if (b instanceof AnimalBrain) {
-      if (npc.keep) b.keep = npc.keep;
-      b.den = npc.den ?? null;
-      b.settle();
-    } else if (b instanceof Brain) {
-      if (npc.hours) b.hours = npc.hours;
-      b.pack = npc.pack ?? null;
-      if (b.pack?.members) b.pack.members = [...b.pack.members.filter((m) => m.self.alive), b];
-      if (npc.lair) {
-        b.lair = { ...npc.lair };
-        b.settle();
-      }
-    }
-  }
 
-  private makeNpc(key: SheetKey, home: Vec2, variant = "base", who: Npc["who"] = null): Npc {
-    const def = DEFS[key];
-    const c = new Character(def, this.sheetIn(key, variant), def.animal ? "neutral" : "monster", { ...home });
-    const brain: NpcBrain = def.animal ? new AnimalBrain(c, home, this.rng) : new Brain(c, home, this.rng);
-    if (!who) brain.wild = this.wild;
-    this.brains.set(c, brain);
-    const npc: Npc = { c, brain, key, home, variant, who };
-    // Someone who can join the party is drawn on the explorer's sheet in their own gear.
-    if (who?.def.companion) {
-      npc.kit = this.party.kit(who.id);
-      npc.outfit = newOutfit();
-      c.maxHp = npc.kit.maxHp;
-      c.hp = c.maxHp;
-      this.dress(c, npc.kit, npc.outfit);
-    }
-    return npc;
-  }
 
   // ---------------------------------------------------------------- the party
 
@@ -1797,8 +1442,8 @@ export class Game implements World {
       const def = PEOPLE[m.id];
       if (!def?.companion) return;
       const a = Math.PI * 0.75 + i * 0.9;
-      const spot = this.map.nearestClear({ x: at.x + Math.cos(a) * 1.2, y: at.y + Math.sin(a) * 1.2 }, 0.4);
-      const npc = this.makeNpc("adventurer", spot, "base", { id: m.id, def });
+      const spot = this.world.nearestClear({ x: at.x + Math.cos(a) * 1.2, y: at.y + Math.sin(a) * 1.2 }, 0.4);
+      const npc = this.living.makeNpc("adventurer", spot, "base", { id: m.id, def });
       if (m.hp !== undefined) npc.c.hp = m.hp > 0 ? Math.min(m.hp, npc.c.maxHp) : Math.round(npc.c.maxHp * 0.3);
       this.toMember(npc);
       this.npcs.push(npc);
@@ -1807,7 +1452,7 @@ export class Game implements World {
 
   /** Someone joins: they follow and fight with the player. */
   private toMember(n: Npc): void {
-    if (n.seat) this.standUp(n);
+    if (n.seat) this.living.standUp(n);
     const old = n.brain;
     const slot = this.members.length;
     const brain = new CompanionBrain(n.c, slot, {
@@ -1845,11 +1490,11 @@ export class Game implements World {
       }
       n.leaving = undefined;
       this.members.forEach((m, i) => ((m.brain as CompanionBrain).slot = i));
-      this.dayTimer = 0;
+      this.living.dayTimer = 0;
       return;
     }
-    const spawn = this.map.data.spawns.find((g) => g.person === id);
-    const home = spawn ? this.map.nearestClear({ x: spawn.at[0], y: spawn.at[1] }, 0.5) : this.awayFromPlayer(n.c);
+    const spawn = this.region.spawns.find((g) => g.person === id);
+    const home = spawn ? this.world.nearestClear({ x: spawn.at[0], y: spawn.at[1] }, 0.5) : this.awayFromPlayer(n.c);
     const brain = new AnimalBrain(n.c, home, this.rng);
     brain.keep = spawn ? { wander: spawn.wander, acts: spawn.acts } : { wander: 0.5 };
     if (old instanceof CompanionBrain && old.listening) brain.listening = old.listening;
@@ -1870,14 +1515,14 @@ export class Game implements World {
   }
 
   /** A clear point some way from the player, for someone walking off. */
-  private awayFromPlayer(c: Character): Vec2 {
+  awayFromPlayer(c: Character): Vec2 {
     const dx = c.pos.x - this.player.pos.x;
     const dy = c.pos.y - this.player.pos.y;
     const d = Math.hypot(dx, dy) || 1;
     for (const turn of [0, 0.7, -0.7, 1.4, -1.4, Math.PI]) {
       const a = Math.atan2(dy / d, dx / d) + turn;
       const p = { x: c.pos.x + Math.cos(a) * 14, y: c.pos.y + Math.sin(a) * 14 };
-      if (this.map.contains(p.x, p.y) && this.map.isClear(p.x, p.y, c.radius) && this.map.findPath(c.pos, p, c.radius)) return p;
+      if (this.world.onGround(p.x, p.y) && this.world.isClear(p.x, p.y, c.radius) && this.world.findPath(c.pos, p, c.radius)) return p;
     }
     return { ...c.pos };
   }
@@ -1907,7 +1552,7 @@ export class Game implements World {
   }
 
   /** The kit a character fights with: the player's, or a companion's. */
-  private kitOf(c: Character): Hero | null {
+  kitOf(c: Character): Hero | null {
     if (c === this.player) return this.hero;
     return this.npcOf(c)?.kit ?? null;
   }
@@ -1981,7 +1626,7 @@ export class Game implements World {
       }
       if (m) m.hp = c.hp;
       if (this.dist(c, p) > LOST && p.alive) {
-        c.pos = this.map.nearestClear({ x: p.pos.x - p.aimDir.x * 1.5, y: p.pos.y - p.aimDir.y * 1.5 }, 0.4);
+        c.pos = this.world.nearestClear({ x: p.pos.x - p.aimDir.x * 1.5, y: p.pos.y - p.aimDir.y * 1.5 }, 0.4);
       }
     }
     this.npcs = this.npcs.filter((n) => n.leaving !== 0);
@@ -1997,8 +1642,8 @@ export class Game implements World {
     const r = c.radius;
     const nx = c.pos.x + dx;
     const ny = c.pos.y + dy;
-    // Only the player may step out through an exit.
-    if (c !== this.player && !this.map.contains(nx, ny)) return;
+    // Each body keeps to where it may go (mayGo); the player goes anywhere walkable.
+    if (c !== this.player && !this.living.mayGo(c, nx, ny)) return;
     // A flying bird passes over everything.
     if (c.flying) {
       c.pos = { x: nx, y: ny };
@@ -2007,18 +1652,18 @@ export class Game implements World {
     // Try the full move, then slide along each axis. Swimmers may go into deep water, and
     // floaters drift over it.
     const swim = !!c.def.animal?.swims || !!c.def.floats;
-    if (this.map.isClear(nx, ny, r, true, swim)) c.pos = { x: nx, y: ny };
-    else if (this.map.isClear(nx, c.pos.y, r, true, swim)) c.pos = { x: nx, y: c.pos.y };
-    else if (this.map.isClear(c.pos.x, ny, r, true, swim)) c.pos = { x: c.pos.x, y: ny };
+    if (this.world.isClear(nx, ny, r, true, swim)) c.pos = { x: nx, y: ny };
+    else if (this.world.isClear(nx, c.pos.y, r, true, swim)) c.pos = { x: nx, y: c.pos.y };
+    else if (this.world.isClear(c.pos.x, ny, r, true, swim)) c.pos = { x: c.pos.x, y: ny };
   }
 
   waterDepth(p: Vec2): number {
-    if (!this.map.contains(p.x, p.y) || this.map.onDeck(p.x, p.y)) return 0;
-    return this.map.depthAt(p.x, p.y);
+    if (!this.world.onGround(p.x, p.y) || this.world.onDeck(p.x, p.y)) return 0;
+    return this.world.depthAt(p.x, p.y);
   }
 
   groundSpeed(p: Vec2): number {
-    return this.map.contains(p.x, p.y) ? this.map.speedAt(p.x, p.y) : 1;
+    return this.world.onGround(p.x, p.y) ? this.world.speedAt(p.x, p.y) : 1;
   }
 
   /** Called on an attack animation's hit frame: everyone in the cone takes damage, or with a
@@ -2027,7 +1672,7 @@ export class Game implements World {
     const a = att.attack;
     const kit = this.kitOf(att);
     // Chopping a tree: the axe bites wood, not whoever is by.
-    if (att === this.player && this.work?.kind === "chop") return;
+    if (att === this.player && this.trades.work?.kind === "chop") return;
     if (kit) {
       // A charged staff or wand looses its spell, while it has a charge.
       const charged = kit.charged;
@@ -2092,7 +1737,7 @@ export class Game implements World {
       att.sinceCombat = 0;
       return;
     }
-    if (kit && WEAPONS[kit.weapon].kind === "cut") this.cutWebs(att);
+    if (kit && WEAPONS[kit.weapon].kind === "cut") this.living.cutWebs(att);
     const victims = this.meleeVictims(att, att === this.player ? this.lunge(att) : this.pounce(att));
     for (const c of victims) this.hit(att, c, a);
     if (victims.includes(this.player)) {
@@ -2256,7 +1901,7 @@ export class Game implements World {
     for (let left = range; left > 0; left -= STEP) {
       const step = Math.min(STEP, left);
       pos = { x: pos.x + dir.x * step, y: pos.y + dir.y * step };
-      if (!this.map.contains(pos.x, pos.y) || this.map.blocksArrow(pos.x, pos.y)) return { end: pos, victim: null };
+      if (!this.world.onGround(pos.x, pos.y) || this.world.blocksArrow(pos.x, pos.y)) return { end: pos, victim: null };
       for (const c of this.characters) {
         if (!this.canHit(from, c, true)) continue;
         if (Math.hypot(c.pos.x - pos.x, c.pos.y - pos.y) <= c.radius + 0.12 + this.slack(from)) return { end: pos, victim: c };
@@ -2395,7 +2040,7 @@ export class Game implements World {
     if (c === this.player) {
       this.practise("toughness", dmg / 4);
       if (this.hero.shielded) this.practise("shield", raw / 3 + (blocked ? 1 : 0));
-      if (this.work) this.stopWork();
+      if (this.trades.work) this.trades.stopWork();
     }
     if (blocked) this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text: "Blocked", color: "#a9c4d8", t: 0, big: false });
 
@@ -2448,7 +2093,7 @@ export class Game implements World {
       const b = edge.burst;
       const color = b.kind === "fire" ? "#ff9a3c" : b.kind === "frost" ? "#9fe3f2" : b.kind === "shock" ? "#fff2a0" : "#e0d0b0";
       this.bursts.push({ pos: { ...c.pos }, radius: b.radius, height: 0.6, color, t: 0, life: 0.45 });
-      this.burnWebs(c.pos, b.radius, b.kind);
+      this.living.burnWebs(c.pos, b.radius, b.kind);
       const share = Math.max(1, Math.round(dmg * b.share));
       for (const o of near(b.radius)) this.hit(att, o, { damage: [share, share], knockback: 2, kind: b.kind, magic: true, splash: true });
     }
@@ -2523,7 +2168,7 @@ export class Game implements World {
 
   /** Whether gear lets `c` shrug off an ailment, or being seized (`grab`: a tongue, a web, a
    *  root). Says so over them if it does. */
-  private shrugs(c: Character, what: Ailment | "grab"): boolean {
+  shrugs(c: Character, what: Ailment | "grab"): boolean {
     const ward = this.kitOf(c)?.charm.ward;
     const w = Math.max(ward?.[what] ?? 0, what === "root" ? (ward?.grab ?? 0) : 0);
     if (!w || this.rng() >= w) return false;
@@ -2560,7 +2205,7 @@ export class Game implements World {
     c.hp = Math.max(0, c.hp - damage);
     c.sinceCombat = 0;
     this.floaters.push({ pos: { ...c.pos }, text: `${damage}`, color: AILMENTS[ailment].tint, t: 0, big: false });
-    if (c === this.player && this.work) this.stopWork();
+    if (c === this.player && this.trades.work) this.trades.stopWork();
     if (c.hp > 0) return;
     c.die();
     this.fallen(c, from);
@@ -2577,7 +2222,7 @@ export class Game implements World {
         travel -= step;
         const was = arrow.pos;
         arrow.pos = { x: arrow.pos.x + arrow.dir.x * step, y: arrow.pos.y + arrow.dir.y * step };
-        if (!this.map.contains(arrow.pos.x, arrow.pos.y) || this.map.blocksArrow(arrow.pos.x, arrow.pos.y)) {
+        if (!this.world.onGround(arrow.pos.x, arrow.pos.y) || this.world.blocksArrow(arrow.pos.x, arrow.pos.y)) {
           this.arrowFell(arrow, was);
           return false;
         }
@@ -2606,8 +2251,8 @@ export class Game implements World {
    *  ran out of flight): found again lying there, or lost (in water, or broken). One lying by
    *  others of its kind joins their pile. */
   private arrowFell(arrow: Arrow, at: Vec2): void {
-    if (!arrow.ammo || this.rng() >= ARROW_FOUND || !this.map.contains(at.x, at.y)) return;
-    const c = this.map.nearestClear(at, 0.15);
+    if (!arrow.ammo || this.rng() >= ARROW_FOUND || !this.world.onGround(at.x, at.y)) return;
+    const c = this.world.nearestClear(at, 0.15);
     if (Math.hypot(c.x - at.x, c.y - at.y) > 1 || this.waterDepth(c) > 0) return;
     const near = this.piles.find((p) => p.id === arrow.ammo && Math.hypot(p.pos.x - c.x, p.pos.y - c.y) < ARROW_GATHER);
     if (near) near.qty++;
@@ -2634,7 +2279,7 @@ export class Game implements World {
     }
     if (this.transition) {
       this.transition.t += dt;
-      if (this.transition.phase === "in" && this.transition.t >= FADE) this.transition = null;
+      if (this.transition.phase === "in" && this.transition.t >= this.transition.fade) this.transition = null;
       this.input.endFrame();
       return;
     }
@@ -2664,17 +2309,17 @@ export class Game implements World {
     this.people.clock += (24 * dt) / DAY_SECONDS;
     if ((this.clockSaveTimer -= dt) <= 0) {
       this.clockSaveTimer = CLOCK_SAVE_EVERY;
-      this.noteWild();
+      this.living.noteAll();
       this.people.save();
     }
-    if ((this.dayTimer -= dt) <= 0) {
-      this.dayTimer = DAY_TICK;
-      this.keepDays();
-      this.tendHorses();
+    if ((this.living.dayTimer -= dt) <= 0) {
+      this.living.dayTimer = DAY_TICK;
+      this.living.keepDays();
+      this.living.tendHorses();
     }
-    if ((this.regrowTimer -= dt) <= 0) {
-      this.regrowTimer = 2;
-      this.regrow();
+    if ((this.trades.regrowTimer -= dt) <= 0) {
+      this.trades.regrowTimer = 2;
+      this.trades.regrow();
     }
     this.updatePlayer(dt);
     this.people.journal.tick(dt);
@@ -2706,15 +2351,15 @@ export class Game implements World {
       this.pendingUse = null;
       this.pendingPickup = null;
       this.pendingPlace = null;
-      this.pendingWork = null;
+      this.trades.pendingWork = null;
       this.mountTarget = null;
     }
     this.wild.hour = hourOf(this.people.clock);
     this.wild.lit = this.wisp > 0 || !!this.hero.charm.light;
     this.wildList = this.npcs.filter((n) => !n.who && !n.summoned && n.c.alive && !n.c.hidden).map((n) => ({ c: n.c, brain: n.brain }));
-    for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain ? this.quarry(n.c) : this.player, this.map);
-    this.watchAmbushes();
-    this.updateWebs(dt);
+    for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain ? this.quarry(n.c) : this.player, this.world);
+    this.living.watchAmbushes();
+    this.living.updateWebs(dt);
     // Sleepers lie still: only their fade-in goes on (they may have just been put to bed).
     for (const c of this.characters) {
       if (this.asleep(c)) c.age += dt;
@@ -2731,13 +2376,15 @@ export class Game implements World {
     this.party.update(dt);
     this.memberWantsWord();
     this.separateBodies();
-    this.respawnNpcs();
-    this.keepCarcasses(dt);
-    this.checkExit();
+    this.living.respawnNpcs();
+    this.trades.keepCarcasses(dt);
+    this.stream(dt);
+    this.checkCrossing();
+    this.living.tendLingering();
     this.checkDoor();
     // A chest closes when the player walks away from it (or leaves the map).
     const open = this.openChest;
-    if (open && (!this.props.includes(open.prop)
+    if (open && (!this.regionOfProp(open.prop).standing.includes(open.prop)
       || Math.hypot(open.prop.pos.x - this.player.pos.x, open.prop.pos.y - this.player.pos.y) > USE_REACH + 1.5)) {
       this.shutChest();
     }
@@ -2842,7 +2489,7 @@ export class Game implements World {
     const inp = this.input;
     p.moveDir = { x: 0, y: 0 };
     // A melee swing out of a run carries the player on into it; a bow is loosed standing.
-    p.momentum = this.hero.shoots || this.work ? 0 : 1;
+    p.momentum = this.hero.shoots || this.trades.work ? 0 : 1;
     this.hovered = this.pick(inp.mouseX, inp.mouseY);
 
     if (!p.alive && p.mount) this.dismount();  // thrown: the horse stands there
@@ -2874,7 +2521,7 @@ export class Game implements World {
     const talker = this.hovered && this.npcOf(this.hovered)?.who;
     this.hoveredPile = this.hovered ? null : this.pickPile(inp.mouseX, inp.mouseY);
     const door = this.hovered || this.hoveredPile || usable ? null : this.pickDoor(inp.mouseX, inp.mouseY);
-    const job = this.hovered || this.hoveredPile || door ? null : this.jobAt(inp.mouseX, inp.mouseY);
+    const job = this.hovered || this.hoveredPile || door ? null : this.trades.jobAt(inp.mouseX, inp.mouseY);
     this.canvas.style.cursor = (usable && !this.hovered) || talker || this.hoveredPile || door || (job && typeof job !== "string") ? "pointer" : "";
 
     // The hotbar's keys (in a conversation, or with a shop or gift window open, the numbers
@@ -2967,28 +2614,28 @@ export class Game implements World {
       this.pendingUse = null;
       this.playerPath = null;
     }
-    if (this.pendingWork && this.inReach(this.pendingWork)) {
-      const job = this.pendingWork;
-      this.pendingWork = null;
+    if (this.trades.pendingWork && this.trades.inReach(this.trades.pendingWork)) {
+      const job = this.trades.pendingWork;
+      this.trades.pendingWork = null;
       this.playerPath = null;
-      this.startWork(job);
+      this.trades.startWork(job);
     }
     // At work, the player stays put; moving, a click or an attack stops it, then does what it
     // would have. Fishing, Space or a left click on the water (or by the float) strikes.
-    if (this.work) {
+    if (this.trades.work) {
       const moved = inp.down("KeyD", "ArrowRight", "KeyA", "ArrowLeft", "KeyS", "ArrowDown", "KeyW", "ArrowUp");
-      const job = this.work;
+      const job = this.trades.work;
       if (!moved && job.kind === "fish" && job.cast) {
-        const click = inp.clicks.find((c) => c.button === 0 && this.strikesLine(job, c.x, c.y));
+        const click = inp.clicks.find((c) => c.button === 0 && this.trades.strikesLine(job, c.x, c.y));
         if (click || inp.hit("Space", "KeyJ")) {
-          inp.clicks = inp.clicks.filter((c) => !(c.button === 0 && this.strikesLine(job, c.x, c.y)));
-          this.strike(job, click && this.castSpot(click.x, click.y));
-          if (!this.work) return;  // the bag is full: fishing stopped, and the key is spent
+          inp.clicks = inp.clicks.filter((c) => !(c.button === 0 && this.trades.strikesLine(job, c.x, c.y)));
+          this.trades.strike(job, click && this.trades.castSpot(click.x, click.y));
+          if (!this.trades.work) return;  // the bag is full: fishing stopped, and the key is spent
         }
       }
-      if (moved || inp.clicks.length || inp.hit("KeyF", "Tab") || (this.work?.kind !== "fish" && inp.hit("Space", "KeyJ"))) this.stopWork();
+      if (moved || inp.clicks.length || inp.hit("KeyF", "Tab") || (this.trades.work?.kind !== "fish" && inp.hit("Space", "KeyJ"))) this.trades.stopWork();
       else {
-        this.updateWork(dt);
+        this.trades.updateWork(dt);
         return;
       }
     }
@@ -3006,10 +2653,10 @@ export class Game implements World {
         const pile = target || person?.who ? null : this.pickPile(click.x, click.y);
         const use = target || pile ? null : this.pickUsable(click.x, click.y);
         const door = target || person?.who || use || pile ? null : this.pickDoor(click.x, click.y);
-        const job = target || person?.who || use || pile || door ? null : this.jobAt(click.x, click.y);
+        const job = target || person?.who || use || pile || door ? null : this.trades.jobAt(click.x, click.y);
         this.pendingUse = null;
         this.pendingPickup = null;
-        this.pendingWork = null;
+        this.trades.pendingWork = null;
         this.talkTarget = null;
         const horse = picked && !p.mount ? this.npcOf(picked) : null;
         this.mountTarget = null;
@@ -3028,17 +2675,17 @@ export class Game implements World {
           if (Math.hypot(pile.pos.x - p.pos.x, pile.pos.y - p.pos.y) < PICKUP_REACH) this.pickUp(pile);
           else {
             this.pendingPickup = pile;
-            this.moveTo(this.map.nearestClear(pile.pos, p.radius), true);
+            this.moveTo(this.world.nearestClear(pile.pos, p.radius), true);
           }
         } else if (typeof job === "string") {
           this.attackTarget = null;
           this.floaters.push({ pos: { ...p.pos }, text: job, color: "#e8e0c8", t: 0, big: false });
         } else if (job) {
           this.attackTarget = null;
-          if (this.inReach(job)) this.startWork(job);
+          if (this.trades.inReach(job)) this.trades.startWork(job);
           else {
-            this.pendingWork = job;
-            this.moveTo(this.workStand(job), true);
+            this.trades.pendingWork = job;
+            this.moveTo(this.trades.workStand(job), true);
           }
         } else if (person?.bed) {
           // Asleep: near enough, they mumble; otherwise the player only learns they sleep.
@@ -3056,7 +2703,7 @@ export class Game implements World {
           if (Math.hypot(use.pos.x - p.pos.x, use.pos.y - p.pos.y) < USE_REACH) this.useProp(use);
           else {
             this.pendingUse = use;
-            this.moveTo(this.map.nearestClear(use.pos, p.radius), true);
+            this.moveTo(this.world.nearestClear(use.pos, p.radius), true);
           }
         } else if (target) {
           this.attackTarget = target;
@@ -3066,7 +2713,7 @@ export class Game implements World {
           // A door: walk onto its door point and through (even the one just come in by).
           this.attackTarget = null;
           this.doorLock = false;
-          this.moveTo(this.map.nearestClear({ x: door.x, y: door.y }, p.radius), true);
+          this.moveTo(this.world.nearestClear({ x: door.x, y: door.y }, p.radius), true);
         } else {
           this.attackTarget = null;
           this.moveTo(w, true);
@@ -3078,7 +2725,7 @@ export class Game implements World {
         // With a bow, shoot at the creature or the spot from where the player stands.
         this.pendingUse = null;
         this.pendingPickup = null;
-        this.pendingWork = null;
+        this.trades.pendingWork = null;
         this.talkTarget = null;
         const picked = this.pick(click.x, click.y);
         const target = picked && picked.faction !== "player" ? picked : null;
@@ -3103,7 +2750,7 @@ export class Game implements World {
             p.tryAttack({ x: w.x - p.pos.x, y: w.y - p.pos.y });
           } else {
             this.moveTo(w, true);
-            this.attackOnArrival = this.map.contains(w.x, w.y) && !!this.playerPath;
+            this.attackOnArrival = this.world.onGround(w.x, w.y) && !!this.playerPath;
           }
         }
       }
@@ -3159,9 +2806,9 @@ export class Game implements World {
           this.repath -= dt;
           if (this.repath <= 0 || !this.playerPath) {
             this.repath = 0.3;
-            this.playerPath = this.map.lineClear(p.pos, t.pos, p.radius)
+            this.playerPath = this.world.lineClear(p.pos, t.pos, p.radius)
               ? [{ ...t.pos }]
-              : this.map.findPath(p.pos, t.pos, p.radius);
+              : this.world.findPath(p.pos, t.pos, p.radius);
           }
           this.followPlayerPath();
         }
@@ -3172,7 +2819,7 @@ export class Game implements World {
       this.repath -= dt;
       if (this.repath <= 0 || !this.playerPath) {
         this.repath = 0.3;
-        this.playerPath = this.map.lineClear(p.pos, t.pos, p.radius) ? [{ ...t.pos }] : this.map.findPath(p.pos, t.pos, p.radius);
+        this.playerPath = this.world.lineClear(p.pos, t.pos, p.radius) ? [{ ...t.pos }] : this.world.findPath(p.pos, t.pos, p.radius);
       }
       this.followPlayerPath();
     } else if (this.talkTarget) {
@@ -3182,7 +2829,7 @@ export class Game implements World {
         this.repath = 0.3;
         // No way round to them (shut in behind a counter): straight at them, up to the
         // counter, which is near enough to talk across.
-        this.playerPath = this.map.lineClear(p.pos, t.pos, p.radius) ? [{ ...t.pos }] : this.map.findPath(p.pos, t.pos, p.radius) ?? [{ ...t.pos }];
+        this.playerPath = this.world.lineClear(p.pos, t.pos, p.radius) ? [{ ...t.pos }] : this.world.findPath(p.pos, t.pos, p.radius) ?? [{ ...t.pos }];
       }
       this.followPlayerPath();
     } else if (this.playerPath) {
@@ -3195,6 +2842,25 @@ export class Game implements World {
   private npcOf(c: Character): Npc | undefined {
     return this.npcs.find((n) => n.c === c);
   }
+
+  /** A region's doors that light up at night: a building's (not a cave mouth's). */
+  private litDoorsOf(region: Region): Vec2[] {
+    let lit = this.litDoors.get(region);
+    if (!lit) {
+      const buildings = region.standing.filter((p) => p.asset.meta.structure);
+      lit = region.data.interior ? [] : region.doors
+        .filter((d) => buildings.some((b) => {
+          const [fw, fh] = b.asset.meta.structure!.footprint;
+          return Math.hypot(d.x - b.pos.x, d.y - b.pos.y) < Math.max(fw, fh) / 2 + 1.5;
+        }))
+        .map((d) => ({ x: d.x - d.inX * 0.4, y: d.y - d.inY * 0.4 }));
+      this.litDoors.set(region, lit);
+    }
+    return lit;
+  }
+
+
+
 
   /** Starts a conversation with someone; `from` begins it at that node (they started it). */
   private startTalk(npc: Npc, from?: string): void {
@@ -3265,7 +2931,7 @@ export class Game implements World {
     this.attackTarget = null;
     this.attackOnArrival = false;
     this.aiming = null;
-    if (this.work) this.stopWork();
+    if (this.trades.work) this.trades.stopWork();
     if (this.openChest) this.shutChest();
     this.note({ text: `${npc.who!.def.name} wants a word`, color: "#ecd27a", big: true });
     this.startTalk(npc, node);
@@ -3360,7 +3026,7 @@ export class Game implements World {
     if (listens(brain) && brain.listening) brain.listening.speaking = speakTime(t.talk.text);
   }
 
-  private endTalk(): void {
+  endTalk(): void {
     const t = this.talking;
     this.shopWindow.hide();
     this.bankWindow.hide();
@@ -3408,7 +3074,7 @@ export class Game implements World {
     for (const n of this.npcs) {
       if (!n.who || !n.c.alive || this.party.has(n.who.id) || this.asleep(n.c)) continue;
       if (Math.hypot(n.c.pos.x - c.pos.x, n.c.pos.y - c.pos.y) > STOCK_WITNESS) continue;
-      if (!this.map.lineClear(n.c.pos, c.pos, 0.05)) continue;
+      if (!this.world.lineClear(n.c.pos, c.pos, 0.05)) continue;
       people.sway(people.memory(n.who.id, n.who.def), STOCK_OPINION);
       saw.push(n.who.def.name);
     }
@@ -3421,23 +3087,17 @@ export class Game implements World {
   private moveTo(w: Vec2, showMarker: boolean): void {
     const p = this.player;
     if (showMarker) this.stuckRetried = false;
-    const size = this.map.size;
-    if (!this.map.contains(w.x, w.y)) {
-      // Past the edge: through the nearest opening to the next map if that edge has one,
-      // otherwise to the edge itself.
-      const out = this.exitRoute(w);
-      if (out) {
-        this.playerPath = out;
-        if (showMarker) this.marker = { pos: out[out.length - 1], t: 0 };
-        return;
-      }
-      w = { x: Math.min(size - 0.5, Math.max(0.5, w.x)), y: Math.min(size - 0.5, Math.max(0.5, w.y)) };
+    const size = this.region.size;
+    if (!this.world.onGround(w.x, w.y)) {
+      // Past placed ground (the sea past the world's rim): to the edge of this map.
+      const l = this.region.toLocal(w);
+      w = this.region.toWorld({ x: Math.min(size - 0.5, Math.max(0.5, l.x)), y: Math.min(size - 0.5, Math.max(0.5, l.y)) });
     }
-    if (this.map.lineClear(p.pos, w, p.radius)) this.playerPath = [w];
+    if (this.world.lineClear(p.pos, w, p.radius)) this.playerPath = [w];
     else {
       // Round whatever is in the way; but a way round far longer than the straight line (the
       // far side of a river with no bridge near, the inside of a walled yard) is not taken.
-      const path = this.map.findPath(p.pos, w, p.radius);
+      const path = this.world.findPath(p.pos, w, p.radius);
       const end = path?.[path.length - 1];
       let walk = 0;
       let at = p.pos;
@@ -3454,42 +3114,6 @@ export class Game implements World {
       this.playerPath = path;
     }
     if (showMarker && this.playerPath) this.marker = { pos: this.playerPath[this.playerPath.length - 1], t: 0 };
-  }
-
-  /**
-   * A path out through an open edge toward a point beyond it: to the inside of the nearest
-   * gap on the edge the point lies furthest past, then a step out past the edge, which loads
-   * the next map. Null when that edge has no way through or the gap cannot be reached.
-   */
-  private exitRoute(w: Vec2): Vec2[] | null {
-    const p = this.player;
-    const size = this.map.size;
-    let edge: Edge | null = null;
-    let deepest = 0;
-    for (const e of EDGES) {
-      const { inward } = edgeCoords(e, w.x, w.y, size);
-      if (inward < deepest) {
-        deepest = inward;
-        edge = e;
-      }
-    }
-    const info = edge && this.map.data.edges[edge];
-    if (!edge || !info?.neighbours.length || !info.gaps.length) return null;
-    const along = edgeCoords(edge, w.x, w.y, size).along;
-    const margin = p.radius + 0.4;
-    let best: number | null = null;
-    for (const [a, b] of info.gaps) {
-      if (b - a < margin * 2) continue;
-      const at = Math.min(b - margin, Math.max(a + margin, along));
-      if (best === null || Math.abs(at - along) < Math.abs(best - along)) best = at;
-    }
-    if (best === null) return null;
-    const [ix, iy] = fromEdge(edge, 1, best, size);
-    const [ox, oy] = fromEdge(edge, -1.2, best, size);
-    const inside = { x: ix, y: iy };
-    const path = this.map.lineClear(p.pos, inside, p.radius) ? [inside] : this.map.findPath(p.pos, inside, p.radius);
-    if (!path) return null;
-    return [...path, { x: ox, y: oy }];
   }
 
   private followPlayerPath(): void {
@@ -3565,67 +3189,16 @@ export class Game implements World {
     }
   }
 
-  /** Wild creatures come back a game day after they were killed (RESPAWN_HOURS): the dead
-   *  are noted (People.wild), their bodies cleared once faded, and they return out of the
-   *  player's sight once the day is up. */
-  private respawnNpcs(): void {
-    const wild = (this.people.wild[this.map.data.id] ??= {});
-    this.npcs = this.npcs.filter((n) => {
-      if (n.c.alive || n.who || !n.slot) return true;
-      const rec = (wild[n.slot] ??= {});
-      if (rec.dead === undefined) {
-        rec.dead = this.people.clock;
-        delete rec.hp;
-        delete rec.at;
-      }
-      if (n.c.opacity > 0) return true;  // the body still lies there
-      this.brains.delete(n.c);
-      this.unborn.push({ key: n.key, home: n.home, variant: n.variant, keep: n.keep, hours: n.hours, den: n.den, pack: n.pack, lair: n.lair, slot: n.slot, due: rec.dead + respawnHours(n.key) });
-      return false;
-    });
-    this.unborn = this.unborn.filter((u) => {
-      if (this.people.clock < u.due) return true;
-      const toPlayer = Math.hypot(u.home.x - this.player.pos.x, u.home.y - this.player.pos.y);
-      // Don't pop in near the player, unless it is quick to come back (a leech, sunk in its pool).
-      if (toPlayer < 14 && !DEFS[u.key]?.respawn) return true;
-      delete wild[u.slot];
-      const fresh = this.makeNpc(u.key, u.home, u.variant);
-      fresh.keep = u.keep;
-      fresh.hours = u.hours;
-      fresh.den = u.den;
-      fresh.pack = u.pack;
-      fresh.lair = u.lair;
-      fresh.slot = u.slot;
-      this.wildHabits(fresh);
-      this.npcs.push(fresh);
-      return false;
-    });
-  }
 
-  /** Notes this map's dead and hurt wild creatures in People.wild (so they stay so when the
-   *  player comes back, or loads a save), and forgets the whole ones. */
-  private noteWild(): void {
-    if (!this.map) return;
-    const wild = (this.people.wild[this.map.data.id] ??= {});
-    for (const n of this.npcs) {
-      if (!n.slot || n.who) continue;
-      if (!n.c.alive) {
-        wild[n.slot] = { dead: wild[n.slot]?.dead ?? this.people.clock };
-      } else if (n.c.hp < n.c.maxHp) wild[n.slot] = { hp: n.c.hp, at: this.people.clock };
-      else delete wild[n.slot];
-    }
-    if (!Object.keys(wild).length) delete this.people.wild[this.map.data.id];
-    this.noteHorses();
-  }
 
   // ------------------------------------------------------------ transforms
 
-  private get scale(): number {
+  get scale(): number {
     return ZOOMS[this.zoomIndex] * this.dpr;
   }
 
   /** Camera position in zoom-1 screen space, snapped so pixels stay crisp. */
-  private camScreen(): Vec2 {
+  camScreen(): Vec2 {
     const s = worldToScreen(this.cam.x, this.cam.y);
     const sc = this.scale;
     let x = Math.round(s.x * sc) / sc;
@@ -3638,7 +3211,7 @@ export class Game implements World {
     return { x, y };
   }
 
-  private toCanvas(wx: number, wy: number, cam: Vec2): Vec2 {
+  toCanvas(wx: number, wy: number, cam: Vec2): Vec2 {
     const s = worldToScreen(wx, wy);
     return {
       x: (s.x - cam.x) * this.scale + this.canvas.width / 2,
@@ -3646,11 +3219,18 @@ export class Game implements World {
     };
   }
 
-  private mouseToWorld(cssX: number, cssY: number): Vec2 {
+  mouseToWorld(cssX: number, cssY: number): Vec2 {
+    const c = this.cursorScreen(cssX, cssY);
+    return screenToWorld(c.x, c.y);
+  }
+
+  /** The world screen pixel (zoom 1) under a point of the page (CSS pixels). */
+  cursorScreen(cssX: number, cssY: number): Vec2 {
     const cam = this.camScreen();
-    const sx = (cssX * this.dpr - this.canvas.width / 2) / this.scale + cam.x;
-    const sy = (cssY * this.dpr - this.canvas.height / 2) / this.scale + cam.y;
-    return screenToWorld(sx, sy);
+    return {
+      x: (cssX * this.dpr - this.canvas.width / 2) / this.scale + cam.x,
+      y: (cssY * this.dpr - this.canvas.height / 2) / this.scale + cam.y,
+    };
   }
 
   /** The front-most living NPC whose sprite is under the cursor. */
@@ -3697,7 +3277,7 @@ export class Game implements World {
     this.drawWaterOverlays(cam);
     this.drawDoorways(cam);
     this.drawScorches(cam);
-    this.drawWebs(cam);
+    this.living.drawWebs(cam);
     if (this.debug) this.drawDebug(cam);
     this.drawMarker(cam);
     this.drawPiles(cam);
@@ -3802,7 +3382,7 @@ export class Game implements World {
     this.drawSmoke(cam);
     this.drawLight(cam);
     this.drawOverheadBars(cam);
-    this.drawWork(cam);
+    this.trades.drawWork(cam);
     this.drawBarks(cam);
     this.drawArrows(cam);
     this.drawTongues(cam);
@@ -3849,7 +3429,8 @@ export class Game implements World {
     const player = worldToScreen(this.player.pos.x, this.player.pos.y);
     const playerDepth = this.player.pos.x + this.player.pos.y;
     const out: Prop[] = [];
-    for (const prop of this.props) {
+    // Every placed region's: a neighbour's trees stand past the edge.
+    for (const region of this.world.regions) for (const prop of region.standing) {
       const v = prop.variant;
       const at = worldToScreen(prop.pos.x, prop.pos.y);
       const left = at.x - v.anchor[0] - cam.x;
@@ -3874,7 +3455,7 @@ export class Game implements World {
    * seam shows (cutting the sprite into strips left faint lines where scaled or smoothed
    * strip edges met).
    */
-  private drawProp(prop: Prop, cam: Vec2, slice?: Slice): void {
+  drawProp(prop: Prop, cam: Vec2, slice?: Slice): void {
     const ctx = this.ctx;
     const s = this.scale;
     const v = prop.variant;
@@ -3915,8 +3496,8 @@ export class Game implements World {
     const s = this.scale;
     // Outside, a door point stands a step in front of the door (its in-direction points in);
     // inside, it is on the room's edge (pointing out), so the glow sits a little inside.
-    const shift = this.map.data.interior ? -0.3 : 0.15;
-    for (const d of this.map.data.doors) {
+    const shift = this.region.data.interior ? -0.3 : 0.15;
+    for (const d of this.world.regions.flatMap((r) => r.doors)) {
       const p = this.toCanvas(d.x + d.inX * shift, d.y + d.inY * shift, cam);
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 2.2);
       const rx = HALF_W * s * 0.95;
@@ -3940,8 +3521,8 @@ export class Game implements World {
   private wadeDepth(c: Character): number {
     const { x, y } = c.pos;
     // A rider's horse wades, not drawn sunk (the horse is tall enough for any ford).
-    if (c.flying || c.mount || c.def.floats || !this.map.contains(x, y) || this.map.onDeck(x, y)) return 0;
-    const d = this.map.depthAt(x, y);
+    if (c.flying || c.mount || c.def.floats || !this.world.onGround(x, y) || this.world.onDeck(x, y)) return 0;
+    const d = this.world.depthAt(x, y);
     return d > 0.04 ? d : 0;
   }
 
@@ -3969,12 +3550,13 @@ export class Game implements World {
     let hidden = this.deckSpots.get(spots);
     if (hidden) return hidden;
     hidden = new Uint8Array(Math.ceil(spots.length / SPOT_STRIDE));
-    const decks = this.map.data.decks;
-    if (decks.length) {
-      for (let k = 0; k < spots.length; k += SPOT_STRIDE) {
-        const w = screenToWorld(spots[k], spots[k + 1]);
-        if (decks.some((d) => deckDistance(d, w.x, w.y) <= DECK_SPOT_MARGIN)) hidden[k / SPOT_STRIDE] = 1;
-      }
+    for (let k = 0; k < spots.length; k += SPOT_STRIDE) {
+      const at = screenToWorld(spots[k], spots[k + 1]);
+      const region = this.world.regionAt(at.x, at.y) ?? this.region;
+      const decks = region.data.decks;
+      if (!decks.length) continue;
+      const w = region.toLocal(at);
+      if (decks.some((d) => deckDistance(d, w.x, w.y) <= DECK_SPOT_MARGIN)) hidden[k / SPOT_STRIDE] = 1;
     }
     this.deckSpots.set(spots, hidden);
     return hidden;
@@ -4141,7 +3723,7 @@ export class Game implements World {
       const a = this.rng() * Math.PI * 2;
       const r = DROP_RANGE[0] + this.rng() * (DROP_RANGE[1] - DROP_RANGE[0]);
       const q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
-      const c = this.map.nearestClear(q, 0.15);
+      const c = this.world.nearestClear(q, 0.15);
       if (Math.hypot(c.x - q.x, c.y - q.y) > 0.01 || this.waterDepth(c) > 0) continue;
       if (this.piles.some((o) => Math.hypot(o.pos.x - c.x, o.pos.y - c.y) < 0.45) && i < 16) continue;
       pos = c;
@@ -4152,13 +3734,19 @@ export class Game implements World {
     return { text: `Dropped ${stack.qty > 1 ? `${stack.qty} ` : ""}${ITEMS[stack.id].name}` };
   }
 
-  /** Picks up a pile, as much of it as the bag holds. */
+  /** The piles on every placed map (only the room's indoors), with the list each is in. */
+  private placedPiles(): Pile[] {
+    return this.world.regions.flatMap((r) => this.chests.pilesOn(r.id));
+  }
+
+  /** Picks up a pile, on this map or across a seam, as much of it as the bag holds. */
   private pickUp(pile: Pile): void {
-    if (!this.piles.includes(pile)) return;
+    const list = this.world.regions.map((r) => this.chests.pilesOn(r.id)).find((l) => l.includes(pile));
+    if (!list) return;
     const n = this.hero.add(pile.id, pile.qty);
     if (n) this.note({ text: `${n > 1 ? `${n} ` : ""}${ITEMS[pile.id].name}`, color: "#ecd27a" });
     pile.qty -= n;
-    if (pile.qty <= 0) this.piles.splice(this.piles.indexOf(pile), 1);
+    if (pile.qty <= 0) list.splice(list.indexOf(pile), 1);
     else this.note({ text: "Bag is full", color: "#ff7a64" });
     this.chests.save();
     if (n) this.syncHero();
@@ -4183,7 +3771,7 @@ export class Game implements World {
 
   /** Can the player move this chest? Only their own, at home. */
   movable(prop: Prop): boolean {
-    return isChest(prop) && this.map.data.id === HOME_BED.map;
+    return isChest(prop) && this.regionOfProp(prop).id === HOME_BED.map;
   }
 
   /** Starts moving the open chest (one of the player's own): it shuts, and is lifted until it
@@ -4194,7 +3782,7 @@ export class Game implements World {
     const prop = open.prop;
     this.cancelPlacing();
     this.closeBook();
-    lift(this.map, prop);
+    lift(this.region, prop);
     this.placing = { kind: "chest", prop, yaw: prop.variant.yaw };
     this.note({ text: "Click where the chest goes · R turns it · right-click to leave it", color: "#e8e0c8" });
   }
@@ -4204,25 +3792,25 @@ export class Game implements World {
     const pl = this.placing;
     this.placing = null;
     this.pendingPlace = null;
-    if (pl?.kind === "chest" && this.props.includes(pl.prop)) setDown(this.map, pl.prop, pl.prop.pos);
+    if (pl?.kind === "chest" && this.region.standing.includes(pl.prop)) setDown(this.region, pl.prop, pl.prop.pos);
   }
 
   /** Whether the thing being set down could go at a spot. */
   private placeFits(at: Vec2): boolean {
     const pl = this.placing;
-    if (!pl || !this.map.contains(at.x, at.y) || this.waterDepth(at) > 0) return false;
-    if (pl.kind === "item") return this.map.isClear(at.x, at.y, 0.12);
+    if (!pl || !this.world.contains(at.x, at.y) || this.waterDepth(at) > 0) return false;
+    if (pl.kind === "item") return this.world.isClear(at.x, at.y, 0.12);
     // A chest: clear under its whole box, off the player, and not in a doorway.
     const box = pl.prop.asset.meta.collision_box ?? [0.6, 0.6];
     for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const o = yawOffset((u * box[0]) / 2, (v * box[1]) / 2, pl.yaw);
       const x = at.x + o.x;
       const y = at.y + o.y;
-      if (!this.map.contains(x, y) || !this.map.isClear(x, y, 0.04)) return false;
+      if (!this.world.contains(x, y) || !this.world.isClear(x, y, 0.04)) return false;
     }
     const p = this.player.pos;
     if (Math.hypot(p.x - at.x, p.y - at.y) < this.player.radius + Math.max(...box) / 2) return false;
-    return !this.map.data.doors.some((d) => Math.hypot(d.x - at.x, d.y - at.y) < 1.2);
+    return !this.region.doors.some((d) => Math.hypot(d.x - at.x, d.y - at.y) < 1.2);
   }
 
   /** Sets the thing down at a spot, or walks there first if it is out of reach. */
@@ -4238,7 +3826,7 @@ export class Game implements World {
       // Walk up to it: to the spot itself for a thing, beside it for a chest.
       const d = Math.hypot(p.x - at.x, p.y - at.y);
       const stand = pl.kind === "chest" ? { x: at.x + ((p.x - at.x) / d) * 1.1, y: at.y + ((p.y - at.y) / d) * 1.1 } : at;
-      this.moveTo(this.map.nearestClear(stand, this.player.radius), true);
+      this.moveTo(this.world.nearestClear(stand, this.player.radius), true);
       this.pendingPlace = { ...at };
       return;
     }
@@ -4246,9 +3834,9 @@ export class Game implements World {
     if (pl.kind === "chest") {
       const from = { ...pl.prop.pos };
       const before = pl.prop.variant;
-      setDown(this.map, pl.prop, at, pl.yaw);
+      setDown(this.region, pl.prop, at, pl.yaw);
       this.terrain.refresh(pl.prop, before, from);
-      this.chests.move(this.map.data.id, pl.prop.id!, { x: at.x, y: at.y, yaw: pl.yaw });
+      this.chests.move(this.region.data.id, pl.prop.id!, { x: at.x, y: at.y, yaw: pl.yaw });
       this.chests.save();
       return;
     }
@@ -4306,7 +3894,7 @@ export class Game implements World {
     const size = PILE_SIZE * this.scale;
     let best: Pile | null = null;
     let near = Math.max(size * 0.75, 8 * this.dpr);
-    for (const pile of this.piles) {
+    for (const pile of this.placedPiles()) {
       const at = this.toCanvas(pile.pos.x, pile.pos.y, cam);
       const d = Math.hypot(mx - at.x, my - (at.y - size * 0.4));
       if (d < near) {
@@ -4334,12 +3922,14 @@ export class Game implements World {
   /** Piles on the ground: each its item's icon on a small shadow, the one under the pointer
    *  brighter and named. */
   private drawPiles(cam: Vec2): void {
-    if (!this.piles.length) return;
+    // The piles of every map placed: those lying across a seam are seen and can be picked up.
+    const all = this.placedPiles();
+    if (!all.length) return;
     const ctx = this.ctx;
     const s = this.scale;
     const d = this.dpr;
     const size = PILE_SIZE * s;
-    const sorted = [...this.piles].sort((a, b) => a.pos.x + a.pos.y - (b.pos.x + b.pos.y));
+    const sorted = [...all].sort((a, b) => a.pos.x + a.pos.y - (b.pos.x + b.pos.y));
     for (const pile of sorted) {
       const at = this.toCanvas(pile.pos.x, pile.pos.y, cam);
       if (at.x < -size || at.y < -size || at.x > this.canvas.width + size || at.y > this.canvas.height + size) continue;
@@ -4384,9 +3974,14 @@ export class Game implements World {
     ctx.lineWidth = 1;
     // Water tiles.
     ctx.strokeStyle = "rgba(255,255,255,0.12)";
-    for (let ty = 0; ty < this.map.size; ty++) {
-      for (let tx = 0; tx < this.map.size; tx++) {
-        if (this.map.tileAt(tx, ty) !== 1) continue;
+    const region = this.region;
+    const ox = region.origin.x;
+    const oy = region.origin.y;
+    for (let ly = 0; ly < region.size; ly++) {
+      for (let lx = 0; lx < region.size; lx++) {
+        const tx = lx + ox;
+        const ty = ly + oy;
+        if (this.world.tileAt(tx, ty) !== 1) continue;
         const a = this.toCanvas(tx, ty, cam);
         const b = this.toCanvas(tx + 1, ty, cam);
         const c = this.toCanvas(tx + 1, ty + 1, cam);
@@ -4412,11 +4007,12 @@ export class Game implements World {
       }
       ctx.stroke();
     };
-    for (let ty = 0; ty < this.map.size; ty++) {
-      for (let tx = 0; tx < this.map.size; tx++) {
-        for (const o of this.map.blockersIn(tx, ty)) {
+    // Blockers, in the region's own coordinates.
+    for (let ty = 0; ty < region.size; ty++) {
+      for (let tx = 0; tx < region.size; tx++) {
+        for (const o of region.map.blockersIn(tx, ty)) {
           if (o.kind === "circle") {
-            if (Math.floor(o.x) === tx && Math.floor(o.y) === ty) ring(o, o.r, "rgba(255,255,255,0.6)");
+            if (Math.floor(o.x) === tx && Math.floor(o.y) === ty) ring({ x: o.x + ox, y: o.y + oy }, o.r, "rgba(255,255,255,0.6)");
             continue;
           }
           let corners: number[][];
@@ -4432,7 +4028,7 @@ export class Game implements World {
           ctx.strokeStyle = "rgba(255,255,255,0.6)";
           ctx.beginPath();
           for (const [x, y] of corners) {
-            const q = this.toCanvas(x, y, cam);
+            const q = this.toCanvas(x + ox, y + oy, cam);
             ctx.lineTo(q.x, q.y);
           }
           ctx.stroke();
@@ -4551,7 +4147,7 @@ export class Game implements World {
     const px = (v: number) => Math.round(v / s) * s;
     const W = this.canvas.width;
     const H = this.canvas.height;
-    for (const prop of this.props) {
+    for (const prop of this.standingProps()) {
       for (const c of chimneyPoints(prop.asset, prop.variant, prop.pos)) {
         const base = this.toCanvas(c.x, c.y, cam);
         base.y -= c.z * up;
@@ -4813,7 +4409,7 @@ export class Game implements World {
       const to = victim?.pos ?? at!;
       p.face({ x: to.x - p.pos.x, y: to.y - p.pos.y });
     }
-    if (this.work) this.stopWork();
+    if (this.trades.work) this.trades.stopWork();
     const up = this.hero.spendMe(def.cost);
     const learnt = this.hero.practiseSchools(id);
     this.people.journal.cast(id);
@@ -4885,7 +4481,7 @@ export class Game implements World {
         break;
       case "blast": {
         this.bursts.push({ pos: { ...p.pos }, radius: e.radius, height: 0, color: def.tint, t: 0, life: 0.45, ring: true });
-        this.burnWebs(p.pos, e.radius, kind);
+        this.living.burnWebs(p.pos, e.radius, kind);
         this.shake = Math.max(this.shake, 0.25);
         for (const c of [...this.characters]) {
           if (!this.canHit(p, c, true) || this.dist(c, p) > e.radius + c.radius) continue;
@@ -4899,7 +4495,7 @@ export class Game implements World {
         const spot = this.within(p.pos, at!, e.range);
         this.bursts.push({ pos: spot, radius: e.radius, height: 0, color: e.color, t: 0, life: 0.6, ring: true });
         this.bursts.push({ pos: spot, radius: e.radius * 0.7, height: 1.2, color: e.color, t: 0, life: 0.5 });
-        this.burnWebs(spot, e.radius, kind);
+        this.living.burnWebs(spot, e.radius, kind);
         this.shake = Math.max(this.shake, e.radius > 3 ? 0.3 : 0.15);
         for (const c of [...this.characters]) {
           if (!this.canHit(p, c, true) || Math.hypot(c.pos.x - spot.x, c.pos.y - spot.y) > e.radius + c.radius) continue;
@@ -4999,22 +4595,22 @@ export class Game implements World {
     let best = { ...p.pos };
     for (let t = 0.25; t <= d; t += 0.25) {
       const q = { x: p.pos.x + ((to.x - p.pos.x) * t) / d, y: p.pos.y + ((to.y - p.pos.y) * t) / d };
-      if (!this.map.contains(q.x, q.y) || this.map.blocksArrow(q.x, q.y)) break;
-      if (this.map.isClear(q.x, q.y, p.radius) && this.waterDepth(q) < BLINK_DEPTH) best = q;
+      if (!this.world.onGround(q.x, q.y) || this.world.blocksArrow(q.x, q.y)) break;
+      if (this.world.isClear(q.x, q.y, p.radius) && this.waterDepth(q) < BLINK_DEPTH) best = q;
     }
     return best;
   }
 
   /** Calls creatures of a kind to the player's side for a while (a summoning spell). */
   private async summon(key: SheetKey, count: number, seconds: number, tint: string): Promise<void> {
-    const map = this.map;
+    const region = this.world.here;
     await this.sheet(key);
-    if (this.map !== map || !this.player.alive) return;
+    if (this.world.here !== region || !this.player.alive) return;
     const p = this.player;
     for (let i = 0; i < count; i++) {
       const a = Math.atan2(-p.aimDir.y, -p.aimDir.x) + (i - (count - 1) / 2) * 0.9;
-      const spot = this.map.nearestClear({ x: p.pos.x + Math.cos(a) * 1.6, y: p.pos.y + Math.sin(a) * 1.6 }, DEFS[key].radius);
-      const npc = this.makeNpc(key, spot);
+      const spot = this.world.nearestClear({ x: p.pos.x + Math.cos(a) * 1.6, y: p.pos.y + Math.sin(a) * 1.6 }, DEFS[key].radius);
+      const npc = this.living.makeNpc(key, spot);
       npc.c.age = 0;
       this.npcs.push(npc);
       this.toAlly(npc, seconds);
@@ -5064,7 +4660,7 @@ export class Game implements World {
         continue;
       }
       if (n.c.alive) this.bursts.push({ pos: { ...n.c.pos }, radius: 0.9, height: 0.5, color: "#cfe9a8", t: 0, life: ALLY_FADE });
-      this.removeNpc(n);
+      this.living.removeNpc(n);
     }
   }
 
@@ -5126,7 +4722,7 @@ export class Game implements World {
         const step = Math.min(STEP, travel);
         travel -= step;
         b.pos = { x: b.pos.x + b.dir.x * step, y: b.pos.y + b.dir.y * step };
-        if (!this.map.contains(b.pos.x, b.pos.y) || this.map.blocksArrow(b.pos.x, b.pos.y)) {
+        if (!this.world.onGround(b.pos.x, b.pos.y) || this.world.blocksArrow(b.pos.x, b.pos.y)) {
           this.boltLands(b, null);
           return false;
         }
@@ -5188,7 +4784,7 @@ export class Game implements World {
         const side = Math.abs(-dx * b.dir.y + dy * b.dir.x);
         const half = 0.4 + (def.width / 2 - 0.4) * Math.max(0, along) / def.length;
         if (side > half + c.radius) continue;
-        if (!this.map.lineClear(origin, c.pos, 0.05)) continue;  // behind a pillar
+        if (!this.world.lineClear(origin, c.pos, 0.05)) continue;  // behind a pillar
         this.hit(att, c, { damage: b.attack.damage, knockback: b.attack.knockback, kind: b.attack.kind, inflicts: b.attack.inflicts });
         if (c === this.player) this.people.journal.saw(att.def.sheet, "breath");
       }
@@ -5197,7 +4793,7 @@ export class Game implements World {
         const d = def.length * (0.25 + 0.7 * this.rng());
         const off = (this.rng() - 0.5) * def.width * (d / def.length);
         const at = { x: origin.x + b.dir.x * d - b.dir.y * off, y: origin.y + b.dir.y * d + b.dir.x * off };
-        if (this.map.contains(at.x, at.y) && this.map.depthAt(at.x, at.y) < 0.05) {
+        if (this.world.onGround(at.x, at.y) && this.world.depthAt(at.x, at.y) < 0.05) {
           this.scorches.push({ pos: at, radius: 0.5 + this.rng() * 0.5, t: 0, life: 40 });
         }
       }
@@ -5261,7 +4857,7 @@ export class Game implements World {
 
   private boltLands(b: Bolt, struck: Character | null): void {
     this.bursts.push({ pos: { ...b.pos }, radius: b.burst ?? b.size * 3, height: ARROW_HEIGHT, color: b.color, t: 0, life: b.burst ? 0.5 : 0.25 });
-    this.burnWebs(b.pos, b.burst ?? 0.5, b.kind);
+    this.living.burnWebs(b.pos, b.burst ?? 0.5, b.kind);
     if (!b.burst) return;
     const half: [number, number] = [Math.max(1, Math.round(b.damage[0] / 2)), Math.max(1, Math.round(b.damage[1] / 2))];
     for (const c of [...this.characters]) {
@@ -5354,7 +4950,7 @@ export class Game implements World {
       if (c.rooted <= 0 || !c.alive) continue;
       const at = this.toCanvas(c.pos.x, c.pos.y, cam);
       const rx = c.radius * HALF_W * s * 1.5;
-      const webbed = this.webs.some((w) => w.holding === c);
+      const webbed = this.living.state.webs.some((w) => w.holding === c);
       ctx.strokeStyle = webbed ? `rgba(232, 230, 220, ${0.6 + 0.3 * Math.min(1, c.rooted)})` : hexA(SPELLS.binding.tint, 0.5 + 0.4 * Math.min(1, c.rooted));
       ctx.lineWidth = Math.max(1.5, 2 * s);
       ctx.beginPath();
@@ -5435,209 +5031,20 @@ export class Game implements World {
     ctx.restore();
   }
 
-  // ------------------------------------------------------------ people's days
 
-  /** Puts everyone whose day has them in this map now where it has them (asleep in bed at
-   *  night): on arriving in a map, and after a night's sleep. Only those of one kind when
-   *  given (its sheet has just loaded). */
-  private placePeople(kind?: SheetKey): void {
-    const here = this.map.data.id;
-    for (const [id, def] of Object.entries(PEOPLE)) {
-      if (!keepsDays(def) || !def.looks || (kind && def.looks.kind !== kind)) continue;
-      if (this.people.all[id]?.dead || this.party.has(id) || this.npcs.some((n) => n.who?.id === id)) continue;
-      const stop = stopNow(def, this.people.clock)!;
-      const { map, spot } = placeOf(stop);
-      if (map !== here) continue;
-      const at = this.spotPoint(spot);
-      if (at) this.spawnPerson(id, stop, at, null);
-    }
-  }
 
-  /** Someone with a day, at a point: walking on to `walkTo`, or settled where they are (in
-   *  bed, if their stop is sleep). */
-  private spawnPerson(id: string, stop: Stop, at: Vec2, walkTo: Vec2 | null): void {
-    const def = PEOPLE[id];
-    const key = def.looks!.kind as SheetKey;
-    if (!this.sheets[key]) {
-      // Not loaded yet: it loads, and the next look at the day brings them.
-      void this.sheet(key).catch(() => {});
-      return;
-    }
-    const names = variantNames(this.sheets[key]!);
-    const want = def.looks!.variant ?? "base";
-    const npc = this.makeNpc(key, walkTo ?? at, names.includes(want) ? want : "base", { id, def });
-    npc.c.pos = { ...at };
-    npc.day = { stop, out: false };
-    const brain = npc.brain as AnimalBrain;
-    brain.keep = { wander: stop.wander, acts: stop.acts };
-    this.npcs.push(npc);
-    if (walkTo) brain.goTo(walkTo);
-    else if (stop.sleep) this.lieDown(npc, placeOf(stop).spot);
-    else if (stop.sit) this.sitDown(npc, placeOf(stop).spot);
-  }
 
-  /**
-   * Looks at the clock for everyone with a day. Someone whose stop has changed sets off for
-   * the new one: a spot here, or the way out toward the map it is in. Someone whose day now
-   * brings them here comes in by the way from where they were. Those who reach their bed lie
-   * down; those who reach the way out are gone.
-   */
-  private keepDays(): void {
-    if (!this.map || !this.player) return;
-    const here = this.map.data.id;
-    const places = this.world.places ?? {};
-    for (const [id, def] of Object.entries(PEOPLE)) {
-      if (!keepsDays(def) || !def.looks || this.people.all[id]?.dead || this.party.has(id)) continue;
-      const stop = stopNow(def, this.people.clock)!;
-      const { map, spot } = placeOf(stop);
-      const npc = this.npcs.find((n) => n.who?.id === id);
-      if (!npc) {
-        if (map !== here || !this.dayPlaced) continue;
-        const at = this.spotPoint(spot);
-        if (!at) continue;
-        const prev = placeOf(stopAndPrior(def, this.people.clock)?.prior ?? stop).map;
-        const entry = prev !== here ? wayOut(places, here, prev) : null;
-        const from = entry ? this.map.nearestClear({ x: entry[0], y: entry[1] }, 0.4) : null;
-        this.spawnPerson(id, stop, from ?? at, from ? at : null);
-        continue;
-      }
-      if (!npc.day || !(npc.brain instanceof AnimalBrain) || !npc.c.alive) continue;
-      const brain = npc.brain;
-      // Woken, or brought to their feet, by a blow.
-      if (npc.bed && npc.c.hp < npc.c.maxHp) this.wakeUp(npc);
-      if (npc.seat && npc.c.hp < npc.c.maxHp) this.standUp(npc);
-      if (npc.day.stop !== stop) {
-        npc.day.stop = stop;
-        if (npc.bed) this.wakeUp(npc);
-        if (npc.seat) this.standUp(npc);
-        brain.keep = { wander: stop.wander, acts: stop.acts };
-        if (map === here) {
-          const at = this.spotPoint(spot);
-          npc.day.out = false;
-          if (at) {
-            npc.home = at;
-            brain.home = at;
-            brain.goTo(at);
-          }
-        } else {
-          const out = wayOut(places, here, map);
-          npc.day.out = true;
-          brain.goTo(out ? this.map.nearestClear({ x: out[0], y: out[1] }, 0.4) : this.awayFromPlayer(npc.c));
-        }
-        continue;
-      }
-      // Held up too long, or lost: out of sight, they are simply there (or gone).
-      if (brain.goal && (brain.travelled > DAY_WALK_LIMIT || brain.lost > 4) && !this.onScreen(npc.c.pos)) {
-        if (npc.day.out) this.removeNpc(npc);
-        else {
-          npc.c.pos = { ...brain.goal };
-          brain.goal = null;
-          brain.arrived = true;
-        }
-      }
-      if (brain.arrived) {
-        brain.arrived = false;
-        if (npc.day.out) this.removeNpc(npc);
-        else if (stop.sleep) this.lieDown(npc, spot);
-        else if (stop.sit) this.sitDown(npc, spot);
-      }
-    }
-  }
 
-  /** Everyone with a day put straight where it has them now (after the clock jumps). */
-  private resetDays(): void {
-    for (const n of this.npcs.filter((n) => n.day && !this.party.has(n.who!.id))) this.removeNpc(n);
-    this.placePeople();
-  }
 
-  /** A spot in this map, as somewhere to stand: beside it, if it is a bed. */
-  private spotPoint(spot: string): Vec2 | null {
-    const sp = this.map.data.spots?.[spot];
-    return sp ? this.map.nearestClear({ x: sp[0], y: sp[1] }, 0.35) : null;
-  }
 
-  /** Someone gone from this map (walked out). */
-  private removeNpc(npc: Npc): void {
-    if (this.talking?.npc === npc) this.endTalk();
-    if (this.talkTarget === npc) this.talkTarget = null;
-    this.npcs = this.npcs.filter((n) => n !== npc);
-    this.brains.delete(npc.c);
-    this.barks = this.barks.filter((b) => b.c !== npc.c);
-  }
 
-  /** Into bed: lying on their back along it, head on the pillow, still until woken. */
-  private lieDown(npc: Npc, spot: string): void {
-    const bed = this.props.find((p) => p.id === spot && isBed(p));
-    if (!bed || !(npc.brain instanceof AnimalBrain)) return;
-    npc.bed = bed;
-    npc.brain.asleep = true;
-    npc.brain.goal = null;
-    const c = npc.c;
-    c.moveDir = { x: 0, y: 0 };
-    // The pose is the death clip's last frame: flat on the back, the head away from the
-    // facing. A bed's pillow is at its own -x end, so face its +x end, and lie a little
-    // toward the pillow (the fallen body is centred, and its head falls short of the pillow
-    // in some facings, under the blanket's edge).
-    const along = yawOffset(1, 0, bed.variant.yaw);
-    c.pos = { x: bed.pos.x - along.x * SLEEPER_UP, y: bed.pos.y - along.y * SLEEPER_UP };
-    c.anim.facing = facingFor(along.x, along.y, c.anim.facing);
-    if (c.anim.hasState("death")) {
-      c.anim.set("death");
-      c.anim.frame = c.anim.anim.frames.length - 1;
-      c.anim.finished = true;
-    }
-  }
 
-  /** Up out of bed, standing beside it. */
-  private wakeUp(npc: Npc): void {
-    const bed = npc.bed;
-    if (!bed) return;
-    npc.bed = undefined;
-    if (npc.brain instanceof AnimalBrain) npc.brain.asleep = false;
-    npc.c.anim.set("idle");
-    npc.c.pos = this.map.nearestClear(bed.pos, npc.c.radius);
-  }
 
-  /** Down on a seat: exactly on the spot, facing the spot's way (or the nearest table), in
-   *  the sit state; the stool or bench under them is remembered for drawing order. */
-  private sitDown(npc: Npc, spot: string): void {
-    const sp = this.map.data.spots?.[spot];
-    const c = npc.c;
-    if (!sp || !(npc.brain instanceof AnimalBrain) || !c.anim.hasState("sit")) return;
-    const at = { x: sp[0], y: sp[1] };
-    c.moveDir = { x: 0, y: 0 };
-    c.pos = at;
-    const near = (names: string[], r: number) => {
-      let best: Prop | null = null;
-      let bestD = r;
-      for (const p of this.props) {
-        if (!names.includes(p.asset.meta.name)) continue;
-        const d = Math.hypot(p.pos.x - at.x, p.pos.y - at.y);
-        if (d < bestD) {
-          bestD = d;
-          best = p;
-        }
-      }
-      return best;
-    };
-    const face = this.map.data.faces?.[spot] as Facing | undefined;
-    const table = face ? null : near(["Table"], 2.5);
-    if (face) c.anim.facing = face;
-    else if (table) c.anim.facing = facingFor(table.pos.x - at.x, table.pos.y - at.y, c.anim.facing);
-    c.anim.set("sit");
-    npc.brain.seated = true;
-    npc.brain.goal = null;
-    npc.seat = { prop: near(["Stool", "Bench"], 1.0) };
-  }
 
-  /** Up off the seat, standing clear of it. */
-  private standUp(npc: Npc): void {
-    if (!npc.seat) return;
-    npc.seat = undefined;
-    if (npc.brain instanceof AnimalBrain) npc.brain.seated = false;
-    npc.c.anim.set("idle");
-    npc.c.pos = this.map.nearestClear(npc.c.pos, npc.c.radius);
-  }
+
+
+
+
 
   /** Seated (drawn on the seat, and not pushed about). */
   private seated(c: Character): boolean {
@@ -5754,7 +5161,7 @@ export class Game implements World {
   }
 
   /** Whether a point is on the canvas (with a margin). */
-  private onScreen(p: Vec2): boolean {
+  onScreen(p: Vec2): boolean {
     const at = this.toCanvas(p.x, p.y, this.camScreen());
     const m = 120 * this.scale;
     return at.x > -m && at.y > -m && at.x < this.canvas.width + m && at.y < this.canvas.height + m;
@@ -5767,13 +5174,13 @@ export class Game implements World {
   private goToBed(bed?: Prop): void {
     const p = this.player;
     if (!p.alive || p.mount) return;
-    const owner = bed?.id ? bedOwner(`${this.map.data.id}/${bed.id}`) : null;
+    const owner = bed?.id ? bedOwner(`${this.regionOfProp(bed).id}/${bed.id}`) : null;
     if (owner) {
       this.note({ text: `That is ${PEOPLE[owner].name}'s bed` });
       return;
     }
     // A bed let by the night (the spare at the Arms) is the player's only on a night paid for.
-    const key = bed?.id ? `${this.map.data.id}/${bed.id}` : "";
+    const key = bed?.id ? `${this.regionOfProp(bed).id}/${bed.id}` : "";
     const letter = key ? Object.values(PEOPLE).find((def) => def.lets === key) : undefined;
     if (letter && !this.people.lodged(key)) {
       this.note({ text: `That bed is let by ${letter.name}: pay for a night first` });
@@ -5787,7 +5194,7 @@ export class Game implements World {
       this.note({ text: "You can't sleep with foes about", color: "#ff7a64" });
       return;
     }
-    this.stopWork();
+    this.trades.stopWork();
     this.endTalk();
     this.shutChest();
     this.playerPath = null;
@@ -5800,11 +5207,11 @@ export class Game implements World {
   private wake(): void {
     this.people.clock = wakeClock(this.people.clock);
     // Horses left on other maps find their way home in the night.
-    const near = [this.map.data.id, this.kept?.map.data.id];
+    const near = [this.region.data.id, ...Object.keys(this.world.index.maps).filter((id) => this.world.placed(id))];
     for (const [id, h] of Object.entries(this.people.horses)) {
       if (!near.includes(h.map) && this.ridden?.horse !== id) delete this.people.horses[id];
     }
-    this.resetDays();
+    this.living.resetDays();
     this.player.hp = this.player.maxHp;
     this.hero.meals = [];
     this.hero.me = this.hero.maxMe;
@@ -5816,7 +5223,7 @@ export class Game implements World {
    *  doorways, and a little round the player so the way stays visible. */
   private drawLight(cam: Vec2): void {
     const hour = hourOf(this.people.clock);
-    const interior = !!this.map.data.interior;
+    const interior = !!this.region.data.interior;
     const sky = ambient(hour, interior);
     if (sky.every((v) => v >= 255)) return;
     const dark = darkness(hour);
@@ -5824,14 +5231,14 @@ export class Game implements World {
     const m = HALF_W * s * 1.2;  // canvas pixels across a metre of ground, about
     const up = PIXELS_PER_METER * SMOKE_UP * s;
     const lights: Light[] = [];
-    for (const prop of this.props) {
+    for (const prop of this.standingProps()) {
       if (prop.asset.meta.name !== "Hearth") continue;
       const at = this.toCanvas(prop.pos.x, prop.pos.y, cam);
       const seed = prop.pos.x * 3.1 + prop.pos.y * 1.7;
       const flicker = 0.88 + 0.08 * Math.sin(this.time * 7.3 + seed) + 0.04 * Math.sin(this.time * 19.1 + seed * 2);
       lights.push({ x: at.x, y: at.y - 0.5 * up, radius: 6.5 * m * flicker, rgb: [255, 170, 90], strength: 0.95 * flicker });
     }
-    for (const d of this.litDoors) {
+    for (const d of this.world.regions.flatMap((r) => this.litDoorsOf(r))) {
       const at = this.toCanvas(d.x, d.y, cam);
       lights.push({ x: at.x, y: at.y - 0.6 * up, radius: 3.2 * m, rgb: [255, 180, 100], strength: 0.75 * dark });
     }
@@ -5886,288 +5293,22 @@ export class Game implements World {
     this.drawSleep();
     const t = this.transition;
     if (!t) return;
-    const k = t.phase === "out" ? Math.min(1, t.t / FADE) : t.phase === "loading" ? 1 : 1 - Math.min(1, t.t / FADE);
+    const k = t.phase === "out" ? Math.min(1, t.t / t.fade) : t.phase === "loading" ? 1 : 1 - Math.min(1, t.t / t.fade);
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = `rgba(0, 0, 0, ${k})`;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  /** Where the overworld image is drawn on a canvas (the book's map): its top-left corner and
-   *  scale, in the canvas's pixels. */
-  private overworldLayout(c: HTMLCanvasElement): { x0: number; y0: number; fit: number } | null {
-    const img = this.overworld;
-    if (!img) return null;
-    const v = this.mapView;
-    const fit = Math.min((c.width * 0.97) / img.width, (c.height * 0.97) / img.height) * v.zoom;
-    // The middle kept where the island still fills the view (or centred, where it doesn't).
-    const keep = (at: number, size: number, view: number) => {
-      const half = view / 2 / fit;
-      return size <= 2 * half ? size / 2 : Math.max(half, Math.min(size - half, at));
-    };
-    if (!v.cx && !v.cy) {
-      v.cx = img.width / 2;
-      v.cy = img.height / 2;
-    }
-    v.cx = keep(v.cx, img.width, c.width);
-    v.cy = keep(v.cy, img.height, c.height);
-    return { x0: c.width / 2 - v.cx * fit, y0: c.height / 2 - v.cy * fit, fit };
-  }
 
-  /** Zooms the book's map by a factor, keeping the island point under the pointer (CSS
-   *  pixels on its canvas; null: the middle) where it is. */
-  private mapZoom(by: number, at: { x: number; y: number } | null): void {
-    const c = this.book.mapCanvas;
-    const before = this.overworldLayout(c);
-    if (!before) return;
-    const v = this.mapView;
-    const zoom = Math.max(1, Math.min(MAP_ZOOM_MAX, v.zoom * by));
-    if (zoom === v.zoom) return;
-    const px = at ? at.x * this.dpr : c.width / 2;
-    const py = at ? at.y * this.dpr : c.height / 2;
-    // The island point under the pointer, before and after.
-    const ix = (px - before.x0) / before.fit;
-    const iy = (py - before.y0) / before.fit;
-    const fit = (before.fit * zoom) / v.zoom;
-    v.zoom = zoom;
-    v.cx = ix - (px - c.width / 2) / fit;
-    v.cy = iy - (py - c.height / 2) / fit;
-  }
 
-  /** The book's map dragged by so many CSS pixels. */
-  private mapPan(dx: number, dy: number): void {
-    const lay = this.overworldLayout(this.book.mapCanvas);
-    if (!lay) return;
-    this.mapView.cx -= (dx * this.dpr) / lay.fit;
-    this.mapView.cy -= (dy * this.dpr) / lay.fit;
-  }
 
-  /** The book's map zoomed to `zoom`, looking at a world point (metres). */
-  private mapLookAt(at: [number, number], zoom: number): void {
-    const ow = this.world.overworld;
-    const s = worldToScreen(at[0], at[1]);
-    this.mapView = { zoom: Math.min(MAP_ZOOM_MAX, zoom), cx: s.x / ow.step + ow.originX, cy: s.y / ow.step + ow.originY };
-  }
 
-  /** The names on the book's map, most wanted first, and from what zoom each shows: the towns,
-   *  the island's features and waters (world.toml [[label]]), then each stretch of country
-   *  (an outdoor map), then the houses, shops and halls at their doors. */
-  private mapNames(): MapName[] {
-    if (this.mapNameList) return this.mapNameList;
-    const ow = this.world.overworld;
-    const out: MapName[] = [];
-    for (const l of ow.labels ?? []) {
-      out.push({ name: l.name, at: l.at, kind: l.kind, angle: l.angle, from: l.kind === "town" ? 1 : l.kind === "water" ? 1.4 : 1.2 });
-    }
-    const named = new Set(out.map((n) => n.name.toLowerCase()));
-    for (const m of Object.values(this.world.maps)) {
-      // Not the parts of a stretch ("Rushmere Fen, west"): its own name says enough.
-      if (named.has(m.name.toLowerCase()) || m.name.includes(",")) continue;
-      named.add(m.name.toLowerCase());
-      out.push({ name: m.name, at: [m.origin[0] + m.size / 2, m.origin[1] + m.size / 2], kind: "country", from: 2.2 });
-    }
-    const places = this.world.places ?? {};
-    for (const [id, m] of Object.entries(this.world.maps)) {
-      for (const link of places[id]?.links ?? []) {
-        const room = places[link.to];
-        if (!room?.interior) continue;
-        out.push({ name: room.name, at: [m.origin[0] + link.at[0], m.origin[1] + link.at[1]], kind: "house", from: 4 });
-      }
-    }
-    return (this.mapNameList = out);
-  }
 
-  /** The outdoor map and point (its own metres) under a cursor on the overworld, or null. */
-  private overworldPick(c: HTMLCanvasElement, cssX: number, cssY: number): { map: string; name: string; at: Vec2; world: Vec2 } | null {
-    const lay = this.overworldLayout(c);
-    if (!lay) return null;
-    const ow = this.world.overworld;
-    const sx = ((cssX * this.dpr - lay.x0) / lay.fit - ow.originX) * ow.step;
-    const sy = ((cssY * this.dpr - lay.y0) / lay.fit - ow.originY) * ow.step;
-    const w = screenToWorld(sx, sy);
-    for (const [id, m] of Object.entries(this.world.maps)) {
-      const x = w.x - m.origin[0];
-      const y = w.y - m.origin[1];
-      if (x >= 0 && y >= 0 && x <= m.size && y <= m.size) return { map: id, name: m.name, at: { x, y }, world: w };
-    }
-    return null;
-  }
 
-  /** The book's map: the island, where the player is (indoors, at the way out), where quests
-   *  lead, a place asked for (mapFocus), and where a click would take the player. */
-  private drawMap(): void {
-    const c = this.book.mapCanvas;
-    const w = Math.max(1, Math.round(c.clientWidth * this.dpr));
-    const h = Math.max(1, Math.round(c.clientHeight * this.dpr));
-    if (c.width !== w || c.height !== h) {
-      c.width = w;
-      c.height = h;
-    }
-    const ctx = c.getContext("2d")!;
-    const img = this.overworld;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, c.width, c.height);
-    const lay = this.overworldLayout(c);
-    if (!img || !lay) return;
-    const mouse = this.book.mapMouse;
-    const ow = this.world.overworld;
-    const { x0, y0, fit } = lay;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(img, x0, y0, img.width * fit, img.height * fit);
-    ctx.imageSmoothingEnabled = false;
-    const toCanvas = (wx: number, wy: number) => {
-      const s = worldToScreen(wx, wy);
-      return { x: x0 + (s.x / ow.step + ow.originX) * fit, y: y0 + (s.y / ow.step + ow.originY) * fit };
-    };
-    // Where a click would take you.
-    const hover = mouse ? this.overworldPick(c, mouse.x, mouse.y) : null;
-    if (hover) {
-      const s = worldToScreen(hover.world.x, hover.world.y);
-      const hx = x0 + (s.x / ow.step + ow.originX) * fit;
-      const hy = y0 + (s.y / ow.step + ow.originY) * fit;
-      ctx.strokeStyle = "#f3ead0";
-      ctx.lineWidth = 2 * this.dpr;
-      ctx.beginPath();
-      ctx.ellipse(hx, hy, 8 * this.dpr, 4 * this.dpr, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    this.drawQuestMarks(ctx, lay, mouse ? mouse.x * this.dpr : -1e9, mouse ? mouse.y * this.dpr : -1e9);
-    // A place asked for (a quest's, from its link): a ring that draws the eye, and its name.
-    const focus = this.mapFocus;
-    if (focus) {
-      const { x: fx, y: fy } = toCanvas(focus.at[0], focus.at[1]);
-      const d = this.dpr;
-      const r = (14 + Math.sin(this.time * 4) * 3) * d;
-      ctx.strokeStyle = "#9fe0ff";
-      ctx.lineWidth = 2.5 * d;
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, r, r / 2, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.lineWidth = 1 * d;
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, r * 1.8, r * 0.9, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      if (focus.caption) {
-        ctx.font = `bold ${13 * d}px serif`;
-        ctx.textAlign = "center";
-        this.outlinedText(focus.caption, fx, fy - r - 6 * d, "#cfefff", ctx);
-      }
-    }
-    // The names: the more zoomed in, the more of them (mapNames), most wanted first, and none
-    // drawn over another. A river's name runs along it, just above the water.
-    ctx.textAlign = "center";
-    const d = this.dpr;
-    const taken: { x0: number; y0: number; x1: number; y1: number }[] = [];
-    const STYLE: Record<MapName["kind"], [font: string, color: string]> = {
-      town: [`bold ${15 * d}px serif`, "#f3ead0"], feature: [`italic ${13 * d}px serif`, "#cfd8c0"],
-      water: [`italic ${12 * d}px serif`, "#a8cdea"], country: [`italic ${11 * d}px serif`, "#e0d4b0"],
-      house: [`${10 * d}px serif`, "#f0e2b8"],
-    };
-    for (const l of this.mapNames()) {
-      if (this.mapView.zoom < l.from) continue;
-      const { x, y } = toCanvas(l.at[0], l.at[1]);
-      const [font, color] = STYLE[l.kind];
-      ctx.font = font;
-      const half = ctx.measureText(l.name).width / 2 + 3 * d;
-      const box = l.angle
-        ? { x0: x - half * 0.8, y0: y - half * 0.6, x1: x + half * 0.8, y1: y + half * 0.6 }
-        : { x0: x - half, y0: y - 12 * d, x1: x + half, y1: y + 4 * d };
-      if (box.x1 < 0 || box.y1 < 0 || box.x0 > c.width || box.y0 > c.height) continue;
-      if (taken.some((t) => t.x0 < box.x1 && box.x0 < t.x1 && t.y0 < box.y1 && box.y0 < t.y1)) continue;
-      taken.push(box);
-      if (l.kind === "house") {
-        ctx.fillStyle = "#1a1208";
-        ctx.fillRect(x - 2 * d, y - 2 * d, 4 * d, 4 * d);
-        ctx.fillStyle = "#e8c860";
-        ctx.fillRect(x - 1.2 * d, y - 1.2 * d, 2.4 * d, 2.4 * d);
-        this.outlinedText(l.name, x, y - 5 * d, color, ctx);
-      } else if (l.kind === "water") {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(((l.angle ?? 0) * Math.PI) / 180);
-        this.outlinedText(l.name, 0, l.angle ? -4 * d : 0, color, ctx);
-        ctx.restore();
-      } else this.outlinedText(l.name, x, y, color, ctx);
-    }
-    // The player, at their world position (indoors, at the way they came in): drawn over the
-    // names, so a town's name never hides them, with a dark ring to stand out from the land.
-    const here = this.world.maps[this.map.data.id];
-    const at = here && !this.map.data.interior ? { x: this.player.pos.x + here.origin[0], y: this.player.pos.y + here.origin[1] } : this.outside;
-    if (at) {
-      const { x: px, y: py } = toCanvas(at.x, at.y);
-      const d = this.dpr;
-      const pulse = (5 + Math.sin(this.time * 5) * 1.5) * d;
-      ctx.fillStyle = "rgba(0,0,0,0.55)";
-      ctx.beginPath();
-      ctx.arc(px, py, pulse + 3 * d, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffd75e";
-      ctx.strokeStyle = "#000";
-      ctx.lineWidth = 1.5 * d;
-      ctx.beginPath();
-      ctx.arc(px, py, pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-    // Where a click would go, named.
-    if (hover && mouse) {
-      ctx.font = `bold ${12 * this.dpr}px monospace`;
-      ctx.textAlign = "left";
-      this.outlinedText(`Travel to ${hover.name}`, mouse.x * this.dpr + 14 * this.dpr, mouse.y * this.dpr + 4 * this.dpr, "#ffe7a0", ctx);
-    }
-  }
 
-  /** Where the quests under way want the player next (questmarks.ts): a gold mark at each,
-   *  with what is wanted there and the quest's name when the pointer is near. */
-  private drawQuestMarks(ctx: CanvasRenderingContext2D, lay: { x0: number; y0: number; fit: number }, mx: number, my: number): void {
-    const ow = this.world.overworld;
-    const origins = Object.fromEntries(Object.entries(this.world.maps).map(([id, m]) => [id, m.origin])) as Record<string, [number, number]>;
-    const marks = questMarks(this.people, this.hero, this.world.places ?? {}, origins, (id) => this.party.has(id));
-    const d = this.dpr;
-    const bob = Math.sin(this.time * 3) * 2 * d;
-    let near: { x: number; y: number; text: string[] } | null = null;
-    const seen = new Map<string, string[]>();
-    for (const m of marks) {
-      const s = worldToScreen(m.x, m.y);
-      const x = lay.x0 + (s.x / ow.step + ow.originX) * lay.fit;
-      const y = lay.y0 + (s.y / ow.step + ow.originY) * lay.fit;
-      const key = `${Math.round(x / (6 * d))},${Math.round(y / (6 * d))}`;
-      const lines = seen.get(key);
-      const line = `${m.title}: ${m.what}`;
-      if (lines) {
-        if (!lines.includes(line)) lines.push(line);
-        continue;
-      }
-      seen.set(key, [line]);
-      // A gold flag on a short staff, its foot at the spot.
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.beginPath();
-      ctx.ellipse(x, y, 5 * d, 2.5 * d, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#1a1208";
-      ctx.lineWidth = 2 * d;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y - 26 * d + bob);
-      ctx.stroke();
-      ctx.fillStyle = "#ffcf4a";
-      ctx.beginPath();
-      ctx.moveTo(x, y - 26 * d + bob);
-      ctx.lineTo(x + 16 * d, y - 20 * d + bob);
-      ctx.lineTo(x, y - 14 * d + bob);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      if (Math.hypot(mx - x, my - y + 14 * d) < 18 * d) near = { x, y, text: seen.get(key)! };
-    }
-    if (near) {
-      ctx.font = `bold ${12 * d}px monospace`;
-      ctx.textAlign = "center";
-      near.text.forEach((t, i) => this.outlinedText(t, near!.x, near!.y - 32 * d - (near!.text.length - 1 - i) * 15 * d, "#ffe7a0", ctx));
-    }
-  }
 
-  private outlinedText(text: string, x: number, y: number, color: string, ctx = this.ctx): void {
+  outlinedText(text: string, x: number, y: number, color: string, ctx = this.ctx): void {
     ctx.lineWidth = 3 * this.dpr;
     ctx.strokeStyle = "rgba(0,0,0,0.85)";
     ctx.strokeText(text, x, y);
@@ -6185,7 +5326,7 @@ export class Game implements World {
       if (this.talking) this.endTalk();
       if (this.shopWindow.open || this.bankWindow.open) this.closeShop();
       if (this.giftWindow.open) this.closeGifts();
-      if (this.work) this.stopWork();
+      if (this.trades.work) this.trades.stopWork();
       this.aiming = null;
       this.playerPath = null;
       this.attackTarget = null;
@@ -6193,7 +5334,7 @@ export class Game implements World {
       this.almanac.reset();
     }
     const turned = !this.book.open || this.book.tab !== tab;
-    this.mapFocus = null;
+    this.islandMap.mapFocus = null;
     this.book.show(tab);
     if (tab === "bag" || tab === "party") this.panel.show(tab);
     else if (tab === "almanac" || tab === "quests") this.almanac.section(tab);
@@ -6201,13 +5342,13 @@ export class Game implements World {
   }
 
   /** Shuts the book: an open chest shuts with it, and a companion's kit. */
-  private closeBook(): void {
+  closeBook(): void {
     if (!this.book.open) return;
     this.book.hide();
     this.panel.hideTip();
     this.shutChest();
     this.trading = null;
-    this.mapFocus = null;
+    this.islandMap.mapFocus = null;
     // A button still held from before must not turn into a move order once play resumes.
     this.mouseHeld = this.input.mouseDown[0];
   }
@@ -6227,25 +5368,19 @@ export class Game implements World {
     if (tab === "bag" || tab === "party") this.panel.update(dt);
     else if (tab === "almanac" || tab === "quests") this.almanac.update(dt);
     else if (tab === "cooking") this.cooking.update();
-    else this.drawMap();
+    else this.islandMap.drawMap();
   }
 
-  /** A click on the book's map: travel to the place under it. */
-  private mapClick(cssX: number, cssY: number): void {
-    if (this.transition || !this.player?.alive) return;
-    const to = this.overworldPick(this.book.mapCanvas, cssX, cssY);
-    if (!to) return;
-    this.closeBook();
-    this.mouseHeld = false;
-    this.changeMap(to.map, to.at);
-  }
 
-  /** Where a point is, for the journal. */
-  private placeOf(pos: Vec2): Place {
-    const interior = !!this.map.data.interior;
+  /** Where a point is, for the journal (in the map's own metres, as the journal keeps it). */
+  placeOf(pos: Vec2): Place {
+    const interior = !!this.region.data.interior;
+    // Across a seam, the map the point is in.
+    const r = interior ? this.region : (this.world.regionAt(pos.x, pos.y) ?? this.region);
+    const l = r.toLocal(pos);
     return {
-      map: this.map.data.id, mapName: this.mapName, area: interior ? "" : areaOf(pos.x, pos.y, this.map.size),
-      at: [Math.round(pos.x), Math.round(pos.y)],
+      map: r.data.id, mapName: r === this.region ? this.mapName : r.data.name, area: interior ? "" : areaOf(l.x, l.y, r.size),
+      at: [Math.round(l.x), Math.round(l.y)],
     };
   }
 
@@ -6256,7 +5391,7 @@ export class Game implements World {
 
   /** Writes down who and what is on screen (named at first sight), and what is carried. */
   private watch(): void {
-    if (!this.map || !this.player) return;
+    if (!this.world.here || !this.player) return;
     const j = this.people.journal;
     const cam = this.camScreen();
     const { width: w, height: h } = this.canvas;
@@ -6277,7 +5412,7 @@ export class Game implements World {
     }
     // Plants that can be foraged, near enough to know them.
     const me = this.player.pos;
-    for (const list of [this.plants, this.bushes]) {
+    for (const list of this.world.regions.flatMap((r) => { const f = this.trades.forageOf(r); return [f.plants, f.bushes]; })) {
       for (const prop of list.values()) {
         if (Math.abs(prop.pos.x - me.x) > PLANT_KNOW || Math.abs(prop.pos.y - me.y) > PLANT_KNOW) continue;
         if (Math.hypot(prop.pos.x - me.x, prop.pos.y - me.y) <= PLANT_KNOW) j.seePlant(prop.asset.meta.name, this.placeOf(prop.pos));
@@ -6325,12 +5460,12 @@ export class Game implements World {
   }
 
   private saveSlot(slot: number, name: string): void {
-    this.noteWild();
+    this.living.noteAll();
     const snapshot: Snapshot = {
       version: SAVE_VERSION,
       savedAt: Date.now(),
       name,
-      map: this.map.data.id,
+      map: this.region.data.id,
       mapName: this.mapName,
       pos: { ...this.player.pos },
       hp: this.player.alive ? this.player.hp : this.player.maxHp,
@@ -6361,7 +5496,7 @@ export class Game implements World {
 
   /** Back to the start, with a new character, chests as defined and gates as built. */
   private newGame(): void {
-    this.restore(Hero.fresh(), new Chests(), new People(), {}, this.world.start.map, null, null);
+    this.restore(Hero.fresh(), new Chests(), new People(), {}, this.world.index.start.map, null, null);
   }
 
   /** Replaces the game in progress (and its autosave) and puts the player in a map. */
@@ -6380,7 +5515,7 @@ export class Game implements World {
     this.people = people;
     this.people.save();
     this.pictures.clear();
-    this.kept = null;  // the game left behind's map is not this one's
+    this.worldStale = true;  // the game left behind's maps are not this one's (loadMap)
     this.outside = null;
     this.closeBook();
     this.book.forget();
@@ -6391,7 +5526,7 @@ export class Game implements World {
     this.chests.save();
     this.saveStates();
     this.changeMap(map, pos, () => {
-      this.spawnPlayer(this.map.nearestClear(pos ?? this.map.spawn, 0.4));
+      this.spawnPlayer(this.world.nearestClear(pos ?? this.region.spawn, 0.4));
       if (hp !== null) this.player.hp = Math.min(hp, this.player.maxHp);
     });
   }
@@ -6412,7 +5547,7 @@ export class Game implements World {
   }
 
   /** The player's max HP and stealth from the character sheet, after it changes. */
-  private syncHero(): void {
+  syncHero(): void {
     // A bag or chest come into the bag or gone from it: the bag grows or shrinks.
     this.hero.refit();
     const p = this.player;
@@ -6432,7 +5567,7 @@ export class Game implements World {
 
   /** Draws a character (the player or a companion) in the gear of a kit, and gives it that
    *  kit's weapon: colours, gear layers, attack and animations, each only when it changed. */
-  private dress(c: Character, kit: Hero, o: Outfit): void {
+  dress(c: Character, kit: Hero, o: Outfit): void {
     this.arm(c, kit, o);
     // The weapon's skill quickens its attack (from its kind's pace), and a potion of swiftness the legs.
     const rate = kit.attackRate * (WEAPONS[kit.weapon].pace ?? 1);
@@ -6485,7 +5620,7 @@ export class Game implements World {
    *  place of the weapon (the explorer's "rod" layer). */
   private layersFor(c: Character, kit: Hero): { layer: string; look?: Look }[] {
     const worn = kit.layers();
-    if (c !== this.player || this.work?.kind !== "fish") return worn;
+    if (c !== this.player || this.trades.work?.kind !== "fish") return worn;
     const weapon = ITEMS[kit.worn.main ?? ""]?.layer;
     return [...worn.filter((w) => w.layer !== weapon), { layer: "rod" }];
   }
@@ -6553,7 +5688,7 @@ export class Game implements World {
   private mountUp(npc: Npc): void {
     const p = this.player;
     if (!this.riderSheet || p.mount) return;
-    this.stopWork();
+    this.trades.stopWork();
     if (p.armed) {
       p.anim.set("idle");
       p.armed = false;
@@ -6564,8 +5699,9 @@ export class Game implements World {
     // Away from its spawn from now on (People.horses), until got down near it.
     if (npc.horse) {
       const home = npc.stable ?? npc.home;
+      const at = npc.c.pos;
       this.people.horses[npc.horse] ??= {
-        kind: npc.key, map: this.map.data.id, x: npc.c.pos.x, y: npc.c.pos.y, left: this.people.clock,
+        kind: npc.key, map: this.region.data.id, x: at.x, y: at.y, left: this.people.clock,
         variant: npc.variant, home: [home.x, home.y],
       };
       npc.slot = undefined;
@@ -6584,7 +5720,7 @@ export class Game implements World {
   }
 
   /** Down from the horse: the player steps off to its left, and the horse stays where it
-   *  stands (on this map, grazing about there). */
+   *  stands (on the player's map, grazing about there), or goes home if near its stable. */
   private dismount(): void {
     const p = this.player;
     const npc = this.ridden;
@@ -6597,374 +5733,54 @@ export class Game implements World {
     npc.c.anim.set("idle");
     npc.c.moveDir = { x: 0, y: 0 };
     npc.home = { ...p.pos };
+    npc.region = this.region.id;  // left on this map: it belongs to it until it goes home
     if (npc.brain instanceof AnimalBrain) npc.brain.home = { ...p.pos };
     const h = npc.horse ? this.people.horses[npc.horse] : undefined;
     if (h && npc.horse) {
       // Got down near its spawn, it is home; anywhere else it stays where it was left.
-      const here = this.map.data.id;
-      const homeMap = npc.horse.startsWith(`${here}/`);
+      const here = this.region.data.id;
+      const homeMap = npc.horse.slice(0, npc.horse.lastIndexOf("/"));
       const stable = npc.stable;
-      if (homeMap && stable && Math.hypot(p.pos.x - stable.x, p.pos.y - stable.y) < HOME_NEAR) {
+      if (stable && Math.hypot(p.pos.x - stable.x, p.pos.y - stable.y) < HOME_NEAR) {
         delete this.people.horses[npc.horse];
-        npc.slot = npc.horse.slice(here.length + 1);
+        npc.slot = npc.horse.slice(homeMap.length + 1);
+        npc.region = homeMap;
         npc.home = { ...stable };
         if (npc.brain instanceof AnimalBrain) {
           npc.brain.home = { ...stable };
-          npc.brain.keep = npc.keep = this.spawnKeep(npc.slot);
+          npc.brain.keep = npc.keep = this.living.spawnKeep(npc.slot);
         }
       } else {
         Object.assign(h, { map: here, x: p.pos.x, y: p.pos.y, left: this.people.clock, hp: undefined });
-        npc.slot = homeMap ? npc.horse.slice(here.length + 1) : undefined;
-        if (npc.brain instanceof AnimalBrain) npc.brain.keep = npc.keep = this.strayKeep(h, npc.keep?.acts);
+        npc.slot = homeMap === here ? npc.horse.slice(homeMap.length + 1) : undefined;
+        if (npc.brain instanceof AnimalBrain) npc.brain.keep = npc.keep = this.living.strayKeep(h, npc.keep?.acts);
       }
     }
     this.npcs.push(npc);
-    p.pos = this.map.nearestClear({ x: p.pos.x + ahead.y * 0.9, y: p.pos.y - ahead.x * 0.9 }, p.radius);
+    p.pos = this.world.nearestClear({ x: p.pos.x + ahead.y * 0.9, y: p.pos.y - ahead.x * 0.9 }, p.radius);
     if (p.alive) p.anim.set("idle");
   }
 
-  // ---------------------------------------------------------------- trades
 
-  /**
-   * The trade work a click at a canvas point would start: a carcass to butcher or skin, a
-   * tree to cut, or water to fish. A string says why it cannot be done (no knife), and null
-   * means there is no work there, or none the player knows (an untaught trade is ignored).
-   */
-  private jobAt(cssX: number, cssY: number): Work | string | null {
-    const h = this.hero;
-    if (this.player.mount) return null;
-    const fresh = { t: 0, need: 0, swing: 0 };
-    const body = this.pickCarcass(cssX, cssY);
-    // The player's arrows in a body are pulled out first (then it is worked, if it can be).
-    if (body && this.stuck.has(body)) return { kind: "arrows", body, ...fresh };
-    if (body && body.def.remains) return this.picked.has(body) ? null : { kind: "remains", body, ...fresh };
-    if (body) {
-      const skill = this.dressSkills(body)[0];
-      if (!skill) return null;
-      return h.hasTool("knife") ? { kind: "dress", body, skill, ...fresh } : "You need a knife";
-    }
-    // A tree, a shrub or a plant: an axe in hand cuts wood (the tree under the pointer, not
-    // what grows at its foot); with no axe in hand, gather from it. Wood is never cut with an
-    // axe left in the bag.
-    const tree = this.pickTree(cssX, cssY);
-    const plant = this.pickPlant(cssX, cssY);
-    if (h.weapon === "axe" && h.knows("woodcutting")) {
-      const wood = tree ?? (plant && WOOD[plant.asset.meta.name] ? plant : null);
-      if (wood) return (this.treeLoads.get(wood) ?? TREE_LOADS) <= 0 ? "Cut out for now" : { kind: "chop", prop: wood, ...fresh };
-    }
-    const prop = plant && (!tree || plant.pos.x + plant.pos.y >= tree.pos.x + tree.pos.y) ? plant : tree;
-    if (prop) {
-      const def = PLANTS[prop.asset.meta.name];
-      if (def) return this.forageJob(prop, def);
-      if (!WOOD[prop.asset.meta.name] || !h.knows("woodcutting")) return null;
-      return h.hasTool("axe") ? "Take the axe in your hand to cut wood" : "You need an axe";
-    }
-    const w = this.mouseToWorld(cssX, cssY);
-    if (h.knows("fishing") && this.waterDepth(w) >= FISH_DEPTH) {
-      if (!h.hasTool("rod")) return h.count("fishing_rod") ? "Hold the fishing rod in your hand" : "You need a fishing rod";
-      const stand = this.map.nearestClear(w, this.player.radius);
-      if (Math.hypot(stand.x - w.x, stand.y - w.y) > castReach(h.skill("fishing"))) return "Too far out to cast";
-      return { kind: "fish", spot: w, ...fresh };
-    }
-    return null;
-  }
 
-  /** A dead creature under the pointer that gives meat or a hide, or something to take by
-   *  hand (`remains`). */
-  private pickCarcass(cssX: number, cssY: number): Character | null {
-    const mx = cssX * this.dpr;
-    const my = cssY * this.dpr;
-    const cam = this.camScreen();
-    const s = this.scale;
-    let best: Character | null = null;
-    for (const n of this.npcs) {
-      const c = n.c;
-      if (c.alive || !(c.def.carcass || (c.def.remains && !this.picked.has(c)) || this.stuck.has(c)) || c.opacity < 0.5) continue;
-      // A body lies flat: its box is wide and low around the feet.
-      const p = this.toCanvas(c.pos.x, c.pos.y, cam);
-      const hw = Math.max(c.def.pickBox[0], c.def.pickBox[1] * 0.6) * s;
-      if (mx < p.x - hw || mx > p.x + hw || my < p.y - c.def.pickBox[1] * 0.5 * s || my > p.y + 10 * s) continue;
-      if (!best || c.pos.x + c.pos.y > best.pos.x + best.pos.y) best = c;
-    }
-    return best;
-  }
 
-  /** Foraging a plant, or why it can't be done now. */
-  private forageJob(prop: Prop, plant: PlantDef): Work | string {
-    const small = !!prop.asset.meta.decor;
-    if (this.regrowing(prop)) return "Picked over for now";
-    if (this.hero.skill("foraging") < firstLevel(plant)) return "You don't know what to take from it";
-    const stand = this.map.nearestClear(prop.pos, this.player.radius);
-    if (Math.hypot(stand.x - prop.pos.x, stand.y - prop.pos.y) > FORAGE_REACH + (prop.asset.meta.collision_radius ?? 0)) return "Out of reach";
-    return { kind: "forage", prop, plant, small, t: 0, need: 0, swing: 0 };
-  }
 
-  /** Has a plant been gathered, and not yet grown back (or borne again)? */
-  private regrowing(prop: Prop): boolean {
-    return (this.people.foraged[this.map.data.id]?.[prop.index!] ?? 0) > this.people.clock;
-  }
 
-  /** Marks a plant gathered until it grows back, `hours` from now. A small one leaves the
-   *  ground until then. */
-  private pickedOver(prop: Prop, hours: number): void {
-    (this.people.foraged[this.map.data.id] ??= {})[prop.index!] = this.people.clock + hours;
-    if (prop.asset.meta.decor) this.terrain.refresh(prop);
-    else this.showPicked(prop, true);
-  }
 
-  /** A shrub, tree or log shown picked over (its "picked" state, built in the landscape
-   *  pipeline: berries gone, bark blazed, fungi cut away) or grown again. Its shadow in the
-   *  ground follows. */
-  private showPicked(prop: Prop, picked: boolean): void {
-    const m = prop.asset.meta;
-    const state = picked ? PICKED : m.default_state;
-    if (!state || !m.states?.[state] || prop.state === state) return;
-    const before = prop.variant;
-    setState(this.map, prop, state);
-    this.terrain.refresh(prop, before);
-  }
 
-  /** Plants on this map that have grown back come back into the ground. */
-  private regrow(): void {
-    const picked = this.people.foraged[this.map.data.id];
-    if (!picked) return;
-    for (const [k, until] of Object.entries(picked)) {
-      if (until > this.people.clock) continue;
-      delete picked[+k];
-      const prop = this.plants.get(+k);
-      if (prop) this.terrain.refresh(prop);
-      const bush = this.bushes.get(+k);
-      if (bush) this.showPicked(bush, false);
-    }
-  }
 
-  /**
-   * A plant under the pointer that can be foraged: a shrub (on its opaque pixels) or a tree (on
-   * its trunk: a click on the crown passes through to what is behind, landscape.ts), or a
-   * small plant in the ground (near its middle: they are tiny, so a little way round counts too,
-   * and the nearest to the pointer wins). The front-most of the two.
-   */
-  /** Is a ground point on a prop lying along the ground (a fallen log or trunk: one with a
-   *  collision box, not a building), or within LOG_PICK of it? A log seen from above is a thin
-   *  sliver of pixels, so its whole length on the ground answers a click. */
-  private onLog(prop: Prop, at: Vec2): boolean {
-    const box = prop.asset.meta.collision_box;
-    if (!box || prop.asset.meta.structure) return false;
-    const u = yawOffset(1, 0, prop.variant.yaw);
-    const v = yawOffset(0, 1, prop.variant.yaw);
-    const dx = at.x - prop.pos.x;
-    const dy = at.y - prop.pos.y;
-    return Math.abs(dx * u.x + dy * u.y) <= box[0] / 2 + LOG_PICK && Math.abs(dx * v.x + dy * v.y) <= box[1] / 2 + LOG_PICK;
-  }
 
-  private pickPlant(cssX: number, cssY: number): Prop | null {
-    const cam = this.camScreen();
-    const sx = (cssX * this.dpr - this.canvas.width / 2) / this.scale + cam.x;
-    const sy = (cssY * this.dpr - this.canvas.height / 2) / this.scale + cam.y;
-    const ground = this.mouseToWorld(cssX, cssY);
-    let large: Prop | null = null;
-    for (const prop of this.props) {
-      if (!PLANTS[prop.asset.meta.name]) continue;
-      const at = worldToScreen(prop.pos.x, prop.pos.y);
-      if (!treeHitAt(prop.asset, prop.variant, sx - at.x, sy - at.y) && !this.onLog(prop, ground)) continue;
-      if (!large || prop.pos.x + prop.pos.y > large.pos.x + large.pos.y) large = prop;
-    }
-    // In zoom-1 pixels: a few screen pixels round it, whatever the zoom.
-    const pad = PLANT_PICK * 0.5 + (PLANT_PICK * 0.5) / this.scale;
-    let small: Prop | null = null;
-    let near = Infinity;
-    for (const prop of this.plants.values()) {
-      const v = prop.variant;
-      const at = worldToScreen(prop.pos.x, prop.pos.y);
-      const dx = Math.abs(sx - (at.x - v.anchor[0] + v.w / 2));
-      const dy = Math.abs(sy - (at.y - v.anchor[1] + v.h / 2));
-      if (dx > v.w / 2 + pad || dy > v.h / 2 + pad || this.regrowing(prop)) continue;
-      const d = Math.hypot(dx, dy);
-      if (d < near) {
-        near = d;
-        small = prop;
-      }
-    }
-    if (!small || !large) return small ?? large;
-    return small.pos.x + small.pos.y >= large.pos.x + large.pos.y ? small : large;
-  }
 
-  /** A tree (by its trunk) or fallen trunk under the pointer that can be cut for wood. */
-  private pickTree(cssX: number, cssY: number): Prop | null {
-    const cam = this.camScreen();
-    const sx = (cssX * this.dpr - this.canvas.width / 2) / this.scale + cam.x;
-    const sy = (cssY * this.dpr - this.canvas.height / 2) / this.scale + cam.y;
-    const ground = this.mouseToWorld(cssX, cssY);
-    let best: Prop | null = null;
-    for (const prop of this.props) {
-      if (!WOOD[prop.asset.meta.name]) continue;
-      const at = worldToScreen(prop.pos.x, prop.pos.y);
-      if (!treeHitAt(prop.asset, prop.variant, sx - at.x, sy - at.y) && !this.onLog(prop, ground)) continue;
-      if (!best || prop.pos.x + prop.pos.y > best.pos.x + best.pos.y) best = prop;
-    }
-    return best;
-  }
 
-  /** The trades the player could still work on a carcass, butchery first. */
-  private dressSkills(c: Character): ("butchery" | "skinning")[] {
-    const k = c.def.carcass;
-    const done = this.carcasses.get(c)?.done ?? [];
-    const out: ("butchery" | "skinning")[] = [];
-    if (k?.meat && this.hero.knows("butchery") && !done.includes("butchery")) out.push("butchery");
-    if (k?.hide && this.hero.knows("skinning") && !done.includes("skinning")) out.push("skinning");
-    return out;
-  }
 
-  /** Carcasses the player could still work lie on (up to CARCASS_KEEP seconds) instead of
-   *  fading away. */
-  private keepCarcasses(dt: number): void {
-    for (const n of this.npcs) {
-      const c = n.c;
-      if (c.alive || !(c.def.carcass || this.stuck.has(c))) continue;
-      let k = this.carcasses.get(c);
-      if (!k) this.carcasses.set(c, (k = { done: [], age: 0 }));
-      k.age += dt;
-      const working = (this.work?.kind === "dress" || this.work?.kind === "arrows") && this.work.body === c;
-      if (working || (k.age < CARCASS_KEEP && (this.dressSkills(c).length || this.stuck.has(c)))) c.deadTime = Math.min(c.deadTime, 9);
-    }
-    for (const c of this.carcasses.keys()) if (c.alive || !this.characters.includes(c)) this.carcasses.delete(c);
-    // Arrows in a body gone from the map (faded, or left) are lost with it.
-    for (const c of this.stuck.keys()) if (!this.characters.includes(c)) this.stuck.delete(c);
-  }
 
-  /** Where the player walks to do a job. */
-  private workStand(job: Work): Vec2 {
-    const r = this.player.radius;
-    if (job.kind === "fish") return this.map.nearestClear(job.spot, r);
-    if (job.kind === "chop" || job.kind === "forage") return this.map.nearestClear(job.prop.pos, r);
-    return { ...job.body.pos };
-  }
 
-  private inReach(job: Work): boolean {
-    const p = this.player.pos;
-    const at = this.workAt(job);
-    const reach = job.kind === "fish" ? castReach(this.hero.skill("fishing")) : job.kind === "chop" ? CHOP_REACH + (job.prop.asset.meta.collision_radius ?? 0)
-      : job.kind === "forage" ? FORAGE_REACH + (job.prop.asset.meta.collision_radius ?? 0) + 0.15 : DRESS_REACH;
-    return Math.hypot(at.x - p.x, at.y - p.y) <= reach;
-  }
 
-  /** Where a job is worked: the water, the tree or plant, the carcass. */
-  private workAt(job: Work): Vec2 {
-    return job.kind === "fish" ? job.spot : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" ? job.body.pos : job.prop.pos;
-  }
 
-  /** Starts a job. `again` for a line cast again by itself (after a catch or a lost fish),
-   *  which does not say again which water it is in. */
-  private startWork(job: Work, again = false): void {
-    const p = this.player;
-    const h = this.hero;
-    const at = this.workAt(job);
-    p.face({ x: at.x - p.pos.x, y: at.y - p.pos.y });
-    // A weapon is put away for the work, except an axe in hand for a tree.
-    if (p.armed && !(job.kind === "chop" && h.weapon === "axe")) p.toggleWeapon();
-    if (job.kind === "fish") {
-      // Say which water, and what the spot is like, when the player casts: what bites depends
-      // on them. A line cast again by itself says nothing.
-      const w = this.map.watersAt(job.spot.x, job.spot.y);
-      if (w && !again) this.note({ text: `Fishing ${w.name}`, color: "#9fc8d8" });
-      if (w) this.people.journal.fished(w.name, w.kind, this.placeOf(job.spot));
-      job.at = this.fishingSpot(job.spot) ?? undefined;
-      if (job.at && !again) this.saySpot(job.at);
-      const [lo, hi] = FISH_WAIT;
-      job.need = (lo + this.rng() * (hi - lo)) * workScale(h.skill("fishing"), 0.02, 0.35) * (job.at ? biteScale(job.at) : 1);
-      job.cast = { phase: "wait", t: 0, until: job.need, bounces: [], takes: true, how: "sink", dir: { x: 1, y: 0 }, from: this.fishFrom(job.spot), fish: this.comingFish(job.spot) };
-      // Fished out: the line can go in, but nothing comes to it (until the fish are back).
-      if (this.fishLeft(job.spot) < 0.5) {
-        job.cast.until = Infinity;
-        if (!again) this.note({ text: "Fished out here: nothing will bite", color: "#c9b994" });
-      }
-    } else if (job.kind === "chop") job.need = CHOP_TIME * workScale(h.skill("woodcutting"), 0.02, 0.35);
-    else if (job.kind === "forage") job.need = FORAGE_TIME[job.small ? "small" : "large"] * workScale(h.skill("foraging"), 0.02, 0.4);
-    else if (job.kind === "remains") job.need = REMAINS_TIME;
-    else if (job.kind === "arrows") job.need = PULL_TIME;
-    else job.need = DRESS_TIME * workScale(h.skill(job.skill), 0.025, 0.3);
-    job.t = 0;
-    job.swing = 0;
-    this.work = job;
-  }
 
-  private stopWork(): void {
-    this.work = null;
-    // Up from kneeling, or the rod put away.
-    const p = this.player;
-    if (p.anim.state === "fish" || p.anim.state === "kneel") p.anim.send("stop");
-  }
-
-  private updateWork(dt: number): void {
-    const job = this.work!;
-    const p = this.player;
-    job.t += dt;
-    // Fishing stands with the rod out; butchering and skinning kneel to the carcass (once the
-    // weapon is away, as these start from standing).
-    // Gathering from anything low (a flower, a bush, a log) kneels too; from a tree, stands.
-    const low = job.kind === "forage" && job.prop.variant.h < LOW_PLANT;
-    const pose = job.kind === "fish" ? "fish" : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || low ? "kneel" : null;
-    if (pose && p.anim.state !== pose && p.anim.accepts(pose)) p.anim.send(pose);
-    if (job.kind === "chop") {
-      if (!this.props.includes(job.prop)) return this.stopWork();
-      // With the axe in hand, swing it at the trunk now and then.
-      if (this.hero.weapon === "axe" && (job.swing -= dt) <= 0 && !p.isAttacking) {
-        p.tryAttack({ x: job.prop.pos.x - p.pos.x, y: job.prop.pos.y - p.pos.y });
-        job.swing = 1.2;
-      }
-    }
-    if ((job.kind === "dress" || job.kind === "remains" || job.kind === "arrows") && !this.characters.includes(job.body)) return this.stopWork();
-    if (job.kind === "forage" && this.regrowing(job.prop)) return this.stopWork();
-    if (job.kind === "fish") return this.updateCast(job, dt);
-    if (job.t < job.need) return;
-    if (job.kind === "forage") {
-      // One gathering per click: click again for more while the plant has any.
-      this.gather(job);
-      this.stopWork();
-    } else if (job.kind === "chop") {
-      const left = (this.treeLoads.get(job.prop) ?? TREE_LOADS) - 1;
-      this.treeLoads.set(job.prop, left);
-      const ok = this.cutWood(job.prop);
-      if (ok && left > 0) this.startWork({ ...job });
-      else {
-        if (ok) this.note({ text: "Cut out for now", color: "#c9b994" });
-        this.stopWork();
-      }
-    } else if (job.kind === "arrows") {
-      // Pulled out, as many as the bag takes; then on to its butchery or skinning, if any.
-      const st = this.stuck.get(job.body) ?? {};
-      for (const [id, n] of Object.entries(st)) {
-        const got = this.hero.add(id, n);
-        if (got) this.note({ text: `${got > 1 ? `${got} ` : ""}${ITEMS[id].name}`, color: "#ecd27a" });
-        if (got < n) st[id] = n - got;
-        else delete st[id];
-      }
-      if (Object.keys(st).length) this.note({ text: "Bag is full", color: "#ff7a64" });
-      else this.stuck.delete(job.body);
-      this.syncHero();
-      const skill = this.dressSkills(job.body)[0];
-      if (!this.stuck.has(job.body) && skill && this.hero.hasTool("knife")) this.startWork({ kind: "dress", body: job.body, skill, t: 0, need: 0, swing: 0 });
-      else if (!this.stuck.has(job.body) && job.body.def.remains && !this.picked.has(job.body)) this.startWork({ kind: "remains", body: job.body, t: 0, need: 0, swing: 0 });
-      else this.stopWork();
-    } else if (job.kind === "remains") {
-      const r = job.body.def.remains!;
-      if (this.take(r.item, r.qty ?? 1, `Gathered: ${job.body.def.name}`)) {
-        // Nothing is left of it: the body fades out over a moment.
-        this.picked.add(job.body);
-        job.body.deadTime = Math.max(job.body.deadTime, CORPSE_SECS - 0.5);
-      }
-      this.stopWork();
-    } else {
-      this.carcasses.get(job.body)?.done.push(job.skill);
-      const ok = job.skill === "butchery" ? this.butcher(job.body) : this.skin(job.body);
-      const next = this.dressSkills(job.body)[0];
-      if (ok && next) this.startWork({ ...job, skill: next });
-      else this.stopWork();
-    }
-  }
 
   /** Puts goods in the bag with a note; false when the bag is full. */
-  private take(id: string, qty = 1, source?: string): boolean {
+  take(id: string, qty = 1, source?: string): boolean {
     const n = this.hero.add(id, qty);
     if (n && source) this.people.journal.item(id, source, n);
     if (n) this.note({ text: `${n > 1 ? `${n} ` : ""}${ITEMS[id].name}`, color: "#ecd27a" });
@@ -6975,474 +5791,29 @@ export class Game implements World {
     return true;
   }
 
-  /** The cast's phases: waiting, a nibble, the take (see Cast). */
-  private updateCast(job: Work & { kind: "fish" }, dt: number): void {
-    const c = job.cast!;
-    c.t += dt;
-    // A line in fished-out water waits on; once the fish are back, one comes in the usual time.
-    if (c.until === Infinity && this.fishLeft(job.spot) >= 0.5) c.until = c.t + job.need;
-    if (c.t < c.until) return;
-    const level = this.hero.skill("fishing");
-    const ways = c.fish.ways;
-    const angle = this.rng() * Math.PI * 2;
-    const away = { how: this.rng() < 0.6 ? "sink" : "drift", dir: { x: Math.cos(angle), y: Math.sin(angle) } } as const;
-    if (c.phase === "wait" && this.rng() < ways.grab) {
-      // A bold one: no nibbling, it takes the bait at once.
-      Object.assign(c, { phase: "take", t: 0, until: strikeWindow(level), ...away });
-    } else if (c.phase === "wait") {
-      // A fish comes to the bait: a few bounces, some way apart, for as long as its kind
-      // nibbles.
-      const [lo, hi] = ways.nibble;
-      const until = lo + this.rng() * (hi - lo);
-      const bounces: number[] = [];
-      for (let at = 0.1 + this.rng() * 0.3; at < until - 0.25; at += 0.35 + this.rng() * 0.6) bounces.push(at);
-      Object.assign(c, { phase: "nibble", t: 0, until, bounces, takes: this.rng() >= ways.leaves, ...away });
-    } else if (c.phase === "nibble") {
-      if (c.takes) Object.assign(c, { phase: "take", t: 0, until: strikeWindow(level) });
-      else {
-        // It swims off, back the way it came; another comes in a while.
-        Object.assign(c, { phase: "wait", t: 0, until: 2 + this.rng() * 4, gone: { dir: c.from, t: 0, fish: c.fish },
-          from: this.fishFrom(job.spot), fish: this.comingFish(job.spot) });
-      }
-    } else {
-      // Not struck in time: it spits the hook, mostly.
-      if (this.rng() < LATE_LAND) {
-        this.note({ text: "It hooked itself", color: "#9fc8d8" });
-        this.recast(job, this.landFish(job));
-      } else {
-        this.note({ text: "Too slow: it took the bait and was gone", color: "#c9b994" });
-        this.practise("fishing", 1);
-        this.recast(job, this.spendFish(job.spot));
-      }
-    }
-  }
 
-  /** Strikes (a click on the water, or Space): lands the fish if it has taken the bait, loses
-   *  it if it is only nibbling, and with nothing there just casts again. A click before the
-   *  take casts again where it was (`at`, water in reach). */
-  private strike(job: Work & { kind: "fish" }, at?: Vec2 | null): void {
-    const c = job.cast!;
-    if (c.phase === "take") {
-      const quick = Math.max(0, 1 - c.t / c.until);
-      if (this.rng() < fishLand(this.hero.skill("fishing"), quick)) return this.recast(job, this.landFish(job));
-      this.note({ text: "It slipped the hook", color: "#c9b994" });
-      this.practise("fishing", 1);
-      if (!this.spendFish(job.spot)) return this.stopWork();
-    } else if (c.phase === "nibble") {
-      this.note({ text: "Struck too soon: it got away", color: "#c9b994" });
-      if (!this.spendFish(job.spot)) return this.stopWork();
-    } else if (!at) {
-      this.note({ text: "Nothing on the line", color: "#c9b994" });
-    }
-    if (at && c.phase !== "take") {
-      this.player.face({ x: at.x - this.player.pos.x, y: at.y - this.player.pos.y });
-      job.spot = at;
-      // Cast where the player clicked: a cast of their own, so it says which water it is.
-      if (this.work === job) return this.startWork({ ...job, cast: undefined });
-    }
-    this.recast(job, true);
-  }
 
-  /** Water at a click (CSS pixels) deep enough to fish and within a cast of the player. */
-  private castSpot(cssX: number, cssY: number): Vec2 | null {
-    const w = this.mouseToWorld(cssX, cssY);
-    const p = this.player.pos;
-    return this.waterDepth(w) >= FISH_DEPTH && Math.hypot(w.x - p.x, w.y - p.y) <= castReach(this.hero.skill("fishing")) ? w : null;
-  }
 
-  /** Casts again after a bite, or stops (bag full). */
-  private recast(job: Work & { kind: "fish" }, again: boolean): void {
-    if (again && this.work === job) this.startWork({ ...job, cast: undefined }, true);
-    else this.stopWork();
-  }
 
-  /** Does a click (CSS pixels) strike the line: on fishable water, or close by the float? */
-  private strikesLine(job: Work & { kind: "fish" }, cssX: number, cssY: number): boolean {
-    const w = this.mouseToWorld(cssX, cssY);
-    const f = this.floatAt(job);
-    const p = this.player.pos;
-    return Math.hypot(w.x - f.x, w.y - f.y) < 2.5 || (this.waterDepth(w) >= FISH_DEPTH && Math.hypot(w.x - p.x, w.y - p.y) <= castReach(this.hero.skill("fishing")));
-  }
 
-  /** A way for a fish to swim in to the float from: out of fishing water FISH_SHADOW.far off,
-   *  away from the bank where it can. */
-  private fishFrom(spot: Vec2): Vec2 {
-    const p = this.player.pos;
-    const out = Math.atan2(spot.y - p.y, spot.x - p.x);
-    let best: Vec2 = { x: Math.cos(out), y: Math.sin(out) };
-    for (let k = 0; k < 8; k++) {
-      const a = out + (this.rng() - 0.5) * Math.PI * (1 + k * 0.15);
-      const dir = { x: Math.cos(a), y: Math.sin(a) };
-      if (this.waterDepth({ x: spot.x + dir.x * FISH_SHADOW.far, y: spot.y + dir.y * FISH_SHADOW.far }) >= FISH_DEPTH) return dir;
-      if (k === 0) best = dir;
-    }
-    return best;
-  }
 
-  /** The shadow of a fish near the float, if one is (world point, the way it faces, opacity):
-   *  swimming in over the wait's last seconds, hanging under it while it nibbles, gone down with
-   *  the float or drawn off with it, and swimming away after it loses interest. */
-  private fishShadow(job: Work & { kind: "fish" }): { at: Vec2; dir: Vec2; a: number; fish: Fish } | null {
-    const c = job.cast;
-    if (!c) return null;
-    const { far, near, alpha } = FISH_SHADOW;
-    const fish = c.fish;
-    const come = fish.ways.come;
-    // A bigger fish hangs a little further from the float, its mouth at the bait.
-    const by = near + fish.ways.length * 0.4;
-    const at = (dir: Vec2, d: number) => ({ x: job.spot.x + dir.x * d, y: job.spot.y + dir.y * d });
-    const inward = (dir: Vec2) => ({ x: -dir.x, y: -dir.y });
-    if (c.phase === "wait") {
-      const off = c.gone && c.t < c.gone.fish.ways.come ? c.gone : null;
-      if (off) {
-        const u = c.t / off.fish.ways.come;
-        return { at: at(off.dir, by + (far - by) * u), dir: off.dir, a: alpha * (1 - u), fish: off.fish };
-      }
-      const left = c.until - c.t;
-      if (left > come) return null;
-      const u = 1 - left / come;  // 0 far off, 1 at the float
-      const ease = 1 - (1 - u) * (1 - u);
-      return { at: at(c.from, far - (far - by) * ease), dir: inward(c.from), a: alpha * Math.min(1, u * 2.5), fish };
-    }
-    if (c.phase === "nibble") return { at: at(c.from, by * (0.8 + 0.3 * Math.sin(c.t * 5))), dir: inward(c.from), a: alpha, fish };
-    if (c.how === "drift") {
-      const f = this.floatAt(job);
-      return { at: { x: f.x - c.dir.x * fish.ways.length * 0.4, y: f.y - c.dir.y * fish.ways.length * 0.4 }, dir: c.dir, a: alpha, fish };
-    }
-    return { at: job.spot, dir: inward(c.from), a: alpha * Math.max(0, 1 - c.t / 0.4), fish };  // down with the float
-  }
 
-  /** Where the float is: at the cast, or drawn along by a fish taking the bait. */
-  private floatAt(job: Work & { kind: "fish" }): Vec2 {
-    const c = job.cast;
-    if (!c || c.phase !== "take" || c.how !== "drift") return job.spot;
-    const d = FLOAT_DRIFT * c.t;
-    return { x: job.spot.x + c.dir.x * d, y: job.spot.y + c.dir.y * d };
-  }
 
-  /** A fish on the hook: which fish depends on the water (a lake, a river, the sea...) and the
-   *  spot in it (rpg.ts, FishingSpot), and the spot decides how likely a big one is. False when
-   *  fishing should stop (bag full). */
-  private landFish(job: Work & { kind: "fish" }): boolean {
-    const spot = job.spot;
-    const level = this.hero.skill("fishing");
-    const water = this.map.watersAt(spot.x, spot.y);
-    const waters = water?.kind ?? "lake";
-    const at = this.spotOrPlain(spot);
-    const fish = job.cast!.fish;
-    const big = this.rng() < bigChance(level, at);
-    const id = big ? `prime_${fish.id}` : fish.id;
-    this.practise("fishing", big ? fish.xp * 2 : fish.xp);
-    this.people.journal.caught(fish.id, water?.name ?? "the water", waters, this.placeOf(spot), id);
-    let list = this.catches.get(this.map.data.id);
-    if (!list) this.catches.set(this.map.data.id, (list = []));
-    list.push({ x: spot.x, y: spot.y, at: this.people.clock });
-    if (list.length > 300) list.shift();
-    if (big) this.note({ text: "A big one!", color: "#9fc8d8" });
-    const more = this.spendFish(spot);
-    return this.take(id) && more;
-  }
 
-  /** A fish gone from the water where a point is, caught or lost (it slipped the hook, or was
-   *  struck at too soon and fled): it counts against the ground's stock. False when that was
-   *  the last of them, and fishing there should stop. */
-  private spendFish(spot: Vec2): boolean {
-    const left = this.countCatch(spot);
-    if (left < 0.5) this.note({ text: "That was the last of them here", color: "#c9b994" });
-    else if (left < 1.5) this.note({ text: "Few fish left here", color: "#c9b994" });
-    return left >= 0.5;
-  }
 
-  /** A cast's spot, or a plain one where the water has no spot data. */
-  private spotOrPlain(p: Vec2): FishingSpot {
-    const water = this.map.watersAt(p.x, p.y);
-    return this.fishingSpot(p) ?? { waters: [water?.kind ?? "lake"], names: [water?.name ?? "the water"], depth: this.waterDepth(p), offshore: 0, haunts: [], pressure: 0 };
-  }
 
-  /** The kind of fish that will come to a bait at a point. */
-  private comingFish(p: Vec2): Fish {
-    return pickFish(this.hero.skill("fishing"), this.rng(), this.spotOrPlain(p));
-  }
 
-  /** The fishing ground a point is in (within FISH_REACH of its middle), if fish have been
-   *  caught there lately; grounds that have filled up again are forgotten. */
-  private groundAt(p: Vec2): FishGround | null {
-    const clock = this.people.clock;
-    const list = (this.grounds.get(this.map.data.id) ?? []).filter((g) => (g.empty ? g.empty > clock : clock - g.last < FISH_FORGET));
-    this.grounds.set(this.map.data.id, list);
-    let best: FishGround | null = null;
-    for (const g of list) {
-      const d = Math.hypot(g.x - p.x, g.y - p.y);
-      if (d <= FISH_REACH && (!best || d < Math.hypot(best.x - p.x, best.y - p.y))) best = g;
-    }
-    return best;
-  }
 
-  /** How many fish are left where a point is: none in a fished-out ground (until it fills up
-   *  again, FISH_EMPTY seconds on), its stock less those caught in one being fished, and a full
-   *  stock in water not fished lately. */
-  private fishLeft(p: Vec2): number {
-    const g = this.groundAt(p);
-    if (!g) return FISH_STOCK[1];
-    return g.empty ? 0 : g.stock - g.caught;
-  }
 
-  /** Counts a catch in its ground (a new one, with a stock of its own, if the water there has
-   *  not been fished lately), and empties the ground at its last fish. Returns how many are left. */
-  private countCatch(p: Vec2): number {
-    let g = this.groundAt(p);
-    if (!g) {
-      const [lo, hi] = FISH_STOCK;
-      g = { x: p.x, y: p.y, stock: lo + Math.floor(this.rng() * (hi - lo + 1)), caught: 0, last: 0 };
-      this.grounds.get(this.map.data.id)!.push(g);
-    }
-    g.caught++;
-    g.last = this.people.clock;
-    const left = g.stock - g.caught;
-    if (left <= 0) g.empty = this.people.clock + (24 * FISH_EMPTY) / DAY_SECONDS;
-    return left;
-  }
 
-  /** What a cast at a point lies in, with how hard it has been fished lately. */
-  private fishingSpot(p: Vec2): FishingSpot | null {
-    const spot = this.map.fishingSpot(p.x, p.y);
-    if (!spot) return null;
-    const { catch: each, reach, rest } = FISH_PRESSURE;
-    let pressure = 0;
-    for (const c of this.catches.get(this.map.data.id) ?? []) {
-      if (Math.hypot(c.x - p.x, c.y - p.y) > reach) continue;
-      pressure += each * Math.exp(-Math.max(0, this.people.clock - c.at) / rest);
-    }
-    spot.depth = this.waterDepth(p);
-    spot.pressure = Math.min(1, pressure);
-    return spot;
-  }
 
-  /** Says what a cast's spot is like when that changes: fished out, where waters meet, in the
-   *  shade, in fast water, deep, or well out. */
-  private saySpot(spot: FishingSpot): void {
-    const h = (x: string) => spot.haunts.includes(x as never);
-    const text = spot.pressure >= 0.5 ? "Fished hard here: they have gone quiet"
-      : h("meeting") ? `Where ${spot.names[0]} meets ${spot.names[1]}: fish gather here`
-      : h("cover") ? `In the shade of the ${spot.waters[0] === "river" || spot.waters[0] === "brook" ? "bridge" : "boards"}`
-      : h("fast") ? "In the fast water"
-      : h("deep") ? "Deep water"
-      : h("out") ? "Well out from the bank"
-      : null;
-    if (text) this.note({ text, color: "#9fc8d8" });
-  }
 
-  /**
-   * One gathering from a plant: a part of it by skill (and hour), now and then two, or spoiled
-   * in the picking. A small plant is then gone until it grows back; a larger one is picked over
-   * after its loads. True when there is more to gather from it now.
-   */
-  private gather(job: Work & { kind: "forage" }): boolean {
-    const level = this.hero.skill("foraging");
-    const { prop, plant } = job;
-    const name = prop.asset.meta.name;
-    const part = pickPart(plant, level, hourOf(this.people.clock), this.rng());
-    if (!part) {
-      this.note({ text: "Nothing worth taking at this hour", color: "#c9b994" });
-      return false;
-    }
-    let room = true;
-    if (this.rng() < forageSpoil(level)) {
-      this.note({ text: job.small ? "Crushed it in the picking" : "Spoiled in the picking", color: "#c9b994" });
-      this.practise("foraging", 1);
-    } else {
-      const had = this.hero.count(part.item);
-      room = this.take(part.item, this.rng() < forageDouble(level) ? 2 : 1, `Foraging: ${name}`);
-      // Nothing would go in the bag: the plant is left as it was.
-      if (this.hero.count(part.item) === had) return false;
-      this.practise("foraging", partXp(part, ITEMS[part.item].value));
-    }
-    if (job.small) {
-      const [lo, hi] = SMALL_REGROW;
-      this.pickedOver(prop, lo + this.rng() * (hi - lo));
-      return false;
-    }
-    const left = (this.plantLoads.get(prop) ?? plantLoads(plant)) - 1;
-    if (left > 0) {
-      this.plantLoads.set(prop, left);
-      return room;
-    }
-    this.plantLoads.delete(prop);
-    this.pickedOver(prop, plantRegrow(plant));
-    this.note({ text: "Picked over for now", color: "#c9b994" });
-    return false;
-  }
 
-  /** A load of wood from a tree: firewood, and with skill timber or (from a yew) a stave. */
-  private cutWood(prop: Prop): boolean {
-    const level = this.hero.skill("woodcutting");
-    const wood = WOOD[prop.asset.meta.name];
-    let xp = 4;
-    const from = `Woodcutting: ${prop.asset.meta.name}`;
-    let ok = this.take("firewood", this.rng() < Math.min(0.5, 0.02 * level) ? 2 : 1, from);
-    if (ok && wood.timber && this.rng() < timberChance(level)) {
-      xp += 3;
-      ok = this.take("sound_timber", 1, from);
-    }
-    if (ok && wood.yew && this.rng() < yewChance(level)) {
-      xp += 8;
-      ok = this.take("yew_stave", 1, from);
-    }
-    this.practise("woodcutting", xp);
-    return ok;
-  }
 
-  /** Meat from a carcass: a share of it by skill, some of it prime with practice. */
-  private butcher(c: Character): boolean {
-    const [id, qty] = c.def.carcass!.meat!;
-    const level = this.hero.skill("butchery");
-    const n = Math.floor(qty * meatShare(level) + this.rng());
-    this.practise("butchery", 3 + 2 * qty);
-    if (!n) {
-      this.note({ text: "Spoiled in the cutting", color: "#c9b994" });
-      return true;
-    }
-    let prime = 0;
-    for (let i = 0; i < n; i++) if (this.rng() < primeChance(level)) prime++;
-    const from = `Butchery: ${c.def.name}`;
-    return (n - prime === 0 || this.take(id, n - prime, from)) && (prime === 0 || this.take(`prime_${id}`, prime, from));
-  }
 
-  /** A carcass's hide: taken off whole, or ruined, by skill; fine with practice. */
-  private skin(c: Character): boolean {
-    const id = c.def.carcass!.hide!;
-    const level = this.hero.skill("skinning");
-    if (this.rng() >= hideChance(level)) {
-      this.note({ text: "The hide is ruined", color: "#c9b994" });
-      this.practise("skinning", 1);
-      return true;
-    }
-    this.practise("skinning", 4 + Math.round(ITEMS[id].value / 4));
-    return this.take(this.rng() < primeChance(level) ? `prime_${id}` : id, 1, `Skinning: ${c.def.name}`);
-  }
 
-  /** The work under way: a progress bar over the player, and a line out to the float. */
-  private drawWork(cam: Vec2): void {
-    const job = this.work;
-    if (!job) return;
-    const ctx = this.ctx;
-    const d = this.dpr;
-    const s = this.scale;
-    const p = this.player;
-    const at = this.toCanvas(p.pos.x, p.pos.y, cam);
-    if (job.kind === "fish") {
-      // The float rocks while waiting, bounces while a fish nibbles, and goes under or is drawn
-      // away when it takes the bait.
-      const c = job.cast;
-      const at0 = this.floatAt(job);
-      const f = this.toCanvas(at0.x, at0.y, cam);
-      let bob = Math.sin(this.time * 3) * 1 * s;
-      let sunk = 0;  // 0 floating, 1 under
-      if (c?.phase === "nibble") {
-        for (const b of c.bounces) {
-          const u = (c.t - b) / 0.22;
-          if (u > 0 && u < 1) bob += Math.sin(u * Math.PI) * 2.6 * s;
-        }
-      } else if (c?.phase === "take" && c.how === "sink") {
-        sunk = Math.min(1, c.t / 0.12);
-        bob = 3 * s * sunk;
-      } else if (c?.phase === "take") {
-        bob = 1.6 * s;  // dragged low in the water
-      }
-      const stir = c && c.phase !== "wait";
-      // A fish near the float: a faint dark shape under the water, wriggling as it swims.
-      const fish = this.fishShadow(job);
-      if (fish && fish.a > 0.01) {
-        // Its body as a few overlapping blobs from head to tail, each swung a little further
-        // aside by its wriggle (an eel's whole length snakes), narrowing to the tail.
-        const w = fish.fish.ways;
-        const side = { x: -fish.dir.y, y: fish.dir.x };
-        const blobs = w.wag > 2 ? 7 : 4;
-        ctx.fillStyle = `rgba(14, 22, 26, ${fish.a})`;
-        const px = PIXELS_PER_METER * s;
-        for (let k = 0; k < blobs; k++) {
-          const u = k / (blobs - 1);  // 0 head, 1 tail
-          const along = (0.5 - u) * w.length;
-          const swing = Math.sin(this.time * 8 - u * 3) * 0.03 * w.wag * u;
-          const c0 = this.toCanvas(fish.at.x + fish.dir.x * along + side.x * swing, fish.at.y + fish.dir.y * along + side.y * swing, cam);
-          const c1 = this.toCanvas(fish.at.x + fish.dir.x * (along + 0.01), fish.at.y + fish.dir.y * (along + 0.01), cam);
-          const angle = Math.atan2(c1.y - c0.y, c1.x - c0.x);
-          const r = Math.max(0.8 * s, (w.width / 2) * px * 0.7 * (1 - 0.55 * u));
-          const len = Math.max(r, (w.length / blobs) * px * 0.75);
-          ctx.beginPath();
-          ctx.ellipse(c0.x, c0.y, len, r, angle, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      // From the rod's tip in the fish pose (along the facing the sprite shows), or from the
-      // hand while it is still being raised.
-      const ahead = facingVector(p.anim.facing);
-      const posed = p.anim.state === "fish";
-      const [reach, up] = posed ? ROD_TIP : [0.3, 1.1];
-      const t0 = this.toCanvas(p.pos.x + ahead.x * reach, p.pos.y + ahead.y * reach, cam);
-      const tip = { x: t0.x, y: t0.y - up * PIXELS_PER_METER * SMOKE_UP * s };
-      ctx.strokeStyle = "rgba(240, 235, 215, 0.7)";
-      ctx.lineWidth = Math.max(1, 0.6 * s);
-      ctx.beginPath();
-      ctx.moveTo(tip.x, tip.y);
-      ctx.quadraticCurveTo((tip.x + f.x) / 2, Math.max(tip.y, f.y) + 6 * s, f.x, f.y + bob);
-      ctx.stroke();
-      // Rings on the water: faint while it waits, a ripple with each bounce, rings spreading
-      // where it went under, a wake behind it drawn away.
-      const ripple = (x: number, y: number, r: number, a: number) => {
-        ctx.strokeStyle = `rgba(255,255,255,${a})`;
-        ctx.beginPath();
-        ctx.ellipse(x, y, r, r / 2, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      };
-      ripple(f.x, f.y, (stir ? 5 : 4) * s, stir ? 0.45 : 0.3);
-      if (c?.phase === "nibble") {
-        for (const b of c.bounces) {
-          const u = (c.t - b) / 0.6;
-          if (u > 0 && u < 1) ripple(f.x, f.y, (4 + 6 * u) * s, 0.5 * (1 - u));
-        }
-      } else if (c?.phase === "take" && c.how === "sink") {
-        for (let k = 0; k < 2; k++) {
-          const u = ((c.t + k * 0.35) % 0.7) / 0.7;
-          ripple(f.x, f.y, (4 + 9 * u) * s, 0.6 * (1 - u));
-        }
-      } else if (c?.phase === "take") {
-        for (let k = 1; k <= 3; k++) {
-          const back = Math.max(0, FLOAT_DRIFT * c.t - k * 0.25);
-          const w = this.toCanvas(job.spot.x + c.dir.x * back, job.spot.y + c.dir.y * back, cam);
-          ripple(w.x, w.y, (3 + 2 * k) * s, 0.45 / k);
-        }
-      }
-      if (sunk < 1) {
-        ctx.globalAlpha = 1 - sunk;
-        ctx.fillStyle = "#d8463a";
-        ctx.beginPath();
-        ctx.arc(f.x, f.y + bob - 1.5 * s, 1.8 * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-    }
-    const label = job.kind === "fish" ? (job.at?.haunts.length ? `Fishing · ${job.at.haunts.filter((x) => x !== "slack" || job.at!.haunts.length === 1).map((x) => SPOT_WORD[x]).join(", ")}` : "Fishing") : job.kind === "chop" ? "Cutting wood" : job.kind === "forage" ? "Gathering"
-      : job.kind === "remains" ? "Taking" : job.kind === "arrows" ? "Pulling arrows" : job.skill === "butchery" ? "Butchering" : "Skinning";
-    const w = 52 * d;
-    const h = 5 * d;
-    const x = Math.round(at.x - w / 2);
-    const y = Math.round(at.y - p.def.pickBox[1] * s - 14 * d);
-    // Fishing has no bar: a bite comes when it comes.
-    if (job.kind !== "fish") {
-      ctx.fillStyle = "rgba(0,0,0,0.65)";
-      ctx.fillRect(x - d, y - d, w + 2 * d, h + 2 * d);
-      ctx.fillStyle = "#2a2418";
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "#e0c070";
-      ctx.fillRect(x, y, Math.round((w * Math.min(1, job.t / job.need)) / 1), h);
-    }
-    ctx.font = `bold ${11 * d}px monospace`;
-    ctx.textAlign = "center";
-    this.outlinedText(label, at.x, y - 5 * d, "#f3ead0");
-  }
 
-  private practise(skill: Parameters<Hero["practise"]>[0], amount: number): void {
+  practise(skill: Parameters<Hero["practise"]>[0], amount: number): void {
     const up = this.hero.practise(skill, amount);
     if (!up) return;
     this.note(up);
@@ -7772,7 +6143,7 @@ function convexHull(points: [number, number][]): [number, number][] {
 }
 
 /** A bed: clicked at night, the player sleeps in it until morning. */
-function isBed(prop: Prop): boolean {
+export function isBed(prop: Prop): boolean {
   return prop.asset.meta.name === "Bed";
 }
 

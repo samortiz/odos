@@ -1,5 +1,8 @@
 // Scatter rules, run by the map compiler (tools/compile.ts): fill a region of a map with
-// props at given densities. Seeded, so a map always compiles to the same props.
+// props at given densities. Each item is placed on a grid of cells laid over the whole world,
+// each cell's draws hashed from its world position, so a map always compiles to the same props
+// and neighbours share one pattern: a cell is filled by the map its point falls in (half-open,
+// [0, size)), so no strip along a seam is filled twice or left empty.
 //
 // A rule (maps/scatter.toml) lists items:
 //   asset      landscape asset id
@@ -24,8 +27,9 @@
 
 import { PIXELS_PER_METER, type Vec2 } from "./iso";
 import { type Landscape, baseVariants } from "./landscape";
-import { type GameMap, mulberry32, valueNoise } from "./map";
-import { NO_ROAD, nearest } from "./mapdata";
+import { type GameMap, valueNoise } from "./map";
+import { NO_ROAD, type Pt, WORLD_SEED, nearest } from "./mapdata";
+import { hash2 } from "./noise";
 import { type WorldBox, footprintBox, yawOffset } from "./props";
 
 export interface ScatterItem {
@@ -90,14 +94,14 @@ export function scatter(
   landscape: Landscape,
   rules: ScatterRules,
   ruleAt: (x: number, y: number) => string | null,
-  seed: number,
+  origin: Pt,
   keepClear: Vec2[],
   placed: Placed[],
   edgeRuleAt: (x: number, y: number) => string | null = () => null,
   keepOut: WorldBox[] = [],
 ): Placed[] {
   const out: Placed[] = [];
-  const rng = mulberry32(seed);
+  const [ox, oy] = origin;
   const f = map.fields;
   // Solid props by 4 m cell, for spacing checks.
   const solids = new Map<number, Vec2[]>();
@@ -157,13 +161,12 @@ export function scatter(
     }
     return false;
   };
-  let itemIndex = 0;
   const nearDeck = (x: number, y: number, r: number) =>
     map.onDeck(x, y) || map.onDeck(x + r, y) || map.onDeck(x - r, y) || map.onDeck(x, y + r) || map.onDeck(x, y - r);
   for (const [name, rule] of Object.entries(rules)) {
     const at = rule.edge ? edgeRuleAt : ruleAt;
     for (const item of rule.items) {
-      itemIndex++;
+      const key = itemKey(`${name}/${item.asset}`);
       const asset = landscape.assets[item.asset];
       if (!asset || item.per_100m2 <= 0) continue;
       const solid = isSolid(asset);
@@ -176,14 +179,16 @@ export function scatter(
       // Grid cells hold about half a prop or fewer on average, so placement stays random.
       const cell = Math.max(0.5, Math.min(4, Math.sqrt(50 / item.per_100m2)));
       const chance = (item.per_100m2 * cell * cell) / 100;
-      for (let gy = 0; gy < map.size; gy += cell) {
-        for (let gx = 0; gx < map.size; gx += cell) {
-          const x = gx + rng() * cell;
-          const y = gy + rng() * cell;
-          const pick = rng();
-          const variant = base[Math.floor(rng() * base.length)];
+      // The world's cells over this map, a cell's point in it if it falls in [0, size).
+      for (let cy = Math.floor(oy / cell); cy * cell < oy + map.size; cy++) {
+        for (let cx = Math.floor(ox / cell); cx * cell < ox + map.size; cx++) {
+          const x = (cx + hash2(cx, cy, key)) * cell - ox;
+          const y = (cy + hash2(cx, cy, key + 1)) * cell - oy;
+          if (x < 0 || y < 0 || x >= map.size || y >= map.size) continue;
+          const pick = hash2(cx, cy, key + 2);
+          const variant = base[Math.floor(hash2(cx, cy, key + 3) * base.length)];
           let p = chance;
-          if (item.patch) p *= 2.2 * valueNoise(x / item.patch, y / item.patch, seed + itemIndex * 17) ** 2;
+          if (item.patch) p *= 2.2 * valueNoise((x + ox) / item.patch, (y + oy) / item.patch, key + 4) ** 2;
           if (pick >= p || at(x, y) !== name) continue;
           const water = map.waterAt(x, y);
           if (item.water) {
@@ -200,10 +205,24 @@ export function scatter(
           // range is its pass.
           if (foot && !item.on_roads && onRoad(foot)) continue;
           if (solid) {
+            // Its collision stays inside this map, so nothing it blocks reaches over a seam.
+            const r = asset.meta.collision_radius ?? 0;
+            if (foot ? foot.x0 < 0 || foot.y0 < 0 || foot.x1 > map.size || foot.y1 > map.size
+              : x < r || y < r || x > map.size - r || y > map.size - r) continue;
+            // A log: its turned box's corners.
+            if (box && !foot) {
+              const yaw = asset.meta.variants[variant].yaw;
+              const out = [[1, 1], [1, -1], [-1, 1], [-1, -1]].some(([u, v]) => {
+                const o = yawOffset((u * box[0]) / 2, (v * box[1]) / 2, yaw);
+                return x + o.x < 0 || y + o.y < 0 || x + o.x > map.size || y + o.y > map.size;
+              });
+              if (out) continue;
+            }
             if (keepClear.some((k) => Math.hypot(k.x - x, k.y - y) < 5)) continue;
             if (!roomy(x, y, item.spacing ?? 1.5)) continue;
             const along = spine(asset, variant, x, y);
             if (!along.every((q) => roomy(q.x, q.y, SPINE_GAP) && !keepClear.some((k) => Math.hypot(k.x - q.x, k.y - q.y) < 5))) continue;
+            if (!along.every((q) => q.x >= 0.5 && q.y >= 0.5 && q.x <= map.size - 0.5 && q.y <= map.size - 0.5)) continue;
             if (!along.every((q) => map.waterAt(q.x, q.y) >= 1.6 && (item.on_roads || !nearRoad(q.x, q.y, roadGap)) && kept(q.x, q.y, 0.4))) continue;
             addSolid(x, y);
             for (const q of along) addSolid(q.x, q.y);
@@ -215,4 +234,12 @@ export function scatter(
     }
   }
   return out;
+}
+
+/** A whole-number seed for one scatter item, from its rule and asset (so it is the same in
+ *  every map), mixed with the world seed. */
+function itemKey(name: string): number {
+  let h = 2166136261 ^ WORLD_SEED;
+  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
+  return h & 0x3fffffff;
 }

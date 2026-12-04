@@ -18,10 +18,21 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
 ## The compiler (`npm run maps`)
 
 Checks every map (and the people, quests and recipes: see the other docs), places scattered props
-(seeded), adds exit gaps where roads cross shared edges, and writes `public/assets/maps/<id>.json`,
-`world.json` (every map's spots and its ways to other maps, for walking people between them; quest
-lairs), and `overworld.png`. Previews: `output/maps/<id>_overview.png` (whole map; exits, start,
+(seeded), records where roads cross shared edges (people's ways between maps), and writes
+`public/assets/maps/<id>.json`, `world.json` (every map's spots and its ways to other maps, for
+walking people between them; quest lairs), and `overworld.png` (the map view: each map painted on
+the image's own pixel grid by `Terrain.overworldPiece`, transparent outside its diamond, so the
+maps meet with no seam). Previews: `output/maps/<id>_overview.png` (whole map; exits, start,
 spawns, spots in blue, views) and `output/maps/<id>_<view>.png` close-ups at game scale.
+
+All noise (relief, swamp pools, shore jitter, ground patches) and scatter are seeded by the
+world (`WORLD_SEED`, read at world metres; scatter on a world-aligned cell grid, each cell
+filled by the map it falls in, solid props kept inside their map), so neighbouring maps are
+one landscape. The compiler then checks every shared edge (`tools/seams.ts`): ground, road,
+water and water kind along the line, hills reaching over, solid props crossing, prop density
+near the seam, doors and spots on it. It warns, and draws each seam in
+`output/maps/seams/<a>_<edge>_<b>.png`. `tools/seam_stitch.py` (shapely; `--write` to save)
+makes outlines agree across seams.
 
 `tools/compile.ts` runs in headless Chrome through Vite (`tools/maps.mjs`), so it uses the game's
 own code and the previews match the game.
@@ -33,8 +44,10 @@ own code and the previews match the game.
   than three maps meet at any point. Neighbours come from the origins in `world.toml`.
 - Edges are named by where they appear on screen: x = 0 `nw`, x = size `se`, y = 0 `ne`, y = size
   `sw`.
-- Every stretch of edge that meets another map is open all along: walking off it anywhere loads the
-  map across there (`EdgeInfo.neighbours`, `neighbourAt` in `src/mapdata.ts`). Road crossings are
+- Every stretch of edge that meets another map is open all along: walking over it anywhere goes on
+  into the map across, which is already placed beside it, with no load (ground not yet placed
+  can't be walked on, so a player who outruns the streaming waits at the edge a moment).
+  `EdgeInfo.neighbours` in `src/mapdata.ts` names the maps across. Road crossings are
   still recorded as the ways people walk between maps.
 - Only the rim of the world keeps a `border` (`forest`, `rocks`, `mountains`, `sea`). There the
   compiler lays a wall: a continuous chain of solid props (bushes, brambles, young trees, boulders;

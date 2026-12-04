@@ -77,7 +77,7 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   go for the nearest party member. One hurt by the player (blow, arrow or spell, seen or not, from
   any distance, even heading home) comes for them and forgets its leash for `ALERTED` (20 s, again
   with each hurt).
-- **Ambushes** (`[[ambush]]` in a map, `Game.springAmbush`): a sentry posted at a spot; once it
+- **Ambushes** (`[[ambush]]` in a map, `Living.springAmbush`): a sentry posted at a spot; once it
   is chasing (it saw the player, or was struck, even to death) the foes come out of the named cave
   mouths in turn and fight as a band (`Pack.band`): one roused rouses all, none gives up while
   another fights (within `BAND_LEASH` of the spot), and melee ones fan out to the foe's sides
@@ -106,7 +106,7 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   `COVER_CLEAR` (16 m) (`AnimalBrain.takeCover`, `keepHidden`; `Wild.dens`).
 - **Spiders and webs** (`spins` in `defs.ts`: the giant spider, outdoors only). Each spawn group
   gets a lair (a rock den by where it was put) and ground webs round it (`prp_165`), laid the
-  same way each visit (`Game.spinWebs`). The spiders lie hidden in the lair (`Brain.lair`) and come
+  same way each visit (`Living.spinWebs`). The spiders lie hidden in the lair (`Brain.lair`) and come
   out when someone of the player's side is caught in one of its webs (`Brain.rouse`), when someone
   comes right up to the lair, or when a packmate fights. A web holds anyone but spiders, flyers and
   riders who walks into its middle for `WEB_HOLD` (4 s, a white ring at the feet), then tears; a
@@ -118,6 +118,10 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   nothing.
 - **Swimmers** (`swims`: ducks, otters) enter deep water, switch to swim animation and are drawn
   sunk to `floatDepth`, cut at the waterline.
+- **Creatures across maps**: a map's creatures are about while it is live (within 40 m of the
+  player, or the player's own: [design/continuous_world.md](design/continuous_world.md),
+  phase 6). They wander, chase and flee over its edges into the maps beside it, and stay its
+  own wherever they go; when it goes cold they are remembered and gone, once out of sight.
 - **The dead and hurt are remembered** (`People.wild`, by map and spawn slot): bodies lie
   `CORPSE_SECS` (150 s; longer while workable); a killed wild creature returns a game day later
   (`RESPAWN_HOURS`), out of sight. One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;

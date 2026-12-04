@@ -9,9 +9,17 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 **Core**
 - `main.ts`: entry point. `input.ts`: keyboard and mouse state, polled once a frame.
 - `game.ts`: the game loop: controls, combat resolution, collision, camera, rendering, HUD;
-  map loading (`loadMap`) and changing maps at exits and doors with a fade; props with states;
-  the overworld; casting and bolts (`castSpell`, `updateBolts`, `drawMagic`); breath, smoke,
-  light; people's days (`keepDays`).
+  map loading (`loadMap`), streaming (`stream`), walking over an edge into a placed neighbour
+  (`crossInto`), doors with a fade; props with states; casting and bolts (`castSpell`,
+  `updateBolts`, `drawMagic`); breath, smoke, light; riding. It holds three helpers, each
+  given the `Game`:
+  - `living.ts` (`Game.living`): the living world: which maps are live (`goLive`, `goCold`),
+    spawning, packs, ambushes, webs, horses left about, respawns, and people's days
+    (`keepDays`, `steer`, `whereNow`). What is live is one `LiveState` (everyone about and the
+    wild's state), set aside whole while the player is indoors (`suspend`, `resume`).
+  - `trades.ts` (`Game.trades`): the player's work: foraging, wood, butchery and skinning,
+    fishing, and regrowth.
+  - `islandmap.ts` (`Game.islandMap`): the book's map of the island and travel from it.
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
 - `animator.ts`: plays each sheet's own `state_machine` (events → states, one-shots → `next`).
@@ -30,15 +38,21 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 
 **Assets and drawing**
 - `assets.ts`: loads character sheets and JSON from `public/assets/characters/`; recolours
-  (`recolourWith`, colour variants) and draws packed frames (`drawFrames`).
+  (`recolourWith`; colour variants in a worker, `recolourAsync`, `recolour.worker.ts`,
+  `pixels.ts`) and draws packed frames (`drawFrames`).
 - `layers.ts`: merges worn gear layers into one sheet by depth (`mergeLayers`).
 - `landscape.ts`: loads landscape atlases from `public/assets/landscape/`.
 - `scaled.ts`: when zoomed out, resamples each sprite once per zoom into a page cache so frames
   draw at about 1:1 without smoothing cost.
 - `terrain.ts`: the ground in 512 px chunks as they come into view, painted by a worker pool
-  (`paint.worker.ts`, `paint.ts`), then decks, decoration and prop shadows baked in;
-  `hidden`/`refresh` for gathered plants. Also the small paintings for previews and the
-  overworld.
+  (`paint.worker.ts`, `paint.ts`), which also bakes in decks, decoration and prop shadows
+  (`bake.ts`; each worker is sent only the sprite rectangles it needs, from pixels the
+  landscape keeps when it loads, and composites in software);
+  `hidden`/`refresh` for gathered plants. `ChunkedGround` is the chunk cache; `WorldTerrain`
+  is the ground outdoors, one chunk grid over the world's screen painted from every placed
+  region (each window filled from the regions under it, in the world palette, hill shade
+  worked out per window), and `Terrain` one map's own (interiors, and the compiler's previews,
+  overview and overworld).
 - `props.ts`: a compiled map's props as sprites and blockers: footprints, door points, chimney
   flues, depth slices for structures, state changes.
 - `daytime.ts`: the clock and the light map (`Lighting`, `SKY`, `DAY_SECONDS`).
@@ -47,9 +61,32 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 **Maps**
 - `mapdata.ts`: the compiled map format, geometry helpers, and the fields built from a map
   (water distance, depth, current, ground, roads, relief, border band, `rangeDepth`), `Deck`,
-  `GROUND_SWATCHES`, `neighbourAt`.
-- `map.ts`: the loaded map: tile grid, walkability, ground speed, A* with path smoothing
-  (`isClear`, `lineClear`, `findPath`, all with a `swim` flag), `fishingSpot`.
+  `GROUND_SWATCHES`.
+- `mapbuild.ts`, `fields.worker.ts`: maps parsed and their fields built in a small worker pool,
+  the arrays transferred back; the map being loaded jumps the queue, and neighbours are built
+  ahead and held up to a memory budget.
+- `world.ts`: `World`, which the game and the brains ask every spatial question (walking,
+  water, paths, lines of sight) in world metres, and `Region`, a loaded map placed in the
+  world at its origin (an interior at (0, 0)), with its doors, spots, spawns and start in
+  world metres. It hands each question to the `GameMap` of the region under the point. Every
+  position the game holds (characters, props, piles, the camera) is in world metres; the
+  compiled data and `GameMap` are region-local. Outdoors, the regions within `PLACED_RADIUS`
+  (80 m) of the player are placed (`Game.stream`: built ahead within `BUILT_RADIUS`, placed a
+  few milliseconds a frame, dropped past 1.5 times as far), so neighbours are seen, painted
+  and block across a seam (blockers reaching over one are lent). The player walks over an
+  edge into a placed neighbour with no fade, and the party comes along; ground not placed
+  can't be walked on. What stands, grows or lies across a seam (gates, chests, beds, plants,
+  trees, piles, chimney smoke, hearth light) is seen and used from either side, and kept under
+  its own map (`Game.standingProps`, `regionOfProp`, `Trades.forageOf`). Regions within
+  `LIVE_RADIUS` (40 m) are live (`Living.goLive`/`goCold`): their creatures spawn and roam
+  across seams, each keeping its home map (`Npc.region`); people walk their days map to map
+  (`keepDays`, `steer`), found along their way by the clock when unseen (`whereNow`).
+  `World.findPath` searches across seams (a window of world tiles searched with `map.ts`'s
+  A*, through `PathSpace`) (see [design/continuous_world.md](design/continuous_world.md)). `Game.world.index` is
+  `world.json`.
+- `map.ts`: a region's own map (region-local metres): tile grid, walkability, ground speed, A* with path smoothing
+  (`isClear`, `lineClear`, `findPath`, all with a `swim` flag; the search is `findPathIn` over
+  any `PathSpace`, scratch arrays pooled by power of two), `fishingSpot`.
 - `scatter.ts`: scatter rules, run by the map compiler.
 
 **UI**
@@ -86,14 +123,14 @@ A splash (in `index.html`, so it shows before any script) has a bar that `main.t
 the explorer's sheet, the landscape and the maps' index arrive; once the first map is drawn it
 fades to the game with the menu open as a title page (`Game.showTitle`: Continue if there is an
 autosave, else Play; Load, New game, Help). Only the explorer's sheet loads at start. A map shows as soon as its ground is ready; each kind
-it spawns fades in when its sheet arrives. Then the maps reachable through its exits and doors,
-and their sheets, are prefetched in the background. Sheets and maps are fetched once and kept.
-A colour variant's recoloured sheet is made once, when first needed.
+it spawns fades in when its sheet arrives. Then the maps across its edges and through its doors
+are fetched and built (in workers) and their sheets loaded, in the background. Sheets and maps are fetched once and kept.
+A kind's colour variants are recoloured once, in a worker, when its sheet is first needed for spawning.
 
 ## Moving about
 
-- Walk off a map through its edge to load the map across (see [maps.md](maps.md)); clicking past
-  the edge walks there. Doors and cave mouths that lead somewhere glow softly on the ground.
+- Walk over a map's edge into the map across, with no load (see [maps.md](maps.md)); clicking
+  across the edge walks there by a path over the seam. Doors and cave mouths that lead somewhere glow softly on the ground.
 - Characters move only along their eight drawn facings so feet stay planted: a path at another
   angle is a slight zigzag between the two nearest facings (at most 0.3 m off the line). Wading
   and mud slow the animation with the body. Running into something stops you rather than
@@ -107,6 +144,8 @@ A colour variant's recoloured sheet is made once, when first needed.
   wild, horses, lore seed), prop states per map, and save slots `odos.save.<n>` (a snapshot of
   all of it plus map and position). Loading or a new game replaces the game in progress and its
   autosave.
+- Positions in saved records (a save's position, piles, chests moved, horses) are world metres,
+  like everything the game holds; only the journal's places stay in their map's own metres.
 - Saves carry `SAVE_VERSION` (`rpg.ts`); another version is discarded. **Bump it whenever items,
   slots, or skills change.**
 - Dev console: `localStorage.removeItem("odos.hero")` and reload to start afresh;

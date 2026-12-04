@@ -36,7 +36,10 @@ all). Don't repeat a fact in several docs; point to the one that has it.
   `output/maps/<id>_overview.png` and the close-ups, repeat; `tools/screenshot.mjs` for the game's
   own view (with `npm run dev` running). Outdoor maps are 160 m squares in the brick layout (odd
   columns shifted half a map toward −y, so at most three maps meet at a point); keep it so. Edges
-  are named by screen position: x = 0 `nw`, x = size `se`, y = 0 `ne`, y = size `sw`. Spawns come
+  are named by screen position: x = 0 `nw`, x = size `se`, y = 0 `ne`, y = size `sw`. The world
+  is continuous (neighbouring maps are placed side by side and walked across with no load), so
+  anything reaching an edge must go on in the map across: clear the `WARNING seam` lines and
+  look at `output/maps/seams/`. Spawns come
   from `maps/creatures.toml` via `tools/creatures.py`, towns from `tools/town_layout.py`: don't
   hand-edit what those tools write.
 - **Sprite data**: read frame rectangles, anchors, speeds and state machines from each sheet's

@@ -2,7 +2,7 @@
 // (npm run dev, http://localhost:5173) and google-chrome. Drives headless Chrome over the
 // DevTools protocol; no other dependencies.
 //
-//   node tools/screenshot.mjs <out.png> [map x y [zoom]]   # stand at (x, y) on a map
+//   node tools/screenshot.mjs <out.png> [map x y [zoom]]   # stand at (x, y) on a map (its own metres)
 //   node tools/screenshot.mjs <out.png> overworld           # the map view (M)
 //   node tools/screenshot.mjs <out.png> title               # the menu the game starts with
 //
@@ -57,7 +57,7 @@ try {
   if (map === "overworld") {
     for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, code: "KeyM", key: "m", windowsVirtualKeyCode: 77 });
   } else if (map && map !== "title") {
-    const r = await run(`(async () => { await window.game.loadMap(${JSON.stringify(map)}); window.game.player.pos.x = ${+x}; window.game.player.pos.y = ${+y};` +
+    const r = await run(`(async () => { await window.game.loadMap(${JSON.stringify(map)}); window.game.player.pos = window.game.world.here.at([${+x}, ${+y}]);` +
       `${zoom !== undefined ? ` window.game.zoomIndex = ${+zoom};` : ""} })()`);
     if (r.exceptionDetails) errors.push(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
   }
