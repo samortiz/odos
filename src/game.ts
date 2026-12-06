@@ -51,6 +51,7 @@ import { MAX_PARTY, Party, pickProvision } from "./party";
 import {
   DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dayOf, hourOf, wakeClock,
 } from "./daytime";
+import { revealAll } from "./reveal";
 import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, stopNow } from "./schedule";
 
 import { Living } from "./living";
@@ -2469,6 +2470,7 @@ export class Game implements Surroundings {
     if (inp.hit("Equal", "NumpadAdd")) this.zoomIndex = Math.min(ZOOMS.length - 1, this.zoomIndex + 1);
     if (inp.hit("Minus", "NumpadSubtract")) this.zoomIndex = Math.max(0, this.zoomIndex - 1);
     if (inp.hit("KeyG")) this.debug = !this.debug;
+    if (import.meta.env.DEV && inp.hit("F9")) void this.revealAlmanac();
     if (inp.hit("KeyH")) this.showHelp = !this.showHelp;
     if (inp.hit("Escape")) {
       // Esc puts away a spell waiting for its target, ends a conversation or closes a trade
@@ -5443,6 +5445,18 @@ export class Game implements Surroundings {
     return [this.sheetIn(kind, variant)];
   }
 
+  /** Development only (F9 on the dev server, or `game.revealAlmanac()` in the console): every
+   *  person, creature, plant, item, recipe and lore into the journal (reveal.ts). */
+  async revealAlmanac(): Promise<void> {
+    const index = this.world.index;
+    const ids = [...new Set([...Object.keys(index.maps), ...Object.keys(index.places ?? {})])];
+    const maps = (await Promise.all(ids.map((id) => this.fetchMap(id).then((t) => JSON.parse(t) as CompiledMap).catch(() => null))))
+      .filter((m): m is CompiledMap => !!m)
+      .map((m) => ({ id: m.id, name: m.name, size: m.size, interior: m.interior, spawns: m.spawns }));
+    revealAll(this.people.journal, this.people.seed, maps, index.places ?? {});
+    if (this.player) this.floaters.push({ pos: { ...this.player.pos }, text: "Almanac revealed", color: "#9fe0ff", t: 0, big: true });
+  }
+
   // ------------------------------------------------------------ saving
 
   private slots(): SlotInfo[] {
@@ -6016,10 +6030,14 @@ export class Game implements Surroundings {
       ctx.arc(x + 8, y + 9, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.font = "10px monospace";
-      ctx.fillText("Well fed", x + 16, y + 13);
+      // The dish's name, cut short to leave room for the time left.
+      const secs = left >= 60 ? `${Math.ceil(left / 60)}m` : `${Math.ceil(left)}s`;
+      const meal = ITEMS[h.fed.id]?.name ?? "Well fed";
+      const room = Math.floor((92 - ctx.measureText(secs).width - 6) / ctx.measureText("M").width);
+      ctx.fillText(meal.length > room ? `${meal.slice(0, room - 1)}…` : meal, x + 16, y + 13);
       ctx.textAlign = "right";
       ctx.fillStyle = "#cdb98e";
-      ctx.fillText(left >= 60 ? `${Math.ceil(left / 60)}m` : `${Math.ceil(left)}s`, x + 108, y + 13);
+      ctx.fillText(secs, x + 108, y + 13);
       ctx.textAlign = "left";
       ctx.globalAlpha = 1;
     }

@@ -21,7 +21,9 @@ export const petronel: PersonDef = {
     say: ["A city kitchen's receipts. The earl's cook paid me for one of them, once."],
     sells: [{ item: "recipe_hunters_stew" }, { item: "recipe_fishermans_stew" }, { item: "recipe_herb_roast_meat" }, { item: "recipe_baked_fish_with_herbs" },
       { item: "recipe_mushroom_fry" }, { item: "recipe_hedgerow_pudding" }, { item: "recipe_bramble_jelly" }, { item: "recipe_loaded_trencher" },
-      { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_loaf_of_bread" }],
+      { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_loaf_of_bread" },
+      { item: "recipe_eel_pie" }, { item: "recipe_stuffed_pike" }, { item: "recipe_birch_sap_salmon" }, { item: "recipe_beef_collops_with_mushrooms" },
+      { item: "recipe_pheasant_with_bread_sauce", opinion: 10 }, { item: "recipe_sea_bass_with_sea_beet", opinion: 20 }, { item: "recipe_huntsmans_pie", opinion: 25 }],
   },
   gifts: { love: ["baked_fish_with_herbs", "sea_bass", "prime_venison"], like: ["@fish", "@meat", "@herbs"], dislike: ["@weapons"], hint: "the best of the hunt or the sea, for the pot; fish baked with herbs, done well." },
   talk: {

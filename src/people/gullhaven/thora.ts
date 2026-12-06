@@ -25,7 +25,7 @@ export const thora: PersonDef = {
     kinds: ["fish"],
     say: ["Fresh off Ulf's boat, or salted. I buy too."],
     markup: 0.75,
-    sells: [{ item: "mackerel" }, { item: "flounder" }, { item: "sea_bass", opinion: 15 }],
+    sells: [{ item: "sprat" }, { item: "herring" }, { item: "mackerel" }, { item: "flounder" }, { item: "cod" }, { item: "sea_bass", opinion: 15 }],
     buys: [...buys(FISH.map((f) => f.id), 0.7), ...buys(["mussels", "periwinkles", "clams"], 0.8)],
   },
   gifts: { love: ["sea_pinks"], like: ["@flowers", "@fish"], dislike: ["@weapons"], hint: "sea pinks, for her sill." },

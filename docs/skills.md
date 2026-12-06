@@ -32,11 +32,23 @@ better.
   longer with practice); quicker strikes land more (`fishLand`). Striking a nibble loses it; too
   late it is gone, bar `LATE_LAND`. Some nibblers swim off: each fish's own chance (`leaves` in its `FISH` ways, 5–15%). Clicking water in
   reach recasts; further out walks off. It keeps casting until you move.
-- **Fish by water** (`FISH`, each from a level): lake roach, perch, bream (3), tench (7), eel (10),
-  pike (18, deep); river gudgeon, roach, perch, chub (4), trout (5), grayling (9), eel, salmon
-  (25); brook gudgeon, chub, trout, grayling; marsh roach, bream, tench, eel; estuary flounder,
-  eel, sea bass (14), salmon; sea flounder, mackerel (6), sea bass. Practice shifts the catch to
-  better fish.
+- **Fish by water** (`FISH`, each from a level; worth 4c for a minnow to 150c for a sturgeon):
+  lake roach, perch, bleak, rudd (2), bream (3), crucian carp (5), tench (7), eel (10), carp
+  (15), burbot (16), pike (18, deep), char (22, deep); river gudgeon, roach, perch, bleak, dace
+  (2), chub (4), trout (5), grayling (9), eel, barbel (12), lamprey (13), burbot, sea trout,
+  salmon (25); brook gudgeon, minnow, stone loach, dace, chub, trout, grayling; marsh roach,
+  rudd, bream, crucian carp, tench, eel, carp, pike; estuary flounder, dab (2), smelt (3), eel,
+  grey mullet (11), lamprey, sea bass (14), sea trout (20), salmon, sturgeon (32); sea flounder,
+  sprat, dab, herring (3), mackerel (6), pollack (8), grey mullet, cod (12), sea bass, conger
+  (17), turbot (28). Practice shifts the catch to better fish.
+- **When they bite** (`when` in `FISH`, `dayPart` in `daytime.ts`: dawn 5–8, day 8–18, dusk
+  18–21, night 21–5; no `when`, any hour). A fish out of its hours never bites. Every water
+  keeps a level-1 fish that bites at any hour (roach, gudgeon, flounder). By day: minnow, bleak,
+  sprat, rudd, mackerel, grayling, grey mullet, turbot; dace by day and dusk; perch any hour but
+  night; pike and salmon dawn and day; trout, crucian carp, pollack, sea bass at dawn and dusk;
+  smelt at dusk; eel and barbel dusk and night; bream any hour but day; tench and carp dawn and
+  night; stone loach, herring, lamprey, burbot, conger, sea trout by night; char and sturgeon
+  only at dawn; chub, dab, cod at any hour. The almanac's page says when, after three catches.
 - **Where you cast** (`FishingSpot`, `Haunt`, `Map.fishingSpot`): further out bites sooner and
   bigger; deep water, a river's fast middle or slack edge, shade within 2 m of a bridge or dock,
   and where waters meet (bringing the estuary's fish) each suit some fish (`haunts`). Meetings and
@@ -45,8 +57,9 @@ better.
   hours (`FISH_PRESSURE`). A note describes the spot when it changes, the label over the player
   names its haunts, and after three catches a fish's almanac page says where it lies. The first
   cast names the water ("Fishing Millbrook Lake").
-- Who tells you where: Edwin (water by water; "Does it matter where on the water I cast?"),
-  Godric, Ailith, Gilbert, Maud, Wystan (salmon, once he likes you).
+- Who tells you where and when: Edwin (water by water; "Does it matter where on the water I
+  cast?"; "Does the hour matter?", the dark and first light), Ulf (the sea, by day and by night),
+  Gilbert (the coast), Godric (the Pines), Ailith, Maud, Wystan (salmon, once he likes you).
 
 ### Woodcutting (any axe; Godric in Greystone Pines)
 

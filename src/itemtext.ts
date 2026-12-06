@@ -4,7 +4,7 @@
 import { AILMENTS, DAMAGE_KINDS, WEAPONS } from "./defs";
 import { type Hero, type ItemDef, ITEMS, SKILLS, SLOT_NAMES, healText, sortOf } from "./rpg";
 import { SPELLS, schoolsText } from "./magic";
-import { VIRTUES, fedText } from "./dishes";
+import { VIRTUES } from "./dishes";
 import { charmLines, edgeLines } from "./gear";
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -69,7 +69,7 @@ export function statLines(def: ItemDef): string[] {
     lines.push(`<div class="good">${v.does(v.power[def.boon.tier], v.secs[def.boon.tier])}</div>`);
   } else if (def.heal) lines.push(`<div class="good">Restores ${healText(def)}</div>`);
   if (def.bait) lines.push(`<div class="good">Use: Fishing +${def.bait.level} for ${def.bait.secs}s</div>`);
-  if (def.fed) lines.push(`<div class="good">Well fed for ${Math.round(def.fed.secs / 60)} min: ${fedText(def.fed, SKILLS)}</div>`);
+  if (def.fed) lines.push(`<div class="good">Well fed for ${Math.round(def.fed.secs / 60)} min: ${charmLines(def.fed, SKILLS).join(", ")}</div>`);
   if (def.charged) {
     const c = def.charged;
     lines.push(`<div class="good">Shoots ${SPELLS[c.spell].name}: ${c.charges} charges</div>`);

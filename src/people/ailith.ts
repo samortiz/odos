@@ -73,6 +73,11 @@ export const ailith: PersonDef = {
       { goto: "hub" },
     ],
     nodes: {
+      feast: {
+        say: "Bear, if I've had a good day, and I mostly haven't. Glazed with something sweet, the way the bear would want it. You stand up to anything with claws after, and anything that bites you regrets it.",
+        options: [{ text: "Show me.", if: { opinion: 20, recipe: ["honeyed_bear", false] }, do: { recipe: "honeyed_bear" }, goto: "feast_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
+      },
+      feast_taught: { say: "Now go and get your own bear. Mine's eaten.", options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }] },
       brews: {
         say: "A little. Mother taught me. For mending a gash, there's goodness in {nature:vigour}. For legs to outrun a boar, look to {nature:swiftness}. And when I want a stag not to see me coming, I steep {hue:shadow} overnight and drink it cold. Don't tell Father. He thinks it's all skill.",
         do: { lore: [["vigour", "nature"], ["swiftness", "nature"], ["shadow", "hue"]] },
@@ -114,6 +119,7 @@ export const ailith: PersonDef = {
           { text: "Let's trade. (Hides, meat and knives)", shop: true },
           { text: "Do you fish?", goto: "fishing" },
           { text: "Do hunters brew anything?", if: { opinion: 10 }, goto: "brews" },
+          { text: "What do you eat after a big kill?", if: { opinion: 20 }, goto: "feast" },
           { text: "Farewell." },
         ],
       },

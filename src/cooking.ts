@@ -2,8 +2,9 @@
 // recipes known. Opened with K, or from a recipe in the almanac with it in the pot.
 //
 // Click an ingredient to put one in the pot, and one in the pot to take it out; then Cook (a
-// dish: what matters is the fare) or Brew (a draught: what matters is the virtues). Choosing a
-// recipe fills the pot with its ingredients. What a pot makes, or why it fails, is the rules'
+// dish: what matters is the fare, or the very thing) or Brew (a draught: what matters is the
+// virtues). Choosing a recipe fills the pot: a potion's ingredients, or for a dish whatever in
+// the bag fits its pattern ("any meat, any root") and makes it. What a pot makes, or why it fails, is the rules'
 // (recipes.ts); every mix tried is kept in the journal, and a mix that failed before asks to be
 // confirmed before it is tried again. A failed mix is lost.
 
@@ -13,7 +14,7 @@ import { VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
 import { iconSvg } from "./icons";
 import { esc } from "./itemtext";
 import type { RecipeEntry } from "./journal";
-import { POT_MAX, POT_MIN, type Mode, type Sign, isIngredient, loreOf, mix, recipeKey, signWord, signsOf } from "./recipes";
+import { POT_MAX, POT_MIN, type Mode, type Sign, dishKey, isIngredient, lacking, loreOf, madeKey, mix, patternText, potFor, recipeKey, signWord, signsOf } from "./recipes";
 import { Hero, ITEMS, type Note } from "./rpg";
 import type { People } from "./talk";
 
@@ -102,6 +103,14 @@ export class Cooking {
     const r = this.host.people.journal.recipes[key];
     if (!r) return;
     this.pot = [];
+    if (key.startsWith("dish:") && r.result) {
+      const got = potFor(r.result, this.have(), r.items);
+      this.touched();
+      this.hint = "cook";
+      if (got.items) this.pot = got.items;
+      else this.said = { text: got.lack.length ? `You lack ${got.lack.join(", ")}.` : "What you carry would make something else first.", good: false };
+      return;
+    }
     const missing: string[] = [];
     for (const id of r.items) {
       if (this.spare(id) > 0) this.pot.push(id);
@@ -113,6 +122,14 @@ export class Cooking {
   }
 
   // ---------------------------------------------------------------- the pot
+
+  /** How many of each thing for the pot the bag holds. */
+  private have(): Map<string, number> {
+    const h = this.host.hero;
+    const out = new Map<string, number>();
+    for (const s of h.bag) if (s && isIngredient(s.id) && !out.has(s.id)) out.set(s.id, h.carried(s.id));
+    return out;
+  }
 
   /** How many of an item the bag holds, less what is in the pot. */
   private spare(id: string): number {
@@ -162,9 +179,9 @@ export class Cooking {
     const j = this.host.people.journal;
     if (this.pot.length < POT_MIN) return;
     const key = recipeKey(mode, this.pot);
-    const before = j.recipes[key];
+    const failed = j.recipes[key];
     // A mix that failed before: say so, and go on only when asked again.
-    if (before && !before.result && this.confirm !== key) {
+    if (failed && !failed.result && this.confirm !== key) {
       this.confirm = key;
       return;
     }
@@ -181,6 +198,7 @@ export class Cooking {
       this.said = { text: out.why, good: false };
     } else {
       h.add(out.item, out.qty);
+      const before = j.recipes[madeKey(mode, used, out.item)];
       const fresh = !before?.result;
       j.tried(mode, used, out.item);
       const name = ITEMS[out.item].name;
@@ -248,7 +266,14 @@ export class Cooking {
     }).join("");
     const names = this.pot.map((id) => esc(ITEMS[id].name)).join(", ");
     const enough = this.pot.length >= POT_MIN;
-    const was = (mode: Mode) => (enough ? j.recipes[recipeKey(mode, this.pot)] : undefined);
+    const was = (mode: Mode): RecipeEntry | undefined => {
+      if (!enough) return undefined;
+      const tried = j.recipes[recipeKey(mode, this.pot)];
+      if (tried || mode === "brew") return tried;
+      // A dish known by its pattern: this pot makes it, if it fits.
+      const o = mix(0, "cook", this.pot);
+      return o.ok && o.dish && j.recipes[dishKey(o.dish)] ? { ...j.recipes[dishKey(o.dish)], result: o.item } : undefined;
+    };
     const button = (mode: Mode, label: string) => {
       const e = was(mode);
       const again = this.confirm === recipeKey(mode, this.pot);
@@ -288,8 +313,16 @@ export class Cooking {
   private recipesHtml(): string {
     const all = Object.entries(this.host.people.journal.recipes).filter(([, r]) => r.result);
     if (!all.length) return `<p class="empty">You know no recipes yet. Try things, or ask folk who cook and brew.</p>`;
+    const have = this.have();
     const row = ([key, r]: [string, RecipeEntry]) => {
       const d = ITEMS[r.result!];
+      if (key.startsWith("dish:")) {
+        const lack = lacking(r.result!, have);
+        return `<div class="row${lack.length ? " off" : ""}" data-recipe="${esc(key)}">
+          <div class="ic">${iconSvg(d.icon, d.tint)}</div>
+          <div class="nm"><b>${esc(d.name)}</b><small>Cook: ${esc(patternText(r.result!))}${lack.length ? ` · <span class="bad">lacking ${esc(lack.join(", "))}</span>` : ""}</small></div>
+        </div>`;
+      }
       const lack = [...new Set(r.items)].filter((id) => this.host.hero.carried(id) < r.items.filter((x) => x === id).length);
       const items = r.items.map((id) => `<span class="${lack.includes(id) ? "bad" : ""}">${esc(ITEMS[id]?.name ?? id)}</span>`).join(", ");
       return `<div class="row${lack.length ? " off" : ""}" data-recipe="${esc(key)}">

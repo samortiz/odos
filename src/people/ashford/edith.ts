@@ -24,6 +24,8 @@ export const edith: PersonDef = {
     sells: [
       { item: "recipe_loaf_of_bread" }, { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_hunters_stew" },
       { item: "recipe_fishermans_stew" }, { item: "recipe_herb_roast_meat", opinion: 15 }, { item: "recipe_loaded_trencher", opinion: 25 },
+      { item: "recipe_fowl_broth" }, { item: "recipe_trout_with_hazelnuts" }, { item: "recipe_acorn_fed_pork", opinion: 10 },
+      { item: "recipe_jugged_hare", opinion: 20 },
     ],
   },
   gifts: {

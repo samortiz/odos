@@ -13,9 +13,9 @@ import type { Ailment, DamageKind, SheetKey } from "./defs";
 import { ITEMS, type SkillId, type Waters } from "./rpg";
 import type { Shop } from "./shop";
 import type { SpellId } from "./magic";
-import type { Virtue } from "./dishes";
 import type { GiftMatch, Reaction } from "./gifts";
-import { type Mode, recipeKey } from "./recipes";
+import { type Mode, madeKey, recipeKey } from "./recipes";
+import { type Virtue, dishOf } from "./dishes";
 import { type Option, type PersonDef, type Talk, buyPrice, sellPrice } from "./talk";
 
 /** Where something was seen: the map, and a word on whereabouts in it. */
@@ -115,7 +115,9 @@ export interface TeachOffer {
 }
 
 /** A mix put in the pot (recipes.ts): what it made (null: nothing, and why), and how the
- *  player came by it: "tried", "written" (read from a recipe item), or the person who taught it. */
+ *  player came by it: "tried", "written" (read from a recipe item), or the person who taught it.
+ *  A dish is kept once, by its pattern (`dishKey`): `result` is the dish, `items` the last mix
+ *  that made it (or the one taught). */
 export interface RecipeEntry {
   mode: Mode;
   items: string[];
@@ -420,10 +422,10 @@ export class Journal {
 
   /** A mix was cooked or brewed: what it made, or why it made nothing. */
   tried(mode: Mode, items: string[], result: string | null, why?: string): RecipeEntry {
-    const key = recipeKey(mode, items);
+    const key = result ? madeKey(mode, items, result) : recipeKey(mode, items);
     const was = this.recipes[key];
     const e = (this.recipes[key] = {
-      mode, items: [...items].sort(), result, ...(why ? { why } : {}),
+      mode, items: [...items].sort(), result: result && mode === "cook" ? dishOf(result) ?? result : result, ...(why ? { why } : {}),
       from: was?.from ?? "tried", at: was?.at ?? this.clock, made: (was?.made ?? 0) + 1,
     });
     if (result) this.item(result, "Made in the pot");
@@ -433,7 +435,7 @@ export class Journal {
 
   /** Someone taught a recipe. Returns false if it was known already. */
   taught(mode: Mode, items: string[], result: string, who: string): boolean {
-    const key = recipeKey(mode, items);
+    const key = madeKey(mode, items, result);
     if (this.recipes[key]?.result) return false;
     this.recipes[key] = { mode, items: [...items].sort(), result, from: who, at: this.clock, made: 0 };
     this.item(result);

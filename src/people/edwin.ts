@@ -121,35 +121,53 @@ export const edwin: PersonDef = {
           { text: "Where would I find eels?", goto: "w_eels" },
           { text: "Where are the salmon?", goto: "w_salmon" },
           { text: "What about the sea?", goto: "w_sea" },
+          { text: "Does the hour matter?", goto: "w_when" },
           { text: "Something else.", goto: "hub" },
         ],
       },
       w_lake: {
-        say: "This lake? Roach and perch, that any fool can catch. Bream once you've a bit of patience, a tench now and then. And the pike lie out in the deep middle, where it's deepest: cast long off the end of my dock. You'll want years at it before one stays on.",
+        say: "This lake? Roach and perch, that any fool can catch, and bleak and rudd at the top on a sunny day. Bream once you've a bit of patience, from dusk on; tench at dawn or in the dark; a carp, if you'll sit up from midnight to sunrise. The pike lie out in the deep middle, of a morning or by day: cast long off the end of my dock. You'll want years at it before one stays on. And down in the deepest water on a black night, burbot.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_river: {
-        say: "The Ash runs fast and cold. Gudgeon and chub in the slack water, trout in the runs, and up in the Pines where it's clear, grayling, if you're good. No pike in moving water, and no bream.",
+        say: "The Ash runs fast and cold. Gudgeon and chub in the slack water at any hour, dace and bleak by day, trout in the runs at dawn and dusk. Up in the Pines where it's clear, grayling by day, if you're good. Barbel grub along the fast bottom from dusk into the night, and lampreys come up out of the sea in the dark. No pike in moving water, and no bream.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_brook: {
-        say: "Millbrook Creek by the village and the creek up in the Pines are too small for much. Gudgeon by the handful, and little trout, if you keep your shadow off the water. Good for learning on.",
+        say: "Millbrook Creek by the village and the creek up in the Pines are too small for much. Gudgeon by the handful at any hour, minnows by day, and stone loach out from under the stones after dark. Dace in the runs, and little trout at dawn and dusk, if you keep your shadow off the water. Good for learning on.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_eels: {
-        say: "Eels like mud. The marsh up in the Pines, where the creek spreads out before it meets the Ash River: eels, and tench as fat as piglets. Or the mouth of the Grey River, west of Grey Lake past the Greyfells, where the salt comes in. A few in the lake, but not many.",
+        say: "Eels like mud, and the dark: from dusk through the night, and by day you'll catch none. The marsh up in the Pines, where the creek spreads out before it meets the Ash River: eels, tench as fat as piglets, rudd by day and crucian carp at dawn and dusk. Or the mouth of the Grey River, west of Grey Lake past the Greyfells, where the salt comes in. A few in the lake, but not many.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_salmon: {
         say: [
-          { if: { skill: ["fishing", 20] }, text: "You're ready to try. Go up to Grey Lake and follow the Grey River west out of it, through the Greyfells, to where it meets the sea. They run in with the tide. One or two get up the rivers themselves, but that's luck." },
-          "Salmon? Ha. Down at the mouth of the Grey River, west past Grey Lake, where they run in from the sea. But you'll want a lifetime at it before one stays on your hook. Catch me a pike first.",
+          { if: { skill: ["fishing", 20] }, text: "You're ready to try. Go up to Grey Lake and follow the Grey River west out of it, through the Greyfells, to where it meets the sea. They run in at dawn and through the day; after dark it's the sea trout come up instead. One or two salmon get up the rivers themselves, but that's luck." },
+          "Salmon? Ha. Down at the mouth of the Grey River, west past Grey Lake, where they run in from the sea at dawn and by day. But you'll want a lifetime at it before one stays on your hook. Catch me a pike first.",
         ],
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       w_sea: {
-        say: "I'm a lake man; never fished salt. Flatfish in the mud at the river mouth, they say, and mackerel off the shingle, and sea bass in the surf for them as can land 'em. Gilbert's been down the coast; ask him.",
+        say: "I'm a lake man; never fished salt. Flatfish in the mud at the river mouth at any hour, they say, smelt there at dusk, mackerel off the shingle by day, and sea bass in the surf at dawn and dusk for them as can land 'em. Gilbert's been down the coast; ask him, or Ulf in Gullhaven.",
         options: [{ text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
+      },
+      w_when: {
+        say: "More than anything but the water. Roach and gudgeon and chub will take at any hour; most won't. The little ones like the sun: minnows, bleak, rudd, and grayling up in the Pines. Trout and perch feed at the edges of the day, dawn and dusk. And some only come out in the dark: eels, barbel, burbot. Fish the evening rise once and you'll see.",
+        options: [
+          { text: "Which bite in the dark?", goto: "w_night" },
+          { text: "And at first light?", goto: "w_dawn" },
+          { text: "And elsewhere?", goto: "where" },
+          { text: "Something else.", goto: "hub" },
+        ],
+      },
+      w_night: {
+        say: "Eels from dusk, and bream and tench go on till morning. Barbel in the river, burbot down deep in the lake, stone loach in the brooks. Lampreys and sea trout run up out of the salt in the dark, and the sea folk go out for herring and conger by night, they tell me. Take a lantern, and don't fall in.",
+        options: [{ text: "And at first light?", goto: "w_dawn" }, { text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
+      },
+      w_dawn: {
+        say: "First light's the best hour there is. Trout and perch and tench, carp if you sat up for them, pike after. The char come up out of the cold deep of a lake only then, Grey Lake for choice, and by full day they're gone. And at the Grey River's mouth they say a sturgeon will come up at dawn, once in a lifetime.",
+        options: [{ text: "Which bite in the dark?", goto: "w_night" }, { text: "And elsewhere?", goto: "where" }, { text: "Something else.", goto: "hub" }],
       },
       offer: {
         say: [

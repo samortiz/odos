@@ -31,6 +31,11 @@ export const godgifu: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      kitchen: {
+        say: [{ if: { opinion: 30 }, text: "Grandmother said a good kitchen is half a physic garden. Elderberry rob for the winter coughs. And salep, when I can get orchid root: ground and whisked hot with something sweet. It clears the head for study like nothing else." }, "Grandmother said a good kitchen is half a physic garden. Elderberry rob for the winter coughs: elderberries boiled down with something sweet."],
+        options: [{ text: "The rob.", if: { opinion: 10, recipe: ["elderberry_rob", false] }, do: { recipe: "elderberry_rob" }, goto: "kitchen_taught" }, { text: "The salep.", if: { opinion: 30, recipe: ["salep", false] }, do: { recipe: "salep" }, goto: "kitchen_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
+      },
+      kitchen_taught: { say: "Write it down. Grandmother's book is the only reason I remember any of it.", options: [{ text: "Something else.", goto: "hub" }] },
       cold: { say: "My grandmother would have cursed you. I just won't serve you." },
       first: { say: "Godgifu. My grandmother was Mother Gode, who taught half the wise-women of the island: Ebba of Ashford, Agatha of Gullhaven. I keep her shop, and her books.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
@@ -41,6 +46,7 @@ export const godgifu: PersonDef = {
           { text: "I've brought scorpion venom.", if: { quest: ["scorpion_venom", "bring"], questReady: "scorpion_venom" }, goto: "venom_done" },
           { text: "About the venom...", if: { quest: ["scorpion_venom", "bring"] }, goto: "venom_remind" },
           { text: "What would your grandmother say?", if: { opinion: 20 }, goto: "lore_ask" },
+          { text: "Do you make anything to eat, or only cures?", if: { opinion: 10 }, goto: "kitchen" },
           { text: "Farewell." },
         ],
       },
@@ -53,8 +59,8 @@ export const godgifu: PersonDef = {
       },
       venom_remind: { say: "Three sacs of giant scorpion venom, from the scree of the Greyfells or the Greyspine, by night.", options: [{ text: "Something else.", goto: "hub" }] },
       venom_done: {
-        say: "Three! Grandmother would have kissed you. Here: four antidotes from the first brewing, and coin, and something of hers.",
-        do: { quest: ["scorpion_venom", "done"], take: ["scorpion_venom", 3], give: "antidote", coins: 120, opinion: 20, xp: 120 },
+        say: "Three! Grandmother would have kissed you. Here: four antidotes from the first brewing, and coin, and her elm gruel, for after the antidote: slippery elm bark in something sweet. And something more of hers.",
+        do: { quest: ["scorpion_venom", "done"], take: ["scorpion_venom", 3], give: "antidote", coins: 120, opinion: 20, xp: 120, recipe: "elm_gruel" },
         options: [{ text: "Something of hers?", goto: "lore_ask" }],
       },
       lore_ask: {

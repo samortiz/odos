@@ -33,7 +33,12 @@ export const herbert: PersonDef = {
     nodes: {
       cold: { say: "Out of my shop." },
       first: { say: "Herbert. Butcher. Roger of Hillcrest thinks downs mutton's the best meat on the island; he's never had Aldermouth beef. Hides go to Drogo next door.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }] },
-      hub: { say: "What'll it be?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
+      hub: { say: "What'll it be?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "How would you cook game?", if: { opinion: 10 }, goto: "herbert_cook" }, { text: "Farewell." }] },
+      herbert_cook: {
+        say: [{ if: { opinion: 20 }, text: "Boar: roast it with the beechnuts it fattened on. And bear, if you're mad enough to bring me one: slow, with rowan jelly to cut the fat. A man who eats that can swing anything." }, "Boar: roast it with the beechnuts it fattened on. Stand behind your shield after that and nothing gets by."],
+        options: [{ text: "The boar.", if: { opinion: 10, recipe: ["boar_and_beechmast", false] }, do: { recipe: "boar_and_beechmast" }, goto: "herbert_taught" }, { text: "The bear.", if: { opinion: 20, recipe: ["bear_steak_with_rowan", false] }, do: { recipe: "bear_steak_with_rowan" }, goto: "herbert_taught" }, { text: "Something else.", goto: "hub" }],
+      },
+      herbert_taught: { say: "Roger of Hillcrest wouldn't know what to do with either.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

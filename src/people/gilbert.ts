@@ -132,7 +132,7 @@ export const gilbert: PersonDef = {
         ],
       },
       fishing: {
-        say: "The coast? Oh, they eat nothing but fish down there. Go south to Gullhaven, on the coast. Flounder in the mud where a river comes out into the sea, mackerel off the shingle by the cartload, and sea bass in the surf for anyone who can land one. They'd sell for a good price inland, too. Hint, hint.",
+        say: "The coast? Oh, they eat nothing but fish down there. Go south to Gullhaven, on the coast. Flounder in the mud where a river comes out into the sea, at any hour, and smelt there at dusk that smell of cucumbers. Mackerel off the shingle by the cartload by day, sea bass in the surf at dawn and dusk for anyone who can land one, and grey mullet nosing round the harbour by day, too shy to bite. They'd sell for a good price inland, too. Hint, hint.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       simples: {

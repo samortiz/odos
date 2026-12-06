@@ -196,3 +196,13 @@ entry; names link to their entries, Back returns.
   it makes, and its written recipe (if one has been seen) with who trades in that.
 - **Spells**: ME, schools, the spells in your book and those seen only as scrolls
   ([magic.md](magic.md)); `Journal.spells` keeps how each was learned and its casts.
+
+**Revealing everything** (development only: F9 on the dev server, or `game.revealAlmanac()` in
+the console; `src/reveal.ts`): fills the journal from the game's own tables, reading every compiled
+map for where people and creatures are spawned. Every person (at their spawn or their day's first
+stop, with their tastes, shop prices to a stranger and skills they teach), every creature (where
+spawned, ailments, resistances, loot and carcass), every plant and what it gives, every item and
+scroll, a recipe for every dish and every potion strength this world's seed allows, and all the
+virtues' lore. It writes only the journal, never the hero or quests: spells show as "not in your
+book", untaught skills as offered, people as not spoken to (so their day stays hidden). The
+journal is saved with the game, so a save made afterwards keeps it.

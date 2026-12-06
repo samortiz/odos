@@ -23,6 +23,7 @@ export const CONTROLS: [keys: string, action: string][] = [
   ["Q / E", "in the book: the tab before or after (its own key, or Esc, closes it; the game waits while it is open)"],
   ["H", "show or hide this help on screen"],
   ["G", "debug overlay"],
+  ...(import.meta.env.DEV ? [["F9", "development: fill the almanac with everything (reveal.ts)"] as [string, string]] : []),
   ["1 – 8", "use that hotbar square: eat, drink, or cast (a spell with a target flies at the mouse pointer); in a conversation, 1 – 9 answer"],
   ["Click a spell", "on the hotbar: then click its target (right click or Esc: put it away)"],
   ["Esc", "this menu; closes the book, or ends a conversation, first"],

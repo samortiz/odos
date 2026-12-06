@@ -94,7 +94,7 @@ export const godric: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       fishing: {
-        say: "The Ash runs right through the Pines, clear and cold: trout, and grayling if you can keep still, which you can't, by the look of you. The creek's only good for gudgeon. And down where it spreads into the marsh, eels and tench, if you don't mind the midges.",
+        say: "The Ash runs right through the Pines, clear and cold: trout at dawn and dusk, and grayling by day if you can keep still, which you can't, by the look of you. The creek's only good for gudgeon and minnows. And down where it spreads into the marsh, eels and tench, after dark, if you don't mind the midges.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       offer: {

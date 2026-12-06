@@ -10,7 +10,7 @@ export const aediva: PersonDef = {
   looks: { kind: "goodwife", variant: "sanguine_dark" },
   day: [{ from: 5, at: "int_holly_bush/kitchen", wander: 1, acts: ["work", "talk"] }, { from: 22, at: "int_holly_bush_chambers/aediva_bed", sleep: true }],
   asleep: ["...the pie's burning... no it isn't..."],
-  shop: { name: "Aediva's Receipts", kinds: ["recipes"], say: ["Road food: what keeps, and what fills."], sells: [{ item: "recipe_hunters_stew" }, { item: "recipe_green_pottage" }, { item: "recipe_loaf_of_bread" }, { item: "recipe_loaded_trencher" }] },
+  shop: { name: "Aediva's Receipts", kinds: ["recipes"], say: ["Road food: what keeps, and what fills."], sells: [{ item: "recipe_hunters_stew" }, { item: "recipe_green_pottage" }, { item: "recipe_loaf_of_bread" }, { item: "recipe_loaded_trencher" }, { item: "recipe_venison_pasty" }, { item: "recipe_boar_with_crab_apples", opinion: 15 }] },
   gifts: { love: ["jointed_hare"], like: ["@meat", "@herbs"], dislike: ["@trophies"], hint: "a hare for the pie." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],

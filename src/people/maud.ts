@@ -76,6 +76,14 @@ export const maud: PersonDef = {
       { goto: "hub" },
     ],
     nodes: {
+      taught_fowl: {
+        say: "Wild thyme, from the bank behind the mill where the sun sits all day. Stuff the bird with it, and don't you dare take it off the fire till the skin cracks.",
+        options: [{ text: "More, Maud.", goto: "cookery" }, { text: "Something else.", goto: "hub" }, { text: "Farewell." }],
+      },
+      taught_honey: {
+        say: "Honey fungus: the yellow clumps round the foot of a dying tree. Stew it a long while with whatever meat you have. A long while, mind: half-cooked, it'll have you up all night.",
+        options: [{ text: "More, Maud.", goto: "cookery" }, { text: "Something else.", goto: "hub" }, { text: "Farewell." }],
+      },
       cold: { say: "You'll drink elsewhere. There is no elsewhere. So you'll not drink." },
       first: {
         say: [
@@ -159,8 +167,8 @@ export const maud: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       nettles_done: {
-        say: "Lovely and young, and hardly bruised. Sit, sit: there's a bowl of yesterday's pottage on the hob, and you'll have it with a cup of my best. And a few coppers for your trouble.",
-        do: { take: ["nettle_tops", 4], quest: ["nettles", "done"], coins: 8, heal: 40, opinion: 10, xp: 10 },
+        say: "Lovely and young, and hardly bruised. Sit, sit: there's a bowl of yesterday's pottage on the hob, and you'll have it with a cup of my best. And a few coppers for your trouble. And since you've the knack of picking them: boil the tops with a root, any root, and that's my nettle soup.",
+        do: { take: ["nettle_tops", 4], quest: ["nettles", "done"], coins: 8, heal: 40, opinion: 10, xp: 10, recipe: "nettle_soup" },
         options: [{ text: "Thank you, Maud.", goto: "hub" }],
       },
       cookery: {
@@ -172,6 +180,8 @@ export const maud: PersonDef = {
           { text: "Teach me your stew.", if: { opinion: 10, recipe: ["hunters_stew", false] }, do: { recipe: "hunters_stew", opinion: 2 }, goto: "taught" },
           { text: "Something with fish?", if: { opinion: 20, recipe: ["fishermans_stew", false] }, do: { recipe: "fishermans_stew" }, goto: "taught_fish" },
           { text: "Something sweet?", if: { opinion: 30, recipe: ["hedgerow_pudding", false] }, do: { recipe: "hedgerow_pudding" }, goto: "taught" },
+          { text: "Something with a fowl?", if: { opinion: 15, recipe: ["thyme_roast_fowl", false] }, do: { recipe: "thyme_roast_fowl" }, goto: "taught_fowl" },
+          { text: "Something to fill a man for a day's work?", if: { opinion: 25, recipe: ["honey_fungus_stew", false] }, do: { recipe: "honey_fungus_stew" }, goto: "taught_honey" },
           { text: "What makes a pot hot?", if: { opinion: 10 }, goto: "warm" },
           { text: "Something else.", goto: "hub" },
         ],

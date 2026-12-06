@@ -650,7 +650,7 @@ export class Trades {
 
   /** The kind of fish that will come to a bait at a point. */
   private comingFish(p: Vec2): Fish {
-    return pickFish(this.g.hero.skill("fishing"), this.g.rng(), this.spotOrPlain(p));
+    return pickFish(this.g.hero.skill("fishing"), this.g.rng(), this.spotOrPlain(p), hourOf(this.g.people.clock));
   }
 
   /** The fishing ground a point is in (within FISH_REACH of its middle), if fish have been

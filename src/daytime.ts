@@ -48,6 +48,14 @@ export function hourOf(clock: number): number {
   return ((clock % 24) + 24) % 24;
 }
 
+/** The parts of the day, as fishers and foragers speak of them: dawn [5, 8), day [8, 18),
+ *  dusk [18, 21), night [21, 5). */
+export type DayPart = "dawn" | "day" | "dusk" | "night";
+export const DAY_PARTS: DayPart[] = ["dawn", "day", "dusk", "night"];
+export function dayPart(hour: number): DayPart {
+  return hour >= 5 && hour < 8 ? "dawn" : hour >= 8 && hour < 18 ? "day" : hour >= 18 && hour < 21 ? "dusk" : "night";
+}
+
 /** The day number (from 1) at a clock reading. */
 export function dayOf(clock: number): number {
   return Math.floor(clock / 24) + 1;

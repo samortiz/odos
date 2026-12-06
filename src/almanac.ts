@@ -17,16 +17,16 @@ import { esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
 import { type Journal, type PersonEntry, type Place, agoText, areaOf, placeText } from "./journal";
 import { PEOPLE, personFor } from "./people";
 import { QUESTS } from "./quests";
-import { FISH, HAUNT_TEXT, type Haunt, type Hero, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
+import { FISH, HAUNT_TEXT, type Haunt, type Hero, whenText, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
 import {
   MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOLS, SCHOOL_IDS, SPELLS, type School, type SpellId, cannotCast, meNeed, meRegen, schoolNeed, schoolsText,
   spellNeeds, spellRank, spellSummary, spellSvg,
 } from "./magic";
 import { type Effect, type People, type PersonDef, opinionWord } from "./talk";
 import { hourOf } from "./daytime";
-import { DISHES, MADE_ITEMS, VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
+import { DISHES, DISH_GROUPS, MADE_ITEMS, VIRTUES, VIRTUE_IDS, type Virtue, dishOf } from "./dishes";
 import { FORAGE_ITEMS, HABITAT, type Habitat, PLANTS, firstLevel } from "./forage";
-import { isIngredient, loreOf, signPhrase, signsOf } from "./recipes";
+import { dishNeeds, dishTakes, isIngredient, loreOf, needIsItem, needWord, patternText, signPhrase, signsOf } from "./recipes";
 import { signsHtml } from "./cooking";
 import type { RecipeEntry } from "./journal";
 import { worldToScreen } from "./iso";
@@ -173,6 +173,15 @@ const itemIcon = (id: string) => {
   const d = ITEMS[id];
   return d ? iconSvg(d.icon, d.tint) : "";
 };
+/** A dish's need drawn: a fare or a group by a picture of the kind. */
+const NEED_ICON: Record<string, Parameters<typeof iconSvg>[0]> = {
+  meat: "meat", fish: "fish", root: "root", green: "herb", fruit: "berry", nut: "nut", grain: "grain", fungus: "mushroom",
+  sweet: "sap", bread: "bread", cheese: "cheese", eels: "eel", shellfish: "shell", sea_greens: "weed",
+};
+const needIcon = (need: string) => (needIsItem(need) ? itemIcon(need) : iconSvg(NEED_ICON[need] ?? "pouch", "#b8a07a"));
+/** What a known recipe takes, in words for a list: a dish's pattern, a potion's ingredients. */
+const recipeParts = (key: string, r: RecipeEntry): string[] =>
+  key.startsWith("dish:") && r.result ? [patternText(r.result)] : r.items.map((i) => ITEMS[i]?.name ?? i);
 
 export class Almanac {
   readonly root: HTMLElement;
@@ -209,10 +218,10 @@ export class Almanac {
     root.innerHTML = `
       <header>
         <div class="who"><b>Almanac</b><small>all you have seen and heard</small></div>
-        <span class="back" data-back="1" title="Back">‹ Back</span>
+        <nav></nav>
+        <span class="back" data-back="1" title="Back to the entry before">‹ Back</span>
         <input type="search" placeholder="Search…" spellcheck="false">
       </header>
-      <nav></nav>
       <div class="cols"><div class="list"></div><section class="detail"></section></div>
       <footer><span class="dim">Click an entry to read it · names in an entry lead to their own · Back returns</span></footer>`;
     this.list = root.querySelector(".list")!;
@@ -523,7 +532,7 @@ export class Almanac {
         // (the cooking window warns of them) but not listed.
         const ids = new Set(Object.keys(j.items).filter((id) => ITEMS[id] && itemTab(id) === tab));
         for (const r of Object.values(j.recipes)) if (r.result && ITEMS[r.result] && itemTab(r.result) === tab) ids.add(r.result);
-        const recipesFor = (id: string) => Object.values(j.recipes).filter((r) => r.result === id);
+        const recipesFor = (id: string) => Object.entries(j.recipes).filter(([, r]) => r.result === id);
         const group = (id: string) => {
           const d = ITEMS[id];
           if (tab === "foraged") return FORAGE_GROUPS[sortOf(d)] ?? "Other";
@@ -536,7 +545,7 @@ export class Almanac {
           const d = ITEMS[id];
           const rs = recipesFor(id);
           const sub = esc(statSummary(d)) + (rs.length ? ` · <em>${rs.length} recipe${rs.length === 1 ? "" : "s"}</em>` : "");
-          const parts = rs.flatMap((r) => r.items.map((i) => ITEMS[i]?.name ?? i));
+          const parts = rs.flatMap(([k, r]) => recipeParts(k, r));
           return { id: FOOD_ENTRY + id, group: group(id), name: d.name, sub, icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${parts.join(" ")}`.toLowerCase() };
         }).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name));
       }
@@ -564,7 +573,7 @@ export class Almanac {
           .filter(([, r]) => r.result && ITEMS[r.result])
           .map(([key, r]) => {
             const d = ITEMS[r.result!];
-            const parts = r.items.map((i) => ITEMS[i]?.name ?? i);
+            const parts = recipeParts(key, r);
             return {
               id: `r:${key}`, group: r.mode === "brew" ? "Potions" : "Dishes", name: d.name, sub: esc(parts.join(", ")),
               icon: itemIcon(r.result!), find: `${d.name} ${parts.join(" ")}`.toLowerCase(),
@@ -598,8 +607,11 @@ export class Almanac {
         things at once (K, or Cooking in the panel). A mix that makes nothing is lost.</p>
       <h3>Cooking</h3>
       <p>A dish wants the right fare: meat, fish, roots, greens, fruit, nuts, grain, mushrooms, something sweet.
-        Meat and roots make a stew; berries and nuts a pudding; grain alone, ground and baked, a loaf of bread. Poisons and things that are no food spoil the pot.
-        The dishes a cook knows: ${esc(dishes.join(", "))}.</p>
+        Meat and roots make a stew; berries and nuts a pudding; grain alone, ground and baked, a loaf of bread. Many dishes
+        want one thing in particular as well: venison and grain make a pasty, a pike with bread and herbs is stuffed and baked.
+        Where two dishes could be made, the one that asks for something particular wins. A prime cut or a big fish makes
+        a prime dish, that does you more good. Poisons and things that are no food spoil the pot.
+        Cooks know ${dishes.length} dishes or more; your recipes show what each takes ("any meat, any root").</p>
       <h3>Brewing</h3>
       <p>A potion wants a virtue: ${VIRTUE_IDS.map((v) => `<span style="color:${VIRTUES[v].tint}">${esc(VIRTUES[v].name.toLowerCase())}</span>`).join(", ")}.
         What carries each is plain to see, if you know what to look for: a colour, and one thing more (what sort of
@@ -616,7 +628,7 @@ export class Almanac {
     const j = this.journal;
     const d = ITEMS[id];
     if (!d) return "";
-    const keys = Object.keys(j.recipes).filter((k) => j.recipes[k].result === id);
+    const keys = Object.keys(j.recipes).filter((k) => j.recipes[k].result === (dishOf(id) ?? id));
     const head = j.items[id] ? this.itemHtml(id, true)
       : `<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
           <small>${esc(kindName(d))} · not made yet</small></div></div>
@@ -626,14 +638,31 @@ export class Almanac {
     return head + recipes + (j.items[id] ? "" : this.tradeHtml(id)) + this.writtenHtml(id);
   }
 
+  /** What a recipe takes, a line each: a potion's ingredients with their signs; a dish's needs
+   *  (a thing by name with its signs, else the kind: "Any meat ×2"), and what it was last made with. */
+  private recipeItemsHtml(key: string, r: RecipeEntry): string {
+    const thing = (i: string) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
+      <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`;
+    if (!key.startsWith("dish:") || !r.result) return r.items.map(thing).join("");
+    const d = DISHES[r.result];
+    const needs = dishNeeds(r.result).map(({ need, n }) => needIsItem(need) ? thing(need).replace("</li>", n > 1 ? ` ×${n}</li>` : "</li>")
+      : `<li class="it">${needIcon(need)}${esc(needWord(need).replace(/^./, (c) => c.toUpperCase()))}${n > 1 ? ` ×${n}` : ""}${DISH_GROUPS[need]
+        ? ` <span class="dim">· ${esc(DISH_GROUPS[need].items.map((i) => ITEMS[i]?.name ?? i).join(", "))}</span>` : ""}</li>`).join("");
+    const total = Object.values(d?.needs ?? {}).reduce((a, n) => a + n, 0);
+    const more = (d?.least ?? 0) - total;
+    const rules = [more > 0 ? `${more === 1 ? "One more thing" : `${more} more things`}${d?.only ? "" : " of any kind"}` : "",
+      d?.only ? patternText(r.result).split(" · ")[1]?.replace(/^./, (c) => c.toUpperCase()) ?? "" : ""].filter(Boolean);
+    const last = r.made && r.items.length ? `<p class="dim">Last made with ${esc(r.items.map((i) => ITEMS[i]?.name ?? i).join(", "))}.</p>` : "";
+    return `${needs}${rules.map((t) => `<li class="dim">${esc(t)}</li>`).join("")}</ul>${last}<ul>`;
+  }
+
   /** One recipe: who it came from, how often made, and the ingredients with their signs. */
   private recipeBody(key: string, n: number): string {
     const j = this.journal;
     const r: RecipeEntry | undefined = j.recipes[key];
     if (!r?.result) return "";
     const who = r.from === "tried" ? "found by trying" : r.from === "written" ? "from a written recipe" : j.people[r.from] ? `taught by ${go("people", r.from, j.people[r.from].name)}` : `taught by ${esc(r.from)}`;
-    const items = r.items.map((i) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
-      <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`).join("");
+    const items = this.recipeItemsHtml(key, r);
     return `<h3>Recipe${n ? ` ${n}` : ""}</h3><p class="dim">${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</p><ul>${items}</ul>${cookLink(key)}`;
   }
 
@@ -643,8 +672,7 @@ export class Almanac {
     const made = r?.result ? ITEMS[r.result] : null;
     if (!r || !made) return "";
     const who = r.from === "tried" ? "Found by trying" : r.from === "written" ? "From a written recipe" : j.people[r.from] ? `Taught by ${go("people", r.from, j.people[r.from].name)}` : `Taught by ${esc(r.from)}`;
-    const items = r.items.map((i) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
-      <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`).join("");
+    const items = this.recipeItemsHtml(key, r);
     const head = `<div class="dhead"><div class="bigicon">${itemIcon(r.result!)}</div><div class="title"><b>${go("items", r.result!, made.name)}</b>
           <small>${r.mode === "brew" ? "Brewed" : "Cooked"} · ${who}${r.made ? ` · made ${r.made} time${r.made === 1 ? "" : "s"}` : " · not made yet"}</small></div></div>
          <div class="stats">${statLines(made).join("")}</div>`;
@@ -1058,6 +1086,8 @@ export class Almanac {
     if (caught >= 3 && haunts.length) {
       out.push(`<h3>Where it lies</h3><p>Look for it in ${haunts.map(([h]) => HAUNT_TEXT[h as Haunt]).join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>`);
     }
+    const fish = FISH.find((f) => f.id === id);
+    if (caught >= 3 && fish) out.push(`<h3>When it bites</h3><p>It bites ${whenText(fish)}.</p>`);
     const waters = Object.entries(j.waters).filter(([, w]) => w.caught[id]);
     if (waters.length) {
       out.push(`<h3>Where you have caught it</h3><ul>${waters.map(([key, w]) =>
@@ -1099,13 +1129,13 @@ export class Almanac {
     // For the pot: its signs, and the mixes it has gone into.
     if (isIngredient(id)) {
       out.push(`<h3>For the pot</h3><p>${signsHtml(this.host.people, id)}</p>`);
-      const used = Object.entries(j.recipes).filter(([, r]) => r.result && ITEMS[r.result] && r.items.includes(id));
+      const used = Object.entries(j.recipes).filter(([k, r]) => r.result && ITEMS[r.result] && (k.startsWith("dish:") ? dishTakes(r.result, id) : r.items.includes(id)));
       if (used.length) {
         out.push(`<ul>${used.map(([, r]) => `<li class="it">${itemIcon(r.result!)}${go("items", r.result!, ITEMS[r.result!].name)}</li>`).join("")}</ul>`);
       }
     }
-    const recipes = Object.entries(j.recipes).filter(([, r]) => r.result === id);
-    if (recipes.length && !bare) out.push(`<h3>Recipes</h3><ul>${recipes.map(([, r]) => `<li>${go("items", r.result!, r.items.map((i) => ITEMS[i]?.name ?? i).join(", "))}</li>`).join("")}</ul>`);
+    const recipes = Object.entries(j.recipes).filter(([, r]) => r.result === (dishOf(id) ?? id));
+    if (recipes.length && !bare) out.push(`<h3>Recipes</h3><ul>${recipes.map(([k, r]) => `<li>${go("items", r.result!, recipeParts(k, r).join(", "))}</li>`).join("")}</ul>`);
     // Quests it belongs to.
     const quests = Object.entries(questItems()).filter(([q, items]) => items.has(id) && this.host.people.quests[q]).map(([q]) => q);
     if (quests.length) out.push(`<h3>Quests</h3><ul>${quests.map((q) => `<li>${this.questText(q)}</li>`).join("")}</ul>`);
@@ -1624,19 +1654,33 @@ function kindsText(kinds: string[]): string {
   return `Buys any ${kinds.map((k) => names[k] ?? k).join(" and ")}.`;
 }
 
-/** A regular expression for a fish's names, singular or plural ("eel", "eels", "sea bass"). */
+/** A regular expression for a fish's names, singular or plural ("eel", "eels", "sea bass"),
+ *  that does not take another fish named the same at the end ("trout" is not "sea trout",
+ *  "eel" not "conger eel", "carp" not "crucian carp"). */
 function fishWords(id: string): RegExp {
+  const names = (x: { id: string; name: string }) => [x.name, ITEMS[x.id]?.name].filter((n): n is string => !!n).map((n) => n.toLowerCase().replace(/s$/, ""));
   const f = FISH.find((x) => x.id === id);
+  const own = f ? names(f) : [];
   const words = new Set<string>();
-  for (const n of [f?.name, ITEMS[id]?.name]) {
-    if (!n) continue;
-    const w = n.toLowerCase();
-    words.add(w.replace(/s$/, ""));
-    words.add(w.split(" ").at(-1)!.replace(/s$/, ""));
+  const lastOf = (n: string) => n.split(" ").at(-1)!;
+  for (const w of own) {
+    words.add(w);
+    // The last word alone ("bass" for Sea Bass) only where no other fish is called by it.
+    if (!FISH.some((x) => x.id !== id && names(x).some((n) => lastOf(n) === lastOf(w)))) words.add(lastOf(w));
   }
-  // "Brown Trout" is a trout, but "Sea bass" is not just any bass in a line about the sea.
-  const list = [...words].filter((w) => w.length > 2).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  return new RegExp(`\\b(${list.join("|")})(e?s)?\\b`, "i");
+  // Words that, before one of ours, make it another fish: "sea" before "trout".
+  const others = new Set<string>();
+  for (const x of FISH) {
+    if (x.id === id) continue;
+    for (const n of names(x)) {
+      const parts = n.split(" ");
+      if (parts.length > 1 && words.has(parts.at(-1)!) && !own.includes(n)) others.add(parts.slice(0, -1).join(" "));
+    }
+  }
+  const lit = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const list = [...words].filter((w) => w.length > 2).map(lit);
+  const not = others.size ? `(?<!\\b(?:${[...others].map(lit).join("|")})\\s)` : "";
+  return new RegExp(`${not}\\b(${list.join("|")})(e?s)?\\b`, "i");
 }
 
 let questsBy: Record<string, Set<string>> | null = null;

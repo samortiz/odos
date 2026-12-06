@@ -34,6 +34,11 @@ export const agatha: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      shore_food: {
+        say: [{ if: { opinion: 25 }, text: "Shore broth: shellfish and sea greens boiled in seawater, for the men to come home to. And for the men who don't feel like coming home, candied eryngo, sea holly root in syrup. It puts heart in a man. Don't tell Ebba; she'll say it's her receipt." }, "Shore broth: winkles or mussels or clams, and sea greens, boiled in seawater. Something hot for the men to come home to."],
+        options: [{ text: "The broth.", if: { opinion: 10, recipe: ["shore_broth", false] }, do: { recipe: "shore_broth" }, goto: "shore_taught" }, { text: "The eryngo.", if: { opinion: 25, recipe: ["candied_eryngo", false] }, do: { recipe: "candied_eryngo" }, goto: "shore_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
+      },
+      shore_taught: { say: "There. The sea gives, if you know where to look.", options: [{ text: "Something else.", goto: "hub" }] },
       cold: { say: "My door's shut to you." },
       first: {
         say: "Come in, if you're coming. Agatha; they call me Mother, though I've no children but the whole village. Herbs, salves, the old lore. What ails you?",
@@ -46,6 +51,7 @@ export const agatha: PersonDef = {
           { text: "Do you know the old lore?", if: { opinion: 10 }, goto: "lore" },
           { text: "Do you know the old lore?", if: { below: 10 }, goto: "lore_ask" },
           { text: "Do you know Ebba, in Ashford?", goto: "ebba" },
+          { text: "What do the sailors' wives cook?", if: { opinion: 10 }, goto: "shore_food" },
           { text: "Farewell." },
         ],
       },

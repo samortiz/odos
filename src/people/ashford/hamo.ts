@@ -39,6 +39,11 @@ export const hamo: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      hamo_cook: {
+        say: [{ if: { opinion: 30 }, text: "Sausages, mostly: a butcher eats the ends. Pork, a handful of meal, any green herb, into the casing and fry it. And for a feast, Cecily glazes the joint with flame maple sap, the red sap that smokes. Nothing burns you after." }, "Sausages, mostly: a butcher eats the ends. Pork, a handful of meal, any green herb, into the casing and fry it."],
+        options: [{ text: "Show me the sausages.", if: { opinion: 10, recipe: ["pork_sausages", false] }, do: { recipe: "pork_sausages" }, goto: "hamo_taught" }, { text: "Show me Cecily's glaze.", if: { opinion: 30, recipe: ["flame_glazed_meat", false] }, do: { recipe: "flame_glazed_meat" }, goto: "hamo_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
+      },
+      hamo_taught: { say: "That's how. Now buy your pork from me, not from Roger in Hillcrest.", options: [{ text: "Something else.", goto: "hub" }] },
       cold: { say: "Get out of my shop before I forget I've a cleaver in my hand." },
       first: {
         say: "Mind the block. Hamo, butcher. I sell meat, and I buy it: from hunters, and from anyone who can skin a deer without making a mess of it. Ailith from Millbrook brings me the best.",
@@ -49,6 +54,7 @@ export const hamo: PersonDef = {
         options: [
           { text: "Let's trade. (Trade)", shop: true },
           { text: "What sells best?", goto: "best" },
+          { text: "What do you cook, yourself?", if: { opinion: 10 }, goto: "hamo_cook" },
           { text: "Does Ralf owe you money?", if: { met: true }, goto: "ralf" },
           { text: "Farewell." },
         ],

@@ -20,9 +20,15 @@ export const leof: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      eel_food: {
+        say: "Smoked. On bread. Every day.",
+        options: [{ text: "Show me.", if: { opinion: 10, recipe: ["smoked_eel_on_toast", false] }, do: { recipe: "smoked_eel_on_toast" }, goto: "leof_taught" }, { text: "Every day?", if: { opinion: 25, recipe: ["eel_with_wood_ears", false] }, do: { recipe: "eel_with_wood_ears" }, goto: "leof_wood" }, { text: "Something else.", goto: "hub" }],
+      },
+      leof_taught: { say: "Smoke it. Toast the bread. Eat it. That's all.", options: [{ text: "Something else.", goto: "hub" }] },
+      leof_wood: { say: "...Fresh, sometimes. Stewed with the wood-ears off the old willows by the traps. Slippery as the eel. Don't tell Gytha.", options: [{ text: "Something else.", goto: "hub" }] },
       cold: { say: "..." },
       first: { say: "Leof. Eels. Don't touch the traps.", options: [{ text: "I won't.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: [{ if: { opinion: 20 }, text: "Oh. You. Sit, if you like. Quiet, mind." }, "What?"], options: [{ text: "Any eels?", goto: "eels" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { opinion: 20 }, text: "Oh. You. Sit, if you like. Quiet, mind." }, "What?"], options: [{ text: "Any eels?", goto: "eels" }, { text: "How do you eat your eels?", if: { opinion: 10 }, goto: "eel_food" }, { text: "Farewell." }] },
       eels: { say: "Some. Where the Wend River runs into the lake, in the reeds, at night. Alnoth says they're his. They're not. They're mine. Gytha pays the same either way.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

@@ -2,12 +2,14 @@
    on the left and the chosen entry on the right. */
 
 #almanac { z-index: 14; }
-#almanac header { align-items: center; }
-#almanac .back { cursor: pointer; color: var(--dim); margin-left: auto; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; }
+/* One row: the tabs (and Food's beneath them), then Back and the search box at its end. */
+#almanac header { align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+#almanac header nav { flex: 1 1 auto; margin: 0; }
+#almanac .back { cursor: pointer; color: var(--dim); padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; }
 #almanac .back:hover { color: var(--gold); }
 #almanac .back.off { visibility: hidden; }
 #almanac input[type="search"] {
-  width: 200px; padding: 3px 8px; font: inherit; color: var(--ink);
+  width: 200px; padding: 4px 8px; font: inherit; color: var(--ink);
   background: #120e0a; border: 1px solid var(--line); border-radius: 4px; outline: none;
 }
 #almanac input[type="search"]:focus { border-color: #7a5a38; }
@@ -15,8 +17,7 @@
 /* The Food tab's own tabs, in a row under the top ones. */
 #almanac nav { flex-wrap: wrap; }
 #almanac nav .subnav {
-  flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; padding: 4px 0 0 12px;
-  border-top: 1px solid var(--line);
+  flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; padding-left: 12px;
 }
 #almanac nav .subnav .tab { padding: 2px 10px; font-size: 13px; }
 
@@ -155,7 +156,7 @@
 #almanac a.qbtn.quiet:hover { color: #e0846f; border-color: #8a3a2c; }
 
 /* The book's Quests page: the almanac's quest view on its own, without the almanac's tabs. */
-#almanac.questview nav { display: none; }
+#almanac.questview nav { visibility: hidden; }
 #almanac.questview .cols { margin-top: 6px; }
 
 /* A worn thing's magic (gear.ts), in its stats. */

@@ -35,7 +35,12 @@ export const roger: PersonDef = {
     nodes: {
       cold: { say: "Out of my shop." },
       first: { say: "Roger. Butcher. Downs mutton's my trade, and I'll buy what you hunt, if it's not mangled.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }] },
-      hub: { say: [{ if: { at: "inn" }, text: "Off my feet, at last." }, "What'll it be?"], options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
+      hub: { say: [{ if: { at: "inn" }, text: "Off my feet, at last." }, "What'll it be?"], options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "What's good in the pot?", if: { opinion: 10 }, goto: "roger_cook" }, { text: "Farewell." }] },
+      roger_cook: {
+        say: "Mutton, a butcher of the downs says. But I'll tell you what I eat: hare, jointed, rolled in crushed cow parsley seed and roasted. Light on your feet after.",
+        options: [{ text: "Show me.", if: { opinion: 10, recipe: ["seed_crusted_hare", false] }, do: { recipe: "seed_crusted_hare" }, goto: "roger_taught" }, { text: "Something else.", goto: "hub" }],
+      },
+      roger_taught: { say: "Don't tell my customers. They think I live on mutton.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

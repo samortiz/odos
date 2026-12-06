@@ -8,22 +8,37 @@ recipes (click to fill the pot; what you lack is marked).
 
 ## Cooking (the same in every game)
 
-The pot's fare (`fareOf`: meat, fish, root, greens, fruit, nuts, grain, fungus, sweet, bread,
-cheese) is matched against `DISHES` in order; the first fit is made. A dish marked `good` makes
-an item that is also bought (bread, `loaf_of_bread` in `rpg.ts`), not a dish item of its own. A poison (`TOXIC`: hemlock,
-foxglove, yew, fly agaric...) or a non-food (thistle down, resin, bark) spoils the pot.
+`DISHES` (`src/dishes.ts`, 108 of them) is matched against the pot in order; the first fit is made.
+A dish's `needs` name, each counted once and each filled by a different thing in the pot:
 
-| Dish | HP / seconds |
-|---|---|
-| Hunter's Stew (meat + root, 3+ things, makes two) | 80 / 60 |
-| Fisherman's Stew | 65 / 60 |
-| Herb-Roast Meat | 60 / 45 |
-| Baked Fish with Herbs | 50 / 45 |
-| Loaded Trencher | 50 / 40 |
-| Mushroom Fry, Hedgerow Pudding | 35 / 35 |
-| Sweet Porridge (grain with fruit, nuts or something sweet), Green Pottage | 28 / 40 |
-| Bramble Jelly | 22 / 25 |
-| Loaf of Bread (two or more grains, nothing else: the bakers' loaf, so it goes in a trencher) | 15 / 20 |
+- a **fare** (`fareOf`: meat, fish, root, green, fruit, nut, grain, fungus, sweet, bread, cheese):
+  "any meat";
+- a **group** (`DISH_GROUPS`): `eels` (eel, smoked eel), `shellfish` (mussels, periwinkles,
+  clams), `sea_greens` (samphire, sea kale, sea beet), `small_fry` (minnow, bleak, stone loach,
+  sprat, smelt);
+- a **thing by its id** ("venison"); its prime grade counts as the same.
+
+`least` asks for more things in all (any kind, or within `only`); `only` keeps out every fare not
+listed. The order sets what wins where two dishes fit: dishes that name a meat or fish first, then
+those that name a plant, then fare alone (pies before stews before roasts; Loaf of Bread before
+Sweet Porridge; Toasted Cheese before Loaded Trencher). `npm run maps` (`checkDishes`) checks every
+need is real and that **every meat, fish and edible plant is named by some dish**: a new one needs
+a dish of its own. A dish marked `good` makes an item that is also bought (bread, `loaf_of_bread`
+in `rpg.ts`). A poison (`TOXIC`) or a non-food (`FARE` null: thistle down, resin, bark) spoils the
+pot.
+
+**Prime dishes.** A prime cut or a big fish that fills a need makes `prime_<dish>` ("Prime
+Venison Pasty"): the same healing, worth more, and its good `PRIME_FED` (1.5×) stronger
+(`primeFed`; shares stay under 80%). `rpg.ts` makes one for every dish that can take one.
+
+**A meal's good** (`fed`, for the dish's `secs`: 5 min for a drink, a sweet or a snack
+(`MEAL_SHORT`), 10 for most (`MEAL_GOOD`), 15 for a hearty dish that makes two or heals 75+
+(`MEAL_LONG`), 20 for a few given it; the HUD chip shows the dish's name) is a charm like worn gear's (`Charm` in
+`gear.ts`): skills, resistances by damage kind, wards against ailments and grabs, families of
+creatures, dodge, block, burns, thorns, HP and ME back, max ME, spell power, veil, wade, light, coin
+and experience. `Hero.charm` adds the meal in force to gear and spells (the same caps); one meal at
+a time, the last eaten. Healing runs about 55–90 for meat dishes, 45–70 fish, 20–45 plants; pies,
+stews and broths make two; mending time and worth follow from the healing unless given (`dish`).
 
 ## Brewing (different in every game)
 
@@ -35,7 +50,8 @@ foxglove, yew, fly agaric...) or a non-food (thistle down, resin, bark) spoils t
 - **Signs** (`signsOf`), visible to anyone: colour (from the item's tint, `hueOf`), sort (herb,
   flower, berry, root, fungus, sap, nut, bark, fish, meat), habitat (`HABITAT` in `forage.ts`: by
   the wayside, by water, in the hedges, from a tree, on dead wood; fish by water), and for some the
-  gathering hour (by night, at dawn).
+  gathering hour (by night, at dawn; a fish that bites only by night or only at dawn, `when` in
+  `FISH`).
 - **The world's lore** (`loreOf`) comes from the game's seed (`People.seed`, new each game, saved):
   each virtue gets one colour and one other sign from those that suit it (`HUE_POOL`,
   `NATURE_POOL`: fire from red/orange and saps, berries or hedges; frost from blue/white and water,
@@ -49,9 +65,14 @@ foxglove, yew, fly agaric...) or a non-food (thistle down, resin, bark) spoils t
 ## Results
 
 A successful mix takes one of each ingredient and gives the dish or potion (if the bag has room);
-the first time is a new recipe (10 XP if found by trying). A failed mix is lost. Every mix is kept
-in the journal by its ingredients (`Journal.recipes`, `recipeKey`); a mix that failed before needs
-"Brew anyway". The pot keeps its contents while the bag holds more.
+the first time is a new recipe (10 XP if found by trying). A failed mix is lost. The journal
+(`Journal.recipes`) keeps a potion mix and every failure by its ingredients (`recipeKey`), and a
+dish once, by the dish (`dishKey`, `madeKey`), however it was made or taught: the cooking window
+and the almanac show it as its pattern (`patternText`: "Venison, any grain"; "Any meat, any root,
+one more of anything"), the hint to make it again, and the almanac what it was last made with.
+Choosing a known dish fills the pot from the bag with things that fit and do make it (`potFor`),
+else says what is lacking (`lacking`). A mix that failed before needs "Cook anyway". The pot keeps
+its contents while the bag holds more.
 
 Potions are drunk like food, whatever the HP. Boons (`Hero.boons`, saved) last their seconds, and a
 weaker potion doesn't cut a stronger one short; HUD chips show them. Strength and warding are in
@@ -65,15 +86,29 @@ not spells).
   `{nature:<virtue>}` ("saps and resins"), and record it with the `lore` effect
   (`["fire", "hue"]` or a list), so it is right for the seed.
 - The `recipe` effect teaches a mix that works in this world, from common things where possible
-  (gathered, never bought: no bread, cheese or smoked eel unless nothing else will do)
+  (gathered, never bought: no bread, cheese or smoked eel unless the dish names it); a dish is
+  learned as its pattern, as if found
   (`teachRecipe`: `"potion_fire"`, `"hunters_stew"`); the `recipe` condition (`["hunters_stew", false]`)
   tests for one. `recipe_<dish>` and `recipe_potion_<virtue>` items (`recipeItems` in `rpg.ts`)
   teach the same when read, and the journal notes "from a written recipe".
-- Who knows what: Maud (her stew, fish stew and pudding as she likes you; the colour of fire),
-  Gilbert (fire and mind lore for 15c; Vigour, Embers, Rime and, to friends, Clear Mind recipes),
-  Hedda (colours of vigour, frost, warding), Edwin (frost, swiftness), Ailith (vigour, swiftness,
-  shadow; Shadows to a friend), Wystan (strength, warding; the Ox to a friend), Godric (strength,
-  shadow); further afield the town cooks and apothecaries sell written recipes.
+- Who knows what: Maud (her stew, fish stew and pudding, Thyme-Roast Fowl and Honey-Fungus Stew as
+  she likes you, Nettle Soup for her nettles; the colour of fire), Gilbert (fire and mind lore for
+  15c; Vigour, Embers, Rime and, to friends, Clear Mind recipes), Hedda (colours of vigour, frost,
+  warding), Edwin (frost, swiftness), Ailith (vigour, swiftness, shadow; Shadows to a friend;
+  Honeyed Bear), Wystan (strength, warding; the Ox to a friend; Soldier's Roast), Godric (strength,
+  shadow). Dishes taught further afield: Dunstan (Woundwort Pottage, Beef Brewis), Leof (Smoked
+  Eel on Toast, Eel with Wood-Ears), Gytha (Perch and Arrowhead, Tench in Saltcap; Toad Legs in
+  Ramsons for the Sallows toads), Hamo (Pork Sausages, Flame-Glazed Meat), Roger (Seed-Crusted
+  Hare), Herbert (Boar and Beechmast, Bear Steak with Rowan), Wybert (Venison with Bilberry Sauce;
+  Yule Venison for the Hollin wolves), Bertrade (Mackerel with Ash Keys, Flounder with Sea Kale),
+  Godgifu (Elderberry Rob, Salep; Elm Gruel for the scorpion venom), Agatha (Shore Broth, Candied
+  Eryngo), Wilfred (Salt-Marsh Mutton for the downs wolves).
+- Written dish recipes are sold by the town cooks: Edith (Ashford: the basics, Fowl Broth, Trout
+  with Hazelnuts, Acorn-Fed Pork, Jugged Hare), Petronel (Aldermouth: the basics, Eel Pie, Stuffed
+  Pike, Birch-Sap Salmon, Beef Collops, Roast Pheasant, Sea Bass with Sea Beet, Huntsman's Pie),
+  Elfleda (Hillcrest: Mutton Broth, Peppered Goat, Goat with Heather, Cloudberry Curd) and Aediva
+  (the Holly Bush: Venison Pasty, Boar with Crab Apples). About a quarter of the dishes are sold,
+  a quarter taught, the best of them (a thing by name, a strong good); the rest are left to find.
 - `npm run maps` checks the lore can be drawn for 200 seeds, every potion and dish can be taught in
   40 of them (`checkRecipes`), and every `lore`, `recipe` and `{hue:...}` names a real virtue or
   recipe.

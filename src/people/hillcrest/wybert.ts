@@ -20,6 +20,11 @@ export const wybert: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      venison: {
+        say: "With bilberries, off the heath at the wood's edge, boiled down to a black sauce. The old foresters say it lets you see in the dark. I say it lets you see there's more venison.",
+        options: [{ text: "Show me.", if: { opinion: 20, recipe: ["venison_with_bilberry_sauce", false] }, do: { recipe: "venison_with_bilberry_sauce" }, goto: "wybert_taught" }, { text: "Something else.", goto: "hub" }],
+      },
+      wybert_taught: { say: "And the deer it's made from had better be one I gave you.", options: [{ text: "Something else.", goto: "hub" }] },
       cold: { say: "Stay out of my wood." },
       first: { say: [{ if: { at: "wood" }, text: "Quiet. You'll scare the deer. Wybert, forester. This is Hollin Wood, and I keep it." }, "Wybert. Forester of Hollin Wood."], options: [{ text: "Any trouble in the wood?", goto: "wolves" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
@@ -28,14 +33,15 @@ export const wybert: PersonDef = {
           { text: "Any trouble in the wood?", if: { noQuest: "hollin_wolves" }, goto: "wolves" },
           { text: "I've killed three of the wolves.", if: { quest: ["hollin_wolves", "kill"], questReady: "hollin_wolves" }, goto: "wolves_done" },
           { text: "About the wolves...", if: { quest: ["hollin_wolves", "kill"] }, goto: "wolves_remind" },
+          { text: "How do you cook venison?", if: { opinion: 20 }, goto: "venison" },
           { text: "Farewell." },
         ],
       },
       wolves: { say: "A pack, bold as brass, following travellers on the North Road through the wood. They've not killed anyone yet. Yet. Kill three of them and the rest'll learn.", options: [{ text: "I'll hunt them.", do: { quest: ["hollin_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },
       wolves_remind: { say: "Hollin Wood, south-west of the town, along the North Road. Three.", options: [{ text: "Something else.", goto: "hub" }] },
       wolves_done: {
-        say: "Three! Here: my spare bow, and fifty copper. You shoot like a forester.",
-        do: { quest: ["hollin_wolves", "done"], world: "hollin_wolves_killed", give: "hunting_bow", coins: 50, opinion: 20, xp: 40 },
+        say: "Three! Here: my spare bow, and fifty copper. You shoot like a forester. And the foresters' midwinter dish: venison roasted on a bed of holly. You'll not feel the cold all day. Don't ask me where the venison comes from; I won't ask you.",
+        do: { quest: ["hollin_wolves", "done"], world: "hollin_wolves_killed", give: "hunting_bow", coins: 50, opinion: 20, xp: 40, recipe: "yule_venison" },
         options: [{ text: "Thank you.", goto: "hub" }],
       },
     },

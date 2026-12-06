@@ -19,14 +19,19 @@ export const bertrade: PersonDef = {
   ],
   asleep: ["...a penny the pound..."],
   shop: { name: "Bertrade's", kinds: ["fish"], markup: 1.1, say: ["Off the boats this morning. I buy too."],
-    sells: [{ item: "mackerel" }, { item: "flounder" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }], buys: [...buys(FISH.map((f) => f.id), 0.75), ...buys(["mussels", "periwinkles", "clams"], 0.75)] },
+    sells: [{ item: "herring" }, { item: "mackerel" }, { item: "flounder" }, { item: "cod" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }, { item: "turbot", opinion: 30 }], buys: [...buys(FISH.map((f) => f.id), 0.75), ...buys(["mussels", "periwinkles", "clams"], 0.75)] },
   gifts: { love: ["salmon"], like: ["@fish", "@flowers"], dislike: ["@weapons"], hint: "a salmon." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "Not a fish for you." },
       first: { say: "Bertrade; fish. My sister Thora sells it in Gullhaven, and swears hers is fresher. It isn't.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "Buying or selling?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
+      hub: { say: "Buying or selling?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "How do you cook sea fish?", if: { opinion: 10 }, goto: "sea_cook" }, { text: "Farewell." }] },
+      sea_cook: {
+        say: [{ if: { opinion: 20 }, text: "Mackerel grilled, with pickled ash keys to cut the oil. Flounder baked on sea kale off the shingle: keeps the cold out of Sweyn on the winter boats. My sister does neither right." }, "Mackerel grilled, with pickled ash keys to cut the oil. My sister does it wrong."],
+        options: [{ text: "The mackerel.", if: { opinion: 10, recipe: ["mackerel_with_ash_keys", false] }, do: { recipe: "mackerel_with_ash_keys" }, goto: "sea_taught" }, { text: "The flounder.", if: { opinion: 20, recipe: ["flounder_with_sea_kale", false] }, do: { recipe: "flounder_with_sea_kale" }, goto: "sea_taught" }, { text: "Something else.", goto: "hub" }],
+      },
+      sea_taught: { say: "There. Now when Thora tells you different, you'll know.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

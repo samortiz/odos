@@ -40,6 +40,14 @@ export const wystan: PersonDef = {
       { goto: "hub" },
     ],
     nodes: {
+      rations: {
+        say: "Whatever we could steal. But the old sergeant had a trick: yarrow, the flat white flowers by every road, roasted in with the meat. Eat it the night before a fight and you bleed slow and cut hard. I'm still here, aren't I?",
+        options: [{ text: "Show me how he did it.", if: { opinion: 20, recipe: ["soldiers_roast", false] }, do: { recipe: "soldiers_roast" }, goto: "rations_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
+      },
+      rations_taught: {
+        say: "Meat, a fistful of yarrow, a hot fire. That's the whole secret. Don't tell Dunstan in Ashford: he thinks it was his idea.",
+        options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
+      },
       brew: {
         say: "Besides ale? Every company had a brew. Ours was boiled down from {hue:strength}, black as tar: put an ox in your arm, they said. And the old sergeant swore by {nature:warding} for a hide like leather. Half of it was the ale they cut it with. The other half... I'm still here.",
         do: { lore: [["strength", "hue"], ["warding", "nature"]] },
@@ -94,6 +102,7 @@ export const wystan: PersonDef = {
           { text: "Any fighting work hereabouts?", if: { opinion: 12, noQuest: "wolves" }, goto: "wolves" },
           { text: "Any advice for a fighter?", if: { opinion: 20 }, goto: "advice" },
           { text: "Did soldiers drink anything before a fight?", if: { opinion: 20 }, goto: "brew" },
+          { text: "What did you eat on campaign?", if: { opinion: 20 }, goto: "rations" },
           { text: "Teach me to stand up to a beating.", if: { opinion: 20, skillUnder: ["toughness", 5] }, goto: "tough" },
           { text: "Who are you?", if: { below: 10 }, goto: "who" },
           { text: "Know anything about fishing?", if: { opinion: 10 }, goto: "fishing" },

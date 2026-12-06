@@ -36,8 +36,8 @@ export const wilfred: PersonDef = {
       },
       wolves_remind: { say: "The downs toward Gull Point. Two of them.", options: [{ text: "Something else.", goto: "hub" }] },
       wolves_done: {
-        say: "Both! Rose, come here! ...She's made you something. Sea pinks, for luck. And forty copper from me.",
-        do: { quest: ["downs_wolves", "done"], world: "downs_wolves_killed", give: ["sea_pinks", 2], coins: 40, opinion: 20, xp: 30 },
+        say: "Both! Rose, come here! ...She's made you something. Sea pinks, for luck. And forty copper from me, and how we roast mutton here: with samphire off the marsh, where the sheep graze. Salted on the hoof, our mutton.",
+        do: { quest: ["downs_wolves", "done"], world: "downs_wolves_killed", give: ["sea_pinks", 2], coins: 40, opinion: 20, xp: 30, recipe: "salt_marsh_mutton" },
         options: [{ text: "Thank you both.", goto: "hub" }],
       },
     },

@@ -20,7 +20,8 @@ export const elfleda: PersonDef = {
     kinds: ["recipes"],
     say: ["The downs way of cooking. Read them by your fire."],
     sells: [{ item: "recipe_sweet_porridge" }, { item: "recipe_mushroom_fry" }, { item: "recipe_bramble_jelly" }, { item: "recipe_baked_fish_with_herbs" },
-      { item: "recipe_hedgerow_pudding", opinion: 15 }, { item: "recipe_loaded_trencher", opinion: 25 }],
+      { item: "recipe_hedgerow_pudding", opinion: 15 }, { item: "recipe_loaded_trencher", opinion: 25 },
+      { item: "recipe_mutton_broth" }, { item: "recipe_peppered_goat" }, { item: "recipe_goat_with_heather", opinion: 10 }, { item: "recipe_cloudberry_curd", opinion: 20 }],
   },
   gifts: { love: ["chicken_of_the_woods"], like: ["@mushrooms", "@herbs", "@berries"], dislike: ["@weapons"], hint: "mushrooms: chicken-of-the-woods above all." },
   talk: {

@@ -31,6 +31,11 @@ export const gytha: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      fish_cook: {
+        say: "Like my mother did. Perch with arrowhead, the tubers out of the same pond. Tench stewed with saltcaps, to take the mud out of it. And whatever doesn't sell by noon, in the pot with a root.",
+        options: [{ text: "The perch, then.", if: { opinion: 10, recipe: ["perch_and_arrowhead", false] }, do: { recipe: "perch_and_arrowhead" }, goto: "gytha_taught" }, { text: "And the tench?", if: { opinion: 25, recipe: ["tench_in_saltcap", false] }, do: { recipe: "tench_in_saltcap" }, goto: "gytha_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
+      },
+      gytha_taught: { say: "There. And smell the fish first. That's still my rule.", options: [{ text: "Something else.", goto: "hub" }] },
       cold: { say: "I'll not sell you so much as a roach." },
       first: {
         say: "Fresh fish! Oh, it's a stranger. Gytha. My man Alnoth fishes Wend Lake, and I sell what he brings, and what anyone brings, if it's fresh. Smell it first, that's my rule.",
@@ -44,6 +49,7 @@ export const gytha: PersonDef = {
           { text: "The toads in the Sallows are dead.", if: { quest: ["sallows_toads", "kill"], questReady: "sallows_toads" }, goto: "toads_done" },
           { text: "About the toads...", if: { quest: ["sallows_toads", "kill"] }, goto: "toads_remind" },
           { text: "Is Edwin of Millbrook kin of yours?", goto: "edwin" },
+          { text: "How do you cook your fish?", if: { opinion: 10 }, goto: "fish_cook" },
           { text: "Farewell." },
         ],
       },
@@ -57,8 +63,8 @@ export const gytha: PersonDef = {
       },
       toads_remind: { say: "Three of them, in the Sallows south of the lake. Alnoth's still sulking.", options: [{ text: "Something else.", goto: "hub" }] },
       toads_done: {
-        say: "Three! Alnoth'll go back to his traps tomorrow, God help us all. Here, forty copper, and from now on you buy at my price, not the stranger's.",
-        do: { quest: ["sallows_toads", "done"], world: "sallows_toads_killed", coins: 40, opinion: 25, xp: 35 },
+        say: "Three! Alnoth'll go back to his traps tomorrow, God help us all. Here, forty copper, and from now on you buy at my price, not the stranger's. And if you brought any legs back: fry them with wild garlic leaves. Alnoth won't touch them. More for me.",
+        do: { quest: ["sallows_toads", "done"], world: "sallows_toads_killed", coins: 40, opinion: 25, xp: 35, recipe: "toad_legs_in_ramsons" },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
       edwin: {

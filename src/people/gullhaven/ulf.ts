@@ -60,7 +60,14 @@ export const ulf: PersonDef = {
         do: { quest: ["saltwood_webs", "done"], world: "saltwood_webs_cleared", give: ["sea_bass", 2], coins: 50, opinion: 25, xp: 40 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
-      sea: { say: "Mackerel off the shingle in summer, flounder in the bay, sea bass in the surf if you can land one. The deep water off Gull Point has fish the size of a man, and a current that'll take you to Aldermouth if you let it.", options: [{ text: "Something else.", goto: "hub" }] },
+      sea: {
+        say: "Flounder and dabs in the bay, at any hour. Mackerel and sprats off the shingle by day, sea bass in the surf at dawn and dusk if you can land one, and cod out in the deep whenever they please. The deep water off Gull Point has fish the size of a man, turbot by daylight, and a current that'll take you to Aldermouth if you let it.",
+        options: [{ text: "And at night?", goto: "sea_night" }, { text: "Something else.", goto: "hub" }],
+      },
+      sea_night: {
+        say: "Night's when the herring come in, shoals so thick the water boils; that's when the boats go out. Pollack come up from the rocks under the docks at dusk and dawn, when the light's low. And after dark the congers come out of their holes under the jetty. Mind your fingers: Ketil nearly lost one.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
     },
   },
 };

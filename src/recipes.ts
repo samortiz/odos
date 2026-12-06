@@ -2,7 +2,7 @@
 //
 // Every ingredient shows signs anyone can see: its colour, what sort of thing it is (a berry, a
 // sap, a fish), where it grows (by the wayside, by water, in the hedges, on trees, on dead wood),
-// and for a few the hour it is gathered (by night). Which signs carry which of the eight virtues
+// and for a few the hour it is gathered (by night, at dawn; a fish that bites only then). Which signs carry which of the eight virtues
 // (dishes.ts) is the world's lore, and it differs from one game to the next: it is drawn from
 // the game's seed (People.seed) when the game begins. Each virtue has one colour and one other
 // sign, drawn from those that suit it (fire from red or orange, from saps, berries or the hedges),
@@ -13,12 +13,14 @@
 // - Brewing: two to four ingredients. Their virtues are added up; the strongest makes the
 //   potion if there is enough of it and it outweighs the next twice over. How
 //   much there is sets its strength (thin, plain, strong).
-// - Cooking: the same pot, but what matters is the fare (meat, roots, greens, fruit...): a stew
-//   wants meat and roots, a pudding fruit and nuts (DISHES). The same in every game.
-// A mix that makes nothing is lost. The journal keeps every mix tried (recipes, and failures).
+// - Cooking: the same pot, but what matters is the fare (meat, roots, greens, fruit...) or the
+//   very thing: a stew wants meat and roots, a pasty venison and grain (DISHES). The same in
+//   every game. A prime cut or a big fish in it makes the dish's prime grade.
+// A mix that makes nothing is lost. The journal keeps every potion mix and every failure by its
+// ingredients, and every dish once, by its pattern ("venison, any grain": `patternText`).
 // A person can teach a recipe (the `recipe` effect): a mix that works, drawn from the seed.
 
-import { DISHES, type Fare, type Tier, VIRTUES, VIRTUE_IDS, type Virtue, potionId } from "./dishes";
+import { DISH_GROUPS, DISHES, type DishDef, FARES, type Fare, type Tier, VIRTUES, VIRTUE_IDS, type Virtue, dishOf, potionId } from "./dishes";
 import { FORAGE_ITEMS, HABITAT, type Habitat, PLANTS } from "./forage";
 import { FISH, ITEMS, sortOf } from "./rpg";
 
@@ -67,8 +69,11 @@ export function hueOf(tint: string): Hue {
   return "purple";
 }
 
-/** Goods only found at some hours: gathered by night, or at dawn. */
+/** Goods only found at some hours: gathered by night, or at dawn. A fish that bites only by
+ *  night, or only at dawn, counts too (a big one or a smoked one as the fish). */
 function timeOf(id: string): "night" | "dawn" | null {
+  const f = FISH.find((x) => x.id === id || `smoked_${x.id}` === id || `prime_${x.id}` === id);
+  if (f?.when?.length === 1 && (f.when[0] === "night" || f.when[0] === "dawn")) return f.when[0];
   for (const p of Object.values(PLANTS)) {
     for (const q of p.parts) {
       if (q.item !== id || !q.hours) continue;
@@ -312,7 +317,7 @@ export function isToxic(id: string): boolean {
 // ------------------------------------------------------------------ mixing
 
 export type Outcome =
-  | { ok: true; item: string; qty: number; virtue?: Virtue; tier?: Tier }
+  | { ok: true; item: string; qty: number; virtue?: Virtue; tier?: Tier; dish?: string }
   | { ok: false; why: string };
 
 /** Enough of a virtue to make a potion, and how far it must outweigh the next strongest. */
@@ -324,6 +329,18 @@ const TIER_UP: [number, number] = [4.5, 6.5];
 /** A pot's key: the mode and its ingredients, sorted (the same mix, whatever the order). */
 export function recipeKey(mode: Mode, items: string[]): string {
   return `${mode}:${[...items].sort().join("+")}`;
+}
+
+/** A known dish's key in the journal: one for the dish, whatever it was made with. */
+export function dishKey(dish: string): string {
+  return `dish:${dish}`;
+}
+
+/** Where the journal keeps a mix that made something: a dish by its pattern, a potion by its
+ *  ingredients. */
+export function madeKey(mode: Mode, items: string[], result: string): string {
+  const d = mode === "cook" ? dishOf(result) : null;
+  return d ? dishKey(d) : recipeKey(mode, items);
 }
 
 /** The virtues of a whole pot, added up. */
@@ -362,15 +379,162 @@ function cook(items: string[]): Outcome {
   const fares = items.map(fareOf);
   const none = items.find((_, i) => fares[i] === null);
   if (none) return { ok: false, why: `Nobody could eat that: ${ITEMS[none].name} is no food. It is spoiled.` };
-  const count: Partial<Record<Fare, number>> = {};
-  for (const f of fares as Fare[]) count[f] = (count[f] ?? 0) + 1;
   for (const [id, d] of Object.entries(DISHES)) {
     if (items.length < (d.least ?? POT_MIN)) continue;
-    if (!Object.entries(d.needs).every(([f, n]) => (count[f as Fare] ?? 0) >= n!)) continue;
-    if (d.only && !(Object.keys(count) as Fare[]).every((f) => d.only!.includes(f))) continue;
-    return { ok: true, item: id, qty: d.makes };
+    if (d.only && !(fares as Fare[]).every((f) => d.only!.includes(f))) continue;
+    const pick = fillNeeds(d, items);
+    if (!pick) continue;
+    const prime = pick.some((i) => isPrime(items[i])) && ITEMS[`prime_${id}`];
+    return { ok: true, item: prime ? `prime_${id}` : id, qty: d.makes, dish: id };
   }
   return { ok: false, why: "It doesn't come together as anything: a sorry mess that even the dogs would leave." };
+}
+
+// ------------------------------------------------------------------ dishes' needs
+
+const isPrime = (id: string) => id.startsWith("prime_") && !!ITEMS[id.slice(6)];
+const baseOf = (id: string) => (isPrime(id) ? id.slice(6) : id);
+
+/** Does a thing answer one of a dish's needs: its fare, its group, or the very thing (a prime
+ *  cut or a big fish counts as the plain one)? */
+export function meets(id: string, need: string): boolean {
+  if ((FARES as string[]).includes(need)) return fareOf(id) === need;
+  const g = DISH_GROUPS[need];
+  return g ? g.items.includes(baseOf(id)) : baseOf(id) === need;
+}
+
+/** A dish's needs one by one ("meat", "meat", "grain"). */
+function slotsOf(d: DishDef): string[] {
+  return Object.entries(d.needs).flatMap(([k, n]) => Array<string>(n).fill(k));
+}
+
+/** Which of a pot's things fill a dish's needs, a different one each, by index; null if they
+ *  can't all be filled. Prime things are tried first, so a prime cut fills a need if it can. */
+function fillNeeds(d: DishDef, items: string[]): number[] | null {
+  const slots = slotsOf(d);
+  if (slots.length > items.length) return null;
+  const order = items.map((_, i) => i).sort((a, b) => Number(isPrime(items[b])) - Number(isPrime(items[a])));
+  const used = new Set<number>();
+  const pick: number[] = [];
+  const go = (s: number): boolean => {
+    if (s === slots.length) return true;
+    for (const i of order) {
+      if (used.has(i) || !meets(items[i], slots[s])) continue;
+      used.add(i);
+      pick.push(i);
+      if (go(s + 1)) return true;
+      used.delete(i);
+      pick.pop();
+    }
+    return false;
+  };
+  return go(0) ? pick : null;
+}
+
+const FARE_WORD: Record<Fare, string> = {
+  meat: "any meat", fish: "any fish", root: "any root", green: "any green", fruit: "any fruit", nut: "any nut",
+  grain: "any grain", fungus: "any mushroom", sweet: "anything sweet", bread: "bread", cheese: "cheese",
+};
+const FARE_PLURAL: Record<Fare, string> = {
+  meat: "meat", fish: "fish", root: "roots", green: "greens", fruit: "fruit", nut: "nuts",
+  grain: "grain", fungus: "mushrooms", sweet: "sweet things", bread: "bread", cheese: "cheese",
+};
+
+/** A need in words: "any meat", "any shellfish", "Venison". */
+export function needWord(need: string): string {
+  if ((FARES as string[]).includes(need)) return FARE_WORD[need as Fare];
+  if (DISH_GROUPS[need]) return `any ${DISH_GROUPS[need].name}`;
+  return ITEMS[need]?.name ?? need;
+}
+
+/** Is a need a thing by name (not a fare or a group)? */
+export function needIsItem(need: string): boolean {
+  return !(FARES as string[]).includes(need) && !DISH_GROUPS[need] && !!ITEMS[need];
+}
+
+/** A dish's needs, each with how many. */
+export function dishNeeds(dish: string): { need: string; n: number }[] {
+  return Object.entries(DISHES[dish]?.needs ?? {}).map(([need, n]) => ({ need, n }));
+}
+
+/** What a dish takes, in words: "Venison, any grain"; "any meat ×2, any grain";
+ *  "any fruit ×2 · only fruit and sweet things"; "any meat, any root, and one more". */
+export function patternText(dish: string): string {
+  const d = DISHES[dish];
+  if (!d) return "";
+  const parts = dishNeeds(dish).map(({ need, n }) => `${needWord(need)}${n > 1 ? ` ×${n}` : ""}`);
+  const more = (d.least ?? 0) - slotsOf(d).length;
+  if (more > 0) parts.push(`${more === 1 ? "one more" : `${more} more`}${d.only ? "" : " of anything"}`);
+  let out = parts.join(", ");
+  out = out.charAt(0).toUpperCase() + out.slice(1);
+  if (d.only) {
+    const w = d.only.map((f) => FARE_PLURAL[f]);
+    out += ` · nothing but ${w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}` : w[0]}`;
+  }
+  return out;
+}
+
+/** Does a thing answer one of a dish's needs? (For the almanac: the dishes a thing goes in.) */
+export function dishTakes(dish: string, id: string): boolean {
+  return Object.keys(DISHES[dish]?.needs ?? {}).some((need) => meets(id, need));
+}
+
+/** The needs of a dish that nothing to hand fills (`have`: how many of each), in words. */
+export function lacking(dish: string, have: Map<string, number>): string[] {
+  const d = DISHES[dish];
+  if (!d) return [];
+  const left = new Map(have);
+  const out: string[] = [];
+  // Things by name first, then groups, then fares: the narrow needs take their pick first.
+  const rank = (s: string) => (needIsItem(s) ? 0 : DISH_GROUPS[s] ? 1 : 2);
+  for (const s of [...slotsOf(d)].sort((a, b) => rank(a) - rank(b))) {
+    const id = [...left.keys()].find((x) => (left.get(x) ?? 0) > 0 && !isToxic(x) && meets(x, s));
+    if (id) left.set(id, left.get(id)! - 1);
+    else out.push(needWord(s));
+  }
+  return [...new Set(out)];
+}
+
+/** A pot that makes a dish from what is to hand (`have`: how many of each), trying the things
+ *  in `prefer` first. `items` is null if none will do: `lack` names the needs nothing to hand
+ *  fills (empty when everything is there but makes something else first). */
+export function potFor(dish: string, have: Map<string, number>, prefer: string[] = []): { items: string[] | null; lack: string[] } {
+  const d = DISHES[dish];
+  if (!d) return { items: null, lack: [] };
+  const slots = slotsOf(d);
+  const extra = Math.max(0, (d.least ?? POT_MIN) - slots.length, POT_MIN - slots.length);
+  const rank = (id: string) => (prefer.includes(id) ? 0 : isPrime(id) ? 2 : 1);
+  const ids = [...have.keys()].filter((id) => isIngredient(id) && fareOf(id) !== null && !isToxic(id))
+    .sort((a, b) => rank(a) - rank(b) || (have.get(b) ?? 0) - (have.get(a) ?? 0) || a.localeCompare(b));
+  const lack = slots.filter((s) => !ids.some((id) => meets(id, s))).map(needWord);
+  if (lack.length) return { items: null, lack: [...new Set(lack)] };
+  // The extra things: more of what is needed if there is, else anything the dish allows.
+  const extras = ids.filter((id) => (!d.only || d.only.includes(fareOf(id)!)));
+  const extrasSorted = [...extras].sort((a, b) => Number(slots.some((s) => meets(b, s))) - Number(slots.some((s) => meets(a, s))));
+  const pot: string[] = [];
+  const left = new Map(have);
+  let tries = 0;
+  const go = (s: number): boolean => {
+    if (++tries > 4000) return false;
+    const total = slots.length + extra;
+    if (s === total) {
+      const o = mix(0, "cook", pot);
+      return o.ok && o.dish === dish;
+    }
+    const cands = s < slots.length ? ids.filter((id) => meets(id, slots[s])) : extrasSorted;
+    for (const id of cands) {
+      if ((left.get(id) ?? 0) <= 0) continue;
+      left.set(id, left.get(id)! - 1);
+      pot.push(id);
+      if (go(s + 1)) return true;
+      pot.pop();
+      left.set(id, left.get(id)! + 1);
+    }
+    return false;
+  };
+  if (go(0)) return { items: [...pot], lack: [] };
+  if (extra && !extras.length) return { items: null, lack: [extra === 1 ? "one more thing" : `${extra} more things`] };
+  return { items: null, lack: [] };
 }
 
 // ------------------------------------------------------------------ teaching
@@ -419,16 +583,23 @@ function findMix(seed: number, what: string, pool: string[]): { mode: Mode; item
     }
     return null;
   }
+  // A dish: each need filled from the pool (a thing named by the dish from anywhere, if the
+  // pool lacks it), and any more it wants from what it allows.
   const d = DISHES[what];
-  const fit = pool.filter((id) => {
-    const f = fareOf(id);
-    return f !== null && (!d.only || d.only.includes(f));
+  const all = Object.keys(ITEMS).filter((id) => isIngredient(id) && !isPrime(id) && fareOf(id) !== null && !isToxic(id));
+  const plain = pool.filter((id) => !isPrime(id));
+  const slots = slotsOf(d);
+  const cands = slots.map((s) => {
+    const c = plain.filter((id) => meets(id, s));
+    return c.length ? c : all.filter((id) => meets(id, s));
   });
+  const extras = plain.filter((id) => (d.only ? d.only.includes(fareOf(id)!) : slots.some((s) => meets(id, s))));
+  const more = Math.max(0, (d.least ?? POT_MIN) - slots.length, POT_MIN - slots.length);
+  if (cands.some((c) => !c.length) || (more && !extras.length)) return null;
   for (let i = 0; i < 4000; i++) {
-    const n = Math.max(d.least ?? POT_MIN, POT_MIN) + Math.floor(rnd() * 2);
-    const items = Array.from({ length: Math.min(POT_MAX, n) }, () => fit[Math.floor(rnd() * fit.length)]);
+    const items = [...cands.map((c) => c[Math.floor(rnd() * c.length)]), ...Array.from({ length: more }, () => extras[Math.floor(rnd() * extras.length)])];
     const o = mix(seed, "cook", items);
-    if (o.ok && o.item === what) return { mode, items: items.sort(), result: what };
+    if (o.ok && o.dish === what) return { mode, items: items.sort(), result: what };
   }
   return null;
 }
@@ -450,6 +621,35 @@ export function checkRecipes(seeds = 200): string[] {
     for (const d of Object.keys(DISHES)) if (!teachRecipe(seed, d)) errs.push(`recipes: seed ${seed}: no mix makes ${DISHES[d].name}`);
   }
   for (const id of Object.keys(FARE)) if (!ITEMS[id]) errs.push(`recipes: fare for unknown item ${id}`);
+  errs.push(...checkDishes());
   for (const id of TOXIC) if (!ITEMS[id]) errs.push(`recipes: unknown poison ${id}`);
+  return errs;
+}
+
+/** Every dish's needs are real, and every meat, fish and edible plant has a dish of its own. */
+function checkDishes(): string[] {
+  const errs: string[] = [];
+  for (const [g, def] of Object.entries(DISH_GROUPS)) {
+    if (ITEMS[g] || (FARES as string[]).includes(g)) errs.push(`recipes: dish group ${g} is also an item or a fare`);
+    for (const id of def.items) if (!ITEMS[id] || fareOf(id) === null) errs.push(`recipes: dish group ${g} has ${id}, no food`);
+  }
+  const named = new Set<string>();
+  for (const [id, d] of Object.entries(DISHES)) {
+    for (const need of Object.keys(d.needs)) {
+      if ((FARES as string[]).includes(need)) continue;
+      if (DISH_GROUPS[need]) DISH_GROUPS[need].items.forEach((i) => named.add(i));
+      else if (!ITEMS[need] || !isIngredient(need) || fareOf(need) === null) errs.push(`recipes: dish ${id} needs ${need}, which is no food`);
+      else named.add(need);
+    }
+    if (d.only) for (const need of Object.keys(d.needs)) {
+      const f = (FARES as string[]).includes(need) ? need : fareOf(DISH_GROUPS[need]?.items[0] ?? need);
+      if (!d.only.includes(f as Fare)) errs.push(`recipes: dish ${id} needs ${need}, which its own \`only\` keeps out`);
+    }
+  }
+  for (const id of Object.keys(ITEMS)) {
+    if (!isIngredient(id) || isPrime(id) || isToxic(id) || fareOf(id) === null || STAPLES.has(id)) continue;
+    const s = sortOf(ITEMS[id]);
+    if ((s === "meat" || s === "fish" || FORAGE_ITEMS[id]) && !named.has(id)) errs.push(`recipes: no dish names ${id}`);
+  }
   return errs;
 }
