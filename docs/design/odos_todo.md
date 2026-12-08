@@ -43,8 +43,6 @@
 
 - Change the pose for sleeping people, we should make a new image to lay people down who are sleeeping, it will be one frame per person
 
-Samb0loo!!
-
 ## UI
 - Allow using arrow keys to move up and down in lists in the almanac
 
