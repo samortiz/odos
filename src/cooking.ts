@@ -2,19 +2,19 @@
 // recipes known. Opened with K, or from a recipe in the almanac with it in the pot.
 //
 // Click an ingredient to put one in the pot, and one in the pot to take it out; then Cook (a
-// dish: what matters is the fare, or the very thing) or Brew (a draught: what matters is the
-// virtues). Choosing a recipe fills the pot: a potion's ingredients, or for a dish whatever in
-// the bag fits its pattern ("any meat, any root") and makes it. What a pot makes, or why it fails, is the rules'
-// (recipes.ts); every mix tried is kept in the journal, and a mix that failed before asks to be
-// confirmed before it is tried again. A failed mix is lost.
+// dish: its kinds, tags, or the very thing) or Brew (a potion: a recipe's slots, by name or by
+// attributes). Choosing a recipe fills the pot with whatever in the bag fits its pattern ("any
+// meat, any root"; "anything red, any sap") and makes it. What a pot makes, or why it fails, is
+// the rules' (recipes.ts); every recipe found and every mix that failed is kept in the journal,
+// and a mix that failed before asks to be confirmed before it is tried again. A failed mix is lost.
 
 import "./shop.css";
 import "./cooking.css";
-import { VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
+import { HABITAT_NAMES, KIND_NAMES, SCARCITY_NAMES, SCARCITY_TINTS, TIME_NAMES, attributesOf } from "./attributes";
 import { iconSvg } from "./icons";
 import { esc } from "./itemtext";
 import type { RecipeEntry } from "./journal";
-import { POT_MAX, POT_MIN, type Mode, type Sign, dishKey, isIngredient, lacking, loreOf, madeKey, mix, patternText, potFor, recipeKey, signWord, signsOf } from "./recipes";
+import { POT_MAX, POT_MIN, type Mode, isIngredient, keyText, lacking, mix, potFor, recipeKey } from "./recipes";
 import { Hero, ITEMS, type Note } from "./rpg";
 import type { People } from "./talk";
 
@@ -33,22 +33,17 @@ export interface CookingHost {
 /** XP for a new recipe found by guesswork. */
 const FOUND_XP = 10;
 
-/** The signs of an ingredient that the player has been told carry a virtue, and which. */
-export function knownVirtues(people: People, id: string): Virtue[] {
-  const lore = loreOf(people.seed);
-  const told = people.journal.lore;
-  const signs = signsOf(id);
-  return VIRTUE_IDS.filter((v) => (told[v]?.hue && signs.includes(lore[v].hue)) || (told[v]?.nature && signs.includes(lore[v].nature)));
-}
-
-/** An ingredient's signs in words, with any virtue the player knows they carry. */
-export function signsHtml(people: People, id: string): string {
-  const lore = loreOf(people.seed);
-  const told = people.journal.lore;
-  return signsOf(id).map((s: Sign) => {
-    const v = VIRTUE_IDS.find((x) => (told[x]?.hue && lore[x].hue === s) || (told[x]?.nature && lore[x].nature === s));
-    return v ? `<span class="sign" style="color:${VIRTUES[v].tint}" title="${esc(VIRTUES[v].name)}, by what you've heard">${esc(signWord(s))}</span>` : `<span class="sign">${esc(signWord(s))}</span>`;
-  }).join(" · ");
+/** An ingredient's attributes in a line (attributes.ts): its kind, colour, where and when it is
+ *  found, how scarce, and whether it is no food: "berry · red · in the hedges · Scarce". */
+export function attrsHtml(id: string): string {
+  const a = attributesOf(id);
+  if (!a) return "";
+  const kind = a.kind ? KIND_NAMES[a.kind].one.replace(/^an? /, "") : "";
+  const words = [kind, a.colour, ...(a.home ? [HABITAT_NAMES[a.home]] : []), ...a.times.map((t) => TIME_NAMES[t])].filter(Boolean)
+    .map((w) => `<span class="sign">${esc(w)}</span>`);
+  words.push(`<span class="sign" style="color:${SCARCITY_TINTS[a.scarcity]}">${SCARCITY_NAMES[a.scarcity]}</span>`);
+  if (a.edible !== "edible") words.push(`<span class="sign bad">${a.edible === "poison" ? "poison" : "no food"}</span>`);
+  return words.join(" · ");
 }
 
 /** Takes one of each item listed out of the bag. */
@@ -103,10 +98,10 @@ export class Cooking {
     const r = this.host.people.journal.recipes[key];
     if (!r) return;
     this.pot = [];
-    if (key.startsWith("dish:") && r.result) {
-      const got = potFor(r.result, this.have(), r.items);
+    if ((key.startsWith("dish:") || key.startsWith("potion:")) && r.result) {
+      const got = potFor(key, this.have(), r.items);
       this.touched();
-      this.hint = "cook";
+      this.hint = r.mode;
       if (got.items) this.pot = got.items;
       else this.said = { text: got.lack.length ? `You lack ${got.lack.join(", ")}.` : "What you carry would make something else first.", good: false };
       return;
@@ -186,7 +181,7 @@ export class Cooking {
       return;
     }
     this.confirm = null;
-    const out = mix(this.host.people.seed, mode, this.pot);
+    const out = mix(mode, this.pot);
     const used = [...this.pot];
     if (out.ok && !roomAfter(h, used, out.item, out.qty)) {
       this.said = { text: "There is no room in your bag for what it would make.", good: false };
@@ -198,9 +193,9 @@ export class Cooking {
       this.said = { text: out.why, good: false };
     } else {
       h.add(out.item, out.qty);
-      const before = j.recipes[madeKey(mode, used, out.item)];
+      const before = j.recipes[out.key];
       const fresh = !before?.result;
-      j.tried(mode, used, out.item);
+      j.tried(mode, used, { key: out.key, item: out.item });
       const name = ITEMS[out.item].name;
       this.said = { text: `${fresh ? "A new recipe! " : ""}You made ${out.qty > 1 ? `${out.qty} × ` : ""}${name}.`, good: true };
       if (!before) this.host.gainXp(FOUND_XP);
@@ -237,7 +232,7 @@ export class Cooking {
         <section class="potcol">${this.potHtml()}</section>
         <section><h3>Recipes <small>click to fill the pot</small></h3><div class="list">${this.recipesHtml()}</div></section>
       </div>
-      <footer><span class="dim">Cook for a dish (meat, fish, roots, greens, fruit, nuts...) · Brew for a potion (the virtues in things) · a mix that makes nothing is lost</span></footer>`;
+      <footer><span class="dim">Cook for a dish (meat, fish, roots, leaves, fruit, nuts...) · Brew for a potion (what things are, and their colour, home and hours) · a mix that makes nothing is lost</span></footer>`;
   }
 
   private ingredientsHtml(): string {
@@ -251,7 +246,7 @@ export class Cooking {
       const n = this.spare(id);
       return `<div class="row${n <= 0 || full ? " off" : ""}" data-add="${esc(id)}">
         <div class="ic">${iconSvg(d.icon, d.tint)}${n > 0 ? `<span class="qty">${n}</span>` : ""}</div>
-        <div class="nm"><b>${esc(d.name)}</b><small>${signsHtml(this.host.people, id)}</small></div>
+        <div class="nm"><b>${esc(d.name)}</b><small>${attrsHtml(id)}</small></div>
       </div>`;
     }).join("");
   }
@@ -269,10 +264,10 @@ export class Cooking {
     const was = (mode: Mode): RecipeEntry | undefined => {
       if (!enough) return undefined;
       const tried = j.recipes[recipeKey(mode, this.pot)];
-      if (tried || mode === "brew") return tried;
-      // A dish known by its pattern: this pot makes it, if it fits.
-      const o = mix(0, "cook", this.pot);
-      return o.ok && o.dish && j.recipes[dishKey(o.dish)] ? { ...j.recipes[dishKey(o.dish)], result: o.item } : undefined;
+      if (tried) return tried;
+      // A recipe known by its pattern: this pot makes it, if it fits.
+      const o = mix(mode, this.pot);
+      return o.ok && j.recipes[o.key] ? { ...j.recipes[o.key], result: o.item } : undefined;
     };
     const button = (mode: Mode, label: string) => {
       const e = was(mode);
@@ -290,8 +285,7 @@ export class Cooking {
       <div class="pot">${squares}</div>
       <p class="potnames">${names || `<span class="dim">Two to four things. Click an ingredient to put it in.</span>`}</p>
       <div class="make"><div>${button("cook", "Cook")}</div><div>${button("brew", "Brew")}</div></div>
-      ${say}
-      ${this.virtuesHtml()}`;
+      ${say}`;
   }
 
   /** Under a button: what that mix made before, if it was made or tried. */
@@ -301,26 +295,17 @@ export class Cooking {
     return `<small class="bad">Failed before${e.made > 1 ? ` (${e.made} times)` : ""}</small>`;
   }
 
-  /** What the player has heard of the virtues in the pot's ingredients. */
-  private virtuesHtml(): string {
-    const tally = new Map<Virtue, number>();
-    for (const id of this.pot) for (const v of knownVirtues(this.host.people, id)) tally.set(v, (tally.get(v) ?? 0) + 1);
-    if (!tally.size) return "";
-    const parts = [...tally].sort((a, b) => b[1] - a[1]).map(([v, n]) => `<span style="color:${VIRTUES[v].tint}">${esc(VIRTUES[v].name)}</span>${n > 1 ? ` ×${n}` : ""}`);
-    return `<p class="lore">By what you've heard, this holds: ${parts.join(", ")}</p>`;
-  }
-
   private recipesHtml(): string {
-    const all = Object.entries(this.host.people.journal.recipes).filter(([, r]) => r.result);
+    const all = Object.entries(this.host.people.journal.recipes).filter(([, r]) => r.result && ITEMS[r.result]);
     if (!all.length) return `<p class="empty">You know no recipes yet. Try things, or ask folk who cook and brew.</p>`;
     const have = this.have();
     const row = ([key, r]: [string, RecipeEntry]) => {
       const d = ITEMS[r.result!];
-      if (key.startsWith("dish:")) {
-        const lack = lacking(r.result!, have);
+      if (key.startsWith("dish:") || key.startsWith("potion:")) {
+        const lack = lacking(key, have);
         return `<div class="row${lack.length ? " off" : ""}" data-recipe="${esc(key)}">
           <div class="ic">${iconSvg(d.icon, d.tint)}</div>
-          <div class="nm"><b>${esc(d.name)}</b><small>Cook: ${esc(patternText(r.result!))}${lack.length ? ` · <span class="bad">lacking ${esc(lack.join(", "))}</span>` : ""}</small></div>
+          <div class="nm"><b>${esc(d.name)}</b><small>${r.mode === "brew" ? "Brew" : "Cook"}: ${esc(keyText(key))}${lack.length ? ` · <span class="bad">lacking ${esc(lack.join(", "))}</span>` : ""}</small></div>
         </div>`;
       }
       const lack = [...new Set(r.items)].filter((id) => this.host.hero.carried(id) < r.items.filter((x) => x === id).length);

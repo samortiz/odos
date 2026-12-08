@@ -25,7 +25,7 @@ export class Animator {
   /** Gear sheets drawn over the sheet, in order, with the same frame (the player's worn
    *  gear; see SheetMeta.layers). */
   layers: SpriteSheet[] = [];
-  /** States played in place of others: with an axe, "swing" plays "chop" (defs.ts, WEAPONS).
+  /** States played in place of others: with an axe, "swing" plays "chop" (data/weapons.ts, WEAPONS).
    *  Whatever leads to a state, an event, `next`, or set(), leads to its alias. */
   alias: Record<string, string> = {};
 

@@ -4,7 +4,7 @@
 // even out hunting, she teaches skinning and butchery (each a trade, level 1, with a skinning
 // knife if you lack one) and stalking (Stealth); at the racks or at home she also sells a knife
 // and buys hides and meat. She also gives a first lesson in woodland plants (Foraging up to level 5), knows a
-// hunter's brews (the lore of vigour, swiftness and shadow), and to a friend teaches her
+// hunter's brews (hints: green herbs, dark berries, a beast's part), and to a friend teaches her
 // stalking potion (a Potion of Shadows, recipes.ts).
 
 import type { PersonDef } from "../talk";
@@ -43,7 +43,7 @@ export const ailith: PersonDef = {
       { item: "arrows" },
       { item: "broadhead_arrows" },
       { item: "bramble_arrows", opinion: 25 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "hunters_hanger" }, { item: "skinners_gloves" }, { item: "bear_claw_necklace", opinion: 10 },
       { item: "foragers_ring", opinion: 10 }, { item: "huntsmans_collar", opinion: 20 }, { item: "wolfhide_collar", opinion: 25 },
       { item: "heartwood_amulet", opinion: 30 }, { item: "ring_of_thorns", opinion: 25 }, { item: "bramble_torc", opinion: 35 },
@@ -79,16 +79,16 @@ export const ailith: PersonDef = {
       },
       feast_taught: { say: "Now go and get your own bear. Mine's eaten.", options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }] },
       brews: {
-        say: "A little. Mother taught me. For mending a gash, there's goodness in {nature:vigour}. For legs to outrun a boar, look to {nature:swiftness}. And when I want a stag not to see me coming, I steep {hue:shadow} overnight and drink it cold. Don't tell Father. He thinks it's all skill.",
-        do: { lore: [["vigour", "nature"], ["swiftness", "nature"], ["shadow", "hue"]] },
+        say: "A little. Mother taught me. For mending a gash, green herbs, two of them together. For a clean shot, dark berries: they sharpen the eye, and you see where to strike. And a beast's own part, brewed, keeps its kind off you; a boar's tusk with something green, and the boars think twice. Don't tell Father. He thinks it's all skill.",
+        do: { lore: ["green_herbs", "dark_berries", "parts_ward"] },
         options: [
-          { text: "Show me your stalking potion.", if: { opinion: 30, coins: 20, recipe: ["potion_shadow", false] }, do: { coins: -20, recipe: "potion_shadow" }, goto: "stalking" },
+          { text: "Show me your hunting brew.", if: { opinion: 30, coins: 20, recipe: ["potion_huntsman", false] }, do: { coins: -20, recipe: "potion_huntsman" }, goto: "stalking" },
           { text: "Something else.", goto: "hub" },
           { text: "Farewell." },
         ],
       },
       stalking: {
-        say: "There. Brew it the night before, drink it at first light, and keep downwind. And don't go poaching the mayor's deer with it, or I'll know where you learned.",
+        say: "There. Brew it the night before, drink it at first light: you'll see where the stag will be, and the boar won't get its tusks into you. And don't go poaching the mayor's deer with it, or I'll know where you learned.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       cold: { say: "You've been killing other folk's stock. I don't deal with your sort." },

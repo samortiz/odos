@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "maps": "node tools/maps.mjs"
+    "maps": "node tools/maps.mjs",
+    "potstats": "node tools/potstats.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

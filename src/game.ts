@@ -6,9 +6,10 @@ import {
 import { type DepthLayer, mergeLayers, pixelsOf } from "./layers";
 import { Animator } from "./animator";
 import { CORPSE_SECS, Character, STALK, type Surroundings } from "./character";
-import {
-  AILMENTS, type Ailment, type AttackDef, DEFS, type DamageKind, type Inflict, type Kin, RIDER_SHEET, SHEETS, type SheetKey, WEAPONS, ofKin,
-} from "./defs";
+import { type Ailment, type AttackDef, type DamageKind, FREEZE_CHANCE, type Inflict, REST_AFTER, type Kin, RIDER_SHEET, type SheetKey, ofKin } from "./defs";
+import { AILMENTS } from "./data/combat";
+import { DEFS, SHEETS } from "./data/creatures";
+import { WEAPONS } from "./data/weapons";
 import type { Edge as WeaponEdge } from "./gear";
 import { Input } from "./input";
 import {
@@ -31,15 +32,13 @@ import {
 } from "./rpg";
 import { Dialogue } from "./dialogue";
 import { iconSvg } from "./icons";
-import { PLANTS } from "./forage";
+import { PLANTS } from "./data/plants";
 import { Hotbar } from "./hotbar";
-import {
-  SPELLS, type SpellDef, type SpellEffect, type SpellId, cannotCast, spellKind, spellPower,
-} from "./magic";
+import { type SpellDef, type SpellEffect, type SpellId, cannotCast, spellHarm, spellKind, spellPower } from "./magic";
+import { SPELLS } from "./data/spells";
 import { Almanac } from "./almanac";
 import { BOOK_TABS, Book, type BookTab } from "./book";
 import { Cooking } from "./cooking";
-import { VIRTUES, VIRTUE_IDS } from "./dishes";
 import { type Place, areaOf } from "./journal";
 import { Shop, ShopWindow } from "./shop";
 import { BankWindow } from "./bank";
@@ -758,6 +757,12 @@ export class Game implements Surroundings {
       changed: () => this.saveHero(),
       get aiming() { return game.aiming?.index ?? null; },
       cooldown: (id) => this.spellWait[id] ?? { left: 0, of: 1 },
+      hold: (at) => {
+        const note = at === null ? this.hero.unequip("main") : this.hero.equip(at);
+        if (note) this.note(note);
+        this.syncHero();
+        this.saveHero();
+      },
     });
     this.book = new Book({
       choose: (tab) => (this.book.open && this.book.tab === tab ? this.closeBook() : this.openBook(tab)),
@@ -1602,7 +1607,7 @@ export class Game implements Surroundings {
       }
       // No healing by itself: what they have eaten mends them, and a night's sleep.
       // A filth fever stops all mending.
-      if (!c.ailments.fever) c.hp = Math.min(c.maxHp, c.hp + (kit.mealRegen + kit.boonRegen) * dt);
+      if (!c.ailments.fever) c.hp = Math.min(c.maxHp, c.hp + (kit.mealRegen + kit.regen(c.sinceCombat >= REST_AFTER)) * dt);
       kit.tickMeals(dt);
       n.eat = Math.max(0, (n.eat ?? 0) - dt);
       const fighting = c.sinceCombat < 4;
@@ -1974,9 +1979,12 @@ export class Game implements Surroundings {
     const guarded = !!guard && this.faces(c, att, guard.arc);
     dmg = Math.round(dmg * mult * (guarded ? guard!.mult : 1));
     if (guarded) this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text: "Blocked", color: "#a9c4d8", t: 0, big: false });
-    // A potion of embers: the player's blows and arrows burn (and fire has its own resistance);
-    // so does gear that burns (gear.ts, burns).
-    let burn = (att === this.player && !a.magic ? this.hero.boonPower("fire") : 0) + (attKit && !a.magic && !a.splash ? attKit.charm.burns ?? 0 : 0);
+    // Harm of a kind added to blows and arrows (gear.ts, harm: a potion of embers, gear that
+    // burns), each against its own resistance; fire is counted apart, for its floater and for
+    // what fire stops (a troll's mending).
+    const added = attKit && !a.magic && !a.splash ? attKit.charm.harm ?? {} : {};
+    let burn = added.fire ?? 0;
+    for (const [k, n] of Object.entries(added) as [DamageKind, number][]) if (k !== "fire") dmg += Math.round(n * this.resistOf(c, k));
     // A weapon's added harm (a burning blade's fire, a storm blade's shock), against its own resistance.
     let extra = 0;
     if (edge?.harm) {
@@ -2034,9 +2042,9 @@ export class Game implements Surroundings {
     if (venom && !blocked && c.alive && this.rng() < venom.chance) this.inflict(c, venom, att);
     // A tongue draws its catch in (a mire toad's).
     if (a.pull && c.alive && !this.shrugs(c, "grab")) this.pullToward(c, att, a.pull);
-    // A potion of rime: now and then a blow freezes the foe to the spot.
-    const rime = att === this.player && !a.magic ? this.hero.boonPower("frost") : 0;
-    if (rime && c.alive && this.rng() < FROST_CHANCE) c.rooted = Math.max(c.rooted, rime);
+    // A potion of rime (gear.ts, freeze): now and then a blow freezes the foe to the spot.
+    const rime = attKit && !a.magic ? attKit.charm.freeze ?? 0 : 0;
+    if (rime && c.alive && this.rng() < FREEZE_CHANCE) c.rooted = Math.max(c.rooted, rime);
     if (att === this.player && !a.magic) this.practiseWeapon("hit", c, crit);
     if (c === this.player) {
       this.practise("toughness", dmg / 4);
@@ -2054,7 +2062,7 @@ export class Game implements Surroundings {
     this.floaters.push({
       pos: { ...c.pos },
       text: crit ? `${dmg}!` : `${dmg}`,
-      color: c.faction === "player" ? "#ff6b5a" : crit ? "#ffd75e" : fend ?? (burn ? VIRTUES.fire.tint : "#ffffff"),
+      color: c.faction === "player" ? "#ff6b5a" : crit ? "#ffd75e" : fend ?? (burn ? "#ff8a3c" : "#ffffff"),
       t: 0,
       big: crit,
     });
@@ -2393,17 +2401,17 @@ export class Game implements Surroundings {
     const p = this.player;
     this.syncHero();
     if (p.alive) this.hero.regainMe(dt, p.sinceCombat <= 5);
-    // Health does not come back by itself: food mends it for a while after eating, and a
-    // potion of vigour as it lasts (in a fight too). A night's sleep mends all of it.
-    // A filth fever stops all mending.
-    if (p.alive && !p.ailments.fever) p.hp = Math.min(p.maxHp, p.hp + (this.hero.mealRegen + this.hero.boonRegen) * dt);
+    // Health does not come back by itself: food mends it for a while after eating, a potion
+    // of vigour as it lasts (in a fight too), a good meal's mending out of a fight (gear.ts,
+    // restRegen). A night's sleep mends all of it. A filth fever stops all mending.
+    if (p.alive && !p.ailments.fever) p.hp = Math.min(p.maxHp, p.hp + (this.hero.mealRegen + this.hero.regen(p.sinceCombat >= REST_AFTER)) * dt);
     this.hero.tickMeals(dt);
-    this.hero.tickBoons(dt);
+    this.hero.tickPotions(dt);
     this.hero.tickCharges(dt);
     if (this.hero.tickBlessings(dt)) this.note({ text: "A spell wears off", color: "#b9a4ff" });
     for (const n of this.members) {
       n.kit?.tickCharges(dt);
-      n.kit?.tickBoons(dt);
+      n.kit?.tickPotions(dt);
     }
     this.updateAllies(dt);
     for (const w of Object.values(this.spellWait)) w.left = Math.max(0, w.left - dt);
@@ -2463,6 +2471,7 @@ export class Game implements Surroundings {
       return;
     }
     if (keyed) this.openBook(keyed);
+    else if (inp.hit("KeyE")) this.openBook("bag");
     if (this.book.open) return;
     if (inp.wheel) {
       this.zoomIndex = Math.max(0, Math.min(ZOOMS.length - 1, this.zoomIndex - Math.sign(inp.wheel)));
@@ -2503,6 +2512,10 @@ export class Game implements Surroundings {
     p.wantRun = !inp.down("ShiftLeft", "ShiftRight");
     if (inp.hit("KeyC")) p.crouched = !p.crouched;
     if (inp.hit("KeyF", "Tab")) p.toggleWeapon();
+    if (inp.hit("KeyQ")) {
+      const name = this.hotbar.cycle();
+      this.note({ text: name ? `${name} in hand` : "Nothing else to hold", color: "#e8e0c8" });
+    }
     if (inp.hit("KeyX") && p.mount) this.dismount();
     // On horseback there is no fighting: get down first.
     if (p.mount && (this.attackTarget || this.attackOnArrival)) {
@@ -4386,7 +4399,9 @@ export class Game implements Surroundings {
     }
     const e = def.effect;
     const power = spellPower(this.hero, id);
-    const scale = (d: [number, number]): [number, number] => [Math.round(d[0] * power), Math.round(d[1] * power)];
+    // Harm also grows with what is drunk or worn for the spell's school (gear.ts, spellHarm).
+    const harm = power * spellHarm(this.hero, id);
+    const scale = (d: [number, number]): [number, number] => [Math.round(d[0] * harm), Math.round(d[1] * harm)];
     let victim: Character | null = null;
     if (def.target === "creature") {
       const range = "range" in e ? e.range : 10;
@@ -5453,7 +5468,7 @@ export class Game implements Surroundings {
     const maps = (await Promise.all(ids.map((id) => this.fetchMap(id).then((t) => JSON.parse(t) as CompiledMap).catch(() => null))))
       .filter((m): m is CompiledMap => !!m)
       .map((m) => ({ id: m.id, name: m.name, size: m.size, interior: m.interior, spawns: m.spawns }));
-    revealAll(this.people.journal, this.people.seed, maps, index.places ?? {});
+    revealAll(this.people.journal, maps, index.places ?? {});
     if (this.player) this.floaters.push({ pos: { ...this.player.pos }, text: "Almanac revealed", color: "#9fe0ff", t: 0, big: true });
   }
 
@@ -5969,12 +5984,12 @@ export class Game implements Surroundings {
     });
 
     // Potions in force under the party: a chip each, with the seconds left.
-    const boons = VIRTUE_IDS.filter((v) => (h.boons[v]?.left ?? 0) > 0);
+    const drunk = Object.values(h.potions).filter((d) => d.left > 0 && ITEMS[d.id]?.draught);
     // Then a good meal in force, then what ails the player: a chip each in the ailment's colour.
     const fed = h.fedDef ? 1 : 0;
     const bait = h.bait && h.bait.left > 0 ? 1 : 0;
     p.ailing.forEach((a, k) => {
-      const i = boons.length + fed + bait + k;
+      const i = drunk.length + fed + bait + k;
       const x = 12 + (i % 2) * 116;
       const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
       const left = p.ailments[a]!.seconds;
@@ -5995,7 +6010,7 @@ export class Game implements Surroundings {
     });
     // Spells in force on the player (a ward, a quickening): a chip each in the spell's colour.
     h.blessings.forEach((b, k) => {
-      const i = boons.length + fed + bait + p.ailing.length + k;
+      const i = drunk.length + fed + bait + p.ailing.length + k;
       const x = 12 + (i % 2) * 116;
       const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
       const def = SPELLS[b.spell];
@@ -6018,7 +6033,7 @@ export class Game implements Surroundings {
       ctx.globalAlpha = 1;
     });
     if (h.fed && fed) {
-      const i = boons.length;
+      const i = drunk.length;
       const x = 12 + (i % 2) * 116;
       const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
       const left = h.fed.left;
@@ -6042,7 +6057,7 @@ export class Game implements Surroundings {
       ctx.globalAlpha = 1;
     }
     if (h.bait && bait) {
-      const i = boons.length + fed;
+      const i = drunk.length + fed;
       const x = 12 + (i % 2) * 116;
       const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
       const left = h.bait.left;
@@ -6061,18 +6076,20 @@ export class Game implements Surroundings {
       ctx.textAlign = "left";
       ctx.globalAlpha = 1;
     }
-    boons.forEach((v, i) => {
+    drunk.forEach((b, i) => {
       const x = 12 + (i % 2) * 116;
       const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
-      const b = h.boons[v]!;
+      const def = ITEMS[b.id];
       const fading = b.left < 10 && Math.floor(this.time * 3) % 2 === 0;
       ctx.fillStyle = "rgba(10,14,20,0.6)";
       ctx.fillRect(x, y, 112, 18);
-      ctx.fillStyle = VIRTUES[v].tint;
+      ctx.fillStyle = def.tint;
       ctx.globalAlpha = fading ? 0.4 : 1;
       ctx.fillRect(x + 4, y + 5, 8, 8);
       ctx.font = "10px monospace";
-      ctx.fillText(VIRTUES[v].short, x + 16, y + 13);
+      const word = def.draught!.short;
+      const room = Math.floor((92 - ctx.measureText(`${Math.ceil(b.left)}s`).width - 6) / ctx.measureText("M").width);
+      ctx.fillText(word.length > room ? `${word.slice(0, room - 1)}…` : word, x + 16, y + 13);
       ctx.textAlign = "right";
       ctx.fillStyle = "#cdb98e";
       ctx.fillText(`${Math.ceil(b.left)}s`, x + 108, y + 13);
@@ -6176,8 +6193,6 @@ function loadSaved(): Record<string, Record<string, string>> {
 
 /** Chance a spell strikes a critical blow. */
 const SPELL_CRIT = 0.08;
-/** Chance a blow under a potion of rime freezes the foe (dishes.ts). */
-const FROST_CHANCE = 1 / 3;
 
 /** A "#rrggbb" colour as [r, g, b]. */
 function hexRgb(hex: string): [number, number, number] {

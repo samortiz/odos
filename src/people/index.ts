@@ -2,9 +2,10 @@
 // count 1); townsfolk spawned without one get a nameless kind's conversation (townsfolk.ts),
 // remembered by map, spawn and place in the group.
 
-import { DEFS, type SheetKey } from "../defs";
+import { type SheetKey } from "../defs";
+import { DEFS } from "../data/creatures";
 import { DEFAULT_TASTE, giftMatchKnown, reaction } from "../gifts";
-import { QUESTS } from "../quests";
+import { QUESTS } from "../data/quests";
 import { ITEMS } from "../rpg";
 import { noteWares } from "../shop";
 import { type PersonDef, checkConversation } from "../talk";

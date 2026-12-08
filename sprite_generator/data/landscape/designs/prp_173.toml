@@ -1,0 +1,13 @@
+# Moonwort: a small fern, one fleshy frond of half-moon leaflets. Painted into the ground.
+generator = "fern"
+decor = true
+outline = false      # thin fronds: an outline would turn them to dark scribbles
+
+[materials]
+frond = "moonwort"
+
+[params]
+fronds = [2, 3]
+length = [0.16, 0.22]
+droop_deg = [20, 35]
+leaflet = [0.05, 0.07]

@@ -22,11 +22,12 @@ npm run maps       # compile maps/*.toml into public/assets/maps/ (previews in o
 | Right click | walk there and swing; on an enemy or animal, go and attack once close (hold to repeat). With a bow or a charged staff or wand, shoot from where you stand |
 | Space / J | swing at the nearest enemy in reach (else an animal); with a bow or charged staff or wand, shoot toward the pointer; while fishing, strike |
 | F / Tab | draw / sheathe. Drawn, the ground shows your reach: the swing's cone or the shot's line, red where it would land |
+| Q | take up the next main-hand weapon or tool in the bag (the hand, left of the hotbar, shows it; click it to choose) |
 | C | sneak (noticed from half as far; running, 1.5× as far). A bow can be drawn and loosed crouched |
 | X | dismount (click a riding horse to mount, once taught) |
 | 1 – 8 | use a hotbar square: eat, drink, or cast (spot spells fly at the pointer; creature spells take whoever is under it). In a conversation, 1 – 9 answer |
 | Click a spell | on the hotbar: a targeted spell waits for a click on its target (right click, Esc or a second click cancels) |
-| I / B, M, L, P, K | the book at the Bag, Map (click a place to travel; wheel or + / − zooms, more names showing as it does; drag to look about), Almanac, Party, Cooking |
+| E, I / B, M, L, P, K | the book at the Bag, Map (click a place to travel; wheel or + / − zooms, more names showing as it does; drag to look about), Almanac, Party, Cooking |
 | Q / E | in the book: previous / next tab. Its own key or Esc closes it |
 | Wheel, + / − | zoom (0.75× to 2×) |
 | Esc | menu (pauses): resume, save to one of eight named slots, load, new game, help. Closes the book, a waiting spell or a conversation first. The game opens with it (Continue or Play, Load, New game, Help) |

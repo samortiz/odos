@@ -27,7 +27,7 @@ export const hick: PersonDef = {
     kinds: ["general"],
     say: [{ if: { opinion: 30 }, text: "For a friend of the road, the good stuff, and a fair price for your rubbish." }, "Pots mended, needles, knives, a ring for your sweetheart. And I'll take whatever you're carrying that you'd rather not: cheap, mind."],
     sells: [{ item: "linen_bandage", price: 6 }, { item: "skinning_knife" }, { item: "fishing_rod" }, { item: "arrows" }, { item: "satchel" }, { item: "knotwork_ring" }, { item: "bone_charm" }, { item: "antidote", price: 40 }, { item: "loaf_of_bread", price: 3 }, { item: "dried_meat", price: 10 }, { item: "leather_gloves", opinion: 15 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "hares_foot_charm" }],
     buysKinds: ["any"],
     share: 0.3,

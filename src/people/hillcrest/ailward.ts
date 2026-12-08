@@ -22,7 +22,7 @@ export const ailward: PersonDef = {
     kinds: ["bows"],
     say: ["Hunting bows, yew-backed. I'll buy staves, if they're straight."],
     sells: [{ item: "hunting_bow" }, { item: "quarterstaff" }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "frost_arrows", opinion: 10 }, { item: "bodkin_arrows", opinion: 20 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "short_bow" }, { item: "ash_flatbow" }, { item: "archers_bracer" }, { item: "poachers_bow", opinion: 10 },
       { item: "deerstalkers_bow", opinion: 15 }, { item: "huntsmans_helm", opinion: 20 }],
     buys: buys(["yew_stave", "sound_timber"], 0.9),

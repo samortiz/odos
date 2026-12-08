@@ -1,8 +1,9 @@
 // Helpers for the people who teach trades (fishing, woodcutting, butchery, skinning) and buy
 // what the trades bring in.
 
-import { DISHES } from "../dishes";
-import { FISH, ITEMS } from "../rpg";
+import { DISHES } from "../data/dishes";
+import { ITEMS } from "../rpg";
+import { FISH } from "../data/fish";
 import type { ShopDef } from "../shop";
 
 /** What a person pays for goods, at `share` of their worth apiece (opinion shades it
@@ -15,7 +16,7 @@ export function buys(items: string[], share = 0.8): NonNullable<ShopDef["buys"]>
 
 /** Every potion, at every strength, for those who buy them (apothecaries, herbwives, healers,
  *  general stores). */
-export const DRAUGHTS: string[] = Object.keys(ITEMS).filter((id) => ITEMS[id].boon);
+export const DRAUGHTS: string[] = Object.keys(ITEMS).filter((id) => ITEMS[id].draught);
 
 /** Every dish the pot makes, for those who buy cooked food (inns, bakers, general stores). */
 export const DISH_IDS: string[] = Object.keys(DISHES).filter((id) => !DISHES[id].good);

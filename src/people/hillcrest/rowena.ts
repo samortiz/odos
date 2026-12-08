@@ -24,7 +24,7 @@ export const rowena: PersonDef = {
     sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
       { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood", price: 2 },
       { item: "arrows" }, { item: "satchel" }, { item: "haversack" },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "foragers_gloves" }],
     buysKinds: ["goods", "provisions"],
     share: 0.35,

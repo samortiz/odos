@@ -1,9 +1,9 @@
 // Master Aelred, apothecary on the High Street (int_ald_apothecary): taught Elfric of Ashford and
-// Oswin of Hillcrest, fifty years ago. Potions of every virtue, cures, and written potion recipes;
+// Oswin of Hillcrest, fifty years ago. Potions of many kinds, cures, and written potion recipes;
 // buys herbs. His assistant Rohese.
 
 import type { PersonDef } from "../../talk";
-import { FORAGE_ITEMS } from "../../forage";
+import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, DRAUGHTS } from "../trade";
 
 export const aelred: PersonDef = {
@@ -21,13 +21,18 @@ export const aelred: PersonDef = {
   asleep: ["...Elfric, the poppy... too heavy..."],
   shop: {
     name: "Master Aelred's", kinds: ["potions", "herbs", "recipes"],
-    say: ["Every virtue that can be bottled. And the receipts, for those who'd brew."],
+    say: ["Everything that can be bottled. And the receipts, for those who'd brew."],
     markup: 1.2,
-    sells: [{ item: "healing_potion" }, { item: "strong_healing_potion" }, { item: "great_healing_potion", opinion: 20 }, { item: "antidote" }, { item: "potion_fire_2" }, { item: "potion_frost_2" }, { item: "potion_vigour_2" }, { item: "potion_mind_2" },
-      { item: "potion_strength_2" }, { item: "potion_swiftness_2" }, { item: "potion_warding_2" }, { item: "potion_shadow_2" },
-      { item: "potion_warding_3", opinion: 25 }, { item: "potion_vigour_3", opinion: 25 },
-      { item: "recipe_potion_mind" }, { item: "recipe_potion_shadow", opinion: 10 }, { item: "recipe_potion_fire", opinion: 15 }, { item: "recipe_potion_frost", opinion: 15 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+    sells: [{ item: "healing_potion" }, { item: "strong_healing_potion" }, { item: "great_healing_potion", opinion: 20 }, { item: "antidote" },
+      { item: "potion_embers_regular" }, { item: "potion_rime_regular" }, { item: "potion_vigour_regular" }, { item: "potion_clear_mind_regular" },
+      { item: "potion_ox_regular" }, { item: "potion_hare_regular" }, { item: "potion_oak_skin_regular" }, { item: "potion_spellward_regular" },
+      { item: "potion_hearth_ward_regular" }, { item: "potion_deep_well_regular" }, { item: "potion_purging_regular" }, { item: "potion_cleansing_regular", opinion: 10 },
+      { item: "potion_oak_skin_strong", opinion: 25 }, { item: "potion_vigour_strong", opinion: 25 }, { item: "potion_wizard_regular", opinion: 20 },
+      { item: "potion_salamander_regular", opinion: 30 }, { item: "potion_archmage_weak", opinion: 40 },
+      { item: "recipe_potion_clear_mind" }, { item: "recipe_potion_deep_well" }, { item: "recipe_potion_spellward", opinion: 10 },
+      { item: "recipe_potion_embers", opinion: 15 }, { item: "recipe_potion_rime", opinion: 15 }, { item: "recipe_potion_wide_mind", opinion: 20 },
+      { item: "recipe_potion_starlight", opinion: 20 }, { item: "recipe_potion_wizard", opinion: 30 }, { item: "recipe_potion_salamander", opinion: 35 },
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "ring_of_the_adder", opinion: 10 }, { item: "amber_amulet", opinion: 25 }],
     buys: [...buys(Object.keys(FORAGE_ITEMS), 0.6), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "scorpion_venom", "leech_jaws", "lurkers_eye", "brood_mothers_eye", "troll_tooth", "wyvern_venom", "dragons_heart"], 0.65), ...buys(DRAUGHTS, 0.9)],
   },

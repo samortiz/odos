@@ -20,7 +20,7 @@ export const amice: PersonDef = {
   shop: { name: "Amice's", kinds: ["clothes"], say: ["Hillcrest wool and southern silk. A city wardrobe."],
     sells: [{ item: "woad_tunic" }, { item: "madder_tunic" }, { item: "wool_hose" }, { item: "madder_hose" }, { item: "leather_gloves" }, { item: "riding_boots" },
       { item: "pale_turnshoes" }, { item: "padded_gambeson" }, { item: "bone_charm", opinion: 10 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "linen_breeches" }, { item: "riding_breeches" }, { item: "travellers_coat" }, { item: "fur_lined_boots" },
       { item: "dancers_shoes", opinion: 10 }, { item: "amulet_of_health", opinion: 15 }, { item: "misers_ring", opinion: 20 },
       { item: "ring_of_swiftness", opinion: 20 }, { item: "shadow_hose", opinion: 25 }, { item: "seven_league_boots", opinion: 40 }],

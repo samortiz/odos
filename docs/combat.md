@@ -1,7 +1,8 @@
 # Combat and creatures
 
 Weapons and the player's stats are in [player.md](player.md); spells in [magic.md](magic.md).
-Creature definitions are `CharacterDef` in `src/defs.ts`; brains are in `src/ai.ts`.
+Creature definitions are `CharacterDef` (`src/defs.ts`), one per creature in `DEFS`
+(`src/data/creatures.ts`); brains are in `src/ai.ts`.
 
 ## Damage and resistances
 
@@ -10,14 +11,16 @@ two-handed sword and axe cut; dagger, wand and bow pierce; staff and fists crush
 (`WEAPONS[kind].kind`). A spell's is its `harm`, else its major school's (`spellKind`: Fire, Frost, else magic); a
 monster's is its attack's `kind`. A creature's `resist` multiplies harm per kind (0.5 halves, 0
 is immune, 1.5 adds half). Reduced damage shows grey, extra orange, none "Unharmed".
-The player's worn gear and spells in force add resistances, wards against ailments and against
-families of creatures, dodging and thorns ([player.md](player.md#magic-in-gear)).
+The player's worn gear, spells, potions and meal in force add resistances, wards against ailments
+and against families of creatures, dodging, thorns, and for blows `harm` (burning, frost, shock
+added) and `freeze`; potions also give `spellHarm` for a school ([player.md](player.md#magic-in-gear),
+potions and meals in [cooking.md](cooking.md)).
 
-**Families** (`KIN`, `ofKin` in `defs.ts`): spiders, goblins, wolves, beasts, mire (the fen's
+**Families** (`KIN` in `data/combat.ts`, `ofKin` in `defs.ts`): spiders, goblins, wolves, beasts, mire (the fen's
 creatures), giants, stone, dragons, outlaws, vermin, serpents: what weapon banes and gear wards
 name. A new creature goes in the families it belongs to.
 
-## Ailments (`Ailment`, `AILMENTS` in `defs.ts`; `Character.afflict`)
+## Ailments (`Ailment` in `defs.ts`, `AILMENTS` in `data/combat.ts`; `Character.afflict`)
 
 Timed effects on anyone, given by an attack's `inflicts` (`{ ailment, chance, seconds, power }`,
 arrows and weapons too) unless a shield turns it. HUD chips show seconds left; foes' bars show
@@ -96,7 +99,7 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   spot or placed prop, usually a den prop) goes to ground (`Character.hidden`); without one it
   stands about near home and notices from nearer. Adders and night animals den; cave bats are
   out dusk to dawn; wisps drift over fens by night.
-- **Dens for cover** (`DENS` in `defs.ts`: `prp_118` forest den, room 2; `prp_119` grass den,
+- **Dens for cover** (`DENS` in `data/creatures.ts`: `prp_118` forest den, room 2; `prp_119` grass den,
   room 3; `prp_164` rock den, room 1, so not shared). Small and camouflaged; the scatter rules
   sprinkle a few through meadows, woods and rocks. A kind's `dens` lists the ones it uses
   (hare: grass; fox: all three; badger, skunk: grass and forest; adder: rock and grass).
@@ -104,7 +107,7 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   `COVER_REACH` (25 m) that the danger is not nearer to, goes in (hidden, out of reach of blows
   and hunters), lies low `LIE_LOW` (20 to 45 s) and comes out once nobody is within
   `COVER_CLEAR` (16 m) (`AnimalBrain.takeCover`, `keepHidden`; `Wild.dens`).
-- **Spiders and webs** (`spins` in `defs.ts`: the giant spider, outdoors only). Each spawn group
+- **Spiders and webs** (`spins` in `data/creatures.ts`: the giant spider, outdoors only). Each spawn group
   gets a lair (a rock den by where it was put) and ground webs round it (`prp_165`), laid the
   same way each visit (`Living.spinWebs`). The spiders lie hidden in the lair (`Brain.lair`) and come
   out when someone of the player's side is caught in one of its webs (`Brain.rouse`), when someone

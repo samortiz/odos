@@ -24,7 +24,7 @@ export const godfrey: PersonDef = {
     sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "fishing_rod" },
       { item: "pale_turnshoes" }, { item: "wool_hose" }, { item: "leather_gloves" }, { item: "firewood", price: 2 }, { item: "skinning_knife" },
       { item: "arrows" }, { item: "satchel" }, { item: "haversack" }, { item: "sea_chest", opinion: 10 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "linen_breeches" }, { item: "fishers_mitts" }, { item: "marsh_boots" }, { item: "fishers_charm", opinion: 10 },
       { item: "fishers_ring", opinion: 15 }, { item: "waders_leggings", opinion: 20 }, { item: "ring_of_the_eel", opinion: 20 }],
     buysKinds: ["goods", "provisions"],

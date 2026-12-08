@@ -21,8 +21,10 @@ export const ermengarde: PersonDef = {
     name: "Ermengarde's", kinds: ["healer"],
     say: [{ if: { opinion: 20 }, text: "For you, the good salve, at cost." }, "Bandages, salves, cures. Sit down if you're bleeding; not on that, on the chair."],
     markup: 1.2,
-    sells: [{ item: "linen_bandage" }, { item: "healing_potion" }, { item: "strong_healing_potion" }, { item: "great_healing_potion", opinion: 30 }, { item: "antidote" }, { item: "potion_vigour_1" }, { item: "potion_vigour_2", opinion: 10 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+    sells: [{ item: "linen_bandage" }, { item: "healing_potion" }, { item: "strong_healing_potion" }, { item: "great_healing_potion", opinion: 30 }, { item: "antidote" }, { item: "potion_vigour_weak" }, { item: "potion_vigour_regular", opinion: 10 },
+      { item: "potion_stanching_weak" }, { item: "potion_cooling_weak" }, { item: "potion_mending_regular", opinion: 15 }, { item: "potion_pilgrim_weak", opinion: 25 },
+      { item: "recipe_potion_cooling" }, { item: "recipe_potion_healers_hand", opinion: 20 },
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour" },
       { item: "scroll_healing_circle", opinion: 10 }, { item: "scroll_aegis", opinion: 20 }, { item: "scroll_purity", opinion: 20 },
       { item: "scroll_greater_mend", opinion: 30 }, { item: "scroll_renewal", opinion: 40 }, { item: "scroll_restoration", opinion: 60 },

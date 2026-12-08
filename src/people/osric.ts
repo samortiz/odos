@@ -45,9 +45,9 @@ export const osric: PersonDef = {
       { item: "old_two_hander", opinion: 25 },
       { item: "mail_coif", opinion: 20 },
       { item: "mail_shirt", opinion: 40 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "hatchet" }, { item: "iron_falchion" }, { item: "leather_buckler" }, { item: "woollen_hood" },
-      { item: "hobnailed_boots" }, { item: "padded_chausses" }, { item: "hand_axe", opinion: 10 }, { item: "arming_sword", opinion: 15 },
+      { item: "hobnailed_boots" }, { item: "padded_chausses" }, { item: "hand_axe", opinion: 10 }, { item: "steel_sword", opinion: 15 },
       { item: "iron_greatsword", opinion: 15 }, { item: "bronze_helm", opinion: 15 }, { item: "iron_buckler", opinion: 20 },
     ],
     // Goblin blades are soft iron: they make nails.

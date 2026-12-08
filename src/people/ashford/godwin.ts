@@ -26,7 +26,7 @@ export const godwin: PersonDef = {
       { item: "leather_helm" }, { item: "leather_jerkin" }, { item: "leather_leggings" }, { item: "leather_bracers" }, { item: "wooden_buckler" },
       { item: "kettle_hat" }, { item: "painted_round_shield", opinion: 10 }, { item: "mail_coif", opinion: 15 }, { item: "mail_gauntlets", opinion: 20 },
       { item: "mail_shirt", opinion: 30 }, { item: "mail_chausses", opinion: 35 }, { item: "steel_helm", opinion: 45 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "woollen_hood" }, { item: "hobnailed_boots" }, { item: "padded_chausses" }, { item: "leather_buckler" },
       { item: "bronze_helm", opinion: 10 }, { item: "bronze_vambraces", opinion: 15 }, { item: "iron_sabatons", opinion: 20 },
       { item: "scale_chausses", opinion: 25 },

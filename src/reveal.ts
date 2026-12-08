@@ -5,14 +5,17 @@
 // teaches them, and quests are left alone. The journal is saved with the game, so a save made
 // after it keeps it all.
 
-import { DEFS, type SheetKey } from "./defs";
-import { DISHES, TIERS, VIRTUE_IDS, potionId } from "./dishes";
-import { PLANTS } from "./forage";
+import { type SheetKey } from "./defs";
+import { DEFS } from "./data/creatures";
+import { DISHES } from "./data/dishes";
+import { POTION_RECIPES } from "./potions";
+import { HINTS } from "./data/potion_recipes";
+import { PLANTS } from "./data/plants";
 import type { Reaction } from "./gifts";
 import { type Journal, type Place, areaOf } from "./journal";
 import { PEOPLE } from "./people";
 import { townsfolk } from "./people/townsfolk";
-import { isIngredient, madeKey, mix, teachRecipe, virtuesOf } from "./recipes";
+import { keyResult, potionKey, teachRecipe } from "./recipes";
 import { ITEMS, type SkillId } from "./rpg";
 import type { MapPlaces, Stop } from "./schedule";
 import { askOf } from "./shop";
@@ -29,7 +32,7 @@ export interface RevealMap {
 
 /** Puts everything into the journal. `maps`: every compiled map (for where people and creatures
  *  are); `places`: world.json's spots (for where people with a day spend its first stop). */
-export function revealAll(j: Journal, seed: number, maps: RevealMap[], places: Record<string, MapPlaces>): void {
+export function revealAll(j: Journal, maps: RevealMap[], places: Record<string, MapPlaces>): void {
   const byId = new Map(maps.map((m) => [m.id, m]));
   const placeAt = (map: string, at: [number, number]): Place => {
     const m = byId.get(map);
@@ -140,43 +143,17 @@ export function revealAll(j: Journal, seed: number, maps: RevealMap[], places: R
   // ------------------------------------------------------------ every item (scrolls too)
   for (const id of Object.keys(ITEMS)) j.items[id] ??= { first: now, sources: {}, sells: {}, buys: {} };
 
-  // ------------------------------------------------------------ recipes and lore
-  for (const v of VIRTUE_IDS) j.lore[v] = { hue: j.lore[v]?.hue ?? "almanac", nature: j.lore[v]?.nature ?? "almanac" };
-  const all = Object.keys(ITEMS).filter(isIngredient).sort();
-  const add = (mode: "cook" | "brew", items: string[], result: string) => {
-    const key = madeKey(mode, items, result);
-    if (!j.recipes[key]?.result) j.recipes[key] = { mode, items: [...items].sort(), result, from: "tried", at: now, made: 0 };
-  };
-  // Every potion at every strength: every mix of up to four of the ingredients that hold most
-  // of its virtue, or most of it and least of any other.
-  for (const v of VIRTUE_IDS) {
-    const score = (id: string) => {
-      const vs = virtuesOf(seed, id);
-      const rest = Object.entries(vs).filter(([k]) => k !== v).reduce((a, [, n]) => a + (n ?? 0), 0);
-      return (vs[v] ?? 0) - 2 * rest;
-    };
-    const holders = all.filter((id) => (virtuesOf(seed, id)[v] ?? 0) > 0);
-    const strongest = [...holders].sort((a, b) => (virtuesOf(seed, b)[v] ?? 0) - (virtuesOf(seed, a)[v] ?? 0)).slice(0, 20);
-    const holds = [...new Set([...[...holders].sort((a, b) => score(b) - score(a)).slice(0, 20), ...strongest])];
-    const want = new Set(TIERS.map((t) => potionId(v, t)));
-    const walk = (from: number, items: string[]): void => {
-      if (!want.size) return;
-      if (items.length >= 2) {
-        const o = mix(seed, "brew", items);
-        if (o.ok && want.delete(o.item)) add("brew", items, o.item);
-      }
-      if (items.length === 4) return;
-      for (let i = from; i < holds.length; i++) walk(i, [...items, holds[i]]);
-    };
-    walk(0, []);
-    // Some strengths can't be brewed in some worlds (too few things carry the virtue strongly).
-    if (want.size) console.info(`revealAll: no mix found for ${[...want].join(", ")}`);
+  // ------------------------------------------------------------ recipes and hints
+  for (const id of Object.keys(HINTS)) j.lore[id] ??= "almanac";
+  // Every potion recipe, and every dish, with things a teacher would use where there are some.
+  for (const r of POTION_RECIPES) {
+    const key = potionKey(r.id);
+    if (!j.recipes[key]?.result) j.recipes[key] = { mode: "brew", items: [], result: keyResult(key), from: "tried", at: now, made: 0 };
   }
-  // Every dish: a mix this world's teachers would show.
   for (const what of Object.keys(DISHES)) {
-    const r = teachRecipe(seed, what);
-    if (r) add(r.mode, r.items, r.result);
-    else console.warn(`revealAll: no mix found for ${what}`);
+    const r = teachRecipe(what);
+    if (r && !j.recipes[r.key]?.result) j.recipes[r.key] = { mode: r.mode, items: r.items, result: r.result, from: "tried", at: now, made: 0 };
+    else if (!r) console.warn(`revealAll: no mix found for ${what}`);
   }
   j.version++;
 }

@@ -1,5 +1,5 @@
 import { loadSheet } from "./assets";
-import { SHEETS } from "./defs";
+import { SHEETS } from "./data/creatures";
 import { Game, type WorldIndex } from "./game";
 import { loadLandscape } from "./landscape";
 

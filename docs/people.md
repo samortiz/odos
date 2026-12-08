@@ -15,7 +15,7 @@ clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won'
 
 - **A graph** of nodes with lines and answers. A node says its first line whose condition holds;
   an answer shows when its condition holds, leads to a node (none ends it), and may do things
-  (opinion, flags, items, coins, XP, `quest`, `teach`, `boost`, `spell`, `lore`, `recipe`,
+  (opinion, flags, items, coins, XP, `quest`, `teach`, `boost`, `spell`, `lore` (a brewing hint by id), `recipe`,
   `tastes`, `join`, `lodge`, `heal`...). `start` picks the first node whose condition holds, so
   strangers, friends and enemies are greeted differently.
 - **Conditions** test having met, opinion, the person's and world flags, items and coins, level,
@@ -121,7 +121,7 @@ Godfrey (Gullhaven) at their counters, once asked "Do you keep coin for travelle
 (`bank_told`), and Aldous (Millbrook) anywhere. Coin in the purse is partly lost with a death
 ([player.md](player.md)).
 
-**Towns** (`src/towns.ts`, `tools/census.ts`): each town's map and the shop kinds it needs.
+**Towns** (`src/data/towns.ts`, `tools/census.ts`): each town's map and the shop kinds it needs.
 `npm run maps` prints every census and, with `census` on (all five towns), fails a house without an
 interior, an unslept bed, or a missing shop kind. Details in `maps/MAPMAKING.md` §6.
 

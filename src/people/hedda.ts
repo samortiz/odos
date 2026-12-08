@@ -5,7 +5,7 @@
 // grateful. Gives bread, and at last her son's tunic, as she comes to like you. A dyer as well
 // as a weaver: at home she buys dye plants and nettle fibre (her shop), and teaches the dye
 // plants to those who already know their weeds (Foraging up to level 9). Her mother dyed and
-// brewed both: Hedda knows what colour carries vigour, frost and warding (the lore of the virtues).
+// brewed both: Hedda knows what three colours are good for in the pot (brewing hints).
 
 import type { PersonDef } from "../talk";
 import { buys } from "./trade";
@@ -119,8 +119,8 @@ export const hedda: PersonDef = {
         ],
       },
       colours: {
-        say: "My mother said so. She dyed and she brewed, and she said the colour of a thing tells you what's in it. There's healing in {hue:vigour}. A cold that stops a thing in its tracks in {hue:frost}. And a skin like bark comes from {hue:warding}. That's all I had from her; the rest she took with her.",
-        do: { lore: [["vigour", "hue"], ["frost", "hue"], ["warding", "hue"]] },
+        say: "My mother said so. She dyed and she brewed, and she said the colour of a thing tells you what's in it. Yellow things hold the lightning. Red fruit keeps the winter out of your bones. And white roots keep goblins off, and robbers too: she hung ramsons over the door. That's all I had from her; the rest she took with her.",
+        do: { lore: ["yellow_lightning", "red_fruit_warms", "white_roots"] },
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       silk_paid: {

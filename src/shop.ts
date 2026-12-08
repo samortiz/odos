@@ -21,8 +21,10 @@
 import "./shop.css";
 import { iconSvg } from "./icons";
 import { type ItemKind, compareHtml, esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
-import { SCHOOLS, SPELLS, type SpellId, schoolsText, spellNeeds, spellSummary, spellSvg } from "./magic";
+import { type SpellId, schoolsText, spellNeeds, spellSummary, spellSvg } from "./magic";
+import { SCHOOLS, SPELLS } from "./data/spells";
 import { type Hero, type ItemDef, ITEMS, coinText, splitCoins } from "./rpg";
+import type { SHOP_KINDS } from "./data/shops";
 import { type Cond, type Line, type Talk, OPINION_MAX, buyPrice, knowsRecipe, opinionWord, sellPrice } from "./talk";
 
 // ------------------------------------------------------------------ the data
@@ -38,33 +40,12 @@ export interface Ware {
   opinion?: number;
 }
 
-/** What sort of shop it is, for a town's census (towns.ts): what it sells, or what it buys. */
-export const SHOP_KINDS = {
-  inn: "an inn or tavern: food, drink and a bed",
-  general: "a general store: provisions, tools and sundries",
-  arms: "weapons",
-  armour: "armour",
-  bows: "bows and arrows",
-  potions: "potions and potions",
-  herbs: "buys herbs and foraged goods",
-  meat: "buys meat",
-  hides: "buys hides and pelts",
-  fish: "fish: sells it, or buys the catch",
-  recipes: "written recipes for dishes and potions",
-  scrolls: "scrolls and charged staffs and wands",
-  bakery: "bread and baking",
-  clothes: "clothes and cloth",
-  healer: "cures and bandages",
-  timber: "wood: buys and sells timber",
-  bank: "a bank: keeps the player's coin (bank.ts), and a banker to trade with",
-  boats: "a boatyard: fishing gear, rope and pitch; buys timber",
-} as const;
 export type ShopKind = keyof typeof SHOP_KINDS;
 
 export interface ShopDef {
   /** The window's title ("Osric's Forge"). */
   name: string;
-  /** What sort of shop it is (SHOP_KINDS), for the census of its town (towns.ts). */
+  /** What sort of shop it is (SHOP_KINDS), for the census of its town (data/towns.ts). */
   kinds: ShopKind[];
   /** What they say as the window opens: the first line whose condition holds. */
   say?: Line[];

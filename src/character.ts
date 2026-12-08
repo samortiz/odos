@@ -9,7 +9,7 @@ import { FACINGS, facingFor, facingVector, type Vec2 } from "./iso";
 
 /** A bow's states while crouched (the explorer's sheet: crouch_bow, crouch_bow_walk,
  *  crouch_shoot): drawn, carried and loosed low, for hunting. In place of the bow's guard and
- *  shot (defs.ts, WEAPONS.bow), and of the armed walk; drawing while crouched brings the bow
+ *  shot (data/weapons.ts, WEAPONS.bow), and of the armed walk; drawing while crouched brings the bow
  *  straight up into the crouched guard. */
 export const STALK: Record<string, string> = {
   guard: "crouch_bow", guard_bow: "crouch_bow", walk_armed: "crouch_bow_walk",
@@ -169,7 +169,7 @@ export class Character {
   /** Seconds it stays faded from sight after a blow (defs.ts, blinks): it can't be struck. */
   blink = 0;
   armed = false;
-  /** Its attack: the def's, or for the player the weapon in hand's (defs.ts, WEAPONS); a
+  /** Its attack: the def's, or for the player the weapon in hand's (data/weapons.ts, WEAPONS); a
    *  monster's second attack while it is using that (`tryAlt`). */
   attack: AttackDef;
   /** Using its second attack: `attack` goes back to the def's when it ends. */

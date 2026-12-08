@@ -3,7 +3,7 @@
 // recipes; buys herbs. Wants a brood mother's eye for her father's failing sight (quest "brood_mothers_eye").
 
 import type { PersonDef } from "../../talk";
-import { FORAGE_ITEMS } from "../../forage";
+import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, DRAUGHTS } from "../trade";
 
 export const gisela: PersonDef = {
@@ -24,10 +24,13 @@ export const gisela: PersonDef = {
     kinds: ["potions", "herbs", "healer", "recipes"],
     say: ["Potions, cures, and receipts for those who'd brew. Everything's labelled; Father insists."],
     markup: 0.8,
-    sells: [{ item: "healing_potion" }, { item: "strong_healing_potion", opinion: 15 }, { item: "antidote" }, { item: "linen_bandage" }, { item: "potion_fire_1" }, { item: "potion_frost_1" },
-      { item: "potion_strength_1" }, { item: "potion_shadow_1" }, { item: "potion_strength_2", opinion: 20 },
-      { item: "recipe_potion_fire" }, { item: "recipe_potion_frost", opinion: 10 }, { item: "recipe_potion_strength", opinion: 20 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+    sells: [{ item: "healing_potion" }, { item: "strong_healing_potion", opinion: 15 }, { item: "antidote" }, { item: "linen_bandage" },
+      { item: "potion_embers_weak" }, { item: "potion_rime_weak" }, { item: "potion_ox_weak" }, { item: "potion_winters_cloak_weak" },
+      { item: "potion_wolf_ward_weak" }, { item: "potion_stone_ward_weak" }, { item: "potion_quickening_weak" }, { item: "potion_waking_weak" },
+      { item: "potion_ox_regular", opinion: 20 }, { item: "potion_winters_cloak_regular", opinion: 20 }, { item: "potion_giant_ward_regular", opinion: 30 },
+      { item: "recipe_potion_embers" }, { item: "recipe_potion_winters_cloak" }, { item: "recipe_potion_rime", opinion: 10 },
+      { item: "recipe_potion_ox", opinion: 20 }, { item: "recipe_potion_wolf_ward", opinion: 10 }, { item: "recipe_potion_frostwise", opinion: 25 },
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour", opinion: 10 },
       { item: "scroll_purity", opinion: 20 }, { item: "ring_of_the_adder", opinion: 15 }],
     buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "scorpion_venom", "brood_mothers_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
@@ -53,7 +56,7 @@ export const gisela: PersonDef = {
       },
       eye_done: {
         say: "You... you went in there. Father! Here: four healing potions, two strong ones, and the receipt for the ox-potion. And whatever else you want from this shop, at cost, for as long as I have it.",
-        do: { take: "brood_mothers_eye", quest: ["brood_mothers_eye", "done"], give: ["healing_potion", 4], recipe: "potion_strength", coins: 100, opinion: 40, xp: 90 },
+        do: { take: "brood_mothers_eye", quest: ["brood_mothers_eye", "done"], give: ["healing_potion", 4], recipe: "potion_ox", coins: 100, opinion: 40, xp: 90 },
         options: [{ text: "I hope it works.", goto: "hub" }],
       },
     },

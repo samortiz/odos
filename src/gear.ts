@@ -1,12 +1,14 @@
 // Magic in gear: what worn things do beyond attack, defence and HP (a Charm, summed over
 // everything worn and over spells in force on the wearer), and a weapon's own magic (its Edge:
 // banes, extra harm, bursts, cleaving, breaking). The game applies them (rpg.ts Hero.charm,
-// game.ts hit); the items themselves are in gear_items.ts.
+// game.ts hit); the items themselves are in data/weapons.ts, armour.ts and jewellery.ts.
 //
 // Pure data and arithmetic, so rpg.ts can use it without a cycle.
 
-import { AILMENTS, type Ailment, DAMAGE_KINDS, type DamageKind, KIN, type Kin } from "./defs";
-import { SCHOOLS, type School } from "./magic";
+import { type Ailment, type DamageKind, FREEZE_CHANCE, FREEZE_MAX, type Kin } from "./defs";
+import { AILMENTS, DAMAGE_KINDS, KIN } from "./data/combat";
+import { type School } from "./magic";
+import { SCHOOLS } from "./data/spells";
 import type { SkillId } from "./rpg";
 
 /** What a worn thing (or a spell in force) does for its wearer. Numbers are shares unless
@@ -20,18 +22,27 @@ export interface Charm {
   crit?: number;
   /** Added defence (points, like armour). */
   defense?: number;
-  /** Walks and runs this share faster. */
+  /** Walks and runs this share faster (on foot). */
   speed?: number;
+  /** A horse under you goes this share faster. */
+  rideSpeed?: number;
   /** No ground slows you: water, bog, mud and sand are as a road. */
   wade?: boolean;
   /** HP a second, always, even in a fight (not while fevered). */
   hpRegen?: number;
+  /** HP a second only out of a fight (REST_AFTER seconds since the last blow; not while
+   *  fevered): a good meal's. */
+  restRegen?: number;
+  /** More HP in the pool (points). */
+  maxHp?: number;
   /** ME comes back this share faster. */
   meRegen?: number;
   /** More ME in the pool (points). */
   maxMe?: number;
   /** Spells hit, heal and last this share more. */
   spellPower?: number;
+  /** Spells of a school hit this share harder (not weapons; not healing or lasting). */
+  spellHarm?: Partial<Record<School, number>>;
   /** Harm of a kind taken is cut by this share (0.5 halves it; 1 or more: none at all). */
   resist?: Partial<Record<DamageKind, number>>;
   /** Chance to shrug off an ailment (1: never suffered). `grab`: tongues, webs and roots. */
@@ -52,8 +63,12 @@ export interface Charm {
   dodge?: number;
   /** Added chance to block with a shield. */
   block?: number;
-  /** Your blows and arrows burn for this much fire harm besides (points). */
-  burns?: number;
+  /** Your blows and arrows do this much harm of a kind besides (points; not spells), against
+   *  the foe's resistance to that kind: a fire potion's burning blows. */
+  harm?: Partial<Record<DamageKind, number>>;
+  /** A share of your blows and arrows (FREEZE_CHANCE) hold the foe to the spot for this many
+   *  seconds (not spells). */
+  freeze?: number;
   /** Coin from the fallen comes this share fuller. */
   gold?: number;
   /** Experience from the fallen comes this share fuller. */
@@ -110,6 +125,7 @@ export function sumCharms(list: (Charm | undefined)[]): Charm {
     for (const kk of Object.keys(t)) t[kk] = whole[k]?.has(kk) ? 1 : Math.min(SHARE_CAP, t[kk]);
   }
   if (out.veil) out.veil = Math.min(0.7, out.veil);
+  if (out.freeze) out.freeze = Math.min(FREEZE_MAX, out.freeze);
   if (out.dodge) out.dodge = Math.min(0.5, out.dodge);
   return out;
 }
@@ -125,11 +141,15 @@ export function charmLines(c: Charm, skills: Record<string, { name: string }>): 
   if (c.crit) out.push(`+${pc(c.crit)} critical hits`);
   if (c.defense) out.push(`${sign(c.defense)}${Math.abs(c.defense)} defence`);
   if (c.speed) out.push(`${sign(c.speed)}${pc(Math.abs(c.speed))} movement speed`);
+  if (c.rideSpeed) out.push(`Your horse goes ${pc(c.rideSpeed)} faster`);
   if (c.wade) out.push("Water, bog and mud do not slow you");
   if (c.hpRegen) out.push(`Mends ${c.hpRegen} HP a second, even fighting`);
+  if (c.restRegen) out.push(`Mends ${c.restRegen} HP a second out of a fight`);
+  if (c.maxHp) out.push(`+${c.maxHp} max HP`);
   if (c.meRegen) out.push(`ME comes back ${pc(c.meRegen)} faster`);
   if (c.maxMe) out.push(`+${c.maxMe} max ME`);
   if (c.spellPower) out.push(`Spells ${pc(c.spellPower)} stronger`);
+  for (const [k, v] of Object.entries(c.spellHarm ?? {}) as [School, number][]) out.push(`${SCHOOLS[k].name} spells hit ${pc(v)} harder`);
   for (const [k, v] of Object.entries(c.resist ?? {}) as [DamageKind, number][]) {
     out.push(v >= 1 ? `Proof against ${DAMAGE_KINDS[k].what}` : `${pc(v)} less harm from ${DAMAGE_KINDS[k].what}`);
   }
@@ -148,7 +168,10 @@ export function charmLines(c: Charm, skills: Record<string, { name: string }>): 
   if (c.drain) out.push(`${pc(c.drain)} of the harm you do heals you`);
   if (c.dodge) out.push(`${pc(c.dodge)} to slip a blow`);
   if (c.block) out.push(`+${pc(c.block)} to block with a shield`);
-  if (c.burns) out.push(`Blows burn for +${c.burns} fire harm`);
+  for (const [k, v] of Object.entries(c.harm ?? {}) as [DamageKind, number][]) {
+    out.push(k === "fire" ? `Blows and arrows burn for +${v} fire harm` : `Blows and arrows do +${v} ${DAMAGE_KINDS[k].name.toLowerCase()} harm`);
+  }
+  if (c.freeze) out.push(`${pc(FREEZE_CHANCE)} of blows freeze a foe to the spot for ${c.freeze}s`);
   if (c.gold) out.push(`+${pc(c.gold)} coin from the fallen`);
   if (c.xp) out.push(`+${pc(c.xp)} experience`);
   if (c.light) out.push(`Sheds light ${c.light} m round after dark`);
@@ -175,5 +198,6 @@ export function charmScore(c: Charm | undefined): number {
   const sum = (t?: Partial<Record<string, number>>) => Object.values(t ?? {}).reduce<number>((n, v) => n + (v ?? 0), 0);
   return (c.damage ?? 0) * 40 + (c.pace ?? 0) * 30 + (c.crit ?? 0) * 40 + (c.defense ?? 0) * 2 + (c.speed ?? 0) * 15
     + (c.hpRegen ?? 0) * 12 + sum(c.resist) * 4 + sum(c.ward) * 2 + sum(c.kinWard) * 3 + (c.thorns ?? 0) * 0.8
-    + (c.drain ?? 0) * 30 + (c.dodge ?? 0) * 40 + (c.burns ?? 0) * 1.5;
+    + (c.drain ?? 0) * 30 + (c.dodge ?? 0) * 40 + sum(c.harm) * 1.5 + (c.freeze ?? 0) * 4 + (c.maxHp ?? 0) * 0.3
+    + (c.restRegen ?? 0) * 3;
 }

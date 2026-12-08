@@ -1,5 +1,5 @@
 // Ebba, an old widow on Ford Lane (int_ash_ebba): hedge-wise, gives cures away for a pot of honey
-// (to Elfric's irritation), and knows the old lore of what grows: tells the signs of two virtues.
+// (to Elfric's irritation), and knows the old lore of what grows: tells two brewing hints.
 // Raises her grandson Tobin.
 
 import type { PersonDef } from "../../talk";
@@ -41,8 +41,8 @@ export const ebba: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       lore: {
-        say: "Some. For a burning, my mother said, the cure's in {hue:frost}. And for a cold that's got in your bones, look to {nature:fire}. That's two you didn't know. The rest you'll pay Elfric for.",
-        do: { lore: [["frost", "hue"], ["fire", "nature"]] },
+        say: "Some. Against a burning, my mother said, what grows by water quenches fire: put it with something red, and fire can't take you. And what grows on dead wood drinks from the living; brew it, and your blows drink for you. That's two you didn't know. The rest you'll pay Elfric for.",
+        do: { lore: ["water_quenches", "deadwood_drinks"] },
         options: [{ text: "Something else.", goto: "hub" }],
       },
       elfric: {

@@ -7,7 +7,7 @@
 // potions, passes on what the village is saying (what the world flags say has happened),
 // points you to the regulars, and likes those who buy a round. Her kitchen buys what the
 // hedges give: berries, nuts, pot-herbs and the mushrooms worth eating (forage.ts). She teaches
-// her dishes (recipes.ts) to those she likes, and knows what colour warms a pot (fire's lore).
+// her dishes (recipes.ts) to those she likes, and knows what colour warms a pot (a brewing hint).
 
 import type { PersonDef } from "../talk";
 import { buys, DISH_IDS } from "./trade";
@@ -195,8 +195,8 @@ export const maud: PersonDef = {
         options: [{ text: "More, Maud.", goto: "cookery" }, { text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       warm: {
-        say: "A cook's trick, from my mother. There's fire in {hue:fire}. A pinch in the pot on a winter's night and the whole table's sweating. Brewers boil it down for something stronger, I'm told, but I don't hold with that.",
-        do: { lore: ["fire", "hue"] },
+        say: "A cook's trick, from my mother. Red things lean to fire: a red berry and a dash of sap, and the whole table's sweating on a winter's night. Brewers boil it down for something stronger, I'm told, but I don't hold with that.",
+        do: { lore: "red_fire" },
         options: [{ text: "More, Maud.", goto: "cookery" }, { text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       jug_of_ale: {

@@ -12,7 +12,7 @@
 // where someone coming from there would.
 
 import type { Pt } from "./mapdata";
-import { DEFS } from "./defs";
+import { DEFS } from "./data/creatures";
 import { PEOPLE } from "./people";
 
 /** One part of someone's day. */

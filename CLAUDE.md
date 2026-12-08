@@ -9,6 +9,7 @@ npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build into dist/
 npm run typecheck
 npm run maps       # compile maps and check maps, people, quests and recipes; previews in output/maps/
+npm run potstats   # how often random pots make a potion or a dish, against the recipe targets
 ```
 
 ## Read before working on
@@ -22,6 +23,7 @@ npm run maps       # compile maps and check maps, people, quests and recipes; pr
 | combat, creatures, AI | `docs/combat.md` |
 | magic, cooking, skills and trades, party | `docs/magic.md`, `docs/cooking.md`, `docs/skills.md`, `docs/party.md` |
 | UI, items, gear, saves, source layout | `docs/player.md`, `docs/architecture.md` |
+| balancing: the game's lists (creatures, items, gear, spells, potions, dishes, quests, towns...) | `src/data/`, listed in `docs/architecture.md` (Game data) |
 
 **Keep the docs current**: when a change settles a new rule, system, place, plant, building,
 person or label, update the doc that covers it in the same change (`maps/MAPMAKING.md` above
@@ -43,11 +45,17 @@ all). Don't repeat a fact in several docs; point to the one that has it.
   from `maps/creatures.toml` via `tools/creatures.py`, towns from `tools/town_layout.py`: don't
   hand-edit what those tools write.
 - **Sprite data**: read frame rectangles, anchors, speeds and state machines from each sheet's
-  JSON; never hard-code sheet rows. Gameplay tuning goes in `src/defs.ts`, never in sprite data.
+  JSON; never hard-code sheet rows. Gameplay tuning goes in `src/data/`, never in sprite data.
   Colour variants are recoloured in the game, never extra sheets.
+- **Game data**: `src/data/` is the single source of truth for every list the game is balanced
+  by (creatures, items, gear, plants, potions, dishes, spells, quests, towns...). Add or change
+  an entry there and nowhere else: never copy its values (a price, damage, a drop chance) into
+  code, docs or lines, and never define a new list of game content in a module; read it from
+  `src/data/`. Data files hold data only: they import types from the modules and values only
+  from other `data/` files. `plant_counts.ts` is written by `npm run maps`: don't hand-edit it.
 - **Saves**: bump `SAVE_VERSION` (`src/rpg.ts`) whenever items, slots or skills change.
-- **Lines**: never write a brewing sign into a line (it is drawn from the game's seed): use
-  `{hue:<virtue>}` / `{nature:<virtue>}` and the `lore` effect. Never write a price into an
+- **Lines**: brewing lore in a line says a fixed hint from `HINTS` (`src/data/potion_recipes.ts`) and records
+  it with the `lore` effect by hint id. Never write a price into an
   answer's `text` (the conversation adds it). Two people must not `sit` on the same spot. Person
   ids are unique across the island. People with a `day` are placed by the game, never spawned by
   maps.

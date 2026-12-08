@@ -6,7 +6,7 @@
 // friends. Has sold herbs to apothecaries all his life: pays better than his usual for the rare
 // plant goods, and teaches what they want to friends who know their plants already (Foraging
 // up to level 15). Sells brewing recipes (recipes.ts) and, for a copper or two, what the
-// apothecaries say carries fire and a clear mind (the lore of the virtues).
+// apothecaries say of saps, of what is picked by night, and of purple flowers (brewing hints).
 
 import type { PersonDef } from "../talk";
 import { buys } from "./trade";
@@ -65,7 +65,7 @@ export const gilbert: PersonDef = {
       { item: "scroll_thunderclap", price: 450, if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
       // The piece at the bottom of the pack: for friends, or the carrier who proved honest.
       { item: "woodsmans_shield", price: 440, if: { any: [{ opinion: 35 }, { quest: ["parcel", "done"] }] } },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "hazel_wand" }, { item: "wand_of_sparks" }, { item: "staff_of_sparks" }, { item: "pilgrims_staff" },
       { item: "copper_band" }, { item: "hares_foot_charm" }, { item: "pilgrims_token" }, { item: "pilgrims_sandals" },
       { item: "glowstone_pendant", opinion: 10 }, { item: "glass_dagger", opinion: 10 }, { item: "vipers_fang", opinion: 10 },
@@ -159,24 +159,24 @@ export const gilbert: PersonDef = {
       brewing: {
         say: [
           { if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] }, text: "Brewing! The apothecaries' art. I've watched enough of them at it, and bought enough of their scraps. For you, friend, I'll part with a recipe or two, and cheap." },
-          "Brewing! The apothecaries' art. Every potion wants a virtue, and every virtue lives in some things and not in others. Which things... well. I have a few recipes, written on scraps. They cost what they cost.",
+          "Brewing! The apothecaries' art. Every potion has its recipe: a thing of this sort and that colour, or this very herb and no other. Which things... well. I have a few recipes, written on scraps. They cost what they cost.",
         ],
         options: [
-          { text: "What carries the virtues?", if: { coins: 15 }, do: { coins: -15 }, goto: "virtues" },
+          { text: "What do the apothecaries say?", if: { coins: 15 }, do: { coins: -15 }, goto: "hints" },
           { text: "A recipe for a Potion of Vigour.", if: { coins: 30, recipe: ["potion_vigour", false] }, do: { coins: -30, recipe: "potion_vigour" }, goto: "sold" },
-          { text: "A recipe for a Potion of Embers.", if: { coins: 40, recipe: ["potion_fire", false] }, do: { coins: -40, recipe: "potion_fire" }, goto: "sold" },
-          { text: "A recipe for a Potion of Rime.", if: { coins: 40, recipe: ["potion_frost", false] }, do: { coins: -40, recipe: "potion_frost" }, goto: "sold" },
+          { text: "A recipe for a Potion of Embers.", if: { coins: 40, recipe: ["potion_embers", false] }, do: { coins: -40, recipe: "potion_embers" }, goto: "sold" },
+          { text: "A recipe for a Potion of Rime.", if: { coins: 40, recipe: ["potion_rime", false] }, do: { coins: -40, recipe: "potion_rime" }, goto: "sold" },
           {
             text: "A recipe for a Potion of Clear Mind.",
-            if: { coins: 60, recipe: ["potion_mind", false], any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] },
-            do: { coins: -60, recipe: "potion_mind" }, goto: "sold",
+            if: { coins: 60, recipe: ["potion_clear_mind", false], any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] },
+            do: { coins: -60, recipe: "potion_clear_mind" }, goto: "sold",
           },
           { text: "Something else.", goto: "hub" },
         ],
       },
-      virtues: {
-        say: "What the apothecaries say, and they say it in Latin to make it dearer: there's fire in {nature:fire}. And for a clear head and the magic that comes of it, look to {hue:mind}, and to {nature:mind}. There's six virtues more, and they keep those to themselves. Ask the folk who cook and dye and hunt; they know more than they think.",
-        do: { lore: [["fire", "nature"], ["mind", "hue"], ["mind", "nature"]] },
+      hints: {
+        say: "What the apothecaries say, and they say it in Latin to make it dearer: saps and resins burn, and a sap in the pot keeps a brew working long after. For a clear head, take what is picked by night. And purple petals and flowers widen the mind. There's a great deal more, and they keep it to themselves. Ask the folk who cook and dye and hunt; they know more than they think.",
+        do: { lore: ["saps_burn", "night_mind", "purple_mind"] },
         options: [{ text: "Something else about brewing.", goto: "brewing" }, { text: "Something else.", goto: "hub" }],
       },
       sold: {

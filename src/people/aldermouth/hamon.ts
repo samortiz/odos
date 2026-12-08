@@ -24,7 +24,7 @@ export const hamon: PersonDef = {
     sells: [{ item: "hunting_bow" }, { item: "war_bow" }, { item: "quarterstaff" }, { item: "leather_bracers" },
       { item: "arrows" }, { item: "broadhead_arrows" }, { item: "bodkin_arrows" }, { item: "fire_arrows" }, { item: "frost_arrows" },
       { item: "thunderhead_arrows", opinion: 20 }, { item: "bramble_arrows", opinion: 30 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "elm_longbow" }, { item: "horn_bow" }, { item: "composite_bow" }, { item: "yew_longbow" }, { item: "archers_bracer" },
       { item: "ember_bow", opinion: 15 }, { item: "frostwood_bow", opinion: 15 }, { item: "stormbow", opinion: 35 },
       { item: "earls_greatbow", opinion: 45 }],

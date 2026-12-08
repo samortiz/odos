@@ -1,6 +1,6 @@
 # Grass den: a hole in a low grassy hummock, overgrown and drooping over its mouth, so it reads
 # as a tussock from a few steps off. Hares, foxes, badgers and skunks in open country go to
-# ground here (src/defs.ts, DENS: grass).
+# ground here (src/data/creatures.ts, DENS: grass).
 generator = "burrow"
 
 [materials]

@@ -2,7 +2,7 @@
 // Gullhaven. Married to Sweyn, who fishes the north coast and wants the ogre there dead.
 
 import type { PersonDef } from "../../talk";
-import { FISH } from "../../rpg";
+import { FISH } from "../../data/fish";
 import { buys } from "../trade";
 
 export const bertrade: PersonDef = {

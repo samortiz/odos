@@ -1,6 +1,6 @@
 // Brother Cuthwin, the hermit of Gull Point (int_hermit_cell): keeps Saint Brannoc's well on the
 // downs above the point, where pilgrims walk from Millbrook. Blesses travellers (a full mend), and
-// tells a friend the signs of warding and vigour (lore).
+// tells a friend the sisters' brewing hints (lore).
 
 import type { PersonDef } from "../../talk";
 
@@ -30,13 +30,13 @@ export const cuthwin: PersonDef = {
         options: [
           { text: "Will you bless me, Brother?", goto: "bless" },
           { text: "Who was Saint Brannoc?", goto: "saint" },
-          { text: "What do the wise know of the virtues?", if: { opinion: 25 }, goto: "lore_ask" },
+          { text: "What do the wise know of brewing?", if: { opinion: 25 }, goto: "lore_ask" },
           { text: "Farewell." },
         ],
       },
       bless: { say: "Kneel, then. ...Go on your road whole, and come back whole. There: you'll feel it.", do: { heal: 999, opinion: 1 }, options: [{ text: "Thank you.", goto: "hub" }] },
       saint: { say: "He came over the sea in a stone boat, the story goes, and struck the downs with his staff, and the spring came up. The fishermen's wives come to it when the boats are late. And Wenlock the palmer comes from Millbrook every few days, for reasons he keeps to himself.", options: [{ text: "Something else.", goto: "hub" }] },
-      lore_ask: { say: "The sisters at the old house taught me before I came here. What wards the body is {hue:warding}, and {nature:warding}. What keeps it going is {hue:vigour}, and {nature:vigour}. Mother Agatha would say the same.", do: { lore: [["warding", "hue"], ["warding", "nature"], ["vigour", "hue"], ["vigour", "nature"]] }, options: [{ text: "Something else.", goto: "hub" }] },
+      lore_ask: { say: "The sisters at the old house taught me before I came here. Wayside plants are travellers' cures: roots for poison, leaves for bleeding. What is gathered at dawn cleanses whatever ails you. And a healer's hand wants herbs and blossoms together. Mother Agatha would say the same.", do: { lore: ["wayside_cures", "dawn_cleanses", "herbs_blossoms_heal"] }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

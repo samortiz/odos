@@ -25,7 +25,7 @@ export const aelfgifu: PersonDef = {
     sells: [{ item: "scroll_magic_missile" }, { item: "scroll_spark" }, { item: "scroll_frost_shard" }, { item: "scroll_will_o_wisp" }, { item: "scroll_soothe_beast" },
       { item: "scroll_mend" }, { item: "scroll_firebolt", opinion: 15 }, { item: "scroll_binding", opinion: 20 }, { item: "scroll_thunderclap", opinion: 30 },
       { item: "apprentices_staff" }, { item: "wand_of_missiles" }, { item: "wand_of_frost", opinion: 10 }, { item: "staff_of_embers", opinion: 25 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "hazel_wand" }, { item: "willow_wand" }, { item: "rowan_wand" }, { item: "blackthorn_wand" }, { item: "holly_wand" },
       { item: "wand_of_searing" }, { item: "wand_of_volleys" }, { item: "staff_of_frost" }, { item: "mages_robe" },
       { item: "scholars_cap" }, { item: "ring_of_the_wellspring" }, { item: "ring_of_depths" }, { item: "ember_ring" },

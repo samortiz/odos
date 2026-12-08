@@ -4,7 +4,7 @@
 // until you've stood him a drink; then he tells his stories, and sets you on the wolves in
 // Greystone Pines (the quest "wolves"). Pays with the kettle hat he wore in the wars. Once he
 // likes you, trains Toughness up to 5 for twenty copper. Remembers the company's brew before a fight (the
-// lore of strength and warding, and to a friend its recipe, a Potion of the Ox: recipes.ts).
+// brewing hints, and to a friend its recipe, a Potion of the Ox: recipes.ts).
 
 import type { PersonDef } from "../talk";
 
@@ -49,10 +49,10 @@ export const wystan: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       brew: {
-        say: "Besides ale? Every company had a brew. Ours was boiled down from {hue:strength}, black as tar: put an ox in your arm, they said. And the old sergeant swore by {nature:warding} for a hide like leather. Half of it was the ale they cut it with. The other half... I'm still here.",
-        do: { lore: [["strength", "hue"], ["warding", "nature"]] },
+        say: "Besides ale? Every company had a brew. Ours was boiled down from brown roots and nuts, black as tar: put an ox in your arm, they said. And the old sergeant swore hard brown fungi off a dead tree turn a point, for a hide like leather. Half of it was the ale they cut it with. The other half... I'm still here.",
+        do: { lore: ["brown_roots", "hard_fungi"] },
         options: [
-          { text: "Teach me the company brew.", if: { opinion: 35, recipe: ["potion_strength", false] }, do: { recipe: "potion_strength", opinion: 2 }, goto: "brew_taught" },
+          { text: "Teach me the company brew.", if: { opinion: 35, recipe: ["potion_ox", false] }, do: { recipe: "potion_ox", opinion: 2 }, goto: "brew_taught" },
           { text: "Something else.", goto: "hub" },
           { text: "Farewell." },
         ],

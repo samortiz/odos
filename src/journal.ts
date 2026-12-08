@@ -7,15 +7,15 @@
 // (People in talk.ts), so it goes into the autosave and the save slots with them. Nothing in
 // it is worked out from the game's data alone: it is what the player has seen and heard. It also
 // keeps the kitchen's book: every mix tried in the pot (recipes.ts), what it made or why it
-// failed, and the lore of the virtues people have told.
+// failed, and the hints about brewing people have told (potions.ts, HINTS).
 
 import type { Ailment, DamageKind, SheetKey } from "./defs";
 import { ITEMS, type SkillId, type Waters } from "./rpg";
 import type { Shop } from "./shop";
 import type { SpellId } from "./magic";
 import type { GiftMatch, Reaction } from "./gifts";
-import { type Mode, madeKey, recipeKey } from "./recipes";
-import { type Virtue, dishOf } from "./dishes";
+import { type Mode, keyResult, recipeKey } from "./recipes";
+import { HINTS } from "./data/potion_recipes";
 import { type Option, type PersonDef, type Talk, buyPrice, sellPrice } from "./talk";
 
 /** Where something was seen: the map, and a word on whereabouts in it. */
@@ -65,7 +65,7 @@ export interface CreatureEntry {
   tricks?: string[];
 }
 
-/** A plant the player has come close enough to know (forage.ts, PLANTS: by its name). */
+/** A plant the player has come close enough to know (data/plants.ts, PLANTS: by its name). */
 export interface PlantEntry {
   first: number;
   seen: number;
@@ -153,7 +153,7 @@ export class Journal {
   clock = 0;
   people: Record<string, PersonEntry> = {};
   creatures: Partial<Record<SheetKey, CreatureEntry>> = {};
-  /** Plants that can be foraged, by name (forage.ts, PLANTS), once seen close to. */
+  /** Plants that can be foraged, by name (data/plants.ts, PLANTS), once seen close to. */
   plants: Record<string, PlantEntry> = {};
   /** Waters fished, by "<map>/<name>". */
   waters: Record<string, WaterEntry> = {};
@@ -166,10 +166,11 @@ export class Journal {
   spells: Partial<Record<SpellId, SpellEntry>> = {};
   /** Shops visited: when, and whole kinds of things they buy ("arms", "any"). */
   shops: Record<string, { at: number; kinds: string[] }> = {};
-  /** Every mix tried or taught, by recipeKey. */
+  /** Every recipe known, by its key (recipes.ts: "dish:<dish>", "potion:<recipe>"), and every
+   *  mix that failed, by its ingredients (recipeKey). */
   recipes: Record<string, RecipeEntry> = {};
-  /** What people have told of the virtues: who told each half (its colour, its other sign). */
-  lore: Partial<Record<Virtue, { hue?: string; nature?: string }>> = {};
+  /** Hints about brewing people have told (potions.ts HINTS): who told each. */
+  lore: Record<string, string> = {};
   /** What the player knows of each person's tastes in gifts, by person id. */
   tastes: Record<string, TasteEntry> = {};
   /** Bumped on every change, so the almanac knows to redraw. */
@@ -190,8 +191,9 @@ export class Journal {
     j.learned = saved.learned ?? {};
     j.spells = saved.spells ?? {};
     j.shops = saved.shops ?? {};
-    j.recipes = saved.recipes ?? {};
-    j.lore = saved.lore ?? {};
+    // Recipes and hints this game no longer has (an older save) are dropped.
+    j.recipes = Object.fromEntries(Object.entries(saved.recipes ?? {}).filter(([k, r]) => !r.result || keyResult(k)));
+    j.lore = Object.fromEntries(Object.entries(saved.lore ?? {}).filter(([k, v]) => HINTS[k] && typeof v === "string"));
     j.tastes = saved.tastes ?? {};
     return j;
   }
@@ -202,7 +204,7 @@ export class Journal {
       waters: this.waters, items: this.items,
       offers: this.offers, learned: this.learned, spells: this.spells, shops: this.shops,
       recipes: this.recipes as Record<string, RecipeEntry> | undefined,
-      lore: this.lore as Partial<Record<Virtue, { hue?: string; nature?: string }>> | undefined,
+      lore: this.lore as Record<string, string> | undefined,
       tastes: this.tastes as Record<string, TasteEntry> | undefined,
     };
   }
@@ -420,34 +422,35 @@ export class Journal {
 
   // ---------------------------------------------------------------- the kitchen
 
-  /** A mix was cooked or brewed: what it made, or why it made nothing. */
-  tried(mode: Mode, items: string[], result: string | null, why?: string): RecipeEntry {
-    const key = result ? madeKey(mode, items, result) : recipeKey(mode, items);
+  /** A mix was cooked or brewed: what it made (`made`: the recipe's key, recipes.ts, and the
+   *  item that came out), or why it made nothing. A recipe is kept once, by its key, with what
+   *  it was last made with; a failure by its ingredients. */
+  tried(mode: Mode, items: string[], made: { key: string; item: string } | null, why?: string): RecipeEntry {
+    const key = made ? made.key : recipeKey(mode, items);
     const was = this.recipes[key];
     const e = (this.recipes[key] = {
-      mode, items: [...items].sort(), result: result && mode === "cook" ? dishOf(result) ?? result : result, ...(why ? { why } : {}),
+      mode, items: [...items].sort(), result: made ? keyResult(made.key) ?? made.item : null, ...(why ? { why } : {}),
       from: was?.from ?? "tried", at: was?.at ?? this.clock, made: (was?.made ?? 0) + 1,
     });
-    if (result) this.item(result, "Made in the pot");
+    if (made) this.item(made.item, "Made in the pot");
     this.version++;
     return e;
   }
 
-  /** Someone taught a recipe. Returns false if it was known already. */
-  taught(mode: Mode, items: string[], result: string, who: string): boolean {
-    const key = madeKey(mode, items, result);
-    if (this.recipes[key]?.result) return false;
-    this.recipes[key] = { mode, items: [...items].sort(), result, from: who, at: this.clock, made: 0 };
-    this.item(result);
+  /** Someone taught a recipe (recipes.ts teachRecipe: its key, and things that make it).
+   *  Returns false if it was known already. */
+  taught(r: { mode: Mode; key: string; items: string[]; result: string }, who: string): boolean {
+    if (this.recipes[r.key]?.result) return false;
+    this.recipes[r.key] = { mode: r.mode, items: [...r.items].sort(), result: r.result, from: who, at: this.clock, made: 0 };
+    this.item(r.result);
     this.version++;
     return true;
   }
 
-  /** Someone told half of a virtue's lore. Returns false if it was known already. */
-  heardLore(v: Virtue, half: "hue" | "nature", who: string): boolean {
-    const l = (this.lore[v] ??= {});
-    if (l[half]) return false;
-    l[half] = who;
+  /** Someone told a hint about brewing. Returns false if it was known already. */
+  heardBrewHint(id: string, who: string): boolean {
+    if (this.lore[id] || !HINTS[id]) return false;
+    this.lore[id] = who;
     this.version++;
     return true;
   }

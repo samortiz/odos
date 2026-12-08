@@ -106,7 +106,7 @@ loop = false
 stance = "combat"
 next = "guard"
 
-# One attack per kind of weapon. The game picks a weapon's states by aliasing (src/defs.ts,
+# One attack per kind of weapon. The game picks a weapon's states by aliasing (src/data/weapons.ts,
 # WEAPONS): with an axe, "swing" plays chop; with a staff, "guard" plays guard_staff. The
 # events from guard here only make each state reachable for the state machine's checks.
 # Keys are in arm lengths from the shoulder, facing -Y, the weapon side at -X (see
@@ -1325,7 +1325,7 @@ stance = "dead"
 # ---------------------------------------------------------------------------------------
 # Phase 2 foes (TODO-odos.md). Every set keeps the monsters' events (walk, stop, attack, hurt,
 # die); a second attack has an event named after its state (sting, stomp), and the game sends
-# it for the creature's `alt` attack (src/defs.ts).
+# it for the creature's `alt` attack (src/data/creatures.ts).
 # ---------------------------------------------------------------------------------------
 
 # The bear: the beast set with a rearing maul for its attack.
@@ -1692,7 +1692,7 @@ stance = "dead"
 
 # ---------------------------------------------------------------------------------------
 # Phase 3 foes (TODO-odos.md): monster tactics. A pounce, a charge and a cast are states the
-# game reaches by events of their own names (src/defs.ts, alt attacks and spells).
+# game reaches by events of their own names (src/data/creatures.ts, alt attacks and spells).
 # ---------------------------------------------------------------------------------------
 
 # The cougar: the beast set with a pounce. The pounce plays in place; the game carries the body

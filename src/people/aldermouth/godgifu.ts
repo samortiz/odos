@@ -1,9 +1,9 @@
 // Godgifu, herbalist on Back Lane (int_ald_herbalist): granddaughter of Mother Gode, who taught Ebba
 // of Ashford and Agatha of Gullhaven. Buys herbs and foraged goods, sells cures, and knows the
-// signs of things (lore). Wants scorpion venom (quest "scorpion_venom").
+// her grandmother's brewing hints (lore). Wants scorpion venom (quest "scorpion_venom").
 
 import type { PersonDef } from "../../talk";
-import { FORAGE_ITEMS } from "../../forage";
+import { FORAGE_ITEMS } from "../../data/forage";
 import { buys } from "../trade";
 
 export const godgifu: PersonDef = {
@@ -64,10 +64,10 @@ export const godgifu: PersonDef = {
         options: [{ text: "Something of hers?", goto: "lore_ask" }],
       },
       lore_ask: {
-        say: [{ if: { opinion: 20 }, text: "Grandmother wrote it on the first page: what warms the blood is {hue:fire}, and it is {nature:fire}. Every wise-woman she taught knew that." }, "Not yet; we're not such friends."],
+        say: [{ if: { opinion: 20 }, text: "Grandmother wrote it on the first page: red things lean to fire, with a sap or a berry. And orange things kindle: a fire-caller wants them, with a fungus or a flower. Every wise-woman she taught knew that." }, "Not yet; we're not such friends."],
         options: [{ text: "Thank you.", if: { opinion: 20 }, goto: "lore" }, { text: "Something else.", goto: "hub" }],
       },
-      lore: { say: "Write it down, before you forget.", do: { lore: [["fire", "hue"], ["fire", "nature"]] }, options: [{ text: "Something else.", goto: "hub" }] },
+      lore: { say: "Write it down, before you forget.", do: { lore: ["red_fire", "orange_kindles"] }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

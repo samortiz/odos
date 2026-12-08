@@ -5,7 +5,7 @@ Controls are in the [README](../README.md#controls); `CONTROLS` in `src/menu.ts`
 ## The book (`src/book.ts`)
 
 Everything that is not play is one paused window with tabs: Map · Almanac · Bag · Quests ·
-Party · Cooking. Keys open a tab (I/B Bag, M Map, L Almanac, P Party, K Cooking); the open tab's
+Party · Cooking. Keys open a tab (E or I/B Bag, M Map, L Almanac, P Party, K Cooking); the open tab's
 key or Esc closes it, Q/E turn tabs. Opening it ends a conversation, trade window or work under
 way. Six corner icons (bottom right) open the same tabs, each with a badge (•, also on the tab)
 when something needs you: a quest moved on, new almanac entries, a companion's request or wages.
@@ -22,7 +22,7 @@ when something needs you: a quest moved on, new almanac entries, a companion's r
 - **Bag / Party**: `src/panel.ts`. **Cooking**: [cooking.md](cooking.md).
 
 The HUD (top left) keeps HP, ME, XP, level, time, purse, the party's health, and chips for what is
-in force (boons, a meal, ailments). HUD, names, bars and floating text draw after the light map.
+in force (potions, a meal, ailments). HUD, names, bars and floating text draw after the light map.
 
 ## Hotbar (`src/hotbar.ts`)
 
@@ -35,6 +35,13 @@ squares show ME cost, grey out when uncastable (tooltip says why) and shade duri
 Saved as `Hero.hotbar`; a new character starts with a Healing Potion, bread, and Magic Missile.
 Hidden during conversations, shops, gift window, menu, sleep and falls; stays under the open book
 (for dragging), with spells held while it is open.
+
+Left of square 1, set apart, the **hand**: what the main hand holds (weapon or tool; a faded
+glove for fists). Click it for a list of the other main-hand items in the bag (one row per kind,
+with attack, or "tool") and "Put it away"; a row swaps it in as from the bag (`Hero.equip`, so a
+two-hander still puts a shield away). A click elsewhere shuts the list. Q in play takes up the
+next one in bag order (`Hotbar.cycle`, which remembers the square it took from, so repeated
+presses go round them all) and says what is in hand.
 
 ## Bag and gear (`src/panel.ts`)
 
@@ -80,12 +87,12 @@ it off. Hover for details and, for gear, what wearing it changes.
 - **Item ids** (`ITEMS` in `rpg.ts`) are the item's name in snake case, without apostrophes
   ("Hunter's Stew" is `hunters_stew`, "Two-Handed Sword" `two_handed_sword`), so renaming an
   item renames its id. Only made families keep a pattern: `prime_<id>` (Big fish, Fine pelts,
-  Prime meat), `scroll_<spell>`, `recipe_<dish>` / `recipe_potion_<virtue>`, and brewed potions
-  `potion_<virtue>_<tier>`. A forage item's id is its own, apart from the plant's.
-- **Loot**: monsters drop coins and items straight into purse and bag (`loot` in `defs.ts`).
+  Prime meat), `scroll_<spell>`, `recipe_<dish>` / `recipe_potion_<base>`, and brewed potions
+  `potion_<base>_<variant>` (weak, regular, strong, long). A forage item's id is its own, apart from the plant's.
+- **Loot**: monsters drop coins and items straight into purse and bag (`loot` in `src/data/creatures.ts`).
 - **Chests** (`prp_020` placed with an `id`): click to walk up and open (lid lifts, `open` state);
   the book opens at the Bag with the chest beside it until closed. Click or drag to move items.
-  Contents persist per map and id (`odos.chests`); first contents from `CHEST_CONTENTS`.
+  Contents persist per map and id (`odos.chests`); first contents from `CHEST_CONTENTS` (`src/data/chests.ts`).
 
 ## Looks, armour and weapons
 
@@ -99,7 +106,7 @@ it off. Hover for details and, for gear, what wearing it changes.
   it (a leather coif is the mail coif in leather colours). Several worn layers merge once by
   per-pixel depth (`mergeLayers`), so a shield sorts correctly against a mail shirt. Body armour
   goes in the Body slot in place of clothes.
-- **Weapons** (`WEAPONS` in `defs.ts`; `pace` scales the clip): sword swings (0.88 s), axe chops
+- **Weapons** (`WEAPONS` in `src/data/weapons.ts`; `pace` scales the clip): sword swings (0.88 s), axe chops
   (harder, 1.05 s), dagger stabs (short reach, more crits, 0.62 s), two-handed sword cuts across
   (1.25 m, 1.1 s), staff sweeps (longest reach in hand, 1.75 m), bow shoots (to about 14 m, one
   arrow a shot: below),
@@ -118,11 +125,14 @@ it off. Hover for details and, for gear, what wearing it changes.
   them out (`PULL_TIME`), then it is butchered or skinned as usual. A body with arrows in it lies
   like a workable carcass. Companions' bows need no arrows. Every town sells plain arrows (the
   census checks it); bowyers and smiths the others, the rarest for friends (Hamon has them all).
-- **Range of gear** (`src/gear_items.ts`, merged into `ITEMS`): 15 weapons of each kind, at least
-  15 pieces for each armour slot and over 20 rings and neck-pieces, from cheap to rare. Armour
-  uses the existing layers in new colours (`C` there); worth is about 16 × defence² copper, times
-  `mag` for magic. Cheap gear is in every smithy, armourer, bowyer and clothier, the better
-  for friends (`opinion`); the rarest only as loot (`loot` in `defs.ts`: banes and charms from
+- **Range of gear** (`src/data/weapons.ts`, `armour.ts`, `jewellery.ts`, merged into `ITEMS`
+  through `data/gear.ts`): every weapon, armour piece, shield, ring and neck-piece is defined
+  there and nowhere else (trade tools such as the fishing rod are in `data/items.ts`), through its makers (`weapon`, `armour`, `jewel`), which set the icon
+  and layer from the kind or slot. 15 weapons of each kind, at least 15 pieces for each armour
+  slot and over 20 rings and neck-pieces, from cheap to rare. Armour uses the existing layers in
+  new colours (`C` there); worth is about 16 × defence² copper, times `mag` for magic; the
+  plain starting kit is hand-priced (an explicit `value`). Two items with one name are an error. Cheap gear is in every smithy, armourer, bowyer and clothier, the better
+  for friends (`opinion`); the rarest only as loot (`loot` in `data/creatures.ts`: banes and charms from
   the creatures they suit, dragonscale and the best staffs from the dragon).
 - A blow stops at the first body it meets (one foe, unless the attack's `hits` allows more). The
   player's arrows and bolts strike a little wider than a body (`SHOT_SLACK`).
@@ -135,9 +145,13 @@ it off. Hover for details and, for gear, what wearing it changes.
 - **Charm** (`charm` on an item): what a worn thing does besides attack and defence: damage,
   attack pace, crits, defence, movement speed, `wade` (water and bog don't slow), HP and ME regen,
   max ME, spell power, `resist` per damage kind, `ward` against ailments or `grab` (tongues, webs,
-  roots), `kinWard` against a family of creatures (`KIN` in `defs.ts`), skill and school levels,
-  `veil` (noticed less far), `thorns`, `drain`, `dodge`, shield `block`, `burns`, coin, XP and
-  light. Everything worn and every spell in force adds up (`sumCharms`, `Hero.charm`). Added-up
+  roots), `kinWard` against a family of creatures (`KIN` in `data/combat.ts`), skill and school levels,
+  `veil` (noticed less far), `thorns`, `drain`, `dodge`, shield `block`, coin, XP and light;
+  `harm` (points of a damage kind added to blows and arrows, not spells: a fire potion's
+  burning blows), `freeze` (seconds a third of blows root the foe, `FREEZE_CHANCE`), `maxHp`,
+  `spellHarm` (a school's spells hit harder; weapons not), `restRegen` (HP a second only out of a
+  fight, `REST_AFTER` s after the last blow: a meal's), `rideSpeed` (a horse under you).
+  Everything worn, every spell and potion in force, and the meal add up (`sumCharms`, `Hero.charm`). Added-up
   resistances and wards stop at 85% unless one piece alone gives 100% (a Wolfbane Ring: wolves
   can't hurt you); veil stops at 70%, dodge at 50%. Max ME from gear is apart from your own
   (`Hero.ownMe`, the part that grows and is saved).
@@ -191,8 +205,10 @@ entry; names link to their entries, Back returns.
   head... neck).
 - **Skills**: level, progress, next level, teacher; skills offered but not taken (who, price,
   where).
-- **Recipes**: how cooking and brewing work, your recipes, failed mixes and why, and each virtue's
-  lore ([cooking.md](cooking.md)). A recipe, and a dish or potion, shows who sells and buys what
+- **Recipes**: how cooking and brewing work, your recipes, failed mixes and why, and the brewers'
+  hints you have heard ([cooking.md](cooking.md)). Potions are grouped by family; a potion's page
+  shows each variant (seen or not, with your recipes) and the hints heard that point to it. Raw
+  meat is its own group under Provisions. A recipe, and a dish or potion, shows who sells and buys what
   it makes, and its written recipe (if one has been seen) with who trades in that.
 - **Spells**: ME, schools, the spells in your book and those seen only as scrolls
   ([magic.md](magic.md)); `Journal.spells` keeps how each was learned and its casts.
@@ -202,7 +218,6 @@ the console; `src/reveal.ts`): fills the journal from the game's own tables, rea
 map for where people and creatures are spawned. Every person (at their spawn or their day's first
 stop, with their tastes, shop prices to a stranger and skills they teach), every creature (where
 spawned, ailments, resistances, loot and carcass), every plant and what it gives, every item and
-scroll, a recipe for every dish and every potion strength this world's seed allows, and all the
-virtues' lore. It writes only the journal, never the hero or quests: spells show as "not in your
+scroll, a recipe for every dish and every potion recipe, and every brewer's hint. It writes only the journal, never the hero or quests: spells show as "not in your
 book", untaught skills as offered, people as not spoken to (so their day stays hidden). The
 journal is saved with the game, so a save made afterwards keeps it.

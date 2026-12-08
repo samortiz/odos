@@ -3,7 +3,7 @@
 // her niece. Lets the spare bed by the night (innOptions in ../inn.ts).
 
 import type { PersonDef } from "../../talk";
-import { FISH } from "../../rpg";
+import { FISH } from "../../data/fish";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
 

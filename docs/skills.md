@@ -79,7 +79,7 @@ shrubs, stumps, logs and bare dead trees answer anywhere on their pixels.
 Click a carcass; one click does both if you know both. Butchery gives meat from creatures folk
 eat; skinning gets the hide whole or ruins it. From level 8 some come out prime or fine (2.5×
 worth). A workable carcass lies 90 s instead of fading. Yields are the creature's `carcass` in
-`defs.ts`. The explorer kneels (`kneel`).
+`src/data/creatures.ts`. The explorer kneels (`kneel`).
 
 ### Foraging (no tool; everyone starts at level 1)
 
@@ -94,7 +94,8 @@ worth). A workable carcass lies 90 s instead of fading. Yields are the creature'
 - Lessons (`boost`): Ailith to 5 (20c), Hedda to 9 once you are at 4 and she likes you (30c),
   Gilbert to 15 once you are at 8 and he is a friend (80c). Buyers: Hedda (dye plants, fibre),
   Maud (berries, nuts, pot-herbs, good mushrooms), Gilbert (rare simples well, the rest cheaply).
-- **Data** (`src/forage.ts`): `PLANTS` keyed by landscape prop name; goods in `GOODS` (merged into
+- **Data** (`src/data/plants.ts`, `src/data/forage.ts`; the rules in `src/forage.ts`): `PLANTS`
+  keyed by landscape prop name; goods in `GOODS` (merged into
   `ITEMS`, marked `forage`, icon by sort: herb, flower, berry, root, mushroom, sap, nut, bark). A
   part is `{ item, w, min?, hours? }`; a larger plant may set `loads` and `regrow`. `npm run maps`
   checks every plant names a real prop and every part a real item.

@@ -22,11 +22,11 @@ import { compareHtml, esc, kindName, statLines } from "./itemtext";
 import { FACINGS } from "./iso";
 import type { Party } from "./party";
 import { PEOPLE } from "./people";
-import { QUESTS } from "./quests";
+import { QUESTS } from "./data/quests";
 import { type People, knowsRecipe, opinionWord } from "./talk";
 import { teachRecipe } from "./recipes";
 import { ITEM_DRAG } from "./hotbar";
-import { SPELLS } from "./magic";
+import { SPELLS } from "./data/spells";
 import {
   BAG_EXTRA_MAX, type Hero, ITEMS, fitsSlot, type Note, POUCH_ONLY, SLOT_NAMES, type Slot, type Stack, coinText, levelNeed,
   splitCoins, transfer,
@@ -379,17 +379,17 @@ export class Panel {
         return note;
       });
     } else if (def.recipe) {
-      // Reading a recipe teaches a mix that makes it in this world, and uses the recipe up.
+      // Reading a recipe teaches a way to make it, and uses the recipe up.
       const what = def.recipe;
       this.act(() => {
         const people = this.host.people;
         if (knowsRecipe(people, what)) return { text: "You already know how to make that" };
-        const r = teachRecipe(people.seed, what);
-        if (!r || !people.journal.taught(r.mode, r.items, r.result, "written")) return { text: "The writing is too faded to follow" };
+        const r = teachRecipe(what);
+        if (!r || !people.journal.taught(r, "written")) return { text: "The writing is too faded to follow" };
         if (--st.qty <= 0) h.bag[i] = null;
         return { text: `Recipe: ${ITEMS[r.result].name}`, color: "#ecd27a", big: true };
       });
-    } else if (def.heal || def.boon || def.cures || def.bait) {
+    } else if (def.heal || def.draught || def.cures || def.bait) {
       const p = this.host.player;
       if (!p.alive) return;
       this.act(() => {
@@ -610,7 +610,7 @@ export class Panel {
       : el.dataset.chest ? "Click to take · drag onto gear to wear"
       : worn ? "Click to take off"
       : open && el.dataset.bag ? "Click to put in the chest"
-      : def.slot ? "Click to wear · right-click to set down" : def.heal || def.boon || def.cures ? "Click to use · drag to the hotbar · right-click to set down"
+      : def.slot ? "Click to wear · right-click to set down" : def.heal || def.draught || def.cures ? "Click to use · drag to the hotbar · right-click to set down"
       : def.ammo ? (this.host.hero.nockable() === id ? "Your bow shoots these next · right-click to set down" : "Click to shoot these next · right-click to set down")
       : def.holds ? `Carried, it gives your bag ${def.holds} more squares (${BAG_EXTRA_MAX} more at most, from all you carry) · right-click to set down`
       : def.spell ? (this.host.hero.knowsSpell(def.spell) ? "Already in your book · right-click to set down" : "Click to read: writes the spell into your book · right-click to set down")

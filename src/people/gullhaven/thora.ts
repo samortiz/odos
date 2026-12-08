@@ -3,7 +3,7 @@
 // (quest "sea_pinks"): the village's charm to bring the boats home.
 
 import type { PersonDef } from "../../talk";
-import { FISH } from "../../rpg";
+import { FISH } from "../../data/fish";
 import { buys } from "../trade";
 
 export const thora: PersonDef = {

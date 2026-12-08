@@ -1934,3 +1934,75 @@ atlas = "woodland"
 seeds = 3
 yaws = [0, 90]
 last_result = "Built assets/prp_165/; review/prp_165.png"
+
+[landscape.prp_166]
+name = "Blackthorn"
+state = "done"
+prompt = "Blackthorn 1.3-1.9 m, a dense dark thorny thicket of a shrub hung with blue-black sloes frosted with bloom. Picked over (state picked, while foraged): sloes picked"
+atlas = "shrubs"
+seeds = 4
+last_result = "Built assets/prp_166/; review/prp_166.png"
+
+[landscape.prp_167]
+name = "Wild Cherry"
+state = "done"
+prompt = "Wild cherry 4.8-6.6 m, a tall straight glossy red-brown trunk ringed with pale bands, a rounded crown hung with small red cherries. Picked over (state picked, while foraged): cherries picked"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_167/; review/prp_167.png"
+
+[landscape.prp_168]
+name = "Wild Pear"
+state = "done"
+prompt = "Wild pear 4.2-5.8 m, a grey trunk and a tall narrow crown with small hard yellow-green pears. Picked over (state picked, while foraged): pears picked"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_168/; review/prp_168.png"
+
+[landscape.prp_169]
+name = "Bullace"
+state = "done"
+prompt = "Bullace 2.4-3.2 m, a small wild plum of two or three dark leaning stems with dusky purple plums. Picked over (state picked, while foraged): plums picked"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_169/; review/prp_169.png"
+
+[landscape.prp_170]
+name = "Medlar"
+state = "done"
+prompt = "Medlar 2.4-3.2 m, a small crooked tree with a low tangled spreading crown and round russet-brown fruit. Picked over (state picked, while foraged): medlars picked"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_170/; review/prp_170.png"
+
+[landscape.prp_171]
+name = "Wild Service"
+state = "done"
+prompt = "Wild service tree 5-7 m, a woodland tree with a broad rounded crown and clusters of small brown speckled fruit, the chequers. Picked over (state picked, while foraged): chequers picked"
+atlas = "trees"
+seeds = 4
+last_result = "Built assets/prp_171/; review/prp_171.png"
+
+[landscape.prp_172]
+name = "Woodbine"
+state = "done"
+prompt = "Woodbine, wild honeysuckle 0.8-1.2 m, a low scrambling tangle of twining stems topped with creamy trumpet flowers flushed pink. Picked over (state picked, while foraged): flowers picked"
+atlas = "shrubs"
+seeds = 4
+last_result = "Built assets/prp_172/; review/prp_172.png"
+
+[landscape.prp_173]
+name = "Moonwort"
+state = "done"
+prompt = "Moonwort, a small fern 15-20 cm: two or three fleshy pale-green fronds of half-moon leaflets, in short turf"
+atlas = "plants"
+seeds = 4
+last_result = "Built assets/prp_173/; review/prp_173.png"
+
+[landscape.prp_174]
+name = "Field Mushrooms"
+state = "done"
+prompt = "Field mushrooms, a little troop of three to six white caps in short pasture turf"
+atlas = "plants"
+seeds = 4
+last_result = "Built assets/prp_174/; review/prp_174.png"

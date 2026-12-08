@@ -1,0 +1,30 @@
+# Wild cherry: a tall straight red-brown trunk, a rounded crown hung with red cherries.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.2
+fade_behind = true
+
+[materials]
+bark = "cherry_bark"
+leaves = "apple_leaves"
+fruit = "berry_red"
+
+[params]
+height = [4.8, 6.6]
+trunk_height = [1.6, 2.1]
+trunk_radius = [0.14, 0.19]
+lean_deg = [1, 5]
+limbs = [4, 6]
+limb_length = [1.0, 1.3]
+limb_rise_deg = [40, 55]
+crown_radius = [1.7, 2.1]
+clump_radius = [0.42, 0.52]
+clumps = [22, 30]
+crown_base = [1.6, 2.0]
+fruit = [26, 36]
+fruit_size = 0.075
+
+[states.grown]
+
+[states.picked]          # foraged: cherries picked, the gum scraped
+fruit = 0

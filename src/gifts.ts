@@ -11,7 +11,8 @@
 
 import { iconSvg } from "./icons";
 import { type ItemKind, esc, itemKind, kindName, statSummary } from "./itemtext";
-import { FISH, ITEMS, coinText, sortOf } from "./rpg";
+import { ITEMS, coinText, sortOf } from "./rpg";
+import { FISH } from "./data/fish";
 import { type Talk, opinionWord } from "./talk";
 
 // ------------------------------------------------------------------ tastes

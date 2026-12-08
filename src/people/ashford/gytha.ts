@@ -3,7 +3,7 @@
 // the Sallows dealt with (quest "sallows_toads"). Edwin of Millbrook is Alnoth's uncle.
 
 import type { PersonDef } from "../../talk";
-import { FISH } from "../../rpg";
+import { FISH } from "../../data/fish";
 import { SEA_FISH, buys } from "../trade";
 
 export const gytha: PersonDef = {

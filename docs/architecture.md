@@ -23,18 +23,18 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
 - `animator.ts`: plays each sheet's own `state_machine` (events → states, one-shots → `next`).
-- `defs.ts`: gameplay tuning per character (HP, reach, arc, damage, hit frame, speeds, AI radii,
-  tricks, loot, carcass), `WEAPONS`, `AILMENTS`, neutral animals' `animal` behaviour, townsfolk
-  (`villager()`), `RIDER_SHEET`. Tuning lives here, never in sprite data.
+- `defs.ts`: the shape of a creature's tuning (`CharacterDef`: HP, reach, arc, damage, hit
+  frame, speeds, AI radii, tricks, loot, carcass; neutral animals' `animal` behaviour), weapons,
+  harm and ailments, `RIDER_SHEET`. The numbers are in `data/` (below), never in sprite data.
 - `ai.ts`: brains. `Brain` (monsters: idle/wander → chase → attack → leash home; packs, flyers,
   lures), `AnimalBrain` (neutral animals: hours, dens, hunting, fleeing, swimming),
   `CompanionBrain`, and their shared `Tactics`. The game feeds them the hour and nearby
   creatures through `Wild`.
 - `rpg.ts`: the character sheet (`Hero`: purse, bag, gear, skills, level, stats, hotbar, ME,
-  spells, boons, charges), item and skill definitions, `FISH`, `CHEST_CONTENTS`,
+  spells, potions in force, charges), item and skill definitions (`ITEMS` merged from `data/`),
   `SAVE_VERSION`.
-- `gear.ts`: gear magic (`Charm`, `Edge`), adding it up and describing it. `gear_items.ts`: the
-  range of weapons, armour and jewellery, merged into `ITEMS` ([player.md](player.md#magic-in-gear)).
+- `gear.ts`: gear magic (`Charm`, `Edge`), adding it up and describing it
+  ([player.md](player.md#magic-in-gear)).
 
 **Assets and drawing**
 - `assets.ts`: loads character sheets and JSON from `public/assets/characters/`; recolours
@@ -103,11 +103,12 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   one list of controls, also shown as the in-game help.
 
 **Systems** (each has its own doc)
-- `talk.ts` (conversations, `People` memory), `people/`, `schedule.ts`, `shop.ts`, `towns.ts`,
+- `talk.ts` (conversations, `People` memory), `people/`, `schedule.ts`, `shop.ts`,
   `gifts.ts`, `quests.ts`, `questmarks.ts`, `party.ts`, `journal.ts`, `almanac.ts`:
   [people.md](people.md), [quests.md](quests.md), [party.md](party.md), [player.md](player.md).
 - `magic.ts`: [magic.md](magic.md). `forage.ts`: [skills.md](skills.md).
-  `recipes.ts`, `dishes.ts`, `cooking.ts`: [cooking.md](cooking.md).
+  `recipes.ts`, `dishes.ts`, `cooking.ts`, `attributes.ts` (what an ingredient is: colour, kind,
+  habitat, hours, scarcity, edible): [cooking.md](cooking.md).
 
 **Tools** (`tools/`)
 - `maps.mjs`, `compile.html`, `compile.ts`: the map compiler (`npm run maps`), run in headless
@@ -116,6 +117,35 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `world_plan.py`, `world_build.py`: the island plan and the original map scaffolding.
 - `town_layout.py`: town layouts. `creatures.py`: creature placement from `maps/creatures.toml`.
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
+- `potstats.mjs`, `potstats.ts` (`npm run potstats`): how often a pot makes something, against
+  the targets the potion and food recipes are tuned to ([cooking.md](cooking.md)).
+
+## Game data
+
+Every list the game is balanced by is in `src/data/`, one file by type, apart from the rules
+that use it. Each file holds data only: it imports types from the modules, and values only from
+other `data/` files, so it loads before anything that reads it.
+
+- `creatures.ts`: `SHEETS`, `DEFS` (every creature, animal and townsperson), `DENS`.
+- `combat.ts`: `DAMAGE_KINDS`, `KIN` (families of creatures), `AILMENTS`.
+- `weapons.ts`: `WEAPONS` (how each kind of weapon is used) and every weapon item.
+  `armour.ts`, `jewellery.ts`: armour and shields, rings and neck-pieces. `gear_makers.ts`: the
+  colours and makers they are written with. `gear.ts`: all of it merged into `GEAR_ITEMS`.
+- `items.ts`: everyday items (arrows, bags, food and drink, quest things, trophies, tools, wood).
+  `carcass.ts`: meat and hides. `fish.ts`: `FISH` (where and when each bites) and the fish items.
+  `rpg.ts` merges these, the gear, forage goods, dishes and potions into `ITEMS`, in that order.
+- `forage.ts`: the foraged goods and their `HABITAT`. `plants.ts`: `PLANTS` (what each plant
+  gives) and `WOOD` (what can be cut). `plant_counts.ts`: written by `npm run maps`.
+- `ingredients.ts`: what `attributes.ts` cannot work out for an ingredient (colours, kinds,
+  poison, inedible, set scarcities, scarcity steps, fish and meat tags).
+- `potions.ts`: `POTION_BASES` and how each variant scales them. `potion_recipes.ts`: the
+  recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
+- `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
+  `shops.ts`: `SHOP_KINDS`. `chests.ts`: `CHEST_CONTENTS`.
+
+Not here: people and their shops and lines (`src/people/`, one file a person), maps
+(`maps/*.toml`), skills (`SKILLS` in `rpg.ts`, whose text is worked out from the rules there),
+and single tuning numbers that sit beside the rule they tune (`rpg.ts`, `trades.ts`, `ai.ts`).
 
 ## Loading
 
@@ -141,7 +171,7 @@ A kind's colour variants are recoloured once, in a worker, when its sheet is fir
 - `localStorage`: `odos.hero` (the character), `odos.chests` (chest contents by map and id,
   piles set down on each map, chests moved),
   `odos.people` (what people remember: opinions, flags, clock, journal, foraged plants, the
-  wild, horses, lore seed), prop states per map, and save slots `odos.save.<n>` (a snapshot of
+  wild, horses), prop states per map, and save slots `odos.save.<n>` (a snapshot of
   all of it plus map and position). Loading or a new game replaces the game in progress and its
   autosave.
 - Positions in saved records (a save's position, piles, chests moved, horses) are world metres,

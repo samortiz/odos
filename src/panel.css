@@ -143,6 +143,7 @@
 #tip .good { color: #8fdc78; }
 #tip .magic { color: #c4a8ff; }
 #tip .bad { color: #ff7a64; }
+#tip .attrs { color: #c8b898; }
 #tip .hint2 { margin-top: 4px; color: #6e5a49; font-size: 11px; }
 
 /* A narrow book: the sheet and the bag side by side, what is open beside them below. */

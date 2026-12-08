@@ -1,6 +1,6 @@
 // Mother Elgiva, beekeeper on Back Lane (int_hill_elgiva): her skeps stand behind the house. Her
 // daughter Sabine married Brand the mason in Ashford and took a skep with her; Elinor is her
-// granddaughter. Tells the lore of two virtues to a friend.
+// granddaughter. Tells two brewing hints to a friend.
 
 import type { PersonDef } from "../../talk";
 import type { Stop } from "../../schedule";
@@ -61,8 +61,8 @@ export const elgiva: PersonDef = {
       },
       sabine: { say: "My girl! She married a mason and went down to the mud. She took a skep with her. Is it thriving? Tell her to keep it out of the wind, and tell Elinor her grandmother has a hive with her name on it, when she comes.", options: [{ text: "Something else.", goto: "hub" }] },
       lore: {
-        say: "Bees know which flowers carry what. For quick feet, they fly to {nature:swiftness}. And for strength, the old men chew {hue:strength}. That's what my mother said, and her bees.",
-        do: { lore: [["swiftness", "nature"], ["strength", "hue"]] },
+        say: "Bees know which flowers carry what. White blossoms are for the frost-wise, they say: the bees go quiet on them in the cold. And the hedge bites back, like a bee: its leaves make a briar of you. That's what my mother said, and her bees.",
+        do: { lore: ["white_blossoms", "hedge_bites"] },
         options: [{ text: "Something else.", goto: "hub" }],
       },
     },

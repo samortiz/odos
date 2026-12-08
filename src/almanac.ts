@@ -3,31 +3,39 @@
 // quest view on a page of its own; a link from one to the other turns the book. Almanac has tabs
 // for People, Wildlife, Plants (those that can be foraged, once seen close to), Items and Gear
 // (arms and armour), each in groups (itemGroup), Skills, Spells and Food, which has tabs of its own: Foraged, Fish, Provisions (food and drink, and
-// dishes), Potions, Lore (how the kitchen goes, and the lore of the virtues people have told) and
+// dishes), Potions, Lore (how the kitchen goes, and the brewers' hints people have told) and
 // Recipes (every mix that made something, and written recipes). Each tab is a list
 // (searchable, grouped) and the chosen entry beside it. Names in an entry are links to their
 // own entries (a shop's wares, who sells a thing, who teaches a skill), with Back to return.
 
 import "./almanac.css";
 import type { SpriteSheet } from "./assets";
-import { AILMENTS, DAMAGE_KINDS, DEFS, type DamageKind, type SheetKey } from "./defs";
+import { type DamageKind, type SheetKey } from "./defs";
+import { AILMENTS, DAMAGE_KINDS } from "./data/combat";
+import { DEFS } from "./data/creatures";
 import { HINT_AT, type Reaction } from "./gifts";
 import { iconSvg } from "./icons";
-import { esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
+import { draughtText, esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
 import { type Journal, type PersonEntry, type Place, agoText, areaOf, placeText } from "./journal";
 import { PEOPLE, personFor } from "./people";
-import { QUESTS } from "./quests";
-import { FISH, HAUNT_TEXT, type Haunt, type Hero, whenText, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
-import {
-  MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOLS, SCHOOL_IDS, SPELLS, type School, type SpellId, cannotCast, meNeed, meRegen, schoolNeed, schoolsText,
-  spellNeeds, spellRank, spellSummary, spellSvg,
-} from "./magic";
+import { QUESTS } from "./data/quests";
+import { HAUNT_TEXT, type Haunt, type Hero, whenText, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
+import { FISH } from "./data/fish";
+import { MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOL_IDS, type School, type SpellId, cannotCast, meNeed, meRegen, schoolNeed, schoolsText, spellNeeds, spellRank, spellSummary, spellSvg } from "./magic";
+import { SCHOOLS, SPELLS } from "./data/spells";
 import { type Effect, type People, type PersonDef, opinionWord } from "./talk";
 import { hourOf } from "./daytime";
-import { DISHES, DISH_GROUPS, MADE_ITEMS, VIRTUES, VIRTUE_IDS, type Virtue, dishOf } from "./dishes";
-import { FORAGE_ITEMS, HABITAT, type Habitat, PLANTS, firstLevel } from "./forage";
-import { dishNeeds, dishTakes, isIngredient, loreOf, needIsItem, needWord, patternText, signPhrase, signsOf } from "./recipes";
-import { signsHtml } from "./cooking";
+import { DISH_GROUPS, MADE_ITEMS, dishOf } from "./dishes";
+import { DISHES } from "./data/dishes";
+import { FAMILIES, POTION_RECIPES, VARIANTS, potionId, potionOf, variantsOf } from "./potions";
+import { HINTS } from "./data/potion_recipes";
+import { POTION_BASES } from "./data/potions";
+import { type Habitat, firstLevel } from "./forage";
+import { FORAGE_ITEMS, HABITAT } from "./data/forage";
+import { PLANTS } from "./data/plants";
+import { KIND_NAMES, PLANT_KINDS, attributesOf } from "./attributes";
+import { dishNeeds, dishTakes, fills, isIngredient, keyText, needIsItem, needWord, patternText, potionRecipe, slotWord } from "./recipes";
+import { attrsHtml } from "./cooking";
 import type { RecipeEntry } from "./journal";
 import { worldToScreen } from "./iso";
 import { type QuestMark, marksFor, questPeople, worldPoint, worldSpot } from "./questmarks";
@@ -62,7 +70,7 @@ export interface AlmanacHost {
   people: People;
   /** Sheets to draw someone or something from (null while they load). */
   picture(kind: SheetKey, variant: string, person?: string): SpriteSheet[] | null;
-  /** A plant's picture (forage.ts, PLANTS: a landscape prop's name), as it stands unpicked:
+  /** A plant's picture (data/plants.ts, PLANTS: a landscape prop's name), as it stands unpicked:
    *  its atlas and the rectangle in it, or null if there is none. */
   plant(name: string): { image: HTMLImageElement; x: number; y: number; w: number; h: number } | null;
   /** Is this person travelling with the player? */
@@ -136,7 +144,7 @@ const coins = (copper: number) => `<span class="cn">${coinText(copper)}</span>`;
 /** A potion: a potion of a virtue, or any other flask (a healing potion, an antidote). */
 const isPotion = (id: string) => {
   const d = ITEMS[id];
-  return !!d && (!!d.boon || (sortOf(d) === "potion" && itemKind(d) === "provisions" && (!!d.cures || id.includes("potion"))));
+  return !!d && (!!d.draught || (sortOf(d) === "potion" && itemKind(d) === "provisions" && (!!d.cures || id.includes("potion"))));
 };
 /** Arms and armour: listed under Gear, not Items. */
 const isGear = (id: string) => !!ITEMS[id] && ["arms", "armour"].includes(itemKind(ITEMS[id]));
@@ -175,13 +183,14 @@ const itemIcon = (id: string) => {
 };
 /** A dish's need drawn: a fare or a group by a picture of the kind. */
 const NEED_ICON: Record<string, Parameters<typeof iconSvg>[0]> = {
-  meat: "meat", fish: "fish", root: "root", green: "herb", fruit: "berry", nut: "nut", grain: "grain", fungus: "mushroom",
-  sweet: "sap", bread: "bread", cheese: "cheese", eels: "eel", shellfish: "shell", sea_greens: "weed",
+  meat: "meat", game: "meat", fowl: "meat", farm: "meat", fish: "fish", small_fry: "fish", salt_fish: "fish", fresh_fish: "fish",
+  seafood: "shell", root: "root", leaves: "herb", herb: "herb", blossoms: "herb", petals: "herb", fruit: "berry", berry: "berry",
+  nut: "nut", grain: "grain", fungus: "mushroom", sweet: "sap", bread: "bread", cheese: "cheese", eels: "eel", sea_greens: "weed",
+  sap: "sap", bark: "nut",
 };
 const needIcon = (need: string) => (needIsItem(need) ? itemIcon(need) : iconSvg(NEED_ICON[need] ?? "pouch", "#b8a07a"));
-/** What a known recipe takes, in words for a list: a dish's pattern, a potion's ingredients. */
-const recipeParts = (key: string, r: RecipeEntry): string[] =>
-  key.startsWith("dish:") && r.result ? [patternText(r.result)] : r.items.map((i) => ITEMS[i]?.name ?? i);
+/** What a known recipe takes, in words for a list: its pattern. */
+const recipeParts = (key: string, r: RecipeEntry): string[] => [keyText(key, r.items)];
 
 export class Almanac {
   readonly root: HTMLElement;
@@ -535,34 +544,34 @@ export class Almanac {
         const recipesFor = (id: string) => Object.entries(j.recipes).filter(([, r]) => r.result === id);
         const group = (id: string) => {
           const d = ITEMS[id];
-          if (tab === "foraged") return FORAGE_GROUPS[sortOf(d)] ?? "Other";
-          if (tab === "potions") return d.boon ? VIRTUES[d.boon.virtue].name : "Cures and healing";
-          return d.dish ? "Dishes" : "Food and drink";
+          if (tab === "foraged") return forageGroup(id);
+          if (tab === "potions") return potionOf(id) ? POTION_BASES[potionOf(id)!.base].family : "Cures and healing";
+          return d.dish ? "Dishes" : attributesOf(id)?.kind === "meat" ? "Meat" : "Food and drink";
         };
-        const order = tab === "potions" ? ["Cures and healing", ...VIRTUE_IDS.map((v) => VIRTUES[v].name)]
-          : tab === "provisions" ? ["Dishes", "Food and drink"] : [...new Set(Object.values(FORAGE_GROUPS)), "Other"];
+        const order = tab === "potions" ? ["Cures and healing", ...FAMILIES]
+          : tab === "provisions" ? ["Dishes", "Meat", "Food and drink"] : [...FORAGE_GROUPS, "Other"];
         return [...ids].map((id) => {
           const d = ITEMS[id];
           const rs = recipesFor(id);
           const sub = esc(statSummary(d)) + (rs.length ? ` · <em>${rs.length} recipe${rs.length === 1 ? "" : "s"}</em>` : "");
           const parts = rs.flatMap(([k, r]) => recipeParts(k, r));
-          return { id: FOOD_ENTRY + id, group: group(id), name: d.name, sub, icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${parts.join(" ")}`.toLowerCase() };
-        }).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name));
+          // A potion sorts by its base, then weak to long, so a base's variants stay together.
+          const po = potionOf(id);
+          const sort = po ? `${POTION_BASES[po.base].name} ${VARIANTS.indexOf(po.variant)}` : d.name;
+          return { id: FOOD_ENTRY + id, group: group(id), name: d.name, sub, icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${parts.join(" ")}`.toLowerCase(), sort };
+        }).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.sort.localeCompare(b.sort)).map(({ sort: _, ...e }) => e);
       }
       case "lore": {
         const out: Entry[] = [{
           id: KITCHEN_ENTRY, group: "The kitchen", name: "Cooking and brewing", sub: "how it goes",
           icon: itemIcon("hunters_stew"), find: "cooking brewing kitchen pot",
         }];
-        for (const v of VIRTUE_IDS) {
-          const told = j.lore[v];
-          const brewed = Object.values(j.recipes).some((r) => r.result?.startsWith(`potion_${v}_`));
-          if (!told?.hue && !told?.nature && !brewed) continue;
-          const known = this.loreKnown(v).map(signPhrase);
+        for (const [id, h] of Object.entries(HINTS)) {
+          if (!j.lore[id]) continue;
+          const tint = POTION_BASES[h.about[0]]?.tint ?? "#d8c49a";
           out.push({
-            id: `v:${v}`, group: "Lore of the virtues", name: VIRTUES[v].name,
-            sub: known.length ? esc(known.join(" · ")) : `<em class="dim">nothing heard of it</em>`,
-            icon: `<span class="glyph" style="color:${VIRTUES[v].tint}">❖</span>`, find: `${VIRTUES[v].name} ${VIRTUES[v].potion} ${known.join(" ")}`.toLowerCase(),
+            id: `h:${id}`, group: "Brewers' hints", name: h.text.replace(/[:,.].*$/, ""), sub: esc(h.text),
+            icon: `<span class="glyph" style="color:${tint}">❖</span>`, find: `${h.text} ${h.about.map((b) => POTION_BASES[b]?.name ?? b).join(" ")}`.toLowerCase(),
           });
         }
         return out;
@@ -589,13 +598,6 @@ export class Almanac {
     }
   }
 
-  /** The signs the player has been told carry a virtue. */
-  private loreKnown(v: Virtue) {
-    const l = loreOf(this.host.people.seed)[v];
-    const told = this.journal.lore[v];
-    return [told?.hue ? l.hue : null, told?.nature ? l.nature : null].filter((x) => x !== null);
-  }
-
   /** How cooking and brewing go. */
   private kitchenHtml(): string {
     const j = this.journal;
@@ -606,20 +608,23 @@ export class Almanac {
       <p class="text">Anything gathered, caught or butchered goes in the pot, and bread and cheese too: two to four
         things at once (K, or Cooking in the panel). A mix that makes nothing is lost.</p>
       <h3>Cooking</h3>
-      <p>A dish wants the right fare: meat, fish, roots, greens, fruit, nuts, grain, mushrooms, something sweet.
-        Meat and roots make a stew; berries and nuts a pudding; grain alone, ground and baked, a loaf of bread. Many dishes
-        want one thing in particular as well: venison and grain make a pasty, a pike with bread and herbs is stuffed and baked.
-        Where two dishes could be made, the one that asks for something particular wins. A prime cut or a big fish makes
-        a prime dish, that does you more good. Poisons and things that are no food spoil the pot.
-        Cooks know ${dishes.length} dishes or more; your recipes show what each takes ("any meat, any root").</p>
+      <p>A dish wants the right kinds of thing: meat or fish (game, fowl, a sea fish, small fry...), roots, leaves,
+        herbs, fruit, berries, nuts, mushrooms, grain, something sweet. Meat and roots make a stew; berries and nuts a
+        pudding; grain alone, ground and baked, a loaf of bread. Many dishes want one thing in particular as well:
+        venison and grain make a pasty, a pike with bread and herbs is stuffed and baked. Where two dishes could be
+        made, the one that asks for something particular wins. A prime cut or a big fish makes a prime dish, that does
+        you more good. Poisons, things that are no food, and parts of beasts spoil the pot. Cooks know
+        ${dishes.length} dishes or more; your recipes show what each takes ("any meat, any root"). A meal does you good
+        for five to ten minutes; only the last one eaten counts.</p>
       <h3>Brewing</h3>
-      <p>A potion wants a virtue: ${VIRTUE_IDS.map((v) => `<span style="color:${VIRTUES[v].tint}">${esc(VIRTUES[v].name.toLowerCase())}</span>`).join(", ")}.
-        What carries each is plain to see, if you know what to look for: a colour, and one thing more (what sort of
-        thing it is, where it grows, or when it is gathered). Wise folk differ, and what holds in these parts may
-        not hold elsewhere. Enough of one virtue, outweighing the rest twice over, makes its potion; more of it
-        makes a stronger one. Rare things are stronger.</p>
-      <p class="dim">Ask about: people who brew, cook, dye or hunt know a little of it. What they tell you is kept
-        here, under the virtues.</p>`;
+      <p>Every potion has its recipes, the same everywhere: two to four things, each a thing by name, or anything of a
+        sort, a colour, a habitat, an hour or a scarcity ("anything red, any sap"). Meat, fish and the parts of beasts
+        go in only by name. Two things make a weak potion; three a stronger one, or a blend of two weak ones; four a
+        strong one, or a blend. Three or four things that fill no recipe make what the best of them would, the rest
+        lost in the brew. The scarcer the things in the pot, the stronger it may come out. Potions of different kinds
+        work together; the same kind again takes the place of the first.</p>
+      <p class="dim">Ask about: people who brew, cook, dye or hunt know a hint or two. What they tell you is kept
+        here.</p>`;
   }
 
   /** A dish or potion in the Kitchen: the thing itself (if come by), and every recipe known
@@ -635,14 +640,47 @@ export class Almanac {
          <div class="stats">${statLines(d).join("")}</div><p class="text">${esc(d.text)}</p>`;
     const recipes = keys.map((k, i) => this.recipeBody(k, keys.length > 1 ? i + 1 : 0)).join("");
     // Come by or not, who sells and buys it (itemHtml has it for one come by).
-    return head + recipes + (j.items[id] ? "" : this.tradeHtml(id)) + this.writtenHtml(id);
+    return head + recipes + this.potionHtml(id) + (j.items[id] ? "" : this.tradeHtml(id)) + this.writtenHtml(id);
+  }
+
+  /** A potion's page, after its own recipes: its family, every variant (seen or not, with your
+   *  recipes for each), and the hints heard that point to it. */
+  private potionHtml(id: string): string {
+    const p = potionOf(id);
+    if (!p) return "";
+    const j = this.journal;
+    const b = POTION_BASES[p.base];
+    const variants = variantsOf(p.base).map((v) => {
+      const item = potionId(p.base, v);
+      const own = Object.keys(j.recipes).filter((k) => k.startsWith("potion:") && j.recipes[k].result === item).length;
+      const seen = !!j.items[item] || own > 0;
+      const name = `${v.charAt(0).toUpperCase()}${v.slice(1)}`;
+      const link = item === id ? `<b>${name}</b>` : seen ? go("items", item, name) : `<span class="dim">${name}</span>`;
+      return `<li class="it">${itemIcon(item)}${link} <span class="dim">· ${esc(draughtText(ITEMS[item]))}${own ? ` · ${own} recipe${own === 1 ? "" : "s"}` : seen ? "" : " · not seen"}</span></li>`;
+    }).join("");
+    const hints = Object.entries(HINTS).filter(([h, x]) => j.lore[h] && x.about.includes(p.base))
+      .map(([h, x]) => `<li>${go("lore", `h:${h}`, x.text)}</li>`).join("");
+    return `<h3>${esc(b.name)} · ${esc(b.family)}</h3><ul>${variants}</ul>${hints ? `<h3>Hints you have heard</h3><ul>${hints}</ul>` : ""}`;
   }
 
   /** What a recipe takes, a line each: a potion's ingredients with their signs; a dish's needs
    *  (a thing by name with its signs, else the kind: "Any meat ×2"), and what it was last made with. */
   private recipeItemsHtml(key: string, r: RecipeEntry): string {
     const thing = (i: string) => `<li class="it">${itemIcon(i)}${ITEMS[i] ? go("items", i, ITEMS[i].name) : esc(i)}
-      <span class="dim">· ${signsHtml(this.host.people, i)}</span></li>`;
+      <span class="dim">· ${attrsHtml(i)}</span></li>`;
+    const last = r.made && r.items.length ? `<p class="dim">Last made with ${esc(r.items.map((i) => ITEMS[i]?.name ?? i).join(", "))}.</p>` : "";
+    if (key.startsWith("potion:")) {
+      const p = potionRecipe(key.slice(7));
+      if (!p) return "";
+      // Each slot: a thing by name, or the attribute and the things known that have it.
+      const slots = p.needs.map((s) => {
+        if (!s.includes(":")) return thing(s);
+        const known = Object.keys(this.journal.items).filter((i) => ITEMS[i] && fills(i, s)).sort((x, y) => ITEMS[x].name.localeCompare(ITEMS[y].name));
+        return `<li class="it">${iconSvg("pouch", "#b8a07a")}${esc(slotWord(s).replace(/^./, (c) => c.toUpperCase()))}${known.length
+          ? ` <span class="dim">· ${esc(known.slice(0, 8).map((i) => ITEMS[i].name).join(", "))}${known.length > 8 ? "…" : ""}</span>` : ""}</li>`;
+      }).join("");
+      return `${slots}</ul>${last}<ul>`;
+    }
     if (!key.startsWith("dish:") || !r.result) return r.items.map(thing).join("");
     const d = DISHES[r.result];
     const needs = dishNeeds(r.result).map(({ need, n }) => needIsItem(need) ? thing(need).replace("</li>", n > 1 ? ` ×${n}</li>` : "</li>")
@@ -652,7 +690,6 @@ export class Almanac {
     const more = (d?.least ?? 0) - total;
     const rules = [more > 0 ? `${more === 1 ? "One more thing" : `${more} more things`}${d?.only ? "" : " of any kind"}` : "",
       d?.only ? patternText(r.result).split(" · ")[1]?.replace(/^./, (c) => c.toUpperCase()) ?? "" : ""].filter(Boolean);
-    const last = r.made && r.items.length ? `<p class="dim">Last made with ${esc(r.items.map((i) => ITEMS[i]?.name ?? i).join(", "))}.</p>` : "";
     return `${needs}${rules.map((t) => `<li class="dim">${esc(t)}</li>`).join("")}</ul>${last}<ul>`;
   }
 
@@ -690,25 +727,26 @@ export class Almanac {
     return written.map((id) => `<h3>Its written recipe</h3><ul><li class="it">${itemIcon(id)}${go("items", id, ITEMS[id].name)}</li></ul>${this.tradeHtml(id)}`).join("");
   }
 
-  private virtueHtml(v: Virtue): string {
+  /** A brewer's hint: who told it, and the potions it points toward, with your recipes for
+   *  them. */
+  private hintHtml(id: string): string {
     const j = this.journal;
-    const def = VIRTUES[v];
-    const l = loreOf(this.host.people.seed)[v];
-    const told = j.lore[v] ?? {};
-    const by = (pid: string) => (j.people[pid] ? go("people", pid, j.people[pid].name) : esc(pid));
-    const heard = (["hue", "nature"] as const).filter((h) => told[h]).map((h) =>
-      `<li>${esc(signPhrase(l[h]))} <span class="dim">— ${by(told[h]!)}</span></li>`).join("");
-    const signs = this.loreKnown(v);
-    const carry = Object.keys(j.items).filter((id) => ITEMS[id] && isIngredient(id) && signs.some((s) => signsOf(id).includes(s)))
-      .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
-    const potions = Object.entries(j.recipes).filter(([, r]) => r.result?.startsWith(`potion_${v}_`));
-    return `<div class="dhead"><div class="bigicon"><span class="glyph" style="color:${def.tint}">❖</span></div><div class="title"><b>${esc(def.name)}</b>
-        <small>Its potion: ${esc(def.potion)}</small></div></div>
-      <p>${esc(def.does(def.power[2], def.secs[2]))} (a plain potion; a thin one less, a strong one more).</p>
-      <h3>What you have heard carries it</h3>${heard ? `<ul>${heard}</ul>` : `<p class="dim">Nobody has told you.</p>`}
-      ${!told.hue || !told.nature ? `<p class="dim">${heard ? "There is more to it than that, by the sound of it." : ""} A colour, and one other sign.</p>` : ""}
-      ${carry.length ? `<h3>Things you know of that have it</h3><ul>${carry.map((id) => `<li class="it">${itemIcon(id)}${go("items", id, ITEMS[id].name)}</li>`).join("")}</ul>` : ""}
-      ${potions.length ? `<h3>Your recipes for it</h3><ul>${potions.map(([, r]) => `<li class="it">${itemIcon(r.result!)}${go("items", r.result!, ITEMS[r.result!].name)}</li>`).join("")}</ul>` : ""}`;
+    const h = HINTS[id];
+    if (!h) return "";
+    const who = j.lore[id];
+    const by = who && j.people[who] ? go("people", who, j.people[who].name) : who === "almanac" ? "the almanac" : esc(who ?? "");
+    const potions = h.about.map((b) => {
+      const mine = Object.entries(j.recipes).filter(([k, r]) => k.startsWith("potion:") && r.result && potionOf(r.result)?.base === b);
+      const known = mine.map(([k]) => keyText(k)).join("; ");
+      const name = POTION_BASES[b].name;
+      const any = POTION_RECIPES.find((r) => r.makes === b);
+      const item = any ? `potion_${b}_${any.variant}` : "";
+      return `<li class="it">${itemIcon(item)}${j.items[item] ? go("items", item, name) : esc(name)}${known ? ` <span class="dim">· your recipes: ${esc(known)}</span>` : ""}</li>`;
+    }).join("");
+    return `<div class="dhead"><div class="bigicon"><span class="glyph" style="color:${POTION_BASES[h.about[0]]?.tint ?? "#d8c49a"}">❖</span></div><div class="title"><b>A brewer's hint</b>
+        <small>told by ${by}</small></div></div>
+      <p class="text">"${esc(h.text)}"</p>
+      ${potions ? `<h3>It points toward</h3><ul>${potions}</ul>` : ""}`;
   }
 
   // ------------------------------------------------------------ entries
@@ -727,7 +765,7 @@ export class Almanac {
       case "foraged": case "provisions": case "potions": case "lore": case "recipes":
         return id === KITCHEN_ENTRY ? this.kitchenHtml()
           : id.startsWith(FOOD_ENTRY) ? (id.slice(FOOD_ENTRY.length) in MADE_ITEMS ? this.foodHtml(id.slice(FOOD_ENTRY.length)) : this.itemHtml(id.slice(FOOD_ENTRY.length)))
-          : id.startsWith("v:") ? this.virtueHtml(id.slice(2) as Virtue) : this.recipeHtml(id.slice(2));
+          : id.startsWith("h:") ? this.hintHtml(id.slice(2)) : this.recipeHtml(id.slice(2));
     }
   }
 
@@ -1097,7 +1135,7 @@ export class Almanac {
     if (heard.length) {
       out.push(`<h3>What folk have said</h3>${heard.map((h) => `<p class="quote">“${esc(h.text)}” <span class="dim">— ${go("people", h.person, h.name)}</span></p>`).join("")}`);
     }
-    if (isIngredient(id)) out.push(`<h3>For the pot</h3><p>${signsHtml(this.host.people, id)}</p>`);
+    if (isIngredient(id)) out.push(`<h3>For the pot</h3><p>${attrsHtml(id)}</p>`);
     out.push(this.tradeHtml(id));
     return out.join("");
   }
@@ -1126,10 +1164,12 @@ export class Almanac {
     if (hotbarItem(id) && !bare) out.push(this.hotbarHtml({ kind: "item", id }));
     // A foraged thing: the plants it came from (or, before any, the plants it is had from).
     if (id in FORAGE_ITEMS) out.push(this.plantsHtml(id));
-    // For the pot: its signs, and the mixes it has gone into.
+    // For the pot: what it is, and the recipes known it goes into.
     if (isIngredient(id)) {
-      out.push(`<h3>For the pot</h3><p>${signsHtml(this.host.people, id)}</p>`);
-      const used = Object.entries(j.recipes).filter(([k, r]) => r.result && ITEMS[r.result] && (k.startsWith("dish:") ? dishTakes(r.result, id) : r.items.includes(id)));
+      out.push(`<h3>For the pot</h3><p>${attrsHtml(id)}</p>`);
+      const takes = (k: string, r: RecipeEntry) => k.startsWith("dish:") ? dishTakes(r.result!, id)
+        : k.startsWith("potion:") ? !!potionRecipe(k.slice(7))?.needs.some((sl) => fills(id, sl)) : r.items.includes(id);
+      const used = Object.entries(j.recipes).filter(([k, r]) => r.result && ITEMS[r.result] && takes(k, r));
       if (used.length) {
         out.push(`<ul>${used.map(([, r]) => `<li class="it">${itemIcon(r.result!)}${go("items", r.result!, ITEMS[r.result!].name)}</li>`).join("")}</ul>`);
       }
@@ -1608,7 +1648,7 @@ const EMPTY: Record<Tab, string> = {
 
 /** The Plants tab's groups, by where a plant's goods are found (forage.ts, HABITAT). */
 const PLANT_GROUPS: Record<Habitat, string> = {
-  wayside: "Meadow and wayside", water: "Water's edge and shore", hedge: "Shrubs", tree: "Trees", deadwood: "Dead wood",
+  wayside: "Wayside", field: "Fields and meadows", water: "Water's edge and shore", hedge: "Shrubs", tree: "Trees", deadwood: "Dead wood",
 };
 const GROUP_ORDER = Object.values(PLANT_GROUPS);
 const plantHabitat = (name: string): Habitat => HABITAT[PLANTS[name]?.parts[0]?.item] ?? "wayside";
@@ -1617,7 +1657,7 @@ const PLANT_REACH = 30;
 
 /** The Gear tab's groups, in order, and the Items tab's (itemGroup). */
 const GEAR_GROUPS = ["Weapons", "Shields", "Tools", "Head", "Body", "Hands", "Legs", "Feet", "Rings", "Neck", "Other gear"];
-const ITEM_GROUPS = ["For quests", "Scrolls", "Tools and bait", "Treasure", "Hides and pelts", "Trophies and parts", "Wood and stone", "Other goods"];
+const ITEM_GROUPS = ["For quests", "Scrolls", "Tools and bait", "Treasure", "Animal parts", "Hides and pelts", "Trophies", "Wood and stone", "Other goods"];
 /** The group an item is listed under in the Items or Gear tab. */
 function itemGroup(id: string): string {
   const d = ITEMS[id];
@@ -1630,17 +1670,19 @@ function itemGroup(id: string): string {
   if (d.spell) return "Scrolls";
   if (d.tool || d.bait) return "Tools and bait";
   const sort = sortOf(d);
+  if (attributesOf(id)?.kind === "parts") return "Animal parts";
   if (sort === "hide") return "Hides and pelts";
   if (d.value >= 100 || ["ring", "amulet", "horn"].includes(sort)) return "Treasure";
   if (sort === "log" || /stone|block/.test(id)) return "Wood and stone";
-  if (sort === "pouch" || sort === "meat") return "Trophies and parts";
+  if (sort === "pouch" || sort === "meat") return "Trophies";
   return "Other goods";
 }
 
-/** Foraged goods' groups in the Foraged tab, by icon. */
-const FORAGE_GROUPS: Record<string, string> = {
-  herb: "Leaves and herbs", flower: "Flowers", berry: "Berries and fruit", nut: "Nuts and seeds", mushroom: "Mushrooms", root: "Roots",
-  bark: "Bark", sap: "Sap",
+/** Foraged goods' groups in the Foraged tab, in order: by kind (attributes.ts). */
+const FORAGE_GROUPS: string[] = PLANT_KINDS.concat("seafood").map((k) => KIND_NAMES[k].many);
+const forageGroup = (id: string): string => {
+  const k = attributesOf(id)?.kind;
+  return k ? KIND_NAMES[k].many : "Other";
 };
 
 /** A person's definition: one of the people, or a nameless townsperson of their kind. */

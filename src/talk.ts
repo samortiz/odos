@@ -15,12 +15,14 @@ import type { ShopDef } from "./shop";
 import { Journal, type JournalData } from "./journal";
 import { START_HOUR, hourOf, wakeClock } from "./daytime";
 import type { Stop } from "./schedule";
-import { QUESTS, type QuestState } from "./quests";
-import { DEFS } from "./defs";
+import { type QuestState } from "./quests";
+import { QUESTS } from "./data/quests";
+import { DEFS } from "./data/creatures";
 import { ITEMS, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText } from "./rpg";
-import { SPELLS, type SpellId } from "./magic";
-import { VIRTUES, VIRTUE_IDS, type Virtue } from "./dishes";
-import { lorePhrase, teachRecipe, teachable } from "./recipes";
+import { type SpellId } from "./magic";
+import { SPELLS } from "./data/spells";
+import { HINTS } from "./data/potion_recipes";
+import { teachRecipe, teachable } from "./recipes";
 
 // ------------------------------------------------------------------ the graph
 
@@ -66,8 +68,8 @@ export interface Cond {
   questReady?: string;
   /** This person is in the player's party (true) or not (false). */
   party?: boolean;
-  /** The player knows a recipe that makes this (true) or not (false): "potion_fire",
-   *  "hunters_stew" (recipes.ts); a potion of any strength counts. */
+  /** The player knows a recipe that makes this (true) or not (false): "potion_embers",
+   *  "hunters_stew" (recipes.ts); any recipe for a potion, at any strength, counts. */
   recipe?: [what: string, known: boolean];
   /** The player knows a skill (true) or not (false); trades start unknown until taught. */
   knows?: [skill: SkillId, known: boolean];
@@ -120,12 +122,12 @@ export interface Effect {
   boost?: [skill: SkillId, level: number];
   /** Writes a spell into the player's book (magic.ts). */
   spell?: SpellId;
-  /** Teaches a recipe (recipes.ts): a potion of a virtue ("potion_fire") or a dish
-   *  ("hunters_stew"). The mix is this world's, drawn from the game's seed. */
+  /** Teaches a recipe (recipes.ts): a potion ("potion_embers": its simplest recipe) or a dish
+   *  ("hunters_stew"). */
   recipe?: string;
-  /** Tells what carries a virtue: its colour ("hue") or its other sign ("nature"), written into
-   *  the almanac. Say it in the line with {hue:<virtue>} or {nature:<virtue>}. */
-  lore?: [virtue: Virtue, half: "hue" | "nature"] | [virtue: Virtue, half: "hue" | "nature"][];
+  /** Tells a hint about brewing (potions.ts HINTS, by id), written into the almanac. Say it in
+   *  the line in the speaker's own words. */
+  lore?: string | string[];
   /** Tells what someone (`who`, a person id; the speaker if left out) makes of things as
    *  gifts: item ids or "@groups" (gifts.ts). Kept in the almanac under that person. */
   tastes?: { who?: string } & Partial<Record<Reaction, GiftMatch[]>>;
@@ -314,9 +316,6 @@ export class People {
   /** Plants gathered (forage.ts), by map and the plant's prop index: the clock when it has
    *  grown back (a small plant) or bears again (a picked-over shrub or tree). */
   foraged: Record<string, Record<number, number>> = {};
-  /** The world's seed: which signs carry which virtues, and the mixes people teach
-   *  (recipes.ts). Drawn afresh for every new game. */
-  seed = Math.floor(Math.random() * 0x100000000) >>> 0;
   /** A bed let to the player ("<map>/<place id>"), and the clock it is theirs until (the
    *  morning after it was paid for). */
   lodging: { bed: string; until: number } | null = null;
@@ -357,7 +356,6 @@ export class People {
     p.journal = Journal.from(saved.journal);
     if (typeof saved.clock === "number" && Number.isFinite(saved.clock)) p.clock = saved.clock;
     p.foraged = saved.foraged ?? {};
-    if (typeof saved.seed === "number") p.seed = saved.seed >>> 0;
     p.lodging = saved.lodging ?? null;
     p.wild = saved.wild ?? {};
     p.horses = saved.horses ?? {};
@@ -375,7 +373,6 @@ export class People {
       journal: this.journal.toJSON() as JournalData | undefined,
       clock: this.clock as number | undefined,
       foraged: this.foraged as Record<string, Record<number, number>> | undefined,
-      seed: this.seed as number | undefined,
       lodging: this.lodging as { bed: string; until: number } | null | undefined,
       wild: this.wild as Record<string, Record<string, WildState>> | undefined,
       horses: this.horses as Record<string, HorseState> | undefined,
@@ -776,8 +773,8 @@ export class Talk {
       this.host.note({ text: "A bed for the night", color: "#ecd27a" });
     }
     if (e.recipe) {
-      const r = teachRecipe(p.seed, e.recipe);
-      if (r && p.journal.taught(r.mode, r.items, r.result, this.id)) this.host.note({ text: `Recipe: ${ITEMS[r.result].name}`, color: "#ecd27a", big: true });
+      const r = teachRecipe(e.recipe);
+      if (r && p.journal.taught(r, this.id)) this.host.note({ text: `Recipe: ${ITEMS[r.result].name}`, color: "#ecd27a", big: true });
     }
     if (e.tastes) {
       const who = e.tastes.who ?? this.id;
@@ -785,8 +782,7 @@ export class Talk {
         .map((r) => p.journal.heardTaste(who, r, e.tastes![r] ?? [], this.id)).some(Boolean);
       if (news) this.host.note({ text: `Noted in the almanac: what ${p.journal.people[who]?.name ?? "they"} like${p.journal.people[who] ? "s" : ""}`, color: "#a9c77a" });
     }
-    const heard = new Set(loreList(e.lore).filter(([v, half]) => p.journal.heardLore(v, half, this.id)).map(([v]) => v));
-    for (const v of heard) this.host.note({ text: `Lore of ${VIRTUES[v].name}`, color: VIRTUES[v].tint });
+    if (loreList(e.lore).filter((h) => p.journal.heardBrewHint(h, this.id)).length) this.host.note({ text: "Noted in the almanac: a brewer's hint", color: "#b98aff" });
     if (e.quest) {
       const note = p.setQuest(...e.quest);
       if (note) this.host.note(note);
@@ -849,19 +845,17 @@ export class Talk {
       if (key === "count" && arg) return String(count(this.host.hero, arg));
       if (key === "coins") return coinText(this.host.hero.coins);
       if (key === "owed") return coinText(this.host.party.owed(this.id));
-      if ((key === "hue" || key === "nature") && VIRTUE_IDS.includes(arg as Virtue)) return lorePhrase(this.host.people.seed, arg as Virtue, key);
       return all;
     });
   }
 }
 
-/** The `lore` effect as a list of halves told. */
-function loreList(l: Effect["lore"]): [Virtue, "hue" | "nature"][] {
-  if (!l) return [];
-  return (typeof l[0] === "string" ? [l] : l) as [Virtue, "hue" | "nature"][];
+/** The `lore` effect as a list of hints told. */
+function loreList(l: Effect["lore"]): string[] {
+  return l === undefined ? [] : typeof l === "string" ? [l] : l;
 }
 
-/** The player knows a recipe that makes this: a dish, or a potion of a virtue at any strength. */
+/** The player knows a recipe that makes this: a dish, or a potion at any strength. */
 export function knowsRecipe(p: People, what: string): boolean {
   return Object.values(p.journal.recipes).some((r) => r.result && (r.result === what || r.result.startsWith(`${what}_`)));
 }
@@ -906,7 +900,7 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
     if (e?.boost && !SKILLS[e.boost[0]]) errs.push(`${id} ${where}: gives a lesson in unknown skill ${e.boost[0]}`);
     if (e?.spell && !SPELLS[e.spell]) errs.push(`${id} ${where}: teaches unknown spell ${e.spell}`);
     if (e?.recipe && !teachable(e.recipe)) errs.push(`${id} ${where}: teaches unknown recipe ${e.recipe}`);
-    for (const [v, half] of loreList(e?.lore)) if (!VIRTUES[v] || (half !== "hue" && half !== "nature")) errs.push(`${id} ${where}: unknown lore ${v}/${half}`);
+    for (const h of loreList(e?.lore)) if (!HINTS[h]) errs.push(`${id} ${where}: unknown hint ${h}`);
     if (typeof e?.join === "string" && !QUESTS[e.join]) errs.push(`${id} ${where}: joins for unknown quest ${e.join}`);
     for (const q of [e?.give, e?.take]) if (q !== undefined && !ITEMS[itemQty(q)[0]]) errs.push(`${id} ${where}: unknown item ${itemQty(q)[0]}`);
   };
@@ -918,9 +912,7 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
     effect(n, node.do);
     for (const l of Array.isArray(node.say) ? node.say : [node.say]) {
       if (typeof l !== "string") cond(n, l.if);
-      for (const [, key, arg] of (typeof l === "string" ? l : l.text).matchAll(/\{(hue|nature):(\w+)\}/g)) {
-        if (!VIRTUES[arg as Virtue]) errs.push(`${id} ${n}: {${key}:${arg}}: no virtue ${arg}`);
-      }
+      for (const [m] of (typeof l === "string" ? l : l.text).matchAll(/\{(hue|nature):(\w+)\}/g)) errs.push(`${id} ${n}: ${m}: brewing lore is said in words now (the lore effect)`);
     }
     node.options?.forEach((o, i) => {
       const where = `${n}[${i}]`;

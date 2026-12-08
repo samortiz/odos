@@ -24,7 +24,7 @@ export const wulfrun: PersonDef = {
     say: ["Hillcrest wool, the best on the island. Warm, and it'll turn a little rain."],
     sells: [{ item: "sheepskin", price: 5 }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "wool_hose" }, { item: "madder_hose" }, { item: "leather_gloves" },
       { item: "pale_turnshoes" }, { item: "riding_boots" }, { item: "padded_gambeson", opinion: 10 }, { item: "travellers_pack", opinion: 10 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "fur_lined_boots" }, { item: "foresters_tunic" }, { item: "woollen_hood" }, { item: "huntsmans_boots" },
       { item: "owl_feather_hood", opinion: 15 }, { item: "torc_of_the_hearth", opinion: 20 }],
     markup: 0.9,

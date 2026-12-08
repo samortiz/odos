@@ -12,9 +12,9 @@
 // A spot in an interior is marked at its building's door in the country outside. Standing
 // offers (a bounty) have no marks: they are wanted anywhere.
 
-import { DEFS } from "./defs";
+import { DEFS } from "./data/creatures";
 import { PEOPLE } from "./people";
-import { QUESTS } from "./quests";
+import { QUESTS } from "./data/quests";
 import { type MapPlaces, placeOf, stopNow } from "./schedule";
 import type { Cond, People, PersonDef } from "./talk";
 import { type Hero, ITEMS } from "./rpg";

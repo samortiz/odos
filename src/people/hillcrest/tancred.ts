@@ -23,7 +23,7 @@ export const tancred: PersonDef = {
     sells: [{ item: "leather_helm" }, { item: "leather_jerkin" }, { item: "kettle_hat" }, { item: "mail_coif" }, { item: "rusted_hauberk" }, { item: "painted_round_shield" },
       { item: "mail_gauntlets", opinion: 15 }, { item: "mail_shirt", opinion: 25 }, { item: "plate_vambraces", opinion: 30 }, { item: "plate_greaves", opinion: 40 },
       { item: "lacquered_cuirass", opinion: 40 }, { item: "breastplate", opinion: 55 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "bronze_helm" }, { item: "spangenhelm" }, { item: "bronze_vambraces" }, { item: "bronze_greaves" }, { item: "brigandine" },
       { item: "hide_shield" }, { item: "iron_buckler" }, { item: "smiths_gauntlets" }, { item: "mountain_boots", opinion: 15 },
       { item: "miners_kettle_hat", opinion: 15 }, { item: "collar_of_iron", opinion: 25 }, { item: "greaves_of_the_stag", opinion: 35 },

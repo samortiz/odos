@@ -4,7 +4,7 @@
 // long ago, and won't say why he left.
 
 import type { PersonDef } from "../../talk";
-import { FORAGE_ITEMS } from "../../forage";
+import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, DRAUGHTS } from "../trade";
 
 export const elfric: PersonDef = {
@@ -26,9 +26,11 @@ export const elfric: PersonDef = {
     say: [{ if: { opinion: 30 }, text: "For you, the good stock. Don't tell Ebba." }, "Potions, cures and receipts. Everything labelled. Nothing that'll kill you, if you read the labels."],
     sells: [
       { item: "healing_potion" }, { item: "strong_healing_potion", opinion: 20 }, { item: "antidote" }, { item: "linen_bandage" },
-      { item: "potion_vigour_1" }, { item: "potion_warding_1" }, { item: "potion_swiftness_1" }, { item: "potion_mind_1" },
-      { item: "potion_vigour_2", opinion: 20 }, { item: "potion_warding_2", opinion: 20 },
-      { item: "recipe_potion_vigour" }, { item: "recipe_potion_warding", opinion: 10 }, { item: "recipe_potion_swiftness", opinion: 20 },
+      { item: "potion_vigour_weak" }, { item: "potion_oak_skin_weak" }, { item: "potion_hare_weak" }, { item: "potion_clear_mind_weak" },
+      { item: "potion_mending_weak" }, { item: "potion_stanching_weak" }, { item: "potion_soothing_weak" }, { item: "potion_mire_ward_weak" },
+      { item: "potion_vigour_regular", opinion: 20 }, { item: "potion_oak_skin_regular", opinion: 20 }, { item: "potion_mending_regular", opinion: 20 },
+      { item: "recipe_potion_vigour" }, { item: "recipe_potion_mending" }, { item: "recipe_potion_stanching" },
+      { item: "recipe_potion_oak_skin", opinion: 10 }, { item: "recipe_potion_hare", opinion: 20 }, { item: "recipe_potion_mire_ward", opinion: 20 },
     ],
     buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "troll_tooth", "scorpion_venom", "spider_silk"], 0.6), ...buys(DRAUGHTS, 0.6)],
   },
@@ -72,7 +74,8 @@ export const elfric: PersonDef = {
         options: [{ text: "Thank you, Elfric.", goto: "hub" }],
       },
       brewing: {
-        say: "Everything that grows carries something of a virtue: you can tell by its colour, by its nature. A brewer learns which, and puts the right three or four in the pot. My receipts give you a mix that works. The rest you learn by trying, and some of the trying hurts.",
+        say: "Everything that grows has its uses: its colour, its sort, where it grows, when it's picked. A brewer learns which go together, and puts the right two or three or four in the pot. The scarcer the things in it, the stronger it comes out. My receipts give you a mix that works. The rest you learn by trying, and some of the trying hurts.",
+        do: { lore: "scarce_stronger" },
         options: [{ text: "Something else.", goto: "hub" }],
       },
       ebba: {

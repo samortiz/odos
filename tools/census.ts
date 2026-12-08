@@ -1,12 +1,13 @@
-// The census of the towns (src/towns.ts), run by the map compiler once every map is built: for
+// The census of the towns (src/data/towns.ts), run by the map compiler once every map is built: for
 // each town whose census is on, every house has an interior, every bed there has a sleeper
 // (or is let to travellers), every resident of an interior sleeps there, and the shops its
 // people keep cover what the town needs. Towns with the census off get a one-line report.
 
 import type { Landscape } from "../src/landscape";
 import { PEOPLE } from "../src/people";
-import { SHOP_KINDS, type ShopKind } from "../src/shop";
-import { TOWNS, TOWN_WARES } from "../src/towns";
+import { type ShopKind } from "../src/shop";
+import { SHOP_KINDS } from "../src/data/shops";
+import { TOWNS, TOWN_WARES } from "../src/data/towns";
 import { stopsOf } from "../src/schedule";
 
 /** The bed asset (interiors). */

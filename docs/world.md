@@ -45,7 +45,7 @@ The market town at the Wend ford, north-east along the Old Road (`maps/ashford.t
   cures, potion recipes; buys herbs and odd things), Godwin the armourer, Sigeric the weaponsmith
   (bows from Hillcrest), Hamo the butcher (buys meat and hides). Gytha the fishwife on the lake road.
 - **Folk**: Ealdred the mayor (moot hall), Wulfstan the toll-keeper, Oswy the carter, Hilda the
-  spinner (Hedda's sister), Brand the mason, Cola the shepherd, old Ebba (lore of two virtues), Leof
+  spinner (Hedda's sister), Brand the mason, Cola the shepherd, old Ebba (two brewing hints), Leof
   the eel-catcher, Ordric the thatcher, Dunstan the old soldier (Wystan's comrade), Hereward the
   boatman, and families.
 - **Quests**: Wulfstan's brigands on the Old Road, Cola's wolves at the fold, Elfric's wisp-light,
@@ -63,8 +63,8 @@ The wool town on the downs at the end of the Hill Road, north of Ashford (`maps/
   plate, for friends), Wulfrun the clothier (buys fleece), Gisela the apothecary, Roger the butcher.
   Bennet's bakery by the square; Ailward the bowyer on Back Lane (buys yew).
 - **Folk**: Ranulf the mayor, Captain Edric and Lambert of the watch (watchtower on the crest),
-  Cuthred the drover, Mother Elgiva the beekeeper (Sabine of Ashford's mother; lore of swiftness and
-  strength), Leofwine the shepherd, Merewyn the dairywoman, Wybert the forester (rides Hollin Wood),
+  Cuthred the drover, Mother Elgiva the beekeeper (Sabine of Ashford's mother; brewing
+  hints from her bees), Leofwine the shepherd, Merewyn the dairywoman, Wybert the forester (rides Hollin Wood),
   old Tilda, Gamel the hedger, and families.
 - **Quests**: Rowena's brigands on the Hill Road, Wybert's wolves of Hollin Wood, Ailward's yew, and
   into hard country: Leofwine's hobgoblins on the north downs, Gisela's brood mother's eye (deep
@@ -89,7 +89,7 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
   Bartholomew the armourer (Osric's old master).
 - **Back Lane and Mill Lane**: Herbert the butcher, Drogo the tanner, Ermengarde the
   barber-surgeon, Hamon the bowyer (Ailward's brother; the war bow), Godgifu the herbalist (Mother
-  Gode's granddaughter; lore of fire), Wace the lamplighter, Margery the washerwoman, Hubert the
+  Gode's granddaughter; her grandmother's brewing hints), Wace the lamplighter, Margery the washerwoman, Hubert the
   carpenter, Ansel the miller, Warin the rope-maker, Muriel the seamstress.
 - **Quests** (the hardest): Aethelstan's "Open the Pass" (the troll under the Pass's bridge, then
   the goblin warren's chief; level 6; sets `pass_open`), Wymar's wyvern on the Crowns (5),

@@ -6,12 +6,10 @@ import { PIXELS_PER_METER, facingVector, worldToScreen, type Vec2 } from "./iso"
 import { treeHitAt } from "./landscape";
 import { type Prop, setState, yawOffset } from "./props";
 import { Region } from "./world";
-import {
-  CHOP_TIME, DRESS_TIME, FISH_EMPTY, FISH_FORGET, FISH_PRESSURE, FISH_REACH, FISH_STOCK, FISH_WAIT, type FishingSpot, HAUNT_TEXT, LATE_LAND, strikeWindow, ITEMS, type SkillId, TREE_LOADS, WOOD, bigChance, biteScale, castReach, fishLand, hideChance, meatShare, pickFish, primeChance, timberChance, workScale, yewChance,
-} from "./rpg";
-import {
-  FORAGE_TIME, PLANTS, type PlantDef, SMALL_REGROW, firstLevel, forageDouble, forageSpoil, partXp, pickPart, plantLoads, plantRegrow,
-} from "./forage";
+import { CHOP_TIME, DRESS_TIME, FISH_EMPTY, FISH_FORGET, FISH_PRESSURE, FISH_REACH, FISH_STOCK, FISH_WAIT, type FishingSpot, HAUNT_TEXT, LATE_LAND, strikeWindow, ITEMS, type SkillId, TREE_LOADS, bigChance, biteScale, castReach, fishLand, hideChance, meatShare, pickFish, primeChance, timberChance, workScale, yewChance } from "./rpg";
+import { WOOD } from "./data/plants";
+import { FORAGE_TIME, type PlantDef, SMALL_REGROW, firstLevel, forageDouble, forageSpoil, partXp, pickPart, plantLoads, plantRegrow } from "./forage";
+import { PLANTS } from "./data/plants";
 import { DAY_SECONDS, hourOf } from "./daytime";
 import { type Fish, type Game, PICKED, SMOKE_UP } from "./game";
 

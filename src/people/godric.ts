@@ -1,8 +1,8 @@
 // Godric, a woodcutter, Osric the smith's brother. Fells at the edge of the clearing in
 // Greystone Pines (vale_02) from dawn to dusk, and lives in the hut there (int_godric). At
 // work he sells a felling axe and teaches woodcutting (the Woodcutting trade, level 1), and
-// buys firewood, timber and yew. Knows a woodsman's lore of strength and of shadow (the lore of
-// the virtues).
+// buys firewood, timber and yew. Knows a woodsman's brewing hints: brown roots for strength, bark for
+// a hard skin.
 
 import type { PersonDef } from "../talk";
 import { buys } from "./trade";
@@ -49,8 +49,8 @@ export const godric: PersonDef = {
     ],
     nodes: {
       lore: {
-        say: "My grandad said a woodsman's strength comes from {nature:strength}, boiled down, and he could fell an oak before breakfast. And he'd warn you off {nature:shadow}: poachers brew it to walk past a keeper. I never have. Much.",
-        do: { lore: [["strength", "nature"], ["shadow", "nature"]] },
+        say: "My grandad said a woodsman's strength comes from brown roots and nuts, boiled down, and he could fell an oak before breakfast. And bark, he said, hardens the skin: bark, and whatever else the trees give. He never cut himself in fifty years. I have. Often.",
+        do: { lore: ["brown_roots", "bark_skin"] },
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       cold: { say: "I've an axe in my hand and no wish to use it on you. Walk on." },

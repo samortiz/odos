@@ -1,11 +1,11 @@
-// The towns, and what each must have: an inn, and the kinds of shop (SHOP_KINDS in shop.ts)
+// The towns, and what each must have: an inn, and the kinds of shop (SHOP_KINDS in shops.ts)
 // its people keep. The census (tools/census.ts, run by npm run maps) checks a town once its
 // `census` is on: every house has an interior, every bed there has a sleeper (or is let to
 // travellers), and the shops its people keep cover what it needs. A town is its map and the
 // interiors reached through its doors; a shop is in the town when its keeper's day takes them
 // there. Turn a town's census on when its people are written (TODO-odos.md, phases 3 to 6).
 
-import type { ShopKind } from "./shop";
+import type { ShopKind } from "../shop";
 
 export interface TownDef {
   name: string;

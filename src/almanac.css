@@ -161,3 +161,6 @@
 
 /* A worn thing's magic (gear.ts), in its stats. */
 .stats .magic { color: #c4a8ff; }
+/* What anyone can see of an ingredient (attributes.ts): colour, habitat, hours, scarcity. */
+.stats .attrs { color: #c8b898; }
+.stats .attrs .bad { color: #ff7a64; }

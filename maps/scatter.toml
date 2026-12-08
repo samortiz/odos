@@ -58,8 +58,11 @@
 #           prp_145 deadly nightshade (eastwold)  prp_146 marsh orchid (rushmere_fen)
 #           prp_147 cloudberry (pine_marsh)  prp_148 valerian (sallows)
 #   Shrubs: prp_072 bramble  prp_073 gorse  prp_074 elder  prp_075 holly bush  prp_076 juniper
-#           bush  prp_077 wild rose  prp_078 box  prp_081 spindle;  prp_079 heather and
-#           prp_080 bilberry are painted into the ground
+#           bush  prp_077 wild rose  prp_078 box  prp_081 spindle  prp_166 blackthorn
+#           prp_172 woodbine;  prp_079 heather and prp_080 bilberry are painted into the ground
+#   Fruit trees: prp_167 wild cherry  prp_168 wild pear  prp_169 bullace  prp_170 medlar (parkland)
+#           prp_171 wild service
+#   Small:  prp_173 moonwort  prp_174 field mushrooms
 #
 # Playable ground uses mostly young trees (about 4 m), with a few full-grown ones (6-9 m),
 # so tall sprites do not hide the view. Woods mix several species (most 3-5 m) so they
@@ -74,6 +77,12 @@ items = [
   { asset = "prp_045", per_100m2 = 0.04, spacing = 6 },
   { asset = "prp_040", per_100m2 = 0.03, spacing = 7 },
   { asset = "prp_049", per_100m2 = 0.02, spacing = 8 },
+  { asset = "prp_168", per_100m2 = 0.02, spacing = 8 },    # wild pear, standing alone
+  { asset = "prp_169", per_100m2 = 0.025, spacing = 6 },   # bullace
+  { asset = "prp_167", per_100m2 = 0.012, spacing = 8 },   # wild cherry in the hedgerow
+  { asset = "prp_171", per_100m2 = 0.008, spacing = 8 },   # wild service, now and then
+  { asset = "prp_166", per_100m2 = 0.06, spacing = 2.5, patch = 10 },  # blackthorn thickets
+  { asset = "prp_172", per_100m2 = 0.05, spacing = 2.5, patch = 8 },   # woodbine (flowers at dusk and night)
   { asset = "prp_044", per_100m2 = 0.02, spacing = 7 },
   { asset = "prp_037", per_100m2 = 0.02, spacing = 7 },
   { asset = "prp_073", per_100m2 = 0.12, spacing = 2.5, patch = 10 },
@@ -101,6 +110,7 @@ items = [
   { asset = "prp_098", per_100m2 = 1.5, patch = 7 },
   { asset = "prp_099", per_100m2 = 1, patch = 7 },
   { asset = "prp_119", per_100m2 = 0.01, spacing = 12 },   # a grass den now and then (src/defs.ts, DENS)
+  { asset = "prp_174", per_100m2 = 0.25, patch = 8 },      # field mushrooms (gathered at dawn)
 ]
 
 [rules.oak_wood]
@@ -116,8 +126,11 @@ items = [
   { asset = "prp_040", per_100m2 = 0.3, spacing = 2.6 },
   { asset = "prp_041", per_100m2 = 0.25, spacing = 2.8 },
   { asset = "prp_043", per_100m2 = 0.12, spacing = 3 },
+  { asset = "prp_167", per_100m2 = 0.12, spacing = 3 },    # wild cherry
+  { asset = "prp_171", per_100m2 = 0.1, spacing = 3 },     # wild service
   { asset = "prp_050", per_100m2 = 0.35, spacing = 2.2 },
   { asset = "prp_051", per_100m2 = 0.2, spacing = 2.2 },
+  { asset = "prp_172", per_100m2 = 0.15, spacing = 1.8, patch = 6 },   # woodbine
   { asset = "prp_037", per_100m2 = 0.2, spacing = 2.4 },
   { asset = "prp_044", per_100m2 = 0.1, spacing = 2.6 },
   { asset = "prp_045", per_100m2 = 0.1, spacing = 2.6 },
@@ -208,10 +221,14 @@ items = [
   { asset = "prp_085", per_100m2 = 4, patch = 5 },
   { asset = "prp_136", per_100m2 = 4, patch = 5 },             # stonecrop: rocky ground only
   { asset = "prp_164", per_100m2 = 0.02, spacing = 12 },   # a rock den among the boulders (src/defs.ts, DENS)
+  { asset = "prp_173", per_100m2 = 0.2, patch = 6 },       # moonwort
 ]
 
 [rules.clearing]
 items = [
+  { asset = "prp_167", per_100m2 = 0.04, spacing = 5 },    # a wild cherry at the wood's edge
+  { asset = "prp_169", per_100m2 = 0.03, spacing = 4 },    # bullace
+  { asset = "prp_172", per_100m2 = 0.12, spacing = 1.8, patch = 6 },   # woodbine
   { asset = "prp_060", per_100m2 = 0.15, spacing = 2 },
   { asset = "prp_077", per_100m2 = 0.1, spacing = 2.5, patch = 8 },
   { asset = "prp_071", per_100m2 = 1.5, patch = 5 },
@@ -305,6 +322,9 @@ items = [
   { asset = "prp_041", per_100m2 = 0.3, spacing = 2.8 },
   { asset = "prp_040", per_100m2 = 0.4, spacing = 2.6 },
   { asset = "prp_043", per_100m2 = 0.2, spacing = 3 },
+  { asset = "prp_167", per_100m2 = 0.12, spacing = 2.8 },  # wild cherry
+  { asset = "prp_171", per_100m2 = 0.08, spacing = 3 },    # wild service
+  { asset = "prp_169", per_100m2 = 0.06, spacing = 2.5 },  # bullace
   { asset = "prp_037", per_100m2 = 0.4, spacing = 2.2 },
   { asset = "prp_052", per_100m2 = 0.35, spacing = 2.2 },
   { asset = "prp_030", per_100m2 = 0.3, spacing = 2.2 },
@@ -323,6 +343,8 @@ items = [
   { asset = "prp_068", per_100m2 = 0.03, spacing = 4 },
   { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
   { asset = "prp_032", per_100m2 = 0.8, spacing = 1.6, patch = 6 },
+  { asset = "prp_166", per_100m2 = 0.08, spacing = 1.8, patch = 6 },   # blackthorn
+  { asset = "prp_172", per_100m2 = 0.15, spacing = 1.8, patch = 6 },   # woodbine
   { asset = "prp_075", per_100m2 = 0.25, spacing = 1.6, patch = 6 },
   { asset = "prp_072", per_100m2 = 0.3, spacing = 1.8, patch = 6 },
   { asset = "prp_074", per_100m2 = 0.12, spacing = 2 },
@@ -357,6 +379,11 @@ items = [
   { asset = "prp_030", per_100m2 = 0.12, spacing = 6, patch = 14 },
   { asset = "prp_005", per_100m2 = 0.04, spacing = 8 },
   { asset = "prp_045", per_100m2 = 0.08, spacing = 5 },
+  { asset = "prp_168", per_100m2 = 0.05, spacing = 7 },    # wild pear
+  { asset = "prp_170", per_100m2 = 0.06, spacing = 5 },    # medlar: parkland only
+  { asset = "prp_167", per_100m2 = 0.04, spacing = 7 },    # wild cherry
+  { asset = "prp_171", per_100m2 = 0.04, spacing = 7 },    # wild service
+  { asset = "prp_166", per_100m2 = 0.06, spacing = 2.5, patch = 10 },  # blackthorn
   { asset = "prp_050", per_100m2 = 0.08, spacing = 4, patch = 10 },
   { asset = "prp_032", per_100m2 = 0.4, spacing = 3, patch = 12 },
   { asset = "prp_072", per_100m2 = 0.12, spacing = 2.5, patch = 8 },
@@ -374,12 +401,14 @@ items = [
   { asset = "prp_095", per_100m2 = 2, patch = 8 },
   { asset = "prp_130", per_100m2 = 1.5, patch = 7 },             # cowslips: parkland only
   { asset = "prp_119", per_100m2 = 0.008, spacing = 12 },   # a grass den now and then (src/defs.ts, DENS)
+  { asset = "prp_174", per_100m2 = 0.4, patch = 8 },       # field mushrooms
 ]
 
 [rules.downs]               # open chalk downs: short turf, gorse and juniper, few trees
 items = [
   { asset = "prp_045", per_100m2 = 0.03, spacing = 8 },
   { asset = "prp_055", per_100m2 = 0.06, spacing = 5 },
+  { asset = "prp_166", per_100m2 = 0.05, spacing = 2.5, patch = 10 },  # blackthorn
   { asset = "prp_073", per_100m2 = 0.35, spacing = 2.5, patch = 12 },
   { asset = "prp_076", per_100m2 = 0.15, spacing = 2.5, patch = 10 },
   { asset = "prp_003", per_100m2 = 0.12, spacing = 3 },
@@ -394,6 +423,8 @@ items = [
   { asset = "prp_036", per_100m2 = 2, patch = 8 },
   { asset = "prp_131", per_100m2 = 1.2, patch = 6 },             # wild thyme: downs only
   { asset = "prp_119", per_100m2 = 0.01, spacing = 12 },   # a grass den now and then (src/defs.ts, DENS)
+  { asset = "prp_173", per_100m2 = 0.3, patch = 6 },       # moonwort (found by night)
+  { asset = "prp_174", per_100m2 = 0.2, patch = 8 },       # field mushrooms
 ]
 
 [rules.crops]               # a sown field round Aldermouth: oats standing thick, poppies at the edges

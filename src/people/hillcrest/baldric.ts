@@ -23,7 +23,7 @@ export const baldric: PersonDef = {
     say: [{ if: { opinion: 30 }, text: "The good steel's at the back. For you, I'll fetch it." }, "Blades for the hard roads. You'll want one, going north."],
     sells: [{ item: "rondel_dagger" }, { item: "quarterstaff" }, { item: "short_sword" }, { item: "bearded_axe" }, { item: "felling_axe" },
       { item: "wooden_buckler" }, { item: "old_two_hander", opinion: 20 }, { item: "long_sword", opinion: 30 }, { item: "two_handed_sword", opinion: 45 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "hand_axe" }, { item: "woodsmans_axe" }, { item: "iron_greatsword" }, { item: "iron_shod_staff" },
       { item: "shepherds_crook" }, { item: "border_claymore", opinion: 15 }, { item: "spiked_buckler", opinion: 15 },
       { item: "broad_axe", opinion: 20 }, { item: "hearth_axe", opinion: 25 }, { item: "frostbitten_axe", opinion: 30 },

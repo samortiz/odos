@@ -900,3 +900,37 @@ grain_scale = 30
 
 [materials.sea_holly_flower]    # its round heads, steel blue
 ramp = ["#283656", "#3a4c74", "#506694", "#6e84ae"]
+
+[materials.cherry_bark]         # wild cherry: glossy red-brown, ringed with pale bands
+ramp = ["#3a1e1a", "#5a2e26", "#7a4436", "#9a604c"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 2.5]
+
+[materials.blackthorn_bark]     # near-black, thorny twigs
+ramp = ["#161214", "#241e20", "#36302e", "#4c4440"]
+grain = 0.5
+grain_scale = 14
+
+[materials.sloe]                # sloes: blue-black, frosted with a pale bloom
+ramp = ["#1a1e30", "#2c3450", "#465476", "#6e7ea0"]
+
+[materials.fruit_pear]          # wild pears: dull yellow-green, freckled russet
+ramp = ["#5a5a20", "#86842e", "#aeaa44", "#d0c866"]
+
+[materials.fruit_plum]          # bullaces: dusky purple plums with a bloom
+ramp = ["#2a1430", "#46224a", "#663a68", "#8a5c88"]
+
+[materials.fruit_russet]        # medlars and service berries: russet brown, rough-skinned
+ramp = ["#3e2414", "#5e3820", "#80522e", "#a47044"]
+
+[materials.blossom_cream]       # woodbine: creamy yellow trumpets flushed with pink
+ramp = ["#8a7454", "#b49c6e", "#d6c08c", "#f0e0b0"]
+
+[materials.field_mushroom]      # field mushrooms: white caps, pinkish-brown beneath
+ramp = ["#8a8074", "#b0a89a", "#d2ccc0", "#eeeae2"]
+grain = 0.2
+grain_scale = 40
+
+[materials.moonwort]            # moonwort: a single fleshy pale-green frond of half-moons
+ramp = ["#2c4a2a", "#40663a", "#5a8450", "#7ca46a"]

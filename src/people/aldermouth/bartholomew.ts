@@ -22,7 +22,7 @@ export const bartholomew: PersonDef = {
     say: [{ if: { opinion: 30 }, text: "You've earned the black plate. Wear it well." }, "Plate fit for the earl's knights. Mail too, for those who can't afford better."],
     sells: [{ item: "mail_coif" }, { item: "mail_shirt" }, { item: "mail_gauntlets" }, { item: "mail_chausses" }, { item: "steel_helm" }, { item: "plate_vambraces" },
       { item: "plate_greaves" }, { item: "lacquered_cuirass" }, { item: "breastplate", opinion: 20 }, { item: "blackened_breastplate", opinion: 40 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "spangenhelm" }, { item: "bascinet" }, { item: "brigandine" }, { item: "scale_hauberk" }, { item: "iron_sabatons" },
       { item: "steel_sabatons" }, { item: "scale_chausses" }, { item: "blued_gauntlets" }, { item: "blued_greaves" },
       { item: "steel_gorget" }, { item: "great_helm", opinion: 20 }, { item: "gauntlets_of_precision", opinion: 25 },

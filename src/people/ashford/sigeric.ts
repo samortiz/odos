@@ -25,9 +25,9 @@ export const sigeric: PersonDef = {
     sells: [
       { item: "rondel_dagger" }, { item: "quarterstaff" }, { item: "short_sword" }, { item: "bearded_axe" }, { item: "felling_axe" },
       { item: "hunting_bow" }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "fire_arrows", opinion: 15 }, { item: "woodsmans_shield", opinion: 10 }, { item: "long_sword", opinion: 30 }, { item: "two_handed_sword", opinion: 45 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "poniard" }, { item: "hatchet" }, { item: "hand_axe" }, { item: "short_bow" }, { item: "ash_flatbow" },
-      { item: "arming_sword", opinion: 10 }, { item: "elm_longbow", opinion: 10 }, { item: "friars_staff", opinion: 15 },
+      { item: "steel_sword", opinion: 10 }, { item: "elm_longbow", opinion: 10 }, { item: "friars_staff", opinion: 15 },
       { item: "serrated_dirk", opinion: 20 }, { item: "wardens_staff", opinion: 30 }, { item: "wardens_shield", opinion: 35 },
     ],
     buysKinds: ["arms"],

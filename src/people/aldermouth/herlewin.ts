@@ -20,7 +20,7 @@ export const herlewin: PersonDef = {
     sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
       { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe" }, { item: "firewood", price: 2 }, { item: "antidote", opinion: 10 },
       { item: "arrows" }, { item: "satchel" }, { item: "haversack" }, { item: "travellers_pack" },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "hatchet" }, { item: "marsh_boots" }],
     buysKinds: ["goods", "provisions"], share: 0.35 },
   gifts: { love: ["gold_chalice"], like: ["@trinkets", "@drink"], dislike: ["@hides"], hint: "something fine." },

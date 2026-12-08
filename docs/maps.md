@@ -12,7 +12,7 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
 - `creatures.toml`: creature tiers and placement input for `tools/creatures.py`.
 - `<id>.toml`: one map: size, `default_ground`, `scatter`, `[[area]]`s, roads, rivers, lakes,
   swamps, bridges, docks, fences, `[[place]]`d props and structures, hills, `[[spawn]]`s (any
-  character in `src/defs.ts` but the explorer), edges, `[[spot]]`s, and preview `[[view]]`s.
+  character in `src/data/creatures.ts` but the explorer), edges, `[[spot]]`s, and preview `[[view]]`s.
 - `int_<name>.toml`: interiors (`interior = true`), outside the world and not in `world.toml`.
 
 ## The compiler (`npm run maps`)

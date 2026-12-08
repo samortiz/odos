@@ -1,0 +1,33 @@
+# Wild pear: a tall narrow crown on a grey trunk, small hard yellow-green pears.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.18
+fade_behind = true
+
+[materials]
+bark = "grey_bark"
+leaves = "apple_leaves"
+fruit = "fruit_pear"
+
+[params]
+height = [4.2, 5.8]
+trunk_height = [1.3, 1.7]
+trunk_radius = [0.12, 0.17]
+lean_deg = [1, 6]
+limbs = [4, 5]
+limb_length = [0.8, 1.1]
+limb_rise_deg = [55, 70]
+crown_radius = [1.2, 1.5]
+clump_radius = [0.38, 0.46]
+clumps = [20, 26]
+crown_base = [1.4, 1.8]
+fruit = [18, 26]
+fruit_size = 0.095
+
+[options]
+crown = "column"
+
+[states.grown]
+
+[states.picked]          # foraged: pears picked
+fruit = 0

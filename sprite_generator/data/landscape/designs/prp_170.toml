@@ -1,0 +1,34 @@
+# Medlar: a small crooked tree with a low tangled crown and round russet fruit.
+generator = "tree"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.16
+fade_behind = true
+
+[materials]
+bark = "oak_bark"
+leaves = "hazel_leaves"
+fruit = "fruit_russet"
+
+[params]
+height = [2.4, 3.2]
+trunk_height = [0.8, 1.1]
+trunk_radius = [0.1, 0.14]
+lean_deg = [8, 18]
+gnarl = [0.2, 0.35]
+limbs = [4, 5]
+limb_length = [0.8, 1.1]
+limb_rise_deg = [15, 30]
+crown_radius = [1.3, 1.7]
+clump_radius = [0.36, 0.44]
+clumps = [14, 18]
+crown_base = [0.9, 1.2]
+fruit = [14, 20]
+fruit_size = 0.1
+
+[options]
+crown = "spread"
+
+[states.grown]
+
+[states.picked]          # foraged: medlars picked
+fruit = 0

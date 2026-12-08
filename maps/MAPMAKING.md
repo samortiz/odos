@@ -135,7 +135,7 @@ places and harbours.
 ## 4. Plants: scatter rules and foraging
 
 What grows where is `maps/scatter.toml`. A foraged plant is a landscape prop whose name is
-in `PLANTS` in `src/forage.ts`. **Every biome rule and every named place grows at least one
+in `PLANTS` in `src/data/plants.ts`. **Every biome rule and every named place grows at least one
 foraged plant found nowhere else**, so each place has something only it gives.
 
 **Biome rules and their own plants:**
@@ -148,7 +148,7 @@ foraged plant found nowhere else**, so each place has something only it gives.
 | `mixed_wood` | small copses, everything together | Box Shrub |
 | `pine_wood` | pine forest | Chanterelles |
 | `birch_wood` | light birch copses on poor ground | Lily of the Valley (also Birch Clump, Birch Log) |
-| `parkland` | the Wealds: meadow with trees in ones and twos | Cowslips |
+| `parkland` | the Wealds: meadow with trees in ones and twos | Cowslips, Medlar |
 | `downs` | open chalk downs | Wild Thyme |
 | `crops` | sown fields | Corncockle |
 | `furrows` | ploughed fields | Fat Hen |
@@ -184,21 +184,25 @@ Greyfells, the Crowns, the Greyspine, Grey Lake, Wend Lake, Aldermouth Fields.
    small plants `decor = true`). Use the small-plant generators in `kit/landscape/plants.py`.
    Build it and look at the review sheet.
 2. Copy `output/landscape/final/*` to `public/assets/landscape/`.
-3. Add its goods to `GOODS` in `src/forage.ts` under the right habitat (wayside, water, hedge,
-   tree, deadwood), and the plant to `PLANTS`.
-4. If a good is poisonous, add it to `TOXIC` in `src/recipes.ts`; if it isn't food, add it to
-   `FARE` there.
+3. Add its goods to `GOODS` in `src/data/forage.ts` under the right habitat (wayside, field, water,
+   hedge, tree, deadwood), and the plant to `PLANTS`
+   (`src/data/plants.ts`).
+4. In `src/attributes.ts`: if a good is poisonous, add it to `POISON`; if it isn't food, to
+   `INEDIBLE`; if its kind isn't its sort's (a leaf, petals, a fruit), to `LEAVES`, `PETALS`,
+   `FRUIT` or `KIND`. An edible good needs a dish that names it (`src/dishes.ts`).
 5. Add it to the rule in `scatter.toml`, at the end of the rule's items.
 6. Run `npm run maps`, then count where it was placed. Aim for dozens to a few hundred placed
    plants; rare finds can be fewer.
 
-**Goods' signs follow from their data.**
-- **Colour** comes from the good's tint (`hueOf` in `recipes.ts`). Pick a tint whose colour
-  word matches the thing: a white root, a dark berry.
-- **Sort** comes from the good's icon.
-- **Home** comes from its habitat. A good has one home: if a part grows on dead wood, it is
-  `deadwood` everywhere.
-- **Gathering hours** sign the good as found by night or at dawn.
+**Goods' attributes follow from their data** (`src/attributes.ts`, [cooking.md](../docs/cooking.md)).
+- **Colour** comes from the good's tint (`hueOf`). Pick a tint whose colour word matches the
+  thing: a white root, a dark berry (or set it in `COLOUR`).
+- **Kind** comes from its sort, with the tables in `attributes.ts` for leaves, petals and fruit.
+- **Habitat** comes from where it is listed in `GOODS`. A good has one home: if a part grows on
+  dead wood, it is `deadwood` everywhere.
+- **Hours** come from the part's `hours` (dawn, day, dusk, night).
+- **Scarcity** comes from how many of its plants the maps place: `npm run maps` writes the counts
+  to `src/data/plant_counts.ts`. So where a plant grows, and how thickly, is how scarce its goods are.
 
 **Densities.**
 - Decor plants: about 0.3 to 5 per 100 m², with `patch` for clumps.
@@ -302,8 +306,8 @@ the top of the Pass (see section 7), and the spots people's days use
 - Yards and squares use `ground = "dirt"` (or `cobbles`) and `scatter = "town"`.
 - Town roads are map `[[road]]`s marked `# town: <name>`.
 
-**What a town needs** is in `src/towns.ts`: its map and the kinds of shop it must have
-(`SHOP_KINDS` in `src/shop.ts`). `npm run maps` prints every town's census; once a town's
+**What a town needs** is in `src/data/towns.ts`: its map and the kinds of shop it must have
+(`SHOP_KINDS` in `src/data/shops.ts`). `npm run maps` prints every town's census; once a town's
 `census` is on, it fails a house without an interior, a bed nobody sleeps in, a missing kind
 of shop, or a ware every town must sell to anyone (`TOWN_WARES`: plain arrows) that nobody there
 sells. It is on for every town (Millbrook, Ashford, Hillcrest, Gullhaven, Aldermouth); turn it
@@ -458,7 +462,7 @@ Copy `int_cottage.toml` for the shape of the file. For each:
 **Art direction** (`sprite_generator/README.md`): lived-in high fantasy, about 1400s
 technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 
-**Creatures and animals** are `[[spawn]]` entries (`kind` from `src/defs.ts`, `count`, `at`,
+**Creatures and animals** are `[[spawn]]` entries (`kind` from `src/data/creatures.ts`, `count`, `at`,
 `spread`, and `pack` to group them):
 - **Don't hand-write a map's spawns.** They come from `maps/creatures.toml`, placed by
   `python3 tools/creatures.py write [map]` (then `npm run maps`); it rewrites the map's
@@ -509,7 +513,7 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   and frightened animals bolt into any with room (docs/combat.md).
 - Giant spiders outdoors get a lair (a rock den) and three ground webs round each spawn group from
   the game, not the map: keep their spawns on open ground with room about them (`spins` in
-  `src/defs.ts`).
+  `src/data/creatures.ts`).
 - A monster spawn can keep its own hours: `active` (day, night, twilight, always) over its
   kind's, and `vanishes = true` to be gone out of them rather than resting (it finishes a
   fight first). Millbrook's midden rats are out only at night.
@@ -561,7 +565,7 @@ write:
 - **A day for each.** Work by day (the shop, the field, the dock, the market), dinner at home
   at noon, the inn of an evening for most grown folk (`acts: ["talk"]` there; the inn is where
   the town gathers), home, and bed. Vary the hours so the town isn't all moving at once.
-- **Shop** (if they keep one): `kinds` (SHOP_KINDS in `src/shop.ts`: what the census counts),
+- **Shop** (if they keep one): `kinds` (SHOP_KINDS in `src/data/shops.ts`: what the census counts),
   wares (some kept for friends, `opinion`), what they buy, and what they say. An innkeeper
   uses `innOptions` and `innNodes` (`src/people/inn.ts`) and `lets` a bed. Recipes for sale are
   `recipe_<dish or potion>` items, read like scrolls. Someone who keeps the bank's strongbox

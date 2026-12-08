@@ -19,7 +19,7 @@
 
 import type { Character } from "./character";
 import type { Activity, AltAttack, DenHabitat, HuntDef } from "./defs";
-import { SPELLS } from "./magic";
+import { SPELLS } from "./data/spells";
 import type { Vec2 } from "./iso";
 import type { World } from "./world";
 
@@ -75,11 +75,11 @@ export interface Wild {
   creatures(): readonly { c: Character; brain: NpcBrain }[];
   /** The player and the party with them. */
   side(): readonly Character[];
-  /** The dens on the live maps (defs.ts, DENS), for cover. */
+  /** The dens on the live maps (data/creatures.ts, DENS), for cover. */
   dens?(): readonly DenSpot[];
 }
 
-/** A den that animals may bolt into (defs.ts, DENS): its mouth, its ground, how many
+/** A den that animals may bolt into (data/creatures.ts, DENS): its mouth, its ground, how many
  *  it holds, and who is in it now. */
 export interface DenSpot {
   at: Vec2;

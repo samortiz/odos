@@ -1,0 +1,24 @@
+# Woodbine: wild honeysuckle scrambling in a low tangle, creamy trumpet flowers on top.
+generator = "canes"
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+collision_radius = 0.45
+
+[materials]
+bark = "yew_bark"
+leaves = "hazel_leaves"
+fruit = "blossom_cream"
+
+[params]
+canes = [6, 9]
+height = [0.8, 1.2]
+radius = [0.8, 1.1]
+mound = [4, 6]
+clump_radius = [0.16, 0.22]
+fruit = [14, 20]
+fruit_size = 0.06
+
+[states.grown]
+
+[states.picked]          # foraged: flowers picked, the canes stripped
+fruit = 0
+strip = 0.2

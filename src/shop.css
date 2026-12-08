@@ -23,6 +23,7 @@
 .tradewin .good { color: #8fdc78; }
 .tradewin .magic { color: #c4a8ff; }
 .tradewin .bad { color: #ff7a64; }
+.tradewin .attrs { color: #c8b898; }
 
 .tradewin header { display: flex; align-items: baseline; gap: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .tradewin .who b { font-variant: small-caps; letter-spacing: 0.05em; font-size: 22px; color: var(--gold); font-weight: normal; }

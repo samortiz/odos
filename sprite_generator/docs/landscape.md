@@ -146,7 +146,7 @@ compiler picks the variant by yaw (a sheet's yaw turns the other way from a game
 
 **Foraged plants: the `picked` state.** Every shrub, tree, piece of dead wood and standing plant (dock,
 nettles, foxglove, reeds: anything that is not ground decoration) the game lets the player
-forage (`PLANTS` in the game's `src/forage.ts`) has two states,
+forage (`PLANTS` in the game's `src/data/plants.ts`) has two states,
 `default_state = "grown"` and `[states.picked]`, which the game swaps in while it is picked
 over. A state is the same seed with a few parameters changed, so the plant stays the same
 plant and only the harvest goes. What the woodland kit (and `broadleaf_tree`, `conifer`,

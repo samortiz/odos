@@ -20,7 +20,7 @@
 // ai.ts) and draws them in the gear they wear.
 
 import { PEOPLE } from "./people";
-import { QUESTS } from "./quests";
+import { QUESTS } from "./data/quests";
 import { Hero, ITEMS, type Look, type Note, type Slot, type Stack, coinText } from "./rpg";
 import type { People, PersonDef, TalkParty } from "./talk";
 
@@ -536,7 +536,7 @@ export function pickProvision(bag: (Stack | null)[], hp: number, max: number, fi
     // In a fight: the biggest heal, and a potion that heals at once before food that mends
     // slowly. Otherwise: the one that wastes least.
     const def = ITEMS[s.id];
-    const score = fighting ? heal * (def.instant || def.boon ? 1 : 0.25) : -Math.abs(missing - heal);
+    const score = fighting ? heal * (def.instant || def.draught ? 1 : 0.25) : -Math.abs(missing - heal);
     if (score > bestScore) {
       bestScore = score;
       best = i;

@@ -23,8 +23,8 @@ export const roland: PersonDef = {
     sells: [{ item: "short_sword" }, { item: "rondel_dagger" }, { item: "bearded_axe" }, { item: "long_sword" }, { item: "two_handed_sword", opinion: 20 },
       { item: "painted_round_shield" }, { item: "woodsmans_shield" }, { item: "old_two_hander" },
       { item: "arrows" }, { item: "bodkin_arrows" },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
-      { item: "arming_sword" }, { item: "poniard" }, { item: "misericorde" }, { item: "duellists_sword" }, { item: "border_claymore" },
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
+      { item: "steel_sword" }, { item: "poniard" }, { item: "misericorde" }, { item: "duellists_sword" }, { item: "border_claymore" },
       { item: "broad_axe" }, { item: "long_hafted_axe" }, { item: "iron_buckler" }, { item: "iron_rimmed_shield" },
       { item: "duelling_buckler", opinion: 10 }, { item: "highland_claymore", opinion: 15 }, { item: "knights_sword", opinion: 20 },
       { item: "goblin_cleaver", opinion: 20 }, { item: "long_blade_of_the_watch", opinion: 25 }, { item: "flamberge", opinion: 30 },

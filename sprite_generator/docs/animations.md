@@ -117,7 +117,7 @@ the horse drawn underneath shows there.
 | `death` | Once, then stays | None |
 
 Phase 2 foes (chr_042 to chr_058) add these sets. A second attack has an event named after its
-state, which the game sends for the creature's `alt` attack (`src/defs.ts`):
+state, which the game sends for the creature's `alt` attack (`src/data/creatures.ts`):
 
 | Set | For | States beyond idle, walk, hurt, death |
 |---|---|---|

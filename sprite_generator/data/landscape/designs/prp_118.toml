@@ -1,6 +1,6 @@
 # Forest den: a small earth dug in under a bank on the forest floor, drifted over with dead
 # leaves and moss so it is hard to see until you are on it. Foxes, badgers and other
-# woodland beasts go to ground here (src/defs.ts, DENS: forest).
+# woodland beasts go to ground here (src/data/creatures.ts, DENS: forest).
 generator = "burrow"
 
 [materials]

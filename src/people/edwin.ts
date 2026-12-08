@@ -2,10 +2,10 @@
 // dawn, carries his catch up to the Arms in Millbrook of an afternoon (and sits an hour by the
 // fire), back to the dock for the evening rise, and sleeps in his hut above it (int_edwin).
 // On the dock he sells a rod and teaches fishing with it (10 copper for both, the first time) (the Fishing trade, level 1), and
-// buys fish. Has his father's lore of frost and of quick legs (the lore of the virtues).
+// buys fish. Has his father's brewing hints: cold things, and roots against lightning.
 
 import type { PersonDef } from "../talk";
-import { FISH } from "../rpg";
+import { FISH } from "../data/fish";
 import { buys } from "./trade";
 
 export const edwin: PersonDef = {
@@ -54,8 +54,8 @@ export const edwin: PersonDef = {
     ],
     nodes: {
       lore: {
-        say: "My father swore there's a cold in {nature:frost} that would stop a pike mid-bite, if you boiled it down right. Never saw it myself. And for quick legs, he'd say, look to {hue:swiftness}. He was the slowest man on the lake, my father, so make of that what you will.",
-        do: { lore: [["frost", "nature"], ["swiftness", "hue"]] },
+        say: "My father swore blue and white things hold a cold that would stop a pike mid-bite, if you boiled them down right. Never saw it myself. And roots from wet ground, he'd say, draw the lightning down away from you; he'd chew a bulrush root through every thunderstorm. He was struck twice, my father, so make of that what you will.",
+        do: { lore: ["blue_cold", "wet_roots"] },
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       cold: { say: "Go and frighten someone else's fish." },

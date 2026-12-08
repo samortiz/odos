@@ -11,13 +11,19 @@
 // interior's way out arrives just outside the building's door. Returns the files for
 // maps.mjs to write.
 
-import { DEFS } from "../src/defs";
-import { CHEST_CONTENTS, FISH, ITEMS, WATERS, WOOD, type Waters } from "../src/rpg";
+import { DEFS } from "../src/data/creatures";
+import { ITEMS, WATERS, type Waters } from "../src/rpg";
+import { CHEST_CONTENTS } from "../src/data/chests";
+import { FISH } from "../src/data/fish";
+import { WOOD } from "../src/data/plants";
 import { PEOPLE, checkPeople } from "../src/people";
-import { PLANTS, checkPlants } from "../src/forage";
+import { checkPlants } from "../src/forage";
+import { PLANTS } from "../src/data/plants";
 import { checkRecipes, isIngredient, teachRecipe } from "../src/recipes";
-import { DISHES, VIRTUE_IDS } from "../src/dishes";
-import { QUESTS } from "../src/quests";
+import { checkAttributes } from "../src/attributes";
+import { DISHES } from "../src/data/dishes";
+import { POTION_BASES } from "../src/data/potions";
+import { QUESTS } from "../src/data/quests";
 import { type WorldIndex, checkDays, keepsDays } from "../src/schedule";
 import { census } from "./census";
 import { checkQuestPlaces } from "../src/questmarks";
@@ -205,7 +211,7 @@ interface OutFile {
   png?: string;
 }
 
-/** Spawn kinds: every character in defs.ts but the player. */
+/** Spawn kinds: every character in data/creatures.ts but the player. */
 const KINDS = Object.keys(DEFS).filter((k) => k !== "explorer");
 const BORDERS = ["forest", "rocks", "mountains", "sea", "none"];
 const FENCE = "prp_026";
@@ -1698,14 +1704,26 @@ function checkGathered(maps: { props: Prop[]; spawns: { kind: string }[] }[], er
       if (st.bring && !from.has(st.bring[0]) && !sold.has(st.bring[0])) errors.push(`gathering: quest ${q}/${step} wants ${st.bring[0]}, which is found nowhere and sold by no one`);
     }
   }
-  for (let s = 1; s <= 40; s++) {
-    const seed = Math.imul(s, 2654435761) >>> 0;
-    for (const what of [...VIRTUE_IDS.map((v) => `potion_${v}`), ...Object.keys(DISHES)]) {
-      for (const id of teachRecipe(seed, what)?.items ?? []) {
-        if (!from.has(id) && !bought.has(id)) errors.push(`gathering: seed ${seed}: the ${what} recipe wants ${id}, which cannot be gathered`);
-      }
+  for (const what of [...Object.keys(POTION_BASES).map((b) => `potion_${b}`), ...Object.keys(DISHES)]) {
+    for (const id of teachRecipe(what)?.items ?? []) {
+      if (!from.has(id) && !bought.has(id)) errors.push(`gathering: the ${what} recipe taught wants ${id}, which cannot be gathered`);
     }
   }
+}
+
+/** src/data/plant_counts.ts: how many of each plant the outdoor maps place (attributes.ts reads it for
+ *  an ingredient's scarcity). */
+function plantCountsFile(props: Prop[]): string {
+  const n = new Map(Object.keys(PLANTS).map((name) => [name, 0]));
+  for (const p of props) if (n.has(p.asset.meta.name)) n.set(p.asset.meta.name, n.get(p.asset.meta.name)! + 1);
+  const body = [...n].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([name, k]) => `  ${JSON.stringify(name)}: ${k},\n`).join("");
+  return `// Written by the map compiler (npm run maps, tools/compile.ts): how many of each plant (PLANTS in
+// plants.ts, by prop name) the outdoor maps place, for an ingredient's scarcity (attributes.ts).
+// Don't edit by hand.
+
+export const PLANT_COUNTS: Record<string, number> = {
+${body}};
+`;
 }
 
 async function compileAll(input: Input) {
@@ -1720,6 +1738,7 @@ async function compileAll(input: Input) {
   // Foraging: every plant a real prop, every part a real item (src/forage.ts).
   for (const e of checkPlants(new Set(Object.values(landscape.assets).map((a) => a.meta.name)), new Set(Object.keys(ITEMS)))) errors.push(`forage: ${e}`);
   for (const e of checkRecipes()) errors.push(e);
+  for (const e of checkAttributes()) errors.push(e);
   for (const [id, src] of Object.entries(input.maps)) {
     if (src.interior && input.world.maps[id]) errors.push(`map ${id}: an interior cannot be placed in world.toml`);
     if (!src.interior && !input.world.maps[id]) errors.push(`map ${id}: not placed in world.toml`);
@@ -1743,6 +1762,7 @@ async function compileAll(input: Input) {
     compiled.push({ id, src, ...compileMap(id, src, input, landscape, near[id] ?? {}, errors, warnings), ms: performance.now() - t0 });
   }
   linkDoors(compiled, errors);
+  files.push({ path: "src/data/plant_counts.ts", text: plantCountsFile(compiled.filter((c) => !c.src.interior).flatMap((c) => c.props)) });
   checkGathered(compiled.map((c) => ({ props: c.props, spawns: c.data.spawns })), errors);
 
   for (const { id, src, data, map, props, ms } of compiled) {
@@ -1860,7 +1880,7 @@ async function compileAll(input: Input) {
   }
   for (const e of checkDays(places)) errors.push(`people: ${e}`);
   errors.push(...checkQuestPlaces(places));
-  // The towns' census (src/towns.ts): houses with interiors, beds with sleepers, the shops each needs.
+  // The towns' census (src/data/towns.ts): houses with interiors, beds with sleepers, the shops each needs.
   const town = census(input.maps, landscape);
   errors.push(...town.errors);
   log.push(...town.report);

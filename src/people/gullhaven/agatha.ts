@@ -3,7 +3,7 @@
 // Ebba in Ashford.
 
 import type { PersonDef } from "../../talk";
-import { FORAGE_ITEMS } from "../../forage";
+import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, DRAUGHTS } from "../trade";
 
 export const agatha: PersonDef = {
@@ -25,7 +25,7 @@ export const agatha: PersonDef = {
     say: ["Salves and simples. And I'll buy what you've picked, if you've picked it right."],
     markup: 0.75,
     sells: [{ item: "antidote" }, { item: "linen_bandage" }, { item: "healing_potion", opinion: 15 },
-      // More of the trade (gear_items.ts; scrolls, magic.ts), the best for friends.
+      // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_cleanse" }, { item: "scroll_soothe_wounds" }, { item: "scroll_healing_circle", opinion: 15 },
       { item: "amber_amulet", opinion: 25 }],
     buys: [...buys(Object.keys(FORAGE_ITEMS), 0.6), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
@@ -57,8 +57,8 @@ export const agatha: PersonDef = {
       },
       lore_ask: { say: "The lore's for friends. Sit with me a while first.", options: [{ text: "Something else.", goto: "hub" }] },
       lore: {
-        say: "A little. To steady the mind in a storm, the sailors' wives say, you want {hue:mind}. And to turn a blow, look for {nature:warding}. Ebba will tell you different. Ebba is wrong.",
-        do: { lore: [["mind", "hue"], ["warding", "nature"]] },
+        say: "A little. To steady the mind in a storm, the sailors' wives say, you want blossoms: two of them, or one with something from by water. And what grows by water cools: white things for a fever, leaves for a burn. Ebba will tell you different. Ebba is wrong.",
+        do: { lore: ["blossoms_mind", "water_cools"] },
         options: [{ text: "Something else.", goto: "hub" }],
       },
       ebba: { say: "Ebba! We learned together from old Mother Gode, sixty years ago, and we've disagreed about everything since. She'll tell you nettle for a fever. It's willow. Give her my love, and tell her it's willow.", options: [{ text: "Something else.", goto: "hub" }] },

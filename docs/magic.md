@@ -114,7 +114,7 @@ Numbers are before `spellPower`.
 
 Harm is the major school's kind unless `harm` says (lightning is `shock`, thorns `cut`).
 
-**Adding a spell**: an entry in `SPELLS` (schools, cost, target, cooldown, `needs`, an `effect`,
+**Adding a spell**: an entry in `SPELLS` (`src/data/spells.ts`: schools, cost, target, cooldown, `needs`, an `effect`,
 `price` for its scroll, and a 24 × 24 SVG `glyph` with its `tint`), and a seller in
 `src/people/`. Its scroll item is made from it. A new school is an entry in `SCHOOLS` and needs a
 spell with no requirements; aim for about ten a school.

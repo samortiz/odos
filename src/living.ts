@@ -6,9 +6,8 @@
 import { AnimalBrain, Brain, CompanionBrain, type DenSpot, type NpcBrain, type Pack } from "./ai";
 import { variantNames } from "./assets";
 import { Character } from "./character";
-import {
-  DAY_TRIP_HOURS, DAY_WALK, DENS, DEFS, type DamageKind, type SheetKey, LAIR_ASSET, WEB_ASSET,
-} from "./defs";
+import { DAY_TRIP_HOURS, DAY_WALK, type DamageKind, type SheetKey, LAIR_ASSET, WEB_ASSET } from "./defs";
+import { DENS, DEFS } from "./data/creatures";
 import { type Facing, facingFor, type Vec2 } from "./iso";
 import { baseVariants } from "./landscape";
 import { AMBUSH_MOUTH, type Ambush } from "./mapdata";
