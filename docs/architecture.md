@@ -120,6 +120,8 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `world_plan.py`, `world_build.py`: the island plan and the original map scaffolding.
 - `town_layout.py`: town layouts. `creatures.py`: creature placement from `maps/creatures.toml`.
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
+- `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
+  did not ([below](#releases-and-save-migrations)).
 - `potstats.mjs`, `potstats.ts` (`npm run potstats`): how often a pot makes something, against
   the targets the potion and food recipes are tuned to ([cooking.md](cooking.md)).
 
@@ -180,7 +182,40 @@ A kind's colour variants are recoloured once, in a worker, when its sheet is fir
   autosave.
 - Positions in saved records (a save's position, piles, chests moved, horses) are world metres,
   like everything the game holds; only the journal's places stay in their map's own metres.
-- Saves carry `SAVE_VERSION` (`rpg.ts`); another version is discarded. **Bump it whenever items,
-  slots, or skills change.**
+- Saves carry `SAVE_VERSION` (`rpg.ts`); another version is discarded unless a migration converts
+  it ([below](#releases-and-save-migrations)). **Bump it whenever items, slots, or skills
+  change.** Prop states per map (`odos.states`) carry no version of their own.
 - Dev console: `localStorage.removeItem("odos.hero")` and reload to start afresh;
   `game.people.clock = 22` jumps to 22:00 on day 1.
+
+## Releases and save migrations
+
+The released version is `version` in `package.json`. From 1.0.0 on, saves must carry over from one
+released version to the next. **Migrations are written only when a new version number is set**, not
+for each change along the way.
+
+| Release | `SAVE_VERSION` |
+|---|---|
+| 1.0.0 | 16 |
+
+- **Between releases**, work as before: bump `SAVE_VERSION` when the save's shape changes, and
+  write no migration. Saves made by unreleased builds may be lost.
+- **Setting a new version number** (only when the user asks for a release):
+  1. Compare the code with the last release for everything that affects a save: the saved shapes
+     (`toJSON`/`from` of `Hero`, `Chests`, `People` and `Journal`; `Snapshot` and `Where` in
+     `game.ts`), and anything saves refer to that was renamed, moved or removed, whether or not
+     `SAVE_VERSION` was bumped: ids (items, spells, skills, quests, people, flags, maps, places,
+     props), map positions, and the spawn slots and prop indexes that `wild`, `horses` and
+     `foraged` use.
+  2. If any of it would lose or break a save, make sure `SAVE_VERSION` is above the last
+     release's, and write one migration from the last release's `SAVE_VERSION` straight to the new
+     one. Keep the earlier migrations and run them in order, so a save from any release since
+     1.0.0 still loads. Convert the autosave keys, every save slot and the companions' `kits`,
+     before anything reads them or writes over them.
+  3. Test it with a real save from the last release: the autosave (Continue) and a slot.
+  4. Set the version with `npm version <x.y.z> --no-git-tag-version`, add its row to the table
+     above, and run `npm run build`. Tag the release commit `v<x.y.z>`, for step 1 next time.
+- `npm run build` warns (`tools/version_check.mjs`) when `src/`, `public/` or `index.html` differ
+  from the release: the version's tag, or with no tag the commit that set the number. Such a
+  build is for testing only; don't publish it.
+- There is no migration code yet: the first release that needs it adds it.

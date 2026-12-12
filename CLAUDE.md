@@ -54,6 +54,9 @@ all). Don't repeat a fact in several docs; point to the one that has it.
   `src/data/`. Data files hold data only: they import types from the modules and values only
   from other `data/` files. `plant_counts.ts` is written by `npm run maps`: don't hand-edit it.
 - **Saves**: bump `SAVE_VERSION` (`src/rpg.ts`) whenever items, slots or skills change.
+- **Releases**: the game is released (1.0.0 on), and saves must carry over between released
+  versions. Write save migrations only when the user sets a new version number, never for changes
+  in between; then follow `docs/architecture.md` (Releases and save migrations).
 - **Lines**: brewing lore in a line says a fixed hint from `HINTS` (`src/data/potion_recipes.ts`) and records
   it with the `lore` effect by hint id. Never write a price into an
   answer's `text` (the conversation adds it). Two people must not `sit` on the same spot. Person

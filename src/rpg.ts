@@ -645,8 +645,9 @@ const DEFENSE_HALF = 30;
 const BASE_CRIT = 0.12;
 
 const SAVE_KEY = "odos.hero";
-/** Saves (the character and the chests) from another version are discarded, not converted:
- *  bump this when items, slots, or skills change shape. */
+/** Saves from another version are discarded unless a migration converts them: bump this when
+ *  items, slots, or skills change shape. Migrations are written only when a new version of the
+ *  game is released (docs/architecture.md, Releases and save migrations). */
 export const SAVE_VERSION = 16;
 
 /** What happened, for the game to show (a floating line over the player). */

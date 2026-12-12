@@ -1,11 +1,12 @@
 {
   "name": "odos",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node tools/version_check.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "maps": "node tools/maps.mjs",
