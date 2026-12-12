@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build --base=/odos/",
     "postbuild": "node tools/version_check.mjs",
-    "preview": "vite preview",
+    "preview": "vite preview --base=/odos/",
     "typecheck": "tsc --noEmit",
     "maps": "node tools/maps.mjs",
     "potstats": "node tools/potstats.mjs"

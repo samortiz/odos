@@ -6,7 +6,7 @@ and landscape art is made by `sprite_generator/`, a separate Python and Blender 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # typecheck + production build into dist/
+npm run build      # typecheck + production build into dist/, to be served under /odos/
 npm run typecheck
 npm run maps       # compile maps/*.toml into public/assets/maps/ (previews in output/maps/)
 ```

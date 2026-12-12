@@ -6,7 +6,7 @@ makes its character and landscape art.
 
 ```bash
 npm run dev        # http://localhost:5173
-npm run build      # typecheck + production build into dist/
+npm run build      # typecheck + production build into dist/, to be served under /odos/
 npm run typecheck
 npm run maps       # compile maps and check maps, people, quests and recipes; previews in output/maps/
 npm run potstats   # how often random pots make a potion or a dish, against the recipe targets
