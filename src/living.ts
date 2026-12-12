@@ -42,7 +42,8 @@ const respawnHours = (key: SheetKey): number => {
 /** Share of its max HP a hurt wild creature mends a game hour while the player is away. */
 const WILD_MEND = 0.08;
 const DAY_WALK_LIMIT = 90;
-/** How far toward the pillow a sleeper lies from the middle of the bed, metres. */
+/** How far toward the pillow a sleeper lies from the middle of the bed, metres, when their
+ *  sheet has no sleep pose and they lie in the death clip's last frame. */
 const SLEEPER_UP = 0.18;
 /** A wild creature killed on a live map (`region`), waiting out RESPAWN_HOURS (from `due`) to
  *  come back. */
@@ -1017,14 +1018,18 @@ export class Living {
     npc.brain.goal = null;
     const c = npc.c;
     c.moveDir = { x: 0, y: 0 };
-    // The pose is the death clip's last frame: flat on the back, the head away from the
-    // facing. A bed's pillow is at its own -x end, so face its +x end, and lie a little
-    // toward the pillow (the fallen body is centred, and its head falls short of the pillow
-    // in some facings, under the blanket's edge).
+    // The pose is the sheet's sleep (one frame: flat on the back, arms at the sides, the head
+    // away from the facing and laid for the pillow when the ground point is the bed's middle),
+    // or else the death clip's last frame, a little toward the pillow (that fallen body is
+    // centred, and its head falls short of the pillow in some facings). A bed's pillow is at
+    // its own -x end, so face its +x end.
     const along = yawOffset(1, 0, bed.variant.yaw);
-    c.pos = { x: bed.pos.x - along.x * SLEEPER_UP, y: bed.pos.y - along.y * SLEEPER_UP };
+    const posed = c.anim.hasState("sleep");
+    const up = posed ? 0 : SLEEPER_UP;
+    c.pos = { x: bed.pos.x - along.x * up, y: bed.pos.y - along.y * up };
     c.anim.facing = facingFor(along.x, along.y, c.anim.facing);
-    if (c.anim.hasState("death")) {
+    if (posed) c.anim.set("sleep");
+    else if (c.anim.hasState("death")) {
       c.anim.set("death");
       c.anim.frame = c.anim.anim.frames.length - 1;
       c.anim.finished = true;

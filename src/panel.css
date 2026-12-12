@@ -94,7 +94,6 @@
 
 /* Purse. */
 #panel .coins { display: flex; align-items: center; gap: 4px; padding: 8px 0 4px; font: bold 14px monospace; }
-#panel .coins .banked { margin-left: 6px; font: 12px Georgia, serif; color: #a89a7c; }
 #panel .coin {
   display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-left: 8px;
   box-shadow: inset -2px -2px 0 #0005, 0 0 0 1px #000;
@@ -115,22 +114,33 @@
 #panel .chest .close { cursor: pointer; color: var(--dim); padding: 0 4px; }
 #panel .chest .close:hover { color: var(--ink); }
 #panel .chest .grid { display: grid; grid-template-columns: repeat(6, 38px); gap: 4px; justify-content: start; }
+#panel .chest:not(.kit) .grid { grid-template-columns: repeat(9, 38px); }  /* CHEST_SIZE, nine rows of nine */
 #panel .chest .sq { width: 38px; height: 38px; }
 #panel .chest .sq svg { width: 28px; height: 28px; }
 
-/* The bag, then the pouch. */
-#panel .bag { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between; padding-top: 4px; }
-#panel .bag .pouch-head {
-  grid-column: 1 / -1; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line);
-  color: var(--gold); font-variant: small-caps; letter-spacing: 0.05em; cursor: default;
+/* The bag: its tabs, then the squares of the tab shown, scrolling past eight rows. */
+#panel .bagtabs { display: flex; flex-wrap: wrap; row-gap: 3px; margin: 2px 0 8px; max-width: 264px; border-bottom: 1px solid var(--itmline); }
+#panel .bagtabs .bagt {
+  padding: 3px 9px; cursor: pointer; color: var(--itm); font-size: 15px; font-variant: small-caps;
+  border: 1px solid transparent; border-bottom-color: var(--itmline); border-radius: 4px 4px 0 0; margin-bottom: -1px;
 }
-#panel .bag .pouch-head small { color: var(--dim); font-variant: normal; letter-spacing: 0; margin-left: 4px; }
-#panel .bag .sq.pouch { background-color: #241c13; }
-/* Six rows show; the pouch scrolls past that (it grows a row at a time, rpg.ts tidyPouch). */
-#panel .bag .pouch-grid {
-  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between;
-  max-height: calc(6 * 40px + 5 * 4px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+#panel .bagtabs .bagt:hover { color: var(--ink); }
+#panel .bagtabs .bagt.on { color: var(--itmon); border-color: var(--itmline); border-bottom-color: var(--itmbg); background: var(--itmbg); }
+#panel .bagtabs .bagt small { font: 10px monospace; color: var(--itmnum); }
+#panel .bag .bag-grid {
+  display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; justify-content: space-between; align-content: start;
+  height: calc(8 * 40px + 7 * 4px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
+/* Nothing open beside the bag: it takes the side column's room, twelve squares a row. */
+#panel .bagview.wide { grid-template-columns: 290px auto; justify-content: start; }
+#panel .bagview.wide .sidecol { display: none; }
+#panel .bagview.wide .bagtabs, #panel .bagview.wide .bagcol .khint { max-width: none; }
+#panel .bagview.wide .bag .bag-grid { grid-template-columns: repeat(12, 40px); }
+/* The Equip squares, under the gear. */
+#panel .ready { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+#panel .ready + .ready { margin-top: 4px; }
+#panel .ready h4 { margin: 0; min-width: 46px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold); font-size: 13px; }
+#panel .readygrid { display: flex; gap: 4px; }
 /* Tooltip. */
 #tip {
   display: none; position: fixed; z-index: 20; max-width: 230px; pointer-events: none;
@@ -139,6 +149,16 @@
   color: #f3ead0; font: 12px/1.4 "Palatino Linotype", Palatino, Georgia, serif;
 }
 #tip b { color: #ecd27a; font-size: 14px; }
+/* An item's right-click menu. */
+#itemmenu {
+  display: none; position: fixed; z-index: 20; min-width: 150px; padding: 4px 0; user-select: none;
+  background: #1a140ef8; border: 1px solid #7a5a38; border-radius: 4px; box-shadow: 0 4px 12px #000a;
+  color: #f3ead0; font: 13px/1.4 "Palatino Linotype", Palatino, Georgia, serif;
+}
+#itemmenu b { display: block; padding: 2px 12px 4px; color: #ecd27a; font-size: 13px; }
+#itemmenu a { display: block; padding: 3px 12px; cursor: pointer; }
+#itemmenu a:hover { background: #3a2c1e; color: #ecd27a; }
+#itemmenu a.apart { margin-top: 4px; padding-top: 5px; border-top: 1px solid #4a3a28; }
 #tip p { margin: 6px 0; font-style: italic; color: #d8cdb2; }
 #tip .good { color: #8fdc78; }
 #tip .magic { color: #c4a8ff; }
@@ -151,6 +171,8 @@
   #panel .bagview { grid-template-columns: 290px auto; grid-template-rows: none; overflow-y: auto; }
   #panel .bagview > section { max-height: none; overflow: visible; }
   #panel .sidecol { grid-column: 1 / -1; }
+  #panel .bagview.wide .bag .bag-grid { grid-template-columns: repeat(6, 40px); }
+  #panel .bagview.wide .bagtabs, #panel .bagview.wide .bagcol .khint { max-width: 264px; }
 }
 
 /* The party page: a card per member, with their health, mood, terms and requests. */
@@ -219,4 +241,3 @@
 
 /* The arrows the bow looses next, and a bag or chest's added squares (panel.ts, squares). */
 #panel .sq .nocked { position: absolute; left: 2px; top: 0; font-size: 12px; color: #ecd27a; text-shadow: 0 0 2px #000, 0 0 2px #000; }
-#panel .sq .holds { position: absolute; left: 2px; top: 0; font: bold 10px monospace; color: #9fdc8a; text-shadow: 0 0 2px #000, 0 0 2px #000; }

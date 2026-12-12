@@ -7,7 +7,7 @@ export const elfleda: PersonDef = {
   name: "Elfleda",
   title: "cook at the Shepherd's Rest",
   ties: [{ who: "swithun", is: "husband" }, { who: "alric", is: "son" }, { who: "merewyn", is: "buys her cheese" }],
-  looks: { kind: "goodwife", variant: "sky_red" },
+  looks: { kind: "market_woman", variant: "russet_sky" },
   day: [
     { from: 6, at: "int_hill_inn/kitchen", wander: 1, acts: ["work"] },
     { from: 9, at: "hillcrest/market", doing: "market", wander: 3, acts: ["talk"] },

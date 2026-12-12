@@ -13,11 +13,12 @@ import type { CompanionDef, MemberState } from "./party";
 import type { GiftMatch, GiftTaste, Reaction } from "./gifts";
 import type { ShopDef } from "./shop";
 import { Journal, type JournalData } from "./journal";
-import { START_HOUR, hourOf, wakeClock } from "./daytime";
+import { START_HOUR, hourOf, weekdayOf } from "./daytime";
 import type { Stop } from "./schedule";
 import { type QuestState } from "./quests";
 import { QUESTS } from "./data/quests";
 import { DEFS } from "./data/creatures";
+import type { CharacterDef, DamageKind, SheetKey } from "./defs";
 import { ITEMS, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText } from "./rpg";
 import { type SpellId } from "./magic";
 import { SPELLS } from "./data/spells";
@@ -88,7 +89,7 @@ export interface Cond {
   /** What this person is doing now, by their day (schedule.ts): a stop's `doing`, or its
    *  spot's name ("forge", "bar", "home"). Any of several. */
   at?: string | string[];
-  /** The player has paid this person for tonight's bed (their `lets`), true, or not, false. */
+  /** The player has rented the bed this person lets (their `lets`), true, or not, false. */
   lodged?: boolean;
   /** At least one of these holds. */
   any?: Cond[];
@@ -128,13 +129,17 @@ export interface Effect {
   /** Tells a hint about brewing (potions.ts HINTS, by id), written into the almanac. Say it in
    *  the line in the speaker's own words. */
   lore?: string | string[];
+  /** Tells how creatures (by `DEFS` key) take kinds of harm: what their `resist`
+   *  (data/creatures.ts) makes them proof against or weak to, written into the almanac under
+   *  them. Say it in the line in the speaker's own words, never as a number. */
+  foe?: Partial<Record<SheetKey, DamageKind[]>>;
   /** Tells what someone (`who`, a person id; the speaker if left out) makes of things as
    *  gifts: item ids or "@groups" (gifts.ts). Kept in the almanac under that person. */
   tastes?: { who?: string } & Partial<Record<Reaction, GiftMatch[]>>;
   /** This person leaves the party (parted on good terms). */
   leave?: true;
-  /** The player has the bed this person lets (their `lets`) for the night: until they next
-   *  wake. Charge for it with `coins`. */
+  /** The player rents the bed this person lets (their `lets`): theirs for good, to sleep in
+   *  any night. Charge for it with `coins`. */
   lodge?: true;
   /** The player pays what this person is owed (as much as the purse holds). */
   pay?: true;
@@ -161,9 +166,6 @@ export interface Option {
   /** Opens the person's shop window (their `shop`, shop.ts). The conversation goes on at
    *  `goto` (or stays on this node) when the window is shut. */
   shop?: true;
-  /** Opens the bank window (bank.ts): coin paid in or drawn out. The conversation goes on as
-   *  after `shop`. */
-  bank?: true;
 }
 
 /** A line: always said, or said when its condition holds. A node says its first line that
@@ -316,9 +318,8 @@ export class People {
   /** Plants gathered (forage.ts), by map and the plant's prop index: the clock when it has
    *  grown back (a small plant) or bears again (a picked-over shrub or tree). */
   foraged: Record<string, Record<number, number>> = {};
-  /** A bed let to the player ("<map>/<place id>"), and the clock it is theirs until (the
-   *  morning after it was paid for). */
-  lodging: { bed: string; until: number } | null = null;
+  /** Beds let to the player ("<map>/<place id>"): once paid for, theirs for good. */
+  lodgings: string[] = [];
   /** Wild creatures (a map's spawns) that are dead or hurt, by map and spawn slot
    *  ("<group>.<index>"): the clock it died (it comes back a day later), or its HP and the
    *  clock that was noted (it mends while the player is away). A whole, living one has none. */
@@ -327,9 +328,9 @@ export class People {
    *  with no entry is at home; an entry a day old is forgotten (it has gone home). */
   horses: Record<string, HorseState> = {};
 
-  /** Whether the player has paid for this bed tonight. */
+  /** Whether the player has rented this bed. */
   lodged(bed: string): boolean {
-    return this.lodging?.bed === bed && this.clock < this.lodging.until;
+    return this.lodgings.includes(bed);
   }
 
   static load(): People {
@@ -356,7 +357,8 @@ export class People {
     p.journal = Journal.from(saved.journal);
     if (typeof saved.clock === "number" && Number.isFinite(saved.clock)) p.clock = saved.clock;
     p.foraged = saved.foraged ?? {};
-    p.lodging = saved.lodging ?? null;
+    // Older saves kept one bed for a night: a bed rented then is kept.
+    p.lodgings = saved.lodgings ?? (saved.lodging ? [saved.lodging.bed] : []);
     p.wild = saved.wild ?? {};
     p.horses = saved.horses ?? {};
     return p;
@@ -373,7 +375,9 @@ export class People {
       journal: this.journal.toJSON() as JournalData | undefined,
       clock: this.clock as number | undefined,
       foraged: this.foraged as Record<string, Record<number, number>> | undefined,
-      lodging: this.lodging as { bed: string; until: number } | null | undefined,
+      lodgings: this.lodgings as string[] | undefined,
+      // Older saves only (one bed, for a night): read by from(), never written.
+      lodging: undefined as { bed: string; until: number } | null | undefined,
       wild: this.wild as Record<string, Record<string, WildState>> | undefined,
       horses: this.horses as Record<string, HorseState> | undefined,
     };
@@ -562,8 +566,6 @@ export class Talk {
   version = 0;
   /** An answer opened the shop window; the game shows it, and calls `resume` when it shuts. */
   shopping = false;
-  /** An answer opened the bank window, likewise. */
-  banking = false;
   /** A gift has been given (or offered) in this conversation: one a conversation. */
   gifted = false;
 
@@ -602,8 +604,7 @@ export class Talk {
     if (opt.sell) this.sell(opt.sell);
     if (opt.do) this.apply(opt.do);
     if (opt.shop && this.def.shop) this.shopping = true;
-    if (opt.bank) this.banking = true;
-    const stay = (opt.buy || opt.sell || opt.shop || opt.bank) && !opt.goto;
+    const stay = (opt.buy || opt.sell || opt.shop) && !opt.goto;
     if (stay) this.enter(this.node, false);
     else if (opt.goto) this.enter(opt.goto);
     else this.end();
@@ -615,7 +616,6 @@ export class Talk {
    *  (opinion and the purse may have changed). */
   resume(): void {
     this.shopping = false;
-    this.banking = false;
     if (!this.ended) this.enter(this.node, false);
   }
 
@@ -768,9 +768,9 @@ export class Talk {
       if (note) this.host.note(note);
     }
     if (e.heal) this.host.heal(e.heal);
-    if (e.lodge && this.def.lets) {
-      p.lodging = { bed: this.def.lets, until: wakeClock(p.clock) };
-      this.host.note({ text: "A bed for the night", color: "#ecd27a" });
+    if (e.lodge && this.def.lets && !p.lodged(this.def.lets)) {
+      p.lodgings.push(this.def.lets);
+      this.host.note({ text: "A bed of your own, any night", color: "#ecd27a" });
     }
     if (e.recipe) {
       const r = teachRecipe(e.recipe);
@@ -783,6 +783,9 @@ export class Talk {
       if (news) this.host.note({ text: `Noted in the almanac: what ${p.journal.people[who]?.name ?? "they"} like${p.journal.people[who] ? "s" : ""}`, color: "#a9c77a" });
     }
     if (loreList(e.lore).filter((h) => p.journal.heardBrewHint(h, this.id)).length) this.host.note({ text: "Noted in the almanac: a brewer's hint", color: "#b98aff" });
+    for (const [kind, kinds] of Object.entries(e.foe ?? {}) as [SheetKey, DamageKind[]][]) {
+      if (kinds.filter((by) => p.journal.heardFoe(kind, by, this.id)).length) this.host.note({ text: `Noted in the almanac: how the ${DEFS[kind].name.toLowerCase()} takes blows`, color: "#e8a87a" });
+    }
     if (e.quest) {
       const note = p.setQuest(...e.quest);
       if (note) this.host.note(note);
@@ -836,12 +839,13 @@ export class Talk {
     this.version++;
   }
 
-  /** {name}, {count:<item>}, {coins}, {owed} (what the party owes this person) and {daypart}
-   *  ("morning", "afternoon", "evening" or "night") in a line. */
+  /** {name}, {count:<item>}, {coins}, {owed} (what the party owes this person), {daypart}
+   *  ("morning", "afternoon", "evening" or "night") and {weekday} ("Tuesday") in a line. */
   private fill(s: string): string {
     return s.replace(/\{(\w+)(?::(\w+))?\}/g, (all, key: string, arg?: string) => {
       if (key === "name") return this.name;
       if (key === "daypart") return daypart(hourOf(this.host.people.clock));
+      if (key === "weekday") return weekdayOf(this.host.people.clock).name;
       if (key === "count" && arg) return String(count(this.host.hero, arg));
       if (key === "coins") return coinText(this.host.hero.coins);
       if (key === "owed") return coinText(this.host.party.owed(this.id));
@@ -901,6 +905,11 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
     if (e?.spell && !SPELLS[e.spell]) errs.push(`${id} ${where}: teaches unknown spell ${e.spell}`);
     if (e?.recipe && !teachable(e.recipe)) errs.push(`${id} ${where}: teaches unknown recipe ${e.recipe}`);
     for (const h of loreList(e?.lore)) if (!HINTS[h]) errs.push(`${id} ${where}: unknown hint ${h}`);
+    for (const [kind, kinds] of Object.entries(e?.foe ?? {}) as [string, DamageKind[]][]) {
+      const def = (DEFS as Record<string, CharacterDef | undefined>)[kind];
+      if (!def) errs.push(`${id} ${where}: tells of unknown creature ${kind}`);
+      else for (const by of kinds) if ((def.resist?.[by] ?? 1) === 1) errs.push(`${id} ${where}: ${kind} is neither proof against nor weak to ${by} (resist)`);
+    }
     if (typeof e?.join === "string" && !QUESTS[e.join]) errs.push(`${id} ${where}: joins for unknown quest ${e.join}`);
     for (const q of [e?.give, e?.take]) if (q !== undefined && !ITEMS[itemQty(q)[0]]) errs.push(`${id} ${where}: unknown item ${itemQty(q)[0]}`);
   };

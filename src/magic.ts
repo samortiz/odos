@@ -13,7 +13,7 @@
 // Casting spends ME, which comes back over time; every point spent also slowly deepens the
 // pool (max ME), so more can be cast before resting.
 //
-// Spells are cast from the hotbar (put one there from its page in the almanac's Spells tab). How the game casts each is in game.ts (castSpell); what a spell
+// Spells are cast from the hotbar (drag one there from its entry in the Person page's Spells tab). How the game casts each is in game.ts (castSpell); what a spell
 // does is its `effect` (the spells themselves are in data/spells.ts).
 
 import type { Ailment, DamageKind, Inflict, SheetKey, WeaponKind } from "./defs";

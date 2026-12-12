@@ -17,6 +17,10 @@
 // that brings what the next fetches (and what they ask) down a little, by GLUT_SWING. The shop
 // comes back to its usual prices by STOCK_MENDS units a game hour (`Memory.stock`). A cartload
 // can't be bought cheap all at once, and a glutted market pays a little less.
+//
+// Arrows and other ammunition are also sold by the bundle (BUNDLES in data/shops.ts), cheaper
+// apiece. A bundle moves the stock as one unit does, and no one pays as much for one arrow as
+// it costs in the biggest bundle.
 
 import "./shop.css";
 import { iconSvg } from "./icons";
@@ -24,7 +28,7 @@ import { type ItemKind, compareHtml, esc, itemKind, kindName, statLines, statSum
 import { type SpellId, schoolsText, spellNeeds, spellSummary, spellSvg } from "./magic";
 import { SCHOOLS, SPELLS } from "./data/spells";
 import { type Hero, type ItemDef, ITEMS, coinText, splitCoins } from "./rpg";
-import type { SHOP_KINDS } from "./data/shops";
+import { BUNDLES, type SHOP_KINDS } from "./data/shops";
 import { type Cond, type Line, type Talk, OPINION_MAX, buyPrice, knowsRecipe, opinionWord, sellPrice } from "./talk";
 
 // ------------------------------------------------------------------ the data
@@ -73,6 +77,8 @@ export interface Listing {
   locked?: string;
   /** Sold this visit: bought back at what the player was paid, as many as were sold. */
   back?: number;
+  /** A bundle of this many (BUNDLES): `price` is for the bundle. */
+  bundle?: number;
 }
 
 /** A line in the bag list: an item carried (all its stacks) and what they would pay. */
@@ -188,6 +194,9 @@ export class Shop {
         l.locked = `${this.talk.name} keeps this for friends (${opinionWord(w.opinion).word})`;
       }
       out.push(l);
+      if (!usual && ITEMS[w.item].ammo) {
+        for (const b of BUNDLES) out.push({ ...l, bundle: b.of, price: this.bundleAt(w, b.of, this.stock(w.item)) });
+      }
     }
     return out;
   }
@@ -224,6 +233,12 @@ export class Shop {
     return Math.max(1, Math.round(this.priceOf(w) * stockShare(n - 1)));
   }
 
+  /** What a bundle of `size` of a ware costs with the stock at n (as askAt). */
+  private bundleAt(w: Ware, size: number, n: number): number {
+    const share = BUNDLES.find((b) => b.of === size)?.share ?? 1;
+    return Math.max(1, Math.round(buyPrice(askOf(this.def, w) * size * share, this.opinion) * stockShare(n - 1)));
+  }
+
   /** What they pay for one of an item, or null if they won't buy it. Never as much as they
    *  ask for it themselves, nor as much as the cheapest shop in the same place asks a friend,
    *  so nothing can be bought and sold back at a profit. `usual`: whatever the player has
@@ -247,6 +262,11 @@ export class Shop {
     let pay = sellPrice(Math.max(1, each), this.opinion);
     const ware = this.def.sells.find((w) => w.item === item);
     if (ware) pay = Math.min(pay, this.priceOf(ware) - 1);
+    // Below what one costs in the biggest bundle, too.
+    if (ware && def.ammo && BUNDLES.length) {
+      const big = BUNDLES.reduce((a, b) => (b.share < a.share ? b : a));
+      pay = Math.min(pay, Math.ceil(this.bundleAt(ware, big.of, 0) / big.of) - 1);
+    }
     const place = placeOf.get(this.def);
     const least = place === undefined ? undefined : lowestAsk.get(place)?.get(item);
     if (least !== undefined) pay = Math.min(pay, buyPrice(least, OPINION_MAX) - 1);
@@ -265,7 +285,7 @@ export class Shop {
     const w = this.def.sells.find((x) => x.item === l.item);
     if (!w) return 0;
     let total = 0;
-    for (let i = 0, k = this.stock(l.item); i < n; i++, k--) total += this.askAt(w, k);
+    for (let i = 0, k = this.stock(l.item); i < n; i++, k--) total += l.bundle ? this.bundleAt(w, l.bundle, k) : this.askAt(w, k);
     return total;
   }
 
@@ -284,7 +304,7 @@ export class Shop {
   /** How many of a listing the player could buy now, and if none, why. */
   canBuy(l: Listing): { max: number; why?: string } {
     if (l.locked) return { max: 0, why: l.locked };
-    const room = this.room(l.item);
+    const room = Math.floor(this.room(l.item) / (l.bundle ?? 1));
     const cap = Math.min(room, l.back ?? Infinity, 99);
     let afford = 0;
     while (afford < cap && this.buyCost(l, afford + 1) <= this.hero.coins) afford++;
@@ -298,16 +318,17 @@ export class Shop {
     n = Math.min(n, max);
     if (n <= 0) return;
     const h = this.hero;
+    const size = l.bundle ?? 1;
     const cost = this.buyCost(l, n);
-    const got = h.add(l.item, n);
+    const got = h.add(l.item, n * size);
     if (!got) return;
-    const paid = got === n ? cost : this.buyCost(l, got);
+    const paid = got === n * size ? cost : size > 1 ? Math.ceil(cost * got / (n * size)) : this.buyCost(l, got);
     h.coins -= paid;
     if (l.back !== undefined) {
       const s = this.sold.find((x) => x.item === l.item);
       if (s) s.paid.length = Math.max(0, s.paid.length - got);
     } else this.talk.host.people.sway(this.talk.memory, this.def.likes ?? 1);
-    this.shift(l.item, -got);
+    this.shift(l.item, -Math.ceil(got / size));
     this.status = { text: `Bought ${qtyName(l.item, got)} for ${coinText(paid)}`, good: true };
     this.done();
   }
@@ -316,11 +337,6 @@ export class Shop {
     const h = this.hero;
     n = Math.min(n, h.count(item));
     if (this.offer(item) === null || n <= 0) return;
-    const why = h.cannotLose(item, n);
-    if (why) {
-      this.status = { text: why.text, good: false };
-      return;
-    }
     const paid: number[] = [];
     for (let k = this.stock(item); paid.length < n; k++) paid.push(this.offerAt(item, k) ?? 0);
     const total = paid.reduce((a, b) => a + b, 0);
@@ -374,7 +390,11 @@ type Tab = "all" | ItemKind;
 const TABS: [Tab, string][] = [["all", "All"], ["arms", "Arms"], ["armour", "Armour"], ["provisions", "Provisions"], ["goods", "Goods"]];
 
 /** The row chosen: on the for-sale side (`back` for a thing sold back) or the bag side. */
-type Pick = { side: "buy"; item: string; back: boolean } | { side: "sell"; item: string };
+type Pick = { side: "buy"; item: string; back: boolean; bundle?: number } | { side: "sell"; item: string };
+
+/** The listing a buy pick is of. */
+const picked = (ls: Listing[], p: { item: string; back: boolean; bundle?: number }) =>
+  ls.find((x) => x.item === p.item && (x.back !== undefined) === p.back && x.bundle === p.bundle);
 
 const coinsHtml = (copper: number) => {
   const c = splitCoins(copper);
@@ -476,13 +496,21 @@ export class ShopWindow {
     const h = t.host.hero;
     const p = this.pick;
 
+    // What a bundle saves on as many bought singly, at the single price now.
+    const saves = (l: Listing) => {
+      const one = listings.find((x) => x.item === l.item && !x.bundle && x.back === undefined);
+      const less = one ? one.price * l.bundle! - l.price : 0;
+      return less > 0 ? ` · ${coinText(less)} less than singly` : "";
+    };
     const buyRows = listings.map((l) => {
       const def = ITEMS[l.item];
       const can = s.canBuy(l);
-      const on = p?.side === "buy" && p.item === l.item && p.back === (l.back !== undefined);
-      return `<div class="row${on ? " on" : ""}${l.locked ? " off locked" : ""}" data-row="buy" data-item="${l.item}" data-back="${l.back !== undefined ? 1 : ""}">
-        <div class="ic">${iconSvg(def.icon, def.tint)}${l.back ? `<span class="qty">${l.back}</span>` : ""}</div>
-        <div class="nm"><b>${esc(def.name)}</b><small>${l.locked ? "🔒 for friends" : l.back !== undefined ? "sold this visit · buy back" : esc(statSummary(def))}${h.better(l.item) && !l.locked ? ' <em class="up">▲ better</em>' : ""}${this.known(s, l.item) ? ' <em class="known">✓ known</em>' : ""}</small></div>
+      const on = p?.side === "buy" && p.item === l.item && p.back === (l.back !== undefined) && p.bundle === l.bundle;
+      const what = l.locked ? "🔒 for friends" : l.back !== undefined ? "sold this visit · buy back"
+        : l.bundle ? `a bundle${saves(l)}` : esc(statSummary(def));
+      return `<div class="row${on ? " on" : ""}${l.locked ? " off locked" : ""}" data-row="buy" data-item="${l.item}" data-back="${l.back !== undefined ? 1 : ""}" data-bundle="${l.bundle ?? ""}">
+        <div class="ic">${iconSvg(def.icon, def.tint)}${l.back || l.bundle ? `<span class="qty">${l.back || l.bundle}</span>` : ""}</div>
+        <div class="nm"><b>${esc(def.name)}${l.bundle ? ` × ${l.bundle}` : ""}</b><small>${what}${h.better(l.item) && !l.locked ? ' <em class="up">▲ better</em>' : ""}${this.known(s, l.item) ? ' <em class="known">✓ known</em>' : ""}</small></div>
         <div class="pr${can.max ? "" : " short"}">${coinsHtml(l.price)}</div>
       </div>`;
     }).join("") || `<p class="empty">Nothing ${this.tab === "all" ? "" : "of that kind "}for sale.</p>`;
@@ -498,7 +526,6 @@ export class ShopWindow {
     }).join("") || `<p class="empty">${!h.bag.some(Boolean) ? "Your bag is empty." : `Nothing in your bag ${this.tab === "all" ? "" : "of that kind "}that ${esc(t.name)} would buy.`}</p>`;
 
     const tabs = shown.length <= 2 ? "" : shown.map(([id, name]) => `<span class="tab${this.tab === id ? " on" : ""}" data-tab="${id}">${name}</span>`).join("");
-    const free = h.bag.slice(0, h.pouchFrom).filter((x) => !x).length;
 
     return `
       <header>
@@ -511,7 +538,7 @@ export class ShopWindow {
       ${tabs ? `<nav>${tabs}</nav>` : ""}
       <div class="cols">
         <section><h3>For sale</h3><div class="list">${buyRows}</div></section>
-        <section><h3>From your bag <small>what they would buy · ${free} square${free === 1 ? "" : "s"} free</small></h3><div class="list">${sellRows}</div></section>
+        <section><h3>From your bag <small>what they would buy</small></h3><div class="list">${sellRows}</div></section>
         <section class="detail">${this.detailHtml(s)}</section>
       </div>
       <footer>${s.status ? `<span class="${s.status.good ? "good" : "bad"}">${esc(s.status.text)}</span>` : `<span class="dim">Click an item to see it · double-click to trade one · Enter trades · Esc closes</span>`}</footer>`;
@@ -532,14 +559,14 @@ export class ShopWindow {
 
     let box: string;
     if (p.side === "buy") {
-      const l = s.listings().find((x) => x.item === p.item && (x.back !== undefined) === p.back);
+      const l = picked(s.listings(), p);
       const can = l ? s.canBuy(l) : { max: 0, why: "No longer for sale" };
       // Buying a scroll for a spell already in the book, or a recipe already known, is
       // allowed (it can be sold on), but said plainly.
       const known = this.known(s, p.item);
       const warn = !known ? undefined : def.spell ? `${SPELLS[def.spell].name} is already in your book: reading this would teach you nothing`
         : "You already know this recipe: reading it would teach you nothing";
-      box = this.tradeBox("Buy", l?.price ?? 0, can.max, can.why, (n) => (l ? s.buyCost(l, n) : 0), warn);
+      box = this.tradeBox("Buy", l?.price ?? 0, can.max, can.why, (n) => (l ? s.buyCost(l, n) : 0), warn, l?.bundle);
     } else {
       const each = s.offer(p.item);
       const n = h.count(p.item);
@@ -557,16 +584,17 @@ export class ShopWindow {
     return false;
   }
 
-  private tradeBox(verb: "Buy" | "Sell", each: number, max: number, why: string | undefined, total: (n: number) => number, warn?: string): string {
+  private tradeBox(verb: "Buy" | "Sell", each: number, max: number, why: string | undefined, total: (n: number) => number, warn?: string, bundle?: number): string {
     const n = Math.max(1, Math.min(this.qty, max || 1));
     const qty = max > 1
       ? `<div class="qtyrow"><span class="step" data-qty="min">«</span><span class="step" data-qty="-1">−</span>
           <span class="n">${n}</span><span class="step" data-qty="+1">+</span><span class="step" data-qty="max">»</span>
           <small>of ${max === Infinity || max >= 99 ? "many" : max}</small></div>`
       : "";
-    const priceLine = each ? `<div class="each">${verb === "Buy" ? "Price" : "They pay"} ${coinsHtml(each)}${n > 1 ? ` for the first · ${n} for ${coinsHtml(total(n))}` : ""}</div>` : "";
+    const unit = bundle ? ` a bundle of ${bundle}` : "";
+    const priceLine = each ? `<div class="each">${verb === "Buy" ? "Price" : "They pay"}${unit} ${coinsHtml(each)}${n > 1 ? ` for the first · ${n} for ${coinsHtml(total(n))}` : ""}</div>` : "";
     return `<div class="trade">${warn ? `<div class="warn">⚠ ${esc(warn)}</div>` : ""}${priceLine}${qty}
-      <div class="go${max ? "" : " off"}" data-do="1">${verb}${n > 1 ? ` ${n}` : ""}</div>
+      <div class="go${max ? "" : " off"}" data-do="1">${verb}${n > 1 ? ` ${n}` : ""}${bundle ? ` × ${bundle}` : ""}</div>
       ${why ? `<div class="why">${esc(why)}</div>` : ""}</div>`;
   }
 
@@ -579,7 +607,7 @@ export class ShopWindow {
     else if (el.dataset.tab) this.tab = el.dataset.tab as Tab;
     else if (el.dataset.row) {
       const item = el.dataset.item!;
-      this.pick = el.dataset.row === "buy" ? { side: "buy", item, back: !!el.dataset.back } : { side: "sell", item };
+      this.pick = el.dataset.row === "buy" ? { side: "buy", item, back: !!el.dataset.back, bundle: Number(el.dataset.bundle) || undefined } : { side: "sell", item };
       this.qty = 1;
     } else if (el.dataset.qty) {
       const max = this.max();
@@ -588,13 +616,18 @@ export class ShopWindow {
     } else if (el.dataset.do && !el.classList.contains("off")) this.trade(e.shiftKey ? Infinity : this.qty);
   }
 
+  /** The bag side's items, in the order shown under the current tab. */
+  private sellable(s: Shop): string[] {
+    return s.offers().filter((o) => o.each !== null && (this.tab === "all" || itemKind(ITEMS[o.item]) === this.tab)).map((o) => o.item);
+  }
+
   /** As many of the chosen item as can be traded now. */
   private max(): number {
     const s = this.shop;
     const p = this.pick;
     if (!s || !p) return 1;
     if (p.side === "sell") return s.offer(p.item) === null ? 1 : Math.max(1, s.talk.host.hero.count(p.item));
-    const l = s.listings().find((x) => x.item === p.item && (x.back !== undefined) === p.back);
+    const l = picked(s.listings(), p);
     return Math.max(1, l ? s.canBuy(l).max : 1);
   }
 
@@ -604,11 +637,19 @@ export class ShopWindow {
     const p = this.pick;
     if (!s || !p) return;
     if (p.side === "sell") {
+      const before = this.sellable(s);
       s.sell(p.item, n);
-      // Sold the last one: show it where it can be bought back.
-      if (!s.talk.host.hero.count(p.item)) this.pick = { side: "buy", item: p.item, back: true };
+      // Sold the last one: go on to the next thing they would buy (the one below it in the
+      // list, or above it at the bottom), or, with nothing left to sell, to where it can be
+      // bought back.
+      if (!s.talk.host.hero.count(p.item)) {
+        const after = new Set(this.sellable(s));
+        const at = before.indexOf(p.item);
+        const next = [...before.slice(at + 1), ...before.slice(0, at).reverse()].find((i) => after.has(i));
+        this.pick = next ? { side: "sell", item: next } : { side: "buy", item: p.item, back: true };
+      }
     } else {
-      const l = s.listings().find((x) => x.item === p.item && (x.back !== undefined) === p.back);
+      const l = picked(s.listings(), p);
       if (!l) return;
       const why = s.canBuy(l).why;
       if (why) s.status = { text: why, good: false };

@@ -40,7 +40,7 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
   bow: {
     states: { guard: "guard_bow", swing: "shoot" },
     // range is how near the player walks to a clicked target before loosing.
-    attack: strike("shoot", 7, 9, 0, 1),
+    attack: { ...strike("shoot", 7, 9, 0, 1), atOnce: true },
     twoHanded: true,
     kind: "pierce",
     shot: { speed: 22, range: 14 },

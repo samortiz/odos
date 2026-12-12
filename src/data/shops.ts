@@ -19,6 +19,14 @@ export const SHOP_KINDS = {
   clothes: "clothes and cloth",
   healer: "cures and bandages",
   timber: "wood: buys and sells timber",
-  bank: "a bank: keeps the player's coin (bank.ts), and a banker to trade with",
+  bank: "a bank: a banker who buys gems, gold and rare things",
   boats: "a boatyard: fishing gear, rope and pitch; buys timber",
 } as const;
+
+/** Ammunition (any item with `ammo`) is sold by the bundle as well as singly, cheaper apiece:
+ *  `of` at a time for `share` of what as many bought one by one would cost (shop.ts). */
+export const BUNDLES: { of: number; share: number }[] = [
+  { of: 10, share: 0.9 },
+  { of: 25, share: 0.82 },
+  { of: 50, share: 0.75 },
+];

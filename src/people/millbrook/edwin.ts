@@ -1,12 +1,12 @@
 // Edwin, an old fisherman, Maud's father. Fishes off the dock on Millbrook Lake (vale_01) from
 // dawn, carries his catch up to the Arms in Millbrook of an afternoon (and sits an hour by the
 // fire), back to the dock for the evening rise, and sleeps in his hut above it (int_edwin).
-// On the dock he sells a rod and teaches fishing with it (10 copper for both, the first time) (the Fishing trade, level 1), and
-// buys fish. Has his father's brewing hints: cold things, and roots against lightning.
+// On the dock he sells a rod and teaches fishing with it (10 copper for both, the first time;
+// the Fishing trade, level 1), sells rods at full price to anyone, and buys fish. Has his father's brewing hints: cold things, and roots against lightning.
 
-import type { PersonDef } from "../talk";
-import { FISH } from "../data/fish";
-import { buys } from "./trade";
+import type { PersonDef } from "../../talk";
+import { FISH } from "../../data/fish";
+import { buys } from "../trade";
 
 export const edwin: PersonDef = {
   name: "Edwin",
@@ -29,11 +29,11 @@ export const edwin: PersonDef = {
     name: "Edwin's Dock",
     kinds: ["fish"],
     say: [
-      { if: { knows: ["fishing", false] }, text: "I'll buy fish off anyone. Rods I sell to them as I've taught." },
+      { if: { knows: ["fishing", false] }, text: "A rod, is it? Buy it with a lesson and I'll let it go cheap; ask me." },
       "Fish, is it? Let's see what you've caught. And a rod, if you've broken yours.",
     ],
-    // A rod comes with a lesson first (the "offer" node).
-    sells: [{ item: "fishing_rod", price: 40, if: { knows: ["fishing", true] } }],
+    // Full price here; cheap with a lesson (the "offer" node).
+    sells: [{ item: "fishing_rod", price: 40 }],
     buys: buys(FISH.map((f) => f.id)),
   },
   gifts: {
@@ -101,6 +101,7 @@ export const edwin: PersonDef = {
           { text: "I've lost my rod. Have you another?", if: { knows: ["fishing", true], lacks: "fishing_rod", at: "dock" }, goto: "rod" },
           { text: "How are they biting?", goto: "luck" },
           { text: "Any tips?", if: { knows: ["fishing", true] }, goto: "tips" },
+          { text: "How do you cook what you catch?", if: { knows: ["fishing", true], recipe: ["fishermans_stew", false] }, do: { recipe: "fishermans_stew" }, goto: "stew" },
           { text: "Let's trade. (Fish and rods)", shop: true },
           { text: "Where should I fish?", goto: "where" },
           { text: "Does it matter where on the water I cast?", if: { knows: ["fishing", true] }, goto: "spots" },
@@ -194,6 +195,10 @@ export const edwin: PersonDef = {
       spots: {
         say: "Matters more than the rod. Cast long, past the shallows: the fish are shy of the bank, and the big ones shyer. Perch and chub lie in the shade under a bridge, or under my dock here. Trout and grayling in the fast water down the middle of a river, roach and tench in the slack. And where two waters meet, a brook into the Ash River or the Ash River into the lake, everything gathers for what the current brings. Best of all for a big fish. Only don't sit on one spot all day: take a dozen out of it and the rest go quiet. Move along and come back.",
         options: [{ text: "And which water for which fish?", goto: "where" }, { text: "Something else.", goto: "hub" }],
+      },
+      stew: {
+        say: "Cook it? Gut it, into the pot with a root, any root, and leave it be while you mend your line. Forty years I've eaten that, and our Maud says it's spite keeps me going. It's the stew.",
+        options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       tips: {
         say: [

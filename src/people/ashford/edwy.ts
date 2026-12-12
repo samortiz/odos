@@ -7,7 +7,7 @@ export const edwy: PersonDef = {
   name: "Edwy",
   title: "the boatman's son",
   ties: [{ who: "hereward", is: "father" }, { who: "wenna", is: "sweetheart (he hasn't told her)" }],
-  looks: { kind: "farmer", variant: "sanguine_black" },
+  looks: { kind: "lad", variant: "green_red" },
   day: [
     { from: 6, at: "ashford/dock", doing: "boat", wander: 1.5, acts: ["work"] },
     { from: 12, at: "int_ash_boatman/supper", doing: "home", wander: 0.5 },

@@ -45,7 +45,6 @@ export function kindName(def: ItemDef): string {
   if (def.bait) return "Bait";
   if (def.spell) return "Scroll";
   if (def.ammo) return "Arrows";
-  if (def.holds) return def.icon === "chest" ? "Chest" : "Bag";
   return "Goods";
 }
 
@@ -62,7 +61,6 @@ export function statSummary(def: ItemDef): string {
     if (def.ammo.damage) parts.push(`+${def.ammo.damage} dmg`);
     if (def.ammo.inflicts) parts.push(AILMENTS[def.ammo.inflicts.ailment].name.toLowerCase());
   }
-  if (def.holds) parts.push(`+${def.holds} squares`);
   if (def.charm || def.edge) parts.push("magic");
   if (!parts.length) parts.push(kindName(def).toLowerCase());
   return parts.join(" · ");
@@ -118,6 +116,8 @@ export function statLines(def: ItemDef): string[] {
     const how = { sword: "Swings", greatsword: "Cuts wide and heavy, past a sword's reach", axe: "Chops overhead", dagger: "Stabs, short and quick", staff: "Sweeps from the end, at the longest reach",
       bow: "Shoots arrows", wand: "Pointed and thrust", fist: "" }[def.weapon];
     lines.push(`<div class="dim">${WEAPONS[def.weapon].twoHanded ? "Two-handed" : "One-handed"} · ${how}</div>`);
+    const shot = WEAPONS[def.weapon].shot;
+    if (shot) lines.push(`<div class="good">Range ${shot.range} m</div>`);
   }
   if (def.crit) lines.push(`<div class="good">+${Math.round(def.crit * 100)}% critical hits</div>`);
   if (def.inflicts) lines.push(`<div class="good">${Math.round(def.inflicts.chance * 100)}% to leave it ${AILMENTS[def.inflicts.ailment].name.toLowerCase()} for ${def.inflicts.seconds}s</div>`);
@@ -128,9 +128,8 @@ export function statLines(def: ItemDef): string[] {
     if (a.damage) lines.push(`<div class="good">+${a.damage} damage a shot</div>`);
     if (a.kind) lines.push(`<div class="good">${DAMAGE_KINDS[a.kind].name} harm, not Pierce</div>`);
     if (a.inflicts) lines.push(`<div class="good">${Math.round(a.inflicts.chance * 100)}% to leave it ${AILMENTS[a.inflicts.ailment].name.toLowerCase()} for ${a.inflicts.seconds}s</div>`);
-    lines.push(`<div class="dim">For a bow: one a shot, from the bag</div>`);
+    lines.push(`<div class="dim">For a bow: one a shot, from your Arrows squares (under your gear)</div>`);
   }
-  if (def.holds) lines.push(`<div class="good">+${def.holds} bag squares while carried</div>`);
   const uses: Record<string, string> = { rod: "Fishing: hold it in hand and click deep water", knife: "Butchery and skinning: click a carcass", axe: "Woodcutting: hold it in hand and click a tree" };
   const tool = def.tool ?? (def.weapon === "dagger" ? "knife" : def.weapon === "axe" ? "axe" : undefined);
   if (tool) lines.push(`<div class="dim">Tool · ${uses[tool]}</div>`);

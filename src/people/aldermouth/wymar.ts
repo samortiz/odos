@@ -2,6 +2,7 @@
 // gate. The wyvern on the Crowns takes the farms' cattle (quest "crowns_wyvern").
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const wymar: PersonDef = {
   name: "Wymar",
@@ -20,6 +21,12 @@ export const wymar: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Drill you? I drill the watch every morning. Toughness, shield-work, fists, or the quarterstaff: pay the watch's fee and I'll give you what I give my lads.", [
+        { skill: "toughness", to: 12, from: 5, ask: "Toughen me up", price: 100, done: "Down. Up. Down. Up. Good. Hurts? It's meant to. You'll stand longer for it." },
+        { skill: "shield", to: 10, ask: "Teach me shield-work", price: 70, done: "Shield up, not out. Meet the blow on the slope and let it go past. Never look over the rim; look round it." },
+        { skill: "brawling", to: 10, ask: "Teach me to fight bare-handed", price: 50, done: "Fists close, chin down, hit through him, not at him. And when it's a tavern, hit first." },
+        { skill: "staff", to: 10, ask: "Teach me the quarterstaff", price: 70, done: "Hands a shoulder apart, both ends working. Block high, strike low. A staff keeps a sword off you if you keep it moving." },
+      ]),
       cold: { say: "The watch has its eye on you." },
       first: { say: "Wymar, sergeant of the harbour watch. You came over the mountains? Then you're harder than you look, or luckier.", options: [{ text: "Any trouble?", goto: "wyvern" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
@@ -28,7 +35,7 @@ export const wymar: PersonDef = {
           { text: "Any trouble?", if: { noQuest: "crowns_wyvern" }, goto: "wyvern" },
           { text: "The wyvern on the Crowns is dead.", if: { quest: ["crowns_wyvern", "kill"], questReady: "crowns_wyvern" }, goto: "wyvern_done" },
           { text: "About the wyvern...", if: { quest: ["crowns_wyvern", "kill"] }, goto: "wyvern_remind" },
-          { text: "Farewell." },
+          { text: "Will you drill me?", if: { at: "watch" }, goto: "lessons" }, { text: "Farewell." },
         ],
       },
       wyvern: {

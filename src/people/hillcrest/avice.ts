@@ -7,7 +7,7 @@ export const avice: PersonDef = {
   name: "Avice",
   title: "the butcher's wife",
   ties: [{ who: "roger", is: "husband" }, { who: "hal", is: "son" }, { who: "joan", is: "friend" }],
-  looks: { kind: "goodwife", variant: "madder" },
+  looks: { kind: "market_woman", variant: "weld_sable" },
   day: [
     { from: 6, at: "int_hill_butcher/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 10, at: "hillcrest/well", doing: "well", wander: 2, acts: ["talk"] },

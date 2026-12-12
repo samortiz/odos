@@ -7,8 +7,8 @@
 // plants to those who already know their weeds (Foraging up to level 9). Her mother dyed and
 // brewed both: Hedda knows what three colours are good for in the pot (brewing hints).
 
-import type { PersonDef } from "../talk";
-import { buys } from "./trade";
+import type { PersonDef } from "../../talk";
+import { buys } from "../trade";
 
 /** What a dyer and weaver wants from the hedgerows (forage.ts). */
 const DYES = [
@@ -24,7 +24,7 @@ export const hedda: PersonDef = {
     { who: "Rob, her son, with the earl's men", is: "son (away soldiering)" },
     { who: "hilda", is: "sister (a spinner in Ashford; they quarrelled over their mother's loom)" },
   ],
-  looks: { kind: "goodwife", variant: "base" },
+  looks: { kind: "market_woman", variant: "sable_madder" },
   day: [
     { from: 6, at: "int_cottage/loom", doing: "home", sit: true },
     { from: 12, at: "vale_03/well", wander: 1.5, acts: ["talk"] },
@@ -48,7 +48,7 @@ export const hedda: PersonDef = {
     dislike: ["@drink"],
     refuse: ["goblin_ear"],
     say: {
-      love: "{item}! Oh, I can weave with that. Thank you, truly.",
+      love: "{item}! Oh, that's lovely. Thank you, truly.",
       dislike: "I don't touch drink. Not since my husband. ...But I'll find a use for it.",
       refuse: "Ugh! Take that away. What sort of a gift is that?",
     },
@@ -138,8 +138,8 @@ export const hedda: PersonDef = {
         ],
       },
       stone_thanks: {
-        say: "He never! Two years I've been at him. Here, I baked this morning; take them, and come by whenever you like.",
-        do: { quest: ["stone", "done"], give: ["loaf_of_bread", 3], opinion: 20, xp: 15 },
+        say: "He never! Two years I've been at him. Here, I baked this morning; take them, and come by whenever you like. And sit a moment: I'll show you my mother's draught against goblins. There's goblins in the Pines again; better you know it than nobody.",
+        do: { quest: ["stone", "done"], give: ["loaf_of_bread", 3], recipe: "potion_goblin_ward", opinion: 20, xp: 15 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
       dyes: {

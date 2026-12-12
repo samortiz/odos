@@ -1,6 +1,6 @@
 // Wigmund, keeper of the Holly Bush (int_holly_bush), the wayside inn on the Hill Road by Hollin
 // Wood, a day's cart from Ashford and from Hillcrest. Wife Aediva cooks; their boy Tibbe serves.
-// Carters, drovers and pedlars sleep here; he lets the spare bed by the night.
+// Carters, drovers and pedlars sleep here; he rents out the spare bed.
 
 import type { PersonDef } from "../../talk";
 import { innNodes, innOptions, type InnTerms } from "../inn";
@@ -11,9 +11,9 @@ const INN: InnTerms = {
   say: {
     ale: [{ if: { talks: 4 }, text: "The usual for the road. You're a regular now." }, "Holly Bush ale. Brewed here, in the back, from Hillcrest barley."],
     supper: [{ if: { opinion: 30 }, text: "Aediva's rabbit pie, the big one. On the house's best plate." }, "Rabbit pie and a hunk of bread. Road food; good road food."],
-    bed: [{ if: { opinion: 40 }, text: "The bed by the window, no charge. You keep the road safe for my custom." }, "Three coppers, the bed by the window. Mind Dudda's snoring; he's in the next."],
+    bed: [{ if: { opinion: 40 }, text: "The bed by the window, no charge. You keep the road safe for my custom." }, "Three coppers, and the bed by the window's yours whenever the road brings you by. Mind Dudda's snoring; he's in the next."],
     let: ["Up the stair in the corner, by the window. Bar your shutter: there's wolves in the wood."],
-    abed: ["By the window, up the stair. Paid till morning."],
+    abed: ["By the window, up the stair. Yours, paid for."],
   },
 };
 

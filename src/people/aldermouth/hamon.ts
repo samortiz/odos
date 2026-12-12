@@ -3,13 +3,13 @@
 // His son Robin.
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 export const hamon: PersonDef = {
   name: "Hamon",
   title: "bowyer",
   ties: [{ who: "robin", is: "son" }, { who: "ailward", is: "brother (the bowyer, in Hillcrest)" }, { who: "wymar", is: "bows for the watch" }],
-  looks: { kind: "farmer", variant: "green_chestnut" },
+  looks: { kind: "townsman", variant: "green_black" },
   day: [
     { from: 7, at: "int_ald_bowyer/bench", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 12, at: "int_ald_bowyer/supper", doing: "home", wander: 0.5 },
@@ -34,9 +34,12 @@ export const hamon: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "The bow? My brother Ailward makes them, I make them and shoot them. Robin shoots better than both of us, but he won't teach for coin. I will.", [
+        { skill: "bow", to: 10, from: 3, ask: "Teach me the bow", price: 90, done: "Draw to the cheek, every time the same. Breathe out, and loose between heartbeats. Watch where it lands, not where it went." },
+      ]),
       cold: { say: "No bow of mine for you." },
       first: { say: "Hamon. Bowyer. My brother Ailward makes bows in Hillcrest, and thinks his are better. We haven't spoken since the Pass shut, which suits us both.", options: [{ text: "Show me your bows. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "Well?", options: [{ text: "Show me your bows. (Trade)", shop: true }, { text: "Farewell." }] },
+      hub: { say: "Well?", options: [{ text: "Show me your bows. (Trade)", shop: true }, { text: "Would you teach me the bow?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
     },
   },
 };

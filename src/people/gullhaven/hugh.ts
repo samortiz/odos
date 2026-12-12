@@ -7,7 +7,7 @@ export const hugh: PersonDef = {
   name: "Hugh",
   title: "salter",
   ties: [{ who: "gytha", is: "sells her smoked fish (in Ashford)" }, { who: "ulf", is: "salts his catch" }],
-  looks: { kind: "farmer", variant: "grey_black" },
+  looks: { kind: "labourer", variant: "base" },
   day: [
     { from: 6, at: "gullhaven/salting", doing: "racks", wander: 2, acts: ["work"] },
     { from: 12, at: "int_gull_hugh/home", doing: "home", wander: 0.5 },

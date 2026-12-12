@@ -7,7 +7,7 @@ export const wido: PersonDef = {
   name: "Wido",
   title: "the mage's apprentice",
   ties: [{ who: "aelfgifu", is: "mistress" }],
-  looks: { kind: "farmer", variant: "russet_fair" },
+  looks: { kind: "lad", variant: "madder_black" },
   day: [
     { from: 7, at: "int_ald_tower/home", doing: "tower", wander: 1, acts: ["work"] },
     { from: 11, at: "aldermouth/tower_steps", doing: "steps", wander: 2 },

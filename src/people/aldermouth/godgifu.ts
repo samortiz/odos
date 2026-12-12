@@ -4,7 +4,7 @@
 
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 export const godgifu: PersonDef = {
   name: "Godgifu",
@@ -31,6 +31,9 @@ export const godgifu: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Gather? My grandmother taught Ebba and Agatha. I'll teach you as she taught them, if you know a nettle from a dock already.", [
+        { skill: "foraging", to: 12, from: 4, ask: "Teach me", price: 60, if: { opinion: 10 }, done: "Take the part, leave the plant. Pick in the hour it's strongest, dry what you can't use. And never take the last of anything: it won't be there next year." },
+      ]),
       kitchen: {
         say: [{ if: { opinion: 30 }, text: "Grandmother said a good kitchen is half a physic garden. Elderberry rob for the winter coughs. And salep, when I can get orchid root: ground and whisked hot with something sweet. It clears the head for study like nothing else." }, "Grandmother said a good kitchen is half a physic garden. Elderberry rob for the winter coughs: elderberries boiled down with something sweet."],
         options: [{ text: "The rob.", if: { opinion: 10, recipe: ["elderberry_rob", false] }, do: { recipe: "elderberry_rob" }, goto: "kitchen_taught" }, { text: "The salep.", if: { opinion: 30, recipe: ["salep", false] }, do: { recipe: "salep" }, goto: "kitchen_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
@@ -47,7 +50,7 @@ export const godgifu: PersonDef = {
           { text: "About the venom...", if: { quest: ["scorpion_venom", "bring"] }, goto: "venom_remind" },
           { text: "What would your grandmother say?", if: { opinion: 20 }, goto: "lore_ask" },
           { text: "Do you make anything to eat, or only cures?", if: { opinion: 10 }, goto: "kitchen" },
-          { text: "Farewell." },
+          { text: "Would you teach me to gather?", if: { at: ["gathering", "shop"] }, goto: "lessons" }, { text: "Farewell." },
         ],
       },
       venom: {
@@ -57,7 +60,7 @@ export const godgifu: PersonDef = {
         ],
         options: [{ text: "I'll bring them.", if: { level: 5 }, do: { quest: ["scorpion_venom", "bring"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
-      venom_remind: { say: "Three sacs of giant scorpion venom, from the scree of the Greyfells or the Greyspine, by night.", options: [{ text: "Something else.", goto: "hub" }] },
+      venom_remind: { say: "Three sacs of giant scorpion venom, from the scree of the Greyfells or the Greyspine, by night. Swords skid off their shells, and arrows worse. Grandmother says the cold gets into the joints of them, though: they go stiff as old men in a frost.", do: { foe: { giant_scorpion: ["cut", "pierce", "frost"] } }, options: [{ text: "Something else.", goto: "hub" }] },
       venom_done: {
         say: "Three! Grandmother would have kissed you. Here: four antidotes from the first brewing, and coin, and her elm gruel, for after the antidote: slippery elm bark in something sweet. And something more of hers.",
         do: { quest: ["scorpion_venom", "done"], take: ["scorpion_venom", 3], give: "antidote", coins: 120, opinion: 20, xp: 120, recipe: "elm_gruel" },

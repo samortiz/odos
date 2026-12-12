@@ -52,6 +52,11 @@ export class Animator {
     return a;
   }
 
+  /** Seconds from the start of `state` until `frame` shows (after speed tuning and ground). */
+  timeTo(frame: number, state = this.state): number {
+    return frame / (this.animFor(state).fps * this.playbackRate(state));
+  }
+
   hasState(state: string): boolean {
     return state in this.sheet.meta.state_machine.states;
   }
@@ -83,6 +88,14 @@ export class Animator {
     this.frame = 0;
     this.prevFrame = -1;
     this.finished = false;
+  }
+
+  /** Jumps to a state just short of `frame`, so the next update reaches it (`reached`). */
+  setAt(state: string, frame: number): void {
+    this.set(state);
+    this.phase = frame;
+    this.time = this.timeTo(frame);
+    this.frame = Math.max(0, frame - 1);
   }
 
   /** Further per-state multipliers that change in play (a weapon skill quickens the attack). */
@@ -121,6 +134,31 @@ export class Animator {
   /** True on the update in which `frame` was first reached in this state. */
   reached(frame: number): boolean {
     return this.frame >= frame && this.prevFrame < frame;
+  }
+
+  /** Where the frame showing lies about the anchor (the feet), sprite pixels, y down: a flying
+   *  creature's is well above it. */
+  picture(): { left: number; top: number; right: number; bottom: number } {
+    const f = this.anim.frames[Math.min(this.frame, this.anim.frames.length - 1)];
+    const [ax, ay] = this.sheet.meta.anchor;
+    const left = (f.ox ?? 0) - ax;
+    const top = (f.oy ?? 0) - ay;
+    return { left, top, right: left + f.w, bottom: top + f.h };
+  }
+
+  /** How far above the feet the picture's middle is, sprite pixels: in a loop, its average (steady
+   *  while wings beat). */
+  middle(): number {
+    const a = this.anim;
+    const frames = a.loop ? a.frames : [a.frames[Math.min(this.frame, a.frames.length - 1)]];
+    const sum = frames.reduce((n, f) => n + (f.oy ?? 0) + f.h / 2, 0);
+    return this.sheet.meta.anchor[1] - sum / frames.length;
+  }
+
+  /** How far above the feet the clip's frames reach at most, sprite pixels (steady while wings
+   *  beat). */
+  reachUp(): number {
+    return this.sheet.meta.anchor[1] - Math.min(...this.anim.frames.map((f) => f.oy ?? 0));
   }
 
   draw(

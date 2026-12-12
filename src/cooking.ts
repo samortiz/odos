@@ -1,7 +1,8 @@
 // The book's Cooking page (book.ts): the bag's ingredients, a pot of up to four of them, and the
 // recipes known. Opened with K, or from a recipe in the almanac with it in the pot.
 //
-// Click an ingredient to put one in the pot, and one in the pot to take it out; then Cook (a
+// Click an ingredient to put one in the pot, and one in the pot to take it out (right-click
+// either, or a recipe, for its almanac entry); then Cook (a
 // dish: its kinds, tags, or the very thing) or Brew (a potion: a recipe's slots, by name or by
 // attributes). Choosing a recipe fills the pot with whatever in the bag fits its pattern ("any
 // meat, any root"; "anything red, any sap") and makes it. What a pot makes, or why it fails, is
@@ -12,7 +13,7 @@ import "./shop.css";
 import "./cooking.css";
 import { HABITAT_NAMES, KIND_NAMES, SCARCITY_NAMES, SCARCITY_TINTS, TIME_NAMES, attributesOf } from "./attributes";
 import { iconSvg } from "./icons";
-import { esc } from "./itemtext";
+import { esc, statLines } from "./itemtext";
 import type { RecipeEntry } from "./journal";
 import { POT_MAX, POT_MIN, type Mode, isIngredient, keyText, lacking, mix, potFor, recipeKey } from "./recipes";
 import { Hero, ITEMS, type Note } from "./rpg";
@@ -28,6 +29,10 @@ export interface CookingHost {
   changed(): void;
   /** The player shut the window (✕). */
   close(): void;
+  /** Turns the book to an item's almanac entry, or a known recipe's (a key of
+   *  Journal.recipes); Back there returns to the pot. */
+  lookUp(id: string): void;
+  lookUpRecipe(key: string): void;
 }
 
 /** XP for a new recipe found by guesswork. */
@@ -42,7 +47,7 @@ export function attrsHtml(id: string): string {
   const words = [kind, a.colour, ...(a.home ? [HABITAT_NAMES[a.home]] : []), ...a.times.map((t) => TIME_NAMES[t])].filter(Boolean)
     .map((w) => `<span class="sign">${esc(w)}</span>`);
   words.push(`<span class="sign" style="color:${SCARCITY_TINTS[a.scarcity]}">${SCARCITY_NAMES[a.scarcity]}</span>`);
-  if (a.edible !== "edible") words.push(`<span class="sign bad">${a.edible === "poison" ? "poison" : "no food"}</span>`);
+  if (a.edible !== "edible") words.push(`<span class="sign bad">${a.edible === "poison" ? "poison" : "not food"}</span>`);
   return words.join(" · ");
 }
 
@@ -72,7 +77,11 @@ export class Cooking {
   private said: { text: string; good: boolean } | null = null;
   /** A pot that failed before, waiting for the player to try it again anyway. */
   private confirm: string | null = null;
+  /** The item a recipe chosen from the list makes, to show what it does. */
+  private chosen: string | null = null;
   private shown = "";
+  /** The lists' scroll when something was looked up, to put back on return (a hidden page loses it). */
+  private left: number[] | null = null;
 
   constructor(private readonly host: CookingHost) {
     const root = (this.root = document.createElement("div"));
@@ -81,6 +90,9 @@ export class Cooking {
     root.addEventListener("mousedown", (e) => e.preventDefault()); // keep keys with the game
     root.addEventListener("contextmenu", (e) => e.preventDefault());
     root.addEventListener("click", (e) => this.click(e));
+    root.addEventListener("auxclick", (e) => {
+      if (e.button === 2) this.lookUp(e);
+    });
   }
 
   /** The book turned to cooking: what was said last time is gone, and the pot keeps only what
@@ -98,9 +110,10 @@ export class Cooking {
     const r = this.host.people.journal.recipes[key];
     if (!r) return;
     this.pot = [];
+    this.touched();
+    this.chosen = r.result ?? null;
     if ((key.startsWith("dish:") || key.startsWith("potion:")) && r.result) {
       const got = potFor(key, this.have(), r.items);
-      this.touched();
       this.hint = r.mode;
       if (got.items) this.pot = got.items;
       else this.said = { text: got.lack.length ? `You lack ${got.lack.join(", ")}.` : "What you carry would make something else first.", good: false };
@@ -111,7 +124,6 @@ export class Cooking {
       if (this.spare(id) > 0) this.pot.push(id);
       else missing.push(ITEMS[id]?.name ?? id);
     }
-    this.touched();
     this.hint = r.mode;
     if (missing.length) this.said = { text: `You lack ${[...new Set(missing)].join(", ")}.`, good: false };
   }
@@ -161,11 +173,25 @@ export class Cooking {
     }
   }
 
+  /** A right click: the almanac entry of an ingredient (in the list or the pot) or a recipe. */
+  private lookUp(e: MouseEvent): void {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-add],[data-out],[data-recipe]");
+    if (!el) return;
+    this.left = this.scrolls();
+    if (el.dataset.recipe) this.host.lookUpRecipe(el.dataset.recipe);
+    else this.host.lookUp(el.dataset.add ?? this.pot[Number(el.dataset.out)]);
+  }
+
+  private scrolls(): number[] {
+    return [...this.root.querySelectorAll<HTMLElement>(".list")].map((l) => l.scrollTop);
+  }
+
   /** The pot changed: what was said, and any confirmation pending, no longer hold. */
   private touched(): void {
     this.said = null;
     this.confirm = null;
     this.hint = null;
+    this.chosen = null;
   }
 
   /** Cooks or brews what is in the pot. */
@@ -213,10 +239,11 @@ export class Cooking {
     this.root.classList.toggle("narrow", narrow);
     const h = this.host.hero;
     const j = this.host.people.journal;
-    const key = JSON.stringify([h.bag, this.pot, this.said, this.confirm, this.hint, j.version, narrow]);
-    if (key === this.shown) return;
+    const key = JSON.stringify([h.bag, this.pot, this.said, this.confirm, this.hint, this.chosen, j.version, narrow]);
+    if (key === this.shown && !this.left) return;
     this.shown = key;
-    const scrolls = [...this.root.querySelectorAll<HTMLElement>(".list")].map((l) => l.scrollTop);
+    const scrolls = this.left ?? this.scrolls();
+    this.left = null;
     this.root.innerHTML = this.html();
     this.root.querySelectorAll<HTMLElement>(".list").forEach((l, i) => (l.scrollTop = scrolls[i] ?? 0));
   }
@@ -225,12 +252,12 @@ export class Cooking {
     return `
       <header>
         <div class="who"><b>Cooking</b><small>pot and kettle: dishes and potions</small></div>
-        <span class="x" data-close="1" title="Close (K or Esc)">✕</span>
+        <span class="x" data-close="1" title="Close (Esc)">✕</span>
       </header>
       <div class="cols">
-        <section><h3>Ingredients <small>click to put one in the pot</small></h3><div class="list">${this.ingredientsHtml()}</div></section>
+        <section><h3>Ingredients <small>click to put one in the pot · right-click: almanac</small></h3><div class="list">${this.ingredientsHtml()}</div></section>
         <section class="potcol">${this.potHtml()}</section>
-        <section><h3>Recipes <small>click to fill the pot</small></h3><div class="list">${this.recipesHtml()}</div></section>
+        <section><h3>Recipes <small>click to fill the pot · right-click: almanac</small></h3><div class="list">${this.recipesHtml()}</div></section>
       </div>
       <footer><span class="dim">Cook for a dish (meat, fish, roots, leaves, fruit, nuts...) · Brew for a potion (what things are, and their colour, home and hours) · a mix that makes nothing is lost</span></footer>`;
   }
@@ -257,7 +284,7 @@ export class Cooking {
       const id = this.pot[i];
       if (!id) return `<div class="sq empty"></div>`;
       const d = ITEMS[id];
-      return `<div class="sq" data-out="${i}" title="${esc(d.name)}: click to take it out">${iconSvg(d.icon, d.tint)}</div>`;
+      return `<div class="sq" data-out="${i}" title="${esc(d.name)}: click to take it out, right-click for its almanac entry">${iconSvg(d.icon, d.tint)}</div>`;
     }).join("");
     const names = this.pot.map((id) => esc(ITEMS[id].name)).join(", ");
     const enough = this.pot.length >= POT_MIN;
@@ -285,7 +312,14 @@ export class Cooking {
       <div class="pot">${squares}</div>
       <p class="potnames">${names || `<span class="dim">Two to four things. Click an ingredient to put it in.</span>`}</p>
       <div class="make"><div>${button("cook", "Cook")}</div><div>${button("brew", "Brew")}</div></div>
-      ${say}`;
+      ${say}${this.effectsHtml()}`;
+  }
+
+  /** What the recipe chosen from the list makes, and what that does. */
+  private effectsHtml(): string {
+    const d = this.chosen ? ITEMS[this.chosen] : undefined;
+    if (!d) return "";
+    return `<div class="effects"><div class="ehead">${iconSvg(d.icon, d.tint)}<b>${esc(d.name)}</b></div>${statLines(d).join("")}</div>`;
   }
 
   /** Under a button: what that mix made before, if it was made or tried. */

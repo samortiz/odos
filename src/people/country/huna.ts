@@ -7,7 +7,7 @@ export const huna: PersonDef = {
   name: "Huna",
   title: "swineherd of the Saltwood",
   ties: [{ who: "wynflaed", is: "mother" }, { who: "hugh", is: "buys his pork to salt (in Gullhaven)" }, { who: "ketil", is: "found him in the wood, after the spiders (in Gullhaven)" }],
-  looks: { kind: "farmer", variant: "woad_white" },
+  looks: { kind: "labourer", variant: "sanguine_dark" },
   day: [
     { from: 6, at: "saltwood/pannage", doing: "pigs", wander: 5, acts: ["work"] },
     { from: 12, at: "int_swineherd/supper", doing: "home", wander: 0.5 },

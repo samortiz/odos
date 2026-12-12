@@ -10,7 +10,7 @@ export const gytha: PersonDef = {
   name: "Gytha",
   title: "fishwife",
   ties: [{ who: "alnoth", is: "husband" }, { who: "edwin", is: "her husband's uncle (the old fisherman, in Millbrook)" }, { who: "leof", is: "sells her eels" }, { who: "hugh", is: "buys his smoked fish (the salter, in Gullhaven)" }],
-  looks: { kind: "goodwife", variant: "grey_black" },
+  looks: { kind: "market_woman", variant: "walnut_murrey" },
   day: [
     { from: 5, at: "int_ash_fishmonger/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 12, at: "int_ash_fishmonger/supper", doing: "home", wander: 0.5 },
@@ -58,7 +58,8 @@ export const gytha: PersonDef = {
         options: [{ text: "I'll see to them.", do: { quest: ["sallows_toads", "kill"] }, goto: "toads_accept" }, { text: "Not now.", goto: "hub" }],
       },
       toads_accept: {
-        say: "South of Wend Lake, past the willows. Watch their tongues; they'll have you off your feet.",
+        say: "South of Wend Lake, past the willows. Watch their tongues; they'll have you off your feet. And don't bother with a torch: they're wet right through. Alnoth saw lightning strike the Sallows once, and next morning there were toads floating belly-up all down the channel.",
+        do: { foe: { mire_toad: ["fire", "shock"] } },
         options: [{ text: "Something else.", goto: "hub" }],
       },
       toads_remind: { say: "Three of them, in the Sallows south of the lake. Alnoth's still sulking.", options: [{ text: "Something else.", goto: "hub" }] },

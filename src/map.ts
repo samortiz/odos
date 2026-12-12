@@ -78,6 +78,9 @@ const NEAR_GOAL = 3;
 export const WADE_DEPTH = 0.5;
 /** Speed, as a share of normal, wading, on a road, and on ground materials named here. */
 const WADE_SPEED = 0.55;
+/** How far a bridge's sides (railings, parapets) reach out past its walkable deck, metres:
+ *  nothing walks or wades through them, only on and off at the ends. */
+const RAIL_WIDTH = 0.45;
 const ROAD_SPEED = 1.15;
 const GROUND_SPEED: Record<string, number> = { mud: 0.75 };
 /** The fastest ground, for an A* heuristic that never overestimates. */
@@ -126,7 +129,9 @@ export class GameMap {
         const depth = this.depthAt(x, y);
         this.tiles[k] = deck
           ? Tile.Grass
-          : depth >= WADE_DEPTH
+          : this.onRail(x, y) && depth < WADE_DEPTH
+            ? Tile.Blocked
+            : depth >= WADE_DEPTH
             ? Tile.Water
             : this.bandAt(x, y)
               ? Tile.Blocked
@@ -206,6 +211,21 @@ export class GameMap {
   onDeck(x: number, y: number): boolean {
     for (const d of this.data.decks) {
       if (x >= d.x0 && x <= d.x1 && y >= d.y0 && y <= d.y1 && deckDistance(d, x, y) <= 0) return true;
+    }
+    return false;
+  }
+
+  /** Is a point in a bridge's side (a railing or parapet, along its length either side of
+   *  the deck)? Docks have none. */
+  onRail(x: number, y: number): boolean {
+    for (const d of this.data.decks) {
+      if (d.half === undefined) continue;
+      if (x < d.x0 - RAIL_WIDTH || x > d.x1 + RAIL_WIDTH || y < d.y0 - RAIL_WIDTH || y > d.y1 + RAIL_WIDTH) continue;
+      const dx = d.bx! - d.ax!, dy = d.by! - d.ay!;
+      const len = Math.hypot(dx, dy) || 1;
+      const t = ((x - d.ax!) * dx + (y - d.ay!) * dy) / len;
+      const s = Math.abs(((x - d.ax!) * dy - (y - d.ay!) * dx) / len);
+      if (t > 0 && t < len && s > d.half && s < d.half + RAIL_WIDTH) return true;
     }
     return false;
   }
@@ -346,6 +366,8 @@ export class GameMap {
   isWalkable(x: number, y: number, band = true, swim = false): boolean {
     if (!this.contains(x, y)) return false;
     if (this.onDeck(x, y)) return !this.insideObstacle(x, y);
+    // A bridge's side: nothing gets through, but a swimmer passes under it in deep water.
+    if (this.onRail(x, y) && !(swim && this.depthAt(x, y) >= WADE_DEPTH)) return false;
     // A swimmer may go into water of any depth; walkers only wade the shallows.
     return (swim || this.depthAt(x, y) < WADE_DEPTH) && !(band && this.bandAt(x, y)) && !this.insideObstacle(x, y);
   }
@@ -618,6 +640,18 @@ function search(space: PathSpace, from: Vec2, to: Vec2, radius: number, swim: bo
 function nearestReachable(space: PathSpace, sx: number, sy: number, gx: number, gy: number, open: (tx: number, ty: number) => boolean, reach: number): [number, number] | null {
   const n = space.size;
   if (!open(sx, sy) || Math.max(Math.abs(sx - gx), Math.abs(sy - gy)) > 80) return null;
+  // The nearest any open cell lies to the goal (within reach): the flood stops once it gets
+  // there, and is not begun if there is none. (Flooding on to the 80-cell bound every time
+  // cost every creature chasing a player who stood in a blocked cell, by a trunk or a fence,
+  // a whole-map search each time it looked for a way again.)
+  let floor = Infinity;
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      const d = dx * dx + dy * dy;
+      if (d < floor && d <= reach * reach + 0.5 && open(gx + dx, gy + dy)) floor = d;
+    }
+  }
+  if (floor === Infinity) return null;
   const sc = scratch(n);
   const mark = sc.begin();
   const seen = sc.closed;
@@ -634,6 +668,7 @@ function nearestReachable(space: PathSpace, sx: number, sy: number, gx: number, 
     if (d < bestD) {
       bestD = d;
       best = [cx, cy];
+      if (d <= floor) break;
     }
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {

@@ -2,15 +2,15 @@
 // night (so a traveller can always get a bed), sleeps the morning away in the chambers upstairs
 // (int_hall_chambers) while Annot minds the house, goes out to the well for an hour after
 // noon, and is back behind the bar from three. Her Annot and Tom sleep upstairs too; her lodgers Gilbert and Rafe sleep there too, and she lets the spare
-// bed by the night (3 copper; free to a good friend). Her father is Edwin, the fisherman on Millbrook Lake. At the bar she sells food and drink (to
+// bed (3 copper once, then the player's any night; free to a good friend). Her father is Edwin, the fisherman on Millbrook Lake. At the bar she sells food and drink (to
 // take away, or a hot supper by the fire that mends you there and then) and her own healing
 // potions, passes on what the village is saying (what the world flags say has happened),
 // points you to the regulars, and likes those who buy a round. Her kitchen buys what the
 // hedges give: berries, nuts, pot-herbs and the mushrooms worth eating (forage.ts). She teaches
 // her dishes (recipes.ts) to those she likes, and knows what colour warms a pot (a brewing hint).
 
-import type { PersonDef } from "../talk";
-import { buys, DISH_IDS } from "./trade";
+import type { PersonDef } from "../../talk";
+import { buys, DISH_IDS } from "../trade";
 
 /** What the Arms' kitchen buys from foragers. */
 const KITCHEN = [
@@ -27,7 +27,7 @@ export const maud: PersonDef = {
     { who: "edwin", is: "father" }, { who: "gilbert", is: "lodger" }, { who: "rafe", is: "lodger" },
     { who: "ragna", is: "aunt (the Gull, in Gullhaven)" }, { who: "leofric", is: "a rival innkeeper (the Ford House, in Ashford; friendly)" }, { who: "oswy", is: "brings her barley (from Ashford)" }, { who: "hick", is: "lodger, on his round" }, { who: "wenlock", is: "lodger, on his round" },
   ],
-  looks: { kind: "goodwife", variant: "madder" },
+  looks: { kind: "market_woman", variant: "tawny_woad" },
   day: [
     { from: 0, at: "int_hall/bar", wander: 0.6, acts: ["talk"] },
     { from: 7, at: "int_hall_chambers/maud_bed", sleep: true },
@@ -63,7 +63,7 @@ export const maud: PersonDef = {
     dislike: ["@drink"],
     refuse: ["@trophies", "@hides"],
     say: {
-      love: "{item}! Oh, that's going in a pie tonight. You'll have a slice, mind.",
+      love: "{item}! Oh, I know just what I'll do with that. You'll have a share of it tonight, mind.",
       dislike: "{item}? Bringing drink into my own house! You've a nerve. ...Thank you, I suppose.",
       refuse: "Not in my kitchen! Get that out of here before it puts folk off their supper.",
     },
@@ -117,7 +117,7 @@ export const maud: PersonDef = {
           { text: "A round for the house!", if: { coins: 8, at: "bar", hour: [17, 1] }, once: true, do: { coins: -8, opinion: 12, world: "stood_round" }, goto: "round" },
           { text: "Food and drink to take with me. (Trade)", shop: true },
           { text: "Is there a bed to be had?", if: { lodged: false }, goto: "bed" },
-          { text: "Which bed is mine tonight?", if: { lodged: true }, goto: "abed" },
+          { text: "Which bed is mine?", if: { lodged: true }, goto: "abed" },
           { text: "Any news?", goto: "gossip" },
           { text: "Anyone here looking for help?", goto: "regulars" },
           { text: "Do you buy in fish for the kitchen?", goto: "fishing" },
@@ -131,7 +131,7 @@ export const maud: PersonDef = {
       bed: {
         say: [
           { if: { opinion: 40 }, text: "For you? The bed under the far window upstairs, and put your purse away; you've done enough for this house. Gilbert snores, and Rafe comes up late, so don't come crying to me." },
-          "Three coppers a night for the bed under the far window upstairs, clean straw and a blanket, and you're out by morning. Gilbert snores, I'll warn you. The rest are ours and the lodgers', so keep to your own.",
+          "Three coppers, and the bed under the far window upstairs is yours whenever you're in Millbrook: clean straw and a blanket, and you're out by morning. Gilbert snores, I'll warn you. The rest are ours and the lodgers', so keep to your own.",
         ],
         options: [
           { text: "I'll take it, thank you.", if: { opinion: 40 }, do: { lodge: true, opinion: 1 }, goto: "let" },
@@ -141,15 +141,15 @@ export const maud: PersonDef = {
         ],
       },
       let: {
-        say: "It's yours till morning. Up the stair at the back, the bed under the far window. Sleep whenever you like after seven; I'll not have folk abed in the daytime.",
+        say: "It's yours, any night you want it. Up the stair at the back, the bed under the far window. Sleep whenever you like after seven; I'll not have folk abed in the daytime.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       abed: {
-        say: "The one under the far window, up the stair, same as I told you. Paid till morning. Now off with you, or buy something.",
+        say: "The one under the far window, up the stair, same as I told you. Paid for, and kept for you. Now off with you, or buy something.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       fishing: {
-        say: "I'd take trout any day: my father Edwin says the brook has them, but the Ash River has fatter. And eels, for jellying, out of that marsh up in the Pines. Not roach. Nobody wants roach. Bring me a salmon from the Ash mouth and I'll make you a pie the mayor would weep at.",
+        say: "I'd take trout any day: my father Edwin says the brook has them, but the Ash River has fatter. And eels, for jellying, out of that marsh up in the Pines. Not roach. Nobody wants roach. Bring me a salmon from the Grey River's mouth and I'll make you a pie the mayor would weep at.",
         do: { tastes: { love: ["brown_trout", "eel", "salmon"] } },
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
@@ -173,15 +173,15 @@ export const maud: PersonDef = {
       },
       cookery: {
         say: [
-          { if: { below: 10 }, text: "Teach you? I've a taproom to run. Drink a few more of my ales and we'll see." },
+          { if: { below: 5 }, text: "Teach you? I've a taproom to run. Drink a few more of my ales and we'll see." },
           "Cook? Anyone can boil a thing. Cooking's knowing what goes with what: meat wants roots, fish wants green herbs, berries want nuts to stand up to them. And mind what you put in: there's things in the hedges that'll have you dead by morning. What do you want to know?",
         ],
         options: [
-          { text: "Teach me your stew.", if: { opinion: 10, recipe: ["hunters_stew", false] }, do: { recipe: "hunters_stew", opinion: 2 }, goto: "taught" },
-          { text: "Something with fish?", if: { opinion: 20, recipe: ["fishermans_stew", false] }, do: { recipe: "fishermans_stew" }, goto: "taught_fish" },
-          { text: "Something sweet?", if: { opinion: 30, recipe: ["hedgerow_pudding", false] }, do: { recipe: "hedgerow_pudding" }, goto: "taught" },
-          { text: "Something with a fowl?", if: { opinion: 15, recipe: ["thyme_roast_fowl", false] }, do: { recipe: "thyme_roast_fowl" }, goto: "taught_fowl" },
-          { text: "Something to fill a man for a day's work?", if: { opinion: 25, recipe: ["honey_fungus_stew", false] }, do: { recipe: "honey_fungus_stew" }, goto: "taught_honey" },
+          { text: "Teach me your stew.", if: { opinion: 5, recipe: ["hunters_stew", false] }, do: { recipe: "hunters_stew", opinion: 2 }, goto: "taught" },
+          { text: "Something with fish?", if: { opinion: 15, recipe: ["fishermans_stew", false] }, do: { recipe: "fishermans_stew" }, goto: "taught_fish" },
+          { text: "Something sweet?", if: { opinion: 25, recipe: ["hedgerow_pudding", false] }, do: { recipe: "hedgerow_pudding" }, goto: "taught" },
+          { text: "Something with a fowl?", if: { opinion: 10, recipe: ["thyme_roast_fowl", false] }, do: { recipe: "thyme_roast_fowl" }, goto: "taught_fowl" },
+          { text: "Something to fill a man for a day's work?", if: { opinion: 20, recipe: ["honey_fungus_stew", false] }, do: { recipe: "honey_fungus_stew" }, goto: "taught_honey" },
           { text: "What makes a pot hot?", if: { opinion: 10 }, goto: "warm" },
           { text: "Something else.", goto: "hub" },
         ],

@@ -6,7 +6,7 @@
 // likes you, trains Toughness up to 5 for twenty copper. Remembers the company's brew before a fight (the
 // brewing hints, and to a friend its recipe, a Potion of the Ox: recipes.ts).
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const wystan: PersonDef = {
   name: "Wystan",
@@ -110,7 +110,7 @@ export const wystan: PersonDef = {
         ],
       },
       ailith: {
-        say: "Ailith. Her mother's girl, all eyes and no talk. I taught her to stalk, the way we did the French pickets, and she took to it better than any archer I had. She's out after deer of a morning, at her racks by the house after. She'll teach you, for coin. I'd not, for any.",
+        say: "Ailith. Her mother's girl, all eyes and no talk. I taught her to stalk, the way we did the Fenmen's pickets, and she took to it better than any archer I had. She's out after deer of a morning, at her racks by the house after. She'll teach you, for coin. I'd not, for any.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       fishing: {

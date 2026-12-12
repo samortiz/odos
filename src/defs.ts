@@ -61,6 +61,9 @@ export interface HuntDef {
   range: number;
   /** Seconds between hunts once it has eaten: [shortest, longest]. */
   every: [number, number];
+  /** Its kills count for the player's quests that ask for that kind (no XP or loot): the
+   *  barn cat's rats at Millbrook's midden. */
+  forQuests?: boolean;
 }
 
 /** What a blow does its harm by, for resistances (`CharacterDef.resist`). */
@@ -105,6 +108,10 @@ export interface AttackDef {
   state: string;
   /** Frame index at which the blow lands. */
   hitFrame: number;
+  /** The player's bow, or charged staff or wand (Game.arm): once drawn, it looses the moment it is asked to, the clip starting at its hit frame
+   *  (Character.loose); the time the clip would have taken before that is spent after, as a
+   *  reload, so it shoots no faster. */
+  atOnce?: boolean;
   /** Reach in meters measured from the attacker's edge to the target's edge. */
   range: number;
   /** Full cone angle in degrees in which targets can be hit. */

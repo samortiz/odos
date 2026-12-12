@@ -11,6 +11,11 @@ two-handed sword and axe cut; dagger, wand and bow pierce; staff and fists crush
 (`WEAPONS[kind].kind`). A spell's is its `harm`, else its major school's (`spellKind`: Fire, Frost, else magic); a
 monster's is its attack's `kind`. A creature's `resist` multiplies harm per kind (0.5 halves, 0
 is immune, 1.5 adds half). Reduced damage shows grey, extra orange, none "Unharmed".
+The almanac shows a creature's strengths and weaknesses under it once the player has struck it
+with that kind of harm (`Journal.resisted`), or once someone has told them (a line's `foe`
+effect, `Journal.heardFoe`; who tells what is in [people.md](people.md)). Told so far: the troll
+(arrows hardly hurt it, fire does more), mire toads (fire half, shock double), spiders (fire),
+giant scorpions (cut and pierce half, frost more).
 The player's worn gear, spells, potions and meal in force add resistances, wards against ailments
 and against families of creatures, dodging, thorns, and for blows `harm` (burning, frost, shock
 added) and `freeze`; potions also give `spellHarm` for a school ([player.md](player.md#magic-in-gear),
@@ -56,6 +61,7 @@ in `Tactics`. The almanac records each trick once seen.
 | `lurks` | Waits sunk in a pool (home moved to nearest water): still, `sink` m under, unclickable, no bar, until a foe enters aggro radius or hurts it; its `state` plays while sunk; `ring` dims its water rings. `shore`: follows onto land but gives up beyond that many metres and returns (wary a few s), unless shot or spelled from afar since last home (giant leech 3 m, bog lurker) |
 | `paces` | Its own speeds in water and on land (leech 4.6 / under 0.3 m/s; lurker 3.7 / 0.25) |
 | `sprint` / `stalks` | Full speed for `seconds`, then `tired` share until rested; creeps at a walk until that near, then runs (cougar) |
+| sheet `run_attack` | Loosing on the run: an archer (goblin archer, crossbowman) whose sheet has it shoots while running in at a foe once in range with a clear line (`Brain.pursue`); the run state sends `attack` there, and the body keeps its running pace along its aim meanwhile (`Character.runAttacking`). Built in the sprite sets as the attack's arms on a `Jog_Fwd_Loop` body |
 | `missile: "boulder"` | A thrown rock, drawn as one (attack with `shot`) |
 | `flees` | Below that health share a monster runs (then goes home to mend); an animal bolts |
 | `mends` / `unmending` | Heal rate going home, share of max HP a second (`MENDS_HOME` 5%; ogre 1.2%); `unmending` never heals (stone golem) |
@@ -80,6 +86,15 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   go for the nearest party member. One hurt by the player (blow, arrow or spell, seen or not, from
   any distance, even heading home) comes for them and forgets its leash for `ALERTED` (20 s, again
   with each hurt).
+  One that gives up a chase at its leash heads home and lets the player be for `GIVE_UP_COOL`
+  (5 s); after that, a player who comes within its notice again while it is back inside its
+  leash is chased anew (on the way home or at home). Otherwise it walks home and ignores them.
+- **Bites on the run** (`runBite` in `ai.ts`, `Character.runAt`): a melee monster or fighting
+  animal running at a foe who is running too (faster than `FLEEING`) never stops to bite. It
+  bites once its spring will bring it within reach by the hit frame, allowing for the foe's speed
+  away (at most `RUN_BITE` m beyond its reach), and is carried along its aim at `RUN_BITE_PACE`
+  times its run until the blow lands, then at a run to the clip's end. While its bite cools down
+  it keeps running at the foe. The aim is fixed when the bite starts, so stepping aside dodges it.
 - **Ambushes** (`[[ambush]]` in a map, `Living.springAmbush`): a sentry posted at a spot; once it
   is chasing (it saw the player, or was struck, even to death) the foes come out of the named cave
   mouths in turn and fight as a band (`Pack.band`): one roused rouses all, none gives up while
@@ -89,9 +104,16 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
 - **Animals** (`AnimalBrain`, the `neutral` faction): wander, graze or peck; skittish ones flee
   the player (birds take off, fly to a clear landing, land); hurt ones with an attack (goat, stag,
   dog, badger) fight back for a while, others bolt from the attacker for `ALARM_TIME` s however
-  far the blow came from. They never start fights; auto-aim prefers monsters; flying birds can't
-  be hit. Left-click on one only walks there. A hurt animal that fights back (stag, goat,
+  far the blow came from. They never start fights; auto-aim prefers monsters.
+  Left-click on one only walks there (but see Shooting at what flies). A hurt animal that fights back (stag, goat,
   badger) follows whoever hurt it past its leash, as far as they were from its home.
+- **Shooting at what flies** (birds and flying monsters): point at the creature itself, up where it
+  is drawn (`Game.pick`, by its frame's picture and `FLYING_PICK` round it) or at its shadow. The
+  one aimed at is the shot's `mark`: the shot leads it as it is loosed (`leadMark`) and climbs to
+  its height (`Flight`). A bird on the wing is struck only by an arrow, bolt or creature spell aimed
+  at it; other shots, bursts and blades pass under it, and Soothe Beast and Beast Friend don't reach
+  it. It falls dead (`death_flying`) and can be butchered where it lies. With a bow or a charged
+  staff or wand in hand a left click on a bird in the air shoots too, once a click.
 - **Farm dogs** (`guards`, metres): hurt a farm's stock (`kept` animals) within that of a dog
   and it goes for you (`AnimalBrain.defend`, "Grrr!") for `GUARD_TIME` (30 s), out to
   `GUARD_LEASH` (70 m) from home.
@@ -118,7 +140,9 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   lair lives.
 - **Hunting** (`hunts`, `Hunt`): hungry predators head for prey in range, stalk, rush, pounce and
   stay by the kill; prey flee hunters; defensive animals fight back. Beast kills give the player
-  nothing.
+  nothing (no XP, loot or quest count), except a hunter with `forQuests`, whose kills count
+  for quests that ask for that kind: the barn cat's rats count toward Rats at the Midden. A predator may hunt monsters too: barn cats hunt giant
+  rats (Millbrook's midden), which do not fight back.
 - **Swimmers** (`swims`: ducks, otters) enter deep water, switch to swim animation and are drawn
   sunk to `floatDepth`, cut at the waterline.
 - **Creatures across maps**: a map's creatures are about while it is live (within 40 m of the

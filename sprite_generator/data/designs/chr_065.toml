@@ -1,0 +1,117 @@
+# Labourer: a field hand or carter in a russet wool hood with a short liripipe, a short drab
+# tunic, hose bound at the shin with linen, and a scrubby beard.
+body = "humanoid"
+foot_material = "shoes"
+
+[materials]
+skin = "#c48a68"
+hair = "#5a3e28"
+linen = "#d4c8a8"
+hood = "#7a4a30"        # russet
+tunic = "#686a4e"       # drab
+hose = "#4e4238"
+leather = "#6a4630"
+shoes = "#44301f"
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "beard"
+material = "hair"
+length = 0.22
+
+[[parts]]
+type = "hood"
+material = "hood"
+lining = "linen"
+point = 1.1
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+length = 0.32
+
+[[parts]]
+type = "sleeves"
+material = "tunic"
+
+[[parts]]
+type = "hose"
+material = "hose"
+
+[[parts]]
+type = "wraps"
+material = "linen"
+bands = 3
+
+[[parts]]
+type = "boots"
+material = "shoes"
+height = 0.18
+
+[[parts]]
+type = "belt"
+material = "leather"
+buckle = "leather"
+
+# Colourings (hood, tunic, hose, hair, skin), so a crew of them is not cloned.
+
+[variants.woad_dark]
+hood = "#4a5c78"
+tunic = "#7a766c"
+hair = "#3a2a20"
+
+[variants.madder_red]
+hood = "#84483a"
+tunic = "#5e4c3c"
+hair = "#9a4a26"
+skin = "#d09272"
+
+[variants.green_black]
+hood = "#4e6040"
+tunic = "#7a4a30"
+hair = "#1e1814"
+skin = "#8c5a3e"
+
+[variants.weld_brown]
+hood = "#8a8248"
+tunic = "#4a5c78"
+hose = "#33302e"
+
+[variants.sable_fair]
+hood = "#33302e"
+tunic = "#7f7a44"
+hair = "#c4a462"
+skin = "#ddb092"
+
+[variants.murrey_grey]
+hood = "#6a3048"
+tunic = "#686a4e"
+hair = "#8e8a84"
+
+[variants.grey_chestnut]
+hood = "#7a766c"
+tunic = "#84483a"
+hair = "#7a3e22"
+
+[variants.tawny_black]
+hood = "#9a7040"
+tunic = "#4e6040"
+hair = "#1e1814"
+skin = "#5e3a28"
+
+[variants.sky_flaxen]
+hood = "#6a84a0"
+tunic = "#5e4c3c"
+hair = "#d8c48a"
+
+[variants.sanguine_dark]
+hood = "#8e3a2c"
+tunic = "#7a766c"
+hose = "#33302e"
+hair = "#3a2a20"
+skin = "#b07a58"

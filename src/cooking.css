@@ -35,6 +35,9 @@
 .tradewin.cooking .warn { color: #ffb09a; background: #3a1a1480; border: 1px solid #6a2a20; }
 .tradewin.cooking .warn b { font-style: normal; font-weight: normal; color: #ff9a84; }
 .tradewin.cooking .made { color: #b8e8a0; background: #1a2a1480; border: 1px solid #3a5a28; }
+.tradewin.cooking .effects { margin-top: 10px; padding: 6px 8px; border-radius: 4px; font-size: 12px; background: #120e0a80; border: 1px solid var(--line); }
+.tradewin.cooking .effects .ehead { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; color: var(--gold); }
+.tradewin.cooking .effects .ehead svg { width: 22px; height: 22px; }
 .tradewin.cooking .lore { margin-top: 10px; font-size: 12px; color: var(--dim); }
 
 /* A narrow game view: the pot on top, the lists side by side under it. */

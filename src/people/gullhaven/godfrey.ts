@@ -8,7 +8,7 @@ export const godfrey: PersonDef = {
   name: "Godfrey",
   title: "chandler",
   ties: [{ who: "lettice", is: "wife" }, { who: "edith", is: "cooked for his father (now at the Ford House, in Ashford)" }, { who: "thurstan", is: "trades with him (the store in Ashford)" }],
-  looks: { kind: "farmer", variant: "weld" },
+  looks: { kind: "townsman", variant: "base" },
   day: [
     { from: 7, at: "int_gull_chandler/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 12, at: "int_gull_chandler/supper", doing: "home", wander: 0.5 },
@@ -23,7 +23,7 @@ export const godfrey: PersonDef = {
     say: ["Rope, candles, salt, biscuit, and whatever else a body needs. Don't haggle; Lettice will hear."],
     sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "fishing_rod" },
       { item: "pale_turnshoes" }, { item: "wool_hose" }, { item: "leather_gloves" }, { item: "firewood", price: 2 }, { item: "skinning_knife" },
-      { item: "arrows" }, { item: "satchel" }, { item: "haversack" }, { item: "sea_chest", opinion: 10 },
+      { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "linen_breeches" }, { item: "fishers_mitts" }, { item: "marsh_boots" }, { item: "fishers_charm", opinion: 10 },
       { item: "fishers_ring", opinion: 15 }, { item: "waders_leggings", opinion: 20 }, { item: "ring_of_the_eel", opinion: 20 }],
@@ -40,16 +40,9 @@ export const godfrey: PersonDef = {
         say: [{ if: { at: "inn" }, text: "Off duty. Mostly." }, "What do you need?"],
         options: [
           { text: "Let's trade. (Trade)", shop: true },
-          { text: "My account with the bank. (Bank)", if: { at: "shop", flag: "bank_told" }, bank: true },
-          { text: "Do you keep coin for travellers?", if: { not: "bank_told" }, goto: "bank" },
           { text: "Your father sold fish?", goto: "father" },
           { text: "Farewell." },
         ],
-      },
-      bank: {
-        say: "For the bank in Aldermouth. Gervase lends me my stock and I keep his strongbox, so a fisherman back from a good season needn't drink it all at once. Pay in, draw out; it's all one ledger.",
-        do: { set: "bank_told" },
-        options: [{ text: "My account. (Bank)", if: { at: "shop" }, bank: true }, { text: "Something else.", goto: "hub" }],
       },
       father: { say: "The biggest fish-merchant on this coast, once. Had a cook, Edith, who went inland and married an innkeeper at Ashford. Father never forgave her: best pies he ever ate. If you see her, tell her the Gullhaven pie's never been the same.", options: [{ text: "Something else.", goto: "hub" }] },
     },

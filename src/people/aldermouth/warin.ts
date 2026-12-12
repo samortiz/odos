@@ -7,7 +7,7 @@ export const warin: PersonDef = {
   name: "Warin",
   title: "rope-maker",
   ties: [{ who: "beatrix", is: "wife" }, { who: "eustace", is: "sells him rope" }],
-  looks: { kind: "farmer", variant: "tawny_dark" },
+  looks: { kind: "labourer", variant: "green_black" },
   day: [
     { from: 6, at: "aldermouth/mill_lane", doing: "rope-walk", wander: 6, acts: ["work"] },
     { from: 12, at: "int_ald_ropemaker/supper", doing: "home", wander: 0.5 },

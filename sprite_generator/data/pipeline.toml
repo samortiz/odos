@@ -262,7 +262,7 @@ last_result = "Built final/chr_026_red_deer_stag.png; GIFs in review/chr_026_red
 name = "Farmer"
 state = "done"
 prompt = "Millbrook smallholder, weathered man with a short brown beard, low-crowned wide-brimmed straw hat with a leather band, faded woad-blue wool tunic over undyed linen shirt sleeves, walnut wool hose bound below the knee with linen, short leather turnshoes, a leather belt and drawstring purse"
-animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
 sprite_sheet = "chr_027_farmer.png"
 animation_set = "villager"
 last_result = "Built final/chr_027_farmer.png; GIFs in review/chr_027_farmer/"
@@ -271,7 +271,7 @@ last_result = "Built final/chr_027_farmer.png; GIFs in review/chr_027_farmer/"
 name = "Goodwife"
 state = "done"
 prompt = "Millbrook housewife, a long woad-blue wool kirtle to the ankles with long sleeves and linen cuffs, a close white linen coif over her hair, an undyed linen apron tied at the waist, a small leather purse, low turnshoes"
-animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
 sprite_sheet = "chr_028_goodwife.png"
 animation_set = "villager"
 last_result = "Built final/chr_028_goodwife.png; GIFs in review/chr_028_goodwife/"
@@ -280,7 +280,7 @@ last_result = "Built final/chr_028_goodwife.png; GIFs in review/chr_028_goodwife
 name = "Blacksmith"
 state = "done"
 prompt = "Village blacksmith, broad dark beard, short hair, heavy dark leather bib apron over a dark wool tunic, undyed linen sleeves cut short at the elbow, leather bracers with iron studs, a belt with an iron buckle, tall leather boots"
-animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
 sprite_sheet = "chr_029_blacksmith.png"
 animation_set = "villager"
 last_result = "Built final/chr_029_blacksmith.png; GIFs in review/chr_029_blacksmith/"
@@ -289,7 +289,7 @@ last_result = "Built final/chr_029_blacksmith.png; GIFs in review/chr_029_blacks
 name = "Village Elder"
 state = "done"
 prompt = "Old man of the village, long white beard, knee-length undyed brown wool tunic over dark grey wool hose, moss-green wool cloak with a linen-lined pointed hood and a brass clasp, a leather belt and purse, soft low shoes"
-animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
 sprite_sheet = "chr_030_village_elder.png"
 animation_set = "villager"
 last_result = "Built final/chr_030_village_elder.png; GIFs in review/chr_030_village_elder/"
@@ -298,7 +298,7 @@ last_result = "Built final/chr_030_village_elder.png; GIFs in review/chr_030_vil
 name = "Village Maid"
 state = "done"
 prompt = "Young village woman, chestnut hair in one long braid tied with a red ribbon, madder-brown wool bodice laced with linen, undyed linen shirt sleeves, long weld-yellow wool skirt to the ankles, low turnshoes"
-animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
 sprite_sheet = "chr_031_village_maid.png"
 animation_set = "villager"
 last_result = "Built final/chr_031_village_maid.png; GIFs in review/chr_031_village_maid/"
@@ -307,10 +307,51 @@ last_result = "Built final/chr_031_village_maid.png; GIFs in review/chr_031_vill
 name = "Village Child"
 state = "done"
 prompt = "Village child of about eight, short tousled brown hair, short weld-yellow wool tunic with long sleeves, a plain leather belt, walnut wool hose, small leather turnshoes"
-animations = ["idle", "walk", "run", "talk", "kneel and work", "injured", "death"]
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
 sprite_sheet = "chr_032_village_child.png"
 animation_set = "villager"
 last_result = "Built final/chr_032_village_child.png; GIFs in review/chr_032_village_child/"
+
+# ---------------------------------------------------------------------------------------
+# More townsfolk (chr_065 to chr_068): other shapes of people, so a town is not six
+# figures in different dyes. Unarmed humans on the villager set, each with colour variants.
+# ---------------------------------------------------------------------------------------
+
+[characters.chr_065]
+name = "Labourer"
+state = "done"
+prompt = "Field hand or carter, a scrubby short beard, a russet wool hood with a short liripipe point and linen lining, a short drab wool tunic with long sleeves, dark hose bound at the shins with linen bands, short leather boots, a plain leather belt"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
+sprite_sheet = "chr_065_labourer.png"
+animation_set = "villager"
+last_result = "Built final/chr_065_labourer.png; GIFs in review/chr_065_labourer/"
+
+[characters.chr_066]
+name = "Townsman"
+state = "done"
+prompt = "Craftsman or tradesman, short hair and a trimmed beard, a black felt hat with a narrow brim and leather band, a knee-length woad wool tunic with a weld-yellow hem and cuffs, a short walnut wool cloak with a brass clasp, grey hose, tall boots, a belt with a brass buckle and a purse"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
+sprite_sheet = "chr_066_townsman.png"
+animation_set = "villager"
+last_result = "Built final/chr_066_townsman.png; GIFs in review/chr_066_townsman/"
+
+[characters.chr_067]
+name = "Market Woman"
+state = "done"
+prompt = "Market woman, a weld-yellow wool hood worn open with its cowl over the shoulders and a linen lining, a long madder wool kirtle with linen cuffs, a green laced bodice over it, a purse, low turnshoes; no apron"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
+sprite_sheet = "chr_067_market_woman.png"
+animation_set = "villager"
+last_result = "Built final/chr_067_market_woman.png; GIFs in review/chr_067_market_woman/"
+
+[characters.chr_068]
+name = "Lad"
+state = "done"
+prompt = "Young man, bareheaded and clean-shaven with short brown hair, a short weld wool tunic with its sleeves rolled to the elbow over linen shirt sleeves, walnut hose, ankle boots, a plain belt"
+animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "injured", "death"]
+sprite_sheet = "chr_068_lad.png"
+animation_set = "villager"
+last_result = "Built final/chr_068_lad.png; GIFs in review/chr_068_lad/"
 
 [characters.chr_033]
 name = "Explorer Riding"
@@ -380,6 +421,15 @@ animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
 sprite_sheet = "chr_039_brood_mother.png"
 animation_set = "spider"
 last_result = "Built final/chr_039_brood_mother.png; GIFs in review/chr_039_brood_mother/"
+
+[characters.chr_069]
+name = "Hunting Spider"
+state = "done"
+prompt = "Hunting spider the size of a hound, between the cave spider and the giant spider, ash-grey chitin with a dark chevron saddle on the abdomen, rust leg bands, bristles, orange-glowing eyes, pale fangs"
+animations = ["idle", "walk", "run", "bite attack", "injured", "death"]
+sprite_sheet = "chr_069_hunting_spider.png"
+animation_set = "spider"
+last_result = "Built final/chr_069_hunting_spider.png; GIFs in review/chr_069_hunting_spider/"
 
 # ---------------------------------------------------------------------------------------
 # Phase 2 foes (TODO-odos.md): on the current kit with small additions.

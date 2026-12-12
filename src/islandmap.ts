@@ -154,7 +154,7 @@ export class IslandMap {
       return { x: x0 + (s.x / ow.step + ow.originX) * fit, y: y0 + (s.y / ow.step + ow.originY) * fit };
     };
     // Where a click would take you.
-    const hover = mouse ? this.overworldPick(c, mouse.x, mouse.y) : null;
+    const hover = mouse && this.canTravel ? this.overworldPick(c, mouse.x, mouse.y) : null;
     if (hover) {
       const s = worldToScreen(hover.world.x, hover.world.y);
       const hx = x0 + (s.x / ow.step + ow.originX) * fit;
@@ -247,7 +247,7 @@ export class IslandMap {
     if (hover && mouse) {
       ctx.font = `bold ${12 * this.g.dpr}px monospace`;
       ctx.textAlign = "left";
-      this.g.outlinedText(`Travel to ${hover.name}`, mouse.x * this.g.dpr + 14 * this.g.dpr, mouse.y * this.g.dpr + 4 * this.g.dpr, "#ffe7a0", ctx);
+      this.g.outlinedText(`${this.g.travelWand ? "Go" : "Travel"} to ${hover.name}`, mouse.x * this.g.dpr + 14 * this.g.dpr, mouse.y * this.g.dpr + 4 * this.g.dpr, "#ffe7a0", ctx);
     }
   }
 
@@ -301,11 +301,20 @@ export class IslandMap {
     }
   }
 
-  /** A click on the book's map: travel to the place under it. */
+  /** Whether a click on the map travels: always in development, otherwise only by a wand of
+   *  travel (Game.travelBy). */
+  get canTravel(): boolean {
+    return import.meta.env.DEV || !!this.g.travelWand;
+  }
+
+  /** A click on the book's map: travel to the place under it (in development, or by a wand of
+   *  travel, which spends a charge). */
   mapClick(cssX: number, cssY: number): void {
-    if (this.g.transition || !this.g.player?.alive) return;
+    if (this.g.transition || !this.g.player?.alive || !this.canTravel) return;
     const to = this.overworldPick(this.g.book.mapCanvas, cssX, cssY);
     if (!to) return;
+    const wand = this.g.travelWand;
+    if (wand && !this.g.hero.spendTravel(wand)) return;
     this.g.closeBook();
     this.g.mouseHeld = false;
     this.g.changeMap(to.map, to.at);

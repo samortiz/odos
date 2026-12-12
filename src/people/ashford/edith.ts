@@ -9,7 +9,7 @@ export const edith: PersonDef = {
   title: "cook at the Ford House",
   ties: [{ who: "leofric", is: "husband" }, { who: "wenna", is: "daughter" }, { who: "mildred", is: "friend (they trade bread for pies)" },
     { who: "godfrey", is: "cooked for his father as a girl (the chandler, in Gullhaven)" }],
-  looks: { kind: "goodwife", variant: "russet_fair" },
+  looks: { kind: "market_woman", variant: "russet_sky" },
   day: [
     { from: 6, at: "int_ash_inn/kitchen", wander: 1, acts: ["work"] },
     { from: 9, at: "ashford/market", doing: "market", wander: 3, acts: ["talk"] },

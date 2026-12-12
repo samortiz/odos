@@ -15,7 +15,7 @@ The starting village, safe country (`maps/vale_03.toml`). Its 15 people are in `
   room wants help. Old Wystan sits by the fire from 13:00 and says nothing until stood a drink. Of an
   evening Aldous and Osric take the long table, Bram the middle one. A stair in the west corner leads
   to the chambers (`int_hall_chambers`, back down by the stairhead) where family and lodgers sleep;
-  Maud lets the spare bed for 3c, free from opinion 40.
+  Maud rents out the spare bed for 3c, yours for good once paid, free from opinion 40.
 - **Trade**: Osric the smith (arms and armour, buys them at a third; mail only for friends),
   Gilbert the pedlar (a little of everything; buys anything cheaply, rare simples for more; scrolls,
   staffs, wands, recipes), Hedda the weaver (buys dye plants and fibre, sells nothing), Maud and Annot
@@ -24,11 +24,14 @@ The starting village, safe country (`maps/vale_03.toml`). Its 15 people are in `
 - **Folk**: Aldous the mayor, Kit (Osric's boy), Bram the pig farmer and his son Hob the groom
   (riding), old Wystan (Ailith's father), Rafe the sellsword and Gilbert lodging at the Arms; Edwin
   is Maud's father; Godric is Osric's brother.
-- **Quests** (starters): Aldous's goblin-ear bounty, "Spiders in the Cave" (pays a Short Sword too)
-  then "A Wolf at the Flock"; Hedda's boundary stone (talk Bram round); Annot's dead father's horn
-  (in the old camp's chest in the cave); Bram's "Rats at the Midden"; Maud's "Nettles for the Pot";
+- **Quests** (starters): Aldous's goblin-ear bounty (the band keeps to the north of Greystone
+  Pines, half-way up to the Greyspine), "Spiders in the Cave" (four cave spiders and a hunting
+  spider; pays a Short Sword too) then "A Wolf at the Flock"; Hedda's boundary stone (talk Bram
+  round); Annot's dead father's horn (in the old camp's chest in the cave); Bram's "Rats at the
+  Midden"; Maud's "Nettles for the Pot";
   Wystan's torn-eared grey and its pack in Greystone Pines; Gilbert's parcel for Osric. Standing
-  offers: Hedda buys spider silk, Bram wolf pelts.
+  offers: Hedda buys spider silk, Bram wolf pelts. Early recipes: the starters teach one each
+  (the stone, the horn, the rats, the nettles; who teaches what is in [cooking.md](cooking.md#lore-in-conversations)).
 - **Visitors**: Hick the tinker and Wenlock the palmer lodge at the Arms on their rounds; Oswy the
   carter brings barley from Ashford by day. Millbrook folk know the wider island: Aldous the roads,
   Maud who comes through, Gilbert Hick, Osric his masters and the charcoal burners, Edwin his family
@@ -113,7 +116,9 @@ placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`.
 ## The country between (`src/people/country/`)
 
 - **The shore of Grey Lake** (`vale_01`): the player's cottage (`int_player_home`, once old Thurkil
-  the fisher's, now gone to Ashford): a bed and two empty chests; smoke racks and a jetty outside.
+  the fisher's, now gone to Ashford): a bed and two chests, the one by the bed holding the
+  receipts Thurkil left (`CHEST_CONTENTS.home_chest`: Fish in Leaves, Dandelion Pottage, Purging);
+  smoke racks and a jetty outside.
 - **The charcoal burners** in Greystone Pines (`vale_02`): Cynric (clamps by night) and Leofrun (by
   day); charcoal and firewood.
 - **The Holly Bush** (`hollin_wood`, on the Hill Road), a wayside inn: Wigmund, Aediva the cook, their

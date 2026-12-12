@@ -8,7 +8,7 @@ export const mildred: PersonDef = {
   name: "Mildred",
   title: "baker",
   ties: [{ who: "ivetta", is: "daughter" }, { who: "edith", is: "friend (bread for pies)" }, { who: "hamo", is: "neighbour (she says his shop smells)" }],
-  looks: { kind: "goodwife", variant: "tawny_chestnut" },
+  looks: { kind: "market_woman", variant: "woad_grey" },
   day: [
     { from: 4, at: "int_ash_bakery/oven", doing: "baking", wander: 0.6, acts: ["work"] },
     { from: 12, at: "int_ash_bakery/supper", doing: "home", wander: 0.5 },

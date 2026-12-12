@@ -6,7 +6,7 @@ export const jocelyn: PersonDef = {
   name: "Jocelyn",
   title: "journeyman shipwright",
   ties: [{ who: "eustace", is: "master" }, { who: "avelina", is: "walks out with her" }],
-  looks: { kind: "farmer", variant: "green_chestnut" },
+  looks: { kind: "lad", variant: "woad_fair" },
   day: [
     { from: 6, at: "aldermouth/slip", doing: "slip", wander: 3, acts: ["work"] },
     { from: 12, at: "int_ald_boatyard/supper", doing: "home", wander: 0.5 },

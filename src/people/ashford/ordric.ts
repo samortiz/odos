@@ -7,7 +7,7 @@ export const ordric: PersonDef = {
   name: "Ordric",
   title: "thatcher",
   ties: [{ who: "wynn", is: "wife" }, { who: "brand", is: "works beside him (stone below, reed above)" }],
-  looks: { kind: "farmer", variant: "weld_brown" },
+  looks: { kind: "labourer", variant: "grey_chestnut" },
   day: [
     { from: 6, at: "ashford/reeds", doing: "reeds", wander: 3, acts: ["work"] },
     { from: 12, at: "int_ash_thatcher/supper", doing: "home", wander: 0.5 },

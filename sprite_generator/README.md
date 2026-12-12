@@ -222,7 +222,9 @@ Review GIFs `<sheet>__<name>_<clip>.gif` show each layer worn.
 Every layer adds one render per frame, so a first build with five layers takes about six
 times as long. Later builds take frames from the cache, so editing one layer renders only
 that layer (see [Build](#3-build)). A layer can be recoloured in the game like the base (an item's `look` in `src/rpg.ts`),
-so one shape serves several items.
+so one shape serves several items. A character whose headgear is a layer keeps its hair in a
+layer too (the Explorer's `hair`), never in the base: the game draws the hair only when no
+headgear is worn, so hair never pokes through a hat.
 
 A design can start from another one with `extends`, so variants need only their
 differences:

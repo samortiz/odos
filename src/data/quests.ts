@@ -9,7 +9,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Aldous, mayor of Millbrook",
     steps: {
       kill: {
-        text: "Four cave spiders have made a nest in the cave under the Greyfells, west of Millbrook where the lane runs out, and the children dare each other to go in. Kill all four, then go back to Aldous in Millbrook square.",
+        text: "Four cave spiders have made a nest in the cave under the Greyfells, west of Millbrook where the lane runs out, with a bigger one among them, a hunting spider the size of a dog, and the children dare each other to go in. Kill the four cave spiders, mind the big one, then go back to Aldous in Millbrook square.",
         kill: ["cave_spider", 4],
         lairsIn: ["int_cave"],
         label: "Cave spiders slain",
@@ -207,7 +207,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Ulf, fisherman of Gullhaven",
     steps: {
       kill: {
-        text: "Ulf's boy Ketil followed a stray dog into the Saltwood, north-west of the village, and came out white and shaking: giant spiders, nesting deep in the wood toward the south-west coast. Kill three, then tell Ulf: on the docks by day, at the Gull of an evening.",
+        text: "Ulf's boy Ketil followed a stray dog into the Saltwood, north-west of the village, and came out white and shaking: giant spiders, nesting deep in the wood where the pines are thickest. Kill three, then tell Ulf: on the docks by day, at the Gull of an evening.",
         kill: ["spider", 3],
         lairsIn: ["saltwood", "saltwood_east", "saltwood_south"],
         label: "Spiders slain",

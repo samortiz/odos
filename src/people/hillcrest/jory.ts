@@ -7,7 +7,7 @@ export const jory: PersonDef = {
   name: "Jory",
   title: "armourer's apprentice",
   ties: [{ who: "tancred", is: "master" }, { who: "alric", is: "friend" }],
-  looks: { kind: "farmer", variant: "russet_fair" },
+  looks: { kind: "lad", variant: "russet_dark" },
   day: [
     { from: 6, at: "int_hill_armourer/home", doing: "work", wander: 1.5, acts: ["work"] },
     { from: 12, at: "int_hill_armourer/supper", doing: "home", wander: 0.5 },
@@ -22,7 +22,7 @@ export const jory: PersonDef = {
     nodes: {
       first: { say: "Jory. I'm learning from Tancred. Four rings through one, ten thousand times a day. He says I'll be good in twenty years. That's nearly praise, from him.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "What?", options: [{ text: "Is Tancred always this cheerful?", goto: "tancred" }, { text: "Farewell." }] },
-      tancred: { say: "He smiled once. Hawise says it was the spring of '31, when Godwin's mail split on a Hillcrest man and his own didn't. He's a good master, though. Fair. Just not merry.", options: [{ text: "Something else.", goto: "hub" }] },
+      tancred: { say: "He smiled once. Hawise says it was the spring of the long frost, when Godwin's mail split on a Hillcrest man and his own didn't. He's a good master, though. Fair. Just not merry.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

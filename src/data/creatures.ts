@@ -33,6 +33,7 @@ export const SHEETS = {
   wyvern: "chr_059_wyvern",
   dragon: "chr_050_dragon",
   cave_spider: "chr_038_cave_spider",
+  hunting_spider: "chr_069_hunting_spider",
   brood_mother: "chr_039_brood_mother",
   brown_hare: "chr_005_brown_hare",
   red_fox: "chr_006_red_fox",
@@ -65,6 +66,10 @@ export const SHEETS = {
   village_elder: "chr_030_village_elder",
   village_maid: "chr_031_village_maid",
   village_child: "chr_032_village_child",
+  labourer: "chr_065_labourer",
+  townsman: "chr_066_townsman",
+  market_woman: "chr_067_market_woman",
+  lad: "chr_068_lad",
   // People who can join the player's party (party.ts): drawn on the explorer's sheet, in
   // their own colours and whatever gear they wear.
   adventurer: "chr_001_explorer",
@@ -179,12 +184,12 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "goblin",
     maxHp: 30,
     radius: 0.3,
-    animSpeed: { walk: 2.8, attack: 1.1 },
+    animSpeed: { walk: 2.8, run: 1.5, attack: 1.1 },
     attack: { state: "attack", hitFrame: 7, range: 0.7, arc: 110, damage: [5, 9], cooldown: 0.9, knockback: 1.5 },
     pickBox: [20, 62],
     aggroRadius: 6,
     leashRadius: 14,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 10,
     loot: {
       coins: [3, 14],
@@ -197,13 +202,13 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     kin: "goblin",
     maxHp: 38,
     radius: 0.3,
-    animSpeed: { walk: 2.8, attack: 1.25 },
+    animSpeed: { walk: 2.8, run: 1.5, attack: 1.25 },
     // Quicker and surer than a club, and the shield takes some of the sting out of a blow.
     attack: { state: "attack", hitFrame: 6, range: 0.75, arc: 120, damage: [6, 10], cooldown: 0.8, knockback: 1.2, kind: "cut", inflicts: { ailment: "bleed", chance: 0.15, seconds: 4, power: 1 } },
     pickBox: [22, 62],
     aggroRadius: 6,
     leashRadius: 14,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 14,
     loot: {
       coins: [4, 18],
@@ -216,13 +221,13 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     kin: "goblin",
     maxHp: 22,
     radius: 0.28,
-    animSpeed: { walk: 2.8, attack: 1.0 },
+    animSpeed: { walk: 2.8, run: 1.4, attack: 1.0, run_attack: 1.4 },
     // Shoots from up to about ten metres; crow-fletched arrows, slower than a hunting bow's.
     attack: { state: "attack", hitFrame: 7, range: 0.5, arc: 60, damage: [4, 8], cooldown: 1.6, knockback: 0.6, shot: { speed: 16, range: 11 } },
     pickBox: [20, 62],
     aggroRadius: 9,
     leashRadius: 16,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 12,
     loot: {
       coins: [2, 12],
@@ -236,13 +241,13 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leader: true,
     maxHp: 110,
     radius: 0.36,
-    animSpeed: { walk: 2.4, attack: 0.95 },
+    animSpeed: { walk: 2.4, run: 1.3, attack: 0.95 },
     // A great axe: slow, wide, and it knocks a body back.
     attack: { state: "attack", hitFrame: 7, range: 0.95, arc: 140, damage: [12, 20], cooldown: 1.3, knockback: 3, kind: "cut", inflicts: { ailment: "stun", chance: 0.25, seconds: 0.8 } },
     pickBox: [26, 76],
     aggroRadius: 7,
     leashRadius: 16,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 60,
     loot: {
       coins: [30, 90],
@@ -254,7 +259,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "wolf",
     maxHp: 24,
     radius: 0.35,
-    animSpeed: { walk: 1.4, run: 1.5, attack: 1.2 },
+    animSpeed: { walk: 1.4, run: 2.07, attack: 1.2 },
     attack: { state: "attack", hitFrame: 5, range: 0.8, arc: 90, damage: [4, 7], cooldown: 1.4, knockback: 1 },
     pickBox: [28, 48],
     aggroRadius: 8,
@@ -275,7 +280,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leader: true,
     maxHp: 70,
     radius: 0.45,
-    animSpeed: { walk: 1.3, run: 1.45, attack: 1.15 },
+    animSpeed: { walk: 1.3, run: 1.78, attack: 1.15 },
     attack: { state: "attack", hitFrame: 5, range: 0.95, arc: 100, damage: [8, 13], cooldown: 1.3, knockback: 2 },
     pickBox: [36, 60],
     aggroRadius: 10,
@@ -292,8 +297,9 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "spider",
     maxHp: 45,
     radius: 0.45,
-    animSpeed: { walk: 1.2, run: 1.75, attack: 1.0 },
+    animSpeed: { walk: 1.2, run: 2.45, attack: 1.0 },
     attack: { state: "attack", hitFrame: 5, range: 0.8, arc: 120, damage: [8, 13], cooldown: 1.8, knockback: 2, inflicts: { ailment: "poison", chance: 0.3, seconds: 5, power: 1 } },
+    resist: { fire: 1.5 },
     pickBox: [34, 50],
     aggroRadius: 5,
     leashRadius: 10,
@@ -312,9 +318,10 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     kin: "spider",
     maxHp: 12,
     radius: 0.22,
-    animSpeed: { walk: 1.3, run: 1.6, attack: 1.2 },
+    animSpeed: { walk: 1.3, run: 2.4, attack: 1.2 },
     // Weak alone; they come in swarms.
     attack: { state: "attack", hitFrame: 5, range: 0.45, arc: 120, damage: [2, 5], cooldown: 1.2, knockback: 0.5, inflicts: { ailment: "poison", chance: 0.2, seconds: 4, power: 1 } },
+    resist: { fire: 1.5 },
     pickBox: [20, 26],
     aggroRadius: 5,
     leashRadius: 10,
@@ -322,14 +329,33 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 5,
     loot: { items: [["spider_silk", 0.25], ["spiderward_ring", 0.02]] },
   },
+  // Between the cave spider and the giant: the size of a hound. One sometimes runs with a cave
+  // spiders' nest, and it is what makes the cave under the Greyfells a real first fight.
+  hunting_spider: {
+    name: "Hunting Spider",
+    sheet: "hunting_spider",
+    kin: "spider",
+    maxHp: 26,
+    radius: 0.32,
+    animSpeed: { walk: 1.25, run: 2.4, attack: 1.1 },
+    attack: { state: "attack", hitFrame: 5, range: 0.6, arc: 120, damage: [4, 8], cooldown: 1.5, knockback: 1.2, inflicts: { ailment: "poison", chance: 0.25, seconds: 5, power: 1 } },
+    resist: { fire: 1.5 },
+    pickBox: [28, 38],
+    aggroRadius: 5,
+    leashRadius: 10,
+    runWhenChasing: true,
+    xp: 12,
+    loot: { coins: [0, 8], items: [["spider_silk", 0.45], ["healing_potion", 0.05], ["spiderward_ring", 0.03]] },
+  },
   brood_mother: {
     name: "Brood Mother",
     sheet: "brood_mother",
     kin: "spider",
     maxHp: 160,
     radius: 0.75,
-    animSpeed: { walk: 1.0, run: 1.4, attack: 0.9 },
+    animSpeed: { walk: 1.0, run: 1.75, attack: 0.9 },
     attack: { state: "attack", hitFrame: 5, range: 1.1, arc: 140, damage: [14, 24], cooldown: 1.9, knockback: 3.5, inflicts: { ailment: "poison", chance: 0.6, seconds: 8, power: 3 } },
+    resist: { fire: 1.5 },
     pickBox: [60, 84],
     aggroRadius: 6,
     leashRadius: 9,
@@ -346,7 +372,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "giant_rat",
     maxHp: 10,
     radius: 0.18,
-    animSpeed: { walk: 1.5, run: 2.0, attack: 1.3 },
+    animSpeed: { walk: 1.5, run: 2.4, attack: 1.3 },
     // A filthy bite: now and then a fever that stops all mending for a minute.
     attack: { state: "attack", hitFrame: 5, range: 0.4, arc: 100, damage: [2, 4], cooldown: 1.0, knockback: 0.3, kind: "pierce",
       inflicts: { ailment: "fever", chance: 0.2, seconds: 60 } },
@@ -383,13 +409,13 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "brigand_crossbow",
     maxHp: 35,
     radius: 0.3,
-    animSpeed: { walk: 2.0, run: 1.4 },
+    animSpeed: { walk: 2.0, run: 1.3, run_attack: 1.3 },
     // A heavy bolt, then a long reload (the sheet's reload state) while it is open.
     attack: { state: "attack", hitFrame: 4, range: 0.5, arc: 40, damage: [9, 15], cooldown: 0.6, knockback: 2, kind: "pierce", shot: { speed: 26, range: 14 } },
     pickBox: [20, 70],
     aggroRadius: 10,
     leashRadius: 20,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 28,
     flees: 0.25,
     loot: { coins: [8, 30], items: [["loaf_of_bread", 0.2], ["dried_meat", 0.2], ["kettle_hat", 0.05], ["padded_gambeson", 0.04], ["leather_bracers", 0.06], ["composite_bow", 0.04], ["archers_bracer", 0.06], ["hobnailed_boots", 0.05]] },
@@ -400,14 +426,14 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     kin: "goblin",
     maxHp: 55,
     radius: 0.32,
-    animSpeed: { walk: 2.0, attack: 1.15 },
+    animSpeed: { walk: 2.0, run: 1.15, attack: 1.15 },
     // A long thrust that out-reaches a sword, behind a tall shield: come at it from the side.
     attack: { state: "attack", hitFrame: 6, range: 1.4, arc: 40, damage: [8, 13], cooldown: 1.2, knockback: 1.5, kind: "pierce" },
     guard: { arc: 90, mult: 0.3 },
     pickBox: [24, 84],
     aggroRadius: 8,
     leashRadius: 16,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 40,
     loot: { coins: [10, 35], items: [["goblin_ear", 0.6], ["lacquered_cuirass", 0.06], ["leather_helm", 0.06], ["painted_round_shield", 0.04], ["dried_meat", 0.15], ["spangenhelm", 0.05], ["brigandine", 0.04], ["bascinet", 0.03]] },
   },
@@ -416,13 +442,13 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "giant_scorpion",
     maxHp: 55,
     radius: 0.45,
-    animSpeed: { walk: 1.4, run: 2.0, attack: 1.1, sting: 1.0 },
+    animSpeed: { walk: 1.4, run: 2.7, attack: 1.1, sting: 1.0 },
     attack: { state: "attack", hitFrame: 5, range: 0.7, arc: 90, damage: [6, 10], cooldown: 1.2, knockback: 1.5, kind: "crush" },
     // Every few seconds, the sting over its back: always poisons.
     alt: { state: "sting", hitFrame: 5, range: 1.0, arc: 60, damage: [4, 6], cooldown: 0.8, knockback: 1, kind: "pierce",
       inflicts: { ailment: "poison", chance: 1, seconds: 8, power: 3 }, every: [4, 6] },
     // Plated: blades and points glance off; a club or a staff does full harm.
-    resist: { cut: 0.6, pierce: 0.5 },
+    resist: { cut: 0.6, pierce: 0.5, frost: 1.5 },
     pickBox: [36, 44],
     aggroRadius: 6,
     leashRadius: 12,
@@ -443,6 +469,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     // Hemmed in, it stamps: everyone near is knocked off their feet.
     alt: { state: "stomp", hitFrame: 6, range: 2.5, arc: 360, damage: [6, 10], cooldown: 1.0, knockback: 5, kind: "crush",
       inflicts: { ailment: "stun", chance: 1, seconds: 0.8 }, every: [6, 9], when: "crowded" },
+    resist: { pierce: 0.75, shock: 1.5 },
     pickBox: [40, 120],
     aggroRadius: 7,
     leashRadius: 16,
@@ -463,7 +490,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     alt: { state: "stomp", hitFrame: 6, range: 5, arc: 360, damage: [8, 12], cooldown: 1.2, knockback: 3, kind: "crush",
       inflicts: { ailment: "stun", chance: 1, seconds: 1.0 }, every: [7, 9] },
     // Stone: blades and arrows hardly mark it; maces, staves and spells do.
-    resist: { cut: 0.2, pierce: 0.1, crush: 1.0, magic: 1.2 },
+    resist: { cut: 0.2, pierce: 0.1, crush: 1.0, magic: 1.2, shock: 0.5 },
     unmending: true,
     pickBox: [44, 124],
     aggroRadius: 6,
@@ -502,13 +529,13 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   // A sounder rooting in the woods: leave it be, and it leaves you be. Hurt one, and it charges.
   wild_boar: {
     ...animal("Wild Boar", "wild_boar", { hp: 50, radius: 0.4, pick: [36, 44], temperament: "defensive", acts: ["graze"], wander: 5,
-      // Its sheet walks 0.53 m/s and gallops 2.7: a rooting amble, a 3.5 m/s run, and a
-      // charge of 5.6 (Character.charging: the run's speed times the charge's).
-      speed: { walk: 1.0, run: 1.3, attack: 1.1 },
+      // Its sheet walks 0.53 m/s and gallops 2.7: a rooting amble, a 4.1 m/s run, and a
+      // charge of 5.7 (Character.charging: the run's speed times the charge's).
+      speed: { walk: 1.0, run: 1.5, attack: 1.1 },
       attack: { state: "attack", hitFrame: 5, range: 0.7, arc: 100, damage: [8, 14], cooldown: 1.6, knockback: 2.5, kind: "pierce" },
       xp: 25, carcass: { meat: ["boar_meat", 3], hide: "boar_hide" }, active: "twilight" }),
     // Head down and straight at you: step aside and it thunders past; into a tree, and it is dazed.
-    charge: { from: 4, to: 10, speed: 1.6, length: 13, damage: [10, 16], knockback: 5, kind: "pierce", daze: 1.5, every: [5, 8] },
+    charge: { from: 4, to: 10, speed: 1.4, length: 13, damage: [10, 16], knockback: 5, kind: "pierce", daze: 1.5, every: [5, 8] },
     leashRadius: 16,
     loot: { items: [["boar_tusk", 0.5]] },
   },
@@ -525,7 +552,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     alt: { state: "throw", hitFrame: 6, range: 11, arc: 60, damage: [10, 16], cooldown: 1.0, knockback: 3, kind: "crush",
       shot: { speed: 9, range: 13 }, missile: "boulder", every: [5, 8], when: "far" },
     regen: { perSecond: 4, stoppedBy: "fire", pause: 10 },
-    resist: { crush: 0.7 },
+    resist: { pierce: 0.33, crush: 0.7, fire: 1.25 },
     pickBox: [44, 140],
     aggroRadius: 7,
     leashRadius: 14,
@@ -541,16 +568,17 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     kin: "goblin",
     maxHp: 28,
     radius: 0.3,
-    animSpeed: { walk: 2.8, attack: 1.1, cast: 1.1 },
+    animSpeed: { walk: 2.8, run: 1.4, attack: 1.1, cast: 1.1 },
     attack: { state: "attack", hitFrame: 7, range: 0.7, arc: 110, damage: [3, 6], cooldown: 1.0, knockback: 1, kind: "crush" },
     spells: [
       { spell: "magic_missile", every: [4, 6], range: 9 },
       { spell: "mend", every: [8, 9], range: 9, power: 0.84 },
     ],
+    resist: { magic: 0.6 },
     pickBox: [20, 64],
     aggroRadius: 8,
     leashRadius: 16,
-    runWhenChasing: false,
+    runWhenChasing: true,
     xp: 30,
     loot: {
       coins: [5, 25],
@@ -568,6 +596,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     alt: { state: "tongue", hitFrame: 5, range: 3, arc: 30, damage: [2, 4], cooldown: 0.4, knockback: 0, kind: "crush", pull: 2,
       inflicts: { ailment: "root", chance: 1, seconds: 1 }, every: [4, 6], when: "far" },
     venomSkin: { ailment: "poison", chance: 1, seconds: 6, power: 2 },
+    resist: { fire: 0.5, shock: 2 },
     pickBox: [34, 32],
     aggroRadius: 4,
     leashRadius: 10,
@@ -709,7 +738,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
       swoop: { state: "swoop", hitFrame: 5, range: 1.2, arc: 120, damage: [14, 20], cooldown: 0.5, knockback: 4, kind: "cut", heavy: true,
         inflicts: { ailment: "stun", chance: 1, seconds: 1 }, leap: { from: 4, to: 11, air: [0.15, 0.55] }, every: [3, 4.5] },
     },
-    resist: { pierce: 0.8, fire: 0.7 },
+    resist: { pierce: 0.8, fire: 0.7, shock: 1.5 },
     pickBox: [90, 200],
     aggroRadius: 12,
     leashRadius: 28,
@@ -771,10 +800,12 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   // ------------------------------------------------------------ neutral animals
   // Top running speeds (sheet run speed x run multiplier), so each kind feels different;
-  // the explorer runs about 4.9 m/s. Fastest first: hare 5.7, red deer 5.0-5.1 (bounding), riding horse
-  // 4.6, fox 4.4, wolf 4.3, dog 3.9, goat 3.5, cat 3.3, otter 3.3, draft horse 3.3,
-  // donkey 2.7, sheep 2.6, badger 2.5, spider 2.4, cow 2.4, hen 2.3, pig 2.0, skunk 1.8,
-  // goblin (walks only) 1.3.
+  // the explorer runs about 4.9 m/s (4.5 armed). Fastest first: hare 5.7, wolf chief 5.2, wolf 5.1
+  // (a little faster than the player), red deer 5.0-5.1 (bounding), riding horse 4.6, crossbowman
+  // 4.5, fox 4.4, boar 4.1, chief goblin 4.0, hobgoblin 3.9, dog 3.9, goblin 3.8, rat 3.6, goblin
+  // archer and shaman 3.6, goat 3.5, spider 3.4, cat 3.3, otter 3.3, draft horse 3.3, scorpion 3.2,
+  // brood mother 3.0, donkey 2.7, sheep 2.6, badger 2.5, cow 2.4, cave spider 2.3, hen 2.3,
+  // pig 2.0, skunk 1.8. Goblins all run slower than the player.
   // A bear keeps to itself, but goes for anyone near its den, and gives up when badly hurt.
   brown_bear: {
     ...animal("Brown Bear", "brown_bear", { hp: 140, radius: 0.6, pick: [56, 80], temperament: "defensive", wander: 6,
@@ -792,7 +823,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   red_fox: { ...animal("Red Fox", "red_fox", { hp: 10, radius: 0.22, pick: [18, 26], temperament: "skittish", flee: 8, wander: 6, speed: { run: 2.0 }, xp: 3, carcass: { hide: "fox_pelt" }, active: "night", attack: bite([3, 5]), hunts: { prey: ["brown_hare", "hen", "duck", "skylark", "pheasant"], sight: 14, range: 40, every: [50, 140] } }), dens: ["forest", "grass", "rock"] },
   farm_dog: { ...animal("Farm Dog", "farm_dog", { kept: true, hp: 18, radius: 0.28, pick: [22, 36], temperament: "defensive", wander: 5, speed: { run: 1.55 }, attack: bite([3, 6]), xp: 3, active: "always", hunts: { prey: ["red_fox"], sight: 11, range: 16, every: [4, 10] } }), guards: 40 },
   draft_horse: animal("Draft Horse", "draft_horse", { kept: true, hp: 60, radius: 0.55, pick: [44, 100], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.95 }, xp: 4, active: "day" }),
-  riding_horse: animal("Riding Horse", "riding_horse", { kept: true, hp: 45, radius: 0.5, pick: [42, 96], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 2.5 }, xp: 4, active: "day" }),
+  riding_horse: animal("Riding Horse", "riding_horse", { kept: true, hp: 45, radius: 0.5, pick: [42, 96], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.27 }, xp: 4, active: "day" }),
   donkey: animal("Donkey", "donkey", { kept: true, hp: 35, radius: 0.4, pick: [32, 70], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.6 }, xp: 3, active: "day" }),
   milk_cow: animal("Milk Cow", "milk_cow", { kept: true, hp: 50, radius: 0.55, pick: [44, 84], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 1.0 }, xp: 3, carcass: { meat: ["beef", 4], hide: "cowhide" }, active: "day" }),
   sheep: animal("Sheep", "sheep", { kept: true, hp: 14, radius: 0.32, pick: [24, 36], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 2.0 }, xp: 2, carcass: { meat: ["mutton", 2], hide: "sheepskin" }, active: "day" }),
@@ -803,7 +834,10 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   badger: { ...animal("Badger", "badger", { hp: 20, radius: 0.25, pick: [22, 22], temperament: "defensive", wander: 4, speed: { run: 1.5 }, attack: bite([4, 8]), xp: 4, carcass: { hide: "badger_pelt" }, active: "night" }), dens: ["grass", "forest"] },
   skunk: { ...animal("Skunk", "skunk", { hp: 8, radius: 0.18, pick: [18, 22], temperament: "skittish", flee: 5, wander: 4, speed: { run: 1.6 }, xp: 2, active: "night" }), dens: ["grass", "forest"] },
   river_otter: animal("River Otter", "river_otter", { hp: 10, radius: 0.2, pick: [22, 18], temperament: "skittish", flee: 6, wander: 6, swims: true, floatDepth: 0.1, speed: { run: 2.1 }, xp: 2, carcass: { hide: "otter_pelt" }, active: "twilight" }),
-  barn_cat: animal("Barn Cat", "barn_cat", { kept: true, hp: 6, radius: 0.14, pick: [14, 20], temperament: "calm", wander: 4, speed: { run: 2.1 }, xp: 1, active: "always" }),
+  // A mouser: it hunts the giant rats about its yard (Millbrook's midden) and bites them dead.
+  // A rat it kills is the cat's (no XP or loot), but counts for the player's rat quest.
+  barn_cat: animal("Barn Cat", "barn_cat", { kept: true, hp: 6, radius: 0.14, pick: [14, 20], temperament: "calm", wander: 4, speed: { run: 2.1 }, xp: 1, active: "always",
+    attack: bite([3, 5], 6), hunts: { prey: ["giant_rat"], sight: 10, range: 20, every: [40, 120], forQuests: true } }),
   hen: animal("Hen", "hen", { kept: true, hp: 4, radius: 0.15, pick: [14, 22], temperament: "calm", acts: ["peck"], wander: 3, speed: { walk: 1.4, run: 2.4 }, xp: 1, carcass: { meat: ["dressed_fowl", 1] }, active: "day" }),
   duck: animal("Duck", "duck", { hp: 5, radius: 0.17, pick: [16, 22], temperament: "skittish", flee: 5, acts: ["peck"], wander: 6, flies: true, swims: true, floatDepth: 0.07, speed: { walk: 1.4, run: 2.6 }, xp: 1, carcass: { meat: ["dressed_fowl", 1] }, active: "day" }),
   // Stands motionless in the shallows and stabs at fish; lifts off on slow wings when you near.
@@ -821,6 +855,10 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   village_elder: villager("Village Elder", "village_elder", { acts: ["talk"] }),
   village_maid: villager("Village Maid", "village_maid"),
   village_child: villager("Village Child", "village_child", { child: true }),
+  labourer: villager("Labourer", "labourer"),
+  townsman: villager("Townsman", "townsman"),
+  market_woman: villager("Market Woman", "market_woman"),
+  lad: villager("Lad", "lad"),
   // ------------------------------------------------------------ companions
   // Someone who can join the party (a person with a `companion` definition). Out of the
   // party they stand about like townsfolk; in it they follow and fight (CompanionBrain), with

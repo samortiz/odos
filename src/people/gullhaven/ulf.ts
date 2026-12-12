@@ -18,7 +18,7 @@ export const ulf: PersonDef = {
   name: "Ulf",
   title: "fisherman",
   ties: [{ who: "thora", is: "wife" }, { who: "ketil", is: "son" }, { who: "hereward", is: "brother (the boatman, in Ashford)" }, { who: "aelfwine", is: "learned the sea from him" }],
-  looks: { kind: "farmer", variant: "walnut" },
+  looks: { kind: "labourer", variant: "woad_dark" },
   round: [
     HOME, HOME, HOME, HOME, HOME,
     [
@@ -50,11 +50,11 @@ export const ulf: PersonDef = {
         ],
       },
       webs: {
-        say: "My Ketil. He followed a stray dog into the Saltwood, north-west of here, deep in toward the south-west coast, and came out white and shaking. Spiders, he says, big as a calf, with webs between the pines. He's not slept right since. Kill three of them and I'll show him they can die.",
+        say: "My Ketil. He followed a stray dog into the Saltwood, north-west of here, deep in where the pines are thickest, and came out white and shaking. Spiders, he says, big as a calf, with webs between the pines. He's not slept right since. Kill three of them and I'll show him they can die.",
         options: [{ text: "I'll go into the Saltwood.", do: { quest: ["saltwood_webs", "kill"] }, goto: "webs_accept" }, { text: "Not now.", goto: "hub" }],
       },
-      webs_accept: { say: "West, then south, toward the sea, where the pines are thickest. Take an antidote; Agatha has them.", options: [{ text: "Something else.", goto: "hub" }] },
-      webs_remind: { say: "The deep Saltwood, south-west, toward the sea. Three.", options: [{ text: "Something else.", goto: "hub" }] },
+      webs_accept: { say: "North-west, deep in, where the pines are thickest. Take an antidote; Agatha has them. And take fire. Huna says they go up like dry bracken.", do: { foe: { spider: ["fire"] } }, options: [{ text: "Something else.", goto: "hub" }] },
+      webs_remind: { say: "The deep Saltwood, north-west, where the pines are thickest. Three.", options: [{ text: "Something else.", goto: "hub" }] },
       webs_done: {
         say: "Three! I'll tell Ketil tonight. Here: the best of today's catch, and fifty copper. You've given the boy his sleep back.",
         do: { quest: ["saltwood_webs", "done"], world: "saltwood_webs_cleared", give: ["sea_bass", 2], coins: 50, opinion: 25, xp: 40 },

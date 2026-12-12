@@ -4,7 +4,7 @@
 // kill the four cave spiders in the cave under the Greyfells, then the lone wolf at the flock.
 // Warms to you as you help.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const aldous: PersonDef = {
   name: "Aldous",
@@ -68,11 +68,6 @@ export const aldous: PersonDef = {
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },
-      bank: {
-        say: "Safer than under your mattress, aye. The bank in Aldermouth keeps a strongbox in every town, and the key to Millbrook's hangs round my neck, God help me. Pay in with me and it's in Gervase's ledger; draw it out here or in the city. Coin in the box isn't lost if you are.",
-        do: { set: "bank_told" },
-        options: [{ text: "My account. (Bank)", bank: true }, { text: "Something else.", goto: "hub" }],
-      },
       hub: {
         say: [
           { if: { armed: true }, text: "Put up that blade while we talk, if you would. You're frightening the children." },
@@ -96,8 +91,6 @@ export const aldous: PersonDef = {
             goto: "paid",
           },
           { text: "Tell me about Millbrook.", goto: "village" },
-          { text: "My account with the bank. (Bank)", if: { flag: "bank_told" }, bank: true },
-          { text: "Is there anywhere safe to keep coin?", if: { not: "bank_told" }, goto: "bank" },
           { text: "What is in the cave west of here?", if: { flag: "bounty_told", noQuest: "cave" }, goto: "cave" },
           { text: "The cave is cleared. All four spiders are dead.", if: { quest: ["cave", "kill"], questReady: "cave" }, goto: "cave_done" },
           { text: "How many must I kill, again?", if: { quest: ["cave", "kill"] }, goto: "cave_remind" },
@@ -132,7 +125,7 @@ export const aldous: PersonDef = {
         ],
       },
       village: {
-        say: "Two dozen hearths, the mill on the brook that gives us our name, the Arms for ale and argument, and Osric's forge in the yard above the barn, with his boy Kit under everyone's feet. Maud keeps the Arms, with her Annot and Tom, and her father Edwin brings her fish up from Ashford lake. Bram keeps pigs and his lad Hob keeps the horses; Hedda weaves, next door to me, when she's not quarrelling with Bram over the boundary stone. And old Wystan and his girl Ailith, the huntress, live out by the meadow.",
+        say: "Two dozen hearths, the mill on the brook that gives us our name, the Arms for ale and argument, and Osric's forge in the yard above the barn, with his boy Kit under everyone's feet. Maud keeps the Arms, with her Annot and Tom, and her father Edwin brings her fish up from the lake. Bram keeps pigs and his lad Hob keeps the horses; Hedda weaves, next door to me, when she's not quarrelling with Bram over the boundary stone. And old Wystan and his girl Ailith, the huntress, live out by the meadow.",
         options: [
           { text: "Who is Osric?", goto: "osric" },
           { text: "A boundary stone?", goto: "stone" },
@@ -144,11 +137,11 @@ export const aldous: PersonDef = {
         options: [{ text: "I'll remember that.", goto: "hub" }],
       },
       stone: {
-        say: "Between their gardens. Hedda swears Bram moved it a yard her way; Bram swears it was always there. I've heard it at every hundred-moot for two years. If you can settle it you're a better man than the mayor.",
+        say: "Between their gardens. Hedda swears Bram moved it a yard her way; Bram swears it was always there. I've heard it at every hundred-moot for two years. If you can settle it you've more patience than the mayor.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       cave: {
-        say: "The cave under the Greyfells, west of here where the lane runs out. Spiders: four cave spiders, no bigger than a cat, nesting in the cracks, and the children dare each other to go in. The Carter boy went in last spring and came back white as milk and bitten all over. If someone were to clear them out, the box would see them right.",
+        say: "The cave under the Greyfells, west of here where the lane runs out. Spiders: four cave spiders, no bigger than a cat, nesting in the cracks, and the children dare each other to go in. The Carter boy went in last spring and came back white as milk and bitten all over, and he swears there's one in there as big as a dog. If someone were to clear them out, the box would see them right.",
         options: [
           { text: "I'll do it.", do: { quest: ["cave", "kill"] }, goto: "cave_accept" },
           { text: "That's not my trouble.", do: { opinion: -3 }, goto: "hub" },

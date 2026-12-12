@@ -7,6 +7,10 @@
   --gold: #ecd27a;
   --line: #4a3a28;
   --sq: #231b14;
+  /* The second row of tabs (the sub-tabs, and the Almanac page's own): copper, against the gold above. */
+  --sub: #e2a27c; --subhover: #ffd2b0; --subline: #a35c3a; --subbg: #3a2018; --subnum: #b47a5c;
+  /* The bag's item tabs, the row below those: green. */
+  --itm: #a9c48e; --itmon: #ddf5c4; --itmline: #62804c; --itmbg: #222c1b; --itmnum: #7f9a68;
   position: fixed; z-index: 13;
   box-sizing: border-box;
   display: flex; flex-direction: column;
@@ -98,3 +102,14 @@
   #bookbar { bottom: 76px; }
 }
 #book .tradewin.cooking > header { display: none; }
+
+/* A page's sub-tabs (Person, Cooking), in a row under the tab strip; room is kept at its end for
+   the almanac's Back and search box (almanac.css, .subview). */
+#book .bsubs { display: flex; flex-wrap: wrap; align-items: flex-end; margin: -2px 0 10px; padding: 0 290px 0 6px; border-bottom: 1px solid var(--subline); }
+#book .bsub {
+  padding: 3px 13px; cursor: pointer; color: var(--sub); font-size: 15px; font-variant: small-caps; letter-spacing: 0.05em;
+  border: 1px solid transparent; border-bottom-color: var(--subline); border-radius: 5px 5px 0 0; margin-bottom: -1px;
+}
+#book .bsub:not(.on):hover { color: var(--subhover); }
+#book .bsub.on { color: var(--ink); border-color: var(--subline); border-bottom-color: var(--subbg); background: var(--subbg); }
+#book .bsub small { font: 10px monospace; color: var(--subnum); margin-left: 2px; letter-spacing: 0; }

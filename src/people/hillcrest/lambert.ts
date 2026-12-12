@@ -7,7 +7,7 @@ export const lambert: PersonDef = {
   name: "Lambert",
   title: "watchman",
   ties: [{ who: "edric", is: "his captain" }],
-  looks: { kind: "farmer", variant: "madder" },
+  looks: { kind: "townsman", variant: "green_black" },
   day: [
     { from: 2, at: "int_hill_tower/lambert_bed", sleep: true },
     { from: 11, at: "int_hill_tower/guardroom", doing: "home", wander: 1 },

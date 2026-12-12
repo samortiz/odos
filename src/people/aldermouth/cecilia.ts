@@ -6,7 +6,7 @@ export const cecilia: PersonDef = {
   name: "Cecilia",
   title: "the miller's wife",
   ties: [{ who: "ansel", is: "husband" }, { who: "jordan", is: "son" }, { who: "alice", is: "friend" }],
-  looks: { kind: "goodwife", variant: "green_black" },
+  looks: { kind: "market_woman", variant: "green_russet" },
   day: [
     { from: 6, at: "int_ald_miller/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 10, at: "aldermouth/mill_lane", doing: "neighbours", wander: 3, acts: ["talk"] },

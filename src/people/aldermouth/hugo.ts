@@ -7,7 +7,7 @@ export const hugo: PersonDef = {
   name: "Hugo",
   title: "wine-merchant",
   ties: [{ who: "clarice", is: "wife" }, { who: "fulk", is: "sells him wine" }, { who: "leofric", is: "sold him wine, when the Pass was open (in Ashford)" }],
-  looks: { kind: "farmer", variant: "murrey_flaxen" },
+  looks: { kind: "townsman", variant: "tawny_dark" },
   day: [
     { from: 7, at: "int_ald_vintner/home", doing: "home", wander: 1 },
     { from: 9, at: "aldermouth/harbour", doing: "harbour", wander: 3, acts: ["talk"] },

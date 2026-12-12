@@ -7,7 +7,7 @@ export const petronel: PersonDef = {
   name: "Petronel",
   title: "cook at the Anchor",
   ties: [{ who: "fulk", is: "husband" }, { who: "avelina", is: "daughter" }, { who: "walter", is: "buys his bread" }],
-  looks: { kind: "goodwife", variant: "sky_red" },
+  looks: { kind: "market_woman", variant: "sky_madder" },
   day: [
     { from: 6, at: "int_ald_inn/kitchen", wander: 1, acts: ["work"] },
     { from: 9, at: "aldermouth/market", doing: "market", wander: 3, acts: ["talk"] },

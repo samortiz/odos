@@ -54,7 +54,6 @@ export interface DishDef {
   me?: number;
   /** How many it makes. */
   makes: number;
-  value: number;
   icon: ItemDef["icon"];
   tint: string;
   text: string;
@@ -88,7 +87,7 @@ function dishes(): Record<string, ItemDef> {
   for (const [id, d] of Object.entries(DISHES)) {
     if (d.good) continue;
     out[id] = {
-      name: d.name, heal: d.heal, mends: d.mends, stacks: true, value: d.value, icon: d.icon, tint: d.tint, text: d.text, dish: true,
+      name: d.name, heal: d.heal, mends: d.mends, stacks: true, value: 0, icon: d.icon, tint: d.tint, text: d.text, dish: true,
       ...(d.me ? { restoresMe: d.me } : {}), ...(d.fed ? { fed: { ...d.fed, secs: d.secs } } : {}),
     };
   }
@@ -101,7 +100,7 @@ export function primeDish(id: string): ItemDef | null {
   const d = DISHES[id];
   if (!d || d.good || !d.fed) return null;
   return {
-    name: `Prime ${d.name}`, heal: d.heal, mends: d.mends, stacks: true, value: Math.round(d.value * 1.6), icon: d.icon, tint: d.tint, dish: true,
+    name: `Prime ${d.name}`, heal: d.heal, mends: d.mends, stacks: true, value: 0, icon: d.icon, tint: d.tint, dish: true,
     ...(d.me ? { restoresMe: d.me } : {}),
     text: `${d.text} Made with the best: it does you more good.`, fed: { ...primeFed(d.fed), secs: d.secs },
   };
@@ -114,5 +113,6 @@ export function dishOf(item: string): string | null {
   return DISHES[base] ? base : null;
 }
 
-/** Everything cooking and brewing make (rpg.ts merges them into ITEMS). */
+/** Everything cooking and brewing make (rpg.ts merges them into ITEMS). A dish's worth needs
+ *  what its ingredients are worth, so recipes.ts sets it once ITEMS is whole (priceDishes). */
 export const MADE_ITEMS: Record<string, ItemDef> = { ...POTION_ITEMS, ...dishes() };

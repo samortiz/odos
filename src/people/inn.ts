@@ -1,8 +1,8 @@
 // Inns and taverns: what every innkeeper offers, so each one only writes what is their own.
 // An innkeeper's file spreads innOptions(terms) into their hub's options and innNodes(terms)
-// into their nodes, sets `lets` to the bed they rent out ("<interior>/<bed id>"), and keeps a
+// into their nodes, sets `lets` to the bed they rent out (once paid for, the player's for good) ("<interior>/<bed id>"), and keeps a
 // shop of food and drink with `kinds: ["inn"]`. The terms give the prices and the lines in
-// their own voice; the rest (paying, the bed for the night, the trade window) is the same
+// their own voice; the rest (paying, the bed, the trade window) is the same
 // everywhere. Maud at the Millbrook Arms is written out by hand, and is the model for these.
 //
 //   options: [ ...innOptions(TERMS), { text: "Any news?", goto: "gossip" }, ... ],
@@ -14,7 +14,8 @@ export interface InnTerms {
   /** What their day has them doing where they serve (a stop's `doing`, or its spot's name):
    *  drink, supper and the trade window are only offered there. */
   at: string;
-  /** Copper for an ale (heals a little), a hot supper (heals a lot), and a bed for the night. */
+  /** Copper for an ale (heals a little), a hot supper (heals a lot), and the bed (paid once,
+   *  then the player's to sleep in any night). */
   ale: number;
   supper: number;
   bed: number;
@@ -23,7 +24,7 @@ export interface InnTerms {
   /** Opinion at which the bed is free (default 40). */
   freeBed?: number;
   /** Their lines: an ale poured, supper served, the bed offered (where it is), the bed taken,
-   *  and where it is again for one who has paid. */
+   *  and where it is again for one who has rented it. */
   say: { ale: Line[]; supper: Line[]; bed: Line[]; let: Line[]; abed: Line[] };
 }
 
@@ -34,7 +35,7 @@ export function innOptions(t: InnTerms): Option[] {
     { text: `A hot supper.`, if: { coins: t.supper, at: t.at, hour: t.supperHours ?? [15, 3] }, do: { coins: -t.supper, heal: 60, opinion: 2 }, goto: "inn_supper" },
     { text: "Food and drink to take with me. (Trade)", shop: true },
     { text: "Is there a bed to be had?", if: { lodged: false }, goto: "inn_bed" },
-    { text: "Which bed is mine tonight?", if: { lodged: true }, goto: "inn_abed" },
+    { text: "Which bed is mine?", if: { lodged: true }, goto: "inn_abed" },
   ];
 }
 

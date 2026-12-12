@@ -2,7 +2,7 @@
 // hunters. Married to Cecily, with a boy, Piers. Patient creditor of Ralf the journeyman.
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat", "toad_legs", "beaver_tail"];
 const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "beaver_pelt",
@@ -39,6 +39,11 @@ export const hamo: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Joint and skin? I can. Hunters bring me half-spoiled meat and holed hides every week; I'd sooner they did it right. You'll want a proper knife, and I've one on the board.", [
+        { skill: "butchery", ask: "Teach me butchery", price: 20, tool: { tool: "knife", item: "skinning_knife", with: 45, buy: "Buy a knife and learn butchery" }, done: "Bleed it, open it from the breastbone down, never through the gut. Joint at the knuckles, not the bone. Clean cuts sell; hacked ones make stew." },
+        { skill: "skinning", ask: "Teach me skinning", price: 20, tool: { tool: "knife", item: "skinning_knife", with: 45, buy: "Buy a knife and learn skinning" }, done: "Round the legs, down the belly, and then it's the fingers, not the knife: work the skin off, cut only where it holds. A hole costs you half the hide." },
+        { skill: "butchery", to: 8, from: 3, ask: "Teach me finer cuts", price: 50, if: { opinion: 10 }, done: "The saddle, the haunch, the loin whole. Folk pay for a prime cut what they won't for a pound of scrag. Mind the grain." },
+      ]),
       hamo_cook: {
         say: [{ if: { opinion: 30 }, text: "Sausages, mostly: a butcher eats the ends. Pork, a handful of meal, any green herb, into the casing and fry it. And for a feast, Cecily glazes the joint with flame maple sap, the red sap that smokes. Nothing burns you after." }, "Sausages, mostly: a butcher eats the ends. Pork, a handful of meal, any green herb, into the casing and fry it."],
         options: [{ text: "Show me the sausages.", if: { opinion: 10, recipe: ["pork_sausages", false] }, do: { recipe: "pork_sausages" }, goto: "hamo_taught" }, { text: "Show me Cecily's glaze.", if: { opinion: 30, recipe: ["flame_glazed_meat", false] }, do: { recipe: "flame_glazed_meat" }, goto: "hamo_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
@@ -56,7 +61,7 @@ export const hamo: PersonDef = {
           { text: "What sells best?", goto: "best" },
           { text: "What do you cook, yourself?", if: { opinion: 10 }, goto: "hamo_cook" },
           { text: "Does Ralf owe you money?", if: { met: true }, goto: "ralf" },
-          { text: "Farewell." },
+          { text: "Would you teach me to butcher and skin?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." },
         ],
       },
       best: {

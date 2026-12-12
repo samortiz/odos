@@ -14,10 +14,13 @@ export const VARIANT_VALUE: Record<Variant, number> = { weak: 0.6, regular: 1, s
 
 const ALL_AILMENTS: Ailment[] = ["poison", "bleed", "slow", "stun", "root", "fever", "burn"];
 
-// The amounts a regular potion gives.
-const HARM = 5, FREEZE = 0.8, DAMAGE = 0.2, CRIT = 0.08, PACE = 0.15, RESIST = 0.3, DEFENSE = 7, THORNS = 4, DRAIN = 0.06;
+// The amounts a regular potion gives. A resistance to one kind of harm is strong enough that a
+// strong potion (VARIANT_POWER 1.6) makes you proof against it while it lasts. A cure's ward is
+// whole at every strength (CURE_WARD 1: never that ailment while it lasts); the strength sets
+// only how long.
+const HARM = 5, FREEZE = 0.8, DAMAGE = 0.2, CRIT = 0.08, PACE = 0.15, RESIST = 0.625, DEFENSE = 7, THORNS = 4, DRAIN = 0.06;
 const DODGE = 0.08, KIN_WARD = 0.3, HEAL = 45, REGEN = 1.5, MAX_HP = 20, ME = 30, ME_REGEN = 0.5, MAX_ME = 15, SCHOOL = 3;
-const SPELL_HARM = 0.2, CURE_WARD = 0.3;
+const SPELL_HARM = 0.2, CURE_WARD = 1;
 
 const harm = (k: DamageKind): Charm => ({ harm: { [k]: HARM } });
 const resist = (k: DamageKind): Charm => ({ resist: { [k]: RESIST } });
@@ -145,14 +148,14 @@ export const POTION_BASES: Record<string, PotionBase> = {
       text: "Sharp and bright. The heaviness goes out of your legs." },
     waking: { name: "Potion of Waking", short: "Waking", tint: "#f0f0a0", cures: ["stun"], charm: { ward: { stun: CURE_WARD } }, value: 30,
       text: "So bitter your eyes water. Your head clears at once." },
-    loosing: { name: "Potion of Loosing", short: "Loosing", tint: "#a0c0a0", cures: ["root"], charm: { ward: { root: CURE_WARD } }, value: 30,
+    loosing: { name: "Potion of Loosing", short: "Loosing", tint: "#a0c0a0", cures: ["root"], charm: { ward: { root: CURE_WARD, grab: CURE_WARD } }, value: 30,
       text: "Slippery as an eel. Whatever holds you can't keep its grip." },
     cooling: { name: "Potion of Cooling", short: "Cooling", tint: "#d0e0d0", cures: ["fever"], charm: { ward: { fever: CURE_WARD } }, value: 35,
       text: "Cool and willowy. The fever breaks." },
     soothing: { name: "Potion of Soothing", short: "Soothing", tint: "#90b890", cures: ["burn"], charm: { ward: { burn: CURE_WARD } }, value: 30,
       text: "Cool and green, like dock rubbed on a nettle sting. The burning stops." },
     cleansing: { name: "Potion of Cleansing", short: "Cleansing", tint: "#f0f0e0", cures: ALL_AILMENTS,
-      charm: { ward: Object.fromEntries(ALL_AILMENTS.map((a) => [a, 0.15])) }, value: 60,
+      charm: { ward: Object.fromEntries(ALL_AILMENTS.map((a) => [a, CURE_WARD])) }, value: 60,
       text: "Clear as dew, and as cold. Whatever ails you, it washes out." },
   }),
   ...fam("Blends", {

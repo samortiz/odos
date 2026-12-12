@@ -10,7 +10,7 @@ export const thora: PersonDef = {
   name: "Thora",
   title: "fishwife",
   ties: [{ who: "ulf", is: "husband" }, { who: "ketil", is: "son" }, { who: "agatha", is: "friend" }],
-  looks: { kind: "goodwife", variant: "madder" },
+  looks: { kind: "market_woman", variant: "grey_green" },
   day: [
     { from: 6, at: "int_gull_ulf/door", doing: "selling", wander: 0.8, acts: ["work", "talk"] },
     { from: 12, at: "int_gull_ulf/supper", doing: "home", wander: 0.5 },

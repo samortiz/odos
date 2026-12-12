@@ -1,18 +1,20 @@
 // The hotbar: a row of squares along the bottom of the game view, each holding something to
-// use at a keypress (1 to 8) or a click: food, drink and potions, eaten or drunk from the bag
+// use at a keypress (1 to 8) or a click: food, drink, potions and bait, used from the bag
 // (the square keeps its item when the bag runs out, greyed, so buying more fills it again),
 // and spells from the book (magic.ts), cast. A spell square is greyed while it cannot be cast
 // (too little ME, or something it needs), and shaded while it cools down. A spell aimed at a
 // spot or a creature is aimed at the mouse pointer from its key; clicked, the square lights up
-// and the next click on the world picks the target (HotbarHost.aiming).
+// and each click on the world casts it there, until it is put away (HotbarHost.aiming).
 //
-// Drag an item from the bag or a spell from the book (panel.ts) onto a square to put it there,
-// drag between squares to swap them, right-click a square to empty it. What each square holds
+// Drag an item from the bag or a spell from In your book (almanac.ts, the Person page's Spells tab) onto a square to put it there,
+// drag between squares to swap them, drag a square off the bar or right-click it to empty it. What each square holds
 // is saved with the character (Hero.hotbar).
 //
 // Left of the squares, the hand: what is held in the main hand (a weapon or a tool, or bare
-// fists). Click it to pick another main-hand item from the bag, or to put it away; Q (game.ts)
-// takes up the next one in the bag (`cycle`).
+// fists). Click it to pick another main-hand item from the Equip squares (Hero.ready, under the
+// gear on the Bag page), or to put it away; Q (game.ts) takes up the next one (`cycle`). With a
+// bow in hand, the arrows it shoots next show left of it: click to choose another kind from the
+// Arrows squares (Hero.arrows, under Equip).
 
 import "./hotbar.css";
 import { iconSvg } from "./icons";
@@ -34,12 +36,14 @@ export interface HotbarHost {
   note(n: Note): void;
   /** The hotbar's contents changed (to save the character). */
   changed(): void;
-  /** The square whose spell is waiting for a click on its target, if any. */
+  /** The square whose spell is held ready for clicks on targets, if any. */
   readonly aiming: number | null;
   /** Seconds before a spell can be cast again, and the whole wait it began with. */
   cooldown(id: SpellId): { left: number; of: number };
-  /** Hold the main-hand item in this bag square, or put away what is held (null). */
-  hold(bagIndex: number | null): void;
+  /** Hold the main-hand item in this Equip square, or put away what is held (null). */
+  hold(readyIndex: number | null): void;
+  /** Shoot this kind of arrow next. */
+  nock(id: string): void;
 }
 
 export class Hotbar {
@@ -48,19 +52,26 @@ export class Hotbar {
   private drawn = "";
   /** A square being dragged to another. */
   private dragFrom: number | null = null;
-  /** The hand square, the list of main-hand items it opens, and the hotbar's own squares. */
+  /** The arrows square (with a bow in hand), the hand square, the list either opens, and the
+   *  hotbar's own squares. */
+  private readonly nocked: HTMLElement;
   private readonly hand: HTMLElement;
   private readonly picker: HTMLElement;
   private readonly squares: HTMLElement;
+  /** Which square the list is open for, if it is. */
+  private picking: "hand" | "arrows" | null = null;
   private handDrawn = "";
-  /** The bag square Q last took an item from: the one put down lands there, so the next Q
-   *  looks on from it and goes round every main-hand item in turn. */
+  /** The Equip square Q last took an item from: the one put down lands there, so the next Q
+   *  looks on from it and goes round every one in turn. */
   private cycleAt = -1;
 
   constructor(private readonly host: HotbarHost) {
     const root = (this.root = document.createElement("div"));
     root.id = "hotbar";
     document.body.append(root);
+    this.nocked = document.createElement("div");
+    this.nocked.className = "hb nock";
+    this.nocked.style.display = "none";
     this.hand = document.createElement("div");
     this.hand.className = "hb hand";
     this.picker = document.createElement("div");
@@ -68,18 +79,20 @@ export class Hotbar {
     this.picker.style.display = "none";
     this.squares = document.createElement("div");
     this.squares.className = "squares";
-    root.append(this.picker, this.hand, this.squares);
-    this.hand.addEventListener("click", () => this.togglePicker());
+    root.append(this.picker, this.nocked, this.hand, this.squares);
+    this.hand.addEventListener("click", () => this.togglePicker("hand"));
+    this.nocked.addEventListener("click", () => this.togglePicker("arrows"));
     this.picker.addEventListener("click", (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-hold]");
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-hold],[data-nock]");
       if (!el) return;
-      this.host.hold(el.dataset.hold === "" ? null : +el.dataset.hold!);
+      if (el.dataset.nock) this.host.nock(el.dataset.nock);
+      else this.host.hold(el.dataset.hold === "" ? null : +el.dataset.hold!);
       this.closePicker();
     });
     // A click anywhere else shuts the list.
     document.addEventListener("mousedown", (e) => {
       const t = e.target as Node;
-      if (!this.picker.contains(t) && !this.hand.contains(t)) this.closePicker();
+      if (!this.picker.contains(t) && !this.hand.contains(t) && !this.nocked.contains(t)) this.closePicker();
     }, true);
     // Keys stay with the game; right-click empties a square rather than opening a menu.
     root.addEventListener("mousedown", (e) => {
@@ -105,7 +118,14 @@ export class Hotbar {
       this.dragFrom = +el.dataset.hb!;
       e.dataTransfer?.setData("text/plain", "hotbar");
     });
-    root.addEventListener("dragend", () => (this.dragFrom = null));
+    // Dropped anywhere but a square (dropEffect "none"): the square is emptied.
+    root.addEventListener("dragend", (e) => {
+      const from = this.dragFrom;
+      this.dragFrom = null;
+      if (from === null || e.dataTransfer?.dropEffect !== "none" || !this.host.hero.hotbar[from]) return;
+      this.host.hero.hotbar[from] = null;
+      this.host.changed();
+    });
     root.addEventListener("dragover", (e) => {
       if (!square(e)) return;
       const types = e.dataTransfer?.types ?? [];
@@ -132,7 +152,7 @@ export class Hotbar {
         const id = e.dataTransfer?.getData(ITEM_DRAG) ?? "";
         if (!ITEMS[id]) return;
         if (!hotbarItem(id)) {
-          this.host.note({ text: "Only food, drink and potions go in the hotbar" });
+          this.host.note({ text: "Only things to use from the bag (food, drink, potions, bait, wands of travel) go in the hotbar" });
           return;
         }
         // One square an item: putting it in a second moves it.
@@ -180,17 +200,16 @@ export class Hotbar {
     }
   }
 
-  /** The main-hand items in the bag, one row each (the first square holding it). */
+  /** The main-hand items in the Equip squares, one row each. */
   private holdable(): { id: string; at: number }[] {
-    const hero = this.host.hero;
     const out: { id: string; at: number }[] = [];
-    hero.bag.forEach((st, at) => {
-      if (st && ITEMS[st.id]?.slot === "main" && st.id !== hero.worn.main && !out.some((o) => o.id === st.id)) out.push({ id: st.id, at });
+    this.host.hero.ready.forEach((st, at) => {
+      if (st && ITEMS[st.id]?.slot === "main") out.push({ id: st.id, at });
     });
     return out;
   }
 
-  /** Takes up the next main-hand item in the bag (Q). Returns its name, or null with none. */
+  /** Takes up the next main-hand item in the Equip squares (Q). Returns its name, or null with none. */
   cycle(): string | null {
     const list = this.holdable();
     if (!list.length) return null;
@@ -204,55 +223,77 @@ export class Hotbar {
     return ITEMS[next.id].name;
   }
 
-  private togglePicker(): void {
-    if (this.picker.style.display !== "none") return this.closePicker();
-    this.picker.style.display = "";
-    this.handDrawn = "";
+  private togglePicker(which: "hand" | "arrows"): void {
+    if (this.picking === which) return this.closePicker();
+    this.picking = which;
     this.drawHand();
+    // Over the square that opened it.
+    this.picker.style.display = "";
+    this.picker.style.left = `${(which === "hand" ? this.hand : this.nocked).offsetLeft}px`;
   }
 
   private closePicker(): void {
-    if (this.picker.style.display === "none") return;
+    this.picking = null;
     this.picker.style.display = "none";
-    this.handDrawn = "";
   }
 
-  /** The hand square, and the list it opens, redrawn when what is held or carried changes. */
+  /** The hand and arrows squares, and the list one opens, redrawn when what is held, carried or
+   *  chosen changes. */
   private drawHand(): void {
     const hero = this.host.hero;
-    const open = this.picker.style.display !== "none";
-    const list = open ? this.holdable() : [];
-    const sig = JSON.stringify([hero.worn.main ?? "", open, list]);
+    const bow = hero.usesArrows;
+    if (!bow && this.picking === "arrows") this.closePicker();
+    const next = bow ? hero.nockable() : null;
+    const list = this.picking === "hand" ? this.holdable() : [];
+    const sig = JSON.stringify([hero.worn.main ?? "", this.picking, list, bow && [next, hero.arrows]]);
     if (sig === this.handDrawn) return;
     this.handDrawn = sig;
     const def = ITEMS[hero.worn.main ?? ""];
-    this.hand.classList.toggle("open", open);
+    this.hand.classList.toggle("open", this.picking === "hand");
     this.hand.title = `${def ? `${def.name}${def.attack ? ` (attack ${def.attack})` : ""}` : "Bare hands"} · click to hold something else`;
     this.hand.innerHTML = def ? iconSvg(def.icon, def.tint) : `<span class="fist">${iconSvg("glove", "#b89a78")}</span>`;
-    if (!open) return;
-    const row = (at: string, icon: string, name: string, note: string) =>
-      `<div class="pick" data-hold="${at}">${icon}<span>${esc(name)}</span>${note ? `<i>${esc(note)}</i>` : ""}</div>`;
+    this.nocked.style.display = bow ? "" : "none";
+    if (bow) {
+      const ammo = ITEMS[next ?? "arrows"];
+      const n = hero.arrows.find((st) => st?.id === next)?.qty ?? 0;
+      this.nocked.classList.toggle("open", this.picking === "arrows");
+      this.nocked.classList.toggle("out", !next);
+      this.nocked.title = next ? `${ammo.name} (${n} left) · click to shoot another kind` : "No arrows equipped: put some in Arrows, under your gear (E)";
+      this.nocked.innerHTML = `${iconSvg(ammo.icon, ammo.tint)}<span class="n">${n}</span>`;
+    }
+    if (!this.picking) return;
+    const row = (data: string, icon: string, name: string, note: string, on = false) =>
+      `<div class="pick${on ? " on" : ""}" ${data}>${icon}<span>${esc(name)}</span>${note ? `<i>${esc(note)}</i>` : ""}</div>`;
+    if (this.picking === "arrows") {
+      const rows = hero.arrows.flatMap((st) => {
+        if (!st) return [];
+        const d = ITEMS[st.id];
+        return [row(`data-nock="${st.id}"`, iconSvg(d.icon, d.tint), d.name, `×${st.qty}`, st.id === next)];
+      });
+      this.picker.innerHTML = `<h4>Arrows</h4>${rows.join("") || `<div class="none">Nothing in your Arrows squares (under your gear, E)</div>`}`;
+      return;
+    }
     const rows = list.map(({ id, at }) => {
       const d = ITEMS[id];
-      return row(String(at), iconSvg(d.icon, d.tint), d.name, d.attack ? `${d.attack}` : d.tool ? "tool" : "");
+      return row(`data-hold="${at}"`, iconSvg(d.icon, d.tint), d.name, d.attack ? `${d.attack}` : d.tool ? "tool" : "");
     });
-    if (def) rows.push(row("", iconSvg("glove", "#b89a78"), "Put it away", "fists"));
-    this.picker.innerHTML = `<h4>Main hand</h4>${rows.join("") || `<div class="none">Nothing else to hold</div>`}`;
+    if (def) rows.push(row(`data-hold=""`, iconSvg("glove", "#b89a78"), "Put it away", "fists"));
+    this.picker.innerHTML = `<h4>Main hand</h4>${rows.join("") || `<div class="none">Nothing in your Equip squares (under your gear, E)</div>`}`;
   }
 
   private squareHtml(e: HotbarEntry | null, i: number, state: number | string): string {
     if (e?.kind === "spell" && SPELLS[e.id]) {
       const def = SPELLS[e.id];
       const why = state as string;
-      const aim = def.target === "self" ? "" : def.target === "point" ? " · aims at the mouse pointer (click: then click the spot)" : " · aims at whoever is under the pointer (click: then click them)";
-      const title = `${def.name} (${def.cost} ME)${why ? ` · ${why}` : ""} · press ${i + 1} or click to cast${aim} · right-click to empty`;
+      const aim = def.target === "self" ? "" : def.target === "point" ? " · aims at the mouse pointer (click: then click each spot; Esc or click again to stop)" : " · aims at whoever is under the pointer (click: then click each target; Esc or click again to stop)";
+      const title = `${def.name} (${def.cost} ME)${why ? ` · ${why}` : ""} · press ${i + 1} or click to cast${aim} · drag off or right-click to empty`;
       return `<div class="hb spell${why ? " out" : ""}${this.host.aiming === i ? " aiming" : ""}" data-hb="${i}" draggable="true" title="${esc(title)}">
         ${spellSvg(e.id)}<b>${i + 1}</b><span class="n me">${def.cost}</span><i class="cd"></i></div>`;
     }
     const def = e && ITEMS[e.id];
-    if (!e || !def) return `<div class="hb empty" data-hb="${i}" title="Drag food, drink, a potion or a spell here"><b>${i + 1}</b></div>`;
+    if (!e || !def) return `<div class="hb empty" data-hb="${i}" title="Drag food, drink, a potion, bait or a spell here"><b>${i + 1}</b></div>`;
     const n = state as number;
-    const title = `${def.name}${def.draught ? ` (${def.draught.short})` : def.heal ? ` (+${healText(def)})` : ""} · press ${i + 1} or click to use · right-click to empty${n ? "" : " · none left"}`;
+    const title = `${def.name}${def.draught ? ` (${def.draught.short})` : def.heal ? ` (+${healText(def)})` : ""} · press ${i + 1} or click to use · drag off or right-click to empty${n ? "" : " · none left"}`;
     return `<div class="hb${n ? "" : " out"}" data-hb="${i}" draggable="true" title="${esc(title)}">
       ${iconSvg(def.icon, def.tint)}<b>${i + 1}</b>${n ? `<span class="n">${n}</span>` : ""}</div>`;
   }

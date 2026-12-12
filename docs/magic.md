@@ -1,6 +1,6 @@
 # Magic (`src/magic.ts`)
 
-Spells are kept in the character's book (the almanac's Spells tab), apart from skills. Anything
+Spells are kept in the character's book (the almanac's Spells tab, on the book's Person page), apart from skills. Anything
 can be written in the book; casting needs the levels. ME, the book, school levels and hotbar
 spells live on `Hero` (`rpg.ts`); casting, bolts and drawing are in `game.ts` (`castSpell`,
 `updateBolts`, `drawMagic`).
@@ -23,7 +23,9 @@ spells live on `Hero` (`rpg.ts`); casting, bolts and drawing are in `game.ts` (`
   `rpg.ts`, worth the spell's `price`). Sellers: Aelfgifu in Aldermouth (nearly every school, the
   strongest to friends), Gilbert (the first of each school), Ailith (Beasts), the healers
   Ermengarde, Gisela and Agatha (Healing). Goblin shamans drop low scrolls, the dragon Meteor.
-- **Casting**: from the hotbar; not on horseback. Spot spells fly toward the pointer (at the
+- **Casting**: from the hotbar; not on horseback. A key casts at the pointer; a click on the square
+  holds a targeted spell ready, and each left click casts it until it is put away (its square
+  again, Esc, right click, or opening the book or a conversation). Spot spells fly toward the pointer (at the
   creature under it if any); creature spells take whoever is under or nearest the pointer (foes
   first). Each has a `cooldown`. Spells hurt whom weapons would (`canHit`), via
   `hit(..., { magic: true })` with 8% crits, and train no weapon skill. Bolts fly like arrows,
@@ -126,10 +128,16 @@ like a bow (`Hero.shoots`, `Game.shotOf`): Space toward the pointer, right click
 stand, a click on a foe from bow range. No ME, book or school levels; they train nothing. Each
 shot spends a charge; unused for `rest` s, one comes back every `recharge` s (`Hero.tickCharges`,
 `Hero.charges` by item id, saved, so two of one item share). Charges show on the bag and hand
-squares and in the HUD's ME bar. A magic staff is two-handed, drawn as a staff in its own colours,
+squares and in a chip under the HUD (hover: when the next comes back). A magic staff is two-handed, drawn as a staff in its own colours,
 and fights as a staff when spent. A wand is one-handed (`weapon: "wand"`: thrust like a dagger,
 drawn as one in wood and brass, Dagger skill), a poke when spent. The spell must be a bolt, the
 item a main-hand `weapon: "staff"` or `"wand"`.
+
+**A wand of travel** (`travels: { charges, rest, recharge }`, the Wand of Wayfaring) is carried,
+not held: clicked in the bag it opens the map (`Game.travelBy`), and a place clicked there takes the
+player to it for a charge (`IslandMap.mapClick`, `Hero.spendTravel`). Its charges come back like a
+charged item's (`chargesOf`). Sold by Aelfgifu, and by Gilbert to a friend. Without one the map
+does not travel, except in development (`npm run dev`).
 
 `count` shots fan out at once (Wand of Volleys). Sellers: Gilbert (the cheap ones), Aelfgifu (most,
 the best to friends); the Staff of the Burning Sky and Wand of Fireballs only from the dragon.

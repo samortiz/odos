@@ -42,9 +42,12 @@
 #menu .note { color: #a89a7c; }
 #menu p { color: #d8cdb2; }
 #menu p.small { font-size: 12px; color: #a89a7c; }
-#menu table { width: 100%; border-collapse: collapse; font-size: 13px; }
-#menu th { text-align: left; white-space: nowrap; padding: 3px 12px 3px 0; color: #ecd27a; font: 12px monospace; vertical-align: top; }
-#menu td { padding: 3px 0; border-bottom: 1px solid #2c2219; }
+/* The help page: wider, the controls in two columns so it seldom needs to scroll. */
+#menu .box.wide { width: min(980px, calc(100vw - 32px)); }
+#menu .keys { columns: 2; column-gap: 24px; font-size: 13px; line-height: 1.3; }
+#menu .key { break-inside: avoid; display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 3px 0; border-bottom: 1px solid #2c2219; }
+#menu .key b { font: 12px monospace; color: #ecd27a; font-weight: normal; padding-top: 1px; }
+@media (max-width: 760px) { #menu .keys { columns: 1; } }
 #menu .slot em { font-style: normal; color: #ecd27a; }
 #menu .field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; color: #a89a7c; font-size: 12px; }
 #menu .field input {

@@ -22,7 +22,7 @@ export const osmund: PersonDef = {
     name: "Osmund's Boatyard",
     kinds: ["boats", "timber"],
     say: ["Tackle, line and rods; timber bought. Boats to order, if you've a year and a purse."],
-    sells: [{ item: "fishing_rod" }, { item: "firewood", price: 2 }, { item: "sound_timber", price: 11 }, { item: "skinning_knife" }, { item: "small_coffer" }, { item: "sea_chest" }],
+    sells: [{ item: "fishing_rod" }, { item: "firewood", price: 2 }, { item: "sound_timber", price: 11 }, { item: "skinning_knife" }],
     buys: [...buys(["sound_timber"], 1.1), ...buys(["yew_stave", "firewood"], 0.8)],
   },
   gifts: { love: ["loaded_trencher", "sound_timber", "yew_stave"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "good timber, always, and a loaded trencher at the noon break." },

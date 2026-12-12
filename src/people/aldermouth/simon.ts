@@ -6,7 +6,7 @@ export const simon: PersonDef = {
   name: "Simon",
   title: "the banker's clerk",
   ties: [{ who: "gervase", is: "master" }, { who: "aldwin", is: "learned his letters from him" }],
-  looks: { kind: "farmer", variant: "base" },
+  looks: { kind: "townsman", variant: "grey_white" },
   day: [
     { from: 7, at: "int_ald_bank/ledgers", doing: "ledgers", sit: true, acts: ["work"] },
     { from: 12, at: "int_ald_bank/home", doing: "home", wander: 1 },
@@ -20,7 +20,7 @@ export const simon: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Simon. I keep Master Gervase's ledgers. In the evenings I write verses. Nobody reads them. That's poetry.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "Yes?", options: [{ text: "My account with the bank. (Bank)", if: { at: "ledgers" }, bank: true }, { text: "Farewell." }] },
+      hub: { say: "Yes?", options: [{ text: "Farewell." }] },
     },
   },
 };

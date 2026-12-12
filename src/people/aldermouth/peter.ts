@@ -6,7 +6,7 @@ export const peter: PersonDef = {
   name: "Peter",
   title: "watchman",
   ties: [{ who: "wymar", is: "his sergeant" }],
-  looks: { kind: "farmer", variant: "madder" },
+  looks: { kind: "townsman", variant: "sable_fair" },
   day: [
     { from: 3, at: "int_ald_watch/peter_bed", sleep: true },
     { from: 11, at: "int_ald_watch/guardroom", doing: "home", wander: 1 },

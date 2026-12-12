@@ -1,5 +1,5 @@
 # The cave under the mountains south of Millbrook (vale_03, place cave_mountain): a rough
-# chamber with rock walls, an old camp, and a gentle first dungeon: cave spiders, rats and bats.
+# chamber with rock walls, an old camp, and a first dungeon: cave spiders and a hunting spider, then rats and bats.
 interior = true
 name = "Cave under the Greyfells"
 size = 16
@@ -45,8 +45,9 @@ at = [8, 4]
 spread = 1.5
 
 # Four cave spiders (Aldous's quest, "Spiders in the Cave"), one to a spawn so they run alone
-# rather than as a pack, in the corners of the chamber and well off the boulder: a new
-# character has only a staff and a tunic, and they come on one or two at a time.
+# rather than as a pack, in the corners of the chamber and well off the boulder, and a hunting
+# spider (the size of a hound) at the back by the old camp: a new character has only a staff
+# and a tunic, and the big one comes with whichever small ones are near it.
 [[spawn]]                       # by the south wall, past the boulder
 kind = "cave_spider"
 at = [10, 13.5]
@@ -65,6 +66,11 @@ spread = 0.5
 [[spawn]]                       # the north corner
 kind = "cave_spider"
 at = [12, 3.5]
+spread = 0.5
+
+[[spawn]]                       # the hunting spider, at the back below the old camp
+kind = "hunting_spider"
+at = [4, 7.5]
 spread = 0.5
 
 [[spawn]]                       # bats hanging from the roof by day, out at dusk

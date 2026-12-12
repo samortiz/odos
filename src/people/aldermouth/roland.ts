@@ -2,6 +2,7 @@
 // island. Ralf, Sigeric's journeyman in Ashford, dreams of working for him. Married to Sibyl.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const roland: PersonDef = {
   name: "Roland",
@@ -37,9 +38,15 @@ export const roland: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Use a blade? I make them, so I know them. I'll give a lesson to someone who's held one before. Not cheap. Neither are my blades.", [
+        { skill: "sword", to: 10, from: 3, ask: "Teach me the sword", price: 90, done: "Point in line, edge to the cut. Move your feet, not your arm. A sword is a thing you aim, not swing." },
+        { skill: "greatsword", to: 10, from: 3, ask: "Teach me the two-hander", price: 90, done: "Let the weight do the work. Big circles, and never stop moving: a two-hander stopped is a door you've opened." },
+        { skill: "axe", to: 10, from: 3, ask: "Teach me the axe", price: 90, done: "Hook and hew. Catch the shield's rim with the beard and pull, then cut. An axe forgives nothing, least of all its wielder." },
+        { skill: "dagger", to: 10, from: 3, ask: "Teach me the dagger", price: 90, done: "Close, quick, and under. A dagger is a short argument. Win it before the other fellow knows it started." },
+      ]),
       cold: { say: "No blade of mine goes in your hand." },
       first: { say: "Roland, swordsmith. My blades go to the earl's knights, and to anyone mad enough to go into the mountains. You look mad enough.", options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "There's a journeyman in Ashford who'd learn from you.", goto: "ralf" }] },
-      hub: { say: [{ if: { at: "inn" }, text: "Off duty. What is it?" }, "What do you need?"], options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "There's a journeyman in Ashford who'd learn from you.", goto: "ralf" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { at: "inn" }, text: "Off duty. What is it?" }, "What do you need?"], options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "There's a journeyman in Ashford who'd learn from you.", goto: "ralf" }, { text: "Would you teach me to use a blade?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
       ralf: { say: [{ if: { world: "pass_open" }, text: "Sigeric's Ralf? Send him over the Pass, now it's open. If he can hold a hammer and keep off the dice, I'll take him." }, "Sigeric's journeyman? Nobody crosses the Pass, more's the pity. If it ever opens, send him."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

@@ -15,23 +15,40 @@ export const MEAL_LONG = 600;
 /** A dish made with a prime cut or a big fish: its good is this much stronger. */
 export const PRIME_FED = 1.5;
 
-type Opts = Partial<Pick<DishDef, "least" | "only" | "mends" | "makes" | "value" | "good" | "me">>;
+type Opts = Partial<Pick<DishDef, "least" | "only" | "mends" | "makes" | "good" | "me">>;
 
 const SHORT_ICONS = new Set<ItemDef["icon"]>(["jar", "flask", "mug"]);
 
-/** A dish: what it needs, what it heals, its look, its good, its words. Mending time, worth and
- *  how long its good lasts follow from the healing unless given. */
+/** A dish: what it needs, what it heals, its look, its good, its words. Mending time and how
+ *  long its good lasts follow from the healing unless given; its worth from DISH_WORTH. */
 function dish(name: string, needs: Record<string, number>, heal: number, icon: ItemDef["icon"], tint: string, fed: Charm | undefined, text: string, o: Opts = {}): DishDef {
   return {
     name, needs, heal, icon, tint, fed, text,
     mends: o.mends ?? Math.max(20, Math.min(60, Math.round(heal * 0.6 + 10))),
     makes: o.makes ?? 1,
-    value: o.value ?? Math.max(4, Math.round(heal * 0.3 + (o.me ?? 0) * 0.15)),
     secs: SHORT_ICONS.has(icon) || heal <= 22 ? MEAL_SHORT : (o.makes ?? 1) > 1 || heal >= 75 ? MEAL_LONG : MEAL_GOOD,
     ...(o.least ? { least: o.least } : {}), ...(o.only ? { only: o.only } : {}), ...(o.good ? { good: true as const } : {}),
     ...(o.me ? { me: o.me } : {}),
   };
 }
+
+/** What a dish is worth, each (recipes.ts dishWorth): what went in, marked up and shared among
+ *  the dishes the pot makes, and then so much for each point of healing, each point of ME and
+ *  each of its good, the good by how long it lasts (`fedSecs`: a good lasting this long counts
+ *  whole). A need of a kind or tag ("any root") costs what the middle one of its things is
+ *  worth; the things a dish's `least` asks for beyond its needs, the middle of what may go in. */
+export const DISH_WORTH = {
+  markup: 1.25,
+  heal: 0.1,
+  me: 0.1,
+  min: 3,
+  /** A prime dish (made with a prime cut or a big fish) is worth this many of the plain one. */
+  prime: 1.6,
+  fedSecs: MEAL_GOOD,
+  /** Copper for each of a meal's good, by its key in FED_KEYS: a skill level, a share of rest
+   *  regeneration, of a ward, of coin, of experience or speed, a point of light; wading whole. */
+  fed: { skills: 0.6, restRegen: 8, ward: 10, light: 0.6, gold: 60, xp: 60, speed: 80, rideSpeed: 40, wade: 4, veil: 40 },
+};
 
 const sk = (skills: Partial<Record<SkillId, number>>, more: Charm = {}): Charm => ({ skills, ...more });
 
@@ -56,7 +73,7 @@ export const DISHES: Record<string, DishDef> = {
   venison_with_bilberry_sauce: dish("Venison with Bilberry Sauce", { venison: 1, bilberries: 1 }, 75, "roast", "#5a2a4a", sk({ bow: 6 }, { light: 5 }),
     "Venison with a dark sauce of bilberries. Hunters swear the berries sharpen the eyes for the dark."),
   yule_venison: dish("Yule Venison", { venison: 1, holly_leaf: 1 }, 75, "roast", "#6a3a30", { ward: { slow: 0.5 }, restRegen: 0.6 },
-    "Venison roasted on a bed of holly, the midwinter way. It warms you to the toes, and the cold can't stiffen you.", { value: 30 }),
+    "Venison roasted on a bed of holly, the midwinter way. It warms you to the toes, and the cold can't stiffen you."),
   venison_pasty: dish("Venison Pasty", { venison: 1, grain: 1 }, 75, "pie", "#b07840", sk({ bow: 6, skinning: 4 }),
     "Venison baked in a crust of coarse meal. It travels well in a saddlebag.", { makes: 2 }),
   salt_marsh_mutton: dish("Salt-Marsh Mutton", { mutton: 1, samphire: 1 }, 65, "roast", "#a06050", sk({ shield: 5 }, { wade: true }),
@@ -76,13 +93,13 @@ export const DISHES: Record<string, DishDef> = {
   peppered_goat: dish("Peppered Goat", { goat_meat: 1, wall_pepper: 1 }, 55, "skillet", "#a04030", sk({ brawling: 6 }, { ward: { burn: 0.3 } }),
     "Goat fried with biting wall pepper. Your mouth burns so, nothing else can."),
   bear_steak_with_rowan: dish("Bear Steak with Rowan", { bear_meat: 1, rowan_berries: 1 }, 90, "roast", "#7a3020", sk({ greatsword: 6, toughness: 6 }),
-    "A slab of bear, slow-roasted, with bitter rowan jelly to cut the fat.", { value: 35 }),
+    "A slab of bear, slow-roasted, with bitter rowan jelly to cut the fat."),
   honeyed_bear: dish("Honeyed Bear", { bear_meat: 1, sweet: 1 }, 85, "roast", "#9a5a28", sk({ toughness: 5 }, { restRegen: 0.6 }),
-    "Bear glazed with something sweet. The bear would have wanted it that way.", { value: 32 }),
+    "Bear glazed with something sweet. The bear would have wanted it that way."),
   boar_with_crab_apples: dish("Boar with Crab Apples", { boar_meat: 1, crab_apples: 1 }, 80, "roast", "#8a4a30", sk({ axe: 6, toughness: 4 }),
-    "A haunch of boar roasted with sour crab apples. The Arms' cook would weep to see it.", { value: 32 }),
+    "A haunch of boar roasted with sour crab apples. The Arms' cook would weep to see it."),
   boar_and_beechmast: dish("Boar and Beechmast", { boar_meat: 1, beechnuts: 1 }, 75, "roast", "#7a5030", sk({ axe: 4, shield: 3 }),
-    "Boar roasted with the beechnuts it fattened on in the autumn woods.", { value: 30 }),
+    "Boar roasted with the beechnuts it fattened on in the autumn woods."),
   braised_beaver_tail: dish("Braised Beaver Tail", { beaver_tail: 1, root: 1 }, 60, "pot", "#5a4a3a", sk({ woodcutting: 6 }, { wade: true }),
     "The scaly tail braised with roots until the fat melts. Rich as butter, and allowed in Lent."),
   toad_legs_in_ramsons: dish("Toad Legs in Ramsons", { toad_legs: 1, ramsons: 1 }, 40, "skillet", "#b8b070", sk({ stealth: 6, dagger: 4 }),
@@ -94,7 +111,7 @@ export const DISHES: Record<string, DishDef> = {
   trout_with_hazelnuts: dish("Trout with Hazelnuts", { brown_trout: 1, hazelnuts: 1 }, 55, "plated_fish", "#c09060", sk({ fishing: 5, bow: 4 }),
     "Trout fried and scattered with toasted hazelnuts."),
   birch_sap_salmon: dish("Birch-Sap Salmon", { salmon: 1, birch_sap: 1 }, 65, "plated_fish", "#e09070", sk({ fishing: 6 }),
-    "Salmon basted with birch sap as it bakes. Sweet and clean, like a spring morning.", { value: 26, me: 25 }),
+    "Salmon basted with birch sap as it bakes. Sweet and clean, like a spring morning.", { me: 25 }),
   stuffed_pike: dish("Stuffed Pike", { pike: 1, bread: 1, herb: 1 }, 70, "plated_fish", "#8a9a6a", sk({ fishing: 6, dagger: 5 }),
     "A pike stuffed with bread and herbs and baked whole, teeth and all.", { makes: 2 }),
   eel_with_wood_ears: dish("Eel with Wood-Ears", { eel: 1, wood_ear: 1 }, 55, "skillet", "#5a4a3a", { ward: { grab: 0.5, poison: 0.2 } },
@@ -118,7 +135,7 @@ export const DISHES: Record<string, DishDef> = {
   flounder_with_sea_kale: dish("Flounder with Sea Kale", { flounder: 1, sea_kale: 1 }, 55, "plated_fish", "#a0b0a0", sk({ fishing: 5 }, { ward: { slow: 0.3 } }),
     "Flounder baked on a bed of sea kale from the shingle."),
   sea_bass_with_sea_beet: dish("Sea Bass with Sea Beet", { sea_bass: 1, sea_beet: 1 }, 65, "plated_fish", "#90a0b0", sk({ fishing: 6 }, { ward: { stun: 0.4 } }),
-    "Sea bass and sea beet, both from where the storms come in. The fishwives say it keeps your head clear in a squall.", { value: 26 }),
+    "Sea bass and sea beet, both from where the storms come in. The fishwives say it keeps your head clear in a squall."),
   mackerel_with_ash_keys: dish("Mackerel with Ash Keys", { mackerel: 1, ash_keys: 1 }, 50, "plated_fish", "#6a8a9a", sk({ fishing: 5, riding: 4 }, { rideSpeed: 0.08 }),
     "Mackerel grilled with pickled ash keys to cut the oil."),
   mussel_brose: dish("Mussel Brose", { mussels: 1, wild_oats: 1 }, 50, "bowl", "#8a8090", sk({ fishing: 4, toughness: 4 }),
@@ -154,7 +171,7 @@ export const DISHES: Record<string, DishDef> = {
   cod_pie: dish("Cod Pie", { cod: 1, grain: 1 }, 60, "pie", "#c8b890", sk({ toughness: 4, fishing: 3 }),
     "Cod flaked into a crust. A fast-day dinner for a whole household.", { makes: 2 }),
   lamprey_pie: dish("Lamprey Pie", { lamprey: 1, grain: 1 }, 65, "pie", "#6a5a6a", sk({ fishing: 5 }, { xp: 0.1 }),
-    "Lamprey baked in a spiced crust, a dish for a king's table. You feel you have learned something by eating it.", { value: 30 }),
+    "Lamprey baked in a spiced crust, a dish for a king's table. You feel you have learned something by eating it."),
   burbot_broth: dish("Burbot Broth", { burbot: 1, pine_needles: 1 }, 55, "bowl", "#7a7050", { ward: { slow: 0.3 }, restRegen: 0.5 },
     "Burbot boiled with pine needles, rich with its great liver. Keeps the cold out all night."),
   carp_with_crab_apples: dish("Carp with Crab Apples", { carp: 1, crab_apples: 1 }, 65, "plated_fish", "#a08848", sk({ fishing: 5 }),
@@ -162,19 +179,19 @@ export const DISHES: Record<string, DishDef> = {
   conger_stew: dish("Conger Stew", { conger: 1, root: 1, leaves: 1 }, 70, "pot", "#5a5a50", sk({ toughness: 4 }, { ward: { bleed: 0.3 } }),
     "Thick slices of conger stewed with roots and greens. Bones like a comb, and it bites back.", { makes: 2 }),
   char_with_wild_thyme: dish("Char with Wild Thyme", { char: 1, wild_thyme: 1 }, 65, "plated_fish", "#c06a50", sk({ fishing: 4 }),
-    "Red-fleshed char baked with thyme. Clear and cold as the deep water it came from.", { value: 30, me: 30 }),
+    "Red-fleshed char baked with thyme. Clear and cold as the deep water it came from.", { me: 30 }),
   sea_trout_with_elderflowers: dish("Sea Trout with Elderflowers", { sea_trout: 1, elderflowers: 1 }, 65, "plated_fish", "#b8b0b0", sk({ fishing: 5, stealth: 3 }, { veil: 0.1 }),
-    "Sea trout poached with elderflowers. A night fish, and you go quiet as one after.", { value: 30 }),
+    "Sea trout poached with elderflowers. A night fish, and you go quiet as one after."),
   baked_turbot: dish("Baked Turbot", { turbot: 1, bread: 1, herb: 1 }, 85, "plated_fish", "#c0a880", sk({ fishing: 6, shield: 4 }, { gold: 0.1 }),
     "A whole turbot baked with bread and herbs. The finest fish in the sea, for the finest table.", { makes: 2 }),
   roast_sturgeon: dish("Roast Sturgeon", { sturgeon: 1, sweet: 1, herb: 1 }, 100, "roast", "#8a8070", sk({ toughness: 6 }, { ward: { stun: 0.3, bleed: 0.3 } }),
-    "Sturgeon roasted in honey and herbs, a feast for a lord. Armoured as the fish was, for a while.", { makes: 2, value: 60 }),
+    "Sturgeon roasted in honey and herbs, a feast for a lord. Armoured as the fish was, for a while.", { makes: 2 }),
 
   // ---------------------------------------------------------- by the plant
   soldiers_roast: dish("Soldier's Roast", { meat: 1, yarrow_flowers: 1 }, 60, "roast", "#a06048", sk({ sword: 4 }, { ward: { bleed: 0.5 } }),
     "Meat roasted with yarrow, the soldier's herb, that stops wounds bleeding."),
   flame_glazed_meat: dish("Flame-Glazed Meat", { meat: 1, flame_maple_sap: 1 }, 65, "roast", "#d0502a", { ward: { burn: 0.6 }, light: 4 },
-    "Meat glazed with the sap of the flame maple. It glows on the plate, and you glow after.", { value: 30 }),
+    "Meat glazed with the sap of the flame maple. It glows on the plate, and you glow after."),
   honey_fungus_stew: dish("Honey-Fungus Stew", { meat: 1, honey_fungus: 1 }, 65, "pot", "#b08a40", sk({ toughness: 5 }, { ward: { root: 0.4 } }),
     "Meat stewed with honey fungus, the kind that strangles trees. Nothing holds you down after it.", { makes: 2 }),
   nettle_soup: dish("Nettle Soup", { nettle_tops: 1, root: 1 }, 30, "bowl", "#5a8a3a", sk({ foraging: 4, toughness: 2 }),
@@ -236,9 +253,9 @@ export const DISHES: Record<string, DishDef> = {
   rose_hip_syrup: dish("Rose-Hip Syrup", { rose_hips: 1, sweet: 1 }, 25, "flask", "#d05030", { ward: { fever: 0.4 }, restRegen: 0.5 },
     "Rose hips boiled and strained through a cloth, and sweetened."),
   salep: dish("Salep", { orchid_tuber: 1, sweet: 1 }, 25, "mug", "#e0d0b0", { xp: 0.05 },
-    "Orchid tuber ground and whisked into a hot, thick sweet drink. Costly, and worth it.", { value: 20, me: 40 }),
+    "Orchid tuber ground and whisked into a hot, thick sweet drink. Costly, and worth it.", { me: 40 }),
   candied_eryngo: dish("Candied Eryngo", { eryngo_root: 1, sweet: 1 }, 30, "jar", "#c0c0a0", sk({ toughness: 3 }, { restRegen: 1 }),
-    "Sea holly root candied in syrup. It puts heart in you.", { value: 15 }),
+    "Sea holly root candied in syrup. It puts heart in you."),
   elm_gruel: dish("Elm Gruel", { slippery_elm_bark: 1, sweet: 1 }, 25, "porridge", "#c0a070", { ward: { poison: 0.5, fever: 0.3 } },
     "Slippery elm bark stirred into a sweet, soothing gruel. For the sick and the poisoned."),
   maple_brittle: dish("Maple Brittle", { field_maple_sap: 1, nut: 1 }, 25, "jar", "#c08a40", sk({ stealth: 3 }, { speed: 0.05 }),
@@ -264,11 +281,11 @@ export const DISHES: Record<string, DishDef> = {
 
   // ---------------------------------------------------------- meat, by its kind
   huntsmans_pie: dish("Huntsman's Pie", { meat: 2, grain: 1 }, 90, "pie", "#9a6a3a", sk({ skinning: 4, butchery: 4, bow: 4 }),
-    "Two kinds of meat baked under a crust. What the hunt brings home, all in one pie.", { makes: 2, value: 30 }),
+    "Two kinds of meat baked under a crust. What the hunt brings home, all in one pie.", { makes: 2 }),
   flesh_and_fish_pie: dish("Flesh-and-Fish Pie", { meat: 1, fish: 1, grain: 1 }, 80, "pie", "#a08050", sk({ toughness: 4, fishing: 4 }),
     "Meat and fish together under one crust. Odd, but it fills you.", { makes: 2 }),
   hunters_stew: dish("Hunter's Stew", { meat: 1, root: 1 }, 80, "bowl", "#8a4a2a", sk({ skinning: 6, butchery: 6 }),
-    "Meat and roots stewed down together until the spoon stands up. It sticks to your ribs.", { least: 3, mends: 60, makes: 2, value: 24 }),
+    "Meat and roots stewed down together until the spoon stands up. It sticks to your ribs.", { least: 3, mends: 60, makes: 2 }),
   game_with_herbs: dish("Game with Herbs", { game: 1, herb: 1 }, 65, "roast", "#8a4a30", sk({ bow: 4, stealth: 3 }),
     "Game roasted with a bunch of wild herbs. It tastes of where it ran."),
   game_with_berries: dish("Game with Berry Sauce", { game: 1, berry: 1 }, 65, "roast", "#6a2a3a", sk({ bow: 4, skinning: 3 }),
@@ -286,7 +303,7 @@ export const DISHES: Record<string, DishDef> = {
   pot_roast: dish("Pot Roast", { meat: 1, root: 1 }, 65, "pot", "#8a5a3a", sk({ toughness: 4, butchery: 3 }),
     "Meat and a root in a covered pot, left in the embers all afternoon."),
   herb_roast_meat: dish("Herb-Roast Meat", { meat: 1, herb: 1 }, 60, "roast", "#a0502a", sk({ toughness: 5, shield: 4 }),
-    "Meat spitted and roasted with green herbs pressed into it. The smell alone is worth the work.", { mends: 45, value: 28 }),
+    "Meat spitted and roasted with green herbs pressed into it. The smell alone is worth the work.", { mends: 45 }),
   meat_in_leaves: dish("Meat in Leaves", { meat: 1, leaves: 1 }, 55, "roast", "#9a6040", sk({ butchery: 4 }, { restRegen: 0.3 }),
     "Meat wrapped in green leaves and baked. Plain, and better than it sounds."),
   meat_with_fruit: dish("Meat with Fruit", { meat: 1, fruit: 1 }, 60, "roast", "#a05040", sk({ axe: 3, sword: 3 }),
@@ -314,7 +331,7 @@ export const DISHES: Record<string, DishDef> = {
 
   // ---------------------------------------------------------- fish, by its kind
   fishermans_stew: dish("Fisherman's Stew", { fish: 1, root: 1 }, 65, "bowl", "#b0905a", sk({ fishing: 6 }),
-    "Fish and roots in a cloudy broth, the way they eat it on the dock.", { least: 3, mends: 60, makes: 2, value: 16 }),
+    "Fish and roots in a cloudy broth, the way they eat it on the dock.", { least: 3, mends: 60, makes: 2 }),
   fried_small_fry: dish("Fried Small Fry", { small_fry: 1, grain: 1 }, 35, "skillet", "#c8b080", sk({ fishing: 3 }, { speed: 0.04 }),
     "A handful of little fish rolled in meal and fried crisp, heads and all."),
   salt_fish_with_leaves: dish("Sea Fish in Leaves", { salt_fish: 1, leaves: 1 }, 50, "plated_fish", "#8a9a8a", sk({ fishing: 4 }, { wade: true }),
@@ -322,7 +339,7 @@ export const DISHES: Record<string, DishDef> = {
   fresh_fish_with_herbs: dish("River Fish with Herbs", { fresh_fish: 1, herb: 1 }, 50, "plated_fish", "#a0a070", sk({ fishing: 5 }),
     "A fish from the river, baked with a handful of herbs from its bank.", { me: 10 }),
   baked_fish_with_herbs: dish("Baked Fish with Herbs", { fish: 1, herb: 1 }, 50, "plated_fish", "#c8a070", sk({ fishing: 6 }),
-    "Wrapped in herbs and baked in the embers. The flesh falls off the bones.", { mends: 45, value: 24, me: 15 }),
+    "Wrapped in herbs and baked in the embers. The flesh falls off the bones.", { mends: 45, me: 15 }),
   fish_in_leaves: dish("Fish in Leaves", { fish: 1, leaves: 1 }, 45, "plated_fish", "#9aa070", sk({ fishing: 4 }, { restRegen: 0.3 }),
     "A fish wrapped in green leaves and buried in the embers."),
   fish_pasty: dish("Fish Pasty", { fish: 1, grain: 1 }, 50, "pie", "#c0a070", sk({ fishing: 4, toughness: 2 }),
@@ -382,7 +399,7 @@ export const DISHES: Record<string, DishDef> = {
 
   // ---------------------------------------------------------- plants and staples
   mushroom_fry: dish("Mushroom Fry", { fungus: 2 }, 35, "skillet", "#a07a50", sk({ foraging: 2 }),
-    "Mushrooms fried in their own juice, with a leaf or two. Rich and dark.", { only: ["fungus", "leaves", "herb"], mends: 35, value: 12, me: 35 }),
+    "Mushrooms fried in their own juice, with a leaf or two. Rich and dark.", { only: ["fungus", "leaves", "herb"], mends: 35, me: 35 }),
   mushroom_pasty: dish("Mushroom Pasty", { fungus: 1, grain: 1 }, 35, "pie", "#a08050", sk({ foraging: 3 }),
     "Mushrooms baked in a crust of meal.", { me: 15 }),
   mushrooms_and_greens: dish("Mushrooms and Greens", { fungus: 1, leaves: 1 }, 30, "skillet", "#7a7a4a", sk({ foraging: 3 }, { veil: 0.06 }),
@@ -398,7 +415,7 @@ export const DISHES: Record<string, DishDef> = {
   // Grain alone, ground on a stone and baked on the hearth: the loaf the bakers sell (and it
   // goes in a trencher). Before porridge, so two grains and nothing else make bread.
   loaf_of_bread: dish("Loaf of Bread", { grain: 2 }, 15, "bread", "#c8945a", undefined,
-    "Grain ground on a flat stone, wetted, and baked on the hearth.", { only: ["grain"], mends: 20, value: 2, good: true }),
+    "Grain ground on a flat stone, wetted, and baked on the hearth.", { only: ["grain"], mends: 20, good: true }),
   fruit_tart: dish("Fruit Tart", { fruit: 1, grain: 1, sweet: 1 }, 35, "pie", "#c05060", sk({ foraging: 3 }, { speed: 0.04 }),
     "Fruit and something sweet in an open crust."),
   berry_tart: dish("Berry Tart", { berry: 1, grain: 1 }, 30, "pie", "#8a3a5a", sk({ foraging: 3 }, { gold: 0.05 }),
@@ -406,11 +423,11 @@ export const DISHES: Record<string, DishDef> = {
   nut_bread: dish("Nut Bread", { nut: 1, grain: 1 }, 30, "bread", "#a07848", sk({ woodcutting: 5 }),
     "A brown loaf studded with nuts.", { only: ["nut", "grain"] }),
   sweet_porridge: dish("Sweet Porridge", { grain: 1 }, 28, "porridge", "#d8c890", sk({ woodcutting: 6 }),
-    "Grain boiled thick, with something sweet stirred in. A labourer's breakfast.", { least: 2, only: ["grain", "fruit", "berry", "nut", "sweet"], mends: 40, value: 6 }),
+    "Grain boiled thick, with something sweet stirred in. A labourer's breakfast.", { least: 2, only: ["grain", "fruit", "berry", "nut", "sweet"], mends: 40 }),
   hedgerow_pudding: dish("Hedgerow Pudding", { berry: 1, nut: 1 }, 35, "pudding", "#6a2a4a", sk({ foraging: 6 }),
-    "Berries and nuts pounded and boiled in a cloth. Purple to the elbows, but worth it.", { mends: 35, value: 8 }),
+    "Berries and nuts pounded and boiled in a cloth. Purple to the elbows, but worth it.", { mends: 35 }),
   orchard_pudding: dish("Orchard Pudding", { fruit: 1, nut: 1 }, 35, "pudding", "#a06a40", sk({ foraging: 4, woodcutting: 3 }),
-    "Tree fruit and nuts pounded and boiled in a cloth.", { mends: 35, value: 8 }),
+    "Tree fruit and nuts pounded and boiled in a cloth.", { mends: 35 }),
   root_bread: dish("Root Bread", { root: 1, grain: 1 }, 30, "bread", "#b09060", sk({ woodcutting: 3, toughness: 2 }),
     "A loaf with a grated root in the dough, to make the meal go further."),
   herb_bread: dish("Herb Bread", { herb: 1, grain: 1 }, 28, "bread", "#a0a060", sk({ foraging: 3 }),
@@ -424,7 +441,7 @@ export const DISHES: Record<string, DishDef> = {
   herb_salad: dish("Herb Salad", { herb: 2 }, 20, "bowl", "#6a9a4a", sk({ foraging: 3 }, { restRegen: 0.2 }),
     "A bowl of sharp green herbs, chopped fine.", { only: ["herb", "blossoms", "petals"] }),
   green_pottage: dish("Green Pottage", { root: 1, leaves: 1 }, 28, "pot", "#6a8a3a", sk({ foraging: 3, woodcutting: 3 }),
-    "Roots and greens boiled to a soft mess. What the poor eat, and what keeps them alive.", { mends: 40, value: 5 }),
+    "Roots and greens boiled to a soft mess. What the poor eat, and what keeps them alive.", { mends: 40 }),
   herb_pottage: dish("Herb Pottage", { root: 1, herb: 1 }, 28, "pot", "#7a8a3a", sk({ toughness: 3 }),
     "Roots boiled with herbs. Plain, and it does you good."),
   herb_cordial: dish("Herb Cordial", { herb: 1, sweet: 1 }, 20, "flask", "#8ab060", sk({ foraging: 2 }),
@@ -432,9 +449,9 @@ export const DISHES: Record<string, DishDef> = {
   flower_cordial: dish("Flower Cordial", { blossoms: 1, sweet: 1 }, 18, "flask", "#e0d0a0", { veil: 0.06 },
     "Flowers steeped in something sweet. Fragrant and mild.", { me: 10 }),
   bramble_jelly: dish("Bramble Jelly", { berry: 2 }, 22, "jar", "#a02a3a", sk({ stealth: 4 }),
-    "Berries boiled down to a stiff, bright jelly. It keeps through winter.", { only: ["berry", "fruit", "sweet"], mends: 25, value: 7, me: 15 }),
+    "Berries boiled down to a stiff, bright jelly. It keeps through winter.", { only: ["berry", "fruit", "sweet"], mends: 25, me: 15 }),
   fruit_cheese: dish("Fruit Cheese", { fruit: 2 }, 24, "jar", "#a06a3a", sk({ riding: 3 }),
-    "Tree fruit boiled down so stiff it slices.", { only: ["fruit", "berry", "sweet"], mends: 25, value: 7 }),
+    "Tree fruit boiled down so stiff it slices.", { only: ["fruit", "berry", "sweet"], mends: 25 }),
   fruit_syrup: dish("Fruit Syrup", { fruit: 1, sweet: 1 }, 20, "flask", "#c04060", { speed: 0.04 },
     "Fruit boiled with something sweet and strained."),
   berry_syrup: dish("Berry Syrup", { berry: 1, sweet: 1 }, 20, "flask", "#8a2a5a", { veil: 0.05 },
@@ -464,7 +481,7 @@ export const DISHES: Record<string, DishDef> = {
   cheese_and_roots: dish("Cheese and Roots", { cheese: 1, root: 1 }, 30, "cheese", "#c0a070", sk({ toughness: 3 }),
     "A baked root with cheese melted into it."),
   loaded_trencher: dish("Loaded Trencher", { bread: 1 }, 50, "trencher", "#c8945a", sk({ toughness: 3, riding: 5 }),
-    "A thick slice of bread heaped with whatever else there was. Eat the plate when you're done.", { least: 2, mends: 40, value: 10 }),
+    "A thick slice of bread heaped with whatever else there was. Eat the plate when you're done.", { least: 2, mends: 40 }),
   sugared_nuts: dish("Sugared Nuts", { nut: 1, sweet: 1 }, 18, "jar", "#c09050", sk({ stealth: 3, foraging: 3 }),
     "Nuts boiled in something sweet until they crack and shine.", { only: ["nut", "sweet"] }),
   nut_and_root_cakes: dish("Nut and Root Cakes", { nut: 1, root: 1 }, 28, "bread", "#a08050", sk({ woodcutting: 3 }),

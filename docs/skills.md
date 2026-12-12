@@ -1,6 +1,6 @@
 # Skills and trades
 
-Skills grow with use (`SKILLS` in `rpg.ts`). The almanac's Skills tab groups them and shows only
+Skills grow with use (`SKILLS` in `rpg.ts`). The almanac's Skills tab (on the book's Person page) groups them and shows only
 those with some proficiency (a trade once taught, any other once practised). Lessons that raise a
 known skill use the `boost` effect; teaching a trade uses `teach`. Conditions `knows`, `skill`,
 `skillUnder` and `tool` test what the player knows and carries.
@@ -13,8 +13,13 @@ known skill use the `boost` effect; teaching a trade uses `teach`. Conditions `k
   by kill XP; little from much weaker ones). Crits count double.
 - **Shield**: blocking with a shield worn: 5% +1%/level, up to 45%; a blocked blow does 40%.
 - **Toughness**: known from the start (level 1), trained by taking blows, +6 max HP a level.
-  Wystan (Millbrook Arms) trains it to 5 for 20c once he likes you.
-- **Stealth**: taught by Ailith the huntress; trained by sneaking; noticed 3% less far a level.
+  Lessons: Wystan (Millbrook Arms) to 5 once he likes you; Dunstan (Ashford) to 7; Captain Edric
+  (Hillcrest) to 9 from 3; Sergeant Wymar (Aldermouth) to 12 from 5.
+- **Stealth**: taught by Ailith the huntress or Dodda the Aldermouth ratcatcher (who also gives
+  lessons to 12 from 5); trained by sneaking; noticed 3% less far a level.
+- **Weapon and shield lessons** (Aldermouth, `boost`): Roland the swordsmith (sword, two-handed
+  sword, axe, dagger) and Hamon the bowyer (bow), each to 10 from 3; Sergeant Wymar (shield,
+  brawling, staff) to 10.
 
 ## Trades
 
@@ -23,12 +28,18 @@ goods: `buys` in `src/people/trade.ts`). Click the target to walk there and work
 bar; moving, clicking, attacking or being hit stops it. Practice makes work faster, surer and
 better.
 
-### Fishing (rod, held in the main hand; Edwin on the Ashford dock)
+### Fishing (rod, held in the main hand; Edwin on the Millbrook dock, Alnoth in Ashford, Rowena in Hillcrest, Aelfwine in Gullhaven, Gerard in Aldermouth)
+
+Not known at the start. Every town has someone who teaches it and sells a rod with the lesson
+(Edwin cheapest, 10 copper for both); rods are also sold in each town's general store and
+boatyard. Keep it so when adding a town.
+
+Aelfwine also gives a lesson to 10 (from 5, a friend), Gerard to 15 (from 8).
 
 - Click deep water within 6 m of the bank. You fight bare-handed holding the rod; it is drawn
   only while fishing (the `fish` state, `rod` layer). The cast is `Cast` in `trades.ts`.
 - The float rocks; a fish nibbles (small bounce, ripples), then takes (float goes under or is
-  drawn away). Strike (click water or float, or Space) within about a second (`strikeWindow`,
+  drawn away). Strike (click water or float, or Space; while a fish nibbles or has taken, a click anywhere) within about a second (`strikeWindow`,
   longer with practice); quicker strikes land more (`fishLand`). Striking a nibble loses it; too
   late it is gone, bar `LATE_LAND`. Some nibblers swim off: each fish's own chance (`leaves` in its `FISH` ways, 5–15%). Clicking water in
   reach recasts; further out walks off. It keeps casting until you move.
@@ -61,7 +72,9 @@ better.
   cast?"; "Does the hour matter?", the dark and first light), Ulf (the sea, by day and by night),
   Gilbert (the coast), Godric (the Pines), Ailith, Maud, Wystan (salmon, once he likes you).
 
-### Woodcutting (any axe; Godric in Greystone Pines)
+### Woodcutting (any axe; Godric in Greystone Pines, Hubert the Aldermouth carpenter)
+
+Hubert also gives a lesson to 12 (from 6).
 
 With an axe in your hand, click a tree or fallen trunk: the tree under the pointer is cut, never
 a plant at its foot. Each load gives firewood, timber from level 3 (standing trees), and yew
@@ -76,9 +89,14 @@ shrubs, stumps, logs and bare dead trees answer anywhere on their pixels.
 
 ### Butchery and skinning (skinning knife or dagger; Ailith in Millbrook)
 
+Also taught by Hamo (Ashford's butcher, both), Roger (Hillcrest's butcher, butchery; lesson to 10
+from 5), Wybert (Hillcrest's forester, skinning; lesson to 10 from 5), and in Aldermouth Herbert
+(butchery) and Drogo (skinning), each with a lesson to 14 from 8. Hamo also takes butchery to 8.
+
 Click a carcass; one click does both if you know both. Butchery gives meat from creatures folk
 eat; skinning gets the hide whole or ruins it. From level 8 some come out prime or fine (2.5×
-worth). A workable carcass lies 90 s instead of fading. Yields are the creature's `carcass` in
+worth). A workable carcass lies 5 minutes (`CARCASS_KEEP`) instead of fading; one fallen on a doorstep
+is moved out from the door so a click finds it (`Trades.clearOfDoors`). Yields are the creature's `carcass` in
 `src/data/creatures.ts`. The explorer kneels (`kneel`).
 
 ### Foraging (no tool; everyone starts at level 1)
@@ -92,7 +110,7 @@ worth). A workable carcass lies 90 s instead of fading. Yields are the creature'
   1–3 gatherings then is "picked over" for 36–72 hours. Picks are `People.foraged` (by map and
   prop index), saved and kept across map changes.
 - Lessons (`boost`): Ailith to 5 (20c), Hedda to 9 once you are at 4 and she likes you (30c),
-  Gilbert to 15 once you are at 8 and he is a friend (80c). Buyers: Hedda (dye plants, fibre),
+  Gilbert to 15 once you are at 8 and he is a friend (80c), Godgifu (Aldermouth) to 12 from 4. Buyers: Hedda (dye plants, fibre),
   Maud (berries, nuts, pot-herbs, good mushrooms), Gilbert (rare simples well, the rest cheaply).
 - **Data** (`src/data/plants.ts`, `src/data/forage.ts`; the rules in `src/forage.ts`): `PLANTS`
   keyed by landscape prop name; goods in `GOODS` (merged into
@@ -108,7 +126,7 @@ worth). A workable carcass lies 90 s instead of fading. Yields are the creature'
   before)`). The grown state shows what there is (acorns, mast, keys, blossom, catkins, berries,
   fungi).
 
-## Riding (Hob at the Millbrook paddock, 30c)
+## Riding (Hob at the Millbrook paddock, 30c; Osgod by Aldermouth, with a lesson to 10)
 
 - Click a riding horse to mount; X dismounts and the horse stays. Shift walks (1.8 m/s), otherwise
   it gallops (6.2 m/s), +1% a Riding level up to 40%. Mounted you can't fight, work, sneak, cast or

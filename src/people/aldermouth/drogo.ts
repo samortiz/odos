@@ -2,7 +2,7 @@
 // alone, because of the smell.
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "goatskin", "badger_pelt", "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt", "otter_pelt", "beaver_pelt"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
@@ -11,7 +11,7 @@ export const drogo: PersonDef = {
   name: "Drogo",
   title: "tanner",
   ties: [{ who: "herbert", is: "buys his hides" }, { who: "amice", is: "sells her leather" }],
-  looks: { kind: "farmer", variant: "sanguine_black" },
+  looks: { kind: "labourer", variant: "base" },
   day: [
     { from: 6, at: "int_ald_tanner/counter", doing: "shop", wander: 0.8, acts: ["work", "talk"] },
     { from: 12, at: "int_ald_tanner/supper", doing: "home", wander: 0.5 },
@@ -30,9 +30,13 @@ export const drogo: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Skinning? Everyone brings me rags full of holes. Learn to do it right and I'll pay you right. Knife's there.", [
+        { skill: "skinning", ask: "Teach me skinning", price: 25, tool: { tool: "knife", item: "skinning_knife", with: 50, buy: "Buy a knife and learn skinning" }, done: "Peel, don't cut. A fist between hide and meat. No fat left on it, no holes in it, and roll it hair-in." },
+        { skill: "skinning", to: 14, from: 8, ask: "Teach me what you look for", price: 140, if: { opinion: 15 }, done: "Winter coat, no scars, no fat, cut square at the legs. Bring me that and I'll pay what a lord would. Few ever do." },
+      ]),
       cold: { say: "Get out. You smell worse than the pits." },
       first: { say: "Drogo. Tanner. Yes, it's the smell. No, you don't get used to it. I've been told I smell of it in my sleep. By nobody; I live alone. Got hides?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 4 }, goto: "hub" }] },
-      hub: { say: "Hides?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
+      hub: { say: "Hides?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Do you teach skinning?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
     },
   },
 };

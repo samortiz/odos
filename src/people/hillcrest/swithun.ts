@@ -1,6 +1,6 @@
 // Swithun, innkeeper of the Shepherd's Rest on Hillcrest square (int_hill_inn): the drovers'
 // inn at the end of the Hill Road. Leofric of the Ford House in Ashford is his cousin. Wife
-// Elfleda keeps the cooking fire, son Alric serves; lets the spare bed by the night.
+// Elfleda keeps the cooking fire, son Alric serves; rents out the spare bed.
 
 import type { PersonDef } from "../../talk";
 import { innNodes, innOptions, type InnTerms } from "../inn";
@@ -9,11 +9,11 @@ import { buys, DISH_IDS, SEA_FISH } from "../trade";
 const INN: InnTerms = {
   at: "bar", ale: 1, supper: 9, bed: 4,
   say: {
-    ale: [{ if: { talks: 4 }, text: "The usual for the usual. You're nearly a Hillcrest man now." }, "Downs ale, brewed with heather. Bitter as a drover's wife."],
+    ale: [{ if: { talks: 4 }, text: "The usual for the usual. You're nearly Hillcrest-born now." }, "Downs ale, brewed with heather. Bitter as a drover's wife."],
     supper: [{ if: { opinion: 30 }, text: "Mutton with barley and a slab of Merewyn's cheese. Elfleda's put extra on, she likes you." }, "Mutton stew. This is a sheep town; it's always mutton."],
-    bed: [{ if: { opinion: 40 }, text: "The bed by the window upstairs, and put your purse away." }, "Four coppers a night, the bed by the window upstairs. The drovers snore, but they leave at dawn."],
-    let: ["It's yours till morning. Up the stair in the corner, by the window."],
-    abed: ["By the window, up the stair. Paid till morning."],
+    bed: [{ if: { opinion: 40 }, text: "The bed by the window upstairs, and put your purse away." }, "Four coppers, and the bed by the window upstairs is yours whenever you're in Hillcrest. The drovers snore, but they leave at dawn."],
+    let: ["It's yours, any night you want it. Up the stair in the corner, by the window."],
+    abed: ["By the window, up the stair. Yours, paid for."],
   },
 };
 
@@ -21,7 +21,7 @@ export const swithun: PersonDef = {
   name: "Swithun",
   title: "innkeeper of the Shepherd's Rest",
   ties: [{ who: "elfleda", is: "wife" }, { who: "alric", is: "son" }, { who: "leofric", is: "cousin (keeps the Ford House, in Ashford)" }, { who: "ranulf", is: "friend" }],
-  looks: { kind: "farmer", variant: "sable_grey" },
+  looks: { kind: "townsman", variant: "murrey_grey" },
   day: [
     { from: 7, at: "int_hill_inn/bar", wander: 0.8, acts: ["work", "talk"] },
     { from: 23, at: "int_hill_inn_chambers/swithun_bed", sleep: true },

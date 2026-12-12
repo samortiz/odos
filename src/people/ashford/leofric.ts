@@ -1,7 +1,7 @@
 // Leofric, innkeeper of the Ford House on Ashford's square (int_ash_inn). Keeps the bar from
 // seven till near midnight, with a turn in the yard after his dinner to see the carts in. His
-// wife Edith keeps the cooking fire, their daughter Wenna serves. Lets the spare bed in the
-// chambers by the night (innOptions, innNodes in ../inn.ts). Knows everyone who crosses the
+// wife Edith keeps the cooking fire, their daughter Wenna serves. Rents out the spare bed in the
+// chambers (innOptions, innNodes in ../inn.ts). Knows everyone who crosses the
 // ford, and most of what they carried.
 
 import type { PersonDef } from "../../talk";
@@ -21,10 +21,10 @@ const INN: InnTerms = {
     ],
     bed: [
       { if: { opinion: 40 }, text: "For you, the bed by the window upstairs, and no charge. You've been good to this house." },
-      "Four coppers a night for the bed by the window upstairs. Clean straw, a blanket, and you're out by noon. The other beds are ours.",
+      "Four coppers, and the bed by the window upstairs is yours whenever you cross the ford. Clean straw, a blanket, and you're out by noon. The other beds are ours.",
     ],
-    let: ["It's yours till morning. Up the stair in the corner, the one by the window. We bar the door at midnight; knock loud."],
-    abed: ["The one by the window, up the stair. Paid till morning."],
+    let: ["It's yours, any night you're by. Up the stair in the corner, the one by the window. We bar the door at midnight; knock loud."],
+    abed: ["The one by the window, up the stair. Paid for, and kept for you."],
   },
 };
 
@@ -33,7 +33,7 @@ export const leofric: PersonDef = {
   title: "innkeeper of the Ford House",
   ties: [{ who: "edith", is: "wife" }, { who: "wenna", is: "daughter" }, { who: "ealdred", is: "friend, and the mayor" },
     { who: "maud", is: "a rival innkeeper, in Millbrook (friendly)" }, { who: "swithun", is: "cousin (keeps the Shepherd's Rest, in Hillcrest)" }],
-  looks: { kind: "farmer", variant: "sable_grey" },
+  looks: { kind: "townsman", variant: "sanguine_black" },
   day: [
     { from: 6, at: "int_ash_inn/bar", wander: 0.8, acts: ["work", "talk"] },
     { from: 13, at: "ashford/inn_yard", doing: "yard", wander: 2, acts: ["work"] },
@@ -87,8 +87,8 @@ export const leofric: PersonDef = {
       ...innNodes(INN),
       roads: {
         say: [
-          { if: { notWorld: "toll_road_clear" }, text: "The Old Road west through the Pines is bad: brigands, and the carts come in short. East, the Hill Road's quiet as far as the fen, then nobody knows. And nobody goes over the Pass to Aldermouth now, not without an escort and a priest." },
-          "Quieter on the Old Road since you dealt with those brigands. The Hill Road east's as it was. The Pass, over the mountains to Aldermouth, is still no road for anyone who wants to grow old.",
+          { if: { notWorld: "toll_road_clear" }, text: "The Old Road west through the Pines is bad: brigands, and the carts come in short. North, the Hill Road's quiet as far as the fen, then nobody knows. And nobody goes over the Pass to Aldermouth now, not without an escort and a priest." },
+          "Quieter on the Old Road since you dealt with those brigands. The Hill Road north's as it was. The Pass, over the mountains to Aldermouth, is still no road for anyone who wants to grow old.",
         ],
         options: [{ text: "The Pass?", goto: "pass" }, { text: "Something else.", goto: "hub" }],
       },

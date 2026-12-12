@@ -3,7 +3,7 @@
 // tells you what Osric likes (a meat pie after a day at the forge) and when he is in a good
 // mood (in the Arms, of an evening), and he knows the cave, from the Carter boy.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const kit: PersonDef = {
   name: "Kit",

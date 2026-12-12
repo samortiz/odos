@@ -7,7 +7,7 @@ export const ansel: PersonDef = {
   name: "Ansel",
   title: "miller",
   ties: [{ who: "cecilia", is: "wife" }, { who: "jordan", is: "son" }, { who: "walter", is: "sells him flour" }, { who: "aylmer", is: "grinds his corn" }],
-  looks: { kind: "farmer", variant: "grey_black" },
+  looks: { kind: "townsman", variant: "base" },
   day: [
     { from: 5, at: "int_ald_miller/home", doing: "milling", wander: 1.5, acts: ["work"] },
     { from: 12, at: "int_ald_miller/supper", doing: "home", wander: 0.5 },

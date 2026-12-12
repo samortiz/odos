@@ -359,6 +359,19 @@ export function checkDays(places: Record<string, MapPlaces>): string[] {
   return errs;
 }
 
+/** The outdoor map a map is in: itself, or for a room the one its building stands in, through as
+ *  many rooms as it takes (an upstairs, by the floor below). Null if there is no way out. */
+export function outdoorMap(places: Record<string, MapPlaces>, map: string): string | null {
+  const seen = new Set([map]);
+  // The set grows as it is walked: nearest rooms first.
+  for (const id of seen) {
+    if (!places[id]) continue;
+    if (!places[id].interior) return id;
+    for (const l of places[id].links) seen.add(l.to);
+  }
+  return null;
+}
+
 /** Where a stop is, in words for the almanac: "The forge, Millbrook", "The Millbrook Arms, by
  *  the fire", "Asleep, Osric's Cottage". */
 export function stopText(places: Record<string, MapPlaces>, stop: Stop): string {

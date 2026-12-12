@@ -19,7 +19,8 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
     wild's state), set aside whole while the player is indoors (`suspend`, `resume`).
   - `trades.ts` (`Game.trades`): the player's work: foraging, wood, butchery and skinning,
     fishing, and regrowth.
-  - `islandmap.ts` (`Game.islandMap`): the book's map of the island and travel from it.
+  - `islandmap.ts` (`Game.islandMap`): the book's map of the island and travel from it (by a Wand of Wayfaring, or always in development).
+  - `debug.ts` (development only, F8): the give window, any item or coin into the bag.
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
 - `animator.ts`: plays each sheet's own `state_machine` (events → states, one-shots → `next`).
@@ -90,14 +91,16 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `scatter.ts`: scatter rules, run by the map compiler.
 
 **UI**
-- `book.ts`/`.css`: the paused tabbed window (Map, Almanac, Bag, Quests, Party, Cooking) and
-  the corner icons that open it.
-- `panel.ts`/`.css`, `icons.ts`, `itemtext.ts`: the Bag and Party pages, item icons, and how an
+- `book.ts`/`.css`: the paused tabbed window (Person, Quests, Cooking, Party, Almanac, Map; Person
+  and Cooking with sub-tabs) and the corner icons that open it.
+- `panel.ts`/`.css`, `icons.ts`, `itemtext.ts`: the Bag (Person) and Party pages, item icons, and how an
   item is described (shared with the shop). An item's `icon` is only its picture (24 x 24 SVG
   in `icons.ts`, tinted per item); what kind of thing it is (meat, fish, hide, trophy, a forage
   kind) is its `sort`, read through `sortOf` in `rpg.ts`. Code never tests `icon` for a kind, so
-  a good can get its own picture (a fowl, a gem, a pelt) without leaving its group.
-- `hotbar.ts`/`.css`, `dialogue.ts`/`.css`, `shop.ts`/`.css`, `bank.ts` (styled in `shop.css`), `cooking.ts`/`.css`,
+  a good can get its own picture (a fowl, a gem, a pelt) without leaving its group. Fish are drawn by shape
+  (`fish_slim`, `fish_deep`, `fish_spiny`, `fish_whiskered`, `fish_pike`, `fish_spotted`, `fish_sail`,
+  `fish_barred`, `fish_plated`, `eel`, `flatfish`, or the plain `fish`), each with `sort: "fish"`.
+- `hotbar.ts`/`.css`, `dialogue.ts`/`.css`, `shop.ts`/`.css`, `cooking.ts`/`.css`,
   `almanac.ts`/`.css`.
 - `menu.ts`/`.css`: the Esc menu (save slots, load, new game, help). `CONTROLS` there is the
   one list of controls, also shown as the in-game help.
@@ -141,7 +144,7 @@ other `data/` files, so it loads before anything that reads it.
 - `potions.ts`: `POTION_BASES` and how each variant scales them. `potion_recipes.ts`: the
   recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
 - `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
-  `shops.ts`: `SHOP_KINDS`. `chests.ts`: `CHEST_CONTENTS`.
+  `shops.ts`: `SHOP_KINDS`. `chests.ts`: `CHEST_CONTENTS`. `calendar.ts`: `WEEKDAYS`.
 
 Not here: people and their shops and lines (`src/people/`, one file a person), maps
 (`maps/*.toml`), skills (`SKILLS` in `rpg.ts`, whose text is worked out from the rules there),
@@ -171,7 +174,8 @@ A kind's colour variants are recoloured once, in a worker, when its sheet is fir
 - `localStorage`: `odos.hero` (the character), `odos.chests` (chest contents by map and id,
   piles set down on each map, chests moved),
   `odos.people` (what people remember: opinions, flags, clock, journal, foraged plants, the
-  wild, horses), prop states per map, and save slots `odos.save.<n>` (a snapshot of
+  wild, horses), `odos.where` (the map and spot the player was last at, noted every few
+  seconds and as the page closes, so Continue carries on there), prop states per map, and save slots `odos.save.<n>` (a snapshot of
   all of it plus map and position). Loading or a new game replaces the game in progress and its
   autosave.
 - Positions in saved records (a save's position, piles, chests moved, horses) are world metres,

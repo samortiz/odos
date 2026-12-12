@@ -4,14 +4,14 @@
 // buys firewood, timber and yew. Knows a woodsman's brewing hints: brown roots for strength, bark for
 // a hard skin.
 
-import type { PersonDef } from "../talk";
-import { buys } from "./trade";
+import type { PersonDef } from "../../talk";
+import { buys } from "../trade";
 
 export const godric: PersonDef = {
   name: "Godric",
   title: "woodcutter",
   ties: [{ who: "osric", is: "brother" }, { who: "kit", is: "nephew" }, { who: "wybert", is: "a fellow woodsman (in Hillcrest)" }, { who: "osmund", is: "sells him timber (in Gullhaven)" }, { who: "cynric", is: "fells their cordwood (the charcoal burners)" }],
-  looks: { kind: "farmer", variant: "walnut" },
+  looks: { kind: "labourer", variant: "sable_fair" },
   day: [
     { from: 5, at: "vale_02/felling", wander: 1.5, acts: ["work"] },
     { from: 12, at: "int_godric/home", doing: "home", wander: 0.8 },

@@ -3,6 +3,7 @@
 // children stories, and by the Ford House fire telling everyone else.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const dunstan: PersonDef = {
   name: "Dunstan",
@@ -22,6 +23,9 @@ export const dunstan: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Take a blow? Ha! Sixty years of practice. Wystan in Millbrook will have told you the first of it. I'll tell you the rest, for the price of a jug.", [
+        { skill: "toughness", to: 7, ask: "Teach me", price: 35, done: "Roll with it. Let the shoulder go and the blow goes with it. Keep your chin in and your breath out, and get up. Always get up. Now go and get knocked down a few hundred times." },
+      ]),
       harrow_food: {
         say: "Woundwort pottage, three days, out of one pot: woundwort and whatever root we dug out of the bank. It stops a wound bleeding, woundwort. And after, back in the town, beef brewis: bread soaked in beef broth with the beef on top. I'd have died for that bowl. Very nearly did.",
         options: [{ text: "Teach me the pottage.", if: { opinion: 10, recipe: ["woundwort_pottage", false] }, do: { recipe: "woundwort_pottage" }, goto: "dunstan_taught" }, { text: "Teach me the brewis.", if: { opinion: 25, recipe: ["beef_brewis", false] }, do: { recipe: "beef_brewis" }, goto: "dunstan_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
@@ -37,7 +41,7 @@ export const dunstan: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "inn" }, text: "Leofric! The good stuff for my friend." }, "Well?"],
-        options: [{ text: "Tell me about the wars.", goto: "wars" }, { text: "Any advice for a fighter?", goto: "advice" }, { text: "Do you know Wystan of Millbrook?", goto: "wystan" }, { text: "What kept you fed at Harrow?", if: { opinion: 10 }, goto: "harrow_food" }, { text: "Farewell." }],
+        options: [{ text: "Tell me about the wars.", goto: "wars" }, { text: "Any advice for a fighter?", goto: "advice" }, { text: "Do you know Wystan of Millbrook?", goto: "wystan" }, { text: "What kept you fed at Harrow?", if: { opinion: 10 }, goto: "harrow_food" }, { text: "Teach me to take a blow.", if: { at: ["bench", "inn"] }, goto: "lessons" }, { text: "Farewell." }],
       },
       wars: {
         say: "We held the ford at Harrow for three days with forty men. The enemy had two hundred and a siege engine they couldn't get across the mud. I stood in the river up to my knees with Sigeric's sword and swung till I couldn't lift it. Sigeric says the sword saved me. Godwin says the mail. I say the mud.",

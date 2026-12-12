@@ -57,9 +57,13 @@ const STEER_DRIFT = 0.3;
 /** Water deeper than this, metres, is swum by a swimmer rather than waded. */
 const SWIM_DEPTH = 0.15;
 
-/** How fast the run carried into a swing fades (per second): from the explorer's armed run
- *  (about 4.5 m/s) a swing carries on about 0.75 m, most of it before the blade lands. */
+/** How fast the run carried into a swing fades (per second) once it is no longer asked to
+ *  move: from the explorer's armed run (about 4.5 m/s) it carries on about 0.75 m. */
 const SWING_CARRY_FADE = 6;
+
+/** A bite on the run (`runAt`): carried at this many times its running pace until the blow
+ *  lands, then at its running pace to the clip's end. */
+export const RUN_BITE_PACE = 1.5;
 
 /** An ailment in force: seconds left, its power (defs.ts, Ailment), who gave it (for credit
  *  when it kills), and the time to its next tick (poison, bleed). */
@@ -137,13 +141,17 @@ export class Character {
 
   /** Knockback velocity (m/s), decays quickly. */
   private push: Vec2 = { x: 0, y: 0 };
-  /** The share of its running speed (along the aim) it carries into a swing, which then
-   *  fades (SWING_CARRY_FADE): 0 stops it dead. The game sets it for the player. */
+  /** The share of its speed it carries into a swing (and the draw before it): kept up, the
+   *  way it is asked to go, for as long as it is asked to move, so a swing never slows a run;
+   *  else along the aim and fading (SWING_CARRY_FADE). 0 stops it dead. The game sets it for
+   *  the player. */
   momentum = 0;
-  /** Its own stride last frame (m/s), without knockback. */
+  /** Its own stride or slide last frame (m/s), without knockback. */
   private vel: Vec2 = { x: 0, y: 0 };
   /** The way and speed a swing carries it on (momentum), m/s. */
   private carry: Vec2 = { x: 0, y: 0 };
+  /** The speed it keeps up through a swing while asked to move, m/s on open ground. */
+  private onward = 0;
   private wasSwinging = false;
   private pendingAttack = false;
   /** Asked before an attack starts: false refuses it (the player's bow with no arrows). */
@@ -152,6 +160,8 @@ export class Character {
   invuln = 0;
   /** Seconds until the next attack may start (AI pacing). */
   cooldown = 0;
+  /** Seconds until a weapon that looses at once (AttackDef.atOnce) may loose again. */
+  private reload = 0;
   /** Ailments in force (defs.ts, Ailment), each with its time left. */
   ailments: Partial<Record<Ailment, Affliction>> = {};
   /** Seconds since this character last dealt or took damage. */
@@ -177,6 +187,8 @@ export class Character {
   /** A leap's length still to cover in the air, metres, and its whole length (AttackDef.leap). */
   private leapLeft = 0;
   private leapAll = 0;
+  /** A bite on the run (`runAt`): whom it springs at. */
+  private runBite: Character | null = null;
   /** Its charge, while it is charging. */
   charging: Charging | null = null;
   /** The spell it is casting (MonsterSpell) and on whom, until the cast's hit frame. */
@@ -268,7 +280,13 @@ export class Character {
   }
 
   get isAttacking(): boolean {
-    return this.anim.is(this.attack.state);
+    return this.anim.is(this.attack.state) || this.runAttacking;
+  }
+
+  /** Attacking on the run: a sheet's `run_attack` (an archer loosing as it runs), which the
+   *  run state goes to on `attack`. The body keeps running along its aim meanwhile. */
+  get runAttacking(): boolean {
+    return this.anim.state === `run_${this.attack.state}`;
   }
 
   /** In the swim state (a swimmer in deep water). */
@@ -296,8 +314,8 @@ export class Character {
     return f ? f.air.includes(this.anim.state) : AIRBORNE.has(this.anim.state);
   }
 
-  /** Up out of reach of blades: a bird in the air (out of reach of everything), or a flying
-   *  monster in one of its high states, where arrows and spells still reach it. */
+  /** Up out of reach of blades: a bird in the air, or a flying monster in one of its high
+   *  states. Arrows and spells still reach it (a bird only if aimed at it). */
   get high(): boolean {
     if (!this.alive) return false;
     const f = this.def.flyer;
@@ -325,10 +343,12 @@ export class Character {
    */
   tryAttack(dir?: Vec2): boolean {
     if (!this.alive || this.mount || this.stunned) return false;
+    if (this.attack.atOnce && this.reload > 0) return false;
     if (this.mayAttack && !this.mayAttack()) return false;
     if (this.anim.accepts("attack")) {
       if (dir) this.face(dir);
-      this.anim.send("attack");
+      if (this.attack.atOnce) this.loose();
+      else this.anim.send("attack");
       this.pendingAttack = false;
       return true;
     }
@@ -341,7 +361,45 @@ export class Character {
       this.sinceCombat = 0;
       return true;
     }
+    // Asked while a weapon that looses at once is still being drawn: it shoots when it is out.
+    if (this.attack.atOnce && this.anim.state === "draw" && !this.pendingAttack) {
+      if (dir) this.face(dir);
+      this.pendingAttack = true;
+      this.sinceCombat = 0;
+      return true;
+    }
     return false;
+  }
+
+  /** Looses at once (AttackDef.atOnce), the weapon being in hand: the arrow or bolt goes on
+   *  this very update, and the clip plays on from its release. The next waits as long as a
+   *  whole clip. */
+  private loose(): void {
+    this.anim.setAt(this.attack.state, this.attack.hitFrame);
+    this.reload = this.anim.duration();
+  }
+
+  /** Its attack just started out of a run: it springs on at `at` along its aim (up to `far`
+   *  metres) until the blow lands, stopping once in reach, so a bite catches a foe who runs.
+   *  Its aim is fixed, so a foe who steps aside is still missed. */
+  runAt(at: Character): void {
+    this.runBite = at;
+  }
+
+  /** How fast it moves just now, m/s. */
+  get speed(): number {
+    return Math.hypot(this.vel.x, this.vel.y);
+  }
+
+  /** Its velocity just now, m/s. */
+  get velocity(): Vec2 {
+    return { ...this.vel };
+  }
+
+  /** Its running pace on ground of `ground` (world.groundSpeed), m/s. */
+  runPace(ground = 1): number {
+    const speeds = this.anim.sheet.meta.move_speed_world_units_per_s;
+    return (speeds.run ?? speeds.walk ?? 1) * (this.def.animSpeed.run ?? 1) * ground * this.pace;
   }
 
   /** Starts its second attack (defs.ts, AltAttack) if the current state allows it. A leap
@@ -449,6 +507,7 @@ export class Character {
     this.invuln = Math.max(0, this.invuln - dt);
     this.blink = Math.max(0, this.blink - dt);
     this.cooldown = Math.max(0, this.cooldown - dt);
+    this.reload = Math.max(0, this.reload - dt);
     this.sinceCombat += dt;
     if (!this.alive) this.deadTime += dt;
     this.age += dt;
@@ -463,7 +522,8 @@ export class Character {
     if (this.charging && (this.stunned || this.rooted > 0 || !this.alive || this.anim.state !== "charge")) this.endCharge();
 
     if (this.pendingAttack && !this.stunned && this.anim.accepts("attack")) {
-      this.anim.send("attack");
+      if (this.attack.atOnce) this.loose();
+      else this.anim.send("attack");
       this.pendingAttack = false;
     }
 
@@ -522,6 +582,13 @@ export class Character {
       m.horse.facing = m.rider.facing = this.anim.facing;
       m.horse.update(dt);
       m.rider.frame = m.horse.frame % m.rider.anim.frames.length;
+    } else if (this.alive && this.runAttacking) {
+      // Shooting on the run: carried on along its aim at its running pace (the clip's legs
+      // keep the stride).
+      const speeds = this.anim.sheet.meta.move_speed_world_units_per_s;
+      const speed = (speeds.run ?? 0) * (this.def.animSpeed.run ?? 1) * world.groundSpeed(this.pos) * this.pace;
+      dx = this.aimDir.x * speed * dt;
+      dy = this.aimDir.y * speed * dt;
     } else if (this.canMove) {
       if (moving) {
         const mode = this.swimming ? "swim"
@@ -563,21 +630,31 @@ export class Character {
       dy = this.moveDir.y * speed * dt;
     }
 
-    // Swinging out of a run, it is carried on into the blow along its aim (momentum).
-    const swinging = this.isAttacking;
+    // Swinging out of a run, it is carried on through the blow (momentum).
+    const swinging = this.isAttacking || this.pendingAttack;
     if (swinging && !this.wasSwinging && this.momentum > 0) {
       const along = Math.max(0, this.vel.x * this.aimDir.x + this.vel.y * this.aimDir.y) * this.momentum;
       this.carry = { x: this.aimDir.x * along, y: this.aimDir.y * along };
-    } else if (!swinging) this.carry = { x: 0, y: 0 };
+      this.onward = (this.speed * this.momentum) / Math.max(0.1, world.groundSpeed(this.pos));
+    } else if (!swinging || this.rooted > 0) {
+      this.carry = { x: 0, y: 0 };
+      this.onward = 0;
+    }
     this.wasSwinging = swinging;
-    if (dt > 0) this.vel = { x: dx / dt, y: dy / dt };
-    if (this.carry.x !== 0 || this.carry.y !== 0) {
+    if (this.onward > 0 && moving) {
+      // Still asked to move: on at full speed, the way it is asked to go.
+      const speed = this.onward * world.groundSpeed(this.pos);
+      this.carry = { x: this.moveDir.x * speed, y: this.moveDir.y * speed };
+      dx += this.carry.x * dt;
+      dy += this.carry.y * dt;
+    } else if (this.carry.x !== 0 || this.carry.y !== 0) {
       dx += this.carry.x * dt;
       dy += this.carry.y * dt;
       const fade = Math.exp(-SWING_CARRY_FADE * dt);
       this.carry.x *= fade;
       this.carry.y *= fade;
     }
+    if (dt > 0) this.vel = { x: dx / dt, y: dy / dt };
 
     if (this.def.sprint && !this.running) this.runTime = Math.max(0, this.runTime - dt);
     // A leap: carried along its aim while in the air (AttackDef.leap).
@@ -587,6 +664,20 @@ export class Character {
       if (t >= leap.air[0]) {
         const step = Math.min(this.leapLeft, (this.leapAll * dt) / ((leap.air[1] - leap.air[0]) * this.anim.duration()));
         this.leapLeft -= step;
+        dx += this.aimDir.x * step;
+        dy += this.aimDir.y * step;
+      }
+    }
+    // A bite on the run (runAt): on along its aim while it bites, faster until the blow lands
+    // and at a run after it, never closer than the bite's reach.
+    const rb = this.runBite;
+    if (rb && (!this.alive || !this.isAttacking)) this.runBite = null;
+    else if (rb) {
+      const ahead = (rb.pos.x - this.pos.x) * this.aimDir.x + (rb.pos.y - this.pos.y) * this.aimDir.y;
+      const gap = ahead - (this.attack.range * 0.5 + this.radius + rb.radius);
+      const burst = this.anim.frame < this.attack.hitFrame ? RUN_BITE_PACE : 1;
+      const step = Math.min(gap, this.runPace(world.groundSpeed(this.pos)) * burst * dt);
+      if (step > 0) {
         dx += this.aimDir.x * step;
         dy += this.aimDir.y * step;
       }
@@ -617,6 +708,8 @@ export class Character {
     }
     if (wasAttacking && !this.isAttacking) {
       this.cooldown = this.attack.cooldown;
+      // Carried through the blow, it is back in its stride at once, with no pause on guard.
+      if (this.onward > 0 && moving) this.anim.send(this.wantRun ? "run" : "walk");
       if (this.usingAlt) {
         this.attack = this.def.attack;
         this.usingAlt = false;

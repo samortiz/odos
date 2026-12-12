@@ -7,7 +7,7 @@ export const margery: PersonDef = {
   name: "Margery",
   title: "washerwoman",
   ties: [{ who: "mariot", is: "friend" }, { who: "isabel", is: "washes for her" }],
-  looks: { kind: "goodwife", variant: "grey_black" },
+  looks: { kind: "market_woman", variant: "murrey_cream" },
   day: [
     { from: 6, at: "aldermouth/wash", doing: "washing", wander: 2, acts: ["work", "talk"] },
     { from: 12, at: "int_ald_margery/home", doing: "home", wander: 0.5 },

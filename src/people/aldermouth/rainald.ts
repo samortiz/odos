@@ -6,7 +6,7 @@ export const rainald: PersonDef = {
   name: "Rainald",
   title: "tailor",
   ties: [{ who: "amice", is: "wife" }],
-  looks: { kind: "farmer", variant: "tawny_dark" },
+  looks: { kind: "townsman", variant: "sky_chestnut" },
   day: [
     { from: 7, at: "int_ald_clothier/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 12, at: "int_ald_clothier/supper", doing: "home", wander: 0.5 },

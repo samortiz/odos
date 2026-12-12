@@ -183,7 +183,7 @@ facing = "sw"
 variant = 1
 door = { to = "int_edwin" }
 
-[[spot]]                        # Edwin's place at the shore end of the dock (src/people/edwin.ts)
+[[spot]]                        # Edwin's place at the shore end of the dock (src/people/millbrook/edwin.ts)
 name = "dock"
 at = [72.5, 116]
 label = "the dock on Millbrook Lake"

@@ -6,7 +6,7 @@
 // walks off if he goes unpaid. Leave owing him and he will want his money before he signs on
 // again. Joins for no quest in particular: for pay.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 /** His wage, in copper a day (party.ts, DAY): paid a day in advance to hire him. */
 const WAGE = 12;

@@ -3,6 +3,7 @@
 // "crown_bandits", the hardest in Hillcrest).
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const edric: PersonDef = {
   name: "Edric",
@@ -21,6 +22,9 @@ export const edric: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Harden you? I've hardened every lad who stood the north gate. Few of them left. ...Aye, I'll drill you, if you'll take it.", [
+        { skill: "toughness", to: 9, from: 3, ask: "Drill me", price: 50, done: "Again. Again. Up. Again. ...Good. You'll ache tomorrow and be harder the day after. That's the watch." },
+      ]),
       cold: { say: "You're on my watch list. Move on." },
       first: { say: "Halt. Edric, captain of the Hillcrest watch. Such as it is: me and Lambert, since the Crown bandits killed Aelric and Tom on the North Road. State your business.", options: [{ text: "The Crown bandits?", goto: "bandits" }, { text: "Just passing through.", do: { opinion: 2 }, goto: "hub" }] },
       hub: {
@@ -29,7 +33,7 @@ export const edric: PersonDef = {
           { text: "The Crown bandits?", if: { noQuest: "crown_bandits" }, goto: "bandits" },
           { text: "Their crossbowmen are dead.", if: { quest: ["crown_bandits", "kill"], questReady: "crown_bandits" }, goto: "bandits_done" },
           { text: "About the bandits...", if: { quest: ["crown_bandits", "kill"] }, goto: "bandits_remind" },
-          { text: "Farewell." },
+          { text: "Could you harden me up?", if: { at: "watch" }, goto: "lessons" }, { text: "Farewell." },
         ],
       },
       bandits: {

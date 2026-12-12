@@ -29,10 +29,6 @@ brow = "hair"
 fangs = false
 
 [[parts]]
-type = "short_hair"
-material = "hair"
-
-[[parts]]
 type = "beard"
 material = "hair"
 length = 0.5
@@ -103,6 +99,14 @@ locket = "brass"
 # (chr_001_explorer__<name>.png), which the game draws over the base sheet when the matching
 # item is worn. Layers use the materials above; the game recolours a layer for items that
 # share its shape (a steel or a bronze kettle hat).
+
+# The hair: a layer so headgear sits on a bare head with no hair poking through (the game
+# draws it unless a head item with a layer is worn, and recolours it with the hero's hair).
+[[layers]]
+name = "hair"
+[[layers.parts]]
+type = "short_hair"
+material = "hair"
 
 [[layers]]
 name = "coif"            # a mail coif; the game recolours it for a leather one

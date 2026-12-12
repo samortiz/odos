@@ -7,26 +7,25 @@ import "./menu.css";
 /** Every control, for the menu's help page and the in-game help box. */
 export const CONTROLS: [keys: string, action: string][] = [
   ["WASD / arrows", "move (Shift: walk)"],
-  ["Left click", "move, or attack an enemy (hold to repeat); talk to someone; open a gate or a chest; sleep in a bed (from 19:00)"],
-  ["Right click", "go there and swing; attack anything, animals too (a bow, or a charged staff or wand, shoots from where you stand)"],
+  ["Left click", "move, or attack an enemy (hold to repeat); talk to someone; open a gate or a chest; sleep in a bed (from 19:00); with a bow, or a charged staff or wand, shoot a bird on the wing"],
+  ["Right click", "swing toward the mouse pointer, at anything, animals too (hold to repeat); a bow, or a charged staff or wand, shoots at it, or at a creature in the air if you point at the creature itself. It never sets you moving, and a swing on the run doesn't slow you"],
   ["Space / J", "swing, aimed at the nearest enemy (a bow, or a charged staff or wand, shoots at the mouse pointer)"],
   ["F / Tab", "draw or sheathe your weapon"],
-  ["Q", "take up the next weapon or tool in your bag (or click the hand, left of the hotbar, to choose)"],
+  ["Q", "take up the next weapon or tool in your Equip squares, under your gear (or click the hand, left of the hotbar, to choose)"],
+  ["Click arrows", "left of the hotbar, with a bow in hand: choose which of your equipped arrows to shoot (equip them in Arrows, under your gear)"],
   ["X", "get down from a horse (click a riding horse to get on, once you can ride)"],
   ["C", "sneak: noticed from half as far (running: half again as far)"],
   ["Left click", "with a trade and its tool: fish deep water, cut a tree, butcher or skin a carcass"],
   ["Wheel, + / −", "zoom"],
-  ["E, I / B", "the book at your bag: gear, attack and defence, bag and purse (a chest or a companion's kit opens beside it)"],
-  ["M", "the book at the map: where you are (indoors: the way you came in), where quests lead; click a place to travel; wheel or + / − to zoom (more names show), drag to look about"],
-  ["L", "the book at the almanac: the people, wildlife, plants, fish, items, skills, spells and recipes you know of"],
-  ["P", "the book at your party: who travels with you, and what they want"],
-  ["K", "the book at cooking: cook dishes and brew potions from what you carry"],
-  ["Q / E", "in the book: the tab before or after (its own key, or Esc, closes it; the game waits while it is open)"],
+  ["E", "the book at Person: your gear, bag and purse (a chest or a companion's kit opens beside it), skills and spells"],
+  ["M", "the book at the map: where you are (indoors: the way you came in), where quests lead; with a Wand of Wayfaring used, click a place to travel; wheel or + / − to zoom (more names show), drag to look about"],
+  ["Book tabs", "click the corner icons or the book's tabs for the almanac, quests, party and cooking; the open tab's key, or Esc, closes the book (the game waits while it is open); ↑ / ↓ go up and down an almanac list"],
   ["H", "show or hide this help on screen"],
   ["G", "debug overlay"],
   ...(import.meta.env.DEV ? [["F9", "development: fill the almanac with everything (reveal.ts)"] as [string, string]] : []),
+  ...(import.meta.env.DEV ? [["F8", "development: give yourself any item, gear or coin (debug.ts)"] as [string, string]] : []),
   ["1 – 8", "use that hotbar square: eat, drink, or cast (a spell with a target flies at the mouse pointer); in a conversation, 1 – 9 answer"],
-  ["Click a spell", "on the hotbar: then click its target (right click or Esc: put it away)"],
+  ["Click a spell", "on the hotbar: then click targets, as often as you like (the spell again, Esc or right click: put it away)"],
   ["Esc", "this menu; closes the book, or ends a conversation, first"],
 ];
 
@@ -112,7 +111,7 @@ export class Menu {
 
   private go(page: Page): void {
     this.page = page;
-    this.root.innerHTML = `<div class="box">${this.html()}</div>`;
+    this.root.innerHTML = `<div class="box${page === "help" ? " wide" : ""}">${this.html()}</div>`;
     const field = this.root.querySelector<HTMLInputElement>("input");
     if (field) {
       field.focus();
@@ -152,7 +151,7 @@ export class Menu {
       case "main":
         if (this.start) {
           const back = this.start.returning;
-          return `<h1>Odos</h1><div class="tag">an island of the old kingdoms</div>
+          return `<h1>Odos</h1><div class="tag">Not all who wander are lost</div>
           <div class="btn primary" data-act="resume">${back ? "Continue" : "Play"}</div>
           <div class="btn" data-act="page" data-slot="load">Load game</div>
           ${back ? `<div class="btn" data-act="page" data-slot="new">New game</div>` : ""}
@@ -200,9 +199,9 @@ export class Menu {
           <div class="btn danger" data-act="new">Start a new game</div>${back}`;
       case "help":
         return `<h2>Help</h2>
-          <table>${CONTROLS.map(([k, a]) => `<tr><th>${k}</th><td>${a}</td></tr>`).join("")}</table>
+          <div class="keys">${CONTROLS.map(([k, a]) => `<div class="key"><b>${k}</b><span>${a}</span></div>`).join("")}</div>
           <p class="small">Walk off a map where a road leaves it to go on; walk into a glowing doorway
-          to go inside. Monsters drop coins and gear. Gear in the bag (I) is worn with a click;
+          to go inside. Monsters drop coins and gear. Gear in the bag (E) is worn with a click;
           a chest opens in the book, beside the bag.</p>${back}`;
     }
   }

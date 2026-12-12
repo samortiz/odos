@@ -11,6 +11,8 @@
  * sprite alike; the pools show the sprites' own colours again near a light.
  */
 
+import { WEEKDAYS } from "./data/calendar";
+
 /** Seconds of play in one day (24 game hours): 25 s an hour. */
 export const DAY_SECONDS = 600;
 /** The hour a new game starts at. */
@@ -61,6 +63,17 @@ export function dayOf(clock: number): number {
   return Math.floor(clock / 24) + 1;
 }
 
+/** The day of the week at a clock reading (data/calendar.ts): day 1 is the first. */
+export function weekdayOf(clock: number): { name: string; short: string } {
+  const n = WEEKDAYS.length;
+  return WEEKDAYS[(((dayOf(clock) - 1) % n) + n) % n];
+}
+
+/** "Tuesday, day 3": the weekday and the day number. */
+export function dateText(clock: number): string {
+  return `${weekdayOf(clock).name}, day ${dayOf(clock)}`;
+}
+
 /** The sky's colour at an hour. */
 export function sky(hour: number): Rgb {
   for (let i = 1; i < SKY.length; i++) {
@@ -100,14 +113,23 @@ export function wakeClock(clock: number): number {
   return clock < today ? today : today + 24;
 }
 
-/** "Day 3 · 21:45", minutes to the quarter hour (they would race otherwise: a game minute
- *  is under half a second). */
-export function clockText(clock: number): string {
-  const h = hourOf(clock);
-  const quarters = Math.floor(h * 4);
+/** "21:45", minutes to the quarter hour (they would race otherwise: a game minute is under
+ *  half a second). */
+export function timeText(clock: number): string {
+  const quarters = Math.floor(hourOf(clock) * 4);
   const hh = Math.floor(quarters / 4);
   const mm = (quarters % 4) * 15;
-  return `Day ${dayOf(clock)} · ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+/** "Tuesday, day 3 · 21:45": the whole date and time. */
+export function clockText(clock: number): string {
+  return `${dateText(clock)} · ${timeText(clock)}`;
+}
+
+/** "Tue · 21:45": short, for the HUD. */
+export function hudClockText(clock: number): string {
+  return `${weekdayOf(clock).short} · ${timeText(clock)}`;
 }
 
 /** A light in the world, on the canvas: centre, radius in canvas pixels, colour and

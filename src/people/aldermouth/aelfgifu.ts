@@ -29,7 +29,7 @@ export const aelfgifu: PersonDef = {
       { item: "hazel_wand" }, { item: "willow_wand" }, { item: "rowan_wand" }, { item: "blackthorn_wand" }, { item: "holly_wand" },
       { item: "wand_of_searing" }, { item: "wand_of_volleys" }, { item: "staff_of_frost" }, { item: "mages_robe" },
       { item: "scholars_cap" }, { item: "ring_of_the_wellspring" }, { item: "ring_of_depths" }, { item: "ember_ring" },
-      { item: "rime_ring" }, { item: "ring_of_the_lodestone" }, { item: "wand_of_fire", opinion: 15 },
+      { item: "rime_ring" }, { item: "ring_of_the_lodestone" }, { item: "wand_of_fire", opinion: 15 }, { item: "wand_of_wayfaring" },
       { item: "wand_of_lightning", opinion: 20 }, { item: "amulet_of_the_mind", opinion: 20 }, { item: "summoners_chain", opinion: 20 },
       { item: "wand_of_ice", opinion: 25 }, { item: "staff_of_storms", opinion: 25 }, { item: "storm_amulet", opinion: 25 },
       { item: "ring_of_quickness", opinion: 25 }, { item: "magisters_staff", opinion: 30 }, { item: "witchs_eye", opinion: 30 },

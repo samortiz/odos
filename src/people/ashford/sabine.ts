@@ -7,7 +7,7 @@ export const sabine: PersonDef = {
   name: "Sabine",
   title: "the mason's wife",
   ties: [{ who: "brand", is: "husband" }, { who: "elinor", is: "daughter" }, { who: "elgiva", is: "mother (the beekeeper, in Hillcrest)" }],
-  looks: { kind: "goodwife", variant: "green_black" },
+  looks: { kind: "market_woman", variant: "green_russet" },
   day: [
     { from: 6, at: "int_ash_mason/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 9, at: "ashford/market_d", doing: "market", wander: 3, acts: ["talk"] },

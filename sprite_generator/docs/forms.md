@@ -18,7 +18,7 @@ Motions are generated, not retargeted. An animation set for a quadruped uses
 | `idle` | Breathing, a slow look around, a lazy tail |
 | `walk` | Four-beat walk, paws locked to the ground |
 | `trot` | Two-beat diagonal trot, paws locked to the ground |
-| `gallop` | Bounding gallop: both hind paws push off together, both fore paws land together, paws locked. A body with `gallop = "rotary"` (the riding horse) gallops as a horse does instead: four beats, one moment of flight a stride (at phase 0.5, where the rider sheet's `bob` peaks), the back nearly level, so a rider sits it |
+| `gallop` | Bounding gallop: both hind paws push off together, both fore paws land together, paws locked. A body with `gallop = "rotary"` (the riding horse) gallops as a horse does instead: four beats, one moment of flight a stride (at phase 0.5, where the rider sheet's `bob` peaks), the back nearly level, so a rider sits it; the body runs lower and each paw is down for less of the stride, so the straight legs reach far out fore and aft (about 2.7 m a stride; the rider's `ride_run` seat is set 0.08 m lower to match) |
 | `bound` | A hare's leaping run: a long, high flight after each hind push, landing on the fore paws; the body only lifts while every paw is off the ground, so the stride is not shortened |
 | `hop` | A hare's walk: the same leap, small and slow |
 | `spring` | A deer's bounding run: the same leap, long and low, with the body crouched a little so the long legs can reach fore and aft |
@@ -227,7 +227,7 @@ Its motions, all `mode = "procedural"`; the `spider` set in `render.toml` uses t
 
 Motions are tuned on the giant spider and scale with the body as the quadrupeds' do:
 distances by its femur plus tibia relative to the giant spider's, periods by the square root,
-or `motion_scale` in `bodies.toml`. `cave_spider` is half its size and `brood_mother` half as
+or `motion_scale` in `bodies.toml`. `cave_spider` is half its size, `hunting_spider` seven tenths, and `brood_mother` half as
 big again (in a 192px frame).
 
 Arachnid parts:

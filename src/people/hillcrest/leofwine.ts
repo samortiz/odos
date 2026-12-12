@@ -7,7 +7,7 @@ export const leofwine: PersonDef = {
   name: "Leofwine",
   title: "shepherd",
   ties: [{ who: "gunhild", is: "wife" }, { who: "ivo", is: "son" }, { who: "wulfrun", is: "sells her his fleece" }],
-  looks: { kind: "farmer", variant: "grey_black" },
+  looks: { kind: "labourer", variant: "weld_brown" },
   day: [
     { from: 5, at: "hillcrest/downs", doing: "flock", wander: 6, acts: ["work"] },
     { from: 18, at: "int_hill_inn/bar_b", doing: "inn", sit: true, acts: ["talk"] },
@@ -31,7 +31,7 @@ export const leofwine: PersonDef = {
       },
       hobs: {
         say: "Hobgoblins. Out on the north downs, at night. They don't eat them, mostly; they kill them for sport. It's hard country, far out on the downs, and they wear mail. Kill three and maybe they'll keep to their hills.",
-        options: [{ text: "I'll go west.", do: { quest: ["downs_hobgoblins", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
+        options: [{ text: "I'll go after them.", do: { quest: ["downs_hobgoblins", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
       hobs_remind: { say: "The north downs, far out. Three of them.", options: [{ text: "Something else.", goto: "hub" }] },
       hobs_done: {

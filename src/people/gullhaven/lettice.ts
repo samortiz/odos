@@ -7,7 +7,7 @@ export const lettice: PersonDef = {
   name: "Lettice",
   title: "the chandler's wife",
   ties: [{ who: "godfrey", is: "husband" }, { who: "matilda", is: "friend" }],
-  looks: { kind: "goodwife", variant: "green_black" },
+  looks: { kind: "market_woman", variant: "murrey_cream" },
   day: [
     { from: 7, at: "int_gull_chandler/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 10, at: "gullhaven/market", doing: "square", wander: 3, acts: ["talk"] },

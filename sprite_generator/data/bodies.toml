@@ -925,6 +925,22 @@ leg_radius = 0.019
 foot_reach = 0.3
 camera_target_z = 0.25
 
+# A hunting spider: between the cave spider and the giant spider, about seven tenths of a
+# giant's size, the size of a hound. A cave's swarm of cave spiders sometimes has one with them.
+[bodies.hunting_spider]
+form = "arachnid"
+body_height = 0.224
+thorax_radius = 0.12
+abdomen_radius = 0.18
+leg_drop = 0.021
+femur = 0.25
+tibia = 0.29
+tarsus = 0.085
+outer_leg_scale = 1.12
+leg_radius = 0.023
+foot_reach = 0.42
+camera_target_z = 0.3
+
 # The brood mother: an old spider grown huge in the deep places, half again the giant
 # spider's size with a swollen abdomen, in a 192px frame (3.5 m across).
 [bodies.brood_mother]

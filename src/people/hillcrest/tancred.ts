@@ -42,7 +42,7 @@ export const tancred: PersonDef = {
         say: [{ if: { opinion: 40 }, text: "...You again. Good." }, "Well?"],
         options: [{ text: "Show me your armour. (Trade)", shop: true }, { text: "What about Godwin of Ashford?", goto: "godwin" }, { text: "Farewell." }],
       },
-      godwin: { say: "Godwin rivets like a woman sews: neat, and it comes apart. Osric taught us both. Osric was disappointed in both. I made a breastplate that stopped a crossbow bolt at ten paces. Godwin made a hauberk. That's all.", options: [{ text: "Something else.", goto: "hub" }] },
+      godwin: { say: "Godwin rivets like a tailor sews: neat, and it comes apart. Osric taught us both. Osric was disappointed in both. I made a breastplate that stopped a crossbow bolt at ten paces. Godwin made a hauberk. That's all.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

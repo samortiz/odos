@@ -7,7 +7,7 @@ export const aldith: PersonDef = {
   name: "Aldith",
   title: "the mayor's wife",
   ties: [{ who: "ealdred", is: "husband" }, { who: "hilda", is: "friend (they spin together of a winter)" }, { who: "juliana", is: "friend" }],
-  looks: { kind: "goodwife", variant: "woad_white" },
+  looks: { kind: "market_woman", variant: "grey_green" },
   day: [
     { from: 6, at: "int_ash_mayor/hearth", doing: "home", wander: 1 },
     { from: 9, at: "ashford/market_b", doing: "market", wander: 3, acts: ["talk"] },

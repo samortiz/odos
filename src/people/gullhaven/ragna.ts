@@ -1,6 +1,6 @@
 // Ragna, alewife of the Gull, Gullhaven's tavern on the harbour (int_gull_tavern). A widow, with
 // her son Haldor. Edwin the old fisherman of Ashford Vale is her brother, so Maud of Millbrook is
-// her niece. Lets the spare bed by the night (innOptions in ../inn.ts).
+// her niece. Rents out the spare bed (innOptions in ../inn.ts).
 
 import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
@@ -12,9 +12,9 @@ const INN: InnTerms = {
   say: {
     ale: [{ if: { talks: 4 }, text: "Same as last time. You're getting a taste for it." }, "Gull ale. It's brown and it's wet; the fishermen don't ask for more."],
     supper: [{ if: { opinion: 30 }, text: "Fish stew, and the good bread, and a bit of Hugh's smoked eel on the side. Eat." }, "Fish stew. It's always fish stew. Sit by the fire."],
-    bed: [{ if: { opinion: 40 }, text: "The bed under the far wall, and no charge to you. Haldor snores; you'll live." }, "Three coppers for the bed under the far wall. Clean, dry, and the gulls'll wake you at dawn whether you like it or not."],
-    let: ["It's yours till morning. The far wall, under the window. Mind the step."],
-    abed: ["The far wall. Paid till morning."],
+    bed: [{ if: { opinion: 40 }, text: "The bed under the far wall, and no charge to you. Haldor snores; you'll live." }, "Three coppers and the bed under the far wall is yours, any night you're in Gullhaven. Clean, dry, and the gulls'll wake you at dawn whether you like it or not."],
+    let: ["It's yours, whenever you're by. The far wall, under the window. Mind the step."],
+    abed: ["The far wall. Paid for, and kept for you."],
   },
 };
 
@@ -22,7 +22,7 @@ export const ragna: PersonDef = {
   name: "Ragna",
   title: "alewife of the Gull",
   ties: [{ who: "haldor", is: "son" }, { who: "edwin", is: "brother (the old fisherman, in Ashford Vale)" }, { who: "maud", is: "niece (in Millbrook)" }, { who: "bryce", is: "friend" }],
-  looks: { kind: "goodwife", variant: "green" },
+  looks: { kind: "market_woman", variant: "sky_madder" },
   day: [
     { from: 7, at: "int_gull_tavern/bar", wander: 0.8, acts: ["work", "talk"] },
     { from: 23, at: "int_gull_tavern/ragna_bed", sleep: true },

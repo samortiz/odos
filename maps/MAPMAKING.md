@@ -340,8 +340,8 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
 (str_039) stand by the harbour.
 - **Lone dwellings** stand by a road or path out in the country, each with an `id`, a door and its
   own interior (`int_<id>`): the player's own cottage on the shore of Grey Lake (`vale_01`, `player_home`,
-  str_001, once Thurkil the fisher's; the game starts at its door: a bed nobody owns and two empty
-  chests), the charcoal hut
+  str_001, once Thurkil the fisher's; the game starts at its door: a bed nobody owns and two
+  chests, the one by the bed holding Thurkil's receipts, `CHEST_CONTENTS` in `src/data/chests.ts`), the charcoal hut
   (`vale_02`, str_012), the Holly Bush wayside inn (`hollin_wood`, str_024, on the Hill Road),
   the hermit's cell and Saint Brannoc's well (`gull_point`), the swineherd's cottage
   (`saltwood`). Keep them clear of creature lairs: check the overview for spawns nearby.
@@ -519,7 +519,8 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   fight first). Millbrook's midden rats are out only at night.
 - A spawn with `after = "<world flag>"` is not there until the flag is set (a quest's end sets
   one): the rats and bats move into the cave under the Greyfells only once its spiders are
-  cleared (`cave_cleared`), so a new character's first fight is the four spiders alone, spread about the chamber.
+  cleared (`cave_cleared`), so a new character's first fight is the four cave spiders spread about
+  the chamber, with a hunting spider (bigger, `hunting_spider`) at the back by the old camp.
 - Monsters keep off roads (unless they waylay them), 30 m from the start and 35 m from
   buildings; the tool sees to it.
 - **The clearing at the top of the Pass** (`greyspine`, about [133, 22]): dirt and gravel in the
@@ -552,12 +553,13 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   Every id is unique across the island (about 175 people): check `src/people/index.ts` first.
 
 **Writing a household.** Each house in a town has a family (or a lone soul, or lodgers), every
-member a file in `src/people/` written like Millbrook's. For each household, decide first, then
+member a file in `src/people/<town>/` written like Millbrook's (`src/people/millbrook/`). For each household, decide first, then
 write:
 - **Who lives there.** Names, ages (a child is `village_child`, an old one `village_elder`),
   and what each does: the trade the house is for, a servant, a lodger. Each takes `looks`: a
-  sheet (`farmer`, `goodwife`, `blacksmith`, `village_elder`, `village_maid`, `village_child`)
-  and one of its colour variants (about ten each: `russet_fair`, `sky_red`, `grey_black`...;
+  sheet (`farmer`, `labourer` (hooded), `townsman` (felt hat and cloak), `lad`, `goodwife` (coif
+  and apron), `market_woman` (open hood and bodice), `blacksmith`, `village_elder`, `village_maid`,
+  `village_child`) and one of its colour variants (about ten each: `russet_fair`, `sky_red`, `grey_black`...;
   `variants` in the sheet's JSON). No two people in a town look the same.
 - **Ties.** Family in the house (`is: "wife"`, `"son"`), and outside it: neighbours, rivals,
   a brother in another town, a debt, a courtship. Ties to other towns make the world one
@@ -568,8 +570,7 @@ write:
 - **Shop** (if they keep one): `kinds` (SHOP_KINDS in `src/data/shops.ts`: what the census counts),
   wares (some kept for friends, `opinion`), what they buy, and what they say. An innkeeper
   uses `innOptions` and `innNodes` (`src/people/inn.ts`) and `lets` a bed. Recipes for sale are
-  `recipe_<dish or potion>` items, read like scrolls. Someone who keeps the bank's strongbox
-  answers with `bank: true` (docs/people.md, Banks).
+  `recipe_<dish or potion>` items, read like scrolls.
 - **Gifts:** `love`, `like`, `dislike` and `refuse`, with a `hint`; something in their lines
   tells the player one of them (`tastes`).
 - **Lines:** a first meeting, a hub that changes with the hour and `at` (what their day has

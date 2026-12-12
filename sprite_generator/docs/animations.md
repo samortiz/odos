@@ -38,6 +38,7 @@ on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
 | `smash` | An overhead blow: the body comes from the clip in `action` (feet fitted as for `combat`), and the weapon arm is generated to raise the weapon up and back over the head, slam it down in front, and follow through low. The goblin uses it with `Punch_Cross`. |
 | `draw`, `sheathe` | Built sword draw and its reverse. Needs a `belt_sword`. |
 | `ride` | Seated on a horse (see the `rider` set below). |
+| `lie` | Flat on the back, asleep: the clip's first pose tipped back onto the floor, face up, head behind the facing, held still (`frames` may be 1). `head` sets how far behind the ground point the head lies (metres), `height` the spine's lowest joint above the floor (`Combat.lie` in `scripts/sword.py`). |
 
 Useful library clips: `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`,
 `Sword_Idle`, `Sword_Attack`, `Punch_Jab`, `Punch_Cross`, `Hit_Chest`, `Hit_Head`,
@@ -71,17 +72,18 @@ Useful library clips: `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`,
 Hit and death come in two versions so the sword stays where it was: the same `hurt` or
 `die` event leads to the sheathed or armed version depending on the current state.
 
-`villager` (the Millbrook townsfolk, chr_027 to chr_032; unarmed):
+`villager` (the townsfolk, chr_027 to chr_032 and chr_065 to chr_068; unarmed):
 
 | State | Plays | Accepted events |
 |---|---|---|
-| `idle` | Loop | `walk`, `run`, `talk`, `work`, `sit`, `hurt`, `die` |
+| `idle` | Loop | `walk`, `run`, `talk`, `work`, `sit`, `sleep`, `hurt`, `die` |
 | `walk` | Loop | `stop`, `run`, `hurt`, `die` |
 | `run` | Loop (`Jog_Fwd_Loop`), for fleeing | `stop`, `walk`, `hurt`, `die` |
 | `talk` | Loop (`Idle_Talking_Loop`): chatting with gestures | `stop`, `walk`, `run`, `hurt`, `die` |
 | `work` | Loop (`Fixing_Kneeling`, its kneeling middle): kneeling to some task | `stop`, `walk`, `run`, `hurt`, `die` |
 | `sit` | Loop (`Sitting_Idle_Loop`): seated; the seat is the game's stool or bench | `stand` (to `idle`), `talk` (to `sit_talk`), `walk`, `run`, `hurt`, `die` |
 | `sit_talk` | Loop (`Sitting_Talking_Loop`): seated, talking with gestures | `stop` (to `sit`), `stand`, `walk`, `run`, `hurt`, `die` |
+| `sleep` | One still frame (`lie` mode): flat on the back in bed, the head 0.7 m behind the ground point, so the game puts that point at the bed's middle | `wake` (to `idle`), `die` |
 | `hurt` | Once, then `idle` | None |
 | `death` | Once, then stays | None |
 
@@ -111,10 +113,16 @@ the horse drawn underneath shows there.
 
 | State | Plays | Accepted events |
 |---|---|---|
-| `idle` | Loop | `walk`, `attack`, `hurt`, `die` |
-| `walk` | Loop | `stop`, `attack`, `hurt`, `die` |
+| `idle` | Loop | `walk`, `run`, `attack`, `hurt`, `die` |
+| `walk` | Loop | `stop`, `run`, `attack`, `hurt`, `die` |
+| `run` | Loop (`Jog_Fwd_Loop`) | `stop`, `walk`, `attack`, `hurt`, `die` |
 | `attack`, `hurt` | Once, then `idle` | None |
 | `death` | Once, then stays | None |
+
+The other goblin sets (`goblin_sword`, `goblin_bow`, `shaman`) and the hobgoblin's `spear` run
+alike. Archers (`goblin_bow`, `crossbow`) also have `run_attack`: the attack's arm keys over a
+`Jog_Fwd_Loop` body, one stride a shot, which `run` goes to on `attack` (the game keeps them
+running meanwhile: shooting on the run). It ends in `run` (the crossbow's in `reload`).
 
 Phase 2 foes (chr_042 to chr_058) add these sets. A second attack has an event named after its
 state, which the game sends for the creature's `alt` attack (`src/data/creatures.ts`):

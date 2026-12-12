@@ -408,8 +408,8 @@ on = { stop = "ride", run = "ride_run" }
 action = "Idle_Loop"
 frames = 8
 mode = "ride"
-seat = [0, -0.14, 1.78]
-feet = [0.3, -0.1, 1.12]
+seat = [0, -0.14, 1.70]                         # the galloping horse runs 0.08 lower
+feet = [0.3, -0.1, 1.04]
 hands = [0.1, -0.5, 0.08]
 lean_deg = 24
 bob = 0.06
@@ -427,7 +427,7 @@ frames = 6
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.goblin_club.animations.walk]
 action = "Walk_Loop"
@@ -435,7 +435,15 @@ frames = 8
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_club.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.goblin_club.animations.attack]
 action = "Punch_Cross"   # the body's step into the blow; the club arm is generated
@@ -471,7 +479,7 @@ initial = "idle"
 action = "Idle_Loop"
 frames = 6
 stance = "calm"
-on = { walk = "walk", run = "run", talk = "talk", work = "work", sit = "sit", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", talk = "talk", work = "work", sit = "sit", sleep = "sleep", hurt = "hurt", die = "death" }
 
 [animation_sets.villager.animations.walk]
 action = "Walk_Loop"
@@ -509,6 +517,15 @@ action = "Sitting_Talking_Loop"
 frames = 8
 stance = "calm"
 on = { stop = "sit", stand = "idle", walk = "walk", run = "run", hurt = "hurt", die = "death" }
+
+[animation_sets.villager.animations.sleep]  # asleep in bed: one still frame, flat on the back
+action = "Idle_Loop"
+frames = 1
+mode = "lie"
+head = 0.7          # the head lies this far behind the ground point (the game puts that at the bed's middle)
+height = 0.1        # the back's lowest joints this far above the floor (the game lifts it onto the mattress)
+stance = "asleep"
+on = { wake = "idle", die = "death" }
 
 [animation_sets.villager.animations.hurt]
 action = "Hit_Chest"
@@ -1229,7 +1246,7 @@ frames = 6
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.goblin_sword.animations.walk]
 action = "Walk_Loop"
@@ -1237,7 +1254,15 @@ frames = 8
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_sword.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.goblin_sword.animations.attack]
 action = "Sword_Attack"
@@ -1275,7 +1300,7 @@ frames = 6
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.goblin_bow.animations.walk]
 action = "Walk_Loop"
@@ -1283,7 +1308,15 @@ frames = 8
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.goblin_bow.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "run_attack", hurt = "hurt", die = "death" }
 
 [animation_sets.goblin_bow.animations.attack]   # raise the bow, draw, loose, lower
 action = "Sword_Idle"
@@ -1304,6 +1337,26 @@ off_keys = [[0.0, [0.25, -0.1, -0.9]],
             [1.0, [0.25, -0.1, -0.9]]]
 stance = "attacking"
 next = "idle"
+
+[animation_sets.goblin_bow.animations.run_attack]   # the same on the run: the body jogs one stride a shot
+action = "Jog_Fwd_Loop"
+frames = 12
+mode = "strike"
+loop = false
+hold = true
+duration = 0.93
+keys = [[0.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]],
+        [0.25, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [0.75, [-0.12, -0.95, 0.06], [0, 0, 1]],
+        [1.0, [-0.55, -0.5, -0.55], [-0.15, -0.3, 1]]]
+off_keys = [[0.0, [0.25, -0.1, -0.9]],
+            [0.25, [-0.72, -0.88, 0.06]],
+            [0.5, [-0.5, -0.2, 0.2]],
+            [0.58, [-0.5, -0.18, 0.2]],
+            [0.65, [-0.35, 0.1, 0.28]],
+            [1.0, [0.25, -0.1, -0.9]]]
+stance = "attacking"
+next = "run"
 
 [animation_sets.goblin_bow.animations.hurt]
 action = "Hit_Chest"
@@ -1528,7 +1581,7 @@ frames = 8
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+on = { stop = "idle", walk = "walk", attack = "run_attack", hurt = "hurt", die = "death" }
 
 [animation_sets.crossbow.animations.attack]
 action = "Sword_Idle"
@@ -1536,6 +1589,20 @@ frames = 10
 mode = "strike"
 loop = false
 duration = 1.0
+keys = [[0.0, [-0.3, -0.45, -0.45], [0, -0.6, 0.8]],
+        [0.35, [-0.15, -0.6, -0.05], [0, -1, 0.04]],
+        [1.0, [-0.15, -0.6, -0.05], [0, -1, 0.04]]]
+hold = true
+two_hands = -0.3
+stance = "attacking"
+next = "reload"
+
+[animation_sets.crossbow.animations.run_attack]   # the same on the run: the body jogs one stride a shot
+action = "Jog_Fwd_Loop"
+frames = 10
+mode = "strike"
+loop = false
+duration = 0.93
 keys = [[0.0, [-0.3, -0.45, -0.45], [0, -0.6, 0.8]],
         [0.35, [-0.15, -0.6, -0.05], [0, -1, 0.04]],
         [1.0, [-0.15, -0.6, -0.05], [0, -1, 0.04]]]
@@ -1592,7 +1659,7 @@ frames = 6
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.spear.animations.walk]
 action = "Walk_Loop"
@@ -1600,7 +1667,15 @@ frames = 8
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.spear.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
 
 [animation_sets.spear.animations.attack]   # levelled, drawn back, driven forward at full stretch
 action = "Sword_Idle"
@@ -1900,7 +1975,7 @@ frames = 6
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { walk = "walk", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
 
 [animation_sets.shaman.animations.walk]
 action = "Walk_Loop"
@@ -1908,7 +1983,15 @@ frames = 8
 mode = "armed"
 pose = "Sword_Idle"
 stance = "combat"
-on = { stop = "idle", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+on = { stop = "idle", run = "run", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
+
+[animation_sets.shaman.animations.run]
+action = "Jog_Fwd_Loop"
+frames = 8
+mode = "armed"
+pose = "Sword_Idle"
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
 
 [animation_sets.shaman.animations.attack]
 action = "Punch_Cross"   # the body's step into the blow; the club arm is generated

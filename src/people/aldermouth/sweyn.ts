@@ -7,7 +7,7 @@ export const sweyn: PersonDef = {
   name: "Sweyn",
   title: "fisherman",
   ties: [{ who: "bertrade", is: "wife" }, { who: "ulf", is: "fishes the same sea (in Gullhaven)" }],
-  looks: { kind: "farmer", variant: "woad_white" },
+  looks: { kind: "labourer", variant: "madder_red" },
   day: [
     { from: 5, at: "aldermouth/dock_a", doing: "boats", wander: 2, acts: ["work"] },
     { from: 12, at: "int_ald_fishmonger/supper", doing: "home", wander: 0.5 },

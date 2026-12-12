@@ -101,7 +101,8 @@ Rivers meander on their own (easing off at their ends and near bridges); swamps 
 irregular shores; meeting waters merge smoothly. Water under 0.5 m can be waded at about half
 speed; deeper blocks (swimmers aside). Roads are faster and mud slower, and pathfinding prefers the
 faster way. Decks are 3 m wide and walkable over any water (a bridge's deck is a rotated rectangle,
-`Deck`).
+`Deck`). A bridge's sides (railings, parapets) are solid along its length (`GameMap.onRail`): it
+is walked on and off only at its ends, though swimmers pass under it in deep water.
 
 ## Roads, structures, props, doors
 

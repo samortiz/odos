@@ -7,7 +7,7 @@ export const cuthred: PersonDef = {
   name: "Cuthred",
   title: "drover",
   ties: [{ who: "alys", is: "wife" }, { who: "nell", is: "daughter" }, { who: "hamo", is: "sells him sheep (the butcher, in Ashford)" }, { who: "roger", is: "sells him beasts" }],
-  looks: { kind: "farmer", variant: "tawny_dark" },
+  looks: { kind: "labourer", variant: "green_black" },
   day: [
     { from: 5, at: "hillcrest/drove_yard", doing: "droving", wander: 3, acts: ["work", "talk"] },
     { from: 12, at: "int_hill_drover/supper", doing: "home", wander: 0.5 },

@@ -7,7 +7,7 @@ export const herlewin: PersonDef = {
   name: "Herlewin",
   title: "keeps the general store",
   ties: [{ who: "agnes", is: "wife" }, { who: "gilbert", is: "sells to him, when the Pass is open (the pedlar, in Millbrook)" }, { who: "gervase", is: "owes him" }],
-  looks: { kind: "farmer", variant: "weld" },
+  looks: { kind: "townsman", variant: "murrey_grey" },
   day: [
     { from: 7, at: "int_ald_store/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 12, at: "int_ald_store/supper", doing: "home", wander: 0.5 },
@@ -19,7 +19,7 @@ export const herlewin: PersonDef = {
   shop: { name: "Herlewin's", kinds: ["general"], say: ["Everything the city needs, and spice off the ships besides."],
     sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
       { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe" }, { item: "firewood", price: 2 }, { item: "antidote", opinion: 10 },
-      { item: "arrows" }, { item: "satchel" }, { item: "haversack" }, { item: "travellers_pack" },
+      { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "hatchet" }, { item: "marsh_boots" }],
     buysKinds: ["goods", "provisions"], share: 0.35 },

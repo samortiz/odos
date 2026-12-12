@@ -44,7 +44,7 @@ export const aethelstan: PersonDef = {
           { if: { level: 6 }, text: "A troll lairs under the bridge where the way down to the Pass crosses the Alder River, east along the North Road and south off it, and a goblin warren sits where that way meets the North Road. Between them, nothing gets through. Kill the troll first: the tales say fire is what it fears. Then the warren's chief. Open the Pass, and the city will remember it." },
           "A troll, and goblins, and worse. It wants someone seasoned. Prove yourself on the farms first: Aylmer has a bear, Wymar has a wyvern. Come back when you've the measure of the mountains.",
         ],
-        options: [{ text: "I'll open the Pass.", if: { level: 6 }, do: { quest: ["open_pass", "troll"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
+        options: [{ text: "I'll open the Pass.", if: { level: 6 }, do: { quest: ["open_pass", "troll"], foe: { troll: ["fire"] } }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
       pass_remind: { say: [{ if: { quest: ["open_pass", "warren"] }, text: "The goblin warren where the way down to the Pass meets the North Road, east of here. Their chief." }, "The troll under the Alder bridge, on the way down to the Pass, east along the North Road. Bring fire."], options: [{ text: "Something else.", goto: "hub" }] },
       troll_done: {

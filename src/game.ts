@@ -10,7 +10,7 @@ import { type Ailment, type AttackDef, type DamageKind, FREEZE_CHANCE, type Infl
 import { AILMENTS } from "./data/combat";
 import { DEFS, SHEETS } from "./data/creatures";
 import { WEAPONS } from "./data/weapons";
-import type { Edge as WeaponEdge } from "./gear";
+import { type Edge as WeaponEdge, charmLines } from "./gear";
 import { Input } from "./input";
 import {
   HALF_W, PIXELS_PER_METER, compassDirToWorld, facingFor, facingVector, screenToWorld, worldToScreen, type Vec2,
@@ -26,9 +26,11 @@ import { RIPPLE, SPARKLE, SPOT_STRIDE, STREAK } from "./paint";
 import { type ChunkedGround, Terrain, WorldTerrain } from "./terrain";
 import { BUILT_RADIUS, LIVE_RADIUS, PLACED_RADIUS, Region, World } from "./world";
 import { Panel } from "./panel";
+import { draughtText } from "./itemtext";
+import { GiveWindow } from "./debug";
 import { CONTROLS, Menu, type SlotInfo } from "./menu";
 import {
-  BLOCK_STOPS, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, type Pile, type Look, MEAL_SECS, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type Stack, RIDE_SPEED, pickFish, sortOf, weaponPractice,
+  BLOCK_STOPS, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, SKILLS, type Pile, type Look, MEAL_SECS, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type Stack, RIDE_SPEED, pickFish, sortOf, weaponPractice,
 } from "./rpg";
 import { Dialogue } from "./dialogue";
 import { iconSvg } from "./icons";
@@ -36,19 +38,18 @@ import { PLANTS } from "./data/plants";
 import { Hotbar } from "./hotbar";
 import { type SpellDef, type SpellEffect, type SpellId, cannotCast, spellHarm, spellKind, spellPower } from "./magic";
 import { SPELLS } from "./data/spells";
-import { Almanac } from "./almanac";
+import { Almanac, type AlmanacTab } from "./almanac";
 import { BOOK_TABS, Book, type BookTab } from "./book";
 import { Cooking } from "./cooking";
 import { type Place, areaOf } from "./journal";
 import { Shop, ShopWindow } from "./shop";
-import { BankWindow } from "./bank";
 import { GiftWindow, noteHint } from "./gifts";
 import { People, type PersonDef, Talk, opinionWord } from "./talk";
 import { worldPoint } from "./questmarks";
 import { PEOPLE } from "./people";
 import { MAX_PARTY, Party, pickProvision } from "./party";
 import {
-  DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dayOf, hourOf, wakeClock,
+  DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dateText, hourOf, hudClockText, wakeClock,
 } from "./daytime";
 import { revealAll } from "./reveal";
 import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, stopNow } from "./schedule";
@@ -85,6 +86,9 @@ const PLACE_BATCH = 1500;
 const FADED = 0.45;
 /** Half a character sprite's width, in screen columns (one column per metre of x - y). */
 const CHARACTER_HALF_WIDTH = 0.6;
+/** The widest character frame of any sheet, in zoom-1 pixels: one standing farther than this
+ *  off the canvas is not drawn. */
+const CHARACTER_FRAME_MAX = 512;
 /** How close to a door point the player must come to go through, metres. */
 const DOOR_REACH = 0.7;
 /** A click this close to a door point on the ground (metres), or on the doorway drawn above it
@@ -95,11 +99,13 @@ const DOOR_PICK_H = 2.6;
 /** How much further than a body's own radius the player's (and companions') arrows and bolts
  *  strike, metres: a slightly thicker line, so a shot that looks on target is. */
 const SHOT_SLACK = 0.15;
+/** How far outside its picture a creature in the air can still be clicked, sprite pixels: it is
+ *  small, and moves. */
+const FLYING_PICK = 18;
 /** Where the player wakes after a death: in their cottage (maps/int_player_home.toml), on
  *  the floor beside the bed (home_bed, at 5.4, 1.15). */
 const HOME_BED = { map: "int_player_home", at: { x: 4.5, y: 2.2 } };
-/** The share of the purse lost with a death (whoever found the body helped themselves).
- *  Coin in the bank (bank.ts) is safe. */
+/** The share of the purse lost with a death (whoever found the body helped themselves). */
 const DEATH_PURSE_LOSS = 0.25;
 /** How close the player comes to someone to talk, metres between their edges (far enough to
  *  talk across a shop's counter), and how far apart they may drift before the conversation is
@@ -147,7 +153,7 @@ const MOUNT_REACH = 0.8;
 export const SADDLED: SheetKey[] = ["riding_horse"];
 /** The speed the riding horse's walk legs are drawn for at its normal rate, m/s (its sheet's
  *  own walk speed reads low), and its gallop's (the sheet's run speed). */
-const HORSE_STRIDE = { walk: 1.3, run: 1.976 };
+const HORSE_STRIDE = { walk: 1.3, run: 3.901 };
 const HOME_NEAR = 12;
 /** Where changed prop states are kept between visits and sessions. */
 const SAVE_KEY = "odos.states";
@@ -162,6 +168,8 @@ const BODY_POINTS = [12, 40, 70];
 /** Save slots in the menu, kept in localStorage as SLOT_KEY + index. */
 const SLOTS = 8;
 const SLOT_KEY = "odos.save.";
+/** Where the game in progress was last (map and world metres), so Continue carries on there. */
+const WHERE_KEY = "odos.where";
 
 /** A save slot: everything needed to carry on from where it was saved. */
 interface Snapshot {
@@ -180,6 +188,14 @@ interface Snapshot {
   states: Record<string, Record<string, string>>;
   /** What people remember (absent in saves from before conversation). */
   people?: ReturnType<People["toJSON"]>;
+}
+
+/** Where the game in progress was last (WHERE_KEY). */
+interface Where {
+  version: number;
+  map: string;
+  /** World metres (an interior's own). */
+  pos: Vec2;
 }
 
 /** Seconds between saves of the character sheet while it changes. */
@@ -251,8 +267,18 @@ interface Floater {
   big: boolean;
 }
 
-/** An arrow in flight, at shoulder height. */
-interface Arrow {
+/** What an arrow and a bolt in flight have in common besides where they go. */
+interface Flight {
+  /** Metres above the ground it is drawn at, and how much that rises a metre flown: level at
+   *  shoulder height, or up at a mark in the air. */
+  height: number;
+  climb: number;
+  /** Whom the player aimed it at. A bird on the wing is struck only by what is aimed at it. */
+  mark: Character | null;
+}
+
+/** An arrow in flight. */
+interface Arrow extends Flight {
   pos: Vec2;
   /** Unit direction of flight. */
   dir: Vec2;
@@ -273,7 +299,6 @@ interface Arrow {
   ammo?: string;
 }
 
-/** A spell's bolt in flight (Magic Missile, Firebolt), at shoulder height like an arrow. */
 /** A breath of fire in progress (AttackDef.breath): a cone from `from` along its aim,
  *  swept from side to side, hurting everyone in it every half second. */
 interface Breath {
@@ -304,7 +329,8 @@ interface Scorch {
   life: number;
 }
 
-interface Bolt {
+/** A spell's bolt in flight (Magic Missile, Firebolt). */
+interface Bolt extends Flight {
   pos: Vec2;
   dir: Vec2;
   speed: number;
@@ -358,7 +384,8 @@ const POUNCE = 1.6;
 /** How far the player steps in on a melee blow at a foe just out of reach, metres. */
 const LUNGE = 0.8;
 
-/** Arrows fly this high above the ground, metres, and are drawn this long. */
+/** Arrows fly this high above the ground (but up at a mark in the air), metres, and are drawn
+ *  this long. */
 const ARROW_HEIGHT = 1.3;
 const ARROW_LENGTH = 0.75;
 
@@ -434,6 +461,11 @@ export class Game implements Surroundings {
   readonly trades = new Trades(this);
   /** The book's map of the island (islandmap.ts), and travel from it. */
   readonly islandMap = new IslandMap(this);
+  /** A wand of travel the player used (its item id): the map is open to go somewhere by it. In
+   *  development the map travels without one. */
+  travelWand: string | null = null;
+  /** Development only (F8): the window that gives any item or coin (debug.ts). */
+  private giveWindow: GiveWindow | null = null;
 
   /** The ground drawn: the world's outdoors, an interior's own indoors. */
   terrain!: ChunkedGround;
@@ -483,8 +515,8 @@ export class Game implements Surroundings {
     return this.chests.pilesOn(this.region.data.id);
   }
 
-  /** Something being set down where the player chooses: a stack from the bag (right-click in
-   *  the bag), or a chest of their own being moved (its blockers lifted meanwhile). A left
+  /** Something being set down where the player chooses: a stack from the bag ("Set it down" in
+   *  the bag's menu), or a chest of their own being moved (its blockers lifted meanwhile). A left
    *  click sets it down, walking there first if it is out of reach (`pendingPlace`); a right
    *  click or Esc puts it back. */
   private placing: { kind: "item"; index: number; id: string } | { kind: "chest"; prop: Prop; yaw: number } | null = null;
@@ -550,8 +582,8 @@ export class Game implements Surroundings {
   private flames: Flame[] = [];
   private scorches: Scorch[] = [];
   private bursts: Burst[] = [];
-  /** A spell from a hotbar click (or the book) waiting for a click on its target; `index` is
-   *  its hotbar square, if it came from one. */
+  /** A spell from a hotbar click (or the book) held ready: each left click casts it at
+   *  what is clicked, until it is put away. `index` is its hotbar square, if it came from one. */
   private aiming: { spell: SpellId; index: number | null } | null = null;
   /** Seconds before each spell can be cast again, and the wait each began with. */
   private spellWait: Partial<Record<SpellId, { left: number; of: number }>> = {};
@@ -569,13 +601,16 @@ export class Game implements Surroundings {
   /** The current walk has already been re-planned once after sticking. */
   private stuckRetried = false;
   private attackTarget: Character | null = null;
-  /** A right click on the ground: swing once the path there is walked. */
-  private attackOnArrival = false;
-  /** A right click on a creature with a bow: shoot from where the player stands. */
-  private shootInPlace = false;
+  /** A right click's button is still held: keep swinging (or shooting) toward the pointer. */
+  private rightHeld = false;
+  /** The attack target's click has had its blow (one click, one blow, unless held). */
+  private blowTaken = false;
   private repath = 0;
   private holdMoveTimer = 0;
   private hovered: Character | null = null;
+  /** Whom the player's latest blow or shot was aimed at, if anyone: a shot at one in the air
+   *  leads it as it is loosed (aimShot). */
+  private mark: Character | null = null;
   /** Someone the player is walking up to, to talk to; and the conversation once there. */
   talkTarget: Npc | null = null;
   /** The conversation going on. `from`: they started it, at that node; `held`: keys or the
@@ -585,7 +620,6 @@ export class Game implements Surroundings {
   people = People.load();
   private dialogue!: Dialogue;
   private shopWindow!: ShopWindow;
-  private bankWindow!: BankWindow;
   /** Water spots hidden under bridges and docks, per terrain chunk (spotsUnderDecks). */
   private deckSpots = new WeakMap<Float32Array, Uint8Array>();
   private giftWindow!: GiftWindow;
@@ -702,7 +736,9 @@ export class Game implements Surroundings {
         return { hp: n.c.hp, maxHp: n.c.maxHp, alive: n.c.alive, near: n.c.alive && this.dist(n.c, this.player) <= TRADE_REACH };
       },
       get trading() { return game.trading; },
-      showBag: () => this.openBook("bag"),
+      showBag: () => this.openBook("person", "bag"),
+      travelBy: (id) => this.travelBy(id),
+      lookUp: (id) => this.almanac.lookUp(id, "bag"),
       setTrading: (id) => {
         if (id) this.shutChest();
         this.trading = id;
@@ -710,10 +746,6 @@ export class Game implements Surroundings {
     });
     this.dialogue = new Dialogue((i) => this.answer(i), () => this.openGifts());
     this.shopWindow = new ShopWindow(() => this.closeShop());
-    this.bankWindow = new BankWindow(() => this.closeShop(), () => {
-      this.syncHero();
-      this.saveHero();
-    });
     this.giftWindow = new GiftWindow(() => this.closeGifts(), () => this.closeGifts());
     this.almanac = new Almanac({
       get hero() { return game.hero; },
@@ -723,17 +755,17 @@ export class Game implements Surroundings {
       inParty: (id) => this.party.has(id),
       get places() { return game.world.index.places ?? {}; },
       island: () => (this.islandMap.overworld ? { image: this.islandMap.overworld, view: this.world.index.overworld, maps: this.world.index.maps } : null),
-      section: (s) => this.openBook(s),
+      section: (s, tab) => (s === "almanac" || s === "quests" ? this.openBook(s) : this.openBook(s, tab)),
       showOnMap: (at, caption) => {
         this.openBook("map");
         this.islandMap.mapFocus = { at, caption };
         this.islandMap.mapLookAt(at, Math.max(this.islandMap.mapView.zoom, 2.5));
       },
       cook: (key) => {
-        this.openBook("cooking");
+        this.openBook("cooking", "pot");
         this.cooking.fill(key);
       },
-      hotbarChanged: () => this.saveHero(),
+      backTo: (page) => this.openBook(page === "bag" ? "person" : "cooking", page),
       note: (n) => this.note(n),
     });
     this.cooking = new Cooking({
@@ -749,6 +781,8 @@ export class Game implements Surroundings {
         this.watch();
       },
       close: () => this.closeBook(),
+      lookUp: (id) => this.almanac.lookUp(id, "pot"),
+      lookUpRecipe: (key) => this.almanac.lookUpRecipe(key, "pot"),
     });
     this.hotbar = new Hotbar({
       get hero() { return game.hero; },
@@ -758,21 +792,28 @@ export class Game implements Surroundings {
       get aiming() { return game.aiming?.index ?? null; },
       cooldown: (id) => this.spellWait[id] ?? { left: 0, of: 1 },
       hold: (at) => {
-        const note = at === null ? this.hero.unequip("main") : this.hero.equip(at);
+        const note = at === null ? this.hero.putAway() : this.hero.hold(at);
         if (note) this.note(note);
         this.syncHero();
+        this.saveHero();
+      },
+      nock: (id) => {
+        this.note(this.hero.chooseArrows(id));
         this.saveHero();
       },
     });
     this.book = new Book({
       choose: (tab) => (this.book.open && this.book.tab === tab ? this.closeBook() : this.openBook(tab)),
-      turnTo: (tab) => this.openBook(tab),
+      turnTo: (tab, sub) => this.openBook(tab, sub),
+      // The almanac's tabs under Person and Cooking show their counts; the Bag and the Pot none.
+      subCount: (_tab, sub) => (sub === "bag" || sub === "pot" ? null : this.almanac.count(sub as AlmanacTab)),
       close: () => this.closeBook(),
       mapClick: (x, y) => this.islandMap.mapClick(x, y),
       mapZoom: (by, at) => this.islandMap.mapZoom(by, at),
       mapPan: (dx, dy) => this.islandMap.mapPan(dx, dy),
     }, {
-      bag: this.panel.root, party: this.panel.root, almanac: this.almanac.root, quests: this.almanac.root, cooking: this.cooking.root,
+      "person/bag": this.panel.root, person: this.almanac.root, party: this.panel.root, almanac: this.almanac.root, quests: this.almanac.root,
+      "cooking/pot": this.cooking.root, cooking: this.almanac.root,
     });
     this.menu = new Menu({
       slots: () => this.slots(),
@@ -867,7 +908,6 @@ export class Game implements Surroundings {
       this.player.pos = at;
       this.playerPath = null;
       this.attackTarget = null;
-      this.attackOnArrival = false;
     }
     this.doorLock = true;
     this.trades.carcasses.clear();
@@ -951,6 +991,13 @@ export class Game implements Surroundings {
     const rs = this.world.regions;
     return rs.length === 1 ? rs[0].standing : rs.flatMap((r) => r.standing);
   }
+
+  /** The standing props drawn last frame: what the pointer can be over. (Hover is tested
+   *  every frame; going through every live map's props for it each time was slow.) */
+  screenProps(): Prop[] {
+    return this.drawnProps ?? this.standingProps();
+  }
+  private drawnProps: Prop[] | null = null;
 
 
 
@@ -1216,7 +1263,7 @@ export class Game implements Surroundings {
   private pickUsable(cssX: number, cssY: number): Prop | null {
     const { x: sx, y: sy } = this.cursorScreen(cssX, cssY);
     let best: Prop | null = null;
-    for (const prop of this.standingProps()) {
+    for (const prop of this.screenProps()) {
       // A chest opens only if it is placed with an id (it holds things); other props with
       // states (a gate) change state. A plant's states (picked over) are the game's to set,
       // not the player's: clicking one forages it (jobAt).
@@ -1247,7 +1294,7 @@ export class Game implements Surroundings {
       this.openChest = { prop, title: prop.asset.meta.name, items: this.chests.get(this.regionOfProp(prop).id, prop.id!) };
       for (const st of this.openChest.items) if (st) this.people.journal.item(st.id);
       setState(this.regionOfProp(prop), prop, "open");
-      this.openBook("bag");
+      this.openBook("person", "bag");
       return;
     }
     if (prop.asset.meta.name === "Chest") return;  // furniture, with nothing in it
@@ -1346,10 +1393,10 @@ export class Game implements Surroundings {
     this.mountTarget = null;
     this.player = new Character(DEFS.explorer, this.sheets.explorer!, "player", { ...at });
     this.player.anim.facing = "se";
-    // A bow needs arrows in the bag.
+    // A bow needs arrows equipped (Hero.arrows).
     this.player.mayAttack = () => {
-      if (!WEAPONS[this.hero.weapon].shot || this.hero.charged || this.hero.nockable()) return true;
-      if (this.noArrowsSaid > 1.5) this.note({ text: "No arrows", color: "#ff7a64" });
+      if (!this.hero.usesArrows || this.hero.nockable()) return true;
+      if (this.noArrowsSaid > 1.5) this.note({ text: "No arrows equipped: put some in Arrows, under your gear (E)", color: "#ff7a64" });
       this.noArrowsSaid = 0;
       this.attackTarget = null;
       return false;
@@ -1369,14 +1416,13 @@ export class Game implements Surroundings {
     this.hero.me = this.hero.maxMe;
     this.playerPath = null;
     this.attackTarget = null;
-    this.attackOnArrival = false;
   }
 
   /** After a death: the player wakes in their own cottage on the shore of Grey Lake, on their feet beside
    *  the bed (HOME_BED), whole again. */
   private riseAtHome(): void {
     this.endTalk();
-    // A share of the purse is gone; the bank's coin is not.
+    // A share of the purse is gone.
     const lost = Math.floor(this.hero.coins * DEATH_PURSE_LOSS);
     this.hero.coins -= lost;
     if (lost) this.saveHero();
@@ -1543,10 +1589,10 @@ export class Game implements Surroundings {
 
   /** Whom a monster goes for: the nearest of the player and the party (the player a little
    *  before others). */
-  private quarry(c: Character): Character {
+  private quarry(c: Character, guard: Npc[] = [...this.members, ...this.allies]): Character {
     let best = this.player;
     let bestD = this.player.alive ? this.dist(c, this.player) - 0.5 : Infinity;
-    for (const m of [...this.members, ...this.allies]) {
+    for (const m of guard) {
       if (!m.c.alive) continue;
       const d = this.dist(c, m.c);
       if (d < bestD) {
@@ -1680,17 +1726,19 @@ export class Game implements Surroundings {
     // Chopping a tree: the axe bites wood, not whoever is by.
     if (att === this.player && this.trades.work?.kind === "chop") return;
     if (kit) {
+      const mark = att === this.player && this.mark && this.canHit(att, this.mark, true, this.mark) ? this.mark : null;
       // A charged staff or wand looses its spell, while it has a charge.
       const charged = kit.charged;
       if (charged && kit.useCharge()) {
         const e = SPELLS[charged.spell].effect;
         if (e.kind === "bolt") {
           // A volley fans out about the aim, as the spell does.
+          if (mark?.flying) this.leadMark(att, mark, e.speed);
           const aim = Math.atan2(att.aimDir.y, att.aimDir.x);
           const n = e.count ?? 1;
           for (let i = 0; i < n; i++) {
             const t = aim + (((i - (n - 1) / 2) * (e.spread ?? 0)) * Math.PI) / 180;
-            this.launchBolt(att, { x: Math.cos(t), y: Math.sin(t) }, e, charged.power ?? 1, spellKind(charged.spell));
+            this.launchBolt(att, { x: Math.cos(t), y: Math.sin(t) }, e, charged.power ?? 1, spellKind(charged.spell), mark);
           }
         }
         att.sinceCombat = 0;
@@ -1700,7 +1748,7 @@ export class Game implements Surroundings {
       }
       const shot = WEAPONS[kit.weapon].shot;
       if (shot) {
-        // The player looses an arrow from the bag (a companion's quiver never runs dry): what
+        // The player looses an arrow from the Arrows squares (a companion's quiver never runs dry): what
         // it adds to the bow's harm, what it harms by, and what it may leave.
         let ammo: string | undefined;
         if (att === this.player) {
@@ -1711,11 +1759,12 @@ export class Game implements Surroundings {
         }
         const am = ammo ? ITEMS[ammo].ammo : undefined;
         const plus = am?.damage ?? 0;
+        if (mark?.flying) this.leadMark(att, mark, shot.speed);
         this.arrows.push({
           pos: { x: att.pos.x + att.aimDir.x * 0.4, y: att.pos.y + att.aimDir.y * 0.4 },
           dir: { ...att.aimDir }, speed: shot.speed, left: shot.range, from: att, knockback: a.knockback,
           kind: am?.kind ?? WEAPONS[kit.weapon].kind, inflicts: am?.inflicts ?? a.inflicts,
-          damage: plus ? [a.damage[0] + plus, a.damage[1] + plus] : undefined, ammo,
+          damage: plus ? [a.damage[0] + plus, a.damage[1] + plus] : undefined, ammo, ...this.flightAt(att, mark),
         });
         att.sinceCombat = 0;
         return;
@@ -1738,7 +1787,7 @@ export class Game implements Surroundings {
       this.arrows.push({
         pos: { x: att.pos.x + att.aimDir.x * 0.4, y: att.pos.y + att.aimDir.y * 0.4 },
         dir: { ...att.aimDir }, speed: a.shot.speed, left: a.shot.range, from: att, knockback: a.knockback,
-        kind: a.kind ?? "pierce", inflicts: a.inflicts, damage: a.damage, missile: a.missile,
+        kind: a.kind ?? "pierce", inflicts: a.inflicts, damage: a.damage, missile: a.missile, ...this.flightAt(att, null),
       });
       att.sinceCombat = 0;
       return;
@@ -1901,7 +1950,7 @@ export class Game implements Surroundings {
 
   /** Where an arrow loosed from `from` along `dir` (a unit vector) would stop, and whom it
    *  would strike first (the same steps as updateArrows, with everyone standing still). */
-  private arrowPath(from: Character, dir: Vec2, range: number): { end: Vec2; victim: Character | null } {
+  private arrowPath(from: Character, dir: Vec2, range: number, mark: Character | null = null): { end: Vec2; victim: Character | null } {
     const STEP = 0.2;
     let pos = { x: from.pos.x + dir.x * 0.4, y: from.pos.y + dir.y * 0.4 };
     for (let left = range; left > 0; left -= STEP) {
@@ -1909,7 +1958,7 @@ export class Game implements Surroundings {
       pos = { x: pos.x + dir.x * step, y: pos.y + dir.y * step };
       if (!this.world.onGround(pos.x, pos.y) || this.world.blocksArrow(pos.x, pos.y)) return { end: pos, victim: null };
       for (const c of this.characters) {
-        if (!this.canHit(from, c, true)) continue;
+        if (!this.canHit(from, c, true, mark)) continue;
         if (Math.hypot(c.pos.x - pos.x, c.pos.y - pos.y) <= c.radius + 0.12 + this.slack(from)) return { end: pos, victim: c };
       }
     }
@@ -1922,10 +1971,11 @@ export class Game implements Surroundings {
   }
 
   /** Can `att`'s blows hurt `c`? `ranged`: an arrow, bolt or spell, which reaches a flying
-   *  monster high in the air (never a bird on the wing). */
-  private canHit(att: Character, c: Character, ranged = false): boolean {
+   *  monster high in the air, and a bird on the wing only if it is the `mark` aimed at (others
+   *  pass under it). */
+  private canHit(att: Character, c: Character, ranged = false, mark: Character | null = null): boolean {
     if (!c.alive || c.hidden || c.blink > 0 || c === att) return false;
-    if (c.flying && !c.def.flyer) return false;
+    if (c.flying && !c.def.flyer && c !== mark) return false;
     if (c.high && !ranged) return false;
     // An animal's blows land on what it hunts or fights back against (another animal too),
     // and otherwise on the player only.
@@ -2144,6 +2194,10 @@ export class Game implements Surroundings {
       if (killer?.who && this.rng() < 0.3) this.party.bark(killer.who.id, "kill");
       if (c.def.animal?.kept) this.stockKilled(c);
       this.onKill(c);
+    } else if (att?.def.hunts?.forQuests && c !== this.player && c.faction !== "player") {
+      // A hunter whose kills count for quests (defs.ts, HuntDef.forQuests): no XP or loot.
+      for (const n of this.people.killed(c.def.sheet)) this.note(n);
+      this.people.save();
     }
   }
 
@@ -2231,12 +2285,13 @@ export class Game implements Surroundings {
         travel -= step;
         const was = arrow.pos;
         arrow.pos = { x: arrow.pos.x + arrow.dir.x * step, y: arrow.pos.y + arrow.dir.y * step };
+        arrow.height += arrow.climb * step;
         if (!this.world.onGround(arrow.pos.x, arrow.pos.y) || this.world.blocksArrow(arrow.pos.x, arrow.pos.y)) {
           this.arrowFell(arrow, was);
           return false;
         }
         for (const c of this.characters) {
-          if (!this.canHit(arrow.from, c, true)) continue;
+          if (!this.canHit(arrow.from, c, true, arrow.mark)) continue;
           if (Math.hypot(c.pos.x - arrow.pos.x, c.pos.y - arrow.pos.y) > c.radius + 0.12 + this.slack(arrow.from)) continue;
           if (arrow.missile && c === this.player) this.people.journal.saw(arrow.from.def.sheet, "throw");
           this.hit(arrow.from, c, { damage: arrow.damage ?? arrow.from.attack.damage, knockback: arrow.knockback, kind: arrow.kind, inflicts: arrow.inflicts });
@@ -2302,7 +2357,7 @@ export class Game implements Surroundings {
       }
       if (sl.t >= SLEEP_OUT + SLEEP_HOLD + SLEEP_IN) {
         this.sleep = null;
-        this.note({ text: `Day ${dayOf(this.people.clock)}: you wake rested`, color: "#f3ead0", big: true });
+        this.note({ text: `${dateText(this.people.clock)}: you wake rested`, color: "#f3ead0", big: true });
       }
       this.input.endFrame();
       return;
@@ -2320,6 +2375,7 @@ export class Game implements Surroundings {
       this.clockSaveTimer = CLOCK_SAVE_EVERY;
       this.living.noteAll();
       this.people.save();
+      this.saveWhere();
     }
     if ((this.living.dayTimer -= dt) <= 0) {
       this.living.dayTimer = DAY_TICK;
@@ -2356,7 +2412,6 @@ export class Game implements Surroundings {
       this.playerPath = null;
       this.attackTarget = null;
       this.talkTarget = null;
-      this.attackOnArrival = false;
       this.pendingUse = null;
       this.pendingPickup = null;
       this.pendingPlace = null;
@@ -2366,7 +2421,9 @@ export class Game implements Surroundings {
     this.wild.hour = hourOf(this.people.clock);
     this.wild.lit = this.wisp > 0 || !!this.hero.charm.light;
     this.wildList = this.npcs.filter((n) => !n.who && !n.summoned && n.c.alive && !n.c.hidden).map((n) => ({ c: n.c, brain: n.brain }));
-    for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain ? this.quarry(n.c) : this.player, this.world);
+    // The party and allies, gathered once for every monster's quarry (not once a monster).
+    const guard = [...this.members, ...this.allies];
+    for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain ? this.quarry(n.c, guard) : this.player, this.world);
     this.living.watchAmbushes();
     this.living.updateWebs(dt);
     // Sleepers lie still: only their fade-in goes on (they may have just been put to bed).
@@ -2444,7 +2501,6 @@ export class Game implements Surroundings {
     if (this.marker && (this.marker.t += dt) > 0.6) this.marker = null;
     this.dialogue.update(this.canvas);
     this.shopWindow.update(this.canvas);
-    this.bankWindow.update(this.canvas);
     this.giftWindow.update(this.canvas);
 
     this.input.endFrame();
@@ -2458,20 +2514,17 @@ export class Game implements Surroundings {
       return;
     }
     // While the book is open: Esc or the open tab's key shuts it, another tab's key turns to
-    // that tab, Q and E to the tab before and after. Nothing else happens.
+    // that tab. Nothing else happens.
     const keyed = BOOK_TABS.find((t) => inp.hit(...t.keys))?.id;
     if (this.book.open) {
       if (inp.hit("Escape")) this.closeBook();
-      else if (inp.hit("KeyQ")) this.openBook(this.book.next(-1));
-      else if (inp.hit("KeyE")) this.openBook(this.book.next(1));
       else if (keyed) {
         if (keyed === this.book.tab) this.closeBook();
-        else this.openBook(keyed);
+        else this.openBook(keyed, keyed === "person" ? "bag" : undefined);
       }
       return;
     }
-    if (keyed) this.openBook(keyed);
-    else if (inp.hit("KeyE")) this.openBook("bag");
+    if (keyed) this.openBook(keyed, keyed === "person" ? "bag" : undefined);
     if (this.book.open) return;
     if (inp.wheel) {
       this.zoomIndex = Math.max(0, Math.min(ZOOMS.length - 1, this.zoomIndex - Math.sign(inp.wheel)));
@@ -2480,13 +2533,18 @@ export class Game implements Surroundings {
     if (inp.hit("Minus", "NumpadSubtract")) this.zoomIndex = Math.max(0, this.zoomIndex - 1);
     if (inp.hit("KeyG")) this.debug = !this.debug;
     if (import.meta.env.DEV && inp.hit("F9")) void this.revealAlmanac();
+    if (import.meta.env.DEV && inp.hit("F8")) {
+      const game = this;
+      this.giveWindow ??= new GiveWindow({ get hero() { return game.hero; }, note: (n) => this.note(n), changed: () => this.syncHero() });
+      this.giveWindow.toggle();
+    }
     if (inp.hit("KeyH")) this.showHelp = !this.showHelp;
     if (inp.hit("Escape")) {
       // Esc puts away a spell waiting for its target, ends a conversation or closes a trade
       // window first, else opens the menu.
       if (this.aiming) this.aiming = null;
       else if (this.placing) this.cancelPlacing();
-      else if (this.shopWindow.open || this.bankWindow.open) this.closeShop();
+      else if (this.shopWindow.open) this.closeShop();
       else if (this.giftWindow.open) this.closeGifts();
       else if (this.talking) this.endTalk();
       else if (this.openChest) this.shutChest();
@@ -2499,7 +2557,7 @@ export class Game implements Surroundings {
     const p = this.player;
     const inp = this.input;
     p.moveDir = { x: 0, y: 0 };
-    // A melee swing out of a run carries the player on into it; a bow is loosed standing.
+    // A melee swing out of a run carries the player on through it; a bow is loosed standing.
     p.momentum = this.hero.shoots || this.trades.work ? 0 : 1;
     this.hovered = this.pick(inp.mouseX, inp.mouseY);
 
@@ -2514,13 +2572,12 @@ export class Game implements Surroundings {
     if (inp.hit("KeyF", "Tab")) p.toggleWeapon();
     if (inp.hit("KeyQ")) {
       const name = this.hotbar.cycle();
-      this.note({ text: name ? `${name} in hand` : "Nothing else to hold", color: "#e8e0c8" });
+      this.note({ text: name ? `${name} in hand` : "Nothing ready to hold: put weapons in Equip, under your gear (E)", color: "#e8e0c8" });
     }
     if (inp.hit("KeyX") && p.mount) this.dismount();
     // On horseback there is no fighting: get down first.
-    if (p.mount && (this.attackTarget || this.attackOnArrival)) {
+    if (p.mount && this.attackTarget) {
       this.attackTarget = null;
-      this.attackOnArrival = false;
       this.note({ text: "Get down to fight (X)", color: "#e8e0c8" });
     }
     // Walking up to a horse to ride it: once beside it, up you get.
@@ -2541,23 +2598,22 @@ export class Game implements Surroundings {
 
     // The hotbar's keys (in a conversation, or with a shop or gift window open, the numbers
     // are answers instead).
-    if (!this.talking && !this.shopWindow.open && !this.bankWindow.open && !this.giftWindow.open) {
+    if (!this.talking && !this.shopWindow.open && !this.giftWindow.open) {
       for (let i = 0; i < HOTBAR_SIZE; i++) if (inp.hit(`Digit${i + 1}`, `Numpad${i + 1}`)) this.useHotbar(i, true);
     }
-    // A spell waiting for its target: a left click casts it there, a right click puts it away.
-    // Either way the click does nothing else.
-    if (this.aiming && (this.talking || this.shopWindow.open || this.bankWindow.open || this.giftWindow.open)) this.aiming = null;
+    // A spell held ready: a left click casts it there and keeps it ready for the next, a right
+    // click puts it away. Either way the click does nothing else.
+    if (this.aiming && (this.talking || this.shopWindow.open || this.giftWindow.open)) this.aiming = null;
     if (this.aiming) {
       this.canvas.style.cursor = "crosshair";
       const click = inp.clicks[0];
       if (click) {
         const aim = this.aiming;
-        this.aiming = null;
         inp.clicks = [];
         if (click.button === 0) {
           this.castSpell(aim.spell, this.mouseToWorld(click.x, click.y), this.pick(click.x, click.y), aim.index);
           this.mouseHeld = true;  // holding the button on must not walk the player there
-        }
+        } else this.aiming = null;
       }
     }
     // Setting something down: a left click puts it there (walking up first), a right click
@@ -2595,7 +2651,7 @@ export class Game implements Surroundings {
       if (moved || inp.hit("Space", "KeyJ", "KeyF", "Tab") || far || upset) this.endTalk();
       else {
         // (While their shop window is open, the number keys are not answers.)
-        for (let i = 0; i < 9 && !this.shopWindow.open && !this.bankWindow.open && !this.giftWindow.open; i++) {
+        for (let i = 0; i < 9 && !this.shopWindow.open && !this.giftWindow.open; i++) {
           if (inp.hit(`Digit${i + 1}`, `Numpad${i + 1}`)) {
             this.answer(t.talk.ended ? -1 : i);
             break;
@@ -2636,14 +2692,17 @@ export class Game implements Surroundings {
       this.trades.startWork(job);
     }
     // At work, the player stays put; moving, a click or an attack stops it, then does what it
-    // would have. Fishing, Space or a left click on the water (or by the float) strikes.
+    // would have. Fishing, Space or a left click on the water (or by the float) strikes; with a
+    // fish at the bait (nibbling or taken), a left click anywhere does.
     if (this.trades.work) {
       const moved = inp.down("KeyD", "ArrowRight", "KeyA", "ArrowLeft", "KeyS", "ArrowDown", "KeyW", "ArrowUp");
       const job = this.trades.work;
       if (!moved && job.kind === "fish" && job.cast) {
-        const click = inp.clicks.find((c) => c.button === 0 && this.trades.strikesLine(job, c.x, c.y));
+        const biting = job.cast.phase !== "wait";
+        const strikes = (c: { button: number; x: number; y: number }) => c.button === 0 && (biting || this.trades.strikesLine(job, c.x, c.y));
+        const click = inp.clicks.find(strikes);
         if (click || inp.hit("Space", "KeyJ")) {
-          inp.clicks = inp.clicks.filter((c) => !(c.button === 0 && this.trades.strikesLine(job, c.x, c.y)));
+          inp.clicks = inp.clicks.filter((c) => !strikes(c));
           this.trades.strike(job, click && this.trades.castSpot(click.x, click.y));
           if (!this.trades.work) return;  // the bag is full: fishing stopped, and the key is spent
         }
@@ -2657,8 +2716,7 @@ export class Game implements Surroundings {
 
     for (const click of inp.clicks) {
       const w = this.mouseToWorld(click.x, click.y);
-      this.attackOnArrival = false;
-      this.shootInPlace = false;
+      this.blowTaken = false;
       if (click.button === 0) {
         // A left click attacks enemies only; on a peaceful animal it walks there, and on a
         // party member it talks or walks (a right click attacks anything).
@@ -2673,6 +2731,16 @@ export class Game implements Surroundings {
         this.pendingPickup = null;
         this.trades.pendingWork = null;
         this.talkTarget = null;
+        // With a bow (or a charged staff or wand) in hand, a click on a bird on the wing shoots it:
+        // there is no walking up to it.
+        if (picked?.flying && !target && this.hero.shoots && !p.mount) {
+          this.mountTarget = null;
+          this.attackTarget = null;
+          this.playerPath = null;
+          this.swingAtPointer(click.x, click.y);
+          this.mouseHeld = true;  // holding the button on must not walk the player there
+          continue;
+        }
         const horse = picked && !p.mount ? this.npcOf(picked) : null;
         this.mountTarget = null;
         if (horse && SADDLED.includes(horse.key) && horse.c.alive) {
@@ -2735,41 +2803,26 @@ export class Game implements Surroundings {
           this.holdMoveTimer = 0.25;
         }
       } else if (click.button === 2) {
-        // On a creature: go to it and attack once in reach (as a left click does). On the
-        // ground: walk there, then swing (at whatever is in reach, else straight ahead).
-        // With a bow, shoot at the creature or the spot from where the player stands.
+        // A right click swings toward the pointer (at anything under it, animals too), or
+        // shoots at it with a bow; held, they keep on. It never sets the player moving: on
+        // the way somewhere they swing in their stride, but stop to shoot.
+        const errand = this.attackTarget || this.talkTarget || this.mountTarget || this.pendingUse || this.pendingPickup || this.trades.pendingWork;
         this.pendingUse = null;
         this.pendingPickup = null;
         this.trades.pendingWork = null;
         this.talkTarget = null;
-        const picked = this.pick(click.x, click.y);
-        const target = picked && picked.faction !== "player" ? picked : null;
-        if (this.hero.shoots) {
-          this.playerPath = null;
-          if (target) {
-            this.attackTarget = target;
-            this.shootInPlace = true;
-          } else {
-            this.attackTarget = null;
-            const aim = { x: w.x - p.pos.x, y: w.y - p.pos.y };
-            p.tryAttack(Math.hypot(aim.x, aim.y) > 1e-3 ? aim : undefined);
-          }
-        } else if (target) {
-          this.attackTarget = target;
-          this.playerPath = null;
-          this.repath = 0;
-        } else {
-          this.attackTarget = null;
-          if (Math.hypot(w.x - p.pos.x, w.y - p.pos.y) < 0.3) {
-            this.playerPath = null;
-            p.tryAttack({ x: w.x - p.pos.x, y: w.y - p.pos.y });
-          } else {
-            this.moveTo(w, true);
-            this.attackOnArrival = this.world.onGround(w.x, w.y) && !!this.playerPath;
-          }
-        }
+        this.mountTarget = null;
+        // (A path after a foe or to a person ends with the errand.)
+        if (this.hero.shoots || errand) this.playerPath = null;
+        this.attackTarget = null;
+        this.rightHeld = true;
+        this.swingAtPointer(click.x, click.y);
       }
     }
+    // Right button held after a right click: swing (or shoot) again toward the pointer as each
+    // blow ends.
+    if (!inp.mouseDown[2]) this.rightHeld = false;
+    else if (this.rightHeld && !p.isAttacking && !this.attackTarget && !(this.hero.shoots && this.playerPath)) this.swingAtPointer(inp.mouseX, inp.mouseY);
 
     // Holding the left button on the ground keeps walking towards the cursor.
     if (inp.mouseDown[0] && !this.attackTarget && !this.mouseHeld) {
@@ -2784,15 +2837,15 @@ export class Game implements Surroundings {
     const ky = +inp.down("KeyS", "ArrowDown") - +inp.down("KeyW", "ArrowUp");
 
     if (inp.hit("Space", "KeyJ")) {
+      // On the way somewhere, a swing doesn't stop the player; a shot, or giving up a foe, does.
+      if (this.hero.shoots || this.attackTarget) this.playerPath = null;
       this.attackTarget = null;
-      this.attackOnArrival = false;
-      this.playerPath = null;
       // A bow is aimed by hand: it shoots toward the mouse pointer.
       if (this.hero.shoots) {
-        const m = this.aimAt(inp.mouseX, inp.mouseY);
+        const { at: m, mark } = this.aimAt(inp.mouseX, inp.mouseY);
         const aim = { x: m.x - p.pos.x, y: m.y - p.pos.y };
-        p.tryAttack(Math.hypot(aim.x, aim.y) > 1e-3 ? aim : p.aimDir);
-      } else p.tryAttack(this.autoAim());
+        this.strike(Math.hypot(aim.x, aim.y) > 1e-3 ? aim : p.aimDir, mark);
+      } else this.strike(this.autoAim(), null);
     }
 
     if (kx || ky) {
@@ -2801,8 +2854,6 @@ export class Game implements Surroundings {
       this.attackTarget = null;
       this.talkTarget = null;
       this.mountTarget = null;
-      this.attackOnArrival = false;
-      this.shootInPlace = false;
       this.pendingPlace = null;
       p.moveDir = compassDirToWorld(kx, ky);
     } else if (this.attackTarget) {
@@ -2813,9 +2864,15 @@ export class Game implements Surroundings {
         const dx = t.pos.x - p.pos.x;
         const dy = t.pos.y - p.pos.y;
         const reach = p.attack.range + p.radius + t.radius;
-        if (this.shootInPlace || Math.hypot(dx, dy) <= reach * 0.9) {
-          if (!p.isAttacking && p.tryAttack({ x: dx, y: dy }) && !inp.mouseDown[0] && !inp.mouseDown[2]) {
-            this.attackTarget = null; // one click = one swing; hold to keep swinging
+        if (Math.hypot(dx, dy) <= reach * 0.9) {
+          // One click = one swing (or shot); hold to keep swinging. The button is still down
+          // as the first blow starts, so a click let go of after it is not another.
+          const held = inp.mouseDown[0] || inp.mouseDown[2];
+          if (this.blowTaken && !held) this.attackTarget = null;
+          else if (!p.isAttacking && this.strike({ x: dx, y: dy }, t)) {
+            this.blowTaken = true;
+            this.playerPath = null;  // come up to the foe: no running on into it
+            if (!held) this.attackTarget = null;
           }
         } else {
           this.repath -= dt;
@@ -2929,7 +2986,7 @@ export class Game implements Surroundings {
   private memberWantsWord(): void {
     const m = this.party.wantsWord();
     const p = this.player;
-    if (!m || !p.alive || this.talking || this.talkTarget || this.shopWindow.open || this.bankWindow.open || this.giftWindow.open || this.sleep || this.transition) return;
+    if (!m || !p.alive || this.talking || this.talkTarget || this.shopWindow.open || this.giftWindow.open || this.sleep || this.transition) return;
     const npc = this.memberNpc(m.id);
     if (!npc?.c.alive || !listens(npc.brain) || !npc.brain.calm) return;
     if (p.sinceCombat < 5 || this.foes().some((f) => this.dist(f, p) < 15)) return;
@@ -2944,7 +3001,6 @@ export class Game implements Surroundings {
     }
     this.playerPath = null;
     this.attackTarget = null;
-    this.attackOnArrival = false;
     this.aiming = null;
     if (this.trades.work) this.trades.stopWork();
     if (this.openChest) this.shutChest();
@@ -2979,12 +3035,6 @@ export class Game implements Surroundings {
       this.shopWindow.show(shop);
       return;
     }
-    if (t.talk.banking) {
-      // The answer opened the bank: its window takes the conversation box's place.
-      this.dialogue.hide();
-      this.bankWindow.show(t.talk);
-      return;
-    }
     // (A goodbye ends it without a new line from them.)
     if (!left) j.heard(t.talk);
     if (t.talk.reaction) j.note(t.talk.reaction.text);
@@ -3004,7 +3054,6 @@ export class Game implements Surroundings {
   private closeShop(): void {
     const t = this.talking;
     this.shopWindow.hide();
-    this.bankWindow.hide();
     if (!t) return;
     t.talk.resume();
     this.people.journal.heard(t.talk);
@@ -3014,7 +3063,7 @@ export class Game implements Surroundings {
   /** "Give a gift" in the conversation box: the gift window takes its place. */
   private openGifts(): void {
     const t = this.talking;
-    if (!t || t.talk.ended || t.talk.gifted || this.shopWindow.open || this.bankWindow.open) return;
+    if (!t || t.talk.ended || t.talk.gifted || this.shopWindow.open) return;
     this.giftBag = bagCounts(this.hero);
     this.dialogue.hide();
     this.giftWindow.show(t.talk);
@@ -3044,7 +3093,6 @@ export class Game implements Surroundings {
   endTalk(): void {
     const t = this.talking;
     this.shopWindow.hide();
-    this.bankWindow.hide();
     this.giftWindow.hide();
     if (!t) return;
     this.talking = null;
@@ -3151,10 +3199,6 @@ export class Game implements Surroundings {
       return;
     }
     this.playerPath = null;
-    if (this.attackOnArrival) {
-      this.attackOnArrival = false;
-      p.tryAttack(this.autoAim());
-    }
   }
 
   /** Keyboard attacks snap to the nearest enemy in reach, preferring ones in front. */
@@ -3182,15 +3226,29 @@ export class Game implements Surroundings {
 
   /** Pushes overlapping living bodies apart. */
   private separateBodies(): void {
+    // Sorted along x, each body is tried only against those within two of the widest radii
+    // of it on x (every live map's creatures are here, and trying every pair grew with their
+    // square). The pushes move bodies by a little, so the order taken at the start serves.
     const cs = this.characters.filter((c) => c.alive && !c.flying && !this.asleep(c) && !this.seated(c));
+    const radii = new Map<Character, number>();
+    let widest = 0;
+    for (const c of cs) {
+      const r = c.radius;
+      radii.set(c, r);
+      widest = Math.max(widest, r);
+    }
+    cs.sort((a, b) => a.pos.x - b.pos.x);
     for (let i = 0; i < cs.length; i++) {
+      const a = cs[i];
+      const ra = radii.get(a)!;
       for (let j = i + 1; j < cs.length; j++) {
-        const a = cs[i];
         const b = cs[j];
         let dx = b.pos.x - a.pos.x;
+        if (dx > ra + widest + 0.1) break;
         let dy = b.pos.y - a.pos.y;
+        if (Math.abs(dy) >= ra + widest) continue;
         let d = Math.hypot(dx, dy);
-        const min = a.radius + b.radius;
+        const min = ra + radii.get(b)!;
         if (d >= min) continue;
         if (d < 1e-4) {
           dx = 1;
@@ -3248,7 +3306,8 @@ export class Game implements Surroundings {
     };
   }
 
-  /** The front-most living NPC whose sprite is under the cursor. */
+  /** The front-most living NPC whose sprite is under the cursor. One in the air is found by its
+   *  picture up there (and by the box over its shadow, as on the ground). */
   private pick(cssX: number, cssY: number): Character | null {
     const mx = cssX * this.dpr;
     const my = cssY * this.dpr;
@@ -3257,11 +3316,18 @@ export class Game implements Surroundings {
     let bestDepth = -Infinity;
     for (const n of this.npcs) {
       const c = n.c;
-      if (!c.alive || (c.flying && !c.def.flyer) || c.hidden || c.lurk > 0.6) continue;
+      if (!c.alive || c.hidden || c.lurk > 0.6) continue;
       const p = this.toCanvas(c.pos.x, c.pos.y, cam);
       const [hw, h] = c.def.pickBox;
       const s = this.scale;
-      if (mx < p.x - hw * s || mx > p.x + hw * s || my < p.y - h * s || my > p.y + 8 * s) continue;
+      const within = (left: number, top: number, right: number, bottom: number) =>
+        mx >= p.x + left * s && mx <= p.x + right * s && my >= p.y + top * s && my <= p.y + bottom * s;
+      let over = within(-hw, -h, hw, 8);
+      if (!over && c.flying) {
+        const b = c.anim.picture();
+        over = within(b.left - FLYING_PICK, b.top - FLYING_PICK, b.right + FLYING_PICK, b.bottom + FLYING_PICK);
+      }
+      if (!over) continue;
       const depth = c.pos.x + c.pos.y;
       if (depth > bestDepth) {
         bestDepth = depth;
@@ -3299,9 +3365,16 @@ export class Game implements Surroundings {
     this.drawPlacing(cam);
 
     // Depth sort: things further "down" the screen are in front. Corpses sink
-    // a little so the living are drawn over them.
+    // a little so the living are drawn over them. Only those whose sprite may reach the
+    // canvas (a frame is at most CHARACTER_FRAME_MAX across): every live map's creatures are
+    // about, most of them out of sight.
+    const reach = CHARACTER_FRAME_MAX * s;
     const chars = this.characters
-      .filter((c) => c.alive || c.deadTime < CORPSE_SECS)
+      .filter((c) => {
+        if (!c.alive && c.deadTime >= CORPSE_SECS) return false;
+        const p = this.toCanvas(c.pos.x, c.pos.y, cam);
+        return p.x > -reach && p.x < W + reach && p.y > -reach && p.y < H + reach;
+      })
       .sort((a, b) => a.pos.x + a.pos.y - (a.alive ? 0 : 1) - (b.pos.x + b.pos.y - (b.alive ? 0 : 1)));
 
     for (const c of chars) {
@@ -3320,6 +3393,7 @@ export class Game implements Surroundings {
     // Standing props and characters share one depth order.
     const items: { depth: number; prop?: Prop; slice?: Slice; c?: Character }[] = [];
     const visible = this.visibleProps(cam);
+    this.drawnProps = visible;
     for (const prop of visible) {
       if (prop.slices) for (const slice of prop.slices) items.push({ depth: slice.depth, prop, slice });
       else items.push({ depth: prop.pos.x + prop.pos.y, prop });
@@ -3339,8 +3413,9 @@ export class Game implements Surroundings {
       if (!c) continue;
       const p = this.toCanvas(c.pos.x, c.pos.y, cam);
       ctx.globalAlpha = c.opacity;
-      if (c.alive && c.invuln > 0.15) ctx.filter = "brightness(2.2)";
-      else if (c === this.hovered || c === this.attackTarget) ctx.filter = "brightness(1.3)";
+      // (A filter is set only on the one that flashes: setting it at all costs a draw.)
+      const lit = c.alive && c.invuln > 0.15 ? "brightness(2.2)" : c === this.hovered || c === this.attackTarget ? "brightness(1.3)" : null;
+      if (lit) ctx.filter = lit;
       const depth = this.wadeDepth(c);
       const sunk = c.def.lurks ? c.lurk * c.def.lurks.sink : 0;
       if (depth > 0 || sunk > 0) {
@@ -3359,7 +3434,7 @@ export class Game implements Surroundings {
         ctx.clip();
         c.anim.draw(ctx, p.x, p.y + sink, s);
         ctx.restore();
-        ctx.filter = "none";
+        if (lit) ctx.filter = "none";
         if (c.alive) this.drawWadeRing(c, p);  // a body lying in the water leaves it still
       } else if (c.mount) {
         // On horseback: the horse, then the rider seated on it (same anchor and frame).
@@ -3390,7 +3465,7 @@ export class Game implements Surroundings {
       } else {
         c.anim.draw(ctx, p.x, p.y, s);
       }
-      ctx.filter = "none";
+      if (lit) ctx.filter = "none";
     }
     ctx.globalAlpha = 1;
 
@@ -3652,14 +3727,14 @@ export class Game implements Surroundings {
     ctx.save();
     ctx.lineWidth = Math.max(1, s);
     if (shot) {
-      const m = this.aimAt(this.input.mouseX, this.input.mouseY);
+      const { at: m, mark } = this.aimAt(this.input.mouseX, this.input.mouseY);
       let dir = { x: m.x - p.pos.x, y: m.y - p.pos.y };
       const len = Math.hypot(dir.x, dir.y);
       dir = len > 1e-3 ? { x: dir.x / len, y: dir.y / len } : p.aimDir;
-      const path = this.arrowPath(p, dir, shot.range);
+      const path = this.arrowPath(p, dir, shot.range, mark);
       victims = path.victim ? [path.victim] : [];
       const a = this.toCanvas(p.pos.x + dir.x * 0.4, p.pos.y + dir.y * 0.4, cam);
-      const b = this.toCanvas(path.end.x, path.end.y, cam);
+      const b = path.victim?.flying ? this.ringAt(path.victim, cam) : this.toCanvas(path.end.x, path.end.y, cam);
       ctx.setLineDash([4 * s, 4 * s]);
       ctx.strokeStyle = victims.length ? "rgba(255, 120, 90, 0.75)" : "rgba(255, 240, 190, 0.45)";
       ctx.beginPath();
@@ -3706,13 +3781,21 @@ export class Game implements Surroundings {
     ctx.strokeStyle = `rgba(255, 90, 60, ${0.65 + 0.3 * pulse})`;
     ctx.lineWidth = Math.max(1.5, 1.5 * s);
     for (const c of victims) {
-      const q = this.toCanvas(c.pos.x, c.pos.y, cam);
-      const rx = c.radius * HALF_W * s * 1.45;
+      const q = this.ringAt(c, cam);
+      const rx = (c.flying ? Math.max(0.3, c.radius) : c.radius) * HALF_W * s * 1.45;
       ctx.beginPath();
       ctx.ellipse(q.x, q.y, rx, rx / 2, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  /** Where the ring of whoever a shot would strike goes: at the feet, or for one in the air
+   *  round it up there. */
+  private ringAt(c: Character, cam: Vec2): Vec2 {
+    const q = this.toCanvas(c.pos.x, c.pos.y, cam);
+    if (c.flying) q.y -= this.heightOf(c) * PIXELS_PER_METER * SMOKE_UP * this.scale;
+    return q;
   }
 
   private unit(v: Vec2): Vec2 {
@@ -3730,8 +3813,6 @@ export class Game implements Surroundings {
   dropItem(index: number): Note | null {
     const stack = this.hero.bag[index];
     if (!stack) return null;
-    const why = this.hero.cannotLose(stack.id);
-    if (why) return why;
     const p = this.player.pos;
     let pos: Vec2 | null = null;
     for (let i = 0; i < 24 && !pos; i++) {
@@ -3769,13 +3850,11 @@ export class Game implements Surroundings {
 
   // ------------------------------------------------------------ setting things down
 
-  /** Starts setting a bag square down where the player chooses (right-click in the bag): the
+  /** Starts setting a bag square down where the player chooses ("Set it down" in the bag's menu): the
    *  book shuts and the pointer shows where it would go. */
   placeItem(index: number): Note | null {
     const st = this.hero.bag[index];
     if (!st) return null;
-    const why = this.hero.cannotLose(st.id);
-    if (why) return why;
     if (this.player.mount) return { text: "Get down first" };
     this.cancelPlacing();
     this.closeBook();
@@ -3860,8 +3939,6 @@ export class Game implements Surroundings {
     const i = h.bag[pl.index]?.id === pl.id ? pl.index : h.bag.findIndex((st) => st?.id === pl.id);
     const st = h.bag[i];
     if (!st) return;
-    const why = h.cannotLose(st.id);
-    if (why) return this.note(why);
     h.drop(i);
     const same = this.piles.find((o) => o.id === st.id && Math.hypot(o.pos.x - at.x, o.pos.y - at.y) < 0.2);
     if (same) same.qty += st.qty;
@@ -4084,7 +4161,7 @@ export class Game implements Surroundings {
       const w = 40 * d;
       const h = 5 * d;
       const x = Math.round(p.x - w / 2);
-      const y = Math.round(p.y - c.def.pickBox[1] * this.scale - 10 * d);
+      const y = Math.round(p.y - this.topOf(c) * this.scale - 10 * d);
       ctx.fillStyle = "rgba(0,0,0,0.65)";
       ctx.fillRect(x - d, y - d, w + 2 * d, h + 2 * d);
       ctx.fillStyle = "#3b0d0d";
@@ -4163,6 +4240,7 @@ export class Game implements Surroundings {
     const W = this.canvas.width;
     const H = this.canvas.height;
     for (const prop of this.standingProps()) {
+      if (!prop.asset.meta.structure?.chimneys) continue;
       for (const c of chimneyPoints(prop.asset, prop.variant, prop.pos)) {
         const base = this.toCanvas(c.x, c.y, cam);
         base.y -= c.z * up;
@@ -4244,7 +4322,7 @@ export class Game implements Surroundings {
   private drawArrows(cam: Vec2): void {
     const ctx = this.ctx;
     const s = this.scale;
-    const up = ARROW_HEIGHT * PIXELS_PER_METER * SMOKE_UP * s;
+    const lift = (h: number) => h * PIXELS_PER_METER * SMOKE_UP * s;
     for (const a of this.arrows) {
       if (a.missile === "boulder") {
         // A rough grey stone tumbling through the air, higher in mid-flight.
@@ -4256,7 +4334,7 @@ export class Game implements Surroundings {
         ctx.ellipse(at.x, at.y, r, r / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.save();
-        ctx.translate(at.x, at.y - up * 1.4);
+        ctx.translate(at.x, at.y - lift(a.height) * 1.4);
         ctx.rotate(spin);
         ctx.fillStyle = "#1a1816";
         ctx.fillRect(-r - s, -r * 0.8 - s, 2 * r + 2 * s, 1.6 * r + 2 * s);
@@ -4269,8 +4347,8 @@ export class Game implements Surroundings {
       }
       const head = this.toCanvas(a.pos.x, a.pos.y, cam);
       const tail = this.toCanvas(a.pos.x - a.dir.x * ARROW_LENGTH, a.pos.y - a.dir.y * ARROW_LENGTH, cam);
-      head.y -= up;
-      tail.y -= up;
+      head.y -= lift(a.height);
+      tail.y -= lift(a.height - a.climb * ARROW_LENGTH);
       ctx.lineCap = "round";
       ctx.strokeStyle = "#1a120c";
       ctx.lineWidth = 3 * s;
@@ -4316,7 +4394,7 @@ export class Game implements Surroundings {
 
   /** Uses a hotbar square: eats or drinks one of its item from the bag, or casts its spell.
    *  From a key, a spell with a target is aimed at the mouse pointer; from a click on the
-   *  square, it waits for a click on the target. */
+   *  square, it is held ready for clicks on its targets. */
   private useHotbar(i: number, fromKey: boolean): void {
     const e = this.hero.hotbar[i];
     const p = this.player;
@@ -4325,7 +4403,6 @@ export class Game implements Surroundings {
       if (this.book.open) return;  // the game is paused: spells wait
       if (fromKey) {
         const inp = this.input;
-        this.aiming = null;
         this.castSpell(e.id, this.mouseToWorld(inp.mouseX, inp.mouseY), this.pick(inp.mouseX, inp.mouseY), i);
       } else this.castOrAim(e.id, i);
       return;
@@ -4334,6 +4411,11 @@ export class Game implements Surroundings {
     const at = this.hero.bag.findIndex((st) => st?.id === e.id);
     if (at < 0) {
       this.note({ text: `No ${name} left`, color: "#c9b994" });
+      return;
+    }
+    if (ITEMS[e.id]?.travels) {
+      this.hotbar.flash(i);
+      this.travelBy(e.id);
       return;
     }
     const r = this.hero.consume(at, p.hp, p.ailing);
@@ -4347,7 +4429,7 @@ export class Game implements Surroundings {
   /** The hotbar shows over play and under the book (to drag things onto it), not over a
    *  conversation, a trade window, the menu or a fall. */
   private updateHotbar(): void {
-    const over = this.dialogue.open || this.shopWindow.open || this.bankWindow.open || this.giftWindow.open
+    const over = this.dialogue.open || this.shopWindow.open || this.giftWindow.open
       || this.menu.open || !!this.sleep || !this.player?.alive;
     if (over || this.book.open) this.aiming = null;
     this.hotbar.update(this.canvas, !over);
@@ -4356,7 +4438,7 @@ export class Game implements Surroundings {
   // ------------------------------------------------------------ magic
 
   /** A spell from a click (the hotbar or the book): cast at once if it needs no target,
-   *  otherwise wait for a click on one (a second click on its square puts it away). */
+   *  otherwise held ready for clicks on them (a second click on its square puts it away). */
   private castOrAim(id: SpellId, index: number | null): void {
     if (this.aiming?.spell === id) {
       this.aiming = null;
@@ -4407,7 +4489,8 @@ export class Game implements Surroundings {
       const range = "range" in e ? e.range : 10;
       // Soothing and befriending are for animals; anything else (binding) for whoever can be struck.
       const beasts = e.kind === "soothe" || e.kind === "befriend";
-      const fits = (c: Character) => this.canHit(p, c, true) && (!beasts || (!!c.def.animal && !this.npcOf(c)?.who && !this.npcOf(c)?.summoned));
+      // (A bird on the wing can be struck by a spell, but hears nothing.)
+      const fits = (c: Character) => this.canHit(p, c, true, beasts ? null : on) && (!beasts || (!!c.def.animal && !this.npcOf(c)?.who && !this.npcOf(c)?.summoned));
       victim = on && (fits(on) || (beasts && this.canHit(p, on, true))) ? on : at ? this.nearestTarget(at, 1.5, beasts ? fits : undefined) : null;
       if (victim && beasts && !fits(victim)) {
         this.note({ text: `${def.name}: ${victim.faction === "monster" ? "monsters do not listen" : "only for animals"}`, color: "#c9b994" });
@@ -4441,12 +4524,17 @@ export class Game implements Surroundings {
       case "bolt": {
         // At the creature clicked or under the pointer (see aimAt), else the ground there; a
         // volley fans out about that line.
-        const to = on && this.canHit(p, on, true) ? on.pos : at!;
-        const aim = Math.atan2(to.y - p.pos.y, to.x - p.pos.x);
+        const mark = on && this.canHit(p, on, true, on) ? on : null;
+        if (mark?.flying) this.leadMark(p, mark, e.speed);
+        else {
+          const to = mark?.pos ?? at!;
+          p.face({ x: to.x - p.pos.x, y: to.y - p.pos.y });
+        }
+        const aim = Math.atan2(p.aimDir.y, p.aimDir.x);
         const n = e.count ?? 1;
         for (let i = 0; i < n; i++) {
           const a = aim + (((i - (n - 1) / 2) * (e.spread ?? 0)) * Math.PI) / 180;
-          this.launchBolt(p, { x: Math.cos(a), y: Math.sin(a) }, e, power, kind);
+          this.launchBolt(p, { x: Math.cos(a), y: Math.sin(a) }, e, power, kind, mark);
         }
         p.sinceCombat = 0;
         break;
@@ -4588,12 +4676,12 @@ export class Game implements Surroundings {
 
   /** Looses a spell's bolt from `from` along `dir` (a unit vector), its damage scaled by
    *  `power`: a cast, or a shot from a charged staff or wand. */
-  private launchBolt(from: Character, dir: Vec2, e: Extract<SpellEffect, { kind: "bolt" }>, power: number, kind: DamageKind): void {
+  private launchBolt(from: Character, dir: Vec2, e: Extract<SpellEffect, { kind: "bolt" }>, power: number, kind: DamageKind, mark: Character | null = null): void {
     this.bolts.push({
       pos: { x: from.pos.x + dir.x * 0.4, y: from.pos.y + dir.y * 0.4 }, dir: { ...dir }, speed: e.speed, left: e.range, from, kind,
       damage: [Math.max(1, Math.round(e.damage[0] * power)), Math.max(1, Math.round(e.damage[1] * power))],
       knockback: e.knockback, color: e.color, size: e.size, burst: e.burst, hold: e.hold,
-      inflicts: e.inflicts, chain: e.chain, pierce: e.pierce, struck: e.pierce ? new Set() : undefined,
+      inflicts: e.inflicts, chain: e.chain, pierce: e.pierce, struck: e.pierce ? new Set() : undefined, ...this.flightAt(from, mark),
     });
   }
 
@@ -4681,13 +4769,61 @@ export class Game implements Surroundings {
     }
   }
 
+  /** A right click's blow, from where the player stands: a shot at the pointer (`aimAt`), or a
+   *  swing toward whatever is under it (animals too), else toward the spot. */
+  private swingAtPointer(cssX: number, cssY: number): void {
+    const p = this.player;
+    if (p.mount) return;
+    const picked = this.hero.shoots ? null : this.pick(cssX, cssY);
+    const { at, mark } = this.hero.shoots ? this.aimAt(cssX, cssY)
+      : { at: picked && picked.faction !== "player" ? picked.pos : this.mouseToWorld(cssX, cssY), mark: null };
+    const aim = { x: at.x - p.pos.x, y: at.y - p.pos.y };
+    this.strike(Math.hypot(aim.x, aim.y) > 1e-3 ? aim : undefined, mark);
+  }
+
+  /** The player's blow or shot along `aim`, at `mark` if it is aimed at someone. */
+  private strike(aim: Vec2 | undefined, mark: Character | null): boolean {
+    if (!this.player.tryAttack(aim)) return false;
+    this.mark = mark;
+    return true;
+  }
+
   /** Where a shot or bolt aimed at the pointer goes: at the creature under it (its picture,
-   *  as clicking finds it, not only its feet), when it can be struck; else the ground there.
-   *  Aiming at a foe's middle then hits it, as it looks it should. */
-  private aimAt(cssX: number, cssY: number): Vec2 {
+   *  as clicking finds it, not only its feet), when it can be struck, which is then its `mark`;
+   *  else the ground there. Aiming at a foe's middle then hits it, as it looks it should. */
+  private aimAt(cssX: number, cssY: number): { at: Vec2; mark: Character | null } {
     const c = this.pick(cssX, cssY);
-    if (c && this.canHit(this.player, c, true)) return { ...c.pos };
-    return this.mouseToWorld(cssX, cssY);
+    if (c && this.canHit(this.player, c, true, c)) return { at: { ...c.pos }, mark: c };
+    return { at: this.mouseToWorld(cssX, cssY), mark: null };
+  }
+
+  /** Turns `att` to shoot where `mark`, on the move, will be when a shot of this speed gets
+   *  there. */
+  private leadMark(att: Character, mark: Character, speed: number): void {
+    const v = mark.velocity;
+    let to = mark.pos;
+    for (let i = 0; i < 4; i++) {
+      const t = Math.hypot(to.x - att.pos.x, to.y - att.pos.y) / speed;
+      to = { x: mark.pos.x + v.x * t, y: mark.pos.y + v.y * t };
+    }
+    att.face({ x: to.x - att.pos.x, y: to.y - att.pos.y });
+  }
+
+  /** How high a shot of `att`'s flies: level, or up at the middle of a mark in the air. */
+  private flightAt(att: Character, mark: Character | null): Flight {
+    const climb = mark?.flying ? (this.heightOf(mark) - ARROW_HEIGHT) / Math.max(1, this.dist(att, mark)) : 0;
+    return { height: ARROW_HEIGHT, climb, mark };
+  }
+
+  /** How far above its spot on the ground the middle of a creature's picture is, metres. */
+  private heightOf(c: Character): number {
+    return Math.max(0, c.anim.middle()) / (PIXELS_PER_METER * SMOKE_UP);
+  }
+
+  /** How far above its spot on the ground a creature's picture reaches, sprite pixels: where its
+   *  bar and name go. */
+  private topOf(c: Character): number {
+    return c.flying ? Math.max(c.def.pickBox[1], c.anim.reachUp()) : c.def.pickBox[1];
   }
 
   /** How what a kit holds shoots, if it does: a bow's arrow, or a charged item's bolt. */
@@ -4739,12 +4875,13 @@ export class Game implements Surroundings {
         const step = Math.min(STEP, travel);
         travel -= step;
         b.pos = { x: b.pos.x + b.dir.x * step, y: b.pos.y + b.dir.y * step };
+        b.height += b.climb * step;
         if (!this.world.onGround(b.pos.x, b.pos.y) || this.world.blocksArrow(b.pos.x, b.pos.y)) {
           this.boltLands(b, null);
           return false;
         }
         for (const c of this.characters) {
-          if (!this.canHit(b.from, c, true) || b.struck?.has(c)) continue;
+          if (!this.canHit(b.from, c, true, b.mark) || b.struck?.has(c)) continue;
           if (Math.hypot(c.pos.x - b.pos.x, c.pos.y - b.pos.y) > c.radius + b.size + this.slack(b.from)) continue;
           this.hit(b.from, c, { damage: b.damage, knockback: b.knockback, magic: true, kind: b.kind });
           if (b.hold && c.alive && !this.shrugs(c, "root")) c.rooted = Math.max(c.rooted, b.hold);
@@ -4752,7 +4889,7 @@ export class Game implements Surroundings {
           if (b.chain) this.chainFrom(b, c);
           if (b.struck) {
             b.struck.add(c);
-            this.bursts.push({ pos: { ...b.pos }, radius: b.size * 3, height: ARROW_HEIGHT, color: b.color, t: 0, life: 0.25 });
+            this.bursts.push({ pos: { ...b.pos }, radius: b.size * 3, height: b.height, color: b.color, t: 0, life: 0.25 });
             continue;
           }
           this.boltLands(b, c);
@@ -4873,7 +5010,7 @@ export class Game implements Surroundings {
   }
 
   private boltLands(b: Bolt, struck: Character | null): void {
-    this.bursts.push({ pos: { ...b.pos }, radius: b.burst ?? b.size * 3, height: ARROW_HEIGHT, color: b.color, t: 0, life: b.burst ? 0.5 : 0.25 });
+    this.bursts.push({ pos: { ...b.pos }, radius: b.burst ?? b.size * 3, height: b.height, color: b.color, t: 0, life: b.burst ? 0.5 : 0.25 });
     this.living.burnWebs(b.pos, b.burst ?? 0.5, b.kind);
     if (!b.burst) return;
     const half: [number, number] = [Math.max(1, Math.round(b.damage[0] / 2)), Math.max(1, Math.round(b.damage[1] / 2))];
@@ -4920,9 +5057,9 @@ export class Game implements Surroundings {
       const r = Math.max(3, b.size * px * 2.2);
       for (let k = 4; k >= 1; k--) {
         const t = this.toCanvas(b.pos.x - b.dir.x * k * 0.22, b.pos.y - b.dir.y * k * 0.22, cam);
-        glow(t.x, t.y - lift(ARROW_HEIGHT), r * (1 - k * 0.16), b.color, 0.35 * (1 - k * 0.2));
+        glow(t.x, t.y - lift(b.height - b.climb * k * 0.22), r * (1 - k * 0.16), b.color, 0.35 * (1 - k * 0.2));
       }
-      glow(at.x, at.y - lift(ARROW_HEIGHT), r, b.color, 1);
+      glow(at.x, at.y - lift(b.height), r, b.color, 1);
     }
     for (const b of this.bursts) {
       const k = b.t / b.life;
@@ -4978,7 +5115,7 @@ export class Game implements Surroundings {
     for (const c of this.characters) {
       if (!c.stunned || !c.alive || c.hidden) continue;
       const at = this.toCanvas(c.pos.x, c.pos.y, cam);
-      const top = at.y - c.def.pickBox[1] * s - 4 * s;
+      const top = at.y - this.topOf(c) * s - 4 * s;
       const r = Math.max(6, c.radius * HALF_W * s);
       ctx.fillStyle = AILMENTS.stun.tint;
       for (let k = 0; k < 3; k++) {
@@ -5014,12 +5151,12 @@ export class Game implements Surroundings {
     const e = def.effect;
     let victim: Character | null = null;
     if (e.kind === "bolt") {
-      const to = this.aimAt(this.input.mouseX, this.input.mouseY);
+      const { at: to, mark } = this.aimAt(this.input.mouseX, this.input.mouseY);
       const dir = this.unit({ x: to.x - p.pos.x, y: to.y - p.pos.y });
-      const path = this.arrowPath(p, dir, e.range);
+      const path = this.arrowPath(p, dir, e.range, mark);
       victim = path.victim;
       const a = this.toCanvas(p.pos.x + dir.x * 0.4, p.pos.y + dir.y * 0.4, cam);
-      const b = this.toCanvas(path.end.x, path.end.y, cam);
+      const b = victim?.flying ? this.ringAt(victim, cam) : this.toCanvas(path.end.x, path.end.y, cam);
       ctx.setLineDash([4 * s, 4 * s]);
       ctx.strokeStyle = victim ? "rgba(255, 120, 90, 0.8)" : hexA(def.tint, 0.6);
       ctx.beginPath();
@@ -5029,7 +5166,8 @@ export class Game implements Surroundings {
       ctx.setLineDash([]);
     } else {
       const hovered = this.pick(this.input.mouseX, this.input.mouseY);
-      const fits = (c: Character) => this.canHit(p, c, true) && (e.kind !== "soothe" || (!!c.def.animal && !this.npcOf(c)?.who));
+      const beasts = e.kind === "soothe" || e.kind === "befriend";
+      const fits = (c: Character) => this.canHit(p, c, true, beasts ? null : hovered) && (!beasts || (!!c.def.animal && !this.npcOf(c)?.who));
       victim = hovered && fits(hovered) ? hovered : this.nearestTarget(m, 1.5, fits);
     }
     const at = this.toCanvas(m.x, m.y, cam);
@@ -5038,8 +5176,8 @@ export class Game implements Surroundings {
     ctx.ellipse(at.x, at.y, 10 * Math.max(0.7, s), 5 * Math.max(0.7, s), 0, 0, Math.PI * 2);
     ctx.stroke();
     if (victim) {
-      const q = this.toCanvas(victim.pos.x, victim.pos.y, cam);
-      const rx = victim.radius * HALF_W * s * 1.45;
+      const q = this.ringAt(victim, cam);
+      const rx = (victim.flying ? Math.max(0.3, victim.radius) : victim.radius) * HALF_W * s * 1.45;
       ctx.strokeStyle = `rgba(255, 90, 60, ${0.7 + 0.3 * Math.sin(this.time * 6)})`;
       ctx.beginPath();
       ctx.ellipse(q.x, q.y, rx, rx / 2, 0, 0, Math.PI * 2);
@@ -5196,11 +5334,11 @@ export class Game implements Surroundings {
       this.note({ text: `That is ${PEOPLE[owner].name}'s bed` });
       return;
     }
-    // A bed let by the night (the spare at the Arms) is the player's only on a night paid for.
+    // A bed an innkeeper lets (the spare at the Arms) is the player's once rented, for good.
     const key = bed?.id ? `${this.regionOfProp(bed).id}/${bed.id}` : "";
     const letter = key ? Object.values(PEOPLE).find((def) => def.lets === key) : undefined;
     if (letter && !this.people.lodged(key)) {
-      this.note({ text: `That bed is let by ${letter.name}: pay for a night first` });
+      this.note({ text: `That bed is let by ${letter.name}: rent it first` });
       return;
     }
     if (!bedtime(hourOf(this.people.clock))) {
@@ -5220,7 +5358,8 @@ export class Game implements Surroundings {
     this.sleep = { t: 0, woke: false };
   }
 
-  /** The night passes: the clock goes to morning, and the player and party are rested. */
+  /** The night passes: the clock goes to morning, and the player and party are rested: whole,
+   *  and rid of every ailment and everything in force (spells, potions, a meal's good). */
   private wake(): void {
     this.people.clock = wakeClock(this.people.clock);
     // Horses left on other maps find their way home in the night.
@@ -5229,10 +5368,16 @@ export class Game implements Surroundings {
       if (!near.includes(h.map) && this.ridden?.horse !== id) delete this.people.horses[id];
     }
     this.living.resetDays();
+    this.hero.sleep();
+    this.player.ailments = {};
     this.player.hp = this.player.maxHp;
-    this.hero.meals = [];
     this.hero.me = this.hero.maxMe;
-    for (const n of this.members) if (n.c.alive) n.c.hp = n.c.maxHp;
+    for (const n of this.members) {
+      if (!n.c.alive) continue;
+      n.kit?.sleep();
+      n.c.ailments = {};
+      n.c.hp = n.c.maxHp;
+    }
     this.people.save();
   }
 
@@ -5265,7 +5410,7 @@ export class Game implements Surroundings {
     // Spells give light: a bolt in flight, and the Will-o'-Wisp (fading in its last seconds).
     for (const b of this.bolts) {
       const q = this.toCanvas(b.pos.x, b.pos.y, cam);
-      lights.push({ x: q.x, y: q.y - (ARROW_HEIGHT / SMOKE_UP) * 0.5 * up, radius: (b.burst ? 4 : 2.5) * m, rgb: hexRgb(b.color), strength: 0.8 });
+      lights.push({ x: q.x, y: q.y - (b.height / SMOKE_UP) * 0.5 * up, radius: (b.burst ? 4 : 2.5) * m, rgb: hexRgb(b.color), strength: 0.8 });
     }
     // Creatures that shine (a wisp): a pool of their light about them.
     for (const c of this.characters) {
@@ -5337,11 +5482,11 @@ export class Game implements Surroundings {
 
   /** Opens the book at a tab, or turns it there. Opening it pauses the game: a conversation, a
    *  trade window or work under way ends first. */
-  private openBook(tab: BookTab): void {
+  private openBook(tab: BookTab, sub?: string): void {
     if (this.menu.open || this.transition || this.sleep) return;
     if (!this.book.open) {
       if (this.talking) this.endTalk();
-      if (this.shopWindow.open || this.bankWindow.open) this.closeShop();
+      if (this.shopWindow.open) this.closeShop();
       if (this.giftWindow.open) this.closeGifts();
       if (this.trades.work) this.trades.stopWork();
       this.aiming = null;
@@ -5350,17 +5495,38 @@ export class Game implements Surroundings {
       this.watch();
       this.almanac.reset();
     }
-    const turned = !this.book.open || this.book.tab !== tab;
+    const turned = !this.book.open || this.book.tab !== tab || (sub !== undefined && this.book.sub(tab) !== sub);
     this.islandMap.mapFocus = null;
-    this.book.show(tab);
-    if (tab === "bag" || tab === "party") this.panel.show(tab);
+    this.panel.hideTip();
+    this.book.show(tab, sub);
+    const at = this.book.sub(tab);
+    if (tab === "party" || at === "bag") this.panel.show(tab === "party" ? "party" : "bag");
     else if (tab === "almanac" || tab === "quests") this.almanac.section(tab);
-    else if (tab === "cooking" && turned) this.cooking.enter();
+    else if (at === "pot") {
+      if (turned) this.cooking.enter();
+    } else if (at) this.almanac.show(at as AlmanacTab);
   }
 
   /** Shuts the book: an open chest shuts with it, and a companion's kit. */
+  /** Opens the map to travel by a wand of travel: the next place clicked there takes the player
+   *  to it for one of its charges (IslandMap.mapClick). */
+  travelBy(id: string): void {
+    if (this.hero.chargesLeft(id) < 1) {
+      this.note({ text: `The ${ITEMS[id].name} is spent; it wakes again in time` });
+      return;
+    }
+    if (this.player.mount) {
+      this.note({ text: "Get down from the horse first" });
+      return;
+    }
+    this.travelWand = id;
+    this.openBook("map");
+    this.note({ text: "Choose a place on the map to go to" });
+  }
+
   closeBook(): void {
     if (!this.book.open) return;
+    this.travelWand = null;
     this.book.hide();
     this.panel.hideTip();
     this.shutChest();
@@ -5376,15 +5542,17 @@ export class Game implements Surroundings {
     const party = this.party;
     const log = JSON.stringify([people.quests, Object.keys(people.quests).map((id) => people.progress(id, this.hero))]);
     this.book.mark(
-      { quests: Object.keys(people.quests).length ? log : "", almanac: String(Almanac.count(people.journal)) },
+      // The almanac is never marked: there is almost always something new in it.
+      { quests: Object.keys(people.quests).length ? log : "" },
       { party: party.members.some((m) => m.requests.length > 0 || (m.owed > 0 && m.unpaid > 0)) },
     );
     this.book.update(this.canvas, !this.menu.open);
     if (!this.book.open) return;
     const tab = this.book.tab;
-    if (tab === "bag" || tab === "party") this.panel.update(dt);
-    else if (tab === "almanac" || tab === "quests") this.almanac.update(dt);
-    else if (tab === "cooking") this.cooking.update();
+    const sub = this.book.sub();
+    if (tab === "party" || sub === "bag") this.panel.update(dt);
+    else if (sub === "pot") this.cooking.update();
+    else if (tab !== "map") this.almanac.update(dt);
     else this.islandMap.drawMap();
   }
 
@@ -5435,7 +5603,7 @@ export class Game implements Surroundings {
         if (Math.hypot(prop.pos.x - me.x, prop.pos.y - me.y) <= PLANT_KNOW) j.seePlant(prop.asset.meta.name, this.placeOf(prop.pos));
       }
     }
-    for (const s of this.hero.bag) if (s) j.item(s.id);
+    for (const s of [...this.hero.bag, ...this.hero.arrows]) if (s) j.item(s.id);
     for (const id of Object.values(this.hero.worn)) if (id) j.item(id);
   }
 
@@ -5554,10 +5722,42 @@ export class Game implements Surroundings {
     this.saveHero();
     this.chests.save();
     this.saveStates();
-    this.changeMap(map, pos, () => {
+    // A save's position is in world metres; a map is loaded at a point in its own.
+    const origin = this.world.index.maps[map]?.origin;
+    const arrival = pos && origin ? { x: pos.x - origin[0], y: pos.y - origin[1] } : pos;
+    this.changeMap(map, arrival, () => {
       this.spawnPlayer(this.world.nearestClear(pos ?? this.region.spawn, 0.4));
       if (hp !== null) this.player.hp = Math.min(hp, this.player.maxHp);
+      this.saveWhere();
     });
+  }
+
+  /** Notes where the player is, for Continue (WHERE_KEY). */
+  saveWhere(): void {
+    if (!this.player || !this.world.here) return;
+    const where: Where = { version: SAVE_VERSION, map: this.region.data.id, pos: { ...this.player.pos } };
+    try {
+      localStorage.setItem(WHERE_KEY, JSON.stringify(where));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  /** Where Continue carries on: the map the game in progress was last in, and the point in
+   *  that map's own metres (as loadMap takes it), if it was noted and the map is still there. */
+  lastWhere(): { map: string; arrival: Vec2 } | null {
+    let where: Where | null = null;
+    try {
+      where = JSON.parse(localStorage.getItem(WHERE_KEY) ?? "null");
+    } catch {
+      return null;
+    }
+    if (!where || where.version !== SAVE_VERSION) return null;
+    const index = this.world.index;
+    const origin = index.maps[where.map]?.origin;
+    if (origin) return { map: where.map, arrival: { x: where.pos.x - origin[0], y: where.pos.y - origin[1] } };
+    if (index.places?.[where.map]) return { map: where.map, arrival: where.pos };
+    return null;
   }
 
   // ------------------------------------------------------------ character sheet
@@ -5577,8 +5777,7 @@ export class Game implements Surroundings {
 
   /** The player's max HP and stealth from the character sheet, after it changes. */
   syncHero(): void {
-    // A bag or chest come into the bag or gone from it: the bag grows or shrinks.
-    this.hero.refit();
+    this.hero.tidy();
     const p = this.player;
     if (!p) return;
     p.maxHp = this.hero.maxHp;
@@ -5620,12 +5819,12 @@ export class Game implements Surroundings {
     o.weapon = key;
     const guarding = Object.values(WEAPONS).some((w) => p.anim.state === (w.states.guard ?? "guard"));
     // A charged staff or wand shoots from as far as a bow (how near a clicked target the player
-    // walks before loosing).
-    let base = kit.charged && kit.shoots ? { ...WEAPONS[kind].attack, range: WEAPONS.bow.attack.range } : WEAPONS[kind].attack;
+    // walks before loosing), and looses at once as one does; spent, it is swung as usual.
+    let base = kit.charged && kit.shoots ? { ...WEAPONS[kind].attack, range: WEAPONS.bow.attack.range, atOnce: true } : WEAPONS[kind].attack;
     // A weapon's magic may carry its reach further or cut through more than one (gear.ts).
     const edge = kit.edge;
     if (edge && !WEAPONS[kind].shot && (edge.hits || edge.reach)) base = { ...base, hits: edge.hits ?? base.hits, range: base.range + (edge.reach ?? 0) };
-    p.attack = p === this.player ? base : { ...base, cooldown: 0.35 };
+    p.attack = p === this.player ? base : { ...base, cooldown: 0.35, atOnce: false };
     p.anim.alias = WEAPONS[kind].states;
     if (guarding) p.anim.set("guard");
   }
@@ -5886,6 +6085,91 @@ export class Game implements Surroundings {
     this.hero.save();
   }
 
+  /** The chips under the party (drawHud): what is in force on the player, with what each does. */
+  private hudChips(): { label: string; title: string; lines: string[]; tint: string; left: number; warn: number; square?: boolean; bad?: boolean; spell?: boolean; right?: string }[] {
+    const h = this.hero;
+    const p = this.player;
+    const chips: ReturnType<Game["hudChips"]> = [];
+    // A charged staff or wand in hand first: its charges left, in place of a time.
+    const charged = h.charged;
+    if (charged) {
+      const id = h.worn.main!;
+      const left = h.chargesLeft(id);
+      const st = h.charges[id];
+      const lines = [`Shoots ${SPELLS[charged.spell].name}: ${left} of ${charged.charges} charges left`];
+      if (st && st.left < charged.charges) {
+        lines.push(st.idle < charged.rest ? `Starts to regain charges once left unused for ${Math.ceil(charged.rest - st.idle)}s more`
+          : `Regaining: the next charge in ${Math.ceil((1 - (st.left % 1)) * charged.recharge)}s`);
+      }
+      chips.push({ label: ITEMS[id].name, title: ITEMS[id].name, lines, tint: left ? SPELLS[charged.spell].tint : "#8a7a64", left: Infinity, warn: 0, spell: true, right: `✦${left}/${charged.charges}` });
+    }
+    for (const b of Object.values(h.potions)) {
+      const def = ITEMS[b.id];
+      if (b.left <= 0 || !def?.draught) continue;
+      chips.push({ label: def.draught.short, title: def.name, lines: [draughtText(def)], tint: def.tint ?? "#e0c070", left: b.left, warn: 10, square: true });
+    }
+    const fed = h.fedDef;
+    if (fed && h.fed) {
+      const name = ITEMS[h.fed.id]?.name ?? "Well fed";
+      chips.push({ label: name, title: `Well fed: ${name}`, lines: charmLines(fed, SKILLS), tint: "#e0c070", left: h.fed.left, warn: 10 });
+    }
+    if (h.meals.length) {
+      // Food still mending, all in one chip: the HP (or ME) still to come.
+      const left = Math.max(...h.meals.map((m) => m.left));
+      const lines = [`Mends ${h.mealRegen.toFixed(1)} HP a second: ${Math.round(h.mealLeft)} HP still to come`];
+      if (h.mealMe) lines.push(`Gives back ${h.mealMe.toFixed(1)} ME a second`);
+      const eaten = h.meals.map((m) => (m.id && ITEMS[m.id] ? ITEMS[m.id].name : "A meal")).join(", ");
+      const me = Math.round(h.meals.reduce((n, m) => n + (m.me ?? 0) * m.left, 0));
+      const label = h.mealLeft >= 1 ? `+${Math.round(h.mealLeft)} HP` : `+${me} ME`;
+      chips.push({ label, title: "Mending", lines: [...lines, `From: ${eaten}`], tint: "#7fdc6a", left, warn: 3 });
+    }
+    if (h.bait && h.bait.left > 0) {
+      const name = ITEMS[h.bait.id]?.name ?? "Bait";
+      chips.push({ label: `Baited +${h.bait.level}`, title: name, lines: [`Fishing +${h.bait.level} while it lasts`], tint: "#9fc8d8", left: h.bait.left, warn: 5 });
+    }
+    for (const a of p.ailing) {
+      chips.push({ label: AILMENTS[a].name, title: AILMENTS[a].name, lines: [AILMENTS[a].text], tint: AILMENTS[a].tint, left: p.ailments[a]!.seconds, warn: 2, bad: true });
+    }
+    for (const b of h.blessings) {
+      const def = SPELLS[b.spell];
+      chips.push({ label: def.name, title: def.name, lines: charmLines(b.charm, SKILLS), tint: def.tint, left: b.left, warn: 5, spell: true });
+    }
+    return chips;
+  }
+
+  /** What a chip under the party does, in a box beside the chips (drawHud). */
+  private drawChipTip(c: { title: string; lines: string[]; tint: string }, x: number, y: number, viewH: number): void {
+    const ctx = this.ctx;
+    ctx.font = "11px monospace";
+    const width = 260;
+    const wrap = (text: string): string[] => {
+      const out: string[] = [];
+      let line = "";
+      for (const w of text.split(" ")) {
+        const next = line ? `${line} ${w}` : w;
+        if (line && ctx.measureText(next).width > width - 16) {
+          out.push(line);
+          line = w;
+        } else line = next;
+      }
+      if (line) out.push(line);
+      return out;
+    };
+    const body = c.lines.flatMap(wrap);
+    const h = 24 + body.length * 14 + 4;
+    const top = Math.max(4, Math.min(y, viewH - h - 4));
+    ctx.fillStyle = "rgba(10,14,20,0.88)";
+    ctx.fillRect(x, top, width, h);
+    ctx.strokeStyle = c.tint;
+    ctx.strokeRect(x + 0.5, top + 0.5, width - 1, h - 1);
+    ctx.font = "bold 11px monospace";
+    ctx.fillStyle = c.tint;
+    ctx.fillText(c.title, x + 8, top + 16);
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#e8e0c8";
+    body.forEach((l, i) => ctx.fillText(l, x + 8, top + 32 + i * 14));
+  }
+
   private drawHud(): void {
     const ctx = this.ctx;
     const d = this.dpr;
@@ -5930,22 +6214,11 @@ export class Game implements Surroundings {
     ctx.font = "11px monospace";
     ctx.fillStyle = "#cdb98e";
     ctx.fillText(`Level ${this.hero.level}  ${p.armed ? "⚔ armed" : p.sneaking ? "sneaking" : ""}`, 22, 84);
-    // A charged staff or wand in hand: its charges.
-    const charged = h.charged;
-    if (charged) {
-      const left = h.chargesLeft(h.worn.main!);
-      ctx.font = "9px monospace";
-      ctx.textAlign = "right";
-      ctx.fillStyle = left ? SPELLS[charged.spell].tint : "#8a7a64";
-      ctx.fillText(`✦ ${left}/${charged.charges} charges`, 226, 63);
-      ctx.textAlign = "left";
-      ctx.font = "11px monospace";
-    }
     // The time, right-aligned; paler at night.
     const night = darkness(hourOf(this.people.clock)) > 0.5;
     ctx.textAlign = "right";
     ctx.fillStyle = night ? "#9fb0d8" : "#e6cf8e";
-    ctx.fillText(clockText(this.people.clock), 230, 84);
+    ctx.fillText(hudClockText(this.people.clock), 230, 84);
     ctx.textAlign = "left";
     // The purse: gold, silver and copper.
     const purse = splitCoins(h.coins);
@@ -5983,124 +6256,47 @@ export class Game implements Surroundings {
       }
     });
 
-    // Potions in force under the party: a chip each, with the seconds left.
-    const drunk = Object.values(h.potions).filter((d) => d.left > 0 && ITEMS[d.id]?.draught);
-    // Then a good meal in force, then what ails the player: a chip each in the ailment's colour.
-    const fed = h.fedDef ? 1 : 0;
-    const bait = h.bait && h.bait.left > 0 ? 1 : 0;
-    p.ailing.forEach((a, k) => {
-      const i = drunk.length + fed + bait + k;
+    // What is in force on the player under the party, a chip each with the time left: potions,
+    // a good meal, food still mending, bait, ailments and spells. Hovering on a chip shows what
+    // it does.
+    const chips = this.hudChips();
+    const top = 20 + HUD_H + this.party.members.length * 24;
+    let shown: (typeof chips)[number] | null = null;
+    let shownY = 0;
+    chips.forEach((c, i) => {
       const x = 12 + (i % 2) * 116;
-      const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
-      const left = p.ailments[a]!.seconds;
-      ctx.fillStyle = "rgba(40,10,10,0.7)";
+      const y = top + Math.floor(i / 2) * 22;
+      if (this.input.mouseX >= x && this.input.mouseX < x + 112 && this.input.mouseY >= y && this.input.mouseY < y + 18) {
+        shown = c;
+        shownY = y;
+      }
+      ctx.fillStyle = c.bad ? "rgba(40,10,10,0.7)" : c.spell ? "rgba(14,10,24,0.65)" : "rgba(10,14,20,0.6)";
       ctx.fillRect(x, y, 112, 18);
-      ctx.fillStyle = AILMENTS[a].tint;
-      ctx.globalAlpha = left < 2 && Math.floor(this.time * 4) % 2 === 0 ? 0.4 : 1;
-      ctx.beginPath();
-      ctx.arc(x + 8, y + 9, 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = c.tint;
+      ctx.globalAlpha = c.left < c.warn && Math.floor(this.time * (c.bad ? 4 : 3)) % 2 === 0 ? 0.4 : 1;
+      if (c.square) ctx.fillRect(x + 4, y + 5, 8, 8);
+      else {
+        ctx.beginPath();
+        ctx.arc(x + 8, y + 9, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.font = "10px monospace";
-      ctx.fillText(AILMENTS[a].name, x + 16, y + 13);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#cdb98e";
-      ctx.fillText(`${Math.ceil(left)}s`, x + 108, y + 13);
-      ctx.textAlign = "left";
-      ctx.globalAlpha = 1;
-    });
-    // Spells in force on the player (a ward, a quickening): a chip each in the spell's colour.
-    h.blessings.forEach((b, k) => {
-      const i = drunk.length + fed + bait + p.ailing.length + k;
-      const x = 12 + (i % 2) * 116;
-      const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
-      const def = SPELLS[b.spell];
-      ctx.fillStyle = "rgba(14,10,24,0.65)";
-      ctx.fillRect(x, y, 112, 18);
-      ctx.fillStyle = def.tint;
-      ctx.globalAlpha = b.left < 5 && Math.floor(this.time * 3) % 2 === 0 ? 0.4 : 1;
-      ctx.beginPath();
-      ctx.arc(x + 8, y + 9, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "10px monospace";
-      // The name, cut short to leave room for the seconds.
-      const secs = `${Math.ceil(b.left)}s`;
+      // The name, cut short to leave room for the time left.
+      const secs = c.right ?? (c.left >= 60 ? `${Math.ceil(c.left / 60)}m` : `${Math.ceil(c.left)}s`);
       const room = Math.floor((92 - ctx.measureText(secs).width - 6) / ctx.measureText("M").width);
-      ctx.fillText(def.name.length > room ? `${def.name.slice(0, room - 1)}…` : def.name, x + 16, y + 13);
+      ctx.fillText(c.label.length > room ? `${c.label.slice(0, room - 1)}…` : c.label, x + 16, y + 13);
       ctx.textAlign = "right";
       ctx.fillStyle = "#cdb98e";
       ctx.fillText(secs, x + 108, y + 13);
       ctx.textAlign = "left";
       ctx.globalAlpha = 1;
     });
-    if (h.fed && fed) {
-      const i = drunk.length;
-      const x = 12 + (i % 2) * 116;
-      const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
-      const left = h.fed.left;
-      ctx.fillStyle = "rgba(10,14,20,0.6)";
-      ctx.fillRect(x, y, 112, 18);
-      ctx.fillStyle = "#e0c070";
-      ctx.globalAlpha = left < 10 && Math.floor(this.time * 3) % 2 === 0 ? 0.4 : 1;
-      ctx.beginPath();
-      ctx.arc(x + 8, y + 9, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "10px monospace";
-      // The dish's name, cut short to leave room for the time left.
-      const secs = left >= 60 ? `${Math.ceil(left / 60)}m` : `${Math.ceil(left)}s`;
-      const meal = ITEMS[h.fed.id]?.name ?? "Well fed";
-      const room = Math.floor((92 - ctx.measureText(secs).width - 6) / ctx.measureText("M").width);
-      ctx.fillText(meal.length > room ? `${meal.slice(0, room - 1)}…` : meal, x + 16, y + 13);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#cdb98e";
-      ctx.fillText(secs, x + 108, y + 13);
-      ctx.textAlign = "left";
-      ctx.globalAlpha = 1;
-    }
-    if (h.bait && bait) {
-      const i = drunk.length + fed;
-      const x = 12 + (i % 2) * 116;
-      const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
-      const left = h.bait.left;
-      ctx.fillStyle = "rgba(10,14,20,0.6)";
-      ctx.fillRect(x, y, 112, 18);
-      ctx.fillStyle = "#9fc8d8";
-      ctx.globalAlpha = left < 5 && Math.floor(this.time * 3) % 2 === 0 ? 0.4 : 1;
-      ctx.beginPath();
-      ctx.arc(x + 8, y + 9, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "10px monospace";
-      ctx.fillText(`Baited +${h.bait.level}`, x + 16, y + 13);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#cdb98e";
-      ctx.fillText(`${Math.ceil(left)}s`, x + 108, y + 13);
-      ctx.textAlign = "left";
-      ctx.globalAlpha = 1;
-    }
-    drunk.forEach((b, i) => {
-      const x = 12 + (i % 2) * 116;
-      const y = 20 + HUD_H + this.party.members.length * 24 + Math.floor(i / 2) * 22;
-      const def = ITEMS[b.id];
-      const fading = b.left < 10 && Math.floor(this.time * 3) % 2 === 0;
-      ctx.fillStyle = "rgba(10,14,20,0.6)";
-      ctx.fillRect(x, y, 112, 18);
-      ctx.fillStyle = def.tint;
-      ctx.globalAlpha = fading ? 0.4 : 1;
-      ctx.fillRect(x + 4, y + 5, 8, 8);
-      ctx.font = "10px monospace";
-      const word = def.draught!.short;
-      const room = Math.floor((92 - ctx.measureText(`${Math.ceil(b.left)}s`).width - 6) / ctx.measureText("M").width);
-      ctx.fillText(word.length > room ? `${word.slice(0, room - 1)}…` : word, x + 16, y + 13);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#cdb98e";
-      ctx.fillText(`${Math.ceil(b.left)}s`, x + 108, y + 13);
-      ctx.textAlign = "left";
-      ctx.globalAlpha = 1;
-    });
+    if (shown) this.drawChipTip(shown, 12 + 232 + 4, shownY, viewH);
 
     if (this.showHelp) {
       const lines = CONTROLS.map(([keys, action]) => `${keys.padEnd(14)} ${action}`);
       const h = lines.length * 15 + 12;
-      const y0 = viewH - h - 12;
+      const y0 = Math.max(12, viewH - h - 76);  // above the hotbar
       ctx.font = "11px monospace";
       const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 20;
       ctx.fillStyle = "rgba(10,14,20,0.6)";
@@ -6125,7 +6321,7 @@ export class Game implements Surroundings {
         const lose = Math.floor(this.hero.coins * DEATH_PURSE_LOSS);
         if (lose) {
           ctx.fillStyle = "#c9b994";
-          ctx.fillText(`${coinText(lose)} of your purse will be gone (coin in the bank is safe)`, viewW / 2, viewH / 2 + 52);
+          ctx.fillText(`${coinText(lose)} of your purse will be gone`, viewW / 2, viewH / 2 + 52);
         }
       }
     }

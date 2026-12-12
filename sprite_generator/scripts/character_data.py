@@ -33,7 +33,7 @@ LAYER_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 # and shadows the gear, and export throws its pixels away (see export_toon.layer_frame).
 MASK = "__mask"
 MASK_RAMP = ["#ff00ff"] * 4
-ANIMATION_MODES = {"locomotion", "armed", "draw", "sheathe", "combat", "smash", "strike", "ride", "procedural"}
+ANIMATION_MODES = {"locomotion", "armed", "draw", "sheathe", "combat", "smash", "strike", "ride", "lie", "procedural"}
 
 
 def load_look(path=LOOK_FILE):
@@ -243,8 +243,9 @@ def validate_animation_set(name, entry):
         label = f"{where}.{state}"
         if not isinstance(animation.get("action"), str):
             errors.append(f"{label}: needs a library action")
-        if not is_int(animation.get("frames")) or animation.get("frames", 0) < 2:
-            errors.append(f"{label}: frames must be a whole number of 2 or more")
+        least = 1 if animation.get("mode") == "lie" else 2  # lying still: one frame will do
+        if not is_int(animation.get("frames")) or animation.get("frames", 0) < least:
+            errors.append(f"{label}: frames must be a whole number of {least} or more")
         if not isinstance(animation.get("stance"), str):
             errors.append(f"{label}: needs a stance")
         mode = animation.get("mode", "locomotion")

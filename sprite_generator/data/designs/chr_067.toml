@@ -1,0 +1,114 @@
+# Market woman: a long madder kirtle with a laced green bodice over it, and a weld-yellow
+# wool hood worn open, its cowl over her shoulders; no apron.
+body = "humanoid"
+foot_material = "shoes"
+
+[materials]
+skin = "#d2a080"
+hair = "#5a3a26"        # brows; the hood hides the rest
+linen = "#e2d8be"
+hood = "#a8903e"        # weld
+dress = "#7a3e34"       # madder
+bodice = "#3e4e38"
+leather = "#6a4630"
+shoes = "#463024"
+
+[[parts]]
+type = "face"
+eye = "linen"
+brow = "hair"
+fangs = false
+
+[[parts]]
+type = "hood"           # worn open, the cowl over the shoulders
+material = "hood"
+lining = "linen"
+point = 0
+
+[[parts]]
+type = "robe"
+material = "dress"
+
+[[parts]]
+type = "vest"           # a laced bodice over the kirtle
+material = "bodice"
+lacing = "linen"
+ragged = false
+
+[[parts]]
+type = "sleeves"
+material = "dress"
+cuff = "linen"
+
+[[parts]]
+type = "hose"           # so a leg in the robe's split reads as robe
+material = "dress"
+
+[[parts]]
+type = "boots"
+material = "shoes"
+height = 0.18
+
+[[parts]]
+type = "pouch"
+side = "right"
+material = "leather"
+tie = "linen"
+
+# Colourings (hood, kirtle, bodice, skin), so a market of them is not cloned.
+
+[variants.woad_grey]
+hood = "#7a766c"
+dress = "#4a5c78"
+bodice = "#5e4c3c"
+
+[variants.green_russet]
+hood = "#7a4a30"
+dress = "#4e6040"
+bodice = "#33302e"
+skin = "#b07a58"
+
+[variants.sable_madder]
+hood = "#84483a"
+dress = "#33302e"
+bodice = "#7a766c"
+
+[variants.tawny_woad]
+hood = "#4a5c78"
+dress = "#9a7040"
+bodice = "#5e4c3c"
+skin = "#8c5a3e"
+
+[variants.murrey_cream]
+hood = "#d0c8b0"
+dress = "#6a3048"
+bodice = "#3e4e38"
+skin = "#ddb092"
+
+[variants.sky_madder]
+hood = "#8e3a2c"
+dress = "#6a84a0"
+bodice = "#4e4238"
+
+[variants.grey_green]
+hood = "#4e6040"
+dress = "#7a766c"
+bodice = "#6a3048"
+skin = "#5e3a28"
+
+[variants.weld_sable]
+hood = "#33302e"
+dress = "#8a8248"
+bodice = "#7a4a30"
+
+[variants.russet_sky]
+hood = "#6a84a0"
+dress = "#7a4a30"
+bodice = "#33302e"
+skin = "#d09272"
+
+[variants.walnut_murrey]
+hood = "#6a3048"
+dress = "#5e4c3c"
+bodice = "#8a8248"
+skin = "#b07a58"

@@ -7,7 +7,7 @@ export const benedict: PersonDef = {
   name: "Benedict",
   title: "the scrivener's son",
   ties: [{ who: "aldwin", is: "father" }, { who: "robin", is: "friend" }],
-  looks: { kind: "farmer", variant: "sky_red" },
+  looks: { kind: "lad", variant: "base" },
   day: [
     { from: 7, at: "int_ald_scrivener/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 13, at: "aldermouth/harbour", doing: "harbour", wander: 4, acts: ["talk"] },

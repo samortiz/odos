@@ -8,7 +8,7 @@ export const ailward: PersonDef = {
   name: "Ailward",
   title: "bowyer",
   ties: [{ who: "sigeric", is: "sells his bows (the weaponsmith, in Ashford)" }, { who: "wybert", is: "finds him yew" }],
-  looks: { kind: "farmer", variant: "woad_white" },
+  looks: { kind: "townsman", variant: "madder_red" },
   day: [
     { from: 7, at: "int_hill_bowyer/bench", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 12, at: "int_hill_bowyer/supper", doing: "home", wander: 0.5 },

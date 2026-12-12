@@ -4,7 +4,7 @@
 // cave under the Greyfells (the quest "horn"; the horn is in the old camp's chest there).
 // She tells you only once she trusts you a little.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const annot: PersonDef = {
   name: "Annot",
@@ -103,8 +103,8 @@ export const annot: PersonDef = {
         options: [{ text: "Not a word.", goto: "hub" }],
       },
       horn_back: {
-        say: "That's it! That's Da's! Look, the W he scratched on it. ...I'll put it back before she's down. Here: it's not much, it's what I've put by. And your ale's on me, ever after. Well. Mostly.",
-        do: { take: "silver_rimmed_horn", quest: ["horn", "done"], coins: 25, give: ["flask_of_mead", 2], opinion: 25, xp: 25 },
+        say: "That's it! That's Da's! Look, the W he scratched on it. ...I'll put it back before she's down. Here: it's not much, it's what I've put by. And your ale's on me, ever after. Well. Mostly. And I'll tell you how I do the Sunday roast; Mam thinks it's hers.",
+        do: { take: "silver_rimmed_horn", quest: ["horn", "done"], coins: 25, give: ["flask_of_mead", 2], recipe: "herb_roast_meat", opinion: 25, xp: 25 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
       regulars: {

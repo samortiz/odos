@@ -6,7 +6,7 @@
 // only, who goes home when it is done. After that, if he likes you, he will come along for
 // the company. No wage, not greedy, and forgiving; not much of a fighter either.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const tom: PersonDef = {
   name: "Tom",

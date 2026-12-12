@@ -1,6 +1,7 @@
 # The player's own cottage on the shore of Grey Lake (vale_01, place player_home; once Thurkil the fisher's,
 # str_001), on the shore where the game begins: a bed to sleep in (nobody else's, so it is always the player's), a table,
-# and two chests, empty, for keeping things in (their contents are saved like any chest's).
+# and two chests for keeping things in (their contents are saved like any chest's); the one by the bed
+# starts with the receipts Thurkil left (CHEST_CONTENTS.home_chest in src/data/chests.ts).
 interior = true
 name = "Your Cottage"
 size = 7

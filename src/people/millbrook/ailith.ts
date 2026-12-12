@@ -7,8 +7,8 @@
 // hunter's brews (hints: green herbs, dark berries, a beast's part), and to a friend teaches her
 // stalking potion (a Potion of Shadows, recipes.ts).
 
-import type { PersonDef } from "../talk";
-import { buys } from "./trade";
+import type { PersonDef } from "../../talk";
+import { buys } from "../trade";
 
 const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "beaver_pelt", "wolf_pelt"];
 const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat"];

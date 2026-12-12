@@ -84,8 +84,11 @@ export interface Draught {
  *  cures are one each (a cure's ward against what it cures is part of the cure). */
 export function effectCount(b: PotionBase): number {
   let n = (b.heal ? 1 : 0) + (b.me ? 1 : 0) + (b.cures?.length ? 1 : 0);
+  // A cure's ward against what it cures is part of the cure; being held fast and being seized
+  // (a grab) are one harm, so a cure of root may ward off grabs too.
+  const cured = (kk: string) => b.cures?.includes(kk as Ailment) || (kk === "grab" && b.cures?.includes("root"));
   for (const [k, v] of Object.entries(b.charm ?? {})) {
-    if (v && typeof v === "object") n += Object.keys(v).filter((kk) => !(k === "ward" && b.cures?.includes(kk as Ailment))).length;
+    if (v && typeof v === "object") n += Object.keys(v).filter((kk) => !(k === "ward" && cured(kk))).length;
     else n++;
   }
   return n;
@@ -106,14 +109,19 @@ export function potionOf(item: string): { base: string; variant: Variant } | nul
   return m && POTION_BASES[m[1]] ? { base: m[1], variant: m[2] as Variant } : null;
 }
 
-/** A charm made stronger or weaker: points stay whole, shares keep two places. */
+/** A charm made stronger or weaker: points stay whole, shares keep two places. In a table
+ *  (resist, ward, kinWard) a share is at most whole: a proof stays a proof at any strength, and a
+ *  share scaled up to whole or more becomes one. */
 export function scaleCharm(c: Charm, k: number): Charm {
   const num = (n: number) => (Number.isInteger(n) ? Math.max(1, Math.round(n * k)) : Math.round(n * k * 100) / 100);
+  const share = (n: number) => (n >= 1 ? 1 : Math.min(1, Math.round(n * k * 100) / 100));
   const out: Record<string, unknown> = {};
   for (const [key, v] of Object.entries(c)) {
     if (typeof v === "number") out[key] = key === "freeze" ? Math.round(v * k * 10) / 10 : num(v);
-    else if (v && typeof v === "object") out[key] = Object.fromEntries(Object.entries(v as Record<string, number>).map(([kk, n]) => [kk, num(n)]));
-    else out[key] = v;
+    else if (v && typeof v === "object") {
+      const shares = key === "resist" || key === "ward" || key === "kinWard";
+      out[key] = Object.fromEntries(Object.entries(v as Record<string, number>).map(([kk, n]) => [kk, shares ? share(n) : num(n)]));
+    } else out[key] = v;
   }
   return out as Charm;
 }

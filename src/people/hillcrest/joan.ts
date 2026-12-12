@@ -6,7 +6,7 @@ export const joan: PersonDef = {
   name: "Joan",
   title: "the baker's wife",
   ties: [{ who: "bennet", is: "husband" }, { who: "avice", is: "friend" }],
-  looks: { kind: "goodwife", variant: "walnut" },
+  looks: { kind: "market_woman", variant: "base" },
   day: [
     { from: 6, at: "int_hill_bakery/home", doing: "home", wander: 1, acts: ["work", "talk"] },
     { from: 11, at: "hillcrest/market", doing: "market", wander: 3, acts: ["talk"] },

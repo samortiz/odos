@@ -261,6 +261,8 @@ def main():
             data = combat.strike(action, clip["frames"], clip)
         elif mode == "ride":
             data = combat.ride(action, clip["frames"], clip)
+        elif mode == "lie":
+            data = combat.lie(action, clip["frames"], clip)
         elif mode == "combat":
             data = combat.clip(action, clip["frames"], clip.get("loop", True),
                                clip.get("travel", 1.0), clip.get("weapon", "held") == "held",

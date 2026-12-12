@@ -7,7 +7,7 @@ export const merewyn: PersonDef = {
   name: "Merewyn",
   title: "dairywoman",
   ties: [{ who: "lucy", is: "daughter" }, { who: "elfleda", is: "sells her cheese" }, { who: "alys", is: "friend" }],
-  looks: { kind: "goodwife", variant: "weld_brown" },
+  looks: { kind: "market_woman", variant: "woad_grey" },
   day: [
     { from: 5, at: "hillcrest/pasture", doing: "dairy", wander: 3, acts: ["work"] },
     { from: 9, at: "hillcrest/market_c", doing: "market", wander: 2, acts: ["talk"] },

@@ -8,8 +8,8 @@
 // up to level 15). Sells brewing recipes (recipes.ts) and, for a copper or two, what the
 // apothecaries say of saps, of what is picked by night, and of purple flowers (brewing hints).
 
-import type { PersonDef } from "../talk";
-import { buys } from "./trade";
+import type { PersonDef } from "../../talk";
+import { buys } from "../trade";
 
 /** Rare plant goods an apothecary in the south pays well for (forage.ts). */
 const SIMPLES = [
@@ -43,12 +43,12 @@ export const gilbert: PersonDef = {
       { item: "rondel_dagger", price: 130 },
       { item: "hunting_bow", price: 190 },
       { item: "arrows" },
-      { item: "satchel", price: 50 },
       { item: "leather_helm", price: 65 },
       { item: "leather_bracers", price: 75 },
       { item: "healing_potion", price: 38 },
       { item: "antidote", price: 35 },
       { item: "linen_bandage", price: 6 },
+      { item: "wand_of_wayfaring", opinion: 25 },
       { item: "wedge_of_cheese", price: 3 },
       // A hedge-wizard's leavings: wands and staffs that shoot their spell until spent.
       { item: "wand_of_missiles", price: 300 },
@@ -163,7 +163,7 @@ export const gilbert: PersonDef = {
         ],
         options: [
           { text: "What do the apothecaries say?", if: { coins: 15 }, do: { coins: -15 }, goto: "hints" },
-          { text: "A recipe for a Potion of Vigour.", if: { coins: 30, recipe: ["potion_vigour", false] }, do: { coins: -30, recipe: "potion_vigour" }, goto: "sold" },
+          { text: "A recipe for a Potion of Vigour.", if: { coins: 20, recipe: ["potion_vigour", false] }, do: { coins: -20, recipe: "potion_vigour" }, goto: "sold" },
           { text: "A recipe for a Potion of Embers.", if: { coins: 40, recipe: ["potion_embers", false] }, do: { coins: -40, recipe: "potion_embers" }, goto: "sold" },
           { text: "A recipe for a Potion of Rime.", if: { coins: 40, recipe: ["potion_rime", false] }, do: { coins: -40, recipe: "potion_rime" }, goto: "sold" },
           {

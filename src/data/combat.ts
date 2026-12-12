@@ -13,7 +13,7 @@ export const DAMAGE_KINDS: Record<DamageKind, { name: string; what: string }> = 
 };
 
 export const KIN: Record<Kin, { name: string; of: SheetKey[] }> = {
-  spiders: { name: "spiders", of: ["spider", "cave_spider", "brood_mother"] },
+  spiders: { name: "spiders", of: ["spider", "cave_spider", "hunting_spider", "brood_mother"] },
   goblins: { name: "goblins", of: ["goblin", "goblin_swordsman", "goblin_archer", "goblin_chief", "goblin_shaman", "hobgoblin"] },
   wolves: { name: "wolves", of: ["wolf", "wolf_chief"] },
   beasts: { name: "wild beasts", of: ["wolf", "wolf_chief", "brown_bear", "cougar", "wild_boar", "red_deer_stag", "badger", "goat", "farm_dog"] },

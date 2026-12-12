@@ -6,7 +6,7 @@ export const ida: PersonDef = {
   name: "Ida",
   title: "the butcher's wife",
   ties: [{ who: "herbert", is: "husband" }, { who: "agnes", is: "friend" }],
-  looks: { kind: "goodwife", variant: "tawny_chestnut" },
+  looks: { kind: "market_woman", variant: "sable_madder" },
   day: [
     { from: 6, at: "int_ald_butcher/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 10, at: "aldermouth/market", doing: "market", wander: 3, acts: ["talk"] },

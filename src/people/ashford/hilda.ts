@@ -8,7 +8,7 @@ export const hilda: PersonDef = {
   name: "Hilda",
   title: "spinner",
   ties: [{ who: "hedda", is: "sister (the weaver in Millbrook; they quarrelled)" }, { who: "cola", is: "spins his wool" }, { who: "aldith", is: "friend" }, { who: "wulfrun", is: "buys her yarn (the clothier, in Hillcrest)" }],
-  looks: { kind: "goodwife", variant: "sable_flaxen" },
+  looks: { kind: "market_woman", variant: "base" },
   day: [
     { from: 6, at: "int_ash_hilda/wheel", doing: "spinning", sit: true, acts: ["work"] },
     { from: 9, at: "ashford/market_d", doing: "market", wander: 3, acts: ["talk"] },

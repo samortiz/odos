@@ -12,7 +12,7 @@ coin.
 - **Gear**: drawn on the explorer's sheet in their own colours (`companion.look`: hair, skin, cape)
   and worn gear, fighting with its stats like you (a `Hero` kit in `People.kits`). They eat and
   drink from their bags when hurt, a potion in a fight, and use cures when ailing.
-- **The Party tab** (P): each member's health, mood, terms, what you owe and what they ask.
+- **The Party tab**: each member's health, mood, terms, what you owe and what they ask.
   **Gear & bag** shows their kit beside your bag (within 6 m): click your item to give one (Shift:
   the stack), theirs to take back, drag within their kit to change what they wear; better gear is
   put on at once. **Part ways** (after a yes/no) sends them home, to be found there again.

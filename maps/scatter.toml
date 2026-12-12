@@ -115,17 +115,24 @@ items = [
 
 [rules.oak_wood]
 items = [
-  { asset = "prp_116", per_100m2 = 0.07, spacing = 6 },   # big fallen wood first, while there is room
+  { asset = "prp_116", per_100m2 = 0.25, spacing = 6 },   # big fallen wood first, while there is room
   { asset = "prp_115", per_100m2 = 0.1, spacing = 5 },
+  { asset = "prp_056", per_100m2 = 0.1, spacing = 3.5 },
+  { asset = "prp_057", per_100m2 = 0.15, spacing = 3.5 },
+  { asset = "prp_043", per_100m2 = 0.18, spacing = 3 },
+  { asset = "prp_068", per_100m2 = 0.08, spacing = 4 },
+  { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
+  { asset = "prp_063", per_100m2 = 0.06, spacing = 2.5 },
+  { asset = "prp_074", per_100m2 = 0.2, spacing = 2 },
+  { asset = "prp_081", per_100m2 = 0.15, spacing = 2 },
+  { asset = "prp_041", per_100m2 = 0.25, spacing = 2.8 },
+  { asset = "prp_029", per_100m2 = 1.4, spacing = 2.6 },
   { asset = "prp_032", per_100m2 = 1.6, spacing = 1.6, patch = 6 },
   { asset = "prp_004", per_100m2 = 0.5, spacing = 4 },
-  { asset = "prp_029", per_100m2 = 1.4, spacing = 2.6 },
   { asset = "prp_030", per_100m2 = 0.3, spacing = 2.2 },
   { asset = "prp_042", per_100m2 = 0.3, spacing = 3 },
   { asset = "prp_039", per_100m2 = 0.2, spacing = 3 },
   { asset = "prp_040", per_100m2 = 0.3, spacing = 2.6 },
-  { asset = "prp_041", per_100m2 = 0.25, spacing = 2.8 },
-  { asset = "prp_043", per_100m2 = 0.12, spacing = 3 },
   { asset = "prp_167", per_100m2 = 0.12, spacing = 3 },    # wild cherry
   { asset = "prp_171", per_100m2 = 0.1, spacing = 3 },     # wild service
   { asset = "prp_050", per_100m2 = 0.35, spacing = 2.2 },
@@ -134,19 +141,12 @@ items = [
   { asset = "prp_037", per_100m2 = 0.2, spacing = 2.4 },
   { asset = "prp_044", per_100m2 = 0.1, spacing = 2.6 },
   { asset = "prp_045", per_100m2 = 0.1, spacing = 2.6 },
-  { asset = "prp_056", per_100m2 = 0.06, spacing = 3.5 },
-  { asset = "prp_057", per_100m2 = 0.05, spacing = 3.5 },
   { asset = "prp_064", per_100m2 = 0.15, spacing = 2.5 },
-  { asset = "prp_063", per_100m2 = 0.06, spacing = 2.5 },
   { asset = "prp_066", per_100m2 = 0.12, spacing = 2.5 },
   { asset = "prp_067", per_100m2 = 0.1, spacing = 2.5 },
-  { asset = "prp_068", per_100m2 = 0.03, spacing = 4 },
-  { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
   { asset = "prp_061", per_100m2 = 0.05, spacing = 2 },
   { asset = "prp_075", per_100m2 = 0.3, spacing = 1.6, patch = 6 },
   { asset = "prp_072", per_100m2 = 0.3, spacing = 1.8, patch = 6 },
-  { asset = "prp_074", per_100m2 = 0.12, spacing = 2 },
-  { asset = "prp_081", per_100m2 = 0.06, spacing = 2 },
   { asset = "prp_070", per_100m2 = 1.5 },
   { asset = "prp_071", per_100m2 = 2.5, patch = 5 },
   { asset = "prp_080", per_100m2 = 1, patch = 5 },
@@ -170,6 +170,10 @@ items = [
 items = [
   { asset = "prp_117", per_100m2 = 0.09, spacing = 6 },   # big fallen wood first, while there is room
   { asset = "prp_115", per_100m2 = 0.04, spacing = 5 },
+  { asset = "prp_068", per_100m2 = 0.02, spacing = 4 },    # uprooted tree
+  { asset = "prp_056", per_100m2 = 0.012, spacing = 3.5 }, # an old yew among the pines
+  { asset = "prp_038", per_100m2 = 0.03, spacing = 2.6 },  # a birch clump where the pines open
+  { asset = "prp_069", per_100m2 = 0.03, spacing = 2.5 },  # birch log
   { asset = "prp_005", per_100m2 = 0.7, spacing = 2.8 },
   { asset = "prp_030", per_100m2 = 2.4, spacing = 2.1 },
   { asset = "prp_029", per_100m2 = 0.2, spacing = 2.6 },
@@ -228,6 +232,7 @@ items = [
 items = [
   { asset = "prp_167", per_100m2 = 0.04, spacing = 5 },    # a wild cherry at the wood's edge
   { asset = "prp_169", per_100m2 = 0.03, spacing = 4 },    # bullace
+  { asset = "prp_063", per_100m2 = 0.12, spacing = 2.4 },  # birch saplings coming up in the open
   { asset = "prp_172", per_100m2 = 0.12, spacing = 1.8, patch = 6 },   # woodbine
   { asset = "prp_060", per_100m2 = 0.15, spacing = 2 },
   { asset = "prp_077", per_100m2 = 0.1, spacing = 2.5, patch = 8 },
@@ -285,15 +290,15 @@ items = [
 [rules.birch_wood]          # light open birch wood on poor ground: bracken, heather, bilberry
 items = [
   { asset = "prp_116", per_100m2 = 0.03, spacing = 7 },
-  { asset = "prp_037", per_100m2 = 2.2, spacing = 2.2 },
   { asset = "prp_038", per_100m2 = 0.5, spacing = 2.6 },
+  { asset = "prp_069", per_100m2 = 0.15, spacing = 2.4 },
   { asset = "prp_063", per_100m2 = 0.3, spacing = 2.4 },
+  { asset = "prp_037", per_100m2 = 2.2, spacing = 2.2 },
   { asset = "prp_048", per_100m2 = 0.2, spacing = 2.4 },
   { asset = "prp_044", per_100m2 = 0.2, spacing = 2.4 },
   { asset = "prp_030", per_100m2 = 0.3, spacing = 2.2 },
   { asset = "prp_055", per_100m2 = 0.15, spacing = 2 },
   { asset = "prp_059", per_100m2 = 0.12, spacing = 3 },
-  { asset = "prp_069", per_100m2 = 0.15, spacing = 2.4 },
   { asset = "prp_060", per_100m2 = 0.08, spacing = 2 },
   { asset = "prp_073", per_100m2 = 0.3, spacing = 2, patch = 8 },
   { asset = "prp_033", per_100m2 = 12, patch = 6 },
@@ -312,16 +317,25 @@ items = [
 
 [rules.mixed_wood]          # everything in the lowland wood together, none dominant
 items = [
-  { asset = "prp_116", per_100m2 = 0.04, spacing = 6 },
+  { asset = "prp_116", per_100m2 = 0.12, spacing = 6 },
   { asset = "prp_117", per_100m2 = 0.03, spacing = 6 },
   { asset = "prp_115", per_100m2 = 0.06, spacing = 5 },
+  { asset = "prp_056", per_100m2 = 0.12, spacing = 3.5 },
+  { asset = "prp_057", per_100m2 = 0.15, spacing = 3.5 },
+  { asset = "prp_043", per_100m2 = 0.2, spacing = 3 },
+  { asset = "prp_068", per_100m2 = 0.08, spacing = 4 },
+  { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
+  { asset = "prp_074", per_100m2 = 0.2, spacing = 2 },
+  { asset = "prp_081", per_100m2 = 0.15, spacing = 2 },
+  { asset = "prp_078", per_100m2 = 0.6, spacing = 1.6 },
+  { asset = "prp_038", per_100m2 = 0.1, spacing = 2.6 },   # a birch clump
+  { asset = "prp_041", per_100m2 = 0.3, spacing = 2.8 },
+  { asset = "prp_069", per_100m2 = 0.06, spacing = 2.5 },  # birch log
   { asset = "prp_004", per_100m2 = 0.15, spacing = 4 },
   { asset = "prp_029", per_100m2 = 0.5, spacing = 2.6 },
   { asset = "prp_042", per_100m2 = 0.4, spacing = 2.8 },
   { asset = "prp_039", per_100m2 = 0.3, spacing = 2.8 },
-  { asset = "prp_041", per_100m2 = 0.3, spacing = 2.8 },
   { asset = "prp_040", per_100m2 = 0.4, spacing = 2.6 },
-  { asset = "prp_043", per_100m2 = 0.2, spacing = 3 },
   { asset = "prp_167", per_100m2 = 0.12, spacing = 2.8 },  # wild cherry
   { asset = "prp_171", per_100m2 = 0.08, spacing = 3 },    # wild service
   { asset = "prp_169", per_100m2 = 0.06, spacing = 2.5 },  # bullace
@@ -332,24 +346,17 @@ items = [
   { asset = "prp_054", per_100m2 = 0.15, spacing = 2.4 },
   { asset = "prp_050", per_100m2 = 0.4, spacing = 2.2 },
   { asset = "prp_051", per_100m2 = 0.25, spacing = 2.2 },
-  { asset = "prp_056", per_100m2 = 0.08, spacing = 3.5 },
   { asset = "prp_044", per_100m2 = 0.15, spacing = 2.6 },
   { asset = "prp_064", per_100m2 = 0.2, spacing = 2.5 },
   { asset = "prp_065", per_100m2 = 0.1, spacing = 2.5 },
-  { asset = "prp_057", per_100m2 = 0.05, spacing = 3.5 },
   { asset = "prp_058", per_100m2 = 0.04, spacing = 3.5 },
   { asset = "prp_066", per_100m2 = 0.12, spacing = 2.5 },
   { asset = "prp_067", per_100m2 = 0.1, spacing = 2.5 },
-  { asset = "prp_068", per_100m2 = 0.03, spacing = 4 },
-  { asset = "prp_062", per_100m2 = 0.08, spacing = 2 },
   { asset = "prp_032", per_100m2 = 0.8, spacing = 1.6, patch = 6 },
   { asset = "prp_166", per_100m2 = 0.08, spacing = 1.8, patch = 6 },   # blackthorn
   { asset = "prp_172", per_100m2 = 0.15, spacing = 1.8, patch = 6 },   # woodbine
   { asset = "prp_075", per_100m2 = 0.25, spacing = 1.6, patch = 6 },
   { asset = "prp_072", per_100m2 = 0.3, spacing = 1.8, patch = 6 },
-  { asset = "prp_074", per_100m2 = 0.12, spacing = 2 },
-  { asset = "prp_081", per_100m2 = 0.06, spacing = 2 },
-  { asset = "prp_078", per_100m2 = 0.1, spacing = 1.6 },
   { asset = "prp_033", per_100m2 = 12, patch = 6 },
   { asset = "prp_034", per_100m2 = 3, patch = 5 },
   { asset = "prp_080", per_100m2 = 1, patch = 5 },
@@ -373,6 +380,7 @@ items = [
 [rules.parkland]            # the Wealds: meadow with trees standing about in ones and twos
 items = [
   { asset = "prp_004", per_100m2 = 0.12, spacing = 9 },
+  { asset = "prp_170", per_100m2 = 0.09, spacing = 5 },    # medlar: parkland only
   { asset = "prp_042", per_100m2 = 0.05, spacing = 9 },
   { asset = "prp_039", per_100m2 = 0.04, spacing = 9 },
   { asset = "prp_029", per_100m2 = 0.25, spacing = 6, patch = 14 },
@@ -380,7 +388,6 @@ items = [
   { asset = "prp_005", per_100m2 = 0.04, spacing = 8 },
   { asset = "prp_045", per_100m2 = 0.08, spacing = 5 },
   { asset = "prp_168", per_100m2 = 0.05, spacing = 7 },    # wild pear
-  { asset = "prp_170", per_100m2 = 0.06, spacing = 5 },    # medlar: parkland only
   { asset = "prp_167", per_100m2 = 0.04, spacing = 7 },    # wild cherry
   { asset = "prp_171", per_100m2 = 0.04, spacing = 7 },    # wild service
   { asset = "prp_166", per_100m2 = 0.06, spacing = 2.5, patch = 10 },  # blackthorn
@@ -660,7 +667,7 @@ items = [
 base = "pine_wood"
 items = [
   { asset = "prp_075", per_100m2 = 0.3, spacing = 1.6, patch = 6 },
-  { asset = "prp_144", per_100m2 = 0.4, patch = 5 },
+  { asset = "prp_144", per_100m2 = 0.6, patch = 5 },
 ]
 
 [rules.eastwold]            # the Eastwold: deadly nightshade in the dark

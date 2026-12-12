@@ -8,7 +8,7 @@ export const wulfstan: PersonDef = {
   name: "Wulfstan",
   title: "toll-keeper of the Ashford bridge",
   ties: [{ who: "ealdred", is: "answers to him" }, { who: "oswy", is: "pays toll every day, and complains" }, { who: "gilbert", is: "argues about the toll (the pedlar)" }],
-  looks: { kind: "farmer", variant: "madder" },
+  looks: { kind: "townsman", variant: "weld_brown" },
   day: [
     { from: 6, at: "int_ash_toll/home", doing: "home", wander: 1 },
     { from: 7, at: "ashford/toll", doing: "toll", wander: 1.5, acts: ["talk"] },

@@ -5,6 +5,8 @@ import { DISHES } from "../data/dishes";
 import { ITEMS } from "../rpg";
 import { FISH } from "../data/fish";
 import type { ShopDef } from "../shop";
+import type { SkillId, Tool } from "../rpg";
+import type { Cond, Line, Option, TalkNode } from "../talk";
 
 /** What a person pays for goods, at `share` of their worth apiece (opinion shades it
  *  further), for a shop's `buys`. Whoever buys a good buys its prime grade too (a big fish,
@@ -24,3 +26,58 @@ export const DISH_IDS: string[] = Object.keys(DISHES).filter((id) => !DISHES[id]
 /** Fish of the sea (mackerel, flounder, bass): cheap where the boats land them, in Gullhaven,
  *  and dear inland. */
 export const SEA_FISH: string[] = FISH.filter((f) => f.where.sea).map((f) => f.id);
+
+/** A lesson a teacher gives (`lessons`): a trade taught from nothing (no `to`: level 1, the
+ *  `teach` effect) or a skill the player knows raised to `to` (the `boost` effect). */
+export interface Lesson {
+  skill: SkillId;
+  /** The level a lesson raises the skill to; left out, the trade is taught. */
+  to?: number;
+  /** The player must have the skill at this level already. */
+  from?: number;
+  /** What the player asks ("Teach me to fish"). Never a price: the conversation adds it. */
+  ask: string;
+  /** Copper for the lesson alone. */
+  price: number;
+  /** A trade's tool: the player needs one (`tool`), or buys `item` from the teacher with the
+   *  lesson for `with` copper in all. A rod must be in hand to count as one (Hero.hasTool), so
+   *  carrying one is enough here. */
+  tool?: { tool: Tool; item: string; with: number; buy: string };
+  /** Anything more the lesson needs (opinion, the teacher at work). */
+  if?: Cond;
+  /** What the teacher says once it is taught. */
+  done: string;
+}
+
+/** A teacher's lessons as conversation nodes: `id` (their offer, saying `say`, with an answer
+ *  for each lesson the player could still take) and a node after each lesson, all leading
+ *  back to `back`. Spread into the person's `nodes`, with an answer leading to `id` in their
+ *  hub. */
+export function lessons(id: string, say: Line | Line[], list: Lesson[], back = "hub"): Record<string, TalkNode> {
+  const nodes: Record<string, TalkNode> = {};
+  const options: Option[] = [];
+  for (const l of list) {
+    const after = `${id}_${l.skill}`;
+    nodes[after] = { say: l.done, options: [{ text: "Something else.", goto: back }, { text: "Farewell." }] };
+    if (l.to === undefined) {
+      const t = l.tool;
+      const own: Cond = t ? (t.tool === "rod" ? { has: t.item } : { tool: t.tool }) : {};
+      if (t) {
+        options.push({
+          text: t.buy, if: { ...l.if, knows: [l.skill, false], lacks: t.item },
+          buy: { item: t.item, price: t.with }, do: { teach: l.skill, opinion: 3 }, goto: after,
+        });
+      }
+      options.push({ text: l.ask, if: { ...l.if, ...own, knows: [l.skill, false], coins: l.price }, do: { coins: -l.price, teach: l.skill, opinion: 2 }, goto: after });
+    } else {
+      options.push({
+        text: l.ask,
+        if: { ...l.if, knows: [l.skill, true], skillUnder: [l.skill, l.to], ...(l.from ? { skill: [l.skill, l.from] } : {}), coins: l.price },
+        do: { coins: -l.price, boost: [l.skill, l.to], opinion: 2 }, goto: after,
+      });
+    }
+  }
+  options.push({ text: "Not now.", goto: back });
+  nodes[id] = { say, options };
+  return nodes;
+}

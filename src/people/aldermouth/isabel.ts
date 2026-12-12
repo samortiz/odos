@@ -7,7 +7,7 @@ export const isabel: PersonDef = {
   name: "Isabel",
   title: "a sea captain's widow",
   ties: [{ who: "orabel", is: "her maid" }, { who: "hildegard", is: "friend" }, { who: "aelfwine", is: "sailed with her husband (the old fisherman, in Gullhaven)" }],
-  looks: { kind: "goodwife", variant: "murrey_grey" },
+  looks: { kind: "market_woman", variant: "tawny_woad" },
   day: [
     { from: 8, at: "int_ald_isabel/hearth", doing: "home", sit: true },
     { from: 11, at: "aldermouth/quay_b", doing: "quay", wander: 2, acts: ["talk"] },

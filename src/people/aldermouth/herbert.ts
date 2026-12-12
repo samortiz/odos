@@ -2,7 +2,7 @@
 // hunters. Married to Ida.
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
@@ -31,9 +31,13 @@ export const herbert: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "The trade? To someone who'll do it clean, aye. I'll teach you from nothing, or finish what some country butcher started.", [
+        { skill: "butchery", ask: "Teach me butchery", price: 25, tool: { tool: "knife", item: "skinning_knife", with: 50, buy: "Buy a knife and learn butchery" }, done: "Bleed, open, joint. Thumb before knife. Beef's a day's work, a hare a minute. You'll get there." },
+        { skill: "butchery", to: 14, from: 8, ask: "Teach me a master's cuts", price: 140, if: { opinion: 15 }, done: "A city kitchen pays for the cut, not the weight. The fillet, the rib, the saddle whole: take them out clean and they're worth twice the beast." },
+      ]),
       cold: { say: "Out of my shop." },
       first: { say: "Herbert. Butcher. Roger of Hillcrest thinks downs mutton's the best meat on the island; he's never had Aldermouth beef. Hides go to Drogo next door.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }] },
-      hub: { say: "What'll it be?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "How would you cook game?", if: { opinion: 10 }, goto: "herbert_cook" }, { text: "Farewell." }] },
+      hub: { say: "What'll it be?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "How would you cook game?", if: { opinion: 10 }, goto: "herbert_cook" }, { text: "Do you teach the trade?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
       herbert_cook: {
         say: [{ if: { opinion: 20 }, text: "Boar: roast it with the beechnuts it fattened on. And bear, if you're mad enough to bring me one: slow, with rowan jelly to cut the fat. A man who eats that can swing anything." }, "Boar: roast it with the beechnuts it fattened on. Stand behind your shield after that and nothing gets by."],
         options: [{ text: "The boar.", if: { opinion: 10, recipe: ["boar_and_beechmast", false] }, do: { recipe: "boar_and_beechmast" }, goto: "herbert_taught" }, { text: "The bear.", if: { opinion: 20, recipe: ["bear_steak_with_rowan", false] }, do: { recipe: "bear_steak_with_rowan" }, goto: "herbert_taught" }, { text: "Something else.", goto: "hub" }],

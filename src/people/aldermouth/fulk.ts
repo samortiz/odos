@@ -1,6 +1,6 @@
 // Fulk, innkeeper of the Anchor on Aldermouth square (int_ald_inn): tradesmen, the harbour and
 // the ships' crews drink here. Wife Petronel cooks and sells written recipes; daughter Avelina
-// serves. Lets the spare bed by the night.
+// serves. Rents out the spare bed.
 
 import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
@@ -12,9 +12,9 @@ const INN: InnTerms = {
   say: {
     ale: [{ if: { talks: 4 }, text: "Same again? You'll be a regular, and I'll have to be civil." }, "Aldermouth ale, and dearer than a village's: it's a city. Worth it."],
     supper: [{ if: { opinion: 30 }, text: "Petronel's roast, with the good bread. On the house's best plate, for you." }, "A city supper: roast, bread, a cup of wine off Hugo's ships."],
-    bed: [{ if: { opinion: 40 }, text: "The bed by the window, and no charge. The Anchor's glad of you." }, "Six coppers a night, the bed by the window. City prices; city sheets."],
-    let: ["It's yours till morning. Up the stair in the corner, by the window."],
-    abed: ["By the window, up the stair. Paid till morning."],
+    bed: [{ if: { opinion: 40 }, text: "The bed by the window, and no charge. The Anchor's glad of you." }, "Six coppers, and the bed by the window's yours whenever you're in Aldermouth. City prices; city sheets."],
+    let: ["It's yours, any night you want it. Up the stair in the corner, by the window."],
+    abed: ["By the window, up the stair. Paid for, and kept for you."],
   },
 };
 
@@ -22,7 +22,7 @@ export const fulk: PersonDef = {
   name: "Fulk",
   title: "innkeeper of the Anchor",
   ties: [{ who: "petronel", is: "wife" }, { who: "avelina", is: "daughter" }, { who: "aethelstan", is: "friend" }, { who: "ragna", is: "trades news with her (the Gull, in Gullhaven)" }],
-  looks: { kind: "farmer", variant: "sable_grey" },
+  looks: { kind: "townsman", variant: "madder_red" },
   day: [{ from: 7, at: "int_ald_inn/bar", wander: 0.8, acts: ["work", "talk"] }, { from: 23, at: "int_ald_inn_chambers/fulk_bed", sleep: true }],
   lets: "int_ald_inn_chambers/spare_bed",
   asleep: ["...last orders... ships in..."],

@@ -3,6 +3,7 @@
 // (quest "hollin_wolves").
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const wybert: PersonDef = {
   name: "Wybert",
@@ -20,6 +21,10 @@ export const wybert: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "The lord's deer don't skin themselves. I can show you, if you've a knife; Rowena has them, or I'll sell you my spare.", [
+        { skill: "skinning", ask: "Teach me skinning", price: 20, tool: { tool: "knife", item: "skinning_knife", with: 50, buy: "Buy a knife and learn skinning" }, done: "Start at the hocks. Peel it like a stocking, and use your fist between hide and meat, not the blade. A deer hide whole is worth the deer." },
+        { skill: "skinning", to: 10, from: 5, ask: "Teach me to save the fine ones", price: 70, if: { opinion: 15 }, done: "Cold beasts skin badly: do it while it's warm. Keep the fat off the hide, roll it hair-in, and it'll go to Drogo in Aldermouth as a fine one." },
+      ]),
       venison: {
         say: "With bilberries, off the heath at the wood's edge, boiled down to a black sauce. The old foresters say it lets you see in the dark. I say it lets you see there's more venison.",
         options: [{ text: "Show me.", if: { opinion: 20, recipe: ["venison_with_bilberry_sauce", false] }, do: { recipe: "venison_with_bilberry_sauce" }, goto: "wybert_taught" }, { text: "Something else.", goto: "hub" }],
@@ -34,7 +39,7 @@ export const wybert: PersonDef = {
           { text: "I've killed three of the wolves.", if: { quest: ["hollin_wolves", "kill"], questReady: "hollin_wolves" }, goto: "wolves_done" },
           { text: "About the wolves...", if: { quest: ["hollin_wolves", "kill"] }, goto: "wolves_remind" },
           { text: "How do you cook venison?", if: { opinion: 20 }, goto: "venison" },
-          { text: "Farewell." },
+          { text: "Would you teach me to skin?", if: { at: ["wood", "home"] }, goto: "lessons" }, { text: "Farewell." },
         ],
       },
       wolves: { say: "A pack, bold as brass, following travellers on the North Road through the wood. They've not killed anyone yet. Yet. Kill three of them and the rest'll learn.", options: [{ text: "I'll hunt them.", do: { quest: ["hollin_wolves", "kill"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },

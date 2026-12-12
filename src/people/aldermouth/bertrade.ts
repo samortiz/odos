@@ -9,7 +9,7 @@ export const bertrade: PersonDef = {
   name: "Bertrade",
   title: "fishwife",
   ties: [{ who: "sweyn", is: "husband" }, { who: "thora", is: "sister (in Gullhaven)" }],
-  looks: { kind: "goodwife", variant: "madder" },
+  looks: { kind: "market_woman", variant: "woad_grey" },
   day: [
     { from: 5, at: "int_ald_fishmonger/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
     { from: 12, at: "int_ald_fishmonger/supper", doing: "home", wander: 0.5 },

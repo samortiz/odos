@@ -1,12 +1,13 @@
 // The almanac: everything the player has found out (journal.ts), so nothing has to be
-// remembered. It is two of the book's pages (book.ts): Almanac (L), and Quests, which is its
-// quest view on a page of its own; a link from one to the other turns the book. Almanac has tabs
-// for People, Wildlife, Plants (those that can be foraged, once seen close to), Items and Gear
-// (arms and armour), each in groups (itemGroup), Skills, Spells and Food, which has tabs of its own: Foraged, Fish, Provisions (food and drink, and
-// dishes), Potions, Lore (how the kitchen goes, and the brewers' hints people have told) and
-// Recipes (every mix that made something, and written recipes). Each tab is a list
-// (searchable, grouped) and the chosen entry beside it. Names in an entry are links to their
-// own entries (a shop's wares, who sells a thing, who teaches a skill), with Back to return.
+// remembered. It serves several of the book's pages (book.ts): Almanac, with tabs for People,
+// Wildlife, Plants (those that can be foraged, once seen close to), Items and Gear (arms and
+// armour), each in groups (itemGroup); Quests, its quest view on a page of its own; the Person
+// page's Skills and Spells; and the Cooking page's food tabs: Recipes (every mix that made
+// something, and written recipes), Lore (how the kitchen goes, and the brewers' hints people have
+// told), Potions, Foraged, Fish (big ones too), Provisions (food, drink and dishes) and Meat. Each
+// tab is a list (searchable, grouped) and the chosen entry beside it. Names in an entry are links
+// to their own entries (a shop's wares, who sells a thing, who teaches a skill), on whichever page
+// lists them, with Back to return.
 
 import "./almanac.css";
 import type { SpriteSheet } from "./assets";
@@ -19,8 +20,10 @@ import { draughtText, esc, itemKind, kindName, statLines, statSummary } from "./
 import { type Journal, type PersonEntry, type Place, agoText, areaOf, placeText } from "./journal";
 import { PEOPLE, personFor } from "./people";
 import { QUESTS } from "./data/quests";
-import { HAUNT_TEXT, type Haunt, type Hero, whenText, type HotbarEntry, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
+import { TOWNS } from "./data/towns";
+import { HAUNT_TEXT, type Haunt, type Hero, whenText, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
 import { FISH } from "./data/fish";
+import { ITEM_DRAG, SPELL_DRAG } from "./hotbar";
 import { MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOL_IDS, type School, type SpellId, cannotCast, meNeed, meRegen, schoolNeed, schoolsText, spellNeeds, spellRank, spellSummary, spellSvg } from "./magic";
 import { SCHOOLS, SPELLS } from "./data/spells";
 import { type Effect, type People, type PersonDef, opinionWord } from "./talk";
@@ -59,10 +62,11 @@ const TRICKS: Record<string, string> = {
   breath: "Breathes fire in a broad cone, sweeping it side to side: its throat glows first. Get behind stone, or into water if you are burning.",
   slam: "Comes down out of the air with a slam that knocks everyone near off their feet.",
 };
-import { type MapPlaces, type WorldIndex, daysOf, hourText, keepsDays, roundDay, stopNow, stopText } from "./schedule";
+import { type MapPlaces, type WorldIndex, daysOf, hourText, keepsDays, type Stop, outdoorMap, placeOf, roundDay, stopNow, stopText } from "./schedule";
 
-/** The book's page the almanac is showing: its quest view, or everything else. */
-export type AlmanacSection = "almanac" | "quests";
+/** The book's page the almanac is showing: the Almanac itself, its quest view, the Person page's
+ *  Skills and Spells, or the Cooking page's food tabs (book.ts). */
+export type AlmanacSection = "almanac" | "quests" | "person" | "cooking";
 
 /** What the almanac needs from the game. */
 export interface AlmanacHost {
@@ -80,28 +84,34 @@ export interface AlmanacHost {
   /** The island map (M) and where each outdoor map lies, for showing where a place is; null
    *  while its picture loads. */
   island(): { image: HTMLImageElement; view: WorldIndex["overworld"]; maps: WorldIndex["maps"] } | null;
-  /** A link went from the quests to the rest of the almanac, or back: the book turns to it. */
-  section(s: AlmanacSection): void;
+  /** A link went to a tab on another of the book's pages (the quests, the Almanac, Person or
+   *  Cooking): the book turns to it. */
+  section(s: AlmanacSection, tab: AlmanacTab): void;
   /** A quest's place: the book's map, with the place marked (world metres). */
   showOnMap(at: [number, number], caption: string): void;
   /** A recipe: the cooking page, with it in the pot (a key of Journal.recipes). */
   cook(key: string): void;
-  /** The hotbar was changed from here (to save the character). */
-  hotbarChanged(): void;
+  /** Back to the page something was looked up from (Almanac.lookUp). */
+  backTo(page: LookedFrom): void;
   /** A line over the player (a quest taken up again). */
   note(n: { text: string; color?: string }): void;
 }
 
-type FoodTab = "foraged" | "fish" | "provisions" | "potions" | "lore" | "recipes";
+type FoodTab = "foraged" | "fish" | "provisions" | "meat" | "potions" | "lore" | "recipes";
 type Tab = "people" | "quests" | "wildlife" | "plants" | "items" | "gear" | "skills" | "spells" | FoodTab;
-/** The tabs along the top; Food stands for its own tabs (FOOD_TABS), shown in a row beneath. */
-const TABS: [Tab | "food", string][] = [
-  ["people", "People"], ["wildlife", "Wildlife"], ["plants", "Plants"], ["items", "Items"], ["gear", "Gear"], ["skills", "Skills"], ["spells", "Spells"], ["food", "Food"],
+export type AlmanacTab = Tab;
+/** The book's pages a thing is looked up from, for Back to return to: the Bag, or Cooking's Pot. */
+export type LookedFrom = "bag" | "pot";
+/** The Almanac page's own tabs, along its top. The rest are the book's sub-tabs (book.ts):
+ *  Skills and Spells on the Person page, the food tabs on the Cooking page. */
+const TABS: [Tab, string][] = [
+  ["people", "People"], ["wildlife", "Wildlife"], ["plants", "Plants"], ["items", "Items"], ["gear", "Gear"],
 ];
-const FOOD_TABS: [FoodTab, string][] = [
-  ["foraged", "Foraged"], ["fish", "Fish"], ["provisions", "Provisions"], ["potions", "Potions"], ["lore", "Lore"], ["recipes", "Recipes"],
-];
-const isFoodTab = (t: string): t is FoodTab => FOOD_TABS.some(([f]) => f === t);
+const FOOD_TABS: FoodTab[] = ["foraged", "fish", "provisions", "meat", "potions", "lore", "recipes"];
+const isFoodTab = (t: string): t is FoodTab => (FOOD_TABS as string[]).includes(t);
+/** The book's page that shows a tab. */
+export const sectionOf = (t: Tab): AlmanacSection =>
+  t === "quests" ? "quests" : t === "skills" || t === "spells" ? "person" : isFoodTab(t) ? "cooking" : "almanac";
 /** Entries in the Food tabs: a food "i:<item>" (a dish or potion with its recipes, or a thing
  *  gathered or bought), a recipe "r:<key>", a virtue's lore "v:<virtue>", and how the kitchen
  *  goes (KITCHEN_ENTRY, under Lore). */
@@ -121,6 +131,10 @@ interface Entry {
   icon: string;
   /** What the search box matches. */
   find: string;
+  /** A spell in the book: the row can be dragged onto the hotbar. */
+  spell?: SpellId;
+  /** An item: the row can be dragged onto the hotbar if it goes there (hotbarItem). */
+  item?: string;
 }
 
 const REACTIONS: [Reaction | "bribe", string][] = [
@@ -148,13 +162,20 @@ const isPotion = (id: string) => {
 };
 /** Arms and armour: listed under Gear, not Items. */
 const isGear = (id: string) => !!ITEMS[id] && ["arms", "armour"].includes(itemKind(ITEMS[id]));
-const isFish = (id: string) => FISH.some((f) => f.id === id);
+/** A fish, or a big one (its `prime_` grade). */
+const isFish = (id: string) => FISH.some((f) => f.id === id || `prime_${f.id}` === id);
+/** Meat that is not a dish: raw and prime cuts, and meat cured or dried. */
+const isMeat = (id: string) => {
+  const d = ITEMS[id];
+  return !!d && !d.dish && (sortOf(d) === "meat" || attributesOf(id)?.kind === "meat");
+};
 /** The tab that lists an item. */
 const itemTab = (id: string): Tab => {
   const d = ITEMS[id];
   if (!d) return "items";
   if (id in FORAGE_ITEMS) return "foraged";
   if (isFish(id)) return "fish";
+  if (isMeat(id)) return "meat";
   if (isPotion(id)) return "potions";
   if (d.recipe) return "recipes";
   if (isGear(id)) return "gear";
@@ -162,6 +183,12 @@ const itemTab = (id: string): Tab => {
   return "items";
 };
 const FOOD_ENTRY = "i:";
+/** What makes the row of an item used from the bag (hotbarItem), or the head of its page,
+ *  something to drag onto the hotbar. */
+const itemDrag = (id: string): string =>
+  hotbarItem(id) ? ` data-drag="${esc(id)}" draggable="true" title="Drag onto the hotbar to use it from there"` : "";
+/** The same for a spell in the book. */
+const spellDrag = (id: SpellId): string => ` data-spell="${id}" draggable="true" title="Drag onto the hotbar to cast it from there"`;
 /** An item's entry id in the tab that lists it. */
 const itemEntry = (id: string): string => {
   const t = itemTab(id);
@@ -174,7 +201,7 @@ const go = (tab: Tab, id: string, text: string) => {
 };
 /** A recipe's way to the cooking page, with it in the pot. */
 const cookLink = (key: string) =>
-  `<p><a class="qbtn" data-cook="${esc(key)}" title="Open cooking with this in the pot (K)">Put it in the pot ›</a></p>`;
+  `<p><a class="qbtn" data-cook="${esc(key)}" title="Open cooking with this in the pot">Put it in the pot ›</a></p>`;
 const pic = (kind: SheetKey, variant: string, person = "", cls = "pic") =>
   `<canvas class="${cls}" data-pic="${kind}|${esc(variant)}|${esc(person)}"></canvas>`;
 const itemIcon = (id: string) => {
@@ -198,14 +225,13 @@ export class Almanac {
   private readonly detail: HTMLElement;
   private readonly search: HTMLInputElement;
   private tab: Tab = "people";
-  /** The almanac's tab last shown (not the quests), to come back to from them. */
+  /** The Almanac page's tab last shown, to come back to from the other pages. */
   private lastTab: Tab = "people";
-  /** The Food tab last looked at. */
-  private foodTab: FoodTab = "foraged";
   /** The entry shown, per tab. */
   private sel: Partial<Record<Tab, string>> = {};
   private filter = "";
-  private history: { tab: Tab; id: string }[] = [];
+  /** The way back: entries left by a link, or the page something was looked up from. */
+  private history: ({ tab: Tab; id: string } | LookedFrom)[] = [];
   /** The person whose conversations are shown (hidden behind a button otherwise). */
   private talksOpen: string | null = null;
   /** The place shown on a small map, clicked open: "<map>/<spot>" (a stop in someone's day, a
@@ -218,6 +244,8 @@ export class Almanac {
   private shown = "";
   /** Some pictures were still loading: draw them again soon. */
   private picsWaiting = 0;
+  /** The chosen row was moved to by key: bring it into view once drawn. */
+  private scrollToSel = false;
 
   constructor(private readonly host: AlmanacHost) {
     const root = (this.root = document.createElement("div"));
@@ -232,20 +260,42 @@ export class Almanac {
         <input type="search" placeholder="Search…" spellcheck="false">
       </header>
       <div class="cols"><div class="list"></div><section class="detail"></section></div>
-      <footer><span class="dim">Click an entry to read it · names in an entry lead to their own · Back returns</span></footer>`;
+      <footer><span class="dim">Click an entry to read it (↑ ↓ go up and down the list) · names in an entry lead to their own · Back returns</span></footer>`;
     this.list = root.querySelector(".list")!;
     this.detail = root.querySelector(".detail")!;
     this.search = root.querySelector("input")!;
     document.body.append(root);
     root.addEventListener("mousedown", (e) => {
-      if (e.target !== this.search) e.preventDefault(); // keep keys with the game
+      // Keep keys with the game (a draggable row must still be let start its drag).
+      if (e.target !== this.search && !(e.target as HTMLElement).closest("[draggable]")) e.preventDefault();
+    });
+    // A spell in the book, or an item used from the bag (its row or the head of its page), dragged onto the
+    // hotbar (hotbar.ts takes the drop).
+    root.addEventListener("dragstart", (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-spell],[data-drag]");
+      if (!el || !e.dataTransfer) return;
+      if (el.dataset.spell) e.dataTransfer.setData(SPELL_DRAG, el.dataset.spell);
+      else e.dataTransfer.setData(ITEM_DRAG, el.dataset.drag!);
+      e.dataTransfer.effectAllowed = "copy";
+      // Only the icon goes with the pointer, held by its middle.
+      const ic = el.querySelector<HTMLElement>(".ic, .bigicon");
+      if (ic) e.dataTransfer.setDragImage(ic, ic.offsetWidth / 2, ic.offsetHeight / 2);
     });
     root.addEventListener("contextmenu", (e) => e.preventDefault());
     root.addEventListener("click", (e) => this.click(e));
     // Typing in the search box is not playing: only Esc gets through to the game.
     this.search.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+        e.preventDefault();
+        this.step(e.code === "ArrowUp" ? -1 : 1);
+      }
       if (e.code !== "Escape") e.stopPropagation();
       else this.search.blur();
+    });
+    // ↑ and ↓ go up and down the list (held, they repeat); the search box does the same itself.
+    window.addEventListener("keydown", (e) => {
+      if ((e.code !== "ArrowUp" && e.code !== "ArrowDown") || e.target === this.search || !this.root.isConnected || this.root.offsetParent === null) return;
+      this.step(e.code === "ArrowUp" ? -1 : 1);
     });
     this.search.addEventListener("input", () => (this.filter = this.search.value.trim().toLowerCase()));
   }
@@ -256,20 +306,65 @@ export class Almanac {
     this.shown = "";
   }
 
-  /** Shows the quests (at one, if given) or the rest of the almanac (at its tab last shown). */
-  section(s: AlmanacSection, id?: string): void {
+  /** Shows the quests (at one, if given) or the Almanac page (at its tab last shown). */
+  section(s: "almanac" | "quests", id?: string): void {
     if (s === "quests") {
       this.tab = "quests";
       if (id) this.sel.quests = id;
-    } else if (this.tab === "quests") this.tab = this.lastTab;
+    } else if (sectionOf(this.tab) !== "almanac") this.tab = this.lastTab;
     this.shown = "";
   }
 
-  /** Every entry the almanac has, counted, for marking the book's tab when there are new ones. */
-  static count(j: Journal): number {
-    return Object.keys(j.people).length + Object.keys(j.creatures).length + Object.keys(j.plants ?? {}).length + Object.keys(j.items).length
-      + Object.keys(j.spells).length + Object.keys(j.waters).length + Object.values(j.recipes).filter((r) => r.result).length
-      + Object.keys(j.lore).length;
+  /** Shows a tab (one of the Person or Cooking page's, as the book turns to it). */
+  show(tab: Tab): void {
+    if (tab === this.tab) return;
+    this.tab = tab;
+    this.shown = "";
+    if (this.filter) {
+      this.filter = "";
+      this.search.value = "";
+    }
+  }
+
+  /** Turns the book to an item's entry, from the Bag or the Pot; Back returns there. */
+  lookUp(item: string, from: LookedFrom): void {
+    // Anything in hand has an entry, however it was come by.
+    if (!this.journal.items[item]) this.journal.item(item);
+    this.open(itemTab(item), itemEntry(item), from);
+  }
+
+  /** Turns the book to a known recipe's entry (a key of Journal.recipes), likewise. */
+  lookUpRecipe(key: string, from: LookedFrom): void {
+    this.open("recipes", `r:${key}`, from);
+  }
+
+  private open(tab: Tab, id: string, from: LookedFrom): void {
+    this.history = [from];
+    this.tab = tab;
+    this.sel[tab] = id;
+    this.filter = "";
+    this.search.value = "";
+    this.scrollToSel = true;
+    this.shown = "";
+    this.host.section(sectionOf(this.tab), this.tab);
+  }
+
+  /** Moves the choice up or down the list as it is shown (searched), by the arrow keys. Not
+   *  remembered for Back: that is for the links followed. */
+  step(dir: -1 | 1): void {
+    const entries = this.entries(this.tab);
+    const shown = this.filter ? entries.filter((e) => e.find.includes(this.filter)) : entries;
+    if (!shown.length) return;
+    const at = shown.findIndex((e) => e.id === this.sel[this.tab]);
+    const next = at < 0 ? (dir > 0 ? 0 : shown.length - 1) : Math.max(0, Math.min(shown.length - 1, at + dir));
+    if (shown[next].id === this.sel[this.tab]) return;
+    this.sel[this.tab] = shown[next].id;
+    this.scrollToSel = true;
+  }
+
+  /** How many entries a tab has, for the book's sub-tabs. */
+  count(tab: Tab): number {
+    return this.entries(tab).length;
   }
 
   private get journal(): Journal {
@@ -294,18 +389,19 @@ export class Almanac {
   private render(): void {
     const entries = this.entries(this.tab);
     const count = (t: Tab) => (t === this.tab ? entries.length : this.entries(t).length);
-    const food = isFoodTab(this.tab);
-    if (this.tab !== "quests") this.lastTab = this.tab;
-    // The quests are a page of their own: no tabs.
+    const section = sectionOf(this.tab);
+    if (section === "almanac") this.lastTab = this.tab;
+    // The quests are a page of their own, and the Person and Cooking pages' tabs are the
+    // book's: only the Almanac page has tabs of its own.
     this.root.classList.toggle("questview", this.tab === "quests");
-    const sub = food ? `<div class="subnav">${FOOD_TABS.map(([t, name]) =>
-      `<span class="tab${t === this.tab ? " on" : ""}" data-tab="${t}">${name} <small>${count(t)}</small></span>`).join("")}</div>` : "";
-    this.root.querySelector("nav")!.innerHTML = TABS.map(([t, name]) => {
-      const on = t === "food" ? food : t === this.tab;
-      const n = t === "food" ? FOOD_TABS.reduce((a, [f]) => a + count(f), 0) : count(t);
-      return `<span class="tab${on ? " on" : ""}" data-tab="${t === "food" ? this.foodTab : t}">${name} <small>${n}</small></span>`;
-    }).join("") + sub;
-    this.root.querySelector<HTMLElement>(".back")!.classList.toggle("off", !this.history.length);
+    this.root.classList.toggle("subview", section === "person" || section === "cooking");
+    this.root.querySelector("nav")!.innerHTML = section !== "almanac" ? "" : TABS.map(([t, name]) =>
+      `<span class="tab${t === this.tab ? " on" : ""}" data-tab="${t}">${name} <small>${count(t)}</small></span>`).join("");
+    const back = this.root.querySelector<HTMLElement>(".back")!;
+    const prev = this.history[this.history.length - 1];
+    back.classList.toggle("off", !this.history.length);
+    back.textContent = prev === "bag" ? "‹ Bag" : prev === "pot" ? "‹ Pot" : "‹ Back";
+    back.title = prev === "bag" ? "Back to your bag" : prev === "pot" ? "Back to the pot" : "Back to the entry before";
 
     // The chosen entry must be one there is; else the first.
     let id = this.sel[this.tab];
@@ -319,13 +415,17 @@ export class Almanac {
         group = e.group;
         rows += `<h4>${esc(group)}</h4>`;
       }
-      rows += `<div class="row${e.id === id ? " on" : ""}" data-row="${esc(e.id)}">
+      rows += `<div class="row${e.id === id ? " on" : ""}" data-row="${esc(e.id)}"${e.spell ? spellDrag(e.spell) : e.item ? itemDrag(e.item) : ""}>
         <div class="ic">${e.icon}</div>
         <div class="nm"><b>${esc(e.name)}</b><small>${e.sub}</small></div></div>`;
     }
     const scroll = this.list.scrollTop;
     this.list.innerHTML = rows || `<p class="empty">${this.filter ? "Nothing found." : EMPTY[this.tab]}</p>`;
     this.list.scrollTop = scroll;
+    if (this.scrollToSel) {
+      this.scrollToSel = false;
+      this.list.querySelector(".row.on")?.scrollIntoView({ block: "nearest" });
+    }
     // The same entry redrawn (conversations shown or hidden) keeps its place; another starts
     // at the top, with its conversations hidden.
     const same = `${this.tab}:${id}` === this.detailShown;
@@ -379,9 +479,12 @@ export class Almanac {
     const people = this.host.people;
     switch (tab) {
       case "people": {
+        // By town, then by stretch of country (never by building), the latest seen first.
+        const bare = (n: string) => n.replace(/^the /i, "");
         return Object.entries(j.people)
-          .sort((a, b) => a[1].place.mapName.localeCompare(b[1].place.mapName) || b[1].seen - a[1].seen)
-          .map(([id, p]) => {
+          .map(([id, p]) => ({ id, p, ...this.districtOf(p.place) }))
+          .sort((a, b) => Number(b.town) - Number(a.town) || bare(a.name).localeCompare(bare(b.name)) || b.p.seen - a.p.seen)
+          .map(({ id, p, name: group }) => {
             const m = people.all[id];
             const mood = m && m.talks > 0 ? opinionWord(m.opinion) : null;
             const state = m?.dead ? `<em class="bad">dead</em>` : this.host.inParty(id) ? `<em class="good">with you</em>`
@@ -390,10 +493,10 @@ export class Almanac {
             const def = defOf(id, p);
             const stop = def ? stopNow(def, people.clock) : null;
             const now = stop && mood && !m?.dead && !this.host.inParty(id)
-              ? ` · <span class="dim">now: ${esc(stopText(this.host.places, stop))}</span>` : "";
+              ? ` · <span class="dim">now: ${esc(this.stopPlace(stop, group))}</span>` : "";
             return {
-              id, group: p.place.mapName, name: p.name, sub: `${esc(p.title ?? "")}${p.title ? " · " : ""}${state}${now}`,
-              icon: pic(p.kind, p.variant, id, "mini"), find: `${p.name} ${p.title ?? ""} ${p.place.mapName}`.toLowerCase(),
+              id, group, name: p.name, sub: `${esc(p.title ?? "")}${p.title ? " · " : ""}${state}${now}`,
+              icon: pic(p.kind, p.variant, id, "mini"), find: `${p.name} ${p.title ?? ""} ${p.place.mapName} ${group}`.toLowerCase(),
             };
           });
       }
@@ -447,8 +550,15 @@ export class Almanac {
           if (!caught && !j.items[f.id] && !this.heardOf(f.id).length) continue;
           out.push({
             id: `f:${f.id}`, group: "Fish", name: ITEMS[f.id].name, sub: caught ? `${caught} caught` : `<em class="dim">not caught yet</em>`,
-            icon: itemIcon(f.id), find: `${ITEMS[f.id].name} fish`.toLowerCase(),
+            icon: itemIcon(f.id), find: `${ITEMS[f.id].name} fish`.toLowerCase(), item: f.id,
           });
+        }
+        // Big fish: the prime grade of each, once landed or seen.
+        for (const f of FISH) {
+          const id = `prime_${f.id}`;
+          if (!j.items[id]) continue;
+          const d = ITEMS[id];
+          out.push({ id: `f:${id}`, group: "Big fish", name: d.name, sub: esc(statSummary(d)), icon: itemIcon(id), find: `${d.name} big fish`.toLowerCase(), item: id });
         }
         for (const [key, w] of Object.entries(j.waters)) {
           const n = Object.values(w.caught).reduce((a, b) => a + b, 0);
@@ -468,7 +578,7 @@ export class Almanac {
           .map((id) => {
             const d = ITEMS[id];
             const group = itemGroup(id);
-            return { id, group, name: d.name, sub: esc(statSummary(d)), icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${group}`.toLowerCase() };
+            return { id, group, name: d.name, sub: esc(statSummary(d)), icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${group}`.toLowerCase(), item: id };
           })
           .sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name));
       }
@@ -494,26 +604,14 @@ export class Almanac {
         return out;
       }
       case "spells": {
-        // The pool and the schools first, then the book (by school, easiest first), then
+        // The book first (by school, easiest first), then the pool and the schools, then
         // spells only heard of: a scroll seen.
         const h = this.host.hero;
         const seen = (s: SpellId) => h.knowsSpell(s) || !!j.items[`scroll_${s}`];
-        const out: Entry[] = [{
-          id: ME_ENTRY, group: "Magic", name: "Magic energy", sub: `${h.maxMe} max ME`,
-          icon: `<span class="glyph me">◈</span>`, find: "magic energy me",
-        }];
-        for (const sc of SCHOOL_IDS) {
-          const st = h.schools[sc];
-          const of = (Object.keys(SPELLS) as SpellId[]).filter((s) => SPELLS[s].major === sc && seen(s)).length;
-          if (!of && st.xp === 0 && st.level <= 1) continue;
-          out.push({
-            id: SCHOOL_ENTRY + sc, group: "Schools", name: SCHOOLS[sc].name, sub: `Level ${st.level} · ${of} spell${of === 1 ? "" : "s"} known of`,
-            icon: `<span class="glyph" style="color:${SCHOOLS[sc].tint}">✦</span>`, find: `${SCHOOLS[sc].name} school`.toLowerCase(),
-          });
-        }
         const ids = (Object.keys(SPELLS) as SpellId[]).sort((a, b) =>
           SCHOOL_IDS.indexOf(SPELLS[a].major) - SCHOOL_IDS.indexOf(SPELLS[b].major) || spellRank(a) - spellRank(b) || SPELLS[a].name.localeCompare(SPELLS[b].name));
         const rank = (s: SpellId) => `${SCHOOLS[SPELLS[s].major].name}${spellRank(s) > 1 ? ` ${spellRank(s)}` : ""}`;
+        const out: Entry[] = [];
         for (const id of ids.filter((s) => h.knowsSpell(s))) {
           const def = SPELLS[id];
           const casts = j.spells[id]?.casts ?? 0;
@@ -521,7 +619,20 @@ export class Almanac {
           out.push({
             id, group: "In your book", name: def.name,
             sub: `${rank(id)} · ${def.cost} ME${casts ? ` · cast ${casts}` : ""}${why ? ` · <em class="bad">can't cast yet</em>` : ""}`,
-            icon: spellSvg(id), find: `${def.name} ${schoolsText(id)}`.toLowerCase(),
+            spell: id, icon: spellSvg(id), find: `${def.name} ${schoolsText(id)}`.toLowerCase(),
+          });
+        }
+        out.push({
+          id: ME_ENTRY, group: "Magic", name: "Magic energy", sub: `${h.maxMe} max ME`,
+          icon: `<span class="glyph me">◈</span>`, find: "magic energy me",
+        });
+        for (const sc of SCHOOL_IDS) {
+          const st = h.schools[sc];
+          const of = (Object.keys(SPELLS) as SpellId[]).filter((s) => SPELLS[s].major === sc && seen(s)).length;
+          if (!of && st.xp === 0 && st.level <= 1) continue;
+          out.push({
+            id: SCHOOL_ENTRY + sc, group: "Schools", name: SCHOOLS[sc].name, sub: `Level ${st.level} · ${of} spell${of === 1 ? "" : "s"} known of`,
+            icon: `<span class="glyph" style="color:${SCHOOLS[sc].tint}">✦</span>`, find: `${SCHOOLS[sc].name} school`.toLowerCase(),
           });
         }
         for (const id of ids.filter((s) => !h.knowsSpell(s) && j.items[`scroll_${s}`])) {
@@ -535,6 +646,7 @@ export class Almanac {
       }
       case "foraged":
       case "provisions":
+      case "meat":
       case "potions": {
         // What has been come by, and (provisions and potions) every dish or potion a recipe is
         // known for, one entry each with its recipes in it. Failed mixes are kept in the journal
@@ -546,10 +658,12 @@ export class Almanac {
           const d = ITEMS[id];
           if (tab === "foraged") return forageGroup(id);
           if (tab === "potions") return potionOf(id) ? POTION_BASES[potionOf(id)!.base].family : "Cures and healing";
-          return d.dish ? "Dishes" : attributesOf(id)?.kind === "meat" ? "Meat" : "Food and drink";
+          if (tab === "meat") return d.heal ? "Cured and cooked" : id.startsWith("prime_") ? "Prime cuts" : "Raw meat";
+          return d.dish ? "Dishes" : "Food and drink";
         };
         const order = tab === "potions" ? ["Cures and healing", ...FAMILIES]
-          : tab === "provisions" ? ["Dishes", "Meat", "Food and drink"] : [...FORAGE_GROUPS, "Other"];
+          : tab === "provisions" ? ["Dishes", "Food and drink"]
+            : tab === "meat" ? ["Raw meat", "Prime cuts", "Cured and cooked"] : [...FORAGE_GROUPS, "Other"];
         return [...ids].map((id) => {
           const d = ITEMS[id];
           const rs = recipesFor(id);
@@ -558,7 +672,7 @@ export class Almanac {
           // A potion sorts by its base, then weak to long, so a base's variants stay together.
           const po = potionOf(id);
           const sort = po ? `${POTION_BASES[po.base].name} ${VARIANTS.indexOf(po.variant)}` : d.name;
-          return { id: FOOD_ENTRY + id, group: group(id), name: d.name, sub, icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${parts.join(" ")}`.toLowerCase(), sort };
+          return { id: FOOD_ENTRY + id, group: group(id), name: d.name, sub, icon: itemIcon(id), find: `${d.name} ${kindName(d)} ${parts.join(" ")}`.toLowerCase(), item: id, sort };
         }).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.sort.localeCompare(b.sort)).map(({ sort: _, ...e }) => e);
       }
       case "lore": {
@@ -613,7 +727,7 @@ export class Almanac {
         pudding; grain alone, ground and baked, a loaf of bread. Many dishes want one thing in particular as well:
         venison and grain make a pasty, a pike with bread and herbs is stuffed and baked. Where two dishes could be
         made, the one that asks for something particular wins. A prime cut or a big fish makes a prime dish, that does
-        you more good. Poisons, things that are no food, and parts of beasts spoil the pot. Cooks know
+        you more good. Poisons, things that are not food, and parts of beasts spoil the pot. Cooks know
         ${dishes.length} dishes or more; your recipes show what each takes ("any meat, any root"). A meal does you good
         for five to ten minutes; only the last one eaten counts.</p>
       <h3>Brewing</h3>
@@ -635,7 +749,7 @@ export class Almanac {
     if (!d) return "";
     const keys = Object.keys(j.recipes).filter((k) => j.recipes[k].result === (dishOf(id) ?? id));
     const head = j.items[id] ? this.itemHtml(id, true)
-      : `<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
+      : `<div class="dhead"${itemDrag(id)}><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
           <small>${esc(kindName(d))} · not made yet</small></div></div>
          <div class="stats">${statLines(d).join("")}</div><p class="text">${esc(d.text)}</p>`;
     const recipes = keys.map((k, i) => this.recipeBody(k, keys.length > 1 ? i + 1 : 0)).join("");
@@ -757,12 +871,13 @@ export class Almanac {
       case "quests": return this.questHtml(id);
       case "wildlife": return this.creatureHtml(id as SheetKey);
       case "plants": return this.plantHtml(id);
-      case "fish": return id.startsWith("w:") ? this.waterHtml(id.slice(2)) : this.fishHtml(id.slice(2));
+      case "fish": return id.startsWith("w:") ? this.waterHtml(id.slice(2))
+        : id.startsWith("f:prime_") ? this.itemHtml(id.slice(2)) : this.fishHtml(id.slice(2));
       case "items": case "gear": return this.itemHtml(id);
       case "skills": return this.skillHtml(id as SkillId);
       case "spells": return id === ME_ENTRY ? this.meHtml()
         : id.startsWith(SCHOOL_ENTRY) ? this.schoolHtml(id.slice(SCHOOL_ENTRY.length) as School) : this.spellHtml(id as SpellId);
-      case "foraged": case "provisions": case "potions": case "lore": case "recipes":
+      case "foraged": case "provisions": case "meat": case "potions": case "lore": case "recipes":
         return id === KITCHEN_ENTRY ? this.kitchenHtml()
           : id.startsWith(FOOD_ENTRY) ? (id.slice(FOOD_ENTRY.length) in MADE_ITEMS ? this.foodHtml(id.slice(FOOD_ENTRY.length)) : this.itemHtml(id.slice(FOOD_ENTRY.length)))
           : id.startsWith("h:") ? this.hintHtml(id.slice(2)) : this.recipeHtml(id.slice(2));
@@ -829,7 +944,7 @@ export class Almanac {
       : "Known from the start";
     const scroll = `scroll_${id}`;
     const out: string[] = [];
-    out.push(`<div class="dhead"><div class="bigicon${known ? "" : " dimmed"}">${spellSvg(id)}</div><div class="title"><b>${esc(def.name)}</b>
+    out.push(`<div class="dhead"${known ? spellDrag(id) : ""}><div class="bigicon${known ? "" : " dimmed"}">${spellSvg(id)}</div><div class="title"><b>${esc(def.name)}</b>
         <small>${def.cost} ME${def.cooldown >= 1 ? ` · ${def.cooldown}s between casts` : ""}</small>
         <div>${known ? (why ? `<span class="bad">${esc(why)}</span>` : `<span class="good">Ready to cast</span>`) : learned}</div></div></div>
       <p class="text">${esc(def.text)}</p>
@@ -841,25 +956,8 @@ export class Almanac {
         ${known ? `<tr><th>Learned</th><td>${learned}</td></tr><tr><th>Cast</th><td>${e?.casts ? `${e.casts} time${e.casts === 1 ? "" : "s"}` : "Never yet"}</td></tr>` : ""}
       </table>
       <p class="dim">It grows stronger as its school does: see ${go("spells", SCHOOL_ENTRY + def.major, SCHOOLS[def.major].name)}.</p>`);
-    if (known) out.push(this.hotbarHtml({ kind: "spell", id }));
     if (j.items[scroll]) out.push(`<h3>Its scroll</h3><ul><li class="it">${itemIcon(scroll)}${go("items", scroll, ITEMS[scroll].name)}</li></ul>${this.tradeHtml(scroll)}`);
     return out.join("");
-  }
-
-  /** The hotbar's eight squares, to put a spell or an item in one with a click (the hotbar is
-   *  hidden while the almanac is open). Its own square, clicked again, empties it. */
-  private hotbarHtml(entry: HotbarEntry): string {
-    const bar = this.host.hero.hotbar;
-    const squares = bar.map((e, i) => {
-      const mine = e?.kind === entry.kind && e.id === entry.id;
-      const icon = !e ? "" : e.kind === "spell" ? (SPELLS[e.id] ? spellSvg(e.id) : "") : ITEMS[e.id] ? itemIcon(e.id) : "";
-      const what = !e ? "empty" : e.kind === "spell" ? SPELLS[e.id]?.name ?? "" : ITEMS[e.id]?.name ?? "";
-      const title = mine ? "Here: click to take it off the hotbar" : `Put it in square ${i + 1}${e ? ` (in place of ${what})` : ""}`;
-      return `<span class="hbsq${mine ? " mine" : ""}${e ? "" : " empty"}" data-hb="${i}" title="${esc(title)}">${icon}<b>${i + 1}</b></span>`;
-    }).join("");
-    const on = bar.some((e) => e?.kind === entry.kind && e.id === entry.id);
-    return `<h3>Hotbar</h3><div class="hbrow" data-hbkind="${entry.kind}" data-hbid="${esc(entry.id)}">${squares}</div>
-      <p class="dim">${on ? `On the hotbar: press its number to ${entry.kind === "spell" ? "cast it" : "use it"}.` : "Click a square to put it there."}</p>`;
   }
 
   /** A person's likes and dislikes, and the gifts given them. */
@@ -905,11 +1003,14 @@ export class Almanac {
 
     const status = m?.dead ? `<span class="bad">Dead, by your hand.</span>`
       : this.host.inParty(id) ? `<span class="good">Travelling with you.</span>`
-      : `Last seen ${esc(placeText(p.place))}, ${agoText(j.clock, p.seen)}.`;
+      : this.lastSeenHtml(p);
     out.push(`<div class="dhead">${pic(p.kind, p.variant, id, "big")}<div class="title"><b>${esc(p.name)}</b>
       <small>${esc(p.title ?? "")}</small>
       <div>${met && mood ? `<span style="color:${mood.color}">${mood.word}</span> <span class="dim">towards you · ${m.talks} talk${m.talks === 1 ? "" : "s"}</span>` : `<span class="dim">You have not spoken yet.</span>`}</div>
       <div class="where">${status}</div></div></div>`);
+    // The last-seen place's small map, under the heading (its link opens and shuts it).
+    const seenKey = this.placeKey(p.place, SPOT_REACH, this.seenPlace(p.place));
+    if (seenKey && this.whereOpen === seenKey && !m?.dead && !this.host.inParty(id)) out.push(`<div class="wheremap">${this.whereHtml(seenKey)}</div>`);
 
     // Family and neighbours, once they have talked.
     if (met && def?.ties?.length) {
@@ -935,7 +1036,7 @@ export class Almanac {
         const rows = day.map((s, i) => {
           const next = day[(i + 1) % day.length];
           const here = s === now;
-          const text = esc(stopText(this.host.places, s));
+          const text = esc(this.stopPlace(s));
           const open = this.whereOpen === s.at;
           const place = this.findable(s.at) ? `<a data-where="${esc(s.at)}" title="Show on the map"${open ? ` class="on"` : ""}>${text}</a>` : text;
           return `<li${here ? ` class="now"` : ""}><span class="hrs">${hourText(s.from)}–${hourText(next.from)}</span>
@@ -944,7 +1045,7 @@ export class Almanac {
         const lead = this.host.inParty(id) ? `Travelling with you; otherwise, at ${hourText(hourOf(clock))}:`
           : `At ${hourText(hourOf(clock))}, look for them:`;
         const round = days.length > 1 ? ` They keep a round of ${days.length} days; today is day ${today + 1} of it.` : "";
-        out.push(`<h3>Their day</h3><p>${lead} <b>${esc(stopText(this.host.places, now))}</b>.${round}</p><ul class="day">${rows.join("")}</ul>`);
+        out.push(`<h3>Their day</h3><p>${lead} <b>${esc(this.stopPlace(now))}</b>.${round}</p><ul class="day">${rows.join("")}</ul>`);
       }
     }
 
@@ -1040,6 +1141,34 @@ export class Almanac {
     return p?.interior ? `${p.name}${outside && outside !== p.name ? `, in ${outside}` : ""}` : `${label ? `${label.charAt(0).toUpperCase()}${label.slice(1)}, ` : ""}${p?.name ?? map}`;
   }
 
+  /** The town a place is in, or out of the towns its stretch of country ("Saltwood" for
+   *  "Saltwood, east"): a room counts as where its building stands. */
+  private districtOf(p: { map: string; mapName?: string }): { name: string; town: boolean } {
+    const places = this.host.places;
+    const map = outdoorMap(places, p.map) ?? p.map;
+    const town = Object.values(TOWNS).find((t) => t.map === map);
+    return town ? { name: town.name, town: true }
+      : { name: (places[map]?.name ?? p.mapName ?? map).replace(/,.*$/, ""), town: false };
+  }
+
+  /** Words for a place, with the town or country round it added if it is a room:
+   *  "The Millbrook Arms, in Millbrook". Not added where it is `known` already. */
+  private inDistrict(text: string, map: string, known = ""): string {
+    if (!this.host.places[map]?.interior) return text;
+    const { name } = this.districtOf({ map });
+    return name === known ? text : `${text}, in ${name.replace(/^The /, "the ")}`;
+  }
+
+  /** Where someone was seen, in words. */
+  private seenPlace(p: Place): string {
+    return this.inDistrict(placeText(p), p.map);
+  }
+
+  /** Where a stop in someone's day is, in words. */
+  private stopPlace(s: Stop, known = ""): string {
+    return this.inDistrict(stopText(this.host.places, s), placeOf(s).map, known);
+  }
+
   /** A point in words: "the north side of Greystone Pines". */
   private pointName(w: [number, number]): string {
     const m = this.mapAt(w);
@@ -1089,11 +1218,18 @@ export class Almanac {
     if (c.tricks?.length) {
       out.push(`<h3>What you have seen it do</h3><ul>${c.tricks.filter((t) => TRICKS[t]).map((t) => `<li>${esc(TRICKS[t])}</li>`).join("")}</ul>`);
     }
-    const resists = Object.entries(c.resists ?? {}) as [DamageKind, number][];
+    // Its strengths and weaknesses: felt on it (Journal.resisted), or told (Journal.heardFoe).
+    const resists: [DamageKind, number, string?][] = [];
+    for (const k of Object.keys(DAMAGE_KINDS) as DamageKind[]) {
+      const felt = c.resists?.[k];
+      const who = j.foes[`${kind}:${k}`];
+      if (felt !== undefined) resists.push([k, felt]);
+      else if (who && def.resist?.[k] !== undefined) resists.push([k, def.resist[k]!, j.people[who]?.name ?? "someone"]);
+    }
     if (resists.length) {
       const how = (m: number) => m <= 0 ? "unharmed by" : m < 0.75 ? "shrugs off" : m < 1 ? "is a little proof against" : m > 1.25 ? "is weak to" : "is a little hurt more by";
-      out.push(`<h3>How it takes your blows</h3><ul>${resists.sort((a, b) => a[1] - b[1]).map(([k, m]) =>
-        `<li>It ${how(m)} ${DAMAGE_KINDS[k].what} <span class="dim">(${Math.round(m * 100)}% harm)</span></li>`).join("")}</ul>`);
+      out.push(`<h3>How it takes your blows</h3><ul>${resists.sort((a, b) => a[1] - b[1]).map(([k, m, who]) =>
+        `<li>It ${how(m)} ${DAMAGE_KINDS[k].what} <span class="dim">(${who ? `so ${esc(who)} told you` : `${Math.round(m * 100)}% harm`})</span></li>`).join("")}</ul>`);
     }
     // What it has given: loot, meat and hides.
     for (const [label, prefix] of [["Loot it has dropped", "Loot"], ["Butchered, it gave", "Butchery"], ["Skinned, it gave", "Skinning"]] as const) {
@@ -1115,7 +1251,7 @@ export class Almanac {
     if (!d) return "";
     const out: string[] = [];
     const caught = this.caught(id);
-    out.push(`<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
+    out.push(`<div class="dhead"${itemDrag(id)}><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
       <small>${caught ? `You have caught ${caught}.` : "You have not caught one yet."}</small>
       <div class="dim">Restores ${healText(d)} · worth ${coinText(d.value)}</div></div></div>
       <p class="text">${esc(d.text)}</p>`);
@@ -1156,12 +1292,11 @@ export class Almanac {
     const e = j.items[id];
     if (!d || !e) return "";
     const out: string[] = [];
-    out.push(`<div class="dhead"><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
+    out.push(`<div class="dhead"${itemDrag(id)}><div class="bigicon">${itemIcon(id)}</div><div class="title"><b>${esc(d.name)}</b>
       <small>${esc(kindName(d))}${FISH.some((f) => f.id === id) ? ` · ${go("fish", `f:${id}`, "fishing notes")}` : ""}</small>
       <div class="dim">Worth ${coinText(d.value)}${this.host.hero.count(id) ? ` · you carry ${this.host.hero.count(id)}` : ""}</div></div></div>
       <div class="stats">${statLines(d).join("")}</div>
       <p class="text">${esc(d.text)}</p>`);
-    if (hotbarItem(id) && !bare) out.push(this.hotbarHtml({ kind: "item", id }));
     // A foraged thing: the plants it came from (or, before any, the plants it is had from).
     if (id in FORAGE_ITEMS) out.push(this.plantsHtml(id));
     // For the pot: what it is, and the recipes known it goes into.
@@ -1275,10 +1410,9 @@ export class Almanac {
 
   /** A small map's key (see whereOpen) for a place something was seen: the spot itself, or
    *  (older saves) the middle of its map; indoors, the way in. Null if it can't be shown. */
-  private placeKey(p: Place, reach: number): string | null {
+  private placeKey(p: Place, reach: number, caption = placeText(p)): string | null {
     const island = this.host.island();
     if (!island) return null;
-    const caption = placeText(p);
     const at = p.at ? worldPoint(p.map, p.at, this.host.places, this.origins(), 0) : null;
     if (at) return `@${Math.round(at[0])},${Math.round(at[1])},${this.host.places[p.map]?.interior ? SPOT_REACH : reach},${caption}`;
     const m = island.maps[p.map];
@@ -1287,13 +1421,21 @@ export class Almanac {
     return door ? `@${Math.round(door[0])},${Math.round(door[1])},${SPOT_REACH},${caption}` : null;
   }
 
+  /** "Last seen <place>, <when>.", the place a link that opens its small map (see whereOpen). */
+  private lastSeenHtml(p: PersonEntry): string {
+    const key = this.placeKey(p.place, SPOT_REACH, this.seenPlace(p.place));
+    const text = esc(this.seenPlace(p.place));
+    const place = key ? `<a data-where="${esc(key)}" title="Show on the map"${this.whereOpen === key ? ` class="on"` : ""}>${text}</a>` : text;
+    return `Last seen ${place}, ${agoText(this.journal.clock, p.seen)}.`;
+  }
+
   /** Who sells and buys a thing, at what was last seen. */
   private tradeHtml(id: string): string {
     const j = this.journal;
     const e = j.items[id];
     const d = ITEMS[id];
     const who = (pid: string) => (j.people[pid] ? go("people", pid, j.people[pid].name) : esc(pid));
-    const where = (pid: string) => (j.people[pid] ? ` <span class="dim">· ${esc(j.people[pid].place.mapName)}</span>` : "");
+    const where = (pid: string) => (j.people[pid] ? ` <span class="dim">· ${esc(this.districtOf(j.people[pid].place).name)}</span>` : "");
     const sells = Object.entries(e?.sells ?? {}).sort((a, b) => a[1].each - b[1].each);
     const buys = Object.entries(e?.buys ?? {}).sort((a, b) => b[1].each - a[1].each);
     // Shops that buy whole kinds of things, where this one's price has not been seen.
@@ -1343,7 +1485,7 @@ export class Almanac {
         const p = j.people[pid];
         return `<div class="offer"><b>${p ? go("people", pid, p.name) : esc(pid)}</b>${p?.title ? ` <span class="dim">${esc(p.title)}</span>` : ""}
           <div>${o.price !== null ? `For ${coins(o.price)}` : `<span class="dim">Price not asked yet</span>`} <span class="dim">· “${esc(o.text.replace(/^Ask: “|”$/g, ""))}”</span></div>
-          ${p ? `<div class="dim">Last seen ${esc(placeText(p.place))}, ${agoText(j.clock, p.seen)}.</div>` : ""}</div>`;
+          ${p ? `<div class="dim">Last seen ${esc(this.seenPlace(p.place))}, ${agoText(j.clock, p.seen)}.</div>` : ""}</div>`;
       }).join("")}`);
     }
     return out.join("");
@@ -1561,21 +1703,10 @@ export class Almanac {
   // ------------------------------------------------------------ actions
 
   private click(e: MouseEvent): void {
-    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-hb],[data-where],[data-zoom],[data-resume],[data-drop],[data-cook]");
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-where],[data-zoom],[data-resume],[data-drop],[data-cook]");
     if (!el) return;
     const was = this.tab;
-    if (el.dataset.hb) {
-      const row = el.closest<HTMLElement>("[data-hbkind]")!;
-      const entry = { kind: row.dataset.hbkind, id: row.dataset.hbid } as HotbarEntry;
-      const bar = this.host.hero.hotbar;
-      const i = +el.dataset.hb;
-      const was = bar.findIndex((x) => x?.kind === entry.kind && x.id === entry.id);
-      if (was >= 0) bar[was] = null;  // one square each: putting it in another moves it
-      if (was !== i) bar[i] = entry;
-      this.host.hotbarChanged();
-      this.shown = "";
-    }
-    else if (el.dataset.where && this.tab === "quests") {
+    if (el.dataset.where && this.tab === "quests") {
       // A quest's place: on the book's map.
       const w = this.whereAt(el.dataset.where);
       if (w) this.host.showOnMap(w.at, w.caption || el.textContent || "");
@@ -1594,9 +1725,12 @@ export class Almanac {
     } else if (el.dataset.talks) this.talksOpen = this.talksOpen === el.dataset.talks ? null : el.dataset.talks;
     else if (el.dataset.back) {
       const prev = this.history.pop();
+      if (typeof prev === "string") {
+        this.host.backTo(prev);
+        return;
+      }
       if (prev) {
         this.tab = prev.tab;
-        if (isFoodTab(prev.tab)) this.foodTab = prev.tab;
         this.sel[prev.tab] = prev.id;
       }
     } else if (el.dataset.tab) this.goTo(el.dataset.tab as Tab);
@@ -1605,8 +1739,8 @@ export class Almanac {
       const i = el.dataset.go.indexOf(":");
       this.goTo(el.dataset.go.slice(0, i) as Tab, el.dataset.go.slice(i + 1) || undefined);
     }
-    // Into the quests from the rest, or out of them: the book turns with it.
-    if ((was === "quests") !== (this.tab === "quests")) this.host.section(this.tab === "quests" ? "quests" : "almanac");
+    // To a tab on another of the book's pages (the quests, Person, Cooking): the book turns with it.
+    if (sectionOf(was) !== sectionOf(this.tab)) this.host.section(sectionOf(this.tab), this.tab);
   }
 
   /** To a tab, and an entry in it; the way back is remembered. */
@@ -1616,7 +1750,6 @@ export class Almanac {
     if (cur) this.history.push({ tab: this.tab, id: cur });
     if (this.history.length > 50) this.history.shift();
     this.tab = tab;
-    if (isFoodTab(tab)) this.foodTab = tab;
     if (id !== undefined) this.sel[tab] = id;
     // Leaving the search behind with the tab it was for.
     if (this.filter) {
@@ -1641,9 +1774,10 @@ const EMPTY: Record<Tab, string> = {
   foraged: "Nothing gathered yet. Plants you know how to pick give something when clicked.",
   fish: "You know nothing of fish yet. Fish, or ask someone who does.",
   provisions: "No food or drink come by yet.",
+  meat: "No meat come by yet. Butcher what you hunt (it takes Butchery), or buy from a butcher.",
   potions: "No potions come by yet.",
   lore: "",
-  recipes: "No recipes yet. Cook or brew something that works (K), or be taught.",
+  recipes: "No recipes yet. Cook or brew something that works (the Cooking tab), or be taught.",
 };
 
 /** The Plants tab's groups, by where a plant's goods are found (forage.ts, HABITAT). */

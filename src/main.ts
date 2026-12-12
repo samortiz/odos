@@ -34,7 +34,11 @@ async function main() {
   const [explorer, landscape, index] = await Promise.all([step(loadSheet(SHEETS.explorer)), step(loadLandscape()), step(world)]);
   loading(0.75, "Finding your feet…");
   const game = new Game(canvas, { explorer }, landscape, index);
-  await game.loadMap(index.start.map);
+  // Carrying on: the map and spot the game in progress was last at; else the island's start.
+  const where = returning ? game.lastWhere() : null;
+  await game.loadMap(where?.map ?? index.start.map, where?.arrival ?? null);
+  // Closing the page notes where the player stood, between the game's own saves.
+  window.addEventListener("pagehide", () => game.saveWhere());
   if (import.meta.env.DEV) (window as unknown as { game: Game }).game = game;
   loading(1, "");
   game.showTitle(returning);

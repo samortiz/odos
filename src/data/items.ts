@@ -19,12 +19,6 @@ export const ARROWS: Record<string, ItemDef> = {
 };
 
 export const BAGS: Record<string, ItemDef> = {
-  // Bags and chests: carried in the bag, each gives it more squares (Hero.bagSize).
-  satchel: { name: "Satchel", holds: 4, value: 45, icon: "satchel", tint: "#9a7048", text: "A leather satchel on a long strap. Carried in your bag, it gives you four more squares." },
-  haversack: { name: "Haversack", holds: 6, value: 95, icon: "satchel", tint: "#8a8a5a", text: "A soldier's canvas haversack, many-pocketed. Carried in your bag, it gives you six more squares." },
-  travellers_pack: { name: "Traveller's Pack", holds: 8, value: 190, icon: "satchel", tint: "#6a4a2a", text: "A great pack of oiled leather on a frame, for the long road. Carried in your bag, it gives you eight more squares." },
-  small_coffer: { name: "Small Coffer", holds: 10, value: 330, icon: "chest", tint: "#a07a4a", text: "A little iron-bound coffer with a carrying strap and a stout lock. Carried in your bag, it gives you ten more squares." },
-  sea_chest: { name: "Sea Chest", holds: 12, value: 540, icon: "chest", tint: "#5a4434", text: "A sailor's chest, tarred and rope-handled, built to be lugged up a gangway. Carried in your bag, it gives you twelve more squares." },
 };
 
 export const PROVISIONS: Record<string, ItemDef> = {
@@ -88,6 +82,10 @@ export const TOOLS: Record<string, ItemDef> = {
   // while fishing, as the explorer's "rod" layer.
   fishing_rod: { name: "Fishing Rod", slot: "main", tool: "rod", value: 40, icon: "rod", tint: "#9f7647", text: "Hazel, a horsehair line and a bent iron hook. Edwin's make." },
   skinning_knife: { name: "Skinning Knife", tool: "knife", value: 30, icon: "knife", tint: "#c9ccc8", text: "A short curved blade with a bone grip, for skinning and jointing." },
+  // A wand of travel (`travels`): used from the bag it opens the map, and the place chosen there
+  // is where it takes you. Not a weapon: it is carried, never held.
+  wand_of_wayfaring: { name: "Wand of Wayfaring", value: 900, icon: "wand", tint: "#8fd6c4", travels: { charges: 2, rest: 120, recharge: 600 },
+    text: "A rod of pale ash bound in green copper, worn smooth where travellers' hands have held it. Name a place to it and you are there. Twice, then it sleeps." },
 };
 
 export const WOOD_ITEMS: Record<string, ItemDef> = {

@@ -27,7 +27,7 @@ safe = ["hen", "pig", "sheep", "goat", "milk_cow", "riding_horse", "draft_horse"
         "barn_cat", "brown_hare", "red_fox", "badger", "skunk", "skylark", "duck", "seagull",
         "red_deer_hind", "red_deer_stag", "river_otter", "pheasant", "giant_rat", "cave_bat", "cave_spider",
         "adder", "wild_boar", "heron", "beaver"]
-moderate = ["wolf", "goblin", "goblin_archer", "goblin_swordsman", "goblin_shaman", "spider", "cougar",
+moderate = ["hunting_spider", "wolf", "goblin", "goblin_archer", "goblin_swordsman", "goblin_shaman", "spider", "cougar",
             "brigand", "mire_toad", "wisp", "giant_leech"]
 hard = ["goblin_chief", "wolf_chief", "hobgoblin", "brown_bear", "giant_scorpion", "brigand_crossbow",
         "troll", "brood_mother", "bog_lurker"]
@@ -132,10 +132,10 @@ spawn = [
 [map.vale_02]                   # Greystone Pines: the Old Road to Ashford
 tier = "moderate"
 spawn = [
-  { kind = "goblin", count = 2, at = [72, 82], spread = 3, pack = "clearing_band", note = "the goblin band at the clearing (Aldous's bounty)" },
-  { kind = "goblin_swordsman", at = [73, 83], spread = 3, pack = "clearing_band" },
-  { kind = "goblin_archer", count = 2, at = [70, 85], spread = 2.5, pack = "clearing_band" },
-  { kind = "goblin_shaman", at = [69, 86], spread = 1, pack = "clearing_band", note = "the band's shaman, keeping behind the others" },
+  { kind = "goblin", count = 2, at = [26, 34], spread = 3, pack = "clearing_band", note = "the goblin band in the north pines, half-way up to the Greyspine (Aldous's bounty)" },
+  { kind = "goblin_swordsman", at = [27, 35], spread = 3, pack = "clearing_band" },
+  { kind = "goblin_archer", count = 2, at = [24, 37], spread = 2.5, pack = "clearing_band" },
+  { kind = "goblin_shaman", at = [23, 38], spread = 1, pack = "clearing_band", note = "the band's shaman, keeping behind the others" },
   { kind = "wolf", count = 5, at = [118, 46], spread = 2.5, pack = "pines_wolves", note = "the Pines pack, the torn-eared grey among them (Wystan's quest)" },
   { kind = "spider", at = [104, 118], note = "a giant spider in the dark south woods" },
   { kind = "red_deer_hind", count = 2, at = [110, 134], spread = 4, note = "the quiet south-east woods" },
@@ -157,8 +157,6 @@ spawn = [
   { kind = "red_deer_hind", count = 2, spread = 4 },
   # filling the empty ground: more life about the map
   { kind = "red_fox", at = [134.5, 93.5], spread = 1 },
-  { kind = "goblin", count = 2, at = [31.5, 39.5], spread = 3, pack = "vale_02_fill1" },
-  { kind = "goblin_swordsman", at = [32.7, 40.3], spread = 2, pack = "vale_02_fill1" },
   { kind = "pheasant", count = 3, at = [17.5, 103.5], spread = 6 },
   { kind = "wolf", count = 3, at = [143.5, 141.5], spread = 3, pack = "vale_02_fill3" },
   { kind = "adder", at = [143.5, 62.5], spread = 1 },

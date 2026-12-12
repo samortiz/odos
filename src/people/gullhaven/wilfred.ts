@@ -8,7 +8,7 @@ export const wilfred: PersonDef = {
   name: "Wilfred",
   title: "shepherd",
   ties: [{ who: "rose", is: "daughter" }, { who: "cola", is: "brother shepherd (in Ashford)" }],
-  looks: { kind: "farmer", variant: "green_chestnut" },
+  looks: { kind: "labourer", variant: "madder_red" },
   day: [
     { from: 5, at: "gullhaven/downs", doing: "flock", wander: 6, acts: ["work"] },
     { from: 18, at: "int_gull_tavern/side_table_b", doing: "inn", sit: true, acts: ["talk"] },

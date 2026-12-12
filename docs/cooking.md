@@ -6,7 +6,9 @@ window in `src/cooking.ts` (K, the book's Cooking tab, or a recipe's "Put it in 
 Left: what in the bag can go in a pot (forage, fish, raw meat, parts, bread, cheese) with its
 attributes.
 Middle: the pot (2–4 things, the same one more than once if the bag has it; click to add or remove) and Cook / Brew. Right: known
-recipes (click to fill the pot; what you lack is marked).
+recipes (click to fill the pot; what you lack is marked, and what the recipe makes shows under
+the pot with its effects). Right-click an ingredient, in the list or the pot, or a recipe for its
+almanac entry; Back there ("‹ Pot") returns with the pot and both lists as they were left.
 
 ## Ingredients (`src/attributes.ts`)
 
@@ -72,7 +74,15 @@ dish, never set by hand: 5 min (`MEAL_SHORT`) for a drink, a sweet or a snack (h
 less), 10 (`MEAL_LONG`) for a hearty dish that makes two or heals 75+, else 7½ (`MEAL_GOOD`); the
 HUD chip shows the dish's name. `Hero.charm` adds the meal in force to gear and spells (the same
 caps); one meal at a time, the last eaten. Healing runs about 55–90 for meat dishes, 45–70 fish,
-20–45 plants; pies, stews and broths make two; worth follows from the healing (`dish`).
+20–45 plants; pies, stews and broths make two.
+
+**A dish's worth** (`dishWorth` in `recipes.ts`, weights `DISH_WORTH` in `data/dishes.ts`, never
+set by hand): what goes in, marked up and shared among what the pot makes, plus so much for its
+healing, its ME and its good (each kind of good by its own weight, scaled by how long it lasts).
+A need of a kind or tag costs the middle worth of the things that fill it; what `least` asks
+beyond the needs, the middle of what may go in. The prime grade is worth `DISH_WORTH.prime` of
+the plain one, a written recipe three times the dish (`dishRecipeWorth`, `rpg.ts`). Dishes are
+priced when `recipes.ts` loads, once `ITEMS` holds every ingredient's worth.
 
 ## Brewing (the same in every game)
 
@@ -80,11 +90,16 @@ caps); one meal at a time, the last eaten. Healing runs about 55–90 for meat d
 Keen Edges, Rime, the Ox, the Hawk, the Wasp), Defence (Mail-Skin, Oak-Skin, the Hare, wards by
 damage kind, Spellward, Briar, Leech...), Wards (against a family of creatures: spiders, goblins,
 wolves... `<family>_ward`), Life (Vigour, Mending, the Bear, Clear Mind, Deep Well, Wide Mind),
-Magic (spell power by school, Starlight, Kindler...), Cures (one ailment each, and a little ward
-against it; Cleansing for all) and Blends of two or three of these (Salamander, Knight, Archmage).
+Magic (spell power by school, Starlight, Kindler...), Cures (one ailment each, and proof against
+it while it lasts; Loosing against grabs too; Cleansing for all) and Blends of two or three of
+these (Salamander, Knight, Archmage).
 Each is a charm for its time (`draughtOf`), with HP, ME and cures at once. A base comes as
 `potion_<base>_<variant>`: **weak** (0.6× for 60 s), **regular** (1× for 90 s), **strong** (1.6×
-for 120 s) or, for some, **long** (1× for 180 s) (`VARIANT_POWER`, `VARIANT_SECS`). Spell
+for 120 s) or, for some, **long** (1× for 180 s) (`VARIANT_POWER`, `VARIANT_SECS`). A share of
+protection is never scaled past whole, and a whole one (a cure's ward) stays whole at every
+strength, so only its time changes (`scaleCharm`). A ward against one kind of harm is strong
+enough that a strong potion of it (or a strong blend with it) makes you proof against that harm
+while it lasts. No potion's proof outlasts it: there is no lasting immunity from brewing. Spell
 damage exists only in the energy, fire, frost and beasts schools, so there are spell-power bases
 only for those.
 
@@ -144,11 +159,17 @@ leg animation (`Game.dress`), veil in `Character.veil`. HUD chips show each one 
   `recipe` condition (`["hunters_stew", false]`) tests for one. `recipe_<dish>` and
   `recipe_potion_<base>` items (`recipeItems` in `rpg.ts`) teach the same when read, and the
   journal notes "from a written recipe".
+- **Early recipes.** A new player finds three receipts in the chest by the bed at home (Fish in
+  Leaves, Dandelion Pottage, Purging), and Millbrook's starter quests each teach one: Maud's
+  nettles (Nettle Soup), Hedda's stone (Goblin-Ward), Annot's horn (Herb-Roast Meat) and Bram's rats
+  (Farm Roast in Leaves). Edwin teaches Fisherman's Stew to anyone who has learnt to fish, Maud
+  starts teaching at a little liking (opinion 5), and Gilbert's Vigour is the cheapest bought recipe.
 - Who knows what: Maud (her stew, fish stew and pudding, Thyme-Roast Fowl and Honey-Fungus Stew as
   she likes you, Nettle Soup for her nettles; red things lean to fire), Gilbert (saps, things
   picked by night, purple flowers, for 15c; Vigour, Embers, Rime and, to friends, Clear Mind
   recipes), Hedda (yellow for lightning, red fruit for warmth, white roots against goblins and
-  robbers), Edwin (blue and white for cold, wet roots against lightning), Ailith (green herbs,
+  robbers; Goblin-Ward for the stone), Edwin (blue and white for cold, wet roots against lightning;
+  Fisherman's Stew), Annot (Herb-Roast Meat for the horn), Bram (Farm Roast in Leaves for the rats), Ailith (green herbs,
   dark berries, a beast's part wards its kind; the Huntsman to a friend; Honeyed Bear), Wystan
   (brown roots, hard fungi; the Ox to a friend; Soldier's Roast), Godric (brown roots, bark),
   Agatha (blossoms for the mind, water cools), Cuthwin (wayside cures, dawn cleanses, herbs and

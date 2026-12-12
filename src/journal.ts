@@ -171,6 +171,8 @@ export class Journal {
   recipes: Record<string, RecipeEntry> = {};
   /** Hints about brewing people have told (potions.ts HINTS): who told each. */
   lore: Record<string, string> = {};
+  /** How creatures take kinds of harm, as people have told it ("troll:pierce"): who told each. */
+  foes: Record<string, string> = {};
   /** What the player knows of each person's tastes in gifts, by person id. */
   tastes: Record<string, TasteEntry> = {};
   /** Bumped on every change, so the almanac knows to redraw. */
@@ -195,6 +197,7 @@ export class Journal {
     j.recipes = Object.fromEntries(Object.entries(saved.recipes ?? {}).filter(([k, r]) => !r.result || keyResult(k)));
     j.lore = Object.fromEntries(Object.entries(saved.lore ?? {}).filter(([k, v]) => HINTS[k] && typeof v === "string"));
     j.tastes = saved.tastes ?? {};
+    j.foes = saved.foes ?? {};
     return j;
   }
 
@@ -206,6 +209,7 @@ export class Journal {
       recipes: this.recipes as Record<string, RecipeEntry> | undefined,
       lore: this.lore as Record<string, string> | undefined,
       tastes: this.tastes as Record<string, TasteEntry> | undefined,
+      foes: this.foes as Record<string, string> | undefined,
     };
   }
 
@@ -451,6 +455,16 @@ export class Journal {
   heardBrewHint(id: string, who: string): boolean {
     if (this.lore[id] || !HINTS[id]) return false;
     this.lore[id] = who;
+    this.version++;
+    return true;
+  }
+
+  /** Someone told how a creature takes a kind of harm. Returns false if it was known already
+   *  (told before, or felt on it). */
+  heardFoe(kind: SheetKey, by: DamageKind, who: string): boolean {
+    const key = `${kind}:${by}`;
+    if (this.foes[key] || this.creatures[kind]?.resists?.[by] !== undefined) return false;
+    this.foes[key] = who;
     this.version++;
     return true;
   }

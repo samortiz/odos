@@ -37,10 +37,15 @@ const PULL_TIME = 0.8;
  *  sprite pixels at zoom 1 (they are tiny). */
 const FORAGE_REACH = 1.1;
 const PLANT_PICK = 7;
+/** How far past its map's edge (metres) a small plant can still be under the pointer. */
+const PLANT_REGION_PAD = 4;
 /** A plant shorter than this on its sheet (pixels) is gathered kneeling; a tree standing. */
 const LOW_PLANT = 160;
 /** Seconds a carcass the player could still butcher or skin lies before it fades. */
 const CARCASS_KEEP = 300;
+/** A body that falls nearer a door point than this (metres) is moved out to it, so a click on
+ *  it is not taken for the door's (DOOR_PICK in game.ts, and the doorway above). */
+const CARCASS_DOOR_CLEAR = 2.4;
 /**
  * A line in the water. It waits for a fish (the float rocks gently, job.t up to job.need),
  * then a fish nibbles (the float bounces: striking now is too soon and loses it), then it takes
@@ -264,7 +269,7 @@ export class Trades {
     const { x: sx, y: sy } = this.g.cursorScreen(cssX, cssY);
     const ground = this.g.mouseToWorld(cssX, cssY);
     let large: Prop | null = null;
-    for (const prop of this.g.standingProps()) {
+    for (const prop of this.g.screenProps()) {
       if (!PLANTS[prop.asset.meta.name]) continue;
       const at = worldToScreen(prop.pos.x, prop.pos.y);
       if (!treeHitAt(prop.asset, prop.variant, sx - at.x, sy - at.y) && !this.onLog(prop, ground)) continue;
@@ -274,16 +279,21 @@ export class Trades {
     const pad = PLANT_PICK * 0.5 + (PLANT_PICK * 0.5) / this.g.scale;
     let small: Prop | null = null;
     let near = Infinity;
-    for (const prop of this.g.world.regions.flatMap((r) => [...this.forageOf(r).plants.values()])) {
-      const v = prop.variant;
-      const at = worldToScreen(prop.pos.x, prop.pos.y);
-      const dx = Math.abs(sx - (at.x - v.anchor[0] + v.w / 2));
-      const dy = Math.abs(sy - (at.y - v.anchor[1] + v.h / 2));
-      if (dx > v.w / 2 + pad || dy > v.h / 2 + pad || this.regrowing(prop)) continue;
-      const d = Math.hypot(dx, dy);
-      if (d < near) {
-        near = d;
-        small = prop;
+    for (const region of this.g.world.regions) {
+      // (Only the maps the pointer is on or beside: a small plant is drawn about where it grows.)
+      const b = region.box;
+      if (ground.x < b.x0 - PLANT_REGION_PAD || ground.y < b.y0 - PLANT_REGION_PAD || ground.x > b.x1 + PLANT_REGION_PAD || ground.y > b.y1 + PLANT_REGION_PAD) continue;
+      for (const prop of this.forageOf(region).plants.values()) {
+        const v = prop.variant;
+        const at = worldToScreen(prop.pos.x, prop.pos.y);
+        const dx = Math.abs(sx - (at.x - v.anchor[0] + v.w / 2));
+        const dy = Math.abs(sy - (at.y - v.anchor[1] + v.h / 2));
+        if (dx > v.w / 2 + pad || dy > v.h / 2 + pad || this.regrowing(prop)) continue;
+        const d = Math.hypot(dx, dy);
+        if (d < near) {
+          near = d;
+          small = prop;
+        }
       }
     }
     if (!small || !large) return small ?? large;
@@ -295,7 +305,7 @@ export class Trades {
     const { x: sx, y: sy } = this.g.cursorScreen(cssX, cssY);
     const ground = this.g.mouseToWorld(cssX, cssY);
     let best: Prop | null = null;
-    for (const prop of this.g.standingProps()) {
+    for (const prop of this.g.screenProps()) {
       if (!WOOD[prop.asset.meta.name]) continue;
       const at = worldToScreen(prop.pos.x, prop.pos.y);
       if (!treeHitAt(prop.asset, prop.variant, sx - at.x, sy - at.y) && !this.onLog(prop, ground)) continue;
@@ -321,7 +331,10 @@ export class Trades {
       const c = n.c;
       if (c.alive || !(c.def.carcass || this.g.stuck.has(c))) continue;
       let k = this.carcasses.get(c);
-      if (!k) this.carcasses.set(c, (k = { done: [], age: 0 }));
+      if (!k) {
+        this.carcasses.set(c, (k = { done: [], age: 0 }));
+        this.clearOfDoors(c);
+      }
       k.age += dt;
       const working = (this.work?.kind === "dress" || this.work?.kind === "arrows") && this.work.body === c;
       if (working || (k.age < CARCASS_KEEP && (this.dressSkills(c).length || this.g.stuck.has(c)))) c.deadTime = Math.min(c.deadTime, 9);
@@ -329,6 +342,29 @@ export class Trades {
     for (const c of this.carcasses.keys()) if (c.alive || !this.g.characters.includes(c)) this.carcasses.delete(c);
     // Arrows in a body gone from the map (faded, or left) are lost with it.
     for (const c of this.g.stuck.keys()) if (!this.g.characters.includes(c)) this.g.stuck.delete(c);
+  }
+
+  /** A body fallen on a doorstep would be under the door's click (which goes through the
+   *  door, not to the body): it is moved out from the door, along its outward line, until it
+   *  lies CARCASS_DOOR_CLEAR from the door point. */
+  private clearOfDoors(c: Character): void {
+    for (const r of this.g.world.regions) {
+      for (const d of r.doors) {
+        const dx = c.pos.x - d.x;
+        const dy = c.pos.y - d.y;
+        if (Math.hypot(dx, dy) >= CARCASS_DOOR_CLEAR) continue;
+        // Outward: away from the building (opposite the way that walks in), and away from the
+        // door point if the body lies to one side of it.
+        let ox = -d.inX + dx * 0.5;
+        let oy = -d.inY + dy * 0.5;
+        const len = Math.hypot(ox, oy) || 1;
+        ox /= len;
+        oy /= len;
+        const want = { x: d.x + ox * CARCASS_DOOR_CLEAR, y: d.y + oy * CARCASS_DOOR_CLEAR };
+        c.pos = this.g.world.nearestClear(want, c.def.radius);
+        return;
+      }
+    }
   }
 
   /** Where the player walks to do a job. */

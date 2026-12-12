@@ -38,7 +38,7 @@ export const ermengarde: PersonDef = {
       cold: { say: "Bleed elsewhere." },
       first: { say: "Ermengarde. Barber-surgeon. I've sewn up half the harbour watch and drawn teeth from the other half. Hurt? Sit.", options: [{ text: "Show me your cures. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "Where does it hurt?", options: [{ text: "Show me your cures. (Trade)", shop: true }, { text: "Anything for the mountains?", goto: "advice" }, { text: "Farewell." }] },
-      advice: { say: "An antidote for every scorpion, and two for the wyvern. Bandages: more than you think. And if the troll gets hold of you, don't try to pull free; it's what it wants.", options: [{ text: "Something else.", goto: "hub" }] },
+      advice: { say: "An antidote for every scorpion, and two for the wyvern. Bandages: more than you think. And if the troll gets hold of you, don't try to pull free; it's what it wants. Don't waste arrows on it either: I took a dozen out of a watchman's troll-hide jerkin once, and not one had gone through.", do: { foe: { troll: ["pierce"] } }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

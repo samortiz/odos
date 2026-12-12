@@ -6,7 +6,7 @@
 // third of their worth, goblin blades for scrap. Takes delivery of Gilbert the pedlar's
 // parcel (the quest "parcel").
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const osric: PersonDef = {
   name: "Osric",
@@ -90,7 +90,7 @@ export const osric: PersonDef = {
       },
       watch: { say: "Watch from over there, then. Sparks don't care whose eye they find." },
       past: {
-        say: "My father, and his before him. Bog iron from under the Greyfells, charcoal from the Pines. Not that anyone goes into the Pines now, with the goblins.",
+        say: "My father, and his before him. Bog iron from under the Greyfells, charcoal from the Pines. Not that many go into the Pines now, with the goblins: only my brother and the burners, too stubborn to leave.",
         options: [{ text: "Let me see your wares.", shop: true, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
       masters: {

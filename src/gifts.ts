@@ -130,12 +130,28 @@ const RAW_LINE = "You think a present mends what you did? Not today. Get out of 
 const KNOWN: Record<Reaction | "bribe", string> = {
   love: "loved it", like: "liked it", neutral: "wasn't fussed", dislike: "disliked it", refuse: "refused it", bribe: "refused it",
 };
+/** Words for what the player has been told of a person's taste. */
+const TOLD: Record<Reaction | "bribe", string> = {
+  love: "loves these", like: "likes these", neutral: "isn't fussed", dislike: "dislikes these", refuse: "won't take these", bribe: "won't take these",
+};
 const KNOWN_CLASS: Record<Reaction | "bribe", string> = {
   love: "good", like: "good", neutral: "dim", dislike: "bad", refuse: "bad", bribe: "bad",
 };
 
 export function tasteOf(talk: Talk): GiftTaste {
   return talk.def.gifts ?? DEFAULT_TASTE;
+}
+
+/** What the player knows of how a person would take an item: how they took it before, else
+ *  what has been said of it (the item named outright beats a group it is in). */
+export function knownReaction(talk: Talk, id: string): Reaction | "bribe" | undefined {
+  const past = talk.memory.gifts?.[id];
+  if (past) return past;
+  const told = talk.host.people.journal.tastes[talk.id]?.told;
+  if (!told) return undefined;
+  if (told[id]) return told[id].r;
+  const order: Reaction[] = ["refuse", "dislike", "love", "like", "neutral"];
+  return order.find((r) => Object.entries(told).some(([m, t]) => t.r === r && m.startsWith("@") && matches(m, id)));
 }
 
 /** Someone who likes the player well enough lets slip what they like: the almanac keeps it. */
@@ -235,7 +251,10 @@ export class GiftWindow {
   show(talk: Talk): void {
     this.talk = talk;
     noteHint(talk);
-    this.pick = talk.host.hero.bag.findIndex(Boolean);
+    // Start on the first thing shown: what they are known to love, or like, else the bag's first.
+    const bag = talk.host.hero.bag;
+    const first = (r: Reaction) => bag.findIndex((st) => st && !ITEMS[st.id].keep && this.known(talk, st.id)?.r === r);
+    this.pick = [first("love"), first("like"), bag.findIndex(Boolean)].find((i) => i >= 0) ?? -1;
     this.shown = "";
     this.root.style.display = "";
   }
@@ -248,7 +267,6 @@ export class GiftWindow {
   private give(): void {
     const t = this.talk;
     if (!t || this.pick < 0 || t.gifted || !t.host.hero.bag[this.pick]) return;
-    if (t.host.hero.cannotLose(t.host.hero.bag[this.pick]!.id)) return;
     giveGift(t, this.pick);
     this.given();
   }
@@ -263,7 +281,7 @@ export class GiftWindow {
     this.root.style.height = `${Math.min(560, r.height - 32)}px`;
     this.root.classList.toggle("narrow", r.width < 620);
     const h = t.host.hero;
-    const key = JSON.stringify([h.bag, t.memory.opinion, t.memory.gifts, t.gifted, this.pick, r.width < 620]);
+    const key = JSON.stringify([h.bag, t.memory.opinion, t.memory.gifts, t.host.people.journal.tastes[t.id], t.gifted, this.pick, r.width < 620]);
     if (key === this.shown) return;
     this.shown = key;
     const scroll = this.root.querySelector<HTMLElement>(".list")?.scrollTop ?? 0;
@@ -276,17 +294,24 @@ export class GiftWindow {
     const mood = opinionWord(t.memory.opinion);
     const h = t.host.hero;
     const taste = tasteOf(t);
-    const known = t.memory.gifts ?? {};
-    const rows = h.bag.map((st, i) => {
-      if (!st) return "";
+    const row = (i: number) => {
+      const st = h.bag[i]!;
       const def = ITEMS[st.id];
-      const k = known[st.id];
+      const k = this.known(t, st.id);
       return `<div class="row${i === this.pick ? " on" : ""}${def.keep ? " off" : ""}" data-row="${i}">
         <div class="ic">${iconSvg(def.icon, def.tint)}${st.qty > 1 ? `<span class="qty">${st.qty}</span>` : ""}</div>
         <div class="nm"><b>${esc(def.name)}</b><small>${esc(statSummary(def))}</small></div>
-        <div class="pr">${k ? `<span class="known ${KNOWN_CLASS[k]}">${KNOWN[k]}</span>` : def.keep ? `<span class="no">not yours to give</span>` : ""}</div>
+        <div class="pr">${k ? `<span class="known ${KNOWN_CLASS[k.r]}">${k.given ? KNOWN[k.r] : TOLD[k.r]}</span>` : def.keep ? `<span class="no">not yours to give</span>` : ""}</div>
       </div>`;
-    }).join("") || `<p class="empty">Your bag is empty.</p>`;
+    };
+    // What they are known to love, then like, at the top; the rest of the bag under it.
+    const held = h.bag.flatMap((st, i) => (st ? [i] : []));
+    const rank = (i: number) => ({ love: 0, like: 1 } as Record<string, number>)[this.known(t, h.bag[i]!.id)?.r ?? ""] ?? 2;
+    const liked = held.filter((i) => rank(i) < 2 && !ITEMS[h.bag[i]!.id].keep).sort((a, b) => rank(a) - rank(b));
+    const rest = held.filter((i) => !liked.includes(i));
+    const rows = !held.length ? `<p class="empty">Your bag is empty.</p>`
+      : liked.length ? `<div class="sub">What ${esc(t.name)} is known to like</div>${liked.map(row).join("")}${rest.length ? `<div class="sub">The rest</div>${rest.map(row).join("")}` : ""}`
+      : rest.map(row).join("");
     const hint = taste.hint && (t.memory.opinion >= HINT_AT || t.host.people.journal.tastes[t.id]?.hint)
       ? `<p class="greet">${esc(t.name)} has let slip: ${esc(taste.hint)}</p>`
       : `<p class="greet dim">${esc(t.name)} hasn't said what they like. Get on better terms, or try something.</p>`;
@@ -304,18 +329,27 @@ export class GiftWindow {
       <footer><span class="dim">One gift a conversation · the better the gift, and the more it suits them, the more it counts · the same gift again counts for less</span></footer>`;
   }
 
+  /** How the player knows this person would take an item, and whether from giving it before. */
+  private known(t: Talk, id: string): { r: Reaction | "bribe"; given: boolean } | undefined {
+    const given = t.memory.gifts?.[id];
+    if (given) return { r: given, given: true };
+    const r = knownReaction(t, id);
+    return r ? { r, given: false } : undefined;
+  }
+
   private detailHtml(t: Talk): string {
     const st = t.host.hero.bag[this.pick];
     if (!st) return `<p class="empty">Choose something from your bag.</p>`;
     const def = ITEMS[st.id];
-    const k = t.memory.gifts?.[st.id];
+    const k = this.known(t, st.id);
     const times = t.memory.given?.[st.id] ?? 0;
-    const knew = k
-      ? `<div class="${KNOWN_CLASS[k]}">${esc(t.name)} ${KNOWN[k]} before${times > 1 ? ` (given ${times} times)` : ""}.</div>`
+    const knew = k?.given
+      ? `<div class="${KNOWN_CLASS[k.r]}">${esc(t.name)} ${KNOWN[k.r]} before${times > 1 ? ` (given ${times} times)` : ""}.</div>`
+      : k ? `<div class="${KNOWN_CLASS[k.r]}">You've heard ${esc(t.name)} ${TOLD[k.r]}.</div>`
       : `<div class="dim">You don't know how ${esc(t.name)} would take this.</div>`;
     const why = t.gifted ? "You've given a gift already. Another time."
       : t.host.people.raw(t.memory) ? "Too soon: they are still angry. Give it a day."
-      : def.keep ? "That's not yours to give away." : t.host.hero.cannotLose(st.id)?.text ?? "";
+      : def.keep ? "That's not yours to give away." : "";
     return `<div class="info"><div class="dhead"><div class="big">${iconSvg(def.icon, def.tint)}</div>
         <div class="title"><b>${esc(def.name)}</b><small>${esc(kindName(def))}</small></div></div>
         <p class="text">${esc(def.text)}</p>

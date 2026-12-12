@@ -8,7 +8,7 @@ export const thurstan: PersonDef = {
   name: "Thurstan",
   title: "keeps the general store",
   ties: [{ who: "cuthbert", is: "son" }, { who: "gilbert", is: "trades with him (the pedlar, in Millbrook)" }, { who: "oswy", is: "carts his goods" }],
-  looks: { kind: "farmer", variant: "murrey_flaxen" },
+  looks: { kind: "townsman", variant: "russet_flaxen" },
   day: [
     { from: 6, at: "int_ash_store/home", doing: "home", wander: 1 },
     { from: 7, at: "int_ash_store/counter", doing: "shop", wander: 0.6, acts: ["work", "talk"] },
@@ -26,7 +26,7 @@ export const thurstan: PersonDef = {
       { item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" },
       { item: "wool_hose" }, { item: "leather_gloves" }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "riding_boots" },
       { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood", price: 2 },
-      { item: "arrows" }, { item: "satchel" }, { item: "haversack" },
+      { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "skinners_gloves" },
     ],
@@ -58,17 +58,10 @@ export const thurstan: PersonDef = {
         ],
         options: [
           { text: "Let me see what you have. (Trade)", shop: true },
-          { text: "My account with the bank. (Bank)", if: { at: "shop", flag: "bank_told" }, bank: true },
-          { text: "Do you keep coin for travellers?", if: { not: "bank_told" }, goto: "bank" },
           { text: "Do you know Gilbert the pedlar?", goto: "gilbert" },
           { text: "Where's Cuthbert?", goto: "cuthbert" },
           { text: "Farewell." },
         ],
-      },
-      bank: {
-        say: "For Gervase's bank in Aldermouth, aye: there's a strongbox under this counter and a copy of his ledger I'd rather not have. Pay in here, draw out there, or the other way about. He doesn't charge you. He charges me, plenty.",
-        do: { set: "bank_told" },
-        options: [{ text: "My account. (Bank)", if: { at: "shop" }, bank: true }, { text: "Something else.", goto: "hub" }],
       },
       gilbert: {
         say: "Gilbert! He sells me scrolls and potions and takes my rope and pots on the road, and swears he's losing money on every trade. Fifteen years he's been losing money, and he's fatter every spring. I'd like to see the road once, the way he does.",

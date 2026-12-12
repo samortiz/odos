@@ -1,13 +1,15 @@
 // Alnoth, Gytha's man, who fishes Wend Lake from the dock below the lake road. Nephew of Edwin,
 // the old fisherman of Ashford Vale. Afraid of the toads in the Sallows, and won't admit it.
+// Teaches fishing (the Fishing trade, level 1) on the dock or in the inn, with a rod if wanted.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const alnoth: PersonDef = {
   name: "Alnoth",
   title: "fisherman",
   ties: [{ who: "gytha", is: "wife" }, { who: "edwin", is: "uncle (taught him to fish)" }, { who: "hereward", is: "friend" }],
-  looks: { kind: "farmer", variant: "sky_red" },
+  looks: { kind: "labourer", variant: "weld_brown" },
   day: [
     { from: 5, at: "ashford/dock", doing: "fishing", wander: 1, acts: ["work"] },
     { from: 12, at: "int_ash_fishmonger/supper", doing: "home", wander: 0.5 },
@@ -20,6 +22,9 @@ export const alnoth: PersonDef = {
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
+      ...lessons("lessons", "Fish? Uncle Edwin taught me, on his dock up in the vale. I'll show you the same, and sell you a rod if you've none: Gytha makes me keep a spare.", [
+        { skill: "fishing", ask: "Teach me to fish", price: 15, tool: { tool: "rod", item: "fishing_rod", with: 55, buy: "Buy a rod and learn" }, done: "Rod in your hand, not your pack. Cast out past the reeds into the deep water, from close to the bank. Watch the float: a bob is him nibbling, leave it be. When it goes under, or slides off across the water, strike, quick. Perch and roach first; the bream and tench come at dusk, to the patient." },
+      ]),
       cold: { say: "Mind your own business." },
       first: {
         say: [
@@ -30,7 +35,10 @@ export const alnoth: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "fishing" }, text: "Nothing biting. Nothing's bitten since Michaelmas." }, "What is it?"],
-        options: [{ text: "What's in Wend Lake?", goto: "mere" }, { text: "Why not the Sallows?", goto: "sallows" }, { text: "Farewell." }],
+        options: [
+          { text: "What's in Wend Lake?", goto: "mere" }, { text: "Why not the Sallows?", goto: "sallows" },
+          { text: "Will you teach me to fish?", if: { knows: ["fishing", false], at: ["fishing", "inn"] }, goto: "lessons" }, { text: "Farewell." },
+        ],
       },
       mere: {
         say: "Bream and tench in the shallows, perch, pike out deep. Eels in the reeds, though Leof says they're his. The good water's the Sallows, south, but...",

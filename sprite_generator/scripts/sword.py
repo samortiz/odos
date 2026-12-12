@@ -349,6 +349,26 @@ class Combat:
         duration = clip.get("duration", length / self.source_fps)
         return self.result(poses, chest, sword, duration, worst)
 
+    def lie(self, action, count, clip):
+        """Lying flat on the back, asleep: the library clip's first pose (arms hanging at the
+        sides, legs straight) tipped back onto the floor, so the face looks up and the head
+        lies behind the facing. The body is placed with the head `head` metres behind the
+        ground point, on the centre line, and the lowest of the spine's joints `height`
+        metres above the floor. It holds still: every frame is the same. The weapon stays
+        sheathed."""
+        self.retarget.set_action(action)
+        local, _ = self.retarget.read(action.frame_range[0])
+        local["hips"] = Quaternion((1, 0, 0), math.radians(-90)) @ local["hips"]
+        self.retarget.apply(local, Vector((0, 0, 0)))
+        head = self.joints["head"].matrix_world.translation.copy()
+        low = min(self.joints[name].matrix_world.translation.z for name in ("hips", "waist", "chest", "head"))
+        hip = Vector((-head.x, clip.get("head", 0.7) - head.y, self.floor + clip.get("height", 0.1) - low))
+        self.retarget.apply(local, hip)
+        self.props["blade"].scale.z = 1.0
+        chest = self.joints["chest"].matrix_world.translation.z
+        return self.result([(local, hip)] * count, [chest] * count, [(False, self.fit_blade())] * count,
+                           clip.get("duration", 1.0))
+
     def draw(self, guard_action, count, duration):
         joints, retarget = self.joints, self.retarget
         retarget.set_action(guard_action)

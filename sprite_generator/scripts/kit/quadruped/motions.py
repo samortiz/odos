@@ -336,10 +336,12 @@ class Animator:
         """A horse's gallop: four beats, the hind paws a moment apart, then the fore paws, and
         one moment of flight a stride (centred on phase 0.5, where the rider sheet's `bob`
         peaks). The back stays nearly level: it rises once a stride and rocks only a few
-        degrees, so a rider sits it. Same period, stride and duty as the bounding gallop, so
-        the clip's speed is unchanged."""
+        degrees, so a rider sits it. The period is the bounding gallop's, but the body
+        sinks lower and each paw is down for less of the stride, so straight horse legs can
+        reach far fore and aft: long strides, about twice the bounding gallop's ground a
+        stride."""
         k = self.size
-        period, stride, duty = 0.5 * math.sqrt(k), 0.4 * k, 0.28
+        period, stride, duty = 0.5 * math.sqrt(k), 0.45 * k, 0.24
         lands = {"rear_l": 0.66, "rear_r": 0.74, "front_l": 0.96, "front_r": 0.04}
 
         def build(stride):
@@ -347,7 +349,7 @@ class Animator:
 
             def make(phase):
                 pose = Pose(self.body)
-                pose.location.z += k * (-0.03 + 0.012 * math.cos(2 * math.pi * (phase - 0.5)))
+                pose.location.z += k * (-0.07 + 0.012 * math.cos(2 * math.pi * (phase - 0.5)))
                 # Nose up as the hind legs drive, down as the fore legs take the weight.
                 pose.pitch += math.radians(2.5) * math.cos(2 * math.pi * (phase - 0.85))
                 for leg in LEGS:
@@ -361,7 +363,11 @@ class Animator:
                     s = (local - duty) / (1 - duty)
                     swing = smooth(min(1.0, s * 1.3)) if front else smooth(s)
                     y = home.y + stride / 2 - stride * swing
-                    z = home.z + k * (0.12 if front else 0.1) * math.sin(math.pi * s)
+                    # Reach: a fore leg stretches out ahead before it lands, a hind leg kicks
+                    # out behind after it pushes off.
+                    arc = math.sin(math.pi * s)
+                    y += -0.18 * k * arc * s if front else 0.18 * k * arc * (1 - s)
+                    z = home.z + k * (0.15 if front else 0.12) * arc
                     pose.paws[leg] = Vector((home.x, y, z))
                     pose.curl[leg] = math.radians(50 if front else 40) * math.sin(math.pi * s)
                 # The head and neck nod with the stride, against the rock, as a horse balances.

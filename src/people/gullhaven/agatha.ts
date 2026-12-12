@@ -10,7 +10,7 @@ export const agatha: PersonDef = {
   name: "Agatha",
   title: "herbwife",
   ties: [{ who: "ebba", is: "old friend and rival (the wise woman, in Ashford)" }, { who: "thora", is: "friend" }, { who: "elfric", is: "sells him sea herbs" }],
-  looks: { kind: "goodwife", variant: "murrey_grey" },
+  looks: { kind: "market_woman", variant: "tawny_woad" },
   day: [
     { from: 6, at: "gullhaven/cliffs", doing: "gathering", wander: 5, acts: ["work"] },
     { from: 10, at: "int_gull_agatha/hearth", doing: "home", sit: true, acts: ["work"] },

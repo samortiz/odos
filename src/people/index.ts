@@ -10,21 +10,23 @@ import { ITEMS } from "../rpg";
 import { noteWares } from "../shop";
 import { type PersonDef, checkConversation } from "../talk";
 import { stopsOf } from "../schedule";
-import { ailith } from "./ailith";
-import { aldous } from "./aldous";
-import { annot } from "./annot";
-import { bram } from "./bram";
-import { edwin } from "./edwin";
-import { gilbert } from "./gilbert";
-import { godric } from "./godric";
-import { hedda } from "./hedda";
-import { maud } from "./maud";
-import { osric } from "./osric";
-import { rafe } from "./rafe";
-import { tom } from "./tom";
-import { hob } from "./hob";
-import { kit } from "./kit";
 import { townsfolk } from "./townsfolk";
+// Millbrook (src/people/millbrook/): the village, its lake and the Pines beyond.
+import { ailith } from "./millbrook/ailith";
+import { aldous } from "./millbrook/aldous";
+import { annot } from "./millbrook/annot";
+import { bram } from "./millbrook/bram";
+import { edwin } from "./millbrook/edwin";
+import { gilbert } from "./millbrook/gilbert";
+import { godric } from "./millbrook/godric";
+import { hedda } from "./millbrook/hedda";
+import { hob } from "./millbrook/hob";
+import { kit } from "./millbrook/kit";
+import { maud } from "./millbrook/maud";
+import { osric } from "./millbrook/osric";
+import { rafe } from "./millbrook/rafe";
+import { tom } from "./millbrook/tom";
+import { wystan } from "./millbrook/wystan";
 // Hillcrest (src/people/hillcrest/): every household in the town.
 import { swithun } from "./hillcrest/swithun";
 import { elfleda } from "./hillcrest/elfleda";
@@ -174,7 +176,6 @@ import { wynn } from "./ashford/wynn";
 import { dunstan } from "./ashford/dunstan";
 import { hereward } from "./ashford/hereward";
 import { edwy } from "./ashford/edwy";
-import { wystan } from "./wystan";
 // The country between (src/people/country/): lone dwellings, the Holly Bush, and travellers.
 import { aediva } from "./country/aediva";
 import { cuthwin } from "./country/cuthwin";
@@ -219,11 +220,23 @@ export function personFor(kind: SheetKey, key: string, person?: string): { id: s
 export function checkPeople(): string[] {
   const kinds = Object.keys(DEFS);
   const errs: string[] = [];
+  // No two people in a town look the same (same sheet and colour variant).
+  for (const [town, folk] of Object.entries(TOWNSFOLK)) {
+    const seen = new Map<string, string>();
+    for (const [id, p] of Object.entries(folk)) {
+      if (!p.looks?.variant) continue; // party folk are drawn in their own outfits
+      const look = `${p.looks.kind}/${p.looks.variant}`;
+      const other = seen.get(look);
+      if (other) errs.push(`${id}: looks like ${other} in ${town} (${look})`);
+      seen.set(look, id);
+    }
+  }
   for (const [id, p] of Object.entries(PEOPLE)) {
     // What their day has them doing, for `at` conditions (doingAt in schedule.ts).
     const doings = stopsOf(p).map((s) => s.doing ?? (s.sleep ? "asleep" : s.at.slice(s.at.indexOf("/") + 1)));
     errs.push(...checkConversation(id, p.talk, kinds, doings));
     if (p.day && !p.looks) errs.push(`${id}: has a day but no looks`);
+    if (p.looks && !kinds.includes(p.looks.kind)) errs.push(`${id}: looks of unknown kind ${p.looks.kind}`);
     // Letting a bed needs a bed to let.
     const lets = Object.values(p.talk.nodes).some((n) => n.do?.lodge || n.options?.some((o) => o.do?.lodge || o.if?.lodged !== undefined));
     if (lets && !p.lets) errs.push(`${id}: lets a bed (lodge, lodged) but has no lets`);

@@ -3,13 +3,13 @@
 // horses there are the player's to ride (click one; X to get down). Sleeps at his father's
 // (int_cottage_b). Tom, Maud's son, hangs about the paddock fence of a morning to talk horses.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const hob: PersonDef = {
   name: "Hob",
   title: "groom",
   ties: [{ who: "bram", is: "father" }, { who: "hedda", is: "neighbour" }, { who: "tom", is: "friend" }],
-  looks: { kind: "farmer", variant: "madder" },
+  looks: { kind: "labourer", variant: "murrey_grey" },
   day: [
     { from: 5, at: "vale_03/paddock", wander: 1, acts: ["work", "talk"] },
     { from: 19, at: "int_cottage_b/home", doing: "home", wander: 1 },

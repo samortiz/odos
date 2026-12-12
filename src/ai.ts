@@ -5,7 +5,9 @@
 //     ↓ player within aggroRadius (or we got hit)
 //   chase          — path towards the player, attack when in reach
 //     ↓ player dragged us past leashRadius from home
-//   return         — run home, healing; ignores the player until back
+//   return         — head home, healing; ignores the player for GIVE_UP_COOL s, then takes
+//                    up the chase again if they come within aggroRadius (and it is back
+//                    within its leash); otherwise it walks home and lets them be
 //   hunt           — a predator awake and hungry: stalk prey, run it down, then stay by the kill
 //   lure           — a wisp (defs.ts, lures): seen from afar, it keeps ahead of the player,
 //                    drifting into bad ground, and turns to fight once they are in it
@@ -17,7 +19,7 @@
 // Creatures keep hours (defs.ts, Activity): awake, a monster notices the player from further
 // and chases further; resting, it hardly stirs and is slow to notice.
 
-import type { Character } from "./character";
+import { RUN_BITE_PACE, type Character } from "./character";
 import type { Activity, AltAttack, DenHabitat, HuntDef } from "./defs";
 import { SPELLS } from "./data/spells";
 import type { Vec2 } from "./iso";
@@ -378,6 +380,10 @@ const FLANK_NEAR = 3;
  *  (its leash is forgotten meanwhile); each new hurt starts it again. */
 const ALERTED = 20;
 
+/** Seconds a monster that gave up a chase at its leash ignores the player; after that, one
+ *  who comes within its notice again (while it is back inside its leash) is chased anew. */
+const GIVE_UP_COOL = 5;
+
 /** How far a monster runs when it breaks off a fight, metres, and for how long at most. */
 const FLEE_FAR = 14;
 const FLEE_TIME = 7;
@@ -390,6 +396,29 @@ const ARCHER_SPACE = 3;
 const STEER_ROOM = 0.3;
 /** Pressing against something this long, a chaser finds a way round instead. */
 const STUCK_REPATH = 0.3;
+
+/** A biter on the run bites from at most this many metres beyond its reach. */
+const RUN_BITE = 2;
+
+/** Its foe is running from it: moving faster than this, m/s. */
+const FLEEING = 1;
+
+/** Starts a bite on the run at `t`, `d` off, if `me` is running at it, ready, and near enough
+ *  that its spring (Character.runAt) brings it within reach as the blow lands, allowing for
+ *  how fast `t` is getting away: true if it has. */
+function runBite(me: Character, t: Character, d: number, world: World): boolean {
+  const a = me.def.attack;
+  if (a.shot || a.leap || a.breath || !me.running || me.cooldown > 0) return false;
+  const melee = a.range + me.radius + t.radius;
+  if (d > melee + RUN_BITE || d < 1e-3) return false;
+  const v = t.velocity;
+  const away = Math.max(0, (v.x * (t.pos.x - me.pos.x) + v.y * (t.pos.y - me.pos.y)) / d);
+  const closes = (me.runPace() * RUN_BITE_PACE - away) * me.anim.timeTo(a.hitFrame, a.state);
+  if (d - closes > melee * 0.85 || !world.lineClear(me.pos, t.pos, me.radius)) return false;
+  if (!me.tryAttack({ x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y })) return false;
+  me.runAt(t);
+  return true;
+}
 
 /** How far a pack roams from home at night, and how long it heads for one place, seconds. */
 const ROAM = 24;
@@ -422,6 +451,11 @@ export class Brain implements NpcBrain {
   private lureTime = 0;
   /** Seconds it still keeps after whoever hurt it, past its leash (ALERTED). */
   private alerted = 0;
+  /** Seconds it still lets the player be after giving up a chase at its leash. */
+  private letGo = 0;
+  /** Heading home because it gave up a chase at its leash (not after fleeing, or at a shore):
+   *  past `letGo` it turns on the player again if they come near. */
+  private leashed = false;
   /** A lair it lies hidden in while there is nothing to do (a spider's den by its webs),
    *  until roused (`rouse`: something caught in its web) or someone comes right up to it. */
   lair: Vec2 | null = null;
@@ -539,6 +573,8 @@ export class Brain implements NpcBrain {
       this.mode = "chase";
     }
     this.alerted = ALERTED;
+    this.letGo = 0;
+    this.leashed = false;
     this.struck = true;  // hurt from afar, an ambusher comes out after whoever did it
     // A blow from further off than any melee reach is an arrow or a bolt.
     if (by && Math.hypot(by.pos.x - this.self.pos.x, by.pos.y - this.self.pos.y) > GOADED_FROM + this.self.radius + by.radius) this.goaded = true;
@@ -553,6 +589,7 @@ export class Brain implements NpcBrain {
 
     const def = me.def;
     const up = this.up;
+    this.letGo -= dt;
     // Out of its hours one that vanishes (a wisp at dawn) is simply gone, and comes again at
     // its home when they come round (fading in, as anything appearing does).
     // A spawn told to vanish (rats slipping off into the midden at dawn) finishes a fight first.
@@ -601,7 +638,7 @@ export class Brain implements NpcBrain {
     this.shy -= dt;
     const shy = this.shy > 0 && def.lurks?.shore !== undefined;
     const sees = waiting ? distPlayer <= this.strikeReach(player) : shy ? distPlayer < def.lurks!.shore! : distPlayer < aggro;
-    if ((this.mode === "idle" || this.mode === "wander" || this.mode === "hunt") && player.alive && (sees || this.rallied(distHome, leash))) {
+    if ((this.mode === "idle" || this.mode === "wander" || this.mode === "hunt") && player.alive && ((sees && this.letGo <= 0) || this.rallied(distHome, leash))) {
       this.hunt?.drop();
       this.mode = "chase";
       this.path = null;
@@ -658,8 +695,7 @@ export class Brain implements NpcBrain {
 
       case "chase": {
         if (!player.alive || (distHome > leash && this.alerted <= 0 && !this.banded(player))) {
-          this.mode = "return";
-          this.path = null;
+          this.giveUp(player);
           break;
         }
         // One that keeps to the water lets a foe go once it is out on dry ground and they are
@@ -701,10 +737,16 @@ export class Brain implements NpcBrain {
       }
 
       case "return": {
+        // Given up at its leash, once it has cooled it turns again on a foe who comes near.
+        if (this.takesUpAgain(player, distHome, sees, leash)) {
+          this.pursue(player, world, def.runWhenChasing && (!def.stalks || distPlayer < def.stalks));
+          break;
+        }
         // Heading home it mends, unless it is one that never does (a golem).
         if (!def.unmending) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * (def.mends ?? MENDS_HOME) * dt);
         me.wantRun = true;
         if (distHome < 0.5) {
+          this.leashed = false;
           this.mode = "idle";
           this.timer = 1;
           this.path = null;
@@ -722,6 +764,24 @@ export class Brain implements NpcBrain {
     }
     // A lurker sinks out of sight once it is still at home, and surfaces for anything else.
     if (def.lurks) me.lurkWant = this.mode === "idle" && distHome < 1.2 ? 1 : 0;
+  }
+
+  /** Gives up the chase at its leash: home, letting the player be for GIVE_UP_COOL s. */
+  private giveUp(player: Character): void {
+    this.mode = "return";
+    this.path = null;
+    this.leashed = player.alive;
+    this.letGo = GIVE_UP_COOL;
+  }
+
+  /** Heading home after giving up at its leash, cooled, and its foe within notice while it is
+   *  back inside its leash: it takes up the chase again (true). */
+  private takesUpAgain(player: Character, distHome: number, sees: boolean, leash: number): boolean {
+    if (!this.leashed || this.letGo > 0 || !player.alive || player.hidden || !sees || distHome >= leash) return false;
+    this.leashed = false;
+    this.mode = "chase";
+    this.path = null;
+    return true;
   }
 
   /** How far off (centre to centre) it can strike `t` from where it is: its longest attack. */
@@ -887,7 +947,10 @@ export class Brain implements NpcBrain {
       return;
     }
     const reach = shot ? shot.range * 0.75 : melee;
-    if (d <= reach * 0.9 && (!shot || world.lineClear(me.pos, t.pos, 0.05))) {
+    // Biting on the run at a foe running away; not ready to bite, it keeps up with them.
+    const fleeing = !shot && t.speed > FLEEING;
+    if (fleeing && runBite(me, t, d, world)) return;
+    if (d <= reach * 0.9 && (!shot || world.lineClear(me.pos, t.pos, 0.05)) && !fleeing) {
       // In reach: stop, face, and swing when the cooldown allows. Never turn mid-swing:
       // committing to a direction is what makes the wind-up dodgeable.
       if (!me.isAttacking) {
@@ -896,7 +959,13 @@ export class Brain implements NpcBrain {
       }
       return;
     }
-    me.wantRun = run || !!this.pack?.band;
+    me.wantRun = run || !!this.pack?.band || fleeing;
+    // An archer with a run_attack clip looses on the run, once in range with a clear line.
+    if (shot && me.running && me.cooldown <= 0 && d <= shot.range * 0.95 && me.anim.hasState(`run_${me.attack.state}`)
+      && world.lineClear(me.pos, t.pos, 0.05)) {
+      me.tryAttack(to);
+      return;
+    }
     const goal = this.flank(t, d, world) ?? t.pos;
     // Caught on a rock: search a way round now, and walk it exactly (no zigzag) until free.
     const stuck = me.stuckTime > STUCK_REPATH;
@@ -1042,10 +1111,12 @@ export class Brain implements NpcBrain {
     // Always on the wing (a bat).
     const leaves = f.shunsLight && this.wild?.lit;
     if (this.mode === "chase" && (!player.alive || player.hidden || leaves || (distHome > leash && this.alerted <= 0))) {
-      this.mode = "return";
+      if (player.alive && !player.hidden && !leaves) this.giveUp(player);
+      else this.mode = "return";
       this.offTo = null;
     }
-    if ((this.mode === "idle" || this.mode === "wander") && player.alive && !player.hidden && !leaves && dist < aggro) {
+    if (this.mode === "return" && !leaves) this.takesUpAgain(player, distHome, dist < aggro, leash);
+    if ((this.mode === "idle" || this.mode === "wander") && player.alive && !player.hidden && !leaves && dist < aggro && this.letGo <= 0) {
       this.mode = "chase";
       this.offFor = 0;
     }
@@ -1073,6 +1144,7 @@ export class Brain implements NpcBrain {
     }
     if (this.mode === "return") {
       if (this.flyTo(this.home, world) < 1) {
+        this.leashed = false;
         this.mode = "idle";
         this.timer = 1;
       }
@@ -1103,11 +1175,11 @@ export class Brain implements NpcBrain {
   /** A ground fighter between flights: the usual chase, strike and return. */
   private groundFight(dt: number, player: Character, world: World, dist: number, distHome: number, aggro: number, leash: number): void {
     const me = this.self;
-    if ((this.mode === "idle" || this.mode === "wander") && player.alive && dist < aggro) this.mode = "chase";
+    if ((this.mode === "idle" || this.mode === "wander") && player.alive && dist < aggro && this.letGo <= 0) this.mode = "chase";
+    if (this.mode === "return") this.takesUpAgain(player, distHome, dist < aggro, leash);
     if (this.mode === "chase") {
       if (!player.alive || (distHome > leash && this.alerted <= 0)) {
-        this.mode = "return";
-        this.path = null;
+        this.giveUp(player);
         return;
       }
       this.pursue(player, world, false);
@@ -1117,6 +1189,7 @@ export class Brain implements NpcBrain {
       me.wantRun = false;
       if (!me.def.unmending) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * 0.05 * dt);
       if (distHome < 1) {
+        this.leashed = false;
         this.mode = "idle";
         this.timer = 2;
         this.path = null;
@@ -1934,14 +2007,17 @@ export class AnimalBrain implements NpcBrain {
     const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
     const reach = me.def.attack.range + me.radius + t.radius;
     if (this.tactics.use(t, world, [], () => 1)) return;
-    if (Math.hypot(to.x, to.y) <= reach * 0.9) {
+    // Biting on the run at a foe running away; not ready to bite, it keeps up with them.
+    const fleeing = t.speed > FLEEING;
+    if (fleeing && runBite(me, t, Math.hypot(to.x, to.y), world)) return;
+    if (Math.hypot(to.x, to.y) <= reach * 0.9 && !fleeing) {
       if (!me.isAttacking) {
         me.face(to);
         if (me.cooldown <= 0) me.tryAttack(to);
       }
       return;
     }
-    me.wantRun = run;
+    me.wantRun = run || fleeing;
     if (this.repath <= 0 || !this.path) {
       this.repath = 0.4 + this.rng() * 0.2;
       this.path = world.lineClear(me.pos, t.pos, me.radius, this.swim)

@@ -8,7 +8,7 @@ export const oswy: PersonDef = {
   name: "Oswy",
   title: "carter",
   ties: [{ who: "thurstan", is: "carts his goods" }, { who: "maud", is: "brings her barley (in Millbrook)" }, { who: "wulfstan", is: "pays him toll every day, and complains" }],
-  looks: { kind: "farmer", variant: "tawny_dark" },
+  looks: { kind: "labourer", variant: "tawny_black" },
   day: [
     { from: 5, at: "ashford/inn_yard", doing: "loading", wander: 2, acts: ["work"] },
     { from: 8, at: "vale_03/market", doing: "millbrook", wander: 3, acts: ["work", "talk"] },

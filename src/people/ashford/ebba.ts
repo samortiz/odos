@@ -8,7 +8,7 @@ export const ebba: PersonDef = {
   name: "Ebba",
   title: "a wise old widow",
   ties: [{ who: "tobin", is: "grandson" }, { who: "agatha", is: "old friend and rival (the herbwife, in Gullhaven)" }, { who: "elfric", is: "rival (he says her cures are moonshine)" }],
-  looks: { kind: "goodwife", variant: "murrey_grey" },
+  looks: { kind: "market_woman", variant: "weld_sable" },
   day: [
     { from: 7, at: "int_ash_ebba/hearth", doing: "home", sit: true },
     { from: 10, at: "ashford/ebba_door", doing: "door", wander: 1 },

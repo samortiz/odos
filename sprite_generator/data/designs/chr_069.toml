@@ -1,0 +1,15 @@
+# Hunting spider: the giant spider's middle kin, the size of a hound. Ash-grey chitin with a
+# dark saddle of chevrons, rust-banded legs, and orange eyes.
+extends = "chr_004"
+body = "hunting_spider"
+
+[materials]
+skin = "#4a4440"
+marking = "#2a2422"
+band = "#8a5a3a"
+bristle = "#5a524c"
+eye = "#e8682a"
+
+[variants.brown]
+skin = "#54402e"
+bristle = "#624c38"

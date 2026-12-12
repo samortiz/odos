@@ -73,6 +73,7 @@ export type Icon =
   | "tusk" | "claw" | "gem" | "eye" | "heart" | "scale" | "chitin" | "wing" | "snakeskin" | "toadskin" | "ear" | "tail"
   | "beaver_tail" | "shackle" | "stone" | "rune" | "skein" | "jaws" | "bandage" | "vial" | "sac" | "crown" | "chalice"
   | "flask" | "charcoal" | "stave" | "timber" | "pelt" | "fleece" | "fowl" | "toad_legs" | "eel" | "flatfish" | "jerky"
+  | "fish_slim" | "fish_deep" | "fish_spiny" | "fish_whiskered" | "fish_pike" | "fish_spotted" | "fish_sail" | "fish_barred" | "fish_plated"
   | "pie" | "letter" | "recipe" | "gobbet";
 
 /** Material recolours, each material's four toon bands dark to light (see recolourWith). */
@@ -103,7 +104,7 @@ export interface ItemDef {
   /** What kind of thing it counts as, where its icon draws it as something more particular:
    *  a foraged good's kind (herb, flower, root...) for a bell or a bulb, "meat" for a fowl,
    *  "hide" for a pelt or a scale, "pouch" for a trophy (a tusk, an eye). The kitchen, gifts,
-   *  pouch and almanac go by it (`sortOf`), never by the icon. */
+   *  bag's tabs and almanac go by it (`sortOf`), never by the icon. */
   sort?: Icon;
   /** How it shows on the explorer when worn: new colours for the sheet's materials. Only
    *  materials that belong to this slot's gear (see SLOT_MATERIAL); none means as drawn. */
@@ -130,6 +131,9 @@ export interface ItemDef {
   /** A magic staff or wand: shoots a spell's bolt like a bow shoots an arrow, while it has
    *  charges (no ME, no book). Spent, it regains them slowly once left unused (Hero.charges). */
   charged?: Charged;
+  /** A wand of travel: used (a click in the bag), it opens the map, and a place clicked there
+   *  takes the player to it for a charge. Charges come back as a charged item's do. */
+  travels?: Recharge;
   /** Gathered from a plant (forage.ts): plant lore, for selling and for potions. */
   forage?: true;
   /** A potion: drinking it puts its charm in force for a while (potions.ts, Draught). */
@@ -145,8 +149,6 @@ export interface ItemDef {
   /** An arrow: a bow looses one from the bag a shot (Hero.nock). `damage` is added to the
    *  bow's; `kind` is what it harms by (pierce if not given); it may leave `inflicts`. */
   ammo?: Ammo;
-  /** A bag or chest carried in the bag: so many more squares (Hero.bagSize). */
-  holds?: number;
   /** Magic it works while worn (gear.ts): added up over everything worn. */
   charm?: Charm;
   /** A weapon's own magic (gear.ts): banes, extra harm, bursts, cleaving, breaking. */
@@ -166,12 +168,23 @@ export interface Ammo {
 /** A charged item's magic: the spell it shoots (a bolt), how many charges it holds, the
  *  seconds it must be left unused before it starts to recharge, and the seconds each charge then
  *  takes. `power` scales the spell's damage. */
-export interface Charged {
+export interface Charged extends Recharge {
   spell: SpellId;
+  power?: number;
+}
+
+/** How many charges an item holds, the seconds it must be left unused before it starts to
+ *  recharge, and the seconds each charge then takes. */
+export interface Recharge {
   charges: number;
   rest: number;
   recharge: number;
-  power?: number;
+}
+
+/** An item's charges, if it has any (a charged staff or wand, a wand of travel). */
+export function chargesOf(id: string): Recharge | undefined {
+  const d = ITEMS[id];
+  return d?.charged ?? d?.travels;
 }
 
 /**
@@ -189,6 +202,9 @@ export const SLOT_MATERIAL: Partial<Record<Slot, string[]>> = {
  *  pixel of any; the order only settles exact ties). */
 /** The explorer's shoulder cape: a layer of its own, so armour can be worn without it. */
 const CAPE_LAYER = "cape";
+/** The explorer's hair: a layer of its own, so headgear sits on a bare head with none poking
+ *  through. */
+const HAIR_LAYER = "hair";
 
 const LAYER_ORDER: Slot[] = ["legs", "body", "hands", "head", "main", "off"];
 
@@ -226,27 +242,26 @@ export const ITEMS: Record<string, ItemDef> = {
   ...GEAR_ITEMS,
 };
 
+/** The player's bag has no limit: it shows at least this many squares, and always a row of
+ *  empty ones at its end (Hero.tidy), growing a row as the last is taken. */
 export const BAG_SIZE = 24;
-/** The most squares bags and chests carried can add to the bag (Hero.bagSize). */
-export const BAG_EXTRA_MAX = 24;
-/** The pouch: squares after the bag's (Hero.bag[BAG_SIZE...]) that hold only provisions
- *  (see pouchItem), so gathering and cooking don't crowd out gear. It never fills: it grows a
- *  row whenever its last row is taken (Hero.tidyPouch), and shrinks back to this size. */
-export const POUCH_SIZE = 24;
-/** The pouch grows and shrinks a row of this many squares at a time (the panel's columns). */
-export const POUCH_ROW = 6;
+/** The bag grows and shrinks a row of this many squares at a time: the wide bag's row (the panel's
+ *  columns), shown as two when a chest or kit narrows it. */
+export const BAG_ROW = 12;
+/** The Equip squares under the gear: main-hand items kept ready, gone round by the hotbar's
+ *  hand list and Q (Hero.ready). Not in the bag, so never offered to a shop. */
+export const READY_SIZE = 4;
+/** Said when something not for the main hand is put in an Equip square. */
+export const NOT_READY: Note = { text: "Only what is held in the main hand goes in Equip" };
+/** The Arrows squares under Equip: the sheaves a bow shoots from, a kind to a square (Hero.arrows).
+ *  Not in the bag, so never offered to a shop. */
+export const ARROWS_SIZE = 4;
+/** Said when something else is put in an Arrows square. */
+export const NOT_ARROWS: Note = { text: "Only arrows go there" };
 
 /** What kind of thing an item counts as (its `sort`, else its icon). */
 export function sortOf(d: ItemDef): Icon {
   return d.sort ?? d.icon;
-}
-
-/** Can it go in the pouch? Provisions: foraged goods, food and drink, potions and cures,
- *  dishes, fish and meat. Never gear. */
-export function pouchItem(id: string): boolean {
-  const d = ITEMS[id];
-  if (!d || d.slot) return false;
-  return !!(d.forage || d.dish || d.draught || d.heal || d.cures || sortOf(d) === "fish" || sortOf(d) === "meat");
 }
 
 export interface Stack {
@@ -294,35 +309,42 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   shield: { name: "Shield", group: "body", train: "Take blows with a shield", effect: (l) => `${pct(blockChance(l))} chance to block, a blocked blow does ${pct(1 - BLOCK_STOPS)}` },
   toughness: {
     name: "Toughness", group: "body", train: "Take blows",
+    lessons: "Wystan in Millbrook, Dunstan in Ashford, Captain Edric in Hillcrest, Sergeant Wymar in Aldermouth",
     effect: (l) => `+${toughnessHp(l)} max HP`,
   },
   riding: {
-    name: "Riding", group: "body", train: "Ride (click a riding horse; X to get down)", taughtBy: "Hob, the groom at the Millbrook paddock",
+    name: "Riding", group: "body", train: "Ride (click a riding horse; X to get down)", taughtBy: "Hob, the groom at the Millbrook paddock; Osgod, a farmer by Aldermouth",
+    lessons: "Osgod, by Aldermouth",
     effect: (l) => `Ride ${pct(rideScale(l) - 1)} faster`,
   },
   stealth: {
-    name: "Stealth", group: "body", train: "Sneak about", taughtBy: "Ailith, a huntress in Millbrook",
+    name: "Stealth", group: "body", train: "Sneak about", taughtBy: "Ailith, a huntress in Millbrook; Dodda, the Aldermouth ratcatcher",
+    lessons: "Dodda, in Aldermouth",
     effect: (l) => `Noticed ${Math.round((1 - stealthScale(l)) * 100)}% less far while sneaking`,
   },
   fishing: {
-    name: "Fishing", group: "trades", train: "Fish (hold a rod, click water)", taughtBy: "Edwin, an old fisherman at the Ashford dock",
+    name: "Fishing", group: "trades", train: "Fish (hold a rod, click water)", taughtBy: "Edwin, an old fisherman at the Millbrook dock; Alnoth in Ashford; Rowena in Hillcrest; Aelfwine in Gullhaven; Gerard in Aldermouth",
+    lessons: "Aelfwine in Gullhaven, Gerard in Aldermouth",
     effect: (l) => `Casts ${castReach(l).toFixed(1)} m, bites ${pct(1 - workScale(l, 0.02, 0.35))} sooner, ${strikeWindow(l).toFixed(2)}s to strike, lands ${pct(fishLand(l))}${l >= FISH.at(-1)!.min ? "" : `; ${FISH.find((f) => f.min > l)!.name.toLowerCase()} from level ${FISH.find((f) => f.min > l)!.min}`}`,
   },
   woodcutting: {
-    name: "Woodcutting", group: "trades", train: "Chop trees (click one with an axe)", taughtBy: "Godric, a woodcutter in Greystone Pines",
+    name: "Woodcutting", group: "trades", train: "Chop trees (click one with an axe)", taughtBy: "Godric, a woodcutter in Greystone Pines; Hubert, a carpenter in Aldermouth",
+    lessons: "Hubert, in Aldermouth",
     effect: (l) => `A load in ${(CHOP_TIME * workScale(l, 0.02, 0.35)).toFixed(1)}s, timber ${pct(timberChance(l))}${l >= YEW_MIN ? `, yew staves ${pct(yewChance(l))}` : `; yew staves from level ${YEW_MIN}`}`,
   },
   butchery: {
-    name: "Butchery", group: "trades", train: "Butcher carcasses (click one with a knife)", taughtBy: "Ailith, a huntress in Millbrook",
+    name: "Butchery", group: "trades", train: "Butcher carcasses (click one with a knife)", taughtBy: "Ailith in Millbrook; the butchers Hamo (Ashford), Roger (Hillcrest) and Herbert (Aldermouth)",
+    lessons: "Hamo, Roger and Herbert, the butchers",
     effect: (l) => `${pct(meatShare(l))} of the meat in ${(DRESS_TIME * workScale(l, 0.025, 0.3)).toFixed(1)}s, prime cuts ${pct(primeChance(l))}`,
   },
   skinning: {
-    name: "Skinning", group: "trades", train: "Skin carcasses (click one with a knife)", taughtBy: "Ailith, a huntress in Millbrook",
+    name: "Skinning", group: "trades", train: "Skin carcasses (click one with a knife)", taughtBy: "Ailith in Millbrook; Hamo in Ashford; Wybert, Hillcrest's forester; Drogo, the Aldermouth tanner",
+    lessons: "Wybert in Hillcrest, Drogo in Aldermouth",
     effect: (l) => `Hide saved ${pct(hideChance(l))} in ${(DRESS_TIME * workScale(l, 0.025, 0.3)).toFixed(1)}s, fine hides ${pct(primeChance(l))}`,
   },
   foraging: {
     name: "Foraging", group: "trades", known: true, train: "Gather plants (click a flower, herb, shrub or tree)",
-    lessons: "Ailith the huntress, Hedda the weaver, and Gilbert the pedlar",
+    lessons: "Ailith the huntress, Hedda the weaver, Gilbert the pedlar, and Godgifu the Aldermouth herbalist",
     effect: (l) => `A small plant in ${(FORAGE_TIME.small * workScale(l, 0.02, 0.4)).toFixed(1)}s, spoiled ${pct(forageSpoil(l))}, two at once ${pct(forageDouble(l))}; the rarer parts come with practice`,
   },
 };
@@ -625,7 +647,7 @@ const BASE_CRIT = 0.12;
 const SAVE_KEY = "odos.hero";
 /** Saves (the character and the chests) from another version are discarded, not converted:
  *  bump this when items, slots, or skills change shape. */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 16;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -633,9 +655,6 @@ export interface Note {
   color?: string;
   big?: boolean;
 }
-
-/** Said when something that isn't a provision is put in the pouch. */
-export const POUCH_ONLY: Note = { text: "Only provisions go in the pouch" };
 
 /** Squares in the hotbar (hotbar.ts), used with the keys 1 to HOTBAR_SIZE. */
 export const HOTBAR_SIZE = 8;
@@ -656,13 +675,19 @@ function scrolls(): Record<string, ItemDef> {
   return out;
 }
 
+/** What a dish's written recipe is worth, by what the dish is worth. */
+export function dishRecipeWorth(dishValue: number): number {
+  return Math.max(15, dishValue * 3);
+}
+
 /** A written recipe for each dish and each potion, `recipe_<dish or potion>`: a cook's
- *  receipt for a dish, a brewer's for a potion. Priced at a few of what it makes. */
+ *  receipt for a dish, a brewer's for a potion. Priced at a few of what it makes (a dish's once
+ *  the dish is priced: recipes.ts priceDishes). */
 function recipeItems(): Record<string, ItemDef> {
   const out: Record<string, ItemDef> = {};
   for (const [id, d] of Object.entries(DISHES)) {
     out[`recipe_${id}`] = {
-      name: `Recipe: ${d.name}`, value: Math.max(15, d.value * 3), stacks: true, icon: "recipe", tint: "#d8c49a", recipe: id,
+      name: `Recipe: ${d.name}`, value: dishRecipeWorth(0), stacks: true, icon: "recipe", tint: "#d8c49a", recipe: id,
       text: `A cook's receipt, written out fair on a scrap of linen paper. Read it to learn how ${d.name} is made: what goes in the pot.`,
     };
   }
@@ -676,9 +701,11 @@ function recipeItems(): Record<string, ItemDef> {
   return out;
 }
 
-/** Whether an item can go in the hotbar: something to eat or drink. */
+/** Whether an item can go in the hotbar: something used from the bag at a click (to eat or
+ *  drink, bait for the hook, a wand of travel). */
 export function hotbarItem(id: string): boolean {
-  return !!ITEMS[id]?.heal || !!ITEMS[id]?.draught || !!ITEMS[id]?.cures;
+  const d = ITEMS[id];
+  return !!(d?.heal || d?.draught || d?.cures || d?.bait || d?.travels);
 }
 
 export class Hero {
@@ -688,12 +715,11 @@ export class Hero {
   base: Look = {};
   /** Purse, in copper. */
   coins = 0;
-  /** Coin kept in the bank (bank.ts), in copper: safe, and drawn out at any of its counters. */
-  banked = 0;
-  /** The bag's squares, then the pouch's (from `pouchFrom` on, provisions only). */
-  bag: (Stack | null)[] = new Array(BAG_SIZE + POUCH_SIZE).fill(null);
-  /** Where the pouch starts in `bag`; a bag no longer than this (a companion's) has none. */
-  pouchFrom = BAG_SIZE;
+  /** The bag's squares. The player's never fills (it grows, Hero.tidy); a companion's short
+   *  one (party.ts) does. */
+  bag: (Stack | null)[] = new Array(BAG_SIZE).fill(null);
+  /** The Equip squares (READY_SIZE): main-hand items kept ready to take up (Hero.hold). */
+  ready: (Stack | null)[] = new Array(READY_SIZE).fill(null);
   worn: Partial<Record<Slot, string>> = {};
   skills: Record<SkillId, { level: number; xp: number }> = freshSkills();
   level = 1;
@@ -723,12 +749,17 @@ export class Hero {
   /** Potions in force (dishes.ts, Draught), by their base: the potion drunk and seconds left. */
   potions: Record<string, { id: string; left: number }> = {};
   /** Food eaten and still mending: HP a second, ME a second, and seconds left. */
-  meals: { rate: number; me?: number; left: number }[] = [];
+  /** What has been eaten and is still mending: HP (and ME) a second, seconds left, and the
+   *  item eaten (none for a meal bought and eaten at an inn, or a healing spell's). */
+  meals: { rate: number; me?: number; left: number; id?: string }[] = [];
   /** The last good meal eaten, while its good lasts (dishes.ts, FedDef): the dish, seconds left. */
   fed: { id: string; left: number } | null = null;
   /** Bait on the hook (an item's `bait`): fishing raised by `level` for `left` seconds. */
   bait: { id: string; level: number; left: number } | null = null;
-  /** The arrows chosen for the bow (an item with `ammo`), loosed first while any are carried
+  /** The Arrows squares (ARROWS_SIZE): stacks of arrows equipped for the bow. The player's
+   *  only; a companion's bow needs none. */
+  arrows: (Stack | null)[] = new Array(ARROWS_SIZE).fill(null);
+  /** The arrows chosen for the bow (an item with `ammo`), loosed first while any are equipped
    *  (Hero.nockable). */
   quiver: string | null = null;
 
@@ -783,6 +814,16 @@ export class Hero {
     this.blessings.push({ spell, charm, left: seconds });
   }
 
+  /** A night's sleep: every spell, potion, meal's good, food still mending and bait wears off
+   *  (the sleeper's ailments go too: Game.wake). */
+  sleep(): void {
+    this.blessings = [];
+    this.potions = {};
+    this.fed = null;
+    this.meals = [];
+    this.bait = null;
+  }
+
   /** Time passes for spells in force; spent ones go. */
   tickBlessings(dt: number): boolean {
     const n = this.blessings.length;
@@ -835,7 +876,7 @@ export class Hero {
   /** Carries (or holds) a tool for a trade: a dagger does as a knife, any axe as an axe. A rod
    *  counts only in the hand. */
   hasTool(tool: Tool): boolean {
-    const ids = tool === "rod" ? [this.worn.main] : [...this.bag.map((s) => s?.id), ...Object.values(this.worn)];
+    const ids = tool === "rod" ? [this.worn.main] : [...this.bag.map((s) => s?.id), ...this.ready.map((s) => s?.id), ...Object.values(this.worn)];
     return ids.some((id) => {
       const d = ITEMS[id ?? ""];
       return !!d && (d.tool === tool || (tool === "knife" && d.weapon === "dagger") || (tool === "axe" && d.weapon === "axe"));
@@ -931,9 +972,10 @@ export class Hero {
     return this.meals.reduce((n, m) => n + (m.me ?? 0), 0);
   }
 
-  /** Eats something that mends `hp` (and gives back `me`) over `secs` seconds. */
-  eat(hp: number, secs = MEAL_SECS, me = 0): void {
-    this.meals.push({ rate: hp / secs, ...(me ? { me: me / secs } : {}), left: secs });
+  /** Eats something that mends `hp` (and gives back `me`) over `secs` seconds; `id` is the
+   *  item eaten. */
+  eat(hp: number, secs = MEAL_SECS, me = 0, id?: string): void {
+    this.meals.push({ rate: hp / secs, ...(me ? { me: me / secs } : {}), left: secs, ...(id ? { id } : {}) });
   }
 
   /** Time passes for meals mending; finished ones go. */
@@ -1001,6 +1043,10 @@ export class Hero {
   /** The gear layers worn, in drawing order, each with its recolour if any. */
   layers(): { layer: string; look?: Look }[] {
     const worn: { layer: string; look?: Look }[] = [];
+    // The hair, in the wearer's own colour, unless headgear with a layer covers it.
+    if (!ITEMS[this.worn.head ?? ""]?.layer) {
+      worn.push({ layer: HAIR_LAYER, look: this.base.hair ? { hair: this.base.hair } : undefined });
+    }
     // The red shoulder cape is the explorer's own, worn over clothes but not over armour (a
     // body item with a layer); a ring's gem colour shows in its clasp too.
     if (!ITEMS[this.worn.body ?? ""]?.layer) {
@@ -1048,7 +1094,7 @@ export class Hero {
 
   /** Whole charges a charged item has left. */
   chargesLeft(id: string): number {
-    const c = ITEMS[id]?.charged;
+    const c = chargesOf(id);
     return c ? Math.floor(this.charges[id]?.left ?? c.charges) : 0;
   }
 
@@ -1066,10 +1112,18 @@ export class Hero {
     return true;
   }
 
+  /** Spends a charge of a wand of travel carried. Returns false if it had none. */
+  spendTravel(id: string): boolean {
+    const c = ITEMS[id]?.travels;
+    if (!c || this.chargesLeft(id) < 1 || this.count(id) < 1) return false;
+    this.charges[id] = { left: (this.charges[id]?.left ?? c.charges) - 1, idle: 0 };
+    return true;
+  }
+
   /** Charged items regain charges once left unused a while. */
   tickCharges(dt: number): void {
     for (const [id, st] of Object.entries(this.charges)) {
-      const c = ITEMS[id]?.charged;
+      const c = chargesOf(id);
       if (!c || st.left >= c.charges) {
         delete this.charges[id];
         continue;
@@ -1130,21 +1184,67 @@ export class Hero {
 
   // ----------------------------------------------------------- arrows
 
-  /** The arrows a bow would loose next: the chosen kind while any are carried, then plain
-   *  arrows, then any others carried. Null with none. */
-  nockable(): string | null {
-    if (this.quiver && ITEMS[this.quiver]?.ammo && this.count(this.quiver)) return this.quiver;
-    if (this.count("arrows")) return "arrows";
-    return this.bag.find((st) => st && ITEMS[st.id]?.ammo)?.id ?? null;
+  /** What is in hand looses arrows: a bow (one with charges of its own needs none). */
+  get usesArrows(): boolean {
+    return !!WEAPONS[this.weapon].shot && !this.charged;
   }
 
-  /** Takes an arrow from the bag to loose it; its id, or null with none carried. */
+  /** The arrows a bow would loose next, of those in the Arrows squares: the chosen kind while
+   *  any are left, then plain arrows, then any others. Null with none. */
+  nockable(): string | null {
+    const has = (id: string) => this.arrows.some((st) => st?.id === id);
+    if (this.quiver && has(this.quiver)) return this.quiver;
+    if (has("arrows")) return "arrows";
+    return this.arrows.find((st) => st)?.id ?? null;
+  }
+
+  /** Takes an arrow from its square to loose it; its id, or null with none equipped. */
   nock(): string | null {
     const id = this.nockable();
     if (!id) return null;
-    const i = this.bag.findIndex((st) => st?.id === id);
-    if (--this.bag[i]!.qty <= 0) this.bag[i] = null;
+    const i = this.arrows.findIndex((st) => st?.id === id);
+    if (--this.arrows[i]!.qty <= 0) this.arrows[i] = null;
     return id;
+  }
+
+  /** The Arrows square newly got arrows go to: the one with their kind, else a free one, unless
+   *  the bag holds some (they were put there to keep). -1 for the bag. */
+  private arrowSquare(id: string): number {
+    if (!this.grows || !ITEMS[id]?.ammo) return -1;
+    const like = this.arrows.findIndex((st) => st?.id === id);
+    return like >= 0 || this.count(id) ? like : this.arrows.indexOf(null);
+  }
+
+  /** Equips a bag square's arrows: with others of their kind, else in the given Arrows square
+   *  (what was there goes into the bag), else in a free one. */
+  toArrows(from: number, to?: number): Note | null {
+    const st = this.bag[from];
+    if (!st) return null;
+    if (!ITEMS[st.id]?.ammo) return NOT_ARROWS;
+    const like = this.arrows.find((a) => a?.id === st.id);
+    if (like) {
+      like.qty += st.qty;
+      this.bag[from] = null;
+      return null;
+    }
+    const at = to ?? this.arrows.indexOf(null);
+    if (at < 0) return { text: "Your Arrows squares are full: drag these onto one to swap them" };
+    const there = this.arrows[at];
+    this.arrows[at] = st;
+    this.bag[from] = null;
+    if (there) this.stow(there.id, there.qty);
+    return null;
+  }
+
+  /** Takes an Arrows square's stack back into the bag (into a given square, if empty). */
+  fromArrows(index: number, to?: number): Note | null {
+    const st = this.arrows[index];
+    if (!st) return null;
+    this.arrows[index] = null;
+    if (to !== undefined && !this.bag[to] && !this.count(st.id)) this.bag[to] = st;
+    else this.stow(st.id, st.qty);
+    this.tidy();
+    return null;
   }
 
   /** Chooses which arrows the bow looses first. */
@@ -1155,97 +1255,43 @@ export class Hero {
 
   // -------------------------------------------------------------- bag
 
-  /** How many squares the bag should have (before the pouch): BAG_SIZE, and more for each bag
-   *  or chest carried in it (`holds`), up to BAG_EXTRA_MAX more. A companion's bag is as it is. */
-  get bagSize(): number {
-    if (!this.hasPouch) return this.pouchFrom;
-    let extra = 0;
-    for (let i = 0; i < this.pouchFrom; i++) extra += ITEMS[this.bag[i]?.id ?? ""]?.holds ?? 0;
-    return BAG_SIZE + Math.min(BAG_EXTRA_MAX, extra);
+  /** The player's bag grows as it fills; a companion's (shorter than BAG_SIZE) does not. */
+  get grows(): boolean {
+    return this.bag.length >= BAG_SIZE;
   }
 
-  /** Grows or shrinks the bag to bagSize after a bag or chest came into it or left it: new
-   *  squares before the pouch, or empty ones taken away (from the end first). It never takes
-   *  a square with something in it (cannotLose keeps that from being needed). */
-  refit(): void {
-    if (!this.hasPouch) return;
-    const want = this.bagSize;
-    if (want > this.pouchFrom) {
-      this.bag.splice(this.pouchFrom, 0, ...new Array<Stack | null>(want - this.pouchFrom).fill(null));
-      this.pouchFrom = want;
-    }
-    for (let i = this.pouchFrom - 1; i >= 0 && this.pouchFrom > want; i--) {
-      if (this.bag[i]) continue;
-      this.bag.splice(i, 1);
-      this.pouchFrom--;
-    }
-  }
-
-  /** Why n of an item can't leave the bag, or null if they can: a bag or chest can't go while
-   *  the squares it gives are full. */
-  cannotLose(id: string, n = 1): Note | null {
-    const def = ITEMS[id];
-    if (!def?.holds || !this.hasPouch) return null;
-    let used = 0;
-    let extra = 0;
-    let inBag = 0;
-    for (let i = 0; i < this.pouchFrom; i++) {
-      const st = this.bag[i];
-      if (!st) continue;
-      used++;
-      extra += ITEMS[st.id]?.holds ?? 0;
-      if (st.id === id) inBag++;
-    }
-    const k = Math.min(n, inBag);
-    const size = BAG_SIZE + Math.min(BAG_EXTRA_MAX, extra - k * def.holds);
-    const over = used - k - size;
-    if (over <= 0) return null;
-    return { text: `Empty ${over} more square${over === 1 ? "" : "s"} of your bag first: the ${def.name.toLowerCase()} holds them` };
-  }
-
-  /** Whether a bag square can hold an item: any bag square, and pouch squares provisions. */
-  fits(index: number, id: string): boolean {
-    return index < this.pouchFrom || pouchItem(id);
-  }
-
-  /** Has a pouch (a companion's short bag has none). */
-  get hasPouch(): boolean {
-    return this.bag.length > this.pouchFrom;
-  }
-
-  /** Keeps the pouch from filling: at least POUCH_SIZE squares, and always an empty row at its
+  /** Keeps a growing bag from filling: at least BAG_SIZE squares, and always an empty row at its
    *  end (trailing empty rows beyond that are trimmed). Squares before the end keep their place. */
-  tidyPouch(): void {
-    if (!this.hasPouch) return;
+  tidy(): void {
+    if (!this.grows) return;
     let last = this.bag.length - 1;
-    while (last >= this.pouchFrom && !this.bag[last]) last--;
-    const used = last + 1 - this.pouchFrom;
-    const want = Math.max(POUCH_SIZE, (Math.floor(used / POUCH_ROW) + 1) * POUCH_ROW);
-    const len = this.pouchFrom + want;
-    if (this.bag.length < len) while (this.bag.length < len) this.bag.push(null);
-    else this.bag.length = len;
+    while (last >= 0 && !this.bag[last]) last--;
+    const want = Math.max(BAG_SIZE, (Math.floor((last + 1) / BAG_ROW) + 1) * BAG_ROW);
+    if (this.bag.length < want) while (this.bag.length < want) this.bag.push(null);
+    else this.bag.length = want;
   }
 
-  /** The empty squares an item may go in, in the order filled: provisions the pouch first. */
-  private freeFor(id: string): number[] {
-    const out: number[] = [];
-    const end = Math.min(this.pouchFrom, this.bag.length);
-    if (pouchItem(id)) for (let i = end; i < this.bag.length; i++) if (!this.bag[i]) out.push(i);
-    for (let i = 0; i < end; i++) if (!this.bag[i]) out.push(i);
-    return out;
-  }
-
-  /** How many more of an item the bag (and pouch) has room for. */
+  /** How many more of an item the bag has room for. */
   room(id: string): number {
-    if (this.hasPouch && pouchItem(id)) return Infinity;
-    const free = this.freeFor(id).length;
+    if (this.grows) return Infinity;
+    const free = this.bag.filter((s) => !s).length;
     if (ITEMS[id]?.stacks) return free || this.count(id) ? Infinity : 0;
     return free;
   }
 
-  /** Puts items in the bag, stacking where they stack (provisions into the pouch first).
-   *  Returns how many fitted. */
+  /** Takes items in: into the bag, or arrows to their Arrows square (arrowSquare). Returns how
+   *  many fitted. */
   add(id: string, qty = 1): number {
+    const at = this.arrowSquare(id);
+    if (at < 0) return this.stow(id, qty);
+    const there = this.arrows[at];
+    if (there) there.qty += qty;
+    else this.arrows[at] = { id, qty };
+    return qty;
+  }
+
+  /** Puts items in the bag, stacking where they stack. Returns how many fitted. */
+  private stow(id: string, qty: number): number {
     const def = ITEMS[id];
     if (!def) return 0;
     let left = qty;
@@ -1256,17 +1302,15 @@ export class Hero {
         return qty;
       }
     }
-    // The pouch grows as it fills, so provisions always fit.
-    const grows = this.hasPouch && pouchItem(id);
     while (left > 0) {
-      const i = this.freeFor(id)[0];
-      if (i === undefined) break;
+      this.tidy();
+      const i = this.bag.indexOf(null);
+      if (i < 0) break;
       const n = def.stacks ? left : 1;
       this.bag[i] = { id, qty: n };
       left -= n;
-      if (grows) this.tidyPouch();
-      if (def.holds) this.refit();
     }
+    this.tidy();
     return qty - left;
   }
 
@@ -1300,8 +1344,8 @@ export class Hero {
       return { text: `The ${ITEMS[this.worn.main!].name.toLowerCase()} needs both hands` };
     }
     if (def.slot === "main" && def.weapon && WEAPONS[def.weapon].twoHanded && this.worn.off) {
-      const free = this.bag.findIndex((s, i) => i < this.pouchFrom && (!s || (items === this.bag && i === index)));
-      if (free < 0) return { text: "No room in the bag for the shield" };
+      const free = this.room(this.worn.off) || (items === this.bag ? 1 : 0);
+      if (!free) return { text: "No room in the bag for the shield" };
       const shield = this.worn.off;
       delete this.worn.off;
       const old = this.worn.main;
@@ -1377,7 +1421,6 @@ export class Hero {
     const id = this.worn[slot];
     if (!id) return null;
     const there = this.bag[index];
-    if (!this.fits(index, id)) return this.unequip(slot);
     if (!there) {
       this.bag[index] = { id, qty: 1 };
       delete this.worn[slot];
@@ -1426,7 +1469,7 @@ export class Hero {
       return { hp: healed, note: { text, color: AILMENTS[cured[0]].tint }, used: true, cured };
     }
     if (!def.draught && !def.instant) {
-      if (hp < this.maxHp || def.restoresMe) this.eat(hp < this.maxHp ? def.heal ?? 0 : 0, def.mends, def.restoresMe);
+      if (hp < this.maxHp || def.restoresMe) this.eat(hp < this.maxHp ? def.heal ?? 0 : 0, def.mends, def.restoresMe, stack.id);
       if (def.fed) {
         this.fed = { id: stack.id, left: def.fed.secs };
         return { hp, note: { text: `${def.name}, ${Math.round(def.fed.secs / 60)} min: ${charmLines(def.fed, SKILLS).join(", ")}`, color: "#e0c070" }, used: true, cured };
@@ -1443,14 +1486,54 @@ export class Hero {
     return { hp: healed, note: { text: `+${Math.round(healed - hp)} HP`, color: "#7fdc6a" }, used: true, cured };
   }
 
+  // ------------------------------------------------------------ equip
+
+  /** Takes up the main-hand item in an Equip square; what was held goes into that square. */
+  hold(index: number): Note | null {
+    return this.equipFrom(this.ready, index, "main");
+  }
+
+  /** Puts away what is held: into a free Equip square, else the bag. */
+  putAway(): Note | null {
+    const id = this.worn.main;
+    if (!id) return null;
+    const i = this.ready.indexOf(null);
+    if (i < 0) return this.unequip("main");
+    this.ready[i] = { id, qty: 1 };
+    delete this.worn.main;
+    return null;
+  }
+
+  /** Moves a bag square's item into an Equip square (main-hand items only, one at a time);
+   *  what was there goes into the bag. */
+  toReady(from: number, to: number): Note | null {
+    const st = this.bag[from];
+    if (!st) return null;
+    if (ITEMS[st.id]?.slot !== "main") return NOT_READY;
+    const there = this.ready[to];
+    this.ready[to] = { id: st.id, qty: 1 };
+    if (--st.qty <= 0) this.bag[from] = null;
+    if (there) this.add(there.id);
+    return null;
+  }
+
+  /** Takes an Equip square's item back into the bag (into a given square, if empty). */
+  fromReady(index: number, to?: number): Note | null {
+    const st = this.ready[index];
+    if (!st) return null;
+    this.ready[index] = null;
+    if (to !== undefined && !this.bag[to]) this.bag[to] = st;
+    else this.add(st.id);
+    this.tidy();
+    return null;
+  }
+
   /** Throws away a bag square. */
   drop(index: number): void {
     this.bag[index] = null;
-    this.refit();
   }
 
-  /** Swaps two bag squares (drag and drop), merging like stacks. Only provisions go into
-   *  the pouch's squares. */
+  /** Swaps two bag squares (drag and drop), merging like stacks. */
   move(from: number, to: number): Note | null {
     if (from === to) return null;
     const a = this.bag[from];
@@ -1460,7 +1543,6 @@ export class Hero {
       this.bag[from] = null;
       return null;
     }
-    if ((a && !this.fits(to, a.id)) || (b && !this.fits(from, b.id))) return POUCH_ONLY;
     this.bag[from] = b;
     this.bag[to] = a;
     return null;
@@ -1470,8 +1552,8 @@ export class Hero {
 
   toJSON() {
     return {
-      version: SAVE_VERSION, name: this.name, coins: this.coins, banked: this.banked as number | undefined, bag: this.bag, worn: this.worn,
-      pouchFrom: this.pouchFrom as number | undefined, quiver: this.quiver as string | null | undefined,
+      version: SAVE_VERSION, name: this.name, coins: this.coins, bag: this.bag, worn: this.worn,
+      ready: this.ready, arrows: this.arrows, quiver: this.quiver as string | null | undefined,
       skills: this.skills, level: this.level, xp: this.xp, kills: this.kills,
       hotbar: this.hotbar as (HotbarEntry | null)[] | undefined,
       spells: this.spells as SpellId[] | undefined, me: this.me as number | undefined,
@@ -1479,7 +1561,7 @@ export class Hero {
       schools: this.schools as Partial<Record<School, { level: number; xp: number }>> | undefined,
       charges: this.charges as Record<string, { left: number; idle: number }> | undefined,
       potions: this.potions as Record<string, { id: string; left: number }> | undefined,
-      meals: this.meals as { rate: number; me?: number; left: number }[] | undefined,
+      meals: this.meals as { rate: number; me?: number; left: number; id?: string }[] | undefined,
       fed: this.fed as { id: string; left: number } | null | undefined,
       bait: this.bait as { id: string; level: number; left: number } | null | undefined,
     };
@@ -1506,22 +1588,16 @@ export class Hero {
   static from(s: HeroData | null): Hero | null {
     if (s?.version !== SAVE_VERSION) return null;
     const h = new Hero();
-    Object.assign(h, { name: s.name, coins: s.coins, banked: s.banked ?? 0, bag: s.bag, worn: Hero.wornFrom(s.worn), level: s.level, xp: s.xp, kills: s.kills });
-    // A player's bag gets its pouch (a companion's short one has none). Saves from before the
-    // pouch move their provisions into it, freeing the bag.
-    if (s.bag.length >= BAG_SIZE) {
-      // Where the pouch starts: after the squares bags and chests carried add.
-      h.pouchFrom = Math.min(s.bag.length, Math.max(BAG_SIZE, s.pouchFrom ?? BAG_SIZE));
-      const old = s.bag.length <= BAG_SIZE;
-      h.bag = Array.from({ length: Math.max(h.pouchFrom + POUCH_SIZE, s.bag.length) }, (_, i) => s.bag[i] ?? null);
-      for (let i = 0; old && i < BAG_SIZE; i++) {
-        const st = h.bag[i];
-        const free = h.bag.indexOf(null, h.pouchFrom);
-        if (st && pouchItem(st.id) && free >= 0) [h.bag[free], h.bag[i]] = [st, null];
-        h.tidyPouch();
-      }
-      h.tidyPouch();
-    }
+    Object.assign(h, { name: s.name, coins: s.coins, bag: s.bag, worn: Hero.wornFrom(s.worn), level: s.level, xp: s.xp, kills: s.kills });
+    h.ready = Array.from({ length: READY_SIZE }, (_, i) => {
+      const st = s.ready?.[i];
+      return st && ITEMS[st.id]?.slot === "main" ? st : null;
+    });
+    h.arrows = Array.from({ length: ARROWS_SIZE }, (_, i) => {
+      const st = s.arrows?.[i];
+      return st && ITEMS[st.id]?.ammo ? st : null;
+    });
+    h.tidy();
     // Skills added since the save start fresh; the old all-weapons Weaponcraft becomes Sword.
     const saved = s.skills as Partial<Record<string, { level: number; xp: number }>>;
     for (const id of Object.keys(h.skills) as SkillId[]) if (saved[id]) h.skills[id] = saved[id]!;
@@ -1549,7 +1625,6 @@ export class Hero {
     h.fed = s.fed && ITEMS[s.fed.id]?.fed ? s.fed : null;
     h.bait = s.bait && ITEMS[s.bait.id]?.bait ? s.bait : null;
     h.quiver = s.quiver && ITEMS[s.quiver]?.ammo ? s.quiver : null;
-    h.refit();
     return h;
   }
 }
@@ -1566,8 +1641,8 @@ export interface LootTable {
 
 // ------------------------------------------------------------------ chests
 
-/** Squares in a chest. */
-export const CHEST_SIZE = 30;
+/** Squares in a chest: nine rows of nine (panel.css, .chest .grid). */
+export const CHEST_SIZE = 81;
 
 /**
  * Moves the stack in square `i` of `from` to `to`: into square `j` (swapping with what is
@@ -1646,6 +1721,8 @@ export class Chests {
     const c = new Chests();
     if (saved?.version === SAVE_VERSION) {
       c.all = saved.chests;
+      // Chests saved smaller (CHEST_SIZE grew) gain the new squares, empty.
+      for (const items of Object.values(c.all)) while (items.length < CHEST_SIZE) items.push(null);
       c.piles = saved.piles ?? {};
       c.moved = saved.moved ?? {};
     }

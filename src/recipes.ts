@@ -18,13 +18,13 @@
 // (the `recipe` effect), and hints that point toward them (the `lore` effect, potions.ts HINTS).
 
 import { DISH_GROUPS, type DishDef, FED_KEYS, NEEDS, NEED_KINDS, type NeedClass } from "./dishes";
-import { DISHES } from "./data/dishes";
+import { DISHES, DISH_WORTH } from "./data/dishes";
 import { COLOURS, HABITATS, HABITAT_NAMES, KIND_NAMES, PLANT_KINDS, SCARCITY_NAMES, type Kind, type Scarcity, attributesOf, hueOf, isEdible, isPoison } from "./attributes";
 import { POTION_RECIPES, type PotionRecipe, STRONGER, type Variant, effectCount, plainVariant, potionId, variantsOf } from "./potions";
 import { HINTS } from "./data/potion_recipes";
 import { POTION_BASES } from "./data/potions";
 import { PLANTS } from "./data/plants";
-import { ITEMS, sortOf } from "./rpg";
+import { ITEMS, dishRecipeWorth, sortOf } from "./rpg";
 import type { DayPart } from "./daytime";
 
 export type Mode = "cook" | "brew";
@@ -268,7 +268,7 @@ function cook(items: string[]): Outcome {
   const bad = items.find((id) => isPoison(id));
   if (bad) return { ok: false, why: `Whoever ate that would sicken: ${ITEMS[bad].name} is poison. You throw it out.` };
   const none = items.find((id) => !isEdible(id));
-  if (none) return { ok: false, why: `Nobody could eat that: ${ITEMS[none].name} is no food. It is spoiled.` };
+  if (none) return { ok: false, why: `Nobody could eat that: ${ITEMS[none].name} is not food. It is spoiled.` };
   for (const [id, d] of Object.entries(DISHES)) {
     if (items.length < (d.least ?? POT_MIN)) continue;
     if (d.only && !items.every((i) => d.only!.some((n) => meets(i, n)))) continue;
@@ -569,3 +569,48 @@ function checkDishes(): string[] {
   }
   return errs;
 }
+
+// ------------------------------------------------------------------ what a dish is worth
+
+/** The middle of what the things that pass are worth (plain grades only). */
+function middleWorth(ok: (id: string) => boolean): number {
+  const vals = Object.keys(ITEMS).filter((id) => isIngredient(id) && !isPrime(id) && isEdible(id) && ok(id))
+    .map((id) => ITEMS[id].value).sort((a, b) => a - b);
+  return vals.length ? vals[Math.floor(vals.length / 2)] : 0;
+}
+
+/** What a meal's good is worth before its time (DISH_WORTH.fed). */
+function fedWorth(fed: DishDef["fed"]): number {
+  let n = 0;
+  for (const [k, v] of Object.entries(fed ?? {})) {
+    const w = (DISH_WORTH.fed as Record<string, number>)[k] ?? 0;
+    n += w * (typeof v === "number" ? v : typeof v === "boolean" ? (v ? 1 : 0)
+      : Object.values(v as Record<string, number>).reduce((a, b) => a + b, 0));
+  }
+  return n;
+}
+
+/** What one of a dish is worth, in copper (DISH_WORTH): its ingredients marked up and shared
+ *  among what the pot makes, its healing and ME, and its good by how long it lasts. */
+export function dishWorth(dish: string): number {
+  const d = DISHES[dish];
+  let cost = 0;
+  for (const [need, n] of Object.entries(d.needs)) cost += n * middleWorth((id) => meets(id, need));
+  const more = Math.max(0, (d.least ?? 0) - Object.values(d.needs).reduce((a, b) => a + b, 0));
+  if (more) cost += more * middleWorth((id) => !d.only || d.only.some((need) => meets(id, need)));
+  const W = DISH_WORTH;
+  const worth = (W.markup * cost) / d.makes + W.heal * d.heal + W.me * (d.me ?? 0) + fedWorth(d.fed) * (d.secs / W.fedSecs);
+  return Math.max(W.min, Math.round(worth));
+}
+
+/** Price every dish, its prime grade and its written recipe, now that ITEMS holds what the
+ *  ingredients are worth (dishes.ts makes the items at nothing). */
+function priceDishes(): void {
+  for (const id of Object.keys(DISHES)) {
+    const v = DISHES[id].good ? ITEMS[id].value : dishWorth(id);
+    if (!DISHES[id].good) ITEMS[id].value = v;
+    if (ITEMS[`prime_${id}`]) ITEMS[`prime_${id}`].value = Math.round(v * DISH_WORTH.prime);
+    if (ITEMS[`recipe_${id}`]) ITEMS[`recipe_${id}`].value = dishRecipeWorth(v);
+  }
+}
+priceDishes();

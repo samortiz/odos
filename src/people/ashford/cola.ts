@@ -7,7 +7,7 @@ export const cola: PersonDef = {
   name: "Cola",
   title: "shepherd",
   ties: [{ who: "hilda", is: "spins his wool" }, { who: "wilfred", is: "brother shepherd (in Gullhaven)" }, { who: "hamo", is: "sells him mutton" }],
-  looks: { kind: "farmer", variant: "green_chestnut" },
+  looks: { kind: "labourer", variant: "sable_fair" },
   day: [
     { from: 5, at: "ashford/pasture", doing: "flock", wander: 6, acts: ["work"] },
     { from: 18, at: "int_ash_inn/bar_c", doing: "inn", sit: true, acts: ["talk"] },

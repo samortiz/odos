@@ -6,7 +6,7 @@ export const agnes: PersonDef = {
   name: "Agnes",
   title: "the grocer's wife",
   ties: [{ who: "herlewin", is: "husband" }, { who: "ida", is: "friend" }],
-  looks: { kind: "goodwife", variant: "walnut" },
+  looks: { kind: "market_woman", variant: "base" },
   day: [
     { from: 7, at: "int_ald_store/home", doing: "home", wander: 1, acts: ["work"] },
     { from: 10, at: "aldermouth/market", doing: "market", wander: 3, acts: ["talk"] },

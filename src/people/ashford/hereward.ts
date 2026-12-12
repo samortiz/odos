@@ -7,7 +7,7 @@ export const hereward: PersonDef = {
   name: "Hereward",
   title: "boatman",
   ties: [{ who: "edwy", is: "son" }, { who: "ulf", is: "brother (a fisherman in Gullhaven)" }, { who: "alnoth", is: "friend" }],
-  looks: { kind: "farmer", variant: "woad_white" },
+  looks: { kind: "labourer", variant: "murrey_grey" },
   day: [
     { from: 6, at: "ashford/dock_b", doing: "boat", wander: 1, acts: ["work"] },
     { from: 12, at: "int_ash_boatman/supper", doing: "home", wander: 0.5 },

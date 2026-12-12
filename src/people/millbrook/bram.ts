@@ -4,7 +4,7 @@
 // quest "rats"). Owns up to moving the boundary stone (the quest "stone", for Hedda) only
 // once he likes you well enough.
 
-import type { PersonDef } from "../talk";
+import type { PersonDef } from "../../talk";
 
 export const bram: PersonDef = {
   name: "Bram",
@@ -25,7 +25,7 @@ export const bram: PersonDef = {
     dislike: ["@trinkets", "pork", "prime_pork"],
     say: {
       love: "A wolf's pelt! Maybe the very one that took my pig. I'll hang it on the door. Thank you!",
-      dislike: "{item}? I keep pigs. I'm sick of the sight of pork.",
+      dislike: "{item}? What would I want with that? ...And if it's pork: I keep pigs. I'm sick of the sight of it.",
     },
     hint: "a wolf's pelt above all; a wolf took his pig. Ale, too, and a hunter's stew. He's sick of pork plain.",
   },
@@ -119,8 +119,8 @@ export const bram: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       rats_done: {
-        say: "Three! The sow'll thank you, if I don't. Here: twenty copper, and a bit of meat off my own rafters. You've a strong stomach, I'll say that.",
-        do: { quest: ["rats", "done"], world: "midden_rats_killed", coins: 20, opinion: 12, xp: 15, give: ["dried_meat", 2] },
+        say: "Three! The sow'll thank you, if I don't. Here: twenty copper, and a bit of meat off my own rafters, and my old mother's way with a joint, since you'll be eating better than rats now. You've a strong stomach, I'll say that.",
+        do: { quest: ["rats", "done"], world: "midden_rats_killed", coins: 20, opinion: 12, xp: 15, give: ["dried_meat", 2], recipe: "farm_roast_with_leaves" },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
       stone_yes: {

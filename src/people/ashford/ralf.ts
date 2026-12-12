@@ -7,7 +7,7 @@ export const ralf: PersonDef = {
   name: "Ralf",
   title: "weaponsmith's journeyman",
   ties: [{ who: "sigeric", is: "master" }, { who: "hamo", is: "owes him money" }],
-  looks: { kind: "farmer", variant: "russet_fair" },
+  looks: { kind: "lad", variant: "grey_chestnut" },
   day: [
     { from: 6, at: "int_ash_weaponsmith/home", doing: "work", wander: 1.5, acts: ["work"] },
     { from: 12, at: "int_ash_weaponsmith/supper", doing: "home", wander: 0.5 },
