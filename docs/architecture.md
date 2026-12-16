@@ -221,6 +221,7 @@ for each change along the way.
 | Release | `SAVE_VERSION` |
 |---|---|
 | 1.0.0 | 16 |
+| 1.0.1 | 21 |
 
 - **Between releases**, work as before: bump `SAVE_VERSION` when the save's shape changes, and
   write no migration. Saves made by unreleased builds may be lost.
@@ -234,7 +235,7 @@ for each change along the way.
   2. If any of it would lose or break a save, make sure `SAVE_VERSION` is above the last
      release's, and write one migration from the last release's `SAVE_VERSION` straight to the new
      one. Keep the earlier migrations and run them in order, so a save from any release since
-     1.0.0 still loads. Convert the autosave keys, every save slot and the companions' `kits`,
+     1.0.1 still loads. Convert the autosave keys, every save slot and the companions' `kits`,
      before anything reads them or writes over them.
   3. Test it with a real save from the last release: the autosave (Continue) and a slot.
   4. Set the version with `npm version <x.y.z> --no-git-tag-version`, add its row to the table
@@ -243,7 +244,6 @@ for each change along the way.
   from the release: the version's tag, or with no tag the commit that set the number. Such a
   build is for testing only; don't publish it.
 - There is no migration code yet: the first release that needs it adds it.
-- **1.0.0 kept its saves in `localStorage`**, under the same keys (`odos.hero`, `odos.chests`,
-  `odos.people`, `odos.states`, `odos.where`, `odos.save.<n>`; no `.note`). Nothing reads them now, and
-  nothing deletes them. The next release's migration must bring them into IndexedDB (once, when it
-  holds no game yet, in `openStorage` before anything is read), convert them, and write each slot's note.
+- **1.0.1 carries no saves over from 1.0.0** (by the user's choice: there were none to keep).
+  1.0.0 kept its saves in `localStorage` under the same keys; nothing reads them now, and
+  nothing deletes them. Saves must carry over from 1.0.1 on.
