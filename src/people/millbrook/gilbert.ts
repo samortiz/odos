@@ -9,7 +9,7 @@
 // apothecaries say of saps, of what is picked by night, and of purple flowers (brewing hints).
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 /** Rare plant goods an apothecary in the south pays well for (forage.ts). */
 const SIMPLES = [
@@ -108,6 +108,9 @@ export const gilbert: PersonDef = {
         say: "Hick! A barrow-man. He goes round the island like a bad penny, every inn from here to Hillcrest, buying rubbish and selling it back. He'll tell you I'm a liar. That's how you know he's lying.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
+      ...lessons("bargaining", "Teach you to bargain? And who'd I have left to cheat? Ha! Very well. The first lesson is that I charge for it.", [
+        { skill: "trading", to: 6, ask: "Teach me to bargain", price: 45, done: "Never say the first number. Never look at the thing you want. And when they name a price, say nothing at all, and count to ten. You'd be amazed what people will say to fill a silence." },
+      ]),
       hub: {
         say: [
           { if: { armed: true }, text: "Lovely blade. Lovelier in its sheath, near my pack." },
@@ -126,6 +129,7 @@ export const gilbert: PersonDef = {
           { text: "Where have you come from?", goto: "road" },
           { text: "You've been down the coast. Any good fishing?", goto: "fishing" },
           { text: "Do you deal in herbs?", goto: "simples" },
+          { text: "How do you get such good prices?", if: { skillUnder: ["trading", 6] }, goto: "bargaining" },
           { text: "Do you know anything of brewing?", goto: "brewing" },
           { text: "Do you know Hick the tinker?", goto: "hick" },
           { text: "Farewell." },

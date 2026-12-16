@@ -1,0 +1,14 @@
+# Spinning Wheel: a spinning wheel with a hank of wool on its distaff.
+generator = "furnishing"
+collision_box = [0.45, 1.05]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+wool = "wool"
+
+[options]
+kind = "spinning_wheel"
+
+[params]

@@ -4,8 +4,9 @@ interior = true
 name = "Amice's"
 size = 8
 seed = 6703
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_pale"
+walls = "prp_235"
+wall_paint = { wall = "limewash_pink", wood = "wood_cherry" }
 start = [4, 6.6]
 
 [[door]]
@@ -21,48 +22,76 @@ to = "int_ald_clothier_upper"
 asset = "prp_124"
 at = [0.55, 2.2]
 yaw = 90
+paint = { wood = "wood_cherry" }
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 5.6]
+asset = "prp_207"
+at = [5.8, 2.3]
+paint = { cloth = "cloth_rose", cloth_alt = "cloth_teal" }
+
+[[place]]
+asset = "prp_191"
+at = [5.8, 0.61]
+yaw = 270
+paint = { wood = "wood_cherry" }
+
+[[place]]                       # the counter, its front to the customers
+asset = "prp_233"
+at = [5.7, 4.5]
+yaw = 90
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_rose" }
+
+[[place]]
+asset = "prp_176"
+at = [3.5, 3.6]
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_183"
+at = [3.5, 4.53]
+yaw = 90
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_183"
+at = [3.5, 2.67]
+yaw = 270
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_206"
+at = [3.3, 0.29]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_206"
+at = [0.29, 7.1]
 yaw = 0
-
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [4.6, 3.3]
-yaw = 90
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
 
 [[place]]
-asset = "prp_025"
-at = [2.4, 5.4]
+asset = "prp_202"
+at = [7.3, 0.36]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
 
 [[place]]
-asset = "prp_017"
-at = [6.5, 5.6]
-yaw = 90
+asset = "prp_218"
+at = [7.64, 1.1]
 
 [[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
+asset = "prp_210"
+at = [0, 5.1]
+yaw = 0
+variant = 3
+paint = { wood = "wood_cherry", cloth = "cloth_rose", cloth_alt = "cloth_teal" }
 
 [[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [5.2, 0.3]
-yaw = 90
-
-[[place]]                       # bolts of cloth
-asset = "prp_024"
-at = [7.3, 0.7]
-
-[[place]]
-asset = "prp_017"
-at = [7.2, 3.6]
-yaw = 90
+asset = "prp_214"
+at = [1.5, 0]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
 
 [[view]]
 name = "room"
@@ -70,16 +99,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [4.6, 2.3]
+at = [5.7, 3.52]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [3.4, 5.6]
+at = [6.5, 7.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "se"
+at = [3.5, 4.53]
+face = "ne"
 label = "at the table"

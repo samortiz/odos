@@ -104,18 +104,18 @@ export const bram: PersonDef = {
         ],
       },
       rats: {
-        say: "Rats. At the midden behind the barn, as big as cats, and bold with it: they're into the pig-feed and they've had two of the Carters' hens. The dog won't go near them since one had her by the nose. Kill me three, and I'll pay. Mind they don't bite you: a rat-bite festers.",
+        say: "Rats. Out past the horse paddock, as big as cats, and bold with it: they're into the pig-feed and they've had two of the Carters' hens. The dog won't go near them since one had her by the nose. Kill me three, and I'll pay. Mind they don't bite you: a rat-bite festers.",
         options: [
           { text: "I'll see to your rats.", do: { quest: ["rats", "kill"] }, goto: "rats_accept" },
           { text: "Rats? Find a cat.", goto: "hub" },
         ],
       },
       rats_accept: {
-        say: "Behind the barn, where the muck heap is. Go after dark: by day they're down their holes under the muck, and you'll not see a whisker. If one bites you and you go hot and shivery, see Maud: she's a potion for it.",
+        say: "They're in two lots. Some at the midden, north-east of the paddock, and some in the grass to the south-east of it. Take one lot and then the other, not both at once. Go after dark: by day they're down their holes, and you'll not see a whisker. If one bites you and you go hot and shivery, see Maud: she's a potion for it.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       rats_remind: {
-        say: "Three of them, at the midden behind the barn. They've had another hen since.",
+        say: "Three of them: some at the midden north-east of the paddock, some in the grass south-east of it. They've had another hen since.",
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       rats_done: {

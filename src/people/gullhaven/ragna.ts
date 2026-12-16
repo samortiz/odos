@@ -1,14 +1,19 @@
 // Ragna, alewife of the Gull, Gullhaven's tavern on the harbour (int_gull_tavern). A widow, with
-// her son Haldor. Edwin the old fisherman of Ashford Vale is her brother, so Maud of Millbrook is
+// her son Haldor, who keeps the bar while she sleeps. Edwin the old fisherman of Ashford Vale is her brother, so Maud of Millbrook is
 // her niece. Rents out the spare bed (innOptions in ../inn.ts).
 
+import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
 import { innNodes, innOptions, type InnTerms } from "../inn";
-import { buys, DISH_IDS } from "../trade";
+import { buys, DISH_IDS, lessons } from "../trade";
 
-const INN: InnTerms = {
-  at: "bar", ale: 1, supper: 4, bed: 3,
+export const INN: InnTerms = {
+  at: "bar", ale: 1, supper: 4, bed: INNS.gullhaven.bed,
+  lodgers: {
+    some: "I'll tell you who, and you can judge for yourself. I only judge if they've paid.",
+    none: "No. The boat's been and gone. Ask again.",
+  },
   say: {
     ale: [{ if: { talks: 4 }, text: "Same as last time. You're getting a taste for it." }, "Gull ale. It's brown and it's wet; the fishermen don't ask for more."],
     supper: [{ if: { opinion: 30 }, text: "Fish stew, and the good bread, and a bit of Hugh's smoked eel on the side. Eat." }, "Fish stew. It's always fish stew. Sit by the fire."],
@@ -28,7 +33,7 @@ export const ragna: PersonDef = {
     { from: 23, at: "int_gull_tavern/ragna_bed", sleep: true },
   ],
   lets: "int_gull_tavern/spare_bed",
-  asleep: ["...the boats are in... all of them..."],
+  asleep: ["...the boats are in... all of them...", "...Haldor's up. Ask him. Let me be..."],
   shop: {
     name: "The Gull",
     kinds: ["inn"],
@@ -45,11 +50,15 @@ export const ragna: PersonDef = {
         say: "Shut the door, the wind's off the sea. Ragna; this is the Gull. Ale, fish stew, a bed. The fishermen drink here of an evening, so if you want a quiet corner, come before the boats are in.",
         options: [{ text: "Are you kin to Edwin, the fisherman in the vale?", goto: "edwin" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
       },
+      ...lessons("lessons", [{ if: { skillUnder: ["cooking", 2] }, text: "Ever boiled so much as an egg? No? Go and make something, anything, and then I'll have something to shout about." }, "My mother fed forty boats' crews out of one pot, and I can do it too. You'll learn it my way, loud and fast."], [
+        { skill: "cooking", to: 7, from: 2, ask: "Teach me", price: 30, done: "Fish wants hardly any fire, and meat wants all day. Stretch it with what's growing at the door, and there's always a bowl over for whoever comes in late." },
+      ]),
       hub: {
         say: [{ if: { hour: [18, 23] }, text: "Boats are in. Squeeze in where you can." }, { if: { opinion: 40 }, text: "My favourite stranger. What'll it be?" }, "What'll it be?"],
-        options: [...innOptions(INN), { text: "Any news?", goto: "news" }, { text: "Are you kin to Edwin?", goto: "edwin" }, { text: "Farewell." }],
+        options: [...innOptions(INN), { text: "Any news?", goto: "news" }, { text: "Does any house here stand empty?", if: { owns: ["gull_loft", false] }, goto: "empty" }, { text: "Are you kin to Edwin?", goto: "edwin" }, { text: "Would you teach me to cook?", if: { skillUnder: ["cooking", 7] }, goto: "lessons" }, { text: "Farewell." }],
       },
       ...innNodes(INN),
+      empty: { say: "The net loft, by Hugh's shack. His brother's, that was; the sea had him. Hugh won't say it's for sale, but ask him and he'll name a price.", options: [{ text: "Something else.", goto: "hub" }] },
       edwin: {
         say: "My big brother. He went up the river to his lake forty years ago and said he'd never smell salt again. Silly old goat. His Maud keeps the Arms in Millbrook; my niece. Tell him Ragna says the sea's still here, waiting.",
         options: [{ text: "Something else.", goto: "hub" }],

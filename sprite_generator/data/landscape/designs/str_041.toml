@@ -1,0 +1,31 @@
+# Smith's Furnace: a stone hearth of live coals under a hood and chimney, a leather bellows at its side
+generator = "furnace"
+fade_behind = true
+default_state = "lit"
+outline_depth_m = 0.12
+
+[structure]
+footprint = [2, 3]
+
+[materials]
+stone = "rubble"
+stone_alt = "rubble_alt"
+mortar = "lime_mortar"
+trim = "dressed_stone"
+cave = "cave_dark"
+coal = "soot"
+soot = "soot"
+fire = "fire"
+ember = "ember"
+metal = "iron"
+wood = "door_wood"
+leather = "hide_tan"
+
+[params]
+height = 3.3
+
+[states.lit]
+fire = 1
+
+[states.banked]   # nobody at work: the game swaps it (FIRES in src/game.ts)
+fire = 0

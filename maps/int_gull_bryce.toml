@@ -6,6 +6,7 @@ size = 7
 seed = 6307
 floor = "floorboards"
 walls = "prp_014"
+wall_paint = { wall = "whitewash", frame = "paint_blue" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,46 +15,84 @@ to = "gullhaven"
 place = "gull_bryce"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_208"
+at = [5.3, 1.5]
+yaw = 90
+paint = { cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_189"
+at = [0.56, 4.5]
 yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_184"
+at = [1.5, 5.8]
+yaw = 90
+paint = { wood = "wood_cherry", trim = "paint_blue", cloth = "cloth_woad" }
 
 [[place]]
 id = "bryce_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+asset = "prp_197"
+at = [4.2, 1.11]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "paint_blue", cloth = "cloth_woad" }
 
 [[place]]
 id = "matilda_bed"
-asset = "prp_019"
-at = [1.15, 5.2]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
+asset = "prp_197"
+at = [1, 1.11]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "paint_blue", cloth = "cloth_weld", cloth_alt = "cloth_woad" }
 
 [[place]]                       # the harbour roll
 id = "chest"
-asset = "prp_020"
-at = [5.6, 0.45]
+asset = "prp_198"
+at = [6.1, 0.34]
 yaw = 270
+paint = { wood = "wood_cherry" }
 
 [[place]]
-asset = "prp_022"
-at = [3, 0.3]
+asset = "prp_178"
+at = [5.5, 4.4]
+variant = 1
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_184"
+at = [5.5, 5.19]
 yaw = 90
+paint = { wood = "wood_cherry", trim = "paint_blue", cloth = "cloth_woad" }
 
 [[place]]
-asset = "prp_025"
-at = [2.4, 1.6]
+asset = "prp_184"
+at = [6.29, 4.4]
+yaw = 180
+paint = { wood = "wood_cherry", trim = "paint_blue", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_200"
+at = [2.9, 0.26]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_228"
+at = [0.34, 5.89]
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_214"
+at = [5.7, 0]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_212"
+at = [0, 2.4]
+yaw = 0
+paint = { cloth = "cloth_weld", cloth_alt = "cloth_woad" }
 
 [[view]]
 name = "room"
@@ -61,17 +100,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [0.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
+at = [5.5, 5.19]
 face = "ne"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.4, 1.6]
-face = "se"
+at = [1.5, 5.8]
+face = "ne"
 label = "by the fire"

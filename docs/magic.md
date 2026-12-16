@@ -17,6 +17,7 @@ spells live on `Hero` (`rpg.ts`); casting, bolts and drawing are in `game.ts` (`
 - **ME**: blue bar under HP. Refills fully in 2 minutes out of a fight, 8 in one
   (`ME_REFILL_SECS`), and fully on sleep or after a fall. 20 max at start; spending is practice
   toward more (`meNeed(max)` = 1.5 × max for +1, up to 400).
+- **Party members** cast too, by the same rules ([party.md](party.md)).
 - **Learning**: reading a scroll (`scroll_<spell>` items; click in the bag) writes the spell and
   uses the scroll. A conversation teaches one with the `spell` effect (`spell: "mend"`, checked by
   `npm run maps`). Everyone knows Magic Missile. Every spell has a scroll (`scrolls()` in
@@ -25,7 +26,12 @@ spells live on `Hero` (`rpg.ts`); casting, bolts and drawing are in `game.ts` (`
   Ermengarde, Gisela and Agatha (Healing). Goblin shamans drop low scrolls, the dragon Meteor.
 - **Casting**: from the hotbar; not on horseback. A key casts at the pointer; a click on the square
   holds a targeted spell ready, and each left click casts it until it is put away (its square
-  again, Esc, right click, or opening the book or a conversation). Spot spells fly toward the pointer (at the
+  again, Esc, right click, or opening the book or a conversation). Or **from the hands**: a spell
+  kept in an Equip square and taken up (Q or the hotbar's hand; [player.md](player.md)) is held with
+  empty hands (`Hero.heldSpell`) and cast like a bow shoots (`Game.shooter`): a right click casts it
+  at the pointer as its hotbar key would (held, again as soon as it can), Space the same, a click on a
+  foe walks into the spell's range (`SPELL_REACH` without one) and casts. Same ME, cooldown and
+  practice as any cast. Spot spells fly toward the pointer (at the
   creature under it if any); creature spells take whoever is under or nearest the pointer (foes
   first). Each has a `cooldown`. Spells hurt whom weapons would (`canHit`), via
   `hit(..., { magic: true })` with 8% crits, and train no weapon skill. Bolts fly like arrows,
@@ -100,7 +106,7 @@ yourself or round you.
 
 Numbers are before `spellPower`.
 
-**Effect kinds** (`SpellEffect`; each handled in `castSpell`):
+**Effect kinds** (`SpellEffect`; each handled in `workSpell`):
 - `bolt`: a dart (`count` fanned, `burst` at the end, `hold` roots, `chain` leaps to more foes
   within `CHAIN_REACH`, `pierce` flies through everyone, `inflicts` an ailment).
 - `bind`, `curse`: a creature is held, or harmed and afflicted, without a missile.

@@ -1,0 +1,16 @@
+# Cask Rack: three tapped casks lying in a timber cradle, a jug under the tap.
+generator = "furnishing"
+furniture = "shelf"
+collision_box = [0.9, 1.45]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+clay = "earthenware"
+
+[options]
+kind = "cask_rack"
+
+[params]

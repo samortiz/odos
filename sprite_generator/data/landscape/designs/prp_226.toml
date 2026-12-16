@@ -1,0 +1,15 @@
+# Armour Stand: a breastplate, pauldrons and plumed helm on a wooden stand.
+generator = "furnishing"
+collision_radius = 0.28
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+steel = "steel"
+metal = "iron"
+cloth = "cloth_madder"
+
+[options]
+kind = "armour_stand"
+
+[params]

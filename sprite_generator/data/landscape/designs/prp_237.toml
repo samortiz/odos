@@ -1,0 +1,14 @@
+# Board Wall: one metre of interior wall of plain upright boards between rails.
+generator = "furnishing"
+furniture = "wall"
+collision_box = [1.0, 0.3]
+
+[materials]
+wood = "door_wood"
+wood_alt = "door_wood_alt"
+trim = "timber_frame"
+
+[options]
+kind = "board_wall"
+
+[params]

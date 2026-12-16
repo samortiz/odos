@@ -1,0 +1,22 @@
+# Trestle Table: a long board on two X-shaped trestles with a stretcher, bread and cups or bowls and a candle on it.
+generator = "furnishing"
+furniture = "table"
+collision_box = [1.8, 0.85]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+clay = "earthenware"
+pewter = "pewter"
+candle = "tallow"
+metal = "iron"
+fire = "fire"
+bread = "bread"
+fruit = "paint_red"
+
+[options]
+kind = "trestle_table"
+
+[params]
+set = [0, 1]

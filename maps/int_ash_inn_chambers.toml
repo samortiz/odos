@@ -2,73 +2,180 @@
 # Wenna's beds, and the spare by the window, let by the night (Leofric's `lets`).
 interior = true
 name = "The Chambers over the Ford House"
-size = 9
+size = 14
 seed = 6121
-floor = "floorboards"
+floor = "floorboards_pale"
 walls = "prp_014"
-start = [7.6, 7.5]
+wall_paint = { wall = "limewash_ochre", frame = "wood_walnut" }
+start = [12.6, 5.5]
 
 [[door]]                        # the stair down to the taproom
-at = [9, 7.5]
+at = [14, 5.5]
 to = "int_ash_inn"
 
 [[place]]                       # the stairhead: walk in to go down
 asset = "prp_125"
-at = [7.75, 7.5]
+at = [12.75, 5.5]
 yaw = 0
+paint = { wood = "wood_pine" }
 
 [[place]]
-id = "leofric_bed"
-asset = "prp_019"
-at = [1.15, 7.4]
-yaw = 0
+asset = "prp_207"
+at = [6, 6]
+paint = { cloth = "cloth_moss" }
 
 [[place]]
-id = "edith_bed"
-asset = "prp_019"
-at = [1.15, 5.8]
-yaw = 0
+asset = "prp_207"
+at = [1.5, 4.6]
+paint = { cloth = "cloth_weld", cloth_alt = "cloth_moss" }
 
 [[place]]
-id = "wenna_bed"
-asset = "prp_019"
-at = [1.15, 4.2]
-yaw = 0
-
-[[place]]                       # the spare by the window: Leofric lets it by the night
-id = "spare_bed"
-asset = "prp_019"
-at = [5.6, 1]
+id = "guest_bed_c"
+asset = "prp_195"
+at = [4.2, 1.03]
 yaw = 270
-
-[[place]]
-id = "chest"
-asset = "prp_020"
-at = [3.6, 0.45]
-yaw = 270
-
-[[place]]
-asset = "prp_025"
-at = [4, 6.4]
-
-[[view]]
-name = "room"
-at = [4.5, 4.5]
-
-[[place]]                       # Hick the tinker's, on his nights in Ashford
-id = "hick_bed"
-asset = "prp_019"
-at = [1.15, 2.6]
-yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_moss", cloth_alt = "cloth_weld" }
 
 [[place]]                       # Wenlock the palmer's
 id = "wenlock_bed"
 asset = "prp_019"
-at = [1.15, 1.0]
+at = [1.1, 6.5]
 yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld" }
+
+[[place]]
+id = "edith_bed"
+asset = "prp_197"
+at = [9.8, 1.11]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green", cloth = "cloth_moss" }
+
+[[place]]
+id = "spare_bed"
+asset = "prp_019"
+at = [1.1, 8.1]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld" }
+
+[[place]]
+id = "leofric_bed"
+asset = "prp_197"
+at = [1.11, 9.8]
+yaw = 0
+paint = { wood = "wood_pine", trim = "paint_green", cloth = "cloth_moss" }
+
+[[place]]
+id = "guest_bed_b"
+asset = "prp_195"
+at = [1.03, 1.9]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
+
+[[place]]
+id = "wenna_bed"
+asset = "prp_197"
+at = [6.8, 1.11]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green", cloth = "cloth_moss" }
+
+[[place]]                       # Hick the tinker's, on his nights in Ashford
+id = "hick_bed"
+asset = "prp_019"
+at = [1.1, 3.6]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld" }
 
 [[place]]                       # Dudda the wool-carter's, on his nights in Ashford
 id = "dudda_bed"
 asset = "prp_019"
-at = [7.2, 1.0]
+at = [1.1, 11.3]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_moss" }
+
+[[place]]                       # kept for visitors, people for hire (INNS in src/data/hirelings.ts)
+id = "guest_bed_a"
+asset = "prp_195"
+at = [1.03, 0.6]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
+
+[[place]]
+id = "guest_bed_d"
+asset = "prp_195"
+at = [1.03, 12.8]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
+
+[[place]]
+id = "guest_bed_e"
+asset = "prp_195"
+at = [12.9, 1.03]
 yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
+
+[[place]]
+id = "chest"
+asset = "prp_199"
+at = [5.3, 0.36]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[place]]
+asset = "prp_178"
+at = [7.3, 7.8]
+variant = 1
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_025"
+at = [7.3, 7.01]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [8.09, 7.8]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 5]
+yaw = 0
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[place]]
+asset = "prp_222"
+at = [13.46, 13.43]
+
+[[place]]
+asset = "prp_217"
+at = [13.7, 8.77]
+
+[[place]]
+asset = "prp_217"
+at = [3.56, 13.7]
+
+[[place]]
+asset = "prp_224"
+at = [11.57, 0.36]
+
+[[place]]
+asset = "prp_214"
+at = [0, 2.1]
+yaw = 0
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[place]]
+asset = "prp_214"
+at = [1.8, 0]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 7.7]
+yaw = 0
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[view]]
+name = "room"
+at = [7, 7]

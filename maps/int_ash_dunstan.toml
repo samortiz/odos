@@ -1,11 +1,12 @@
 # Dunstan's cottage on the lake road, Ashford (place ash_dunstan): an old soldier's single
-# bed, his sword over the hearth, and a chest he never opens.
+# bed, his sword on the wall, and a chest he never opens.
 interior = true
 name = "Dunstan's Cottage"
 size = 7
 seed = 6117
-floor = "floorboards"
+floor = "floorboards_walnut"
 walls = "prp_014"
+wall_paint = { frame = "wood_walnut" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,40 +15,74 @@ to = "ashford"
 place = "ash_dunstan"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_208"
+at = [3.5, 3.5]
+yaw = 90
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_189"
+at = [0.56, 5.8]
 yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_184"
+at = [1.4, 4.5]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_red" }
 
 [[place]]
 id = "dunstan_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
+asset = "prp_197"
+at = [3.7, 1.11]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_red", cloth_alt = "cloth_slate" }
 
 [[place]]                       # the chest he never opens
 id = "chest"
 asset = "prp_020"
-at = [5.6, 0.45]
+at = [4.7, 0.51]
 yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_025"
-at = [2.4, 1.6]
+asset = "prp_178"
+at = [6.4, 5.7]
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_155"
-at = [0.25, 5.8]
+asset = "prp_183"
+at = [5.61, 5.7]
 yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_226"
+at = [0.34, 0.4]
+yaw = 0
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 2.9]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_red" }
+
+[[place]]
+asset = "prp_023"
+at = [5.84, 0.4]
+
+[[place]]
+asset = "prp_212"
+at = [4.4, 0]
+yaw = 270
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_214"
+at = [5.8, 0]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_red" }
 
 [[view]]
 name = "room"
@@ -55,17 +90,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [5.5, 2.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [5.61, 5.7]
+face = "se"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.4, 1.6]
+at = [1.4, 4.5]
 face = "se"
 label = "by his fire"

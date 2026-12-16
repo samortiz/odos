@@ -1,0 +1,14 @@
+# Woven Rug: a woven carpet with a border, a row of diamonds and fringed ends.
+generator = "furnishing"
+decor = true
+outline_depth_m = 0.1
+
+[materials]
+cloth = "cloth_madder"
+cloth_alt = "cloth_weld"
+linen = "linen"
+
+[options]
+kind = "woven_rug"
+
+[params]

@@ -1,0 +1,16 @@
+# Loom: an upright loom with a striped cloth half woven on it.
+generator = "furnishing"
+collision_box = [0.7, 1.6]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+cloth = "cloth_madder"
+cloth_alt = "cloth_weld"
+linen = "linen"
+
+[options]
+kind = "loom"
+
+[params]

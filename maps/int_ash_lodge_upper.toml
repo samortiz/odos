@@ -1,0 +1,101 @@
+# Over the masons' lodge (up the stair from int_ash_lodge): the crew's five cots and the master's bed.
+interior = true
+name = "Upstairs at the Masons' Lodge"
+size = 8
+seed = 9104
+floor = "floorboards_pale"
+walls = "prp_014"
+wall_paint = { wall = "limewash_cream", frame = "wood_pine" }
+start = [6.4, 5.4]
+
+[[door]]                        # the stair down to the hall
+at = [8, 5.4]
+to = "int_ash_lodge"
+
+[[place]]                       # the stairhead: its open end toward the room; walk in to go down
+asset = "prp_125"
+at = [6.75, 5.4]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_197"
+at = [1.11, 6.6]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood", cloth = "cloth_russet" }
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 1.0]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_russet", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [2.9, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [4.3, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_russet", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_4"
+asset = "prp_195"
+at = [5.7, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_5"
+asset = "prp_195"
+at = [7.1, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_russet", cloth_alt = "linen" }
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 3.2]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_178"
+at = [4.0, 4.4]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [4.75, 4.4]
+
+[[place]]
+asset = "prp_186"
+at = [3.3, 4.5]
+
+[[place]]
+asset = "prp_207"
+at = [3.6, 6.4]
+paint = { cloth = "cloth_russet", cloth_alt = "cloth_weld" }
+
+[[place]]
+asset = "prp_214"
+at = [3.6, 0]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_red" }
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "bunks"
+at = [4.3, 2.7]
+label = "among the cots"

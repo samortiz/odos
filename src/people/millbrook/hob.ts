@@ -57,12 +57,12 @@ export const hob: PersonDef = {
         options: [
           { text: "Teach me to ride.", if: { knows: ["riding", false], at: "paddock" }, goto: "offer" },
           { text: "Any advice?", if: { knows: ["riding", true] }, goto: "tips" },
-          { text: "Does Tom come here a lot?", if: { met: true }, once: true, goto: "tom" },
+          { text: "Does Tom come here a lot?", if: { met: true, alive: "tom" }, once: true, goto: "tom" },
           { text: "Farewell." },
         ],
       },
       tom: {
-        say: "Every morning, near enough, leaning on that fence. He'd give his teeth to keep horses. Maud wants him in the Arms, pulling ale. Don't tell her he's here; she thinks he's fetching the barley.",
+        say: [{ if: { hired: "tom" }, text: "Every morning, it was. Leaning on that fence. Now he's at yours, and the grey looks for him. She won't say so. I'm not going to tell him, either; he'd be back here like a shot, and Maud'd skin me." }, "Every morning, near enough, leaning on that fence. He'd give his teeth to keep horses. Maud wants him in the Arms, pulling ale. Don't tell her he's here; she thinks he's fetching the barley."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
       offer: {

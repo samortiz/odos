@@ -1,0 +1,14 @@
+# Ladder-Back Chair: a plain chair with three back slats and a rush seat.
+generator = "furnishing"
+furniture = "chair"
+collision_radius = 0.24
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+rush = "wicker"
+
+[options]
+kind = "ladder_chair"
+
+[params]

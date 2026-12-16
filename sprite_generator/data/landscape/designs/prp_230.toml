@@ -1,0 +1,16 @@
+# Bow Rack: a bowyer's rack of strung bows and rough staves with a tub of arrows.
+generator = "furnishing"
+collision_box = [0.4, 1.5]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+stave = "cut_wood"
+string = "linen"
+fletch = "awning_cream"
+
+[options]
+kind = "bow_rack"
+
+[params]

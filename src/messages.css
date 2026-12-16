@@ -1,0 +1,16 @@
+/* The book's Messages page (messages.ts). */
+#messages { display: flex; flex-direction: column; min-height: 0; }
+#messages input {
+  flex: 0 0 auto; align-self: flex-start; width: 240px; box-sizing: border-box; margin-bottom: 8px; padding: 4px 8px;
+  font: inherit; color: var(--ink); background: #120e0a; border: 1px solid var(--line); border-radius: 4px;
+}
+#messages input:focus { outline: none; border-color: var(--gold); }
+#messages .list {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 2px 12px 8px; background: #120e0a80; border: 1px solid var(--line); border-radius: 4px;
+  font-size: 14px; scrollbar-width: thin; scrollbar-color: #5f4029 transparent;
+}
+#messages h4 { margin: 12px 0 3px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.05em; font-size: 16px; color: var(--gold); }
+#messages .list > div { display: flex; align-items: baseline; gap: 10px; padding: 2px 0; }
+#messages time { flex: 0 0 46px; font: 12px monospace; color: var(--dim); }
+#messages .big span { font-size: 15px; }
+#messages small, #messages p { color: var(--dim); }

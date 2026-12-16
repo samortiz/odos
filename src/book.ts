@@ -1,29 +1,31 @@
 // The book: one window over the game for everything that is not play, with a tab for each
-// part: Person, Quests, Cooking, Party, Almanac and Map. Only one is shown at a time, and the game
+// part: Person, Quests, Cooking, Party, Almanac, Messages and Map. Only one is shown at a time, and the game
 // is paused while the book is open. Person and Cooking have sub-tabs of their own, in a row under
 // the tabs (BOOK_SUBTABS): Person's Bag, Skills and Spells; Cooking's Pot and the food tabs. Each
 // page belongs to its own module (the map is drawn by the game, the almanac serves the Almanac,
 // Quests, and the Person and Cooking sub-tabs but the Bag and the Pot; the panel both Bag and
-// Party, cooking.ts the Pot); the book only holds them, switches between them, and marks the
+// Party, cooking.ts the Pot, messages.ts the Messages); the book only holds them, switches between them, and marks the
 // tabs that have news.
 //
-// Keys open a tab (E: Person's Bag, M: Map; the others have none); the key of the open tab
+// Keys open a tab (E: Person's Bag, L: Messages, M: Map; the others have none); the key of the open tab
 // closes the book, another tab's key turns to it, Esc closes it. For the mouse, a strip
 // of icons in the bottom right corner of the screen opens the same tabs, each with its key and a
 // badge when something there needs the player.
 
 import "./book.css";
 import { iconSvg } from "./icons";
+import { mapControls } from "./islandmap";
 
-export type BookTab = "map" | "almanac" | "person" | "quests" | "party" | "cooking";
+export type BookTab = "map" | "almanac" | "person" | "quests" | "party" | "cooking" | "messages";
 
 /** The tabs in their order, with the keys that open them (the first is shown on the tab). */
 export const BOOK_TABS: { id: BookTab; name: string; keys: string[]; hint: string }[] = [
   { id: "person", name: "Person", keys: ["KeyE"], hint: "Your gear, bag and purse, your skills and your spells" },
   { id: "quests", name: "Quests", keys: [], hint: "What you have taken on, and where it leads" },
   { id: "cooking", name: "Cooking", keys: [], hint: "Cook and brew from what you carry; what you know of food, potions and recipes" },
-  { id: "party", name: "Party", keys: [], hint: "Who travels with you, and what they want" },
+  { id: "party", name: "Party", keys: [], hint: "Who travels with you, and what they are owed" },
   { id: "almanac", name: "Almanac", keys: [], hint: "People, wildlife, plants, items and gear: all you have found out" },
+  { id: "messages", name: "Messages", keys: ["KeyL"], hint: "Every message that has shown over your head, to read again" },
   { id: "map", name: "Map", keys: ["KeyM"], hint: "The island: where you are, where your quests lead; click a place to travel" },
 ];
 
@@ -47,6 +49,7 @@ const ICONS: Record<BookTab, string> = {
   quests: iconSvg("scroll", "#e8dcb4"),
   party: `<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="3.2" fill="#cdb98e"/><path d="M2.5 20c0-4.5 2.7-7.5 6-7.5s6 3 6 7.5z" fill="#7a5a38"/><circle cx="16" cy="8.5" r="2.8" fill="#b8a478"/><path d="M12.8 20c.3-3.6 1.4-6.4 3.2-6.4 3 0 5.5 2.6 5.5 6.4z" fill="#5a6a48"/></svg>`,
   cooking: iconSvg("pot", "#cfc6b0"),
+  messages: iconSvg("letter", "#e8dcb4"),
 };
 
 /** What the book needs from the game. */
@@ -100,7 +103,7 @@ export class Book {
       <div class="bpages">
         <div class="bpage mappage" data-page="map"><div class="mapbox"><canvas></canvas>
           <span class="mapzoom"><a data-mapzoom="in" title="Zoom in (wheel)">+</a><a data-mapzoom="out" title="Zoom out (wheel)">−</a></span></div>
-          <div class="maphint">Click a place to travel there · wheel or + / − to zoom, drag to look about · gold flags: where your quests lead · indoors, you are marked at the way out</div></div>
+          <div class="maphint">Click a place to travel there · wheel or + / − to zoom, drag to look about · gold flags: where your quests lead · blue badges: your people at work · indoors, you are marked at the way out</div></div>
       </div>`;
     const body = root.querySelector<HTMLElement>(".bpages")!;
     this.mapCanvas = root.querySelector<HTMLCanvasElement>(".mappage canvas")!;
@@ -137,38 +140,12 @@ export class Book {
       const el = (e.target as HTMLElement).closest<HTMLElement>("[data-btab]");
       if (el) this.host.choose(el.dataset.btab as BookTab);
     });
-    const c = this.mapCanvas;
-    // Dragged: the map moves under the pointer, and the click that ends the drag goes nowhere.
-    let drag: { x: number; y: number; moved: boolean } | null = null;
-    let dragged = false;
-    c.addEventListener("mousedown", (e) => {
-      dragged = false;
-      if (e.button === 0) drag = { x: e.clientX, y: e.clientY, moved: false };
+    mapControls(this.mapCanvas, {
+      pan: (dx, dy) => this.host.mapPan(dx, dy),
+      zoom: (by, at) => this.host.mapZoom(by, at),
+      click: (x, y) => this.host.mapClick(x, y),
+      hover: (at) => (this.mapMouse = at),
     });
-    window.addEventListener("mousemove", (e) => {
-      if (!drag || !(e.buttons & 1)) return;
-      const dx = e.clientX - drag.x;
-      const dy = e.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-      drag.moved = true;
-      drag.x = e.clientX;
-      drag.y = e.clientY;
-      this.host.mapPan(dx, dy);
-    });
-    window.addEventListener("mouseup", () => {
-      dragged = !!drag?.moved;
-      drag = null;
-    });
-    c.addEventListener("mousemove", (e) => (this.mapMouse = drag?.moved ? null : { x: e.offsetX, y: e.offsetY }));
-    c.addEventListener("mouseleave", () => (this.mapMouse = null));
-    c.addEventListener("click", (e) => {
-      if (!dragged) this.host.mapClick(e.offsetX, e.offsetY);
-      dragged = false;
-    });
-    c.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      this.host.mapZoom(e.deltaY < 0 ? 1.25 : 1 / 1.25, { x: e.offsetX, y: e.offsetY });
-    }, { passive: false });
     this.pages.map!.querySelector(".mapzoom")!.addEventListener("click", (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>("[data-mapzoom]");
       if (el) this.host.mapZoom(el.dataset.mapzoom === "in" ? 1.5 : 1 / 1.5, null);

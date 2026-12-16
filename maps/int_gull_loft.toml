@@ -1,0 +1,159 @@
+# The net loft by Hugh's shack (place gull_loft): one of the buildings the player can buy (BUILDINGS in
+# src/data/company.ts), locked until then. Hugh's brother's crew mended their nets and slept here: three
+# cots and a bed, a desk he never wrote at, and the floor still black with tar.
+interior = true
+name = "The Net Loft"
+size = 7
+seed = 9101
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_grey", wood_alt = "wood_grey" }
+start = [5.6, 3.5]
+
+[[door]]
+at = [7, 3.5]
+to = "gullhaven"
+place = "gull_loft"
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_197"
+at = [1.11, 1.0]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood", cloth = "cloth_slate", linen = "linen" }
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [3.0, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [4.5, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [6.0, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [0.51, 2.2]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_192"
+at = [0.66, 3.45]
+yaw = 0
+paint = { stone = "slate_stone" }
+
+[[place]]
+id = "company_desk"
+asset = "prp_180"
+at = [0.39, 5.2]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [1.15, 5.2]
+yaw = 180
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_177"
+at = [4.3, 5.1]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_186"
+at = [3.8, 5.8]
+
+[[place]]
+asset = "prp_186"
+at = [4.9, 5.85]
+
+[[place]]
+asset = "prp_186"
+at = [4.3, 4.4]
+
+[[place]]
+asset = "prp_178"
+at = [6.3, 6.3]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_023"
+at = [4.2, 6.65]
+
+[[place]]
+asset = "prp_024"
+at = [6.4, 5.2]
+
+[[place]]
+asset = "prp_224"
+at = [3.4, 6.6]
+
+[[place]]
+asset = "prp_216"
+at = [3.75, 0]
+yaw = 270
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_214"
+at = [5.25, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "paint_blue" }
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "desk"
+at = [1.15, 5.2]
+face = "nw"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [1.9, 3.45]
+face = "nw"
+label = "by the fire"
+
+[[spot]]
+name = "bunks"
+at = [4.5, 2.7]
+label = "among the cots"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [3.8, 5.8]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [4.9, 5.85]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [4.3, 4.4]
+face = "sw"
+label = "at the table"

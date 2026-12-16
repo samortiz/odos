@@ -4,7 +4,7 @@
 import { DISHES } from "../data/dishes";
 import { ITEMS } from "../rpg";
 import { FISH } from "../data/fish";
-import type { ShopDef } from "../shop";
+import type { ShopDef } from "../market";
 import type { SkillId, Tool } from "../rpg";
 import type { Cond, Line, Option, TalkNode } from "../talk";
 

@@ -4,8 +4,9 @@ interior = true
 name = "Merewyn's Cottage"
 size = 7
 seed = 6513
-floor = "floorboards"
+floor = "flagstones"
 walls = "prp_014"
+wall_paint = { wall = "whitewash", frame = "paint_blue" }
 start = [5.6, 3.5]
 
 [[door]]
@@ -14,45 +15,64 @@ to = "hillcrest"
 place = "hill_dairy"
 
 [[place]]
-asset = "prp_021"
-at = [1.9, 0.85]
-yaw = 270
+asset = "prp_189"
+at = [0.56, 4.9]
+yaw = 0
+paint = { wood = "wood_limed" }
 
 [[place]]
 id = "merewyn_bed"
 asset = "prp_019"
-at = [3.6, 1.15]
+at = [4.8, 1.1]
 yaw = 270
+paint = { wood = "wood_limed", cloth = "linen" }
 
 [[place]]
 id = "lucy_bed"
-asset = "prp_019"
-at = [5.2, 1.15]
+asset = "prp_195"
+at = [1.6, 1.03]
 yaw = 270
+paint = { wood = "wood_limed", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
-asset = "prp_017"
-at = [2.6, 4.6]
-yaw = 90
+asset = "prp_178"
+at = [4.7, 6]
+variant = 2
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[place]]
-asset = "prp_018"
-at = [3.5, 4.6]
-yaw = 90
+asset = "prp_186"
+at = [3.91, 6]
 
 [[place]]
-asset = "prp_022"
-at = [0.3, 3]
-yaw = 0
+asset = "prp_186"
+at = [5.49, 6]
 
 [[place]]
-asset = "prp_022"
-at = [0.3, 5]
-yaw = 0
+asset = "prp_225"
+at = [6.57, 0.36]
+paint = { wood = "wood_limed" }
 
-[[place]]                       # the churn
+[[place]]
+asset = "prp_203"
+at = [3.1, 0.27]
+yaw = 270
+paint = { wood = "wood_limed" }
+
+[[place]]
+asset = "prp_222"
+at = [0.64, 6.46]
+
+[[place]]
 asset = "prp_023"
-at = [0.6, 6.3]
+at = [0.4, 1.68]
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [0, 2.6]
+yaw = 0
+paint = { wood = "wood_limed", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -60,11 +80,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.6, 4.2]
+at = [4.5, 4.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.5, 4.2]
+at = [5.49, 6]
 face = "nw"
 label = "at the table"

@@ -32,7 +32,7 @@
   display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 18px;
   scrollbar-width: thin; scrollbar-color: #5f4029 transparent;
 }
-#panel .dim, #tip .dim { color: var(--dim); }
+#panel .dim, .itemtip .dim { color: var(--dim); }
 
 /* Gear: slots either side of the portrait. */
 #panel .gear { display: flex; justify-content: space-between; align-items: center; }
@@ -114,7 +114,7 @@
 #panel .chest .close { cursor: pointer; color: var(--dim); padding: 0 4px; }
 #panel .chest .close:hover { color: var(--ink); }
 #panel .chest .grid { display: grid; grid-template-columns: repeat(6, 38px); gap: 4px; justify-content: start; }
-#panel .chest:not(.kit) .grid { grid-template-columns: repeat(9, 38px); }  /* CHEST_SIZE, nine rows of nine */
+#panel .chest:not(.kit) .grid { grid-template-columns: repeat(9, 38px); max-height: calc(9 * 42px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }  /* CHEST_SIZE, nine rows of nine; a building's store scrolls past them */
 #panel .chest .sq { width: 38px; height: 38px; }
 #panel .chest .sq svg { width: 28px; height: 28px; }
 
@@ -142,13 +142,13 @@
 #panel .ready h4 { margin: 0; min-width: 46px; font-weight: normal; font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold); font-size: 13px; }
 #panel .readygrid { display: flex; gap: 4px; }
 /* Tooltip. */
-#tip {
+.itemtip {
   display: none; position: fixed; z-index: 20; max-width: 230px; pointer-events: none;
   padding: 8px 10px; background: #1a140eee; border: 1px solid #7a5a38; border-radius: 4px;
   box-shadow: 0 4px 12px #000a;
   color: #f3ead0; font: 12px/1.4 "Palatino Linotype", Palatino, Georgia, serif;
 }
-#tip b { color: #ecd27a; font-size: 14px; }
+.itemtip b { color: #ecd27a; font-size: 14px; }
 /* An item's right-click menu. */
 #itemmenu {
   display: none; position: fixed; z-index: 20; min-width: 150px; padding: 4px 0; user-select: none;
@@ -159,12 +159,12 @@
 #itemmenu a { display: block; padding: 3px 12px; cursor: pointer; }
 #itemmenu a:hover { background: #3a2c1e; color: #ecd27a; }
 #itemmenu a.apart { margin-top: 4px; padding-top: 5px; border-top: 1px solid #4a3a28; }
-#tip p { margin: 6px 0; font-style: italic; color: #d8cdb2; }
-#tip .good { color: #8fdc78; }
-#tip .magic { color: #c4a8ff; }
-#tip .bad { color: #ff7a64; }
-#tip .attrs { color: #c8b898; }
-#tip .hint2 { margin-top: 4px; color: #6e5a49; font-size: 11px; }
+.itemtip p { margin: 6px 0; font-style: italic; color: #d8cdb2; }
+.itemtip .good { color: #8fdc78; }
+.itemtip .magic { color: #c4a8ff; }
+.itemtip .bad { color: #ff7a64; }
+.itemtip .attrs { color: #c8b898; }
+.itemtip .hint2 { margin-top: 4px; color: #6e5a49; font-size: 11px; }
 
 /* A narrow book: the sheet and the bag side by side, what is open beside them below. */
 @media (max-width: 900px) {
@@ -175,8 +175,15 @@
   #panel .bagview.wide .bagtabs, #panel .bagview.wide .bagcol .khint { max-width: 264px; }
 }
 
-/* The party page: a card per member, with their health, mood, terms and requests. */
+/* The party page: a card per member, with their health, mood, terms and wages owed. */
 #panel .party .empty { font-size: 13px; margin: 10px 0; grid-column: 1 / -1; }
+#panel .auto { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 7px; margin: 6px 0 2px; font-size: 13px; cursor: pointer; }
+#panel .auto .box {
+  width: 15px; height: 15px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: var(--sq); border: 1px solid #7a5a38; border-radius: 3px; color: var(--gold); font: bold 12px sans-serif;
+}
+#panel .auto:hover { color: var(--gold); }
+#panel .auto:hover .box { border-color: var(--gold); }
 #panel .member { padding: 8px 0 10px; border-bottom: 1px solid #2c2219; }
 #panel .member .row { display: flex; align-items: baseline; gap: 6px; }
 #panel .member .row b { font-weight: normal; color: var(--gold); font-size: 15px; font-variant: small-caps; letter-spacing: 0.04em; }
@@ -192,6 +199,7 @@
 #panel .req small { color: var(--dim); }
 #panel .req.late { border-color: #8a3a2c; }
 #panel .req.late small { color: #e0846f; }
+#panel .req.auto-wide { grid-column: 1 / -1; justify-self: start; }
 #panel .req.confirm { border-color: #7a5a38; }
 #panel .btns { display: flex; gap: 6px; margin-top: 6px; }
 #panel .btn {
@@ -202,12 +210,10 @@
 #panel .btn.off { opacity: 0.4; cursor: default; }
 #panel .btn.off:hover { border-color: #7a5a38; color: var(--ink); }
 
-/* A member's open kit, beside the bag. */
-#panel .kit .kstats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--dim); margin-bottom: 6px; }
-#panel .kit .kstats em { font: bold 12px monospace; font-style: normal; color: var(--ink); }
-#panel .kit .kstats .mood { margin-left: auto; }
-#panel .kit .grid.kslots { grid-template-columns: repeat(5, 38px); justify-content: start; gap: 3px 6px; margin-bottom: 6px; }
-#panel .kit .khint { font-size: 11px; margin: 6px 0 0; }
+/* Someone's open kit (kitsheet.css), beside the bag. */
+#panel .kit .chest-head .mood { margin-left: auto; margin-right: 8px; font-size: 12px; }
+#panel .chest.kit { width: fit-content; }
+#panel .kit .khint { font-size: 11px; margin: 8px 0 0; max-width: 262px; }
 
 /* Magic: the ME bar under HP, and the spell book (the Spells tab). */
 #panel .bar.me { height: 12px; background: #0f1430; }

@@ -2,15 +2,22 @@
 // count 1); townsfolk spawned without one get a nameless kind's conversation (townsfolk.ts),
 // remembered by map, spawn and place in the group.
 
+import { SPELLS } from "../data/spells";
+import { train, workerDef } from "../hiring";
+import { ARMED } from "../data/company";
+import { cannotCast } from "../magic";
 import { type SheetKey } from "../defs";
 import { DEFS } from "../data/creatures";
 import { DEFAULT_TASTE, giftMatchKnown, reaction } from "../gifts";
 import { QUESTS } from "../data/quests";
-import { ITEMS } from "../rpg";
-import { noteWares } from "../shop";
+import { Hero, ITEMS } from "../rpg";
+import { noteWares } from "../market";
 import { type PersonDef, checkConversation } from "../talk";
-import { stopsOf } from "../schedule";
+import { type Stop, stopsOf } from "../schedule";
+import { type Stranger, checkStrangers, sampleStrangers, strangerDef, strangerOf, strangersNow } from "../strangers";
+import { dayGiven } from "../company/days";
 import { townsfolk } from "./townsfolk";
+import { offerWork } from "./work";
 // Millbrook (src/people/millbrook/): the village, its lake and the Pines beyond.
 import { ailith } from "./millbrook/ailith";
 import { aldous } from "./millbrook/aldous";
@@ -203,15 +210,45 @@ const TOWNSFOLK: Record<string, Record<string, PersonDef>> = {
 /** Those in the country between, each on their own (a farm, a clearing, a barrow on the road). */
 const COUNTRYFOLK: Record<string, PersonDef> = { aediva, cuthwin, cynric, dudda, hick, huna, leofrun, tibbe, wenlock, wigmund, wynflaed };
 
-export const PEOPLE: Record<string, PersonDef> = { ...Object.assign({}, ...Object.values(TOWNSFOLK)), ...COUNTRYFOLK };
+export const PEOPLE: Record<string, PersonDef> = offerWork({ ...Object.assign({}, ...Object.values(TOWNSFOLK)), ...COUNTRYFOLK });
 
 for (const [town, folk] of Object.entries(TOWNSFOLK)) noteWares(town, Object.values(folk).flatMap((p) => (p.shop ? [p.shop] : [])));
 for (const [id, p] of Object.entries(COUNTRYFOLK)) if (p.shop) noteWares(id, [p.shop]);
 
+const working = new Map<string, { def: PersonDef; day: Stop[] | null; as: PersonDef }>();
+
+/** Someone with the day the player's company gives them (company/days.ts) in place of their own, if they
+ *  work for it; and a townsperson who does (`work`), with a kit of their own and the sheet that shows what
+ *  they hold (ARMED). This is the one place that settles whose day it is. */
+function withDay(id: string, def: PersonDef): PersonDef {
+  const day = def && dayGiven(id);
+  if (day === undefined) return def;
+  let w = working.get(id);
+  if (!w || w.def !== def || w.day !== day) {
+    const is = <T>(value: T) => ({ value, enumerable: true });
+    const looks = def.looks && { ...def.looks, kind: ARMED[def.looks.kind as SheetKey] ?? def.looks.kind };
+    w = { def, day, as: Object.create(def, { day: is(day ?? undefined), round: is(undefined), ...(def.work ? { companion: is(workerDef(def, true)), looks: is(looks) } : {}) }) as PersonDef };
+    working.set(id, w);
+  }
+  return w.as;
+}
+
+/** A person by id: one of PEOPLE, or someone made up (strangers.ts), with the day they keep now
+ *  (PEOPLE has only the one in their file). As with PEOPLE[id], there is nobody for an id that is
+ *  no one's. */
+export function personOf(id: string): PersonDef {
+  return withDay(id, PEOPLE[id] ?? (strangerOf(id) as PersonDef));
+}
+
+/** Everyone there is: PEOPLE, and those made up who are about. For what goes by people's days. */
+export function folk(): [string, PersonDef][] {
+  return [...Object.entries(PEOPLE), ...strangersNow()].map(([id, def]) => [id, withDay(id, def)]);
+}
+
 /** Who an NPC is to talk to: a named person, or a nameless townsperson of its kind (by a
  *  stable key), or null for those who do not talk (animals, monsters). */
 export function personFor(kind: SheetKey, key: string, person?: string): { id: string; def: PersonDef } | null {
-  if (person && PEOPLE[person]) return { id: person, def: PEOPLE[person] };
+  if (person && personOf(person)) return { id: person, def: personOf(person) };
   const def = townsfolk(kind, key);
   return def ? { id: key, def } : null;
 }
@@ -231,10 +268,15 @@ export function checkPeople(): string[] {
       seen.set(look, id);
     }
   }
-  for (const [id, p] of Object.entries(PEOPLE)) {
+  // People for hire are made up as they are needed: some of every sort are checked with the rest.
+  let seed = 1;
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const made = sampleStrangers(rng).map((s: Stranger, i): [string, PersonDef] => [`hired_${s.calling}_${s.rank}_${i}`, strangerDef(s)]);
+  errs.push(...checkStrangers(PEOPLE));
+  for (const [id, p] of [...Object.entries(PEOPLE), ...made]) {
     // What their day has them doing, for `at` conditions (doingAt in schedule.ts).
     const doings = stopsOf(p).map((s) => s.doing ?? (s.sleep ? "asleep" : s.at.slice(s.at.indexOf("/") + 1)));
-    errs.push(...checkConversation(id, p.talk, kinds, doings));
+    errs.push(...checkConversation(id, p.talk, kinds, doings, Object.keys(PEOPLE)));
     if (p.day && !p.looks) errs.push(`${id}: has a day but no looks`);
     if (p.looks && !kinds.includes(p.looks.kind)) errs.push(`${id}: looks of unknown kind ${p.looks.kind}`);
     // Letting a bed needs a bed to let.
@@ -273,16 +315,38 @@ export function checkPeople(): string[] {
     for (const t of p.ties ?? []) if (/^[a-z_]+$/.test(t.who) && !PEOPLE[t.who]) errs.push(`${id} ties: unknown person ${t.who}`);
     // Only someone with a companion definition can join the party; their kit must be real.
     const joins = Object.values(p.talk.nodes).some((n) => n.do?.join || n.options?.some((o) => o.do?.join));
+    const works = Object.values(p.talk.nodes).some((n) => n.options?.some((o) => o.do?.employ));
+    if (works && !workerDef(p, true)?.paid) errs.push(`${id}: comes to work for the player, but is not for hire (a paid companion definition)`);
     if (joins && !p.companion) errs.push(`${id}: joins the party but has no companion definition`);
     const c = p.companion;
-    for (const item of [...Object.values(c?.worn ?? {}), ...(c?.bag ?? []).map(([i]) => i)]) {
-      if (!ITEMS[item]) errs.push(`${id} companion: unknown item ${item}`);
-    }
-    // Someone paid has a `dues` node: where they start the talk when owed and unhappy.
-    if ((c?.wage || c?.share) && !p.talk.nodes.dues) errs.push(`${id} companion: paid, but no "dues" node to ask for their money`);
     for (const [slot, item] of Object.entries(c?.worn ?? {})) {
-      if (ITEMS[item] && ITEMS[item].slot !== slot) errs.push(`${id} companion: ${item} is not worn in ${slot}`);
+      if (!ITEMS[item]) errs.push(`${id} companion: unknown item ${item}`);
+      else if (ITEMS[item].slot !== slot) errs.push(`${id} companion: ${item} is not worn in ${slot}`);
     }
+    // What they cast, they can cast, as they are when first met.
+    if (c) {
+      const kit = new Hero();
+      kit.worn = { ...c.worn };
+      train(kit, c);
+      for (const spell of c.spells ?? []) {
+        const why = cannotCast(kit, spell, true);
+        if (why) errs.push(`${id} companion: cannot cast what they know: ${why}`);
+        if (SPELLS[spell].cost > kit.maxMe) errs.push(`${id} companion: not enough ME ever to cast ${spell}`);
+      }
+    }
+    // Someone paid has a death-fee: it has somebody to go to, whose conversation can take it.
+    if (c?.paid && !c.kin && !c.inn) errs.push(`${id} companion: paid, but no kin or inn for their wergild to go to`);
+    for (const to of c?.paid ? [c.kin, c.inn] : []) {
+      if (!to) continue;
+      if (!PEOPLE[to]) errs.push(`${id} companion: unknown person ${to}`);
+      else if (!Object.values(PEOPLE[to].talk.nodes).some((n) => n.options?.some((o) => o.do?.wergild))) errs.push(`${to}: ${id}'s wergild is paid to them, but no answer pays it (the wergild effect)`);
+    }
+    for (const who of [p.work?.kin, ...Object.keys(p.work?.mourned ?? {}), ...Object.keys(c?.mourned ?? {})]) if (who && !PEOPLE[who]) errs.push(`${id} work: missed by unknown person ${who}`);
+    if (p.work && !p.work.child && !Object.values(PEOPLE[p.work.kin].talk.nodes).some((n) => n.options?.some((o) => o.do?.wergild))) errs.push(`${id} work: no answer of ${p.work.kin} pays the wergild`);
+    if (p.work && !p.work.child && !p.companion && !ARMED[p.looks?.kind as SheetKey]) errs.push(`${id} work: no sheet to work in (ARMED) for ${p.looks?.kind}`);
+    for (const who of Object.keys(c?.mourned ?? {})) if (!PEOPLE[who]) errs.push(`${id} companion: mourned by unknown person ${who}`);
+    // Someone paid has a `dues` node: where they start the talk to ask for their pay.
+    if (c?.paid && !p.talk.nodes.dues) errs.push(`${id} companion: paid, but no "dues" node to ask for their money`);
   }
   for (const kind of kinds) {
     const p = townsfolk(kind as SheetKey, "check");

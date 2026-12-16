@@ -17,7 +17,7 @@
 // map's own coordinates, so the functions that change them take the region (`Ground`).
 
 import { HALF_W, type Vec2 } from "./iso";
-import type { Landscape, LandscapeAsset, VariantMeta } from "./landscape";
+import { assetOf, type Landscape, type LandscapeAsset, type VariantMeta } from "./landscape";
 import type { Blocker, GameMap } from "./map";
 import type { CompiledMap } from "./mapdata";
 
@@ -71,6 +71,15 @@ export function yawOffset(x: number, y: number, yaw: number): Vec2 {
   const c = snap(Math.cos(a));
   const s = snap(Math.sin(a));
   return { x: x * c + y * s, y: -x * s + y * c };
+}
+
+/** How far back a room's wall sections are drawn: behind anything set against the wall or hung on
+ *  it, which can be wider than the metre of wall it stands at. */
+const WALL_BACK = 1.4;
+
+/** A standing prop's sort depth. */
+export function propDepth(p: Prop): number {
+  return p.pos.x + p.pos.y - (p.asset.meta.furniture === "wall" ? WALL_BACK : 0);
 }
 
 /** Is a yaw a whole quarter turn (walls along the world axes)? */
@@ -359,6 +368,7 @@ export function setState(ground: Ground, prop: Prop, state: string): void {
   for (const b of prop.blockers ?? []) ground.map.removeBlocker(b);
   prop.state = state;
   prop.variant = variantFor(prop.asset, prop.variant, state);
+  prop.slices = sliceStructure(prop.asset, prop.variant, prop.pos);
   block(ground, prop);
 }
 
@@ -398,7 +408,7 @@ export function placeProps(
   const props: Prop[] = [];
   const named = new Map((data.named ?? []).filter((n) => n.prop >= from && n.prop < until).map((n) => [n.prop, n]));
   for (let i = from * 4; i < Math.min(data.props.length, until * 4); i += 4) {
-    const asset = landscape.assets[data.propAssets[data.props[i]]];
+    const asset = assetOf(landscape, data.propAssets[data.props[i]]);
     if (!asset) continue;
     let variant = asset.meta.variants[data.props[i + 1] % asset.meta.variants.length];
     const pos = { x: data.props[i + 2] + ground.origin.x, y: data.props[i + 3] + ground.origin.y };

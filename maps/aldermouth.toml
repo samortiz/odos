@@ -64,7 +64,7 @@ width = 1.6
 ground = "cobbles"
 
 [[road]]                        # town: the High Street: the shops
-points = [[60, 88], [119.4, 88]]
+points = [[60, 88], [128.8, 88]]
 width = 2.5
 ground = "cobbles"
 
@@ -84,7 +84,7 @@ ground = "dirt"
 scatter = "town"
 
 [[area]]                        # Aldermouth: the lower town's yards
-outline = [[52, 77], [114, 77], [114, 114], [64, 115], [54, 112]]
+outline = [[52, 77], [128, 77], [128, 92], [114, 95], [114, 114], [64, 115], [54, 112]]
 ground = "dirt"
 scatter = "town"
 
@@ -204,6 +204,13 @@ asset = "str_032"
 at = [109.0, 79.5]
 facing = "sw"
 door = { to = "int_ald_armourer" }
+
+[[place]]                       # Heron House, empty: the player can buy it
+id = "ald_heron"
+asset = "str_019"
+at = [118.4, 78.5]
+facing = "sw"
+door = { to = "int_ald_heron", needs = "bought_ald_heron", shut = "The door is locked. Heron House stands empty; Dame Isabel has the key" }
 
 [[place]]                       # Gerard the fisherman's
 id = "ald_gerard"

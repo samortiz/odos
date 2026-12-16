@@ -24,6 +24,8 @@
 #dialogue .giftbtn:hover { border-color: #ecd27a; color: #fff6dc; }
 #dialogue .giftbtn.off { opacity: 0.45; }
 #dialogue .say { margin: 0 0 10px; color: #f3ead0; }
+#dialogue .hire { margin: 0 0 10px; padding: 5px 9px; font-size: 13px; color: #c9bc9c; background: #1a140e; border: 1px solid #4a3424; border-radius: 4px; }
+#dialogue .hire b { color: #ecd27a; font-weight: normal; }
 #dialogue .reaction { margin: -4px 0 8px; font-size: 12px; font-style: italic; }
 #dialogue .opt {
   display: flex; gap: 10px; padding: 4px 8px; margin: 1px -8px; border-radius: 4px; cursor: pointer;

@@ -1,15 +1,21 @@
 // Leofric, innkeeper of the Ford House on Ashford's square (int_ash_inn). Keeps the bar from
 // seven till near midnight, with a turn in the yard after his dinner to see the carts in. His
-// wife Edith keeps the cooking fire, their daughter Wenna serves. Rents out the spare bed in the
+// wife Edith keeps the cooking fire, their daughter Wenna serves, and keeps
+// the bar while he sleeps. Rents out the spare bed in the
 // chambers (innOptions, innNodes in ../inn.ts). Knows everyone who crosses the
 // ford, and most of what they carried.
 
+import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
 
-const INN: InnTerms = {
-  at: "bar", ale: 1, supper: 9, bed: 4,
+export const INN: InnTerms = {
+  at: "bar", ale: 1, supper: 9, bed: INNS.ashford.bed,
+  lodgers: {
+    some: "People on their way somewhere, mostly, and short of what it costs to get there.",
+    none: "Not a soul. They were here, and then they'd work, or they'd had enough of my ale. Try me tomorrow.",
+  },
   say: {
     ale: [
       { if: { talks: 4 }, text: "Your usual. You'll be wanting a stool with your name on it next." },
@@ -23,7 +29,7 @@ const INN: InnTerms = {
       { if: { opinion: 40 }, text: "For you, the bed by the window upstairs, and no charge. You've been good to this house." },
       "Four coppers, and the bed by the window upstairs is yours whenever you cross the ford. Clean straw, a blanket, and you're out by noon. The other beds are ours.",
     ],
-    let: ["It's yours, any night you're by. Up the stair in the corner, the one by the window. We bar the door at midnight; knock loud."],
+    let: ["It's yours, any night you're by. Up the stair in the corner, the one by the window. The door's never barred: Wenna sits up when I don't."],
     abed: ["The one by the window, up the stair. Paid for, and kept for you."],
   },
 };
@@ -41,7 +47,7 @@ export const leofric: PersonDef = {
     { from: 23, at: "int_ash_inn_chambers/leofric_bed", sleep: true },
   ],
   lets: "int_ash_inn_chambers/spare_bed",
-  asleep: ["Last orders... last..."],
+  asleep: ["Last orders... last...", "Wenna's at the bar... ask Wenna..."],
   shop: {
     name: "The Ford House",
     kinds: ["inn"],
@@ -80,11 +86,13 @@ export const leofric: PersonDef = {
           ...innOptions(INN),
           { text: "What news on the roads?", goto: "roads" },
           { text: "Who are the folk in here?", goto: "folk" },
+          { text: "Does any house here stand empty?", if: { owns: ["ash_lodge", false] }, goto: "empty" },
           { text: "Is there work in Ashford?", goto: "work" },
           { text: "Farewell." },
         ],
       },
       ...innNodes(INN),
+      empty: { say: "The masons' lodge, at the end of Ford Lane. Brand's crew slept there while they did the bridge, and drank here, God bless them. He'd let it go to the right buyer. Ask him; he's in of an evening.", options: [{ text: "Something else.", goto: "hub" }] },
       roads: {
         say: [
           { if: { notWorld: "toll_road_clear" }, text: "The Old Road west through the Pines is bad: brigands, and the carts come in short. North, the Hill Road's quiet as far as the fen, then nobody knows. And nobody goes over the Pass to Aldermouth now, not without an escort and a priest." },

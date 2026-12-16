@@ -4,8 +4,9 @@ interior = true
 name = "Bennet's Bakehouse"
 size = 8
 seed = 6507
-floor = "flagstones"
+floor = "flagstones_brick"
 walls = "prp_014"
+wall_paint = { wall = "limewash_ochre" }
 start = [6.6, 4]
 
 [[door]]
@@ -14,57 +15,71 @@ to = "hillcrest"
 place = "hill_bakery"
 
 [[place]]
-asset = "prp_021"
-at = [5.6, 0.85]
-yaw = 270
-
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [3.3, 4.6]
+asset = "prp_193"
+at = [0.81, 2.1]
 yaw = 0
+paint = { wood = "wood_walnut" }
 
-[[place]]
-id = "bennet_bed"
-asset = "prp_019"
-at = [1.2, 1.15]
-yaw = 270
+[[place]]                       # the counter, its front to the customers
+asset = "prp_233"
+at = [4.4, 4.4]
+yaw = 180
+paint = { wood = "wood_walnut", cloth = "cloth_weld" }
 
 [[place]]
 id = "joan_bed"
-asset = "prp_019"
-at = [2.75, 1.15]
+asset = "prp_197"
+at = [1.11, 5.5]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
+
+[[place]]
+id = "bennet_bed"
+asset = "prp_197"
+at = [1.11, 7.2]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_moss" }
+
+[[place]]
+asset = "prp_178"
+at = [4.2, 1.5]
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_025"
+at = [4.99, 1.5]
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_025"
+at = [4.2, 2.29]
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_231"
+at = [4.9, 6.1]
+yaw = 90
+
+[[place]]
+asset = "prp_221"
+at = [7.43, 2.17]
+
+[[place]]
+asset = "prp_203"
+at = [1.9, 0.27]
 yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_025"
-at = [5.4, 2.4]
+asset = "prp_224"
+at = [0.38, 0.36]
+variant = 1
 
 [[place]]
-asset = "prp_017"
-at = [5.6, 6.5]
-yaw = 0
-
-[[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
-
-[[place]]
-asset = "prp_022"
-at = [0.3, 3]
-yaw = 0
-
-[[place]]
-asset = "prp_022"
-at = [0.3, 5.2]
-yaw = 0
-
-[[place]]
-asset = "prp_023"
-at = [0.7, 7.2]
-
-[[place]]                       # flour
-asset = "prp_024"
-at = [1.7, 7.3]
+asset = "prp_214"
+at = [4.7, 0]
+yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[view]]
 name = "room"
@@ -72,16 +87,16 @@ at = [4, 4]
 
 [[spot]]
 name = "oven"
-at = [2.3, 4.6]
+at = [0.5, 3.5]
 label = "at his oven"
 
 [[spot]]
 name = "home"
-at = [5.6, 3.4]
+at = [6.5, 7.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "sw"
+at = [4.99, 1.5]
+face = "nw"
 label = "at the table"

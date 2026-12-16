@@ -1,0 +1,122 @@
+# Over the wool house (up the stair from int_hill_woolhouse): the packers' six bunks and the factor's bed.
+interior = true
+name = "Upstairs at the Wool House"
+size = 8
+seed = 9106
+floor = "floorboards"
+walls = "prp_236"
+start = [6.4, 6.8]
+
+[[door]]                        # the stair down
+at = [8, 6.8]
+to = "int_hill_woolhouse"
+
+[[place]]                       # the stairhead: its open end toward the room; walk in to go down
+asset = "prp_125"
+at = [6.75, 6.8]
+yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_196"
+at = [6.9, 1.11]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_teal" }
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 0.8]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [1.03, 2.2]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_teal", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [1.03, 3.6]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_4"
+asset = "prp_195"
+at = [1.03, 5.0]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_teal", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_5"
+asset = "prp_195"
+at = [3.4, 1.03]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_6"
+asset = "prp_195"
+at = [4.8, 1.03]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "cloth_teal", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+asset = "prp_178"
+at = [4.4, 4.6]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_025"
+at = [5.15, 4.6]
+
+[[place]]
+asset = "prp_025"
+at = [3.65, 4.6]
+
+[[place]]
+asset = "prp_209"
+at = [6.6, 3.1]
+yaw = 0
+paint = { cloth = "wool" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 2.9]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_210"
+at = [4.1, 0]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "cloth_teal" }
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "bunks"
+at = [2.9, 3.0]
+label = "among the bunks"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_5"
+at = [5.15, 4.6]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "seat_6"
+at = [3.65, 4.6]
+face = "se"
+label = "at the table"

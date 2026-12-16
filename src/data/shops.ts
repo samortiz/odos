@@ -24,7 +24,7 @@ export const SHOP_KINDS = {
 } as const;
 
 /** Ammunition (any item with `ammo`) is sold by the bundle as well as singly, cheaper apiece:
- *  `of` at a time for `share` of what as many bought one by one would cost (shop.ts). */
+ *  `of` at a time for `share` of what as many bought one by one would cost (market.ts). */
 export const BUNDLES: { of: number; share: number }[] = [
   { of: 10, share: 0.9 },
   { of: 25, share: 0.82 },

@@ -1,13 +1,18 @@
 // Swithun, innkeeper of the Shepherd's Rest on Hillcrest square (int_hill_inn): the drovers'
 // inn at the end of the Hill Road. Leofric of the Ford House in Ashford is his cousin. Wife
-// Elfleda keeps the cooking fire, son Alric serves; rents out the spare bed.
+// Elfleda keeps the cooking fire, son Alric serves, and keeps the bar all night; rents out the spare bed.
 
+import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS, SEA_FISH } from "../trade";
 
-const INN: InnTerms = {
-  at: "bar", ale: 1, supper: 9, bed: 4,
+export const INN: InnTerms = {
+  at: "bar", ale: 1, supper: 9, bed: INNS.hillcrest.bed,
+  lodgers: {
+    some: "I hear it all from behind here.",
+    none: "Only drovers, and they've work, worse luck for them. The road brings somebody most days.",
+  },
   say: {
     ale: [{ if: { talks: 4 }, text: "The usual for the usual. You're nearly Hillcrest-born now." }, "Downs ale, brewed with heather. Bitter as a drover's wife."],
     supper: [{ if: { opinion: 30 }, text: "Mutton with barley and a slab of Merewyn's cheese. Elfleda's put extra on, she likes you." }, "Mutton stew. This is a sheep town; it's always mutton."],
@@ -27,7 +32,7 @@ export const swithun: PersonDef = {
     { from: 23, at: "int_hill_inn_chambers/swithun_bed", sleep: true },
   ],
   lets: "int_hill_inn_chambers/spare_bed",
-  asleep: ["...a pint for the drovers... a pint..."],
+  asleep: ["...a pint for the drovers... a pint...", "...Alric's got the bar... ask the lad..."],
   shop: {
     name: "The Shepherd's Rest",
     kinds: ["inn"],
@@ -46,9 +51,10 @@ export const swithun: PersonDef = {
       },
       hub: {
         say: [{ if: { hour: [19, 23] }, text: "Busy tonight. The drovers are in." }, { if: { opinion: 40 }, text: "There's my friend!" }, "What'll it be?"],
-        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Is there work in Hillcrest?", goto: "work" }, { text: "Farewell." }],
+        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Does any house here stand empty?", if: { owns: ["hill_woolhouse", false] }, goto: "empty" }, { text: "Is there work in Hillcrest?", goto: "work" }, { text: "Farewell." }],
       },
       ...innNodes(INN),
+      empty: { say: "The wool house, top of Back Lane, past the watchtower. The town's, so it's Ranulf you'd want. He'll tell you it's a bargain. It might even be one.", options: [{ text: "Something else.", goto: "hub" }] },
       leofric: { say: "My cousin! He got the warm valley inn and I got the windy hill. He says I got the better ale. He's right. Tell him so, he'll hate it.", options: [{ text: "Something else.", goto: "hub" }] },
       news: {
         say: [

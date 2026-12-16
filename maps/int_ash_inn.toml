@@ -1,13 +1,14 @@
 # The Ford House, Ashford's inn on the square (place ash_inn): where the town drinks of an
 # evening and travellers on the Old Road and the Hill Road put up. Leofric keeps the bar, his
 # wife Edith the cooking fire, their Wenna serves. A stair in the west corner goes up to the
-# chambers (int_ash_inn_chambers): walk to its foot to go up. Laid out as the Millbrook Arms is.
+# chambers (int_ash_inn_chambers): walk to its foot to go up.
 interior = true
 name = "The Ford House"
 size = 16
 seed = 6120
-floor = "flagstones"
-walls = "prp_015"
+floor = "floorboards"
+walls = "prp_014"
+wall_paint = { wall = "limewash_ochre" }
 start = [8, 14.6]
 
 [[door]]
@@ -23,141 +24,230 @@ to = "int_ash_inn_chambers"
 asset = "prp_124"
 at = [0.55, 13.2]
 yaw = 90
+paint = { wood = "wood_pine" }
 
 [[place]]
-asset = "prp_017"
-at = [9.4, 3.1]
-yaw = 0
+asset = "prp_207"
+at = [8, 8]
+paint = { cloth = "cloth_moss" }
+
+[[place]]                       # the bar
+asset = "prp_234"
+at = [8.2, 3]
+yaw = 90
+paint = { wood = "wood_pine", trim = "door_wood", cloth = "cloth_moss" }
 
 [[place]]
-asset = "prp_017"
-at = [11, 3.1]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [12.6, 3.1]
-yaw = 0
+asset = "prp_234"
+at = [10.4, 3]
+yaw = 90
+paint = { wood = "wood_pine", trim = "door_wood", cloth = "cloth_weld" }
 
 [[place]]
 asset = "prp_022"
-at = [9.2, 0.3]
+at = [7.85, 0.3]
 yaw = 90
+variant = 1
+paint = { wood = "wood_pine", metal = "glaze_green" }
 
 [[place]]
-asset = "prp_022"
-at = [11, 0.3]
+asset = "prp_205"
+at = [9.43, 0.51]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_205"
+at = [11.03, 0.51]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [8.05, 3.85]
+
+[[place]]
+asset = "prp_186"
+at = [9.3, 3.85]
+
+[[place]]
+asset = "prp_186"
+at = [10.55, 3.85]
+
+[[place]]
+asset = "prp_190"
+at = [0.66, 8.5]
+yaw = 0
+paint = { wood = "wood_pine", stone = "sandstone" }
+
+[[place]]
+asset = "prp_183"
+at = [2.1, 10.1]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_183"
+at = [2, 6.8]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]                       # the long table
+asset = "prp_017"
+at = [8.9, 13]
 yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_018"
+at = [9.69, 13]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_018"
+at = [8.12, 13]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]                       # the table by the door
+asset = "prp_177"
+at = [3.8, 11.5]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [3.38, 10.7]
+
+[[place]]
+asset = "prp_186"
+at = [4.22, 10.7]
+
+[[place]]
+asset = "prp_186"
+at = [3.38, 12.3]
+
+[[place]]
+asset = "prp_186"
+at = [4.22, 12.3]
+
+[[place]]                       # the window table
+asset = "prp_176"
+at = [1.5, 4.7]
+variant = 2
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [2.43, 4.7]
+yaw = 180
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_183"
+at = [0.57, 4.7]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_183"
+at = [1.5, 5.63]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_183"
+at = [1.5, 3.77]
+yaw = 270
+paint = { wood = "wood_pine" }
+
+[[place]]                       # the window over it
+asset = "prp_214"
+at = [0, 4.7]
+yaw = 0
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[place]]                       # the middle table
+asset = "prp_176"
+at = [8.3, 6.3]
+variant = 2
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_025"
+at = [7.37, 6.3]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [8.3, 5.37]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [8.3, 7.23]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [9.23, 6.3]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_178"
+at = [15.4, 8.2]
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [14.61, 8.2]
+
+[[place]]
+asset = "prp_186"
+at = [15.4, 7.41]
 
 [[place]]
 asset = "prp_023"
-at = [12.8, 0.6]
+at = [1.07, 0.42]
+variant = 1
 
 [[place]]
-asset = "prp_023"
-at = [13.6, 0.6]
+asset = "prp_221"
+at = [4.87, 0.55]
+variant = 1
 
 [[place]]
-asset = "prp_023"
-at = [14.4, 0.6]
+asset = "prp_223"
+at = [3.7, 0.31]
+yaw = 270
+paint = { trim = "paint_green" }
 
 [[place]]
-asset = "prp_023"
-at = [15.3, 1.2]
+asset = "prp_217"
+at = [11.58, 15.62]
 
 [[place]]
-asset = "prp_024"
-at = [15.2, 2.6]
+asset = "prp_218"
+at = [15.56, 3.34]
 
 [[place]]
-asset = "prp_025"
-at = [10.2, 4.3]
+asset = "prp_211"
+at = [13.2, 0]
+yaw = 270
 
 [[place]]
-asset = "prp_025"
-at = [11.8, 4.3]
-
-[[place]]
-asset = "prp_025"
-at = [13.3, 4.3]
-
-[[place]]
-asset = "prp_021"
-at = [0.85, 6.5]
+asset = "prp_214"
+at = [0, 1.5]
 yaw = 0
+paint = { wood = "wood_pine", trim = "paint_green" }
 
 [[place]]
-asset = "prp_025"
-at = [2.1, 5.6]
-
-[[place]]
-asset = "prp_025"
-at = [2.3, 7.6]
-
-[[place]]
-asset = "prp_022"
-at = [0.3, 10.5]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.8]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 1.9]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.7]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 11.4]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 10.5]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 12.3]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [12.4, 11.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [12.4, 10.7]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [12.4, 12.5]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [9.6, 7.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [8.7, 7.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [10.5, 7.6]
-yaw = 90
+asset = "prp_210"
+at = [14.9, 0]
+yaw = 270
+variant = 3
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
 
 [[view]]
 name = "room"
@@ -165,109 +255,140 @@ at = [8, 8]
 
 [[spot]]                        # Leofric
 name = "bar"
-at = [11, 1.9]
+at = [8.7, 2.05]
 label = "behind the bar"
 
 [[spot]]                        # Edith, at the fire with her pots
 name = "kitchen"
-at = [2.6, 6.6]
+at = [2.5, 8.5]
 label = "at the cooking fire"
 
 [[spot]]                        # Wenna, up and down in front of the bar
 name = "serving"
-at = [13.6, 5.2]
+at = [5.5, 4.5]
 label = "serving"
 
 [[spot]]
 name = "fireside"
-at = [2.1, 5.6]
+at = [2.1, 10.1]
 face = "se"
 label = "by the fire"
 
 [[spot]]
 name = "fire_b"
-at = [2.3, 7.6]
+at = [2, 6.8]
 face = "se"
 label = "by the fire"
 
 [[spot]]
 name = "long_table"
-at = [4, 1.9]
-face = "sw"
+at = [9.69, 12.65]
+face = "nw"
 label = "at the long table"
 
 [[spot]]
 name = "long_table_b"
-at = [5.2, 1.9]
-face = "sw"
+at = [9.69, 13.35]
+face = "nw"
 label = "at the long table"
 
 [[spot]]
 name = "long_table_c"
-at = [4, 3.7]
-face = "ne"
+at = [8.12, 12.65]
+face = "se"
 label = "at the long table"
 
 [[spot]]
 name = "door_table"
-at = [5.3, 10.5]
-face = "sw"
+at = [3.38, 12.3]
+face = "ne"
 label = "at the table by the door"
 
 [[spot]]
 name = "door_table_b"
-at = [4, 12.3]
+at = [4.22, 12.3]
 face = "ne"
 label = "at the table by the door"
 
 [[spot]]
 name = "window_table"
-at = [12.8, 10.7]
+at = [1.5, 3.77]
 face = "sw"
 label = "at the window table"
 
 [[spot]]
 name = "window_table_b"
-at = [12, 12.5]
+at = [1.5, 5.63]
 face = "ne"
 label = "at the window table"
 
 [[spot]]
 name = "middle_table"
-at = [8.7, 7.3]
-face = "se"
+at = [8.3, 7.23]
+face = "ne"
 label = "at the middle table"
 
 [[spot]]
 name = "middle_table_b"
-at = [10.5, 7.9]
-face = "nw"
+at = [7.37, 6.3]
+face = "se"
 label = "at the middle table"
 
 [[spot]]
 name = "bar_a"
-at = [10.2, 4.3]
+at = [8.05, 3.85]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "bar_b"
-at = [11.8, 4.3]
+at = [9.3, 3.85]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "bar_c"
-at = [13.3, 4.3]
+at = [10.55, 3.85]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "corner"
-at = [14.3, 5.6]
+at = [1.5, 1.5]
 label = "in the corner by the barrels"
 
 [[spot]]                        # travellers stand about by the stair
 name = "stair_foot"
-at = [2.0, 12.6]
+at = [2.5, 15.5]
 label = "by the stair"
+
+[[spot]]
+name = "guest_a"
+at = [8.12, 13.35]
+face = "se"
+label = "at the long table"
+
+[[spot]]
+name = "guest_b"
+at = [4.22, 10.7]
+face = "sw"
+label = "at the table by the door"
+
+[[spot]]
+name = "guest_c"
+at = [2.43, 4.7]
+face = "nw"
+label = "at the window table"
+
+[[spot]]
+name = "guest_d"
+at = [9.23, 6.3]
+face = "nw"
+label = "at the middle table"
+
+[[spot]]
+name = "guest_e"
+at = [14.61, 8.2]
+face = "se"
+label = "at the side table"
+

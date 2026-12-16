@@ -1,0 +1,17 @@
+# Labourer, at work for the player's company: the same man as chr_065, colour variants and all, with what is
+# held in the hand as gear layers. The game draws someone from this sheet only while they work for
+# the player. Armour and headgear have no layer: worn, they protect and aren't seen.
+extends = "chr_065"
+gear_of = { design = "chr_001", layers = ["buckler", "round_shield", "sword", "dagger", "axe", "staff", "greatsword", "bow", "rod"] }
+
+[[parts]]                       # built for the draw, sheathe and swing, and never drawn (see chr_001)
+type = "belt_sword"
+hidden = true
+material = "iron"
+scabbard = "leather"
+wrap = "wood"
+pommel = "brass"
+gem = "brass"
+fuller = "linen"
+chape = "iron"
+locket = "brass"

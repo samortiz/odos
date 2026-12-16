@@ -3,8 +3,8 @@ interior = true
 name = "Walter's Bakehouse"
 size = 8
 seed = 6704
-floor = "flagstones"
-walls = "prp_014"
+floor = "flagstones_brick"
+walls = "prp_236"
 start = [4, 6.6]
 
 [[door]]
@@ -13,57 +13,71 @@ to = "aldermouth"
 place = "ald_bakery"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 5.6]
+asset = "prp_193"
+at = [0.81, 4.2]
 yaw = 0
+paint = { wood = "wood_honey" }
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [4.6, 3.3]
+[[place]]                       # the counter, its front to the customers
+asset = "prp_234"
+at = [5.1, 2]
 yaw = 90
+paint = { wood = "wood_honey", trim = "door_wood", cloth = "cloth_russet" }
 
 [[place]]
 id = "walter_bed"
-asset = "prp_019"
-at = [1.15, 1.2]
+asset = "prp_195"
+at = [1.03, 0.8]
 yaw = 0
+paint = { wood = "wood_honey", cloth = "cloth_russet", cloth_alt = "cloth_weld" }
 
 [[place]]                       # his daughter's
 id = "emmeline_bed"
-asset = "prp_019"
-at = [1.15, 2.75]
+asset = "prp_195"
+at = [1.03, 2.3]
 yaw = 0
+paint = { wood = "wood_honey", cloth = "cloth_weld", cloth_alt = "cloth_russet" }
 
 [[place]]
-asset = "prp_025"
-at = [2.4, 5.4]
+asset = "prp_177"
+at = [6, 4.6]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_017"
-at = [6.5, 5.6]
-yaw = 90
+asset = "prp_186"
+at = [5.58, 5.4]
 
 [[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
+asset = "prp_186"
+at = [6.42, 5.4]
 
 [[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+asset = "prp_231"
+at = [0.6, 6.6]
+yaw = 0
+paint = { trim = "door_wood" }
 
 [[place]]
-asset = "prp_022"
-at = [5.2, 0.3]
-yaw = 90
+asset = "prp_221"
+at = [7.43, 6.42]
 
 [[place]]
-asset = "prp_023"
-at = [7.2, 0.7]
+asset = "prp_203"
+at = [6.5, 0.27]
+yaw = 270
+paint = { wood = "wood_honey" }
 
-[[place]]                       # flour
-asset = "prp_024"
-at = [7.3, 1.7]
+[[place]]
+asset = "prp_224"
+at = [7.57, 0.36]
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [3.4, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -71,16 +85,16 @@ at = [4, 4]
 
 [[spot]]
 name = "oven"
-at = [4.6, 2.3]
+at = [2.5, 4.5]
 label = "at his oven"
 
 [[spot]]
 name = "home"
-at = [3.4, 5.6]
+at = [2.5, 1.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "se"
+at = [6.42, 5.4]
+face = "ne"
 label = "at the table"

@@ -4,8 +4,9 @@ interior = true
 name = "The Charcoal Burners' Hut"
 size = 6
 seed = 7703
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_walnut"
+walls = "prp_237"
+wall_paint = { wood = "paint_black", wood_alt = "paint_black" }
 start = [3, 4.6]
 
 [[door]]
@@ -14,35 +15,54 @@ to = "vale_02"
 place = "charcoal_hut"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+asset = "prp_192"
+at = [2.4, 0.66]
+yaw = 270
+paint = { stone = "slate_stone" }
 
 [[place]]
 id = "cynric_bed"
-asset = "prp_019"
-at = [1.15, 3.9]
+asset = "prp_195"
+at = [1.03, 3.2]
 yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_slate", cloth_alt = "cloth_weld" }
 
 [[place]]
 id = "leofrun_bed"
-asset = "prp_019"
-at = [1.15, 5.4]
-yaw = 0
+asset = "prp_195"
+at = [3.9, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_weld" }
 
 [[place]]
 asset = "prp_017"
-at = [4, 2.4]
+at = [5.1, 4.2]
+yaw = 90
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_186"
+at = [4.29, 3.78]
+
+[[place]]
+asset = "prp_186"
+at = [4.29, 4.62]
+
+[[place]]
+asset = "prp_221"
+at = [1.43, 5.43]
+variant = 1
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 1.5]
 yaw = 0
 
 [[place]]
-asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
-
-[[place]]                       # sacks of charcoal
-asset = "prp_024"
-at = [5, 0.7]
+asset = "prp_216"
+at = [4.7, 0]
+yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[view]]
 name = "room"
@@ -50,11 +70,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [3.6, 4.4]
+at = [2.5, 3.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
-face = "ne"
+at = [4.29, 3.78]
+face = "se"
 label = "at the table"

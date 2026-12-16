@@ -4,8 +4,9 @@ interior = true
 name = "Hereward's House"
 size = 7
 seed = 6118
-floor = "floorboards"
+floor = "floorboards_grey"
 walls = "prp_014"
+wall_paint = { wall = "limewash_blue" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,36 +15,66 @@ to = "ashford"
 place = "ash_boatman"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_192"
+at = [1.1, 0.66]
+yaw = 270
+
+[[place]]                       # Hereward's brother Ulf's, when he walks up from Gullhaven
+id = "ulf_bed"
+asset = "prp_195"
+at = [1.03, 3.1]
 yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_teal", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "edwy_bed"
+asset = "prp_195"
+at = [1.03, 6.1]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "linen", cloth_alt = "cloth_teal", linen = "wool" }
 
 [[place]]
 id = "hereward_bed"
 asset = "prp_019"
-at = [1, 3.6]
-yaw = 0
+at = [4.2, 1.1]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_teal" }
 
 [[place]]
-id = "edwy_bed"
-asset = "prp_019"
-at = [1, 5.2]
+asset = "prp_177"
+at = [5.4, 5.6]
 yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
+variant = 1
+paint = { wood = "wood_grey", trim = "door_wood" }
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 3.5]
+at = [5.4, 6.38]
 yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+asset = "prp_018"
+at = [5.4, 4.81]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_229"
+at = [0.31, 4.7]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_023"
+at = [6.56, 1.77]
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [4.9, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -51,17 +82,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [5.5, 0.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
+at = [5.05, 6.38]
 face = "ne"
 label = "at the table"
-
-[[place]]                       # Hereward's brother Ulf's, when he walks up from Gullhaven
-id = "ulf_bed"
-asset = "prp_019"
-at = [6.2, 1]
-yaw = 270

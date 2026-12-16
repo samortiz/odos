@@ -1,5 +1,6 @@
 # Cave wall: one metre of interior wall, for the far sides of an interior.
 generator = "wall_section"
+furniture = "wall"
 collision_box = [1.0, 0.3]
 
 [materials]

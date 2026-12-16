@@ -1,0 +1,15 @@
+# Tool Board: a wall board of tools on pegs: hammer, tongs, saw and a coil of rope.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+rope = "hide_tan"
+
+[options]
+kind = "tool_rack"
+
+[params]

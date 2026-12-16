@@ -99,11 +99,12 @@ class Town:
             if scatter: out.append(f'scatter = "{scatter}"')
             out.append("")
         for asset, x0, y0, facing, note, variant, hid in self.places:
+            lock = f', needs = "bought_{hid}", shut = "{FOR_SALE[hid]}"' if hid in FOR_SALE else ""
             out += [f"[[place]]{'                       # ' + note if note else ''}"]
             if hid: out.append(f'id = "{hid}"')
             out += [f'asset = "{asset}"', f"at = [{x0:.1f}, {y0:.1f}]", f'facing = "{facing}"']
             if variant: out.append(f"variant = {variant}")
-            if hid: out.append(f'door = {{ to = "int_{hid}" }}')
+            if hid: out.append(f'door = {{ to = "int_{hid}"{lock} }}')
             out.append("")
         return "\n".join(out)
 
@@ -160,6 +161,12 @@ def rewrite(t, header, blocks_note):
 # ---------------------------------------------------------------- the towns
 
 # Each town's houses have ids starting with its prefix ("ash_inn"); their interiors are int_<id>.
+# Empty buildings the player can buy (src/data/company.ts): what a door says until then.
+FOR_SALE = {
+    "ash_lodge": "The door is locked. The masons' lodge stands empty; Brand built it",
+    "hill_woolhouse": "The door is locked. The wool house stands empty; it belongs to the town",
+    "ald_heron": "The door is locked. Heron House stands empty; Dame Isabel has the key",
+}
 PREFIX = {"ashford": "ash", "hillcrest": "hill", "aldermouth": "ald", "gullhaven": "gull"}
 
 
@@ -199,7 +206,8 @@ def aldermouth():
     # South of the river, a short block of three streets. The High Street: six shops.
     x = t.row_sw(88, 2.5, 63.0, [("str_025", "Herlewin's, the general store", "ald_store"), ("str_028", "Master Aelred the apothecary's", "ald_apothecary"),
                                  ("str_027", "Amice the clothier's", "ald_clothier"), ("str_030", "Walter's bakery", "ald_bakery"),
-                                 ("str_033", "Roland the swordsmith's", "ald_weaponsmith"), ("str_032", "Bartholomew the armourer's", "ald_armourer")],
+                                 ("str_033", "Roland the swordsmith's", "ald_weaponsmith"), ("str_032", "Bartholomew the armourer's", "ald_armourer"),
+                                 ("str_019", "Heron House, empty: the player can buy it", "ald_heron")],
                  gap=1.4, setback=1.2)
     t.road([(60, 88), (x + 1, 88)], 2.5, "cobbles", "the High Street: the shops")
     # West of Bridge Street, toward the shore: fishers' shacks and cottages.
@@ -232,7 +240,7 @@ def ashford():
     t.row_se(55.8, 3.5, 10.0, [("str_014", "Ealdred the mayor's house", "ash_mayor"), ("str_016", "Oswy the carter's", "ash_carter")], gap=2.0)
     x = t.row_sw(63, 2, 73.0, [("str_002", "Wulfstan the toll-keeper's", "ash_toll"), ("str_016", "Hilda the spinner's", "ash_hilda"),
                                ("str_017", "Brand the mason's", "ash_mason"), ("str_001", "Cola the shepherd's", "ash_shepherd"),
-                               ("str_015", "old Ebba's", "ash_ebba")], gap=2.0)
+                               ("str_015", "old Ebba's", "ash_ebba"), ("str_020", "the masons' lodge, empty: the player can buy it", "ash_lodge")], gap=2.0)
     t.road([(52, 63), (x + 1, 63)], 2, "dirt", "Ford Lane")
     along(t, east, 60.0, [("str_031", "Gytha's, the fishmonger, by the dock", "ash_fishmonger"), ("str_013", "Leof the eel-catcher's shack", "ash_eel"),
                           ("str_001", "Ordric the thatcher's", "ash_thatcher"), ("str_016", "Dunstan's", "ash_dunstan"),
@@ -241,7 +249,7 @@ def ashford():
 def hillcrest():
     t = Town("hillcrest")
     t.road([(60, 90), (60, 34)], 3.5, "cobbles", "the High Street: the shops")
-    t.road([(80, 34), (80, 100), (68, 100)], 2, "dirt", "Back Lane")
+    t.road([(80, 25), (80, 100), (68, 100)], 2, "dirt", "Back Lane")
     t.areas.append(([(52, 88), (70, 88), (70, 104), (52, 104)], "cobbles", "town", "Hillcrest: the square"))
     # Six shops up the High Street; every building is lived or worked in (its id names int_<id>).
     t.row_se(60, 3.5, 35.0, [("str_025", "Rowena's, the general store", "hill_store"), ("str_033", "Baldric the weaponsmith's", "hill_weaponsmith"),
@@ -250,7 +258,7 @@ def hillcrest():
              gap=0.8, setback=1.2)
     # The Inn stands out on the square, south and east of the Back Lane houses so it hides none.
     t.place("str_023", 66.0, 83.5, "sw", "the Shepherd's Rest, Hillcrest's inn, on the square", id="hill_inn")
-    t.row_se(80, 2, 36.0, [("str_021", "the watchtower on the crest: the town watch", "hill_tower"), ("str_017", "Cuthred the drover's", "hill_drover"),
+    t.row_se(80, 2, 26.0, [("str_017", "the wool house, empty: the player can buy it", "hill_woolhouse"), ("str_021", "the watchtower on the crest: the town watch", "hill_tower"), ("str_017", "Cuthred the drover's", "hill_drover"),
                            ("str_036", "Ailward the bowyer's", "hill_bowyer"), ("str_020", "Mother Elgiva's, the beekeeper", "hill_elgiva"),
                            ("str_002", "Leofwine the shepherd's", "hill_shepherd")], gap=3.0)
     t.row_se(52, 0, 89.0, [("str_030", "Bennet's bakery", "hill_bakery"), ("str_016", "Ranulf the mayor's", "hill_mayor")], gap=3.0)
@@ -261,7 +269,7 @@ def hillcrest():
 TOWNS = {
     "aldermouth": (aldermouth, "Aldermouth",
                    [([(36, 30), (115, 30), (115, 46), (36, 46)], "Aldermouth: the upper town's yards"),
-                    ([(52, 77), (114, 77), (114, 114), (64, 115), (54, 112)], "Aldermouth: the lower town's yards")],
+                    ([(52, 77), (128, 77), (128, 92), (114, 95), (114, 114), (64, 115), (54, 112)], "Aldermouth: the lower town's yards")],
                    "# Streets run along the map's axes and every building stands on the far side of its street,\n"
                    "# its front (and door) to the street: the High Street's shops south of the Alder River, a row of\n"
                    "# houses on each of Back Lane and Mill Lane behind them, and one row along Quay Street north\n"
@@ -269,13 +277,13 @@ TOWNS = {
                    "# the town's own; the North Road and Bridge Street come from world.toml.\n"
                    "# Laid out by tools/town_layout.py: change it there, then write."),
     "ashford": (ashford, "Ashford",
-                [([(40, 6), (62, 6), (62, 24), (118, 24), (118, 93), (58, 89), (42, 62)], "Ashford: the yards about the houses")],
+                [([(40, 6), (62, 6), (62, 24), (118, 24), (128, 54), (128, 68), (118, 93), (58, 89), (42, 62)], "Ashford: the yards about the houses")],
                 "# A small market town. Market Street's five shops run east from the square; houses face\n"
                 "# Ford Lane and the lake road, with room about them.\n"
                 "# Every front faces its street from the far side, so the doors show.\n"
                 "# Laid out by tools/town_layout.py: change it there, then write."),
     "hillcrest": (hillcrest, "Hillcrest",
-                  [([(44, 32), (86, 32), (86, 104), (72, 106), (68, 140), (48, 140), (44, 104)], "Hillcrest: the yards about the houses")],
+                  [([(44, 32), (70, 32), (70, 24), (86, 24), (86, 104), (72, 106), (68, 140), (48, 140), (44, 104)], "Hillcrest: the yards about the houses")],
                   "# The High Street's shops run north up the crest from the square, houses on Back Lane\n"
                   "# behind them and down the south road. Fronts face their streets from the far side.\n"
                   "# Laid out by tools/town_layout.py: change it there, then write."),

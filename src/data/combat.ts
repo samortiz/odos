@@ -12,6 +12,9 @@ export const DAMAGE_KINDS: Record<DamageKind, { name: string; what: string }> = 
   magic: { name: "Magic", what: "spellcraft" },
 };
 
+/** The chance that an arrow loosed by someone hired is lost or broken: the rest they gather up again. */
+export const ARROW_SPENT = 0.35;
+
 export const KIN: Record<Kin, { name: string; of: SheetKey[] }> = {
   spiders: { name: "spiders", of: ["spider", "cave_spider", "hunting_spider", "brood_mother"] },
   goblins: { name: "goblins", of: ["goblin", "goblin_swordsman", "goblin_archer", "goblin_chief", "goblin_shaman", "hobgoblin"] },

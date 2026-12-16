@@ -2006,3 +2006,579 @@ prompt = "Field mushrooms, a little troop of three to six white caps in short pa
 atlas = "plants"
 seeds = 4
 last_result = "Built assets/prp_174/; review/prp_174.png"
+
+[landscape.prp_175]
+name = "Anvil"
+state = "done"
+prompt = "A smith's anvil, dark iron with a bright worn face, a horn and a heel, on an iron-banded oak stump; a hammer lying on it and tongs leaning on the stump"
+atlas = "village"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_175/; review/prp_175.png"
+
+[landscape.str_041]
+name = "Smith's Furnace"
+state = "done"
+prompt = "A smith's furnace for an open yard: a waist-high rubble hearth heaped with live coals, a sooted stone hood and a short chimney over it, an iron bar heating in the fire, and a leather bellows on a timber stand at its side. Banked (state banked, while nobody works it): no flames, only dull embers among the charcoal"
+atlas = "village"
+seeds = 1
+yaws = [0, 270, 315]   # its mouth faces se, sw, or straight south
+last_result = "Built assets/str_041/; review/str_041.png"
+
+[landscape.prp_176]
+name = "Round Table"
+state = "done"
+prompt = "A round table on a turned pedestal with three feet, a jug and cups, a loaf and candle, or a bowl of apples on it"
+atlas = "furnishings"
+seeds = 4
+yaws = [0]
+last_result = "Built assets/prp_176/; review/prp_176.png"
+
+[landscape.prp_177]
+name = "Trestle Table"
+state = "done"
+prompt = "A long board on two X-shaped trestles with a stretcher, bread and cups or bowls and a candle on it"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_177/; review/prp_177.png"
+
+[landscape.prp_178]
+name = "Small Table"
+state = "done"
+prompt = "A small square table with a drawer on four turned legs"
+atlas = "furnishings"
+seeds = 3
+yaws = [0]
+last_result = "Built assets/prp_178/; review/prp_178.png"
+
+[landscape.prp_179]
+name = "Draped Table"
+state = "done"
+prompt = "A table under a dyed cloth hanging in folds with a bordered hem, a runner, pewter plates and candles"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_179/; review/prp_179.png"
+
+[landscape.prp_180]
+name = "Writing Desk"
+state = "done"
+prompt = "A clerk's desk with two pedestals of drawers, pigeonholes of rolled papers along its back, a sloped writing board, inkwell, quill and candle"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_180/; review/prp_180.png"
+
+[landscape.prp_181]
+name = "Lectern"
+state = "done"
+prompt = "A reading stand: an open book on a sloped top on a turned post"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_181/; review/prp_181.png"
+
+[landscape.prp_182]
+name = "Workbench"
+state = "done"
+prompt = "A craftsman's thick-topped bench with a vice, a saw, a mallet and curled shavings"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_182/; review/prp_182.png"
+
+[landscape.prp_183]
+name = "Ladder-Back Chair"
+state = "done"
+prompt = "A plain chair with three back slats and a rush seat"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_183/; review/prp_183.png"
+
+[landscape.prp_184]
+name = "Armchair"
+state = "done"
+prompt = "A heavy joined armchair with a panelled back and a dyed cushion"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_184/; review/prp_184.png"
+
+[landscape.prp_185]
+name = "Settle"
+state = "done"
+prompt = "A high-backed boarded settle for two with a long dyed cushion"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_185/; review/prp_185.png"
+
+[landscape.prp_186]
+name = "Log Stool"
+state = "done"
+prompt = "A seat sawn from a log with its bark on"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_186/; review/prp_186.png"
+
+[landscape.prp_187]
+name = "Cushioned Stool"
+state = "done"
+prompt = "A joined stool on turned legs with a dyed cushion"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_187/; review/prp_187.png"
+
+[landscape.prp_188]
+name = "Panelled Bench"
+state = "done"
+prompt = "A bench with shaped board ends and a padded runner"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_188/; review/prp_188.png"
+
+[landscape.prp_189]
+name = "Brick Fireplace"
+state = "done"
+prompt = "A brick fireplace and chimney breast with an oak mantel holding a jug, a cup and a candle"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_189/; review/prp_189.png"
+
+[landscape.prp_190]
+name = "Great Hearth"
+state = "done"
+prompt = "An inn's great hearth: stone jambs, a heavy oak beam, a sloped stone hood and a cauldron on a chain over the fire"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_190/; review/prp_190.png"
+
+[landscape.prp_191]
+name = "Hooded Hearth"
+state = "done"
+prompt = "A raised stone hearth under a limewashed hood tapering to the wall, a copper pot and pan by it"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_191/; review/prp_191.png"
+
+[landscape.prp_192]
+name = "Fieldstone Hearth"
+state = "done"
+prompt = "A cottager's hearth heaped of round field stones, a black pot on a tripod over the fire"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_192/; review/prp_192.png"
+
+[landscape.prp_193]
+name = "Bread Oven"
+state = "done"
+prompt = "A baker's domed oven on a brick base, its arched mouth glowing, a peel leant beside it and loaves cooling on the sill"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_193/; review/prp_193.png"
+
+[landscape.prp_194]
+name = "Tiled Stove"
+state = "done"
+prompt = "A tall two-tiered stove of glazed tiles, its iron door ajar on the fire"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_194/; review/prp_194.png"
+
+[landscape.prp_195]
+name = "Cot"
+state = "done"
+prompt = "A narrow rope cot with a straw tick and a patchwork blanket"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_195/; review/prp_195.png"
+
+[landscape.prp_196]
+name = "Posted Bed"
+state = "done"
+prompt = "A fine bed with four turned posts, a carved headboard, two pillows and a striped coverlet"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_196/; review/prp_196.png"
+
+[landscape.prp_197]
+name = "Panelled Bed"
+state = "done"
+prompt = "A boarded bed with a tall panelled head, painted panels along its sides and a hemmed quilt"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_197/; review/prp_197.png"
+
+[landscape.prp_198]
+name = "Sea Chest"
+state = "done"
+prompt = "A sailor's chest with a rounded lid, iron straps and rope handles, shut or open"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_198/; review/prp_198.png"
+
+[landscape.prp_199]
+name = "Painted Coffer"
+state = "done"
+prompt = "A panelled coffer on feet with studded painted panels, shut or open"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_199/; review/prp_199.png"
+
+[landscape.prp_200]
+name = "Bookcase"
+state = "done"
+prompt = "A bookcase of bound books with rolled scrolls on its top shelf"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 270]
+last_result = "Built assets/prp_200/; review/prp_200.png"
+
+[landscape.prp_201]
+name = "Dresser"
+state = "done"
+prompt = "A kitchen dresser, cupboard below and racks of pewter plates and jugs above"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_201/; review/prp_201.png"
+
+[landscape.prp_202]
+name = "Cupboard"
+state = "done"
+prompt = "A tall cupboard with two panelled painted doors and a cornice"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_202/; review/prp_202.png"
+
+[landscape.prp_203]
+name = "Larder Shelves"
+state = "done"
+prompt = "Open larder shelves with cheeses, covered crocks, loaves, jugs and a ham"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_203/; review/prp_203.png"
+
+[landscape.prp_204]
+name = "Remedy Shelves"
+state = "done"
+prompt = "An apothecary's wall of small drawers with rows of coloured bottles and crocks above"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 270]
+last_result = "Built assets/prp_204/; review/prp_204.png"
+
+[landscape.prp_205]
+name = "Cask Rack"
+state = "done"
+prompt = "Three tapped casks lying in a timber cradle, a jug under the tap"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_205/; review/prp_205.png"
+
+[landscape.prp_206]
+name = "Cloth Shelves"
+state = "done"
+prompt = "A draper's shelves of folded and rolled cloth in many dyes"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 270]
+last_result = "Built assets/prp_206/; review/prp_206.png"
+
+[landscape.prp_207]
+name = "Braided Rug"
+state = "done"
+prompt = "A round braided rug in rings of colour"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_207/; review/prp_207.png"
+
+[landscape.prp_208]
+name = "Woven Rug"
+state = "done"
+prompt = "A woven carpet with a border, a row of diamonds and fringed ends"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_208/; review/prp_208.png"
+
+[landscape.prp_209]
+name = "Fleece Rug"
+state = "done"
+prompt = "A fleece thrown on the floor"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_209/; review/prp_209.png"
+
+[landscape.prp_210]
+name = "Tapestry"
+state = "done"
+prompt = "A woven wall hanging on a pole with a bordered field: a tree, a stag, or a field of diamonds"
+atlas = "furnishings"
+seeds = 4
+yaws = [0, 270]
+last_result = "Built assets/prp_210/; review/prp_210.png"
+
+[landscape.prp_211]
+name = "Antlers"
+state = "done"
+prompt = "A spread of antlers on a board on the wall"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_211/; review/prp_211.png"
+
+[landscape.prp_212]
+name = "Crossed Swords"
+state = "done"
+prompt = "A painted shield over two crossed swords, hung on the wall"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_212/; review/prp_212.png"
+
+[landscape.prp_213]
+name = "Drying Herbs"
+state = "done"
+prompt = "Bundles of herbs and flowers drying from a rail along the wall"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 270]
+last_result = "Built assets/prp_213/; review/prp_213.png"
+
+[landscape.prp_214]
+name = "Window"
+state = "done"
+prompt = "A leaded casement window with painted shutters folded back"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_214/; review/prp_214.png"
+
+[landscape.prp_215]
+name = "Meat Rail"
+state = "done"
+prompt = "A butcher's rail of hams, bacon and strings of sausage on hooks"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_215/; review/prp_215.png"
+
+[landscape.prp_216]
+name = "Tool Board"
+state = "done"
+prompt = "A wall board of tools on pegs: hammer, tongs, saw and a coil of rope"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_216/; review/prp_216.png"
+
+[landscape.prp_217]
+name = "Candle Stand"
+state = "done"
+prompt = "A wrought-iron floor stand of three lit candles"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_217/; review/prp_217.png"
+
+[landscape.prp_218]
+name = "Potted Plant"
+state = "done"
+prompt = "A small bay tree in a clay pot, or a pot of flowers"
+atlas = "furnishings"
+seeds = 2
+yaws = [0]
+last_result = "Built assets/prp_218/; review/prp_218.png"
+
+[landscape.prp_219]
+name = "Spinning Wheel"
+state = "done"
+prompt = "A spinning wheel with a hank of wool on its distaff"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_219/; review/prp_219.png"
+
+[landscape.prp_220]
+name = "Loom"
+state = "done"
+prompt = "An upright loom with a striped cloth half woven on it"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_220/; review/prp_220.png"
+
+[landscape.prp_221]
+name = "Sacks"
+state = "done"
+prompt = "A heap of tied sacks, one open on its meal"
+atlas = "furnishings"
+seeds = 2
+yaws = [0]
+last_result = "Built assets/prp_221/; review/prp_221.png"
+
+[landscape.prp_222]
+name = "Wash Tub"
+state = "done"
+prompt = "A staved tub of water with a cloth over its rim and a bucket by it"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_222/; review/prp_222.png"
+
+[landscape.prp_223]
+name = "Log Pile"
+state = "done"
+prompt = "Split logs stacked between two posts"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_223/; review/prp_223.png"
+
+[landscape.prp_224]
+name = "Basket"
+state = "done"
+prompt = "A wicker basket of apples, wool or loaves"
+atlas = "furnishings"
+seeds = 3
+yaws = [0]
+last_result = "Built assets/prp_224/; review/prp_224.png"
+
+[landscape.prp_225]
+name = "Butter Churn"
+state = "done"
+prompt = "A tall butter churn with its dasher and a pail of milk"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_225/; review/prp_225.png"
+
+[landscape.prp_226]
+name = "Armour Stand"
+state = "done"
+prompt = "A breastplate, pauldrons and plumed helm on a wooden stand"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_226/; review/prp_226.png"
+
+[landscape.prp_227]
+name = "Cauldron"
+state = "done"
+prompt = "A great iron cauldron on three feet with a green brew and a ladle in it"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_227/; review/prp_227.png"
+
+[landscape.prp_228]
+name = "Armillary Sphere"
+state = "done"
+prompt = "A brass armillary sphere on a turned wooden stand"
+atlas = "furnishings"
+seeds = 1
+yaws = [0]
+last_result = "Built assets/prp_228/; review/prp_228.png"
+
+[landscape.prp_229]
+name = "Net Rack"
+state = "done"
+prompt = "Fishing nets with cork floats drying on a wooden frame"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_229/; review/prp_229.png"
+
+[landscape.prp_230]
+name = "Bow Rack"
+state = "done"
+prompt = "A bowyer's rack of strung bows and rough staves with a tub of arrows"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_230/; review/prp_230.png"
+
+[landscape.prp_231]
+name = "Kneading Trough"
+state = "done"
+prompt = "A baker's kneading trough on legs with dough rising in it and a board of small loaves"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_231/; review/prp_231.png"
+
+[landscape.prp_232]
+name = "Fish Board"
+state = "done"
+prompt = "A fishmonger's sloped board of the day's catch on seaweed, with a crab"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_232/; review/prp_232.png"
+
+[landscape.prp_233]
+name = "Panelled Counter"
+state = "done"
+prompt = "A joined shop counter with painted panels, a cloth over one end, a ledger and a coin dish"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_233/; review/prp_233.png"
+
+[landscape.prp_234]
+name = "Barrel Counter"
+state = "done"
+prompt = "Planks laid across two barrels for a counter, an apron of cloth tacked along the front, jugs and a bowl on it"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+last_result = "Built assets/prp_234/; review/prp_234.png"
+
+[landscape.prp_235]
+name = "Wainscot Wall"
+state = "done"
+prompt = "One metre of interior wall, oak panelling to the waist and limewashed plaster above"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_235/; review/prp_235.png"
+
+[landscape.prp_236]
+name = "Brick Wall"
+state = "done"
+prompt = "One metre of interior wall of soft red brick with a stone course"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_236/; review/prp_236.png"
+
+[landscape.prp_237]
+name = "Board Wall"
+state = "done"
+prompt = "One metre of interior wall of plain upright boards between rails"
+atlas = "furnishings"
+seeds = 2
+yaws = [0, 90]
+last_result = "Built assets/prp_237/; review/prp_237.png"

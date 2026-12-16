@@ -14,40 +14,65 @@ to = "aldermouth"
 place = "ald_watch"
 
 [[place]]
-asset = "prp_021"
-at = [1.6, 0.85]
-yaw = 270
-
-[[place]]
-id = "wymar_bed"
-asset = "prp_019"
-at = [3.6, 1.15]
-yaw = 270
-
-[[place]]
-id = "peter_bed"
-asset = "prp_019"
-at = [5.1, 1.15]
-yaw = 270
-
-[[place]]
-asset = "prp_017"
-at = [2.4, 4]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [3.3, 4]
-yaw = 90
-
-[[place]]
-asset = "prp_155"
-at = [0.25, 3.4]
+asset = "prp_192"
+at = [0.66, 1.4]
 yaw = 0
 
 [[place]]
-asset = "prp_024"
-at = [0.7, 5.2]
+id = "wymar_bed"
+asset = "prp_195"
+at = [4.5, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "cloth_madder" }
+
+[[place]]
+id = "peter_bed"
+asset = "prp_195"
+at = [1.03, 5.2]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_178"
+at = [3.6, 4.7]
+variant = 1
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [4.39, 4.7]
+
+[[place]]
+asset = "prp_186"
+at = [3.6, 3.91]
+
+[[place]]
+asset = "prp_155"
+at = [1.1, 0.21]
+yaw = 90
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_023"
+at = [0.4, 4.12]
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 3]
+yaw = 0
+paint = { trim = "door_wood" }
+
+[[place]]
+asset = "prp_212"
+at = [0, 4.3]
+yaw = 0
+paint = { cloth = "cloth_slate", cloth_alt = "cloth_madder" }
+
+[[place]]
+asset = "prp_214"
+at = [3.1, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -55,16 +80,16 @@ at = [3, 3]
 
 [[spot]]
 name = "guardroom"
-at = [4.4, 3.6]
+at = [2.5, 5.5]
 label = "in the guardroom"
 
 [[spot]]
 name = "supper"
-at = [3.3, 3.6]
+at = [4.39, 4.7]
 face = "nw"
 label = "at the table"
 
 [[spot]]
 name = "home"
-at = [4.6, 3]
+at = [5.5, 1.5]
 label = "off duty"

@@ -1,0 +1,20 @@
+# Writing Desk: a clerk's desk with two pedestals of drawers, pigeonholes of rolled papers along its back, a sloped writing board, inkwell, quill and candle.
+generator = "furnishing"
+furniture = "desk"
+collision_box = [0.65, 1.3]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+paper = "parchment"
+ink = "paint_black"
+candle = "tallow"
+metal = "iron"
+fire = "fire"
+cave = "cave_dark"
+
+[options]
+kind = "writing_desk"
+
+[params]

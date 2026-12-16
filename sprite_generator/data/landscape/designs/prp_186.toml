@@ -1,0 +1,14 @@
+# Log Stool: a seat sawn from a log with its bark on.
+generator = "furnishing"
+furniture = "stool"
+collision_radius = 0.24
+outline_depth_m = 0.1
+
+[materials]
+bark = "oak_bark"
+cut = "cut_wood"
+
+[options]
+kind = "log_stool"
+
+[params]

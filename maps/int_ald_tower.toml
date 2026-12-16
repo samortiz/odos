@@ -4,8 +4,9 @@ interior = true
 name = "The Mage's Tower"
 size = 6
 seed = 6715
-floor = "flagstones"
+floor = "flagstones_slate"
 walls = "prp_015"
+wall_paint = { frame = "slate_stone" }
 start = [3, 4.6]
 
 [[door]]
@@ -21,32 +22,53 @@ to = "int_ald_tower_upper"
 asset = "prp_124"
 at = [0.55, 2.2]
 yaw = 90
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_021"
-at = [2.2, 0.85]
+asset = "prp_207"
+at = [4.5, 2.2]
+paint = { cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_194"
+at = [4.5, 0.56]
 yaw = 270
+paint = { tile = "paint_blue", tile_alt = "cloth_slate" }
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [4.2, 3.4]
+[[place]]                       # her desk
+asset = "prp_180"
+at = [2.2, 2.6]
 yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [3.8, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [5.2, 0.3]
-yaw = 90
+paint = { wood = "wood_walnut", trim = "paint_blue" }
 
 [[place]]
 id = "chest"
-asset = "prp_020"
-at = [5.6, 5.4]
+asset = "prp_199"
+at = [3.3, 0.36]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_200"
+at = [2, 0.26]
+yaw = 270
+variant = 1
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_228"
+at = [5.62, 5.59]
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_217"
+at = [5.67, 0.26]
+
+[[place]]
+asset = "prp_210"
+at = [0, 4.9]
 yaw = 0
+paint = { wood = "wood_walnut" }
 
 [[view]]
 name = "room"
@@ -54,15 +76,15 @@ at = [3, 3]
 
 [[spot]]
 name = "counter"
-at = [4.2, 2.4]
+at = [2.2, 1.66]
 label = "in her study"
 
 [[spot]]
 name = "home"
-at = [3.4, 4.8]
+at = [5.5, 3.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.4, 4.8]
+at = [2.5, 5.5]
 label = "at home"

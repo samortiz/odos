@@ -70,9 +70,20 @@ export const SHEETS = {
   townsman: "chr_066_townsman",
   market_woman: "chr_067_market_woman",
   lad: "chr_068_lad",
-  // People who can join the player's party (party.ts): drawn on the explorer's sheet, in
-  // their own colours and whatever gear they wear.
+  // Four of the townsfolk, with the party's animations and what they hold as gear layers: drawn from these
+  // only while they work for the player's company (ARMED in company.ts).
+  labourer_armed: "chr_075_labourer_armed",
+  farmer_armed: "chr_076_farmer_armed",
+  lad_armed: "chr_077_lad_armed",
+  village_maid_armed: "chr_078_village_maid_armed",
+  // People who can join the player's party (party.ts), in their own colours and whatever gear
+  // they wear: the explorer's own sheet, and others with the same animations and gear layers.
   adventurer: "chr_001_explorer",
+  adventurer_woman: "chr_070_adventurer_woman",
+  adventurer_youth: "chr_071_adventurer_youth",
+  adventurer_elder: "chr_072_adventurer_elder",
+  adventurer_big: "chr_073_adventurer_big",
+  adventurer_matron: "chr_074_adventurer_matron",
 } as const;
 
 /** The den props (sprite_generator prp_ ids): what ground each belongs to, and how many may lie
@@ -162,6 +173,16 @@ const butt = (damage: [number, number], knockback: number): AttackDef => ({
   state: "attack", hitFrame: 5, range: 0.7, arc: 100, damage, cooldown: 1.6, knockback,
 });
 
+/** Someone who can join the party, on one of the sheets with the explorer's gear layers. */
+function companion(name: string, sheet: SheetKey): CharacterDef {
+  return {
+    ...animal(name, sheet, { hp: 100, radius: 0.3, pick: [20, 70], temperament: "calm", wander: 1.5, xp: 0 }),
+    animSpeed: { walk: 2.0, walk_armed: 2.0, run: 1.4, run_armed: 1.3, crouch_walk: 1.5, draw: 1.6, sheathe: 1.6,
+      swing: 1.9, chop: 1.7, stab: 1.5, staff_swing: 1.8, greatsword_swing: 1.5, shoot: 1.1, punch: 1.6 },
+    attack: { state: "swing", hitFrame: 5, range: 0.9, arc: 140, damage: [9, 15], cooldown: 0.35, knockback: 2.5 },
+  };
+}
+
 export const DEFS: Record<SheetKey, CharacterDef> = {
   explorer: {
     name: "Explorer",
@@ -236,6 +257,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   goblin_chief: {
     name: "Goblin Chief",
+    great: true,
     sheet: "goblin_chief",
     kin: "goblin",
     leader: true,
@@ -275,6 +297,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   wolf_chief: {
     name: "Wolf Chief",
+    great: true,
     sheet: "wolf_chief",
     kin: "wolf",
     leader: true,
@@ -349,6 +372,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   brood_mother: {
     name: "Brood Mother",
+    great: true,
     sheet: "brood_mother",
     kin: "spider",
     maxHp: 160,
@@ -459,6 +483,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   ogre: {
     name: "Ogre",
+    great: true,
     sheet: "ogre",
     leader: true,
     maxHp: 130,
@@ -481,6 +506,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   stone_golem: {
     name: "Stone Golem",
+    great: true,
     sheet: "stone_golem",
     maxHp: 180,
     radius: 0.55,
@@ -542,6 +568,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   // Slow, dodgeable, and it heals faster than steel can wound it: only fire stops that.
   troll: {
     name: "Troll",
+    great: true,
     sheet: "troll",
     maxHp: 150,
     radius: 0.55,
@@ -723,6 +750,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   // blood runs takes to the air to swoop on you, where only arrows and spells can reach it.
   wyvern: {
     name: "Wyvern",
+    great: true,
     sheet: "wyvern",
     maxHp: 280,
     radius: 0.9,
@@ -758,6 +786,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   // stays down, enraged, and breathes twice as often.
   dragon: {
     name: "Dragon",
+    great: true,
     sheet: "dragon",
     maxHp: 450,
     radius: 1.3,
@@ -804,7 +833,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   // (a little faster than the player), red deer 5.0-5.1 (bounding), riding horse 4.6, crossbowman
   // 4.5, fox 4.4, boar 4.1, chief goblin 4.0, hobgoblin 3.9, dog 3.9, goblin 3.8, rat 3.6, goblin
   // archer and shaman 3.6, goat 3.5, spider 3.4, cat 3.3, otter 3.3, draft horse 3.3, scorpion 3.2,
-  // brood mother 3.0, donkey 2.7, sheep 2.6, badger 2.5, cow 2.4, cave spider 2.3, hen 2.3,
+  // brood mother 3.0, sheep 2.6, donkey 2.5, badger 2.5, cow 2.4, cave spider 2.3, hen 2.3,
   // pig 2.0, skunk 1.8. Goblins all run slower than the player.
   // A bear keeps to itself, but goes for anyone near its den, and gives up when badly hurt.
   brown_bear: {
@@ -822,9 +851,9 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   brown_hare: { ...animal("Brown Hare", "brown_hare", { hp: 4, radius: 0.15, pick: [14, 22], temperament: "skittish", flee: 7, wander: 5, speed: { run: 1.6 }, carcass: { meat: ["jointed_hare", 1], hide: "hare_pelt" }, active: "twilight" }), dens: ["grass"] },
   red_fox: { ...animal("Red Fox", "red_fox", { hp: 10, radius: 0.22, pick: [18, 26], temperament: "skittish", flee: 8, wander: 6, speed: { run: 2.0 }, xp: 3, carcass: { hide: "fox_pelt" }, active: "night", attack: bite([3, 5]), hunts: { prey: ["brown_hare", "hen", "duck", "skylark", "pheasant"], sight: 14, range: 40, every: [50, 140] } }), dens: ["forest", "grass", "rock"] },
   farm_dog: { ...animal("Farm Dog", "farm_dog", { kept: true, hp: 18, radius: 0.28, pick: [22, 36], temperament: "defensive", wander: 5, speed: { run: 1.55 }, attack: bite([3, 6]), xp: 3, active: "always", hunts: { prey: ["red_fox"], sight: 11, range: 16, every: [4, 10] } }), guards: 40 },
-  draft_horse: animal("Draft Horse", "draft_horse", { kept: true, hp: 60, radius: 0.55, pick: [44, 100], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.95 }, xp: 4, active: "day" }),
+  draft_horse: animal("Draft Horse", "draft_horse", { kept: true, hp: 60, radius: 0.55, pick: [44, 100], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 0.87 }, xp: 4, active: "day" }),
   riding_horse: animal("Riding Horse", "riding_horse", { kept: true, hp: 45, radius: 0.5, pick: [42, 96], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.27 }, xp: 4, active: "day" }),
-  donkey: animal("Donkey", "donkey", { kept: true, hp: 35, radius: 0.4, pick: [32, 70], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.6 }, xp: 3, active: "day" }),
+  donkey: animal("Donkey", "donkey", { kept: true, hp: 35, radius: 0.4, pick: [32, 70], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 0.75 }, xp: 3, active: "day" }),
   milk_cow: animal("Milk Cow", "milk_cow", { kept: true, hp: 50, radius: 0.55, pick: [44, 84], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 1.0 }, xp: 3, carcass: { meat: ["beef", 4], hide: "cowhide" }, active: "day" }),
   sheep: animal("Sheep", "sheep", { kept: true, hp: 14, radius: 0.32, pick: [24, 36], temperament: "calm", acts: ["graze"], wander: 4, speed: { run: 2.0 }, xp: 2, carcass: { meat: ["mutton", 2], hide: "sheepskin" }, active: "day" }),
   pig: animal("Pig", "pig", { kept: true, hp: 18, radius: 0.32, pick: [26, 34], temperament: "calm", acts: ["graze"], wander: 3, speed: { run: 1.0 }, xp: 2, carcass: { meat: ["pork", 3], hide: "pigskin" }, active: "day" }),
@@ -834,10 +863,10 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   badger: { ...animal("Badger", "badger", { hp: 20, radius: 0.25, pick: [22, 22], temperament: "defensive", wander: 4, speed: { run: 1.5 }, attack: bite([4, 8]), xp: 4, carcass: { hide: "badger_pelt" }, active: "night" }), dens: ["grass", "forest"] },
   skunk: { ...animal("Skunk", "skunk", { hp: 8, radius: 0.18, pick: [18, 22], temperament: "skittish", flee: 5, wander: 4, speed: { run: 1.6 }, xp: 2, active: "night" }), dens: ["grass", "forest"] },
   river_otter: animal("River Otter", "river_otter", { hp: 10, radius: 0.2, pick: [22, 18], temperament: "skittish", flee: 6, wander: 6, swims: true, floatDepth: 0.1, speed: { run: 2.1 }, xp: 2, carcass: { hide: "otter_pelt" }, active: "twilight" }),
-  // A mouser: it hunts the giant rats about its yard (Millbrook's midden) and bites them dead.
+  // A mouser: it hunts the giant rats round about (Millbrook's midden) and bites them dead.
   // A rat it kills is the cat's (no XP or loot), but counts for the player's rat quest.
   barn_cat: animal("Barn Cat", "barn_cat", { kept: true, hp: 6, radius: 0.14, pick: [14, 20], temperament: "calm", wander: 4, speed: { run: 2.1 }, xp: 1, active: "always",
-    attack: bite([3, 5], 6), hunts: { prey: ["giant_rat"], sight: 10, range: 20, every: [40, 120], forQuests: true } }),
+    attack: bite([3, 5], 6), hunts: { prey: ["giant_rat"], sight: 10, range: 40, every: [40, 120], forQuests: true } }),
   hen: animal("Hen", "hen", { kept: true, hp: 4, radius: 0.15, pick: [14, 22], temperament: "calm", acts: ["peck"], wander: 3, speed: { walk: 1.4, run: 2.4 }, xp: 1, carcass: { meat: ["dressed_fowl", 1] }, active: "day" }),
   duck: animal("Duck", "duck", { hp: 5, radius: 0.17, pick: [16, 22], temperament: "skittish", flee: 5, acts: ["peck"], wander: 6, flies: true, swims: true, floatDepth: 0.07, speed: { walk: 1.4, run: 2.6 }, xp: 1, carcass: { meat: ["dressed_fowl", 1] }, active: "day" }),
   // Stands motionless in the shallows and stabs at fish; lifts off on slow wings when you near.
@@ -859,14 +888,19 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   townsman: villager("Townsman", "townsman"),
   market_woman: villager("Market Woman", "market_woman"),
   lad: villager("Lad", "lad"),
+  labourer_armed: companion("Labourer", "labourer_armed"),
+  farmer_armed: companion("Farmer", "farmer_armed"),
+  lad_armed: companion("Lad", "lad_armed"),
+  village_maid_armed: companion("Village Maid", "village_maid_armed"),
   // ------------------------------------------------------------ companions
   // Someone who can join the party (a person with a `companion` definition). Out of the
   // party they stand about like townsfolk; in it they follow and fight (CompanionBrain), with
   // the attack of the weapon they hold and stats from their kit.
-  adventurer: {
-    ...animal("Adventurer", "adventurer", { hp: 100, radius: 0.3, pick: [20, 70], temperament: "calm", wander: 1.5, xp: 0 }),
-    animSpeed: { walk: 2.0, walk_armed: 2.0, run: 1.4, run_armed: 1.3, crouch_walk: 1.5, draw: 1.6, sheathe: 1.6,
-      swing: 1.9, chop: 1.7, stab: 1.5, staff_swing: 1.8, greatsword_swing: 1.5, shoot: 1.1, punch: 1.6 },
-    attack: { state: "swing", hitFrame: 5, range: 0.9, arc: 140, damage: [9, 15], cooldown: 0.35, knockback: 2.5 },
-  },
+  adventurer: companion("Adventurer", "adventurer"),
+  adventurer_woman: companion("Adventurer", "adventurer_woman"),
+  adventurer_youth: companion("Adventurer", "adventurer_youth"),
+  adventurer_elder: companion("Adventurer", "adventurer_elder"),
+  adventurer_big: companion("Adventurer", "adventurer_big"),
+  adventurer_matron: companion("Adventurer", "adventurer_matron"),
+
 };

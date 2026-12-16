@@ -1,5 +1,6 @@
 // Dame Isabel, a sea captain's widow on Quay Street (int_ald_isabel): her husband's ship went
-// down off Gull Point; she keeps his sea-chest and his charts, and talks to them.
+// down off Gull Point; she keeps his sea-chest and his charts, and talks to them. Sells his counting-house, Heron
+// House, at the end of the High Street.
 
 import type { PersonDef } from "../../talk";
 
@@ -21,7 +22,19 @@ export const isabel: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Dame Isabel. My Geoffrey was master of the Heron, until the current off Gull Point took her. I keep his chest. I talk to it, if you must know. It doesn't answer back, which is more than Geoffrey managed.", options: [{ text: "I'm sorry.", do: { opinion: 4 }, goto: "hub" }] },
-      hub: { say: "Yes, dear?", options: [{ text: "Gull Point?", goto: "point" }, { text: "Farewell." }] },
+      hub: { say: "Yes, dear?", options: [{ text: "Gull Point?", goto: "point" }, { text: "What is the big empty house on the High Street?", if: { owns: ["ald_heron", false] }, goto: "heron" }, { text: "About Heron House...", if: { owns: ["ald_heron", true] }, goto: "heron_kept" }, { text: "Farewell." }] },
+      heron: {
+        say: "Heron House. Geoffrey's counting-house, dear, named for the ship. He kept his crew there between voyages: {sleeps:ald_heron} bunks, and a bed for himself when I was cross with him. I've not set foot in it since. It ought to have people in it. I'd want {price:ald_heron}, and not a copper less; he'd never forgive me.",
+        options: [{ text: "I'll buy it, and fill it.", do: { building: "ald_heron", opinion: 10 }, goto: "heron_sold" }, { text: "It's a great deal of money. Not today.", goto: "hub" }],
+      },
+      heron_sold: {
+        say: "Then here's the key. He wore it round his neck, you know, all but that last time. Keep the name over the door, won't you?",
+        options: [{ text: "I will, my lady.", do: { opinion: 4 }, goto: "hub" }, { text: "Farewell." }],
+      },
+      heron_kept: {
+        say: "Orabel says there's a lamp in the window of an evening. I told Geoffrey. I think he's pleased.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
       point: { say: "Off Gullhaven, on the south coast. Old Aelfwine there sailed with Geoffrey as a boy. The wives keep sea pinks on the sill to bring the men home. I kept them. They came home without him.", do: { tastes: { love: ["sea_pinks"] } }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

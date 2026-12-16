@@ -5,8 +5,9 @@ interior = true
 name = "The Holly Bush"
 size = 16
 seed = 7706
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_walnut"
+walls = "prp_237"
+wall_paint = { wood = "wood_honey", wood_alt = "wood_honey" }
 start = [8, 14.6]
 
 [[door]]
@@ -22,141 +23,239 @@ to = "int_holly_bush_chambers"
 asset = "prp_124"
 at = [0.55, 13.2]
 yaw = 90
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_017"
-at = [9.4, 3.1]
+asset = "prp_209"
+at = [8, 8]
 yaw = 0
+paint = { cloth_alt = "cloth_slate" }
 
 [[place]]
-asset = "prp_017"
-at = [11, 3.1]
-yaw = 0
+asset = "prp_207"
+at = [2.4, 9.5]
+paint = { cloth = "cloth_moss", cloth_alt = "cloth_madder" }
 
-[[place]]
-asset = "prp_017"
-at = [12.6, 3.1]
-yaw = 0
-
-[[place]]
-asset = "prp_022"
-at = [9.2, 0.3]
+[[place]]                       # the bar
+asset = "prp_154"
+at = [5.2, 2.4]
 yaw = 90
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_022"
-at = [11, 0.3]
+asset = "prp_154"
+at = [7.4, 2.4]
 yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_201"
+at = [4.93, 0.34]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_205"
+at = [6.58, 0.51]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_205"
+at = [8.19, 0.51]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_025"
+at = [5.05, 3.25]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_025"
+at = [6.3, 3.25]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_025"
+at = [7.55, 3.25]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_192"
+at = [0.66, 9.5]
+yaw = 0
+
+[[place]]
+asset = "prp_185"
+at = [2, 10.8]
+yaw = 90
+paint = { wood = "wood_honey", trim = "door_wood", cloth = "cloth_moss" }
+
+[[place]]
+asset = "prp_185"
+at = [2, 8.2]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood", cloth = "cloth_moss" }
+
+[[place]]                       # the long table
+asset = "prp_017"
+at = [10.7, 5.2]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_186"
+at = [11.5, 4.78]
+
+[[place]]
+asset = "prp_186"
+at = [11.5, 5.62]
+
+[[place]]
+asset = "prp_186"
+at = [9.89, 4.78]
+
+[[place]]
+asset = "prp_186"
+at = [9.89, 5.62]
+
+[[place]]                       # the table by the door
+asset = "prp_178"
+at = [6.1, 13.4]
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_025"
+at = [6.1, 12.61]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_025"
+at = [6.89, 13.4]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_025"
+at = [6.1, 14.19]
+paint = { wood = "wood_honey" }
+
+[[place]]                       # the window table
+asset = "prp_177"
+at = [10.9, 2]
+yaw = 90
+variant = 1
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_018"
+at = [10.12, 2]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_018"
+at = [11.69, 2]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]                       # the window over it
+asset = "prp_214"
+at = [10.9, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "paint_green" }
+
+[[place]]                       # the middle table
+asset = "prp_017"
+at = [10.2, 8.2]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [9.39, 7.78]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [9.39, 8.62]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [11, 7.78]
+yaw = 180
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [11, 8.62]
+yaw = 180
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_176"
+at = [14.7, 12]
+variant = 1
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_187"
+at = [14.7, 11.07]
+paint = { wood = "wood_honey", trim = "paint_green", cloth = "cloth_moss" }
+
+[[place]]
+asset = "prp_187"
+at = [14.7, 12.93]
+paint = { wood = "wood_honey", trim = "paint_green", cloth = "cloth_moss" }
 
 [[place]]
 asset = "prp_023"
-at = [12.8, 0.6]
+at = [1.54, 0.42]
 
 [[place]]
-asset = "prp_023"
-at = [13.6, 0.6]
-
-[[place]]
-asset = "prp_023"
-at = [14.4, 0.6]
-
-[[place]]
-asset = "prp_023"
-at = [15.3, 1.2]
+asset = "prp_223"
+at = [0.31, 5.5]
+yaw = 0
+paint = { trim = "paint_green" }
 
 [[place]]
 asset = "prp_024"
-at = [15.2, 2.6]
-
-[[place]]
-asset = "prp_025"
-at = [10.2, 4.3]
-
-[[place]]
-asset = "prp_025"
-at = [11.8, 4.3]
-
-[[place]]
-asset = "prp_025"
-at = [13.3, 4.3]
-
-[[place]]
-asset = "prp_021"
-at = [0.85, 6.5]
+at = [15.4, 14.99]
 yaw = 0
 
 [[place]]
-asset = "prp_025"
-at = [2.1, 5.6]
+asset = "prp_217"
+at = [11.78, 0.28]
 
 [[place]]
-asset = "prp_025"
-at = [2.3, 7.6]
+asset = "prp_224"
+at = [12, 15.52]
+variant = 2
 
 [[place]]
-asset = "prp_022"
-at = [0.3, 10.5]
+asset = "prp_203"
+at = [0.27, 8]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_017"
-at = [4.6, 2.8]
+asset = "prp_211"
+at = [2.3, 0]
+yaw = 270
+
+[[place]]
+asset = "prp_214"
+at = [0, 1.3]
 yaw = 0
+paint = { wood = "wood_honey", trim = "paint_green" }
 
 [[place]]
-asset = "prp_018"
-at = [4.6, 1.9]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.7]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 11.4]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 10.5]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 12.3]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [12.4, 11.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [12.4, 10.7]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [12.4, 12.5]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [9.6, 7.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [8.7, 7.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [10.5, 7.6]
-yaw = 90
+asset = "prp_213"
+at = [13.6, 0]
+yaw = 270
 
 [[view]]
 name = "room"
@@ -164,104 +263,135 @@ at = [8, 8]
 
 [[spot]]                        # Wigmund
 name = "bar"
-at = [11, 1.9]
+at = [5.7, 1.45]
 label = "behind the bar"
 
 [[spot]]                        # Aediva, at the fire with her pots
 name = "kitchen"
-at = [2.6, 6.6]
+at = [2.5, 9.5]
 label = "at the cooking fire"
 
 [[spot]]                        # Tibbe, up and down in front of the bar
 name = "serving"
-at = [13.6, 5.2]
+at = [2.5, 4.5]
 label = "serving"
 
 [[spot]]
 name = "fireside"
-at = [2.1, 5.6]
-face = "se"
+at = [2, 10.8]
+face = "ne"
 label = "by the fire"
 
 [[spot]]
 name = "fire_b"
-at = [2.3, 7.6]
-face = "se"
+at = [2, 8.2]
+face = "sw"
 label = "by the fire"
 
 [[spot]]
 name = "long_table"
-at = [4, 1.9]
-face = "sw"
+at = [11.5, 5.62]
+face = "nw"
 label = "at the long table"
 
 [[spot]]
 name = "long_table_b"
-at = [5.2, 1.9]
-face = "sw"
+at = [11.5, 4.78]
+face = "nw"
 label = "at the long table"
 
 [[spot]]
 name = "long_table_c"
-at = [4, 3.7]
-face = "ne"
+at = [9.89, 5.62]
+face = "se"
 label = "at the long table"
 
 [[spot]]
 name = "door_table"
-at = [5.3, 10.5]
+at = [6.1, 12.61]
 face = "sw"
 label = "at the table by the door"
 
 [[spot]]
 name = "door_table_b"
-at = [4, 12.3]
-face = "ne"
+at = [6.89, 13.4]
+face = "nw"
 label = "at the table by the door"
 
 [[spot]]
 name = "window_table"
-at = [12.8, 10.7]
-face = "sw"
+at = [10.12, 1.65]
+face = "se"
 label = "at the window table"
 
 [[spot]]
 name = "window_table_b"
-at = [12, 12.5]
-face = "ne"
+at = [10.12, 2.35]
+face = "se"
 label = "at the window table"
 
 [[spot]]
 name = "middle_table"
-at = [8.7, 7.3]
+at = [9.39, 7.78]
 face = "se"
 label = "at the middle table"
 
 [[spot]]
 name = "middle_table_b"
-at = [10.5, 7.9]
+at = [11, 8.62]
 face = "nw"
 label = "at the middle table"
 
 [[spot]]
 name = "bar_a"
-at = [10.2, 4.3]
+at = [5.05, 3.25]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "bar_b"
-at = [11.8, 4.3]
+at = [6.3, 3.25]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "bar_c"
-at = [13.3, 4.3]
+at = [7.55, 3.25]
 face = "ne"
 label = "at the bar"
 
 [[spot]]
 name = "corner"
-at = [14.3, 5.6]
+at = [8.5, 1.5]
 label = "in the corner by the barrels"
+
+[[spot]]
+name = "guest_a"
+at = [9.89, 4.78]
+face = "se"
+label = "at the long table"
+
+[[spot]]
+name = "guest_b"
+at = [6.1, 14.19]
+face = "ne"
+label = "at the table by the door"
+
+[[spot]]
+name = "guest_c"
+at = [11.69, 1.65]
+face = "nw"
+label = "at the window table"
+
+[[spot]]
+name = "guest_d"
+at = [14.7, 12.93]
+face = "ne"
+label = "at the round table"
+
+[[spot]]
+name = "guest_e"
+at = [11, 7.78]
+face = "nw"
+label = "at the middle table"
+

@@ -5,12 +5,15 @@
 // strength and how many effects it holds come from the result. Cooking: every pair, and samples
 // of three and four, from what a cook would put in a pot (edible things), counted apart for pots
 // with meat or fish in them and pots of plants alone.
+//
+// Last, what a day at the pot is worth to a cook or brewer at some levels of their skill
+// (`craft`, data/skills.ts): the worth of what comes out, less that of what went in.
 
 import { PLANT_KINDS, SCARCITY_NAMES, attributesOf } from "../src/attributes";
 import { POTION_RECIPES } from "../src/potions";
 import { POTION_BASES } from "../src/data/potions";
 import { ITEMS } from "../src/rpg";
-import { isIngredient, mix } from "../src/recipes";
+import { type Mode, craft, isIngredient, mix } from "../src/recipes";
 
 /** What the design asks for. */
 export const TARGETS = {
@@ -23,6 +26,10 @@ export const TARGETS = {
   /** Share of pots of plants alone that make a dish. */
   cookPlants: 0.5,
 };
+
+/** Pots a cook or brewer fills in a day at it, and the levels of skill to reckon for. */
+const DAY_POTS = 12;
+const LEVELS = [1, 10, 20, 50];
 
 /** Seeded random numbers (mulberry32), so a report is the same run to run. */
 function rng(seed: number): () => number {
@@ -111,6 +118,31 @@ export function potStats(samples = 20000): PotStats {
     if (a / withMeat.length < TARGETS.cookMeat) warnings.push(`cooking: ${n}-thing pots with meat or fish make a dish ${pc(a, withMeat.length)} of the time (want ${pc(TARGETS.cookMeat, 1)})`);
     if (b / plain.length < TARGETS.cookPlants) warnings.push(`cooking: ${n}-thing pots of plants alone make a dish ${pc(b, plain.length)} of the time (want ${pc(TARGETS.cookPlants, 1)})`);
   }
+
+  // ---------------------------------------------------------------- a day's work
+  // Pots of two and three that make something, drawn as above (a cook's with meat or fish in half).
+  const worth = (id: string) => ITEMS[id].value;
+  const day = (mode: Mode, draw: (n: number) => string[]) => {
+    const good = Array.from({ length: samples }, (_, i) => draw(2 + (i % 2)))
+      .flatMap((p) => { const out = mix(mode, p); return out.ok ? [{ p, out }] : []; });
+    const each = (n: number) => (DAY_POTS * n) / good.length;
+    const cost = each(good.reduce((n, g) => n + g.p.reduce((a, id) => a + worth(id), 0), 0));
+    return LEVELS.map((level) => {
+      let made = 0, extra = 0, better = 0, saved = 0;
+      for (const { p, out } of good) {
+        const c = craft(p, out, level, rnd);
+        made += c.qty * worth(c.item) + (c.saved ? worth(c.saved) : 0);
+        extra += +c.extra; better += +c.better; saved += +!!c.saved;
+      }
+      const of = (n: number) => pc(n, good.length);
+      return `  level ${level}: ${Math.round(each(made))}c from ${Math.round(cost)}c of ingredients, ${Math.round(each(made) - cost)}c gained (one more ${of(extra)}, a better grade ${of(better)}, something left over ${of(saved)})`;
+    });
+  };
+  const any = (pool: string[]) => pool[Math.floor(rnd() * pool.length)];
+  lines.push(`A day's cooking (${DAY_POTS} pots that make something, at their worth):`);
+  lines.push(...day("cook", (n) => [any(rnd() < 0.5 ? meatFish : food), ...Array.from({ length: n - 1 }, () => any(food))]));
+  lines.push(`A day's brewing (the same):`);
+  lines.push(...day("brew", (n) => Array.from({ length: n }, () => any(brewPool))));
 
   // ---------------------------------------------------------------- attributes
   const count = <T extends string>(f: (id: string) => T | null | undefined) => {

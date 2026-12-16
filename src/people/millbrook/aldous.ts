@@ -2,7 +2,7 @@
 // evening, and lives alone in the mayor's house (int_townhouse) since his wife Joan died.
 // Pays the goblin-ear bounty, and sets two starter jobs (quests "bounty", "cave" and "flock"):
 // kill the four cave spiders in the cave under the Greyfells, then the lone wolf at the flock.
-// Warms to you as you help.
+// Warms to you as you help. Sells the old weighhouse, and Thurkil's cottage on Grey Lake for him.
 
 import type { PersonDef } from "../../talk";
 
@@ -98,6 +98,7 @@ export const aldous: PersonDef = {
           { text: "The wolf at the flock is dead.", if: { quest: ["flock", "kill"], questReady: "flock" }, goto: "flock_done" },
           { text: "About the wolf...", if: { quest: ["flock", "kill"] }, goto: "flock_remind" },
           { text: "You seem troubled, Aldous.", if: { opinion: 45 }, once: true, goto: "ring" },
+          { text: "Is there a house to be had hereabouts?", if: { any: [{ owns: ["mill_weighhouse", false] }, { owns: ["player_home", false] }] }, goto: "houses" },
           { text: "What lies beyond Millbrook?", goto: "beyond" },
           { text: "Farewell." },
         ],
@@ -125,12 +126,37 @@ export const aldous: PersonDef = {
         ],
       },
       village: {
-        say: "Two dozen hearths, the mill on the brook that gives us our name, the Arms for ale and argument, and Osric's forge in the yard above the barn, with his boy Kit under everyone's feet. Maud keeps the Arms, with her Annot and Tom, and her father Edwin brings her fish up from the lake. Bram keeps pigs and his lad Hob keeps the horses; Hedda weaves, next door to me, when she's not quarrelling with Bram over the boundary stone. And old Wystan and his girl Ailith, the huntress, live out by the meadow.",
+        say: "Two dozen hearths, the mill on the brook that gives us our name, the Arms for ale and argument, and Osric's forge in the yard above the barn, with his boy Kit under everyone's feet. Maud keeps the Arms, with her Annot at the bar, and her father Edwin brings her fish up from the lake. Bram keeps pigs and his lad Hob keeps the horses; Hedda weaves, next door to me, when she's not quarrelling with Bram over the boundary stone. And old Wystan and his girl Ailith, the huntress, live out by the meadow.",
         options: [
           { text: "Who is Osric?", goto: "osric" },
           { text: "A boundary stone?", goto: "stone" },
           { text: "Something else.", goto: "hub" },
         ],
+      },
+      houses: {
+        say: [
+          { if: { owns: ["mill_weighhouse", true] }, text: "Only Thurkil's cottage now. He fished Grey Lake, up north, till his knees went; he's with his family in Ashford, and left me the key to sell it. One room, a bed, and a bunk if you can stand the company. {price:player_home}, and I send the money on." },
+          { if: { owns: ["player_home", true] }, text: "The old weighhouse, on the lane south. The whole hundred's corn and wool went over its scales until Ashford took the weighing. It sleeps {sleeps:mill_weighhouse} and a master, and there's a desk for the reckoning. The box would want {price:mill_weighhouse}." },
+          "Two, as it happens. The old weighhouse, on the lane south: it stands empty since Ashford took the weighing. It sleeps {sleeps:mill_weighhouse} and a master, and there's a desk for the reckoning; the box would want {price:mill_weighhouse}. Or Thurkil's cottage, up on Grey Lake: he's gone to his family in Ashford, and left me the key to sell it. That's one room with a bed and a bunk, for {price:player_home}.",
+        ],
+        options: [
+          { text: "I'll take the weighhouse.", if: { owns: ["mill_weighhouse", false] }, do: { building: "mill_weighhouse", opinion: 8 }, goto: "weighhouse_sold" },
+          { text: "I'll take the cottage on the lake.", if: { owns: ["player_home", false] }, do: { building: "player_home", opinion: 5 }, goto: "cottage_sold" },
+          { text: "What would I do with a weighhouse?", if: { owns: ["mill_weighhouse", false] }, goto: "weighhouse" },
+          { text: "Not today.", goto: "hub" },
+        ],
+      },
+      weighhouse: {
+        say: "Fill it! There's chests for your goods, beds with nobody in them but mice, and Millbrook has folk who'd be glad of a steady wage. It had a clerk and two porters in my father's day. I'd sooner see smoke from that chimney than keep the key in a drawer.",
+        options: [{ text: "Tell me the prices again.", goto: "houses" }, { text: "Something else.", goto: "hub" }],
+      },
+      weighhouse_sold: {
+        say: "Done! Here's the key. It sticks; lift as you turn. Down the lane south of the square, the stone house on your right. I'll tell them in the Arms that there's a light in the weighhouse again.",
+        options: [{ text: "Thank you, Aldous.", goto: "hub" }, { text: "Farewell." }],
+      },
+      cottage_sold: {
+        say: "Thurkil will be glad of it. Here's the key. North up the lane to Grey Lake, and it's on the far shore under the fells, with its own jetty. Mind the third board.",
+        options: [{ text: "Thank you, Aldous.", goto: "hub" }, { text: "Farewell." }],
       },
       osric: {
         say: "Our smith. Gruff as his anvil, but honest. He'll sell to anyone with coin, but he keeps his best work back for folk he likes.",

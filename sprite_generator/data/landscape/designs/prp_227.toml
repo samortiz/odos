@@ -1,0 +1,14 @@
+# Cauldron: a great iron cauldron on three feet with a green brew and a ladle in it.
+generator = "furnishing"
+collision_radius = 0.36
+outline_depth_m = 0.1
+
+[materials]
+metal = "iron"
+brew = "potion_glass"
+wood = "door_wood"
+
+[options]
+kind = "cauldron"
+
+[params]

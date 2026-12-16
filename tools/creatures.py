@@ -290,6 +290,8 @@ def spawn_toml(s):
         lines.append(f"count = {s['count']}")
     lines.append(f"at = [{fmt(s['at'][0])}, {fmt(s['at'][1])}]")
     lines.append(f"spread = {fmt(float(s.get('spread', 3 if s.get('count', 1) > 1 else 1)))}")
+    if "wander" in s:
+        lines.append(f"wander = {fmt(s['wander'])}")
     for key in ("pack", "den", "variant", "active"):
         if s.get(key):
             lines.append(f'{key} = "{s[key]}"')

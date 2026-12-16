@@ -1,0 +1,16 @@
+# Meat Rail: a butcher's rail of hams, bacon and strings of sausage on hooks.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+metal = "iron"
+meat = "raw_meat"
+fat = "awning_cream"
+sausage = "clay_tile_alt"
+
+[options]
+kind = "meat_rail"
+
+[params]

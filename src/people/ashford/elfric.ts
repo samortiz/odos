@@ -5,7 +5,7 @@
 
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
-import { buys, DRAUGHTS } from "../trade";
+import { buys, DRAUGHTS, lessons } from "../trade";
 
 export const elfric: PersonDef = {
   name: "Elfric",
@@ -49,6 +49,9 @@ export const elfric: PersonDef = {
         say: "Don't touch the green jar. Elfric, apothecary. I make potions and cures, buy what grows in the hedges, and sell receipts to those who'd brew their own.",
         options: [{ text: "Show me your potions. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }],
       },
+      ...lessons("lessons", "Teach you the bench? Hm. I had nine years of it under Aelred. I can give you an afternoon. Touch nothing until I say.", [
+        { skill: "brewing", to: 6, ask: "An afternoon, then", price: 40, done: "Clean glass, a low fire, and write it down. That is nine years in an afternoon. The rest is not knocking it over." },
+      ]),
       hub: {
         say: [{ if: { at: "home" }, text: "I'm at home. Is it urgent? It had better be urgent." }, { if: { opinion: 40 }, text: "Ah, my friend. What do you need?" }, "Yes?"],
         options: [
@@ -76,7 +79,7 @@ export const elfric: PersonDef = {
       brewing: {
         say: "Everything that grows has its uses: its colour, its sort, where it grows, when it's picked. A brewer learns which go together, and puts the right two or three or four in the pot. The scarcer the things in it, the stronger it comes out. My receipts give you a mix that works. The rest you learn by trying, and some of the trying hurts.",
         do: { lore: "scarce_stronger" },
-        options: [{ text: "Something else.", goto: "hub" }],
+        options: [{ text: "Would you teach me to brew?", if: { skillUnder: ["brewing", 6] }, goto: "lessons" }, { text: "Something else.", goto: "hub" }],
       },
       ebba: {
         say: "Ebba gives her cures away for a pot of honey, and half of them are moonshine. The other half work, which is the irritating thing. Don't tell her I said so.",

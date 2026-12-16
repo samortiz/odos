@@ -1,0 +1,18 @@
+# Panelled Counter: a joined shop counter with painted panels, a cloth over one end, a ledger and a coin dish.
+generator = "furnishing"
+furniture = "counter"
+collision_box = [0.72, 2.24]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+cloth = "cloth_moss"
+paper = "parchment"
+pewter = "pewter"
+metal = "iron"
+
+[options]
+kind = "panel_counter"
+
+[params]

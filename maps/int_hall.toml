@@ -1,10 +1,9 @@
 # The Millbrook Arms (vale_03, place hall): the village alehouse, where Millbrook gathers of
-# an evening. A flagstone floor under stone walls; the bar along the north-east wall with the
-# tap barrels and shelves of cups behind it, the great hearth on the north-west wall, and
-# long tables. Maud keeps the bar (food, drink, a hot supper), Annot serves, old Wystan has
+# an evening. A flagstone floor under stone walls; the bar with its casks and
+# dresser behind it, the great hearth, and tables long and round. Maud keeps the bar (food, drink, a hot supper), Annot serves, old Wystan has
 # the seat by the fire, Gilbert the pedlar has a table and his pack, and the village drinks of
 # an evening. Who is in, and when, is each person's day (src/people/); the spots below are
-# where it puts them. The bar is a row of tables, open at both ends so the player can walk
+# where it puts them. The bar is a row of counters, open at both ends so the player can walk
 # round to Maud. A wooden stair against the north-west wall, in the west corner, goes up to the
 # chambers (int_hall_chambers), where the family and the lodgers sleep: walk to its foot to go up.
 interior = true
@@ -28,229 +27,299 @@ to = "int_hall_chambers"
 asset = "prp_124"
 at = [0.55, 13.2]
 yaw = 90
+paint = { wood = "wood_honey" }
 
-# ---- the bar --------------------------------------------------------------------------------
-
-[[place]]                       # the counter: three tables end to end
-asset = "prp_017"
-at = [9.4, 3.1]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [11.0, 3.1]
-yaw = 0
+[[place]]                       # the bar
+asset = "prp_154"
+at = [2.8, 7.2]
+yaw = 180
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_017"
-at = [12.6, 3.1]
-yaw = 0
-
-[[place]]                       # cups and jugs behind the bar
-asset = "prp_022"
-at = [9.2, 0.3]
-yaw = 90
+asset = "prp_154"
+at = [2.8, 9.4]
+yaw = 180
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_022"
-at = [11.0, 0.3]
-yaw = 90
+asset = "prp_205"
+at = [0.51, 6.88]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
-[[place]]                       # the tap barrels
-asset = "prp_023"
-at = [12.8, 0.6]
+[[place]]
+asset = "prp_201"
+at = [0.34, 8.53]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
 asset = "prp_023"
-at = [13.6, 0.6]
-
-[[place]]
-asset = "prp_023"
-at = [14.4, 0.6]
-
-[[place]]
-asset = "prp_023"
-at = [15.3, 1.2]
-
-[[place]]
-asset = "prp_023"
-at = [15.3, 2.1]
-
-[[place]]
-asset = "prp_024"
-at = [15.2, 3.4]
-
-[[place]]                       # stools along the bar
-asset = "prp_025"
-at = [10.2, 4.3]
+at = [0.38, 9.78]
+variant = 1
 
 [[place]]
 asset = "prp_025"
-at = [11.8, 4.3]
+at = [3.65, 7.05]
+paint = { wood = "wood_honey" }
 
 [[place]]
 asset = "prp_025"
-at = [13.3, 4.3]
-
-# ---- the hearth --------------------------------------------------------------------------
+at = [3.65, 8.3]
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 6.5]
+asset = "prp_025"
+at = [3.65, 9.55]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_190"
+at = [11.9, 0.66]
+yaw = 270
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_184"
+at = [13.6, 1.9]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_184"
+at = [10.3, 2]
 yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
-[[place]]                       # Wystan's stool, and one for whoever's buying
-asset = "prp_025"
-at = [2.1, 5.6]
-
-[[place]]
-asset = "prp_025"
-at = [2.3, 7.6]
-
-[[place]]                       # a shelf on the north-west wall
-asset = "prp_022"
-at = [0.3, 10.5]
+[[place]]                       # the long table
+asset = "prp_177"
+at = [14.3, 10.6]
 yaw = 0
-
-# ---- the tables -------------------------------------------------------------------------
-
-[[place]]                       # the long table by the wall
-asset = "prp_017"
-at = [4.6, 2.8]
-yaw = 0
+variant = 1
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 1.9]
+at = [14.3, 9.81]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 3.6999999999999997]
+at = [14.3, 11.38]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]                       # the table by the door
 asset = "prp_017"
-at = [4.6, 11.4]
+at = [10.9, 11.8]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 10.5]
+at = [10.9, 12.59]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 12.3]
+at = [10.9, 11.02]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]                       # Gilbert's table
-asset = "prp_017"
-at = [12.4, 11.6]
+asset = "prp_176"
+at = [2.1, 2.2]
+variant = 3
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [2.1, 1.27]
+yaw = 270
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [1.17, 2.2]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_018"
-at = [12.4, 10.7]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [12.4, 12.5]
-yaw = 0
-
-[[place]]                       # the middle table, turned
-asset = "prp_017"
-at = [9.6, 7.6]
+asset = "prp_183"
+at = [2.1, 3.13]
 yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]                       # the middle table
+asset = "prp_176"
+at = [9, 7.1]
+variant = 2
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_018"
-at = [8.7, 7.6]
-yaw = 90
+asset = "prp_025"
+at = [9, 6.17]
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_018"
-at = [10.5, 7.6]
-yaw = 90
+asset = "prp_025"
+at = [9, 8.03]
+paint = { wood = "wood_honey" }
 
-[[place]]                       # Gilbert's pack
+[[place]]
+asset = "prp_025"
+at = [9.93, 7.1]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_176"
+at = [11.8, 4.3]
+variant = 1
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [12.73, 4.3]
+yaw = 180
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [11.8, 5.23]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_023"
+at = [0.42, 10.93]
+
+[[place]]
+asset = "prp_023"
+at = [15.48, 4.93]
+variant = 1
+
+[[place]]
 asset = "prp_024"
-at = [13.9, 12.8]
-
-[[place]]                       # a stool or two pulled up by the fire
-asset = "prp_025"
-at = [5.0, 7.4]
+at = [4.66, 15.4]
+yaw = 0
+variant = 2
 
 [[place]]
-asset = "prp_025"
-at = [6.0, 8.2]
+asset = "prp_217"
+at = [6.89, 0.28]
+
+[[place]]
+asset = "prp_202"
+at = [8.6, 0.36]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_212"
+at = [0, 1]
+yaw = 0
+
+[[place]]
+asset = "prp_214"
+at = [0, 3.3]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_211"
+at = [6, 0]
+yaw = 270
 
 [[view]]
 name = "room"
 at = [8, 8]
 
-# ---- where folk sit and stand ----------------------------------------------------------------
-# A spot people sit on (their day says sit) is on the stool or bench itself, with `face` the
-# way they look; `label` is what the almanac calls it.
-
 [[spot]]                        # Maud, behind the bar
 name = "bar"
-at = [11, 1.9]
+at = [1.85, 7.7]
 label = "behind the bar"
 
 [[spot]]                        # Annot, serving: up and down in front of the bar
 name = "serving"
-at = [13.6, 5.2]
+at = [4.5, 10.5]
 label = "serving"
 
-[[spot]]                        # Wystan's stool by the fire, looking out over the room
+[[spot]]
 name = "fireside"
-at = [2.1, 5.6]
-face = "se"
-label = "by the fire"
-
-[[spot]]                        # the other stool by the fire (Edwin, of an afternoon)
-name = "fire_b"
-at = [2.3, 7.6]
-face = "se"
-label = "by the fire"
-
-[[spot]]                        # Gilbert, on the bench behind his table, his pack at his elbow
-name = "gilbert_table"
-at = [12.8, 10.7]
+at = [13.6, 1.9]
 face = "sw"
+label = "by the fire"
+
+[[spot]]
+name = "fire_b"
+at = [10.3, 2]
+face = "se"
+label = "by the fire"
+
+[[spot]]
+name = "gilbert_table"
+at = [2.1, 3.13]
+face = "ne"
 label = "at his table"
 
-[[spot]]                        # Tom, keeping to the corner by the barrels
+[[spot]]
 name = "corner"
-at = [14.3, 5.6]
+at = [1.5, 10.5]
 label = "in the corner by the barrels"
 
-[[spot]]                        # Rafe, on the bench behind the door table, back to the wall
+[[spot]]
 name = "door_table"
-at = [5.3, 10.5]
-face = "sw"
+at = [10.55, 12.59]
+face = "ne"
 label = "at the table by the door"
 
-[[spot]]                        # the long table, its far bench: Aldous and Osric of an evening
+[[spot]]
 name = "long_table"
-at = [4.0, 1.9]
+at = [13.95, 9.81]
 face = "sw"
 label = "at the long table"
 
 [[spot]]
 name = "long_table_b"
-at = [5.2, 1.9]
+at = [14.65, 9.81]
 face = "sw"
 label = "at the long table"
 
-[[spot]]                        # the middle table's west bench: Bram
+[[spot]]
 name = "middle_table"
-at = [8.7, 7.3]
-face = "se"
+at = [9, 8.03]
+face = "ne"
 label = "at the middle table"
 
-[[view]]
-name = "stair"
-at = [2.5, 12.5]
+[[spot]]
+name = "guest_a"
+at = [13.95, 11.38]
+face = "ne"
+label = "at the long table"
+
+[[spot]]
+name = "guest_b"
+at = [11.25, 12.59]
+face = "ne"
+label = "at the table by the door"
+
+[[spot]]
+name = "guest_c"
+at = [2.1, 1.27]
+face = "sw"
+label = "at Gilbert's table"
+
+[[spot]]
+name = "guest_d"
+at = [3.65, 8.3]
+face = "nw"
+label = "at the bar"
+
+[[spot]]
+name = "guest_e"
+at = [9, 6.17]
+face = "sw"
+label = "at the middle table"
+

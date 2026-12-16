@@ -18,8 +18,10 @@ import { HINT_AT, type Reaction } from "./gifts";
 import { iconSvg } from "./icons";
 import { draughtText, esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
 import { type Journal, type PersonEntry, type Place, agoText, areaOf, placeText } from "./journal";
-import { PEOPLE, personFor } from "./people";
+import { PEOPLE, personFor, personOf } from "./people";
 import { QUESTS } from "./data/quests";
+import { type QuestState, over } from "./quests";
+import { BUILDINGS } from "./data/company";
 import { TOWNS } from "./data/towns";
 import { HAUNT_TEXT, type Haunt, type Hero, whenText, ITEMS, hotbarItem, SKILLS, type SkillId, coinText, healText, skillNeed, sortOf } from "./rpg";
 import { FISH } from "./data/fish";
@@ -76,7 +78,7 @@ export interface AlmanacHost {
   picture(kind: SheetKey, variant: string, person?: string): SpriteSheet[] | null;
   /** A plant's picture (data/plants.ts, PLANTS: a landscape prop's name), as it stands unpicked:
    *  its atlas and the rectangle in it, or null if there is none. */
-  plant(name: string): { image: HTMLImageElement; x: number; y: number; w: number; h: number } | null;
+  plant(name: string): { image: CanvasImageSource; x: number; y: number; w: number; h: number } | null;
   /** Is this person travelling with the player? */
   inParty(id: string): boolean;
   /** Every map's spots and names (world.json), for saying where people's days take them. */
@@ -95,6 +97,8 @@ export interface AlmanacHost {
   backTo(page: LookedFrom): void;
   /** A line over the player (a quest taken up again). */
   note(n: { text: string; color?: string }): void;
+  /** Keep a spell from the book in a free Equip square, to hold and cast with a right click. */
+  readySpell(id: SpellId): void;
 }
 
 type FoodTab = "foraged" | "fish" | "provisions" | "meat" | "potions" | "lore" | "recipes";
@@ -188,7 +192,7 @@ const FOOD_ENTRY = "i:";
 const itemDrag = (id: string): string =>
   hotbarItem(id) ? ` data-drag="${esc(id)}" draggable="true" title="Drag onto the hotbar to use it from there"` : "";
 /** The same for a spell in the book. */
-const spellDrag = (id: SpellId): string => ` data-spell="${id}" draggable="true" title="Drag onto the hotbar to cast it from there"`;
+const spellDrag = (id: SpellId): string => ` data-spell="${id}" draggable="true" title="Drag onto the hotbar to cast it from there, or onto the hand left of it to hold it and cast it with a right click"`;
 /** An item's entry id in the tab that lists it. */
 const itemEntry = (id: string): string => {
   const t = itemTab(id);
@@ -376,7 +380,7 @@ export class Almanac {
     const narrow = this.root.clientWidth < 720;
     this.root.classList.toggle("narrow", narrow);
     const h = this.host.hero;
-    const key = JSON.stringify([this.tab, this.sel[this.tab], this.talksOpen, this.whereOpen, this.whereZoom, this.filter, this.journal.version, h.skills, h.level, h.spells, h.maxMe, h.schools, h.worn.main,
+    const key = JSON.stringify([this.tab, this.sel[this.tab], this.talksOpen, this.whereOpen, this.whereZoom, this.filter, this.journal.version, h.skills, h.level, h.spells, h.maxMe, h.schools, h.worn.main, h.readySpells, h.heldSpell,
       this.host.people.quests, this.host.people.kills, this.history.length, narrow]);
     if (key !== this.shown) {
       this.shown = key;
@@ -467,7 +471,7 @@ export class Almanac {
         continue;
       }
       // People face the viewer; animals stand three-quarters on, which shows their shape.
-      drawPicture(c, sheets, person || !DEFS[kind as SheetKey]?.animal || kind === "adventurer" ? "s" : "sw");
+      drawPicture(c, sheets, person || !DEFS[kind as SheetKey]?.animal || kind.startsWith("adventurer") ? "s" : "sw");
       c.dataset.drawn = "1";
     }
   }
@@ -488,6 +492,7 @@ export class Almanac {
             const m = people.all[id];
             const mood = m && m.talks > 0 ? opinionWord(m.opinion) : null;
             const state = m?.dead ? `<em class="bad">dead</em>` : this.host.inParty(id) ? `<em class="good">with you</em>`
+              : people.company.employees[id] ? `<em class="good">works for you${people.company.outWith(id) ? ", out at work" : ""}</em>`
               : mood ? `<em style="color:${mood.color}">${mood.word}</em>` : `<em class="dim">not spoken to</em>`;
             // Where they should be now, for those whose day the player knows.
             const def = defOf(id, p);
@@ -501,18 +506,18 @@ export class Almanac {
           });
       }
       case "quests": {
-        // Under way, then standing offers, then done, then abandoned; in the order they were
+        // Under way, then standing offers, then done, then failed, then abandoned; in the order they were
         // taken up.
         const qs = this.host.people.quests;
-        const order = (q: string) => (qs[q].dropped ? 3 : qs[q].step === "done" ? 2 : QUESTS[q].standing ? 1 : 0);
+        const order = (q: string) => (qs[q].dropped ? 4 : qs[q].step === "failed" ? 3 : qs[q].step === "done" ? 2 : QUESTS[q].standing ? 1 : 0);
         return Object.keys(qs).filter((q) => QUESTS[q]).sort((a, b) => order(a) - order(b)).map((q) => {
           const def = QUESTS[q];
           const done = qs[q].step === "done";
-          const ready = !done && people.ready(q, this.host.hero);
+          const ready = !over(qs[q]) && people.ready(q, this.host.hero);
           return {
-            id: q, group: ["Under way", "Standing offers", "Done", "Abandoned"][order(q)], name: def.title,
+            id: q, group: ["Under way", "Standing offers", "Done", "Failed", "Abandoned"][order(q)], name: def.title,
             sub: ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : esc(def.giver),
-            icon: `<span class="glyph">${done ? "✓" : def.standing ? "⚑" : "!"}</span>`,
+            icon: `<span class="glyph">${done ? "✓" : qs[q].step === "failed" ? "✗" : def.standing ? "⚑" : "!"}</span>`,
             find: `${def.title} ${def.giver}`.toLowerCase(),
           };
         });
@@ -956,6 +961,11 @@ export class Almanac {
         ${known ? `<tr><th>Learned</th><td>${learned}</td></tr><tr><th>Cast</th><td>${e?.casts ? `${e.casts} time${e.casts === 1 ? "" : "s"}` : "Never yet"}</td></tr>` : ""}
       </table>
       <p class="dim">It grows stronger as its school does: see ${go("spells", SCHOOL_ENTRY + def.major, SCHOOLS[def.major].name)}.</p>`);
+    if (known) {
+      out.push(h.heldSpell === id ? `<p class="good">In your hands: a right click casts it</p>`
+        : h.readySpells.includes(id) ? `<p class="dim">Kept in your Equip squares: take it up from the hotbar's hand, or with Q, and a right click casts it</p>`
+        : `<button class="talks-btn" data-equip="${id}">Keep ready in Equip</button> <span class="dim">to hold it in empty hands (Q) and cast it with a right click</span>`);
+    }
     if (j.items[scroll]) out.push(`<h3>Its scroll</h3><ul><li class="it">${itemIcon(scroll)}${go("items", scroll, ITEMS[scroll].name)}</li></ul>${this.tradeHtml(scroll)}`);
     return out.join("");
   }
@@ -966,7 +976,7 @@ export class Almanac {
     const m = this.host.people.all[id];
     const t = j.tastes[id];
     const taste = def?.gifts;
-    const by = (from: string) => from === id ? "said so" : `told by ${j.people[from] ? go("people", from, j.people[from].name) : esc(PEOPLE[from]?.name ?? from)}`;
+    const by = (from: string) => from === id ? "said so" : `told by ${j.people[from] ? go("people", from, j.people[from].name) : esc(personOf(from)?.name ?? from)}`;
     const hintFrom = t?.hint ?? (taste?.hint && m && m.opinion >= HINT_AT ? id : undefined);
     const hint = taste?.hint && hintFrom
       ? `<p>${hintFrom === id ? `${esc(name)} has let slip` : `${by(hintFrom)}`}: <i>${esc(taste.hint)}</i></p>` : "";
@@ -1001,8 +1011,9 @@ export class Almanac {
     const mood = m ? opinionWord(m.opinion) : null;
     const out: string[] = [];
 
-    const status = m?.dead ? `<span class="bad">Dead, by your hand.</span>`
+    const status = m?.dead ? `<span class="bad">${m.fell ? "Died travelling with you." : "Dead, by your hand."}</span>`
       : this.host.inParty(id) ? `<span class="good">Travelling with you.</span>`
+      : this.host.people.company.employees[id] ? `<span class="good">Works for you, from ${esc(BUILDINGS[this.host.people.company.employees[id].building].name)}.</span>`
       : this.lastSeenHtml(p);
     out.push(`<div class="dhead">${pic(p.kind, p.variant, id, "big")}<div class="title"><b>${esc(p.name)}</b>
       <small>${esc(p.title ?? "")}</small>
@@ -1015,11 +1026,17 @@ export class Almanac {
     // Family and neighbours, once they have talked.
     if (met && def?.ties?.length) {
       const ties = def.ties.map((t) => {
-        const known = PEOPLE[t.who];
+        const known = personOf(t.who);
         const name = known ? (j.people[t.who] ? go("people", t.who, known.name) : esc(known.name)) : esc(t.who);
         return `<li>${name} <span class="dim">— ${esc(t.is)}</span></li>`;
       });
       out.push(`<h3>Family and neighbours</h3><ul>${ties.join("")}</ul>`);
+    }
+
+    // Someone for hire who was staying at an inn, and is there no more (visitors.ts).
+    const visitor = this.host.people.strangers[id];
+    if (visitor && !keepsDays(def!) && !m?.dead && !this.host.inParty(id)) {
+      out.push(`<h3>Their day</h3><p class="dim">${visitor.stay ? `On the road back to ${esc(visitor.keeper)}'s inn.` : "They have moved on, nobody knows where."}</p>`);
     }
 
     // Their day: where to find them at each hour, once they have talked (folk tell you their
@@ -1502,16 +1519,17 @@ export class Almanac {
     const h = this.host.hero;
     const people = this.host.people;
     const j = this.journal;
-    const done = st.step === "done";
+    const failed = st.step === "failed";
+    const done = over(st);
     const step = done ? undefined : def.steps[st.step];
     const p = done ? null : people.progress(q, h);
     const ready = !!p && p.got >= p.need;
     const givers = Object.entries(personQuests()).filter(([pid, set]) => set.has(q) && j.people[pid]).map(([pid]) => pid);
     const from = givers.length ? givers.map((pid) => go("people", pid, j.people[pid].name)).join(", ") : esc(giverName(def));
     const out: string[] = [];
-    out.push(`<div class="dhead"><div class="bigicon"><span class="glyph">${done ? "✓" : def.standing ? "⚑" : "!"}</span></div><div class="title"><b>${esc(def.title)}</b>
+    out.push(`<div class="dhead"><div class="bigicon"><span class="glyph">${failed ? "✗" : done ? "✓" : def.standing ? "⚑" : "!"}</span></div><div class="title"><b>${esc(def.title)}</b>
       <small>${esc(def.giver)}</small>
-      <div>${done ? `<span class="good">Done</span>` : st.dropped ? `<span class="dim">Abandoned</span>`
+      <div>${failed ? `<span class="bad">Failed</span>` : done ? `<span class="good">Done</span>` : st.dropped ? `<span class="dim">Abandoned</span>`
         : ready ? `<span class="good">Ready: return to ${esc(giverName(def))}</span>` : def.standing ? "A standing offer" : "Under way"}</div></div></div>`);
     if (st.dropped) {
       out.push(`<p><a class="qbtn" data-resume="${esc(q)}" title="Back into the quest log and onto the map, where you left it">Take it up again</a></p>`);
@@ -1519,7 +1537,7 @@ export class Almanac {
     // Where it wants the player now (as the island map marks it): each opens a small map.
     const marks = done || st.dropped ? [] : marksFor(q, people, h, this.host.places, this.origins(), (id) => this.host.inParty(id));
     const keys = marks.map((m) => this.markKey(m));
-    const linked = this.linkText(done ? def.done ?? "" : step?.text ?? "", q, marks, keys);
+    const linked = this.linkText(failed ? failedText(q, st) : done ? def.done ?? "" : step?.text ?? "", q, marks, keys);
     out.push(`<p class="text">${linked.html}</p>`);
     // A place named in the text and not in the list below opens its map under the text.
     if (this.whereOpen && linked.keys.has(this.whereOpen) && !keys.includes(this.whereOpen)) out.push(`<div class="wheremap">${this.whereHtml(this.whereOpen)}</div>`);
@@ -1653,7 +1671,8 @@ export class Almanac {
     const def = QUESTS[q];
     const st = this.host.people.quests[q];
     if (!def || !st) return "";
-    const text = st.step === "done" ? `<span class="good">Done.</span> ${esc(def.done ?? "")}` : esc(def.steps[st.step]?.text ?? "");
+    const text = st.step === "done" ? `<span class="good">Done.</span> ${esc(def.done ?? "")}`
+      : st.step === "failed" ? `<span class="bad">Failed.</span> ${esc(failedText(q, st))}` : esc(def.steps[st.step]?.text ?? "");
     return `<b>${go("quests", q, def.title)}</b>${def.standing ? ` <span class="dim">(standing offer)</span>` : ""}<br><span class="small">${text}</span>`;
   }
 
@@ -1703,7 +1722,7 @@ export class Almanac {
   // ------------------------------------------------------------ actions
 
   private click(e: MouseEvent): void {
-    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-where],[data-zoom],[data-resume],[data-drop],[data-cook]");
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-close],[data-tab],[data-row],[data-go],[data-back],[data-talks],[data-where],[data-zoom],[data-resume],[data-drop],[data-cook],[data-equip]");
     if (!el) return;
     const was = this.tab;
     if (el.dataset.where && this.tab === "quests") {
@@ -1711,6 +1730,7 @@ export class Almanac {
       const w = this.whereAt(el.dataset.where);
       if (w) this.host.showOnMap(w.at, w.caption || el.textContent || "");
     } else if (el.dataset.cook) this.host.cook(el.dataset.cook);
+    else if (el.dataset.equip) this.host.readySpell(el.dataset.equip as SpellId);
     else if (el.dataset.where) {
       this.whereOpen = this.whereOpen === el.dataset.where ? null : el.dataset.where;
       this.whereZoom = 1;
@@ -1757,6 +1777,11 @@ export class Almanac {
       this.search.value = "";
     }
   }
+}
+
+/** How a quest that could not be finished ended: its own words, or who died. */
+function failedText(q: string, st: QuestState): string {
+  return QUESTS[q].failed ?? `${personOf(st.lost ?? "")?.name ?? "Someone it needed"} is dead, and it cannot be finished now.`;
 }
 
 /** The name a quest's giver goes by ("Aldous, mayor of Millbrook": Aldous). */
@@ -1821,7 +1846,7 @@ const forageGroup = (id: string): string => {
 
 /** A person's definition: one of the people, or a nameless townsperson of their kind. */
 function defOf(id: string, p: PersonEntry): PersonDef | undefined {
-  return personFor(p.kind, id, PEOPLE[id] ? id : undefined)?.def;
+  return personFor(p.kind, id, personOf(id) ? id : undefined)?.def;
 }
 
 function kindsText(kinds: string[]): string {
@@ -2021,7 +2046,7 @@ function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement;
 /** Draws a plant (a landscape sprite) to fill a canvas, standing on its bottom edge. A small
  *  plant is drawn at most twice its size, so it is not blown up into blocks: the rest of the
  *  frame is left empty. */
-function drawPlant(canvas: HTMLCanvasElement, art: { image: HTMLImageElement; x: number; y: number; w: number; h: number }): void {
+function drawPlant(canvas: HTMLCanvasElement, art: { image: CanvasImageSource; x: number; y: number; w: number; h: number }): void {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round((canvas.clientWidth || 96) * dpr);
   canvas.height = Math.round((canvas.clientHeight || 96) * dpr);

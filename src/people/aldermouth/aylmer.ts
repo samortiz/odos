@@ -37,7 +37,7 @@ export const aylmer: PersonDef = {
       },
       bear_remind: { say: "The pines at the foot of the mountains, east of the farm. It's big, and it's quicker than it looks.", options: [{ text: "Something else.", goto: "hub" }] },
       bear_done: {
-        say: "Dead? Edda, Cerdic, come out: it's dead! Here: a silver, all I've put by, and a ham. Thank you.",
+        say: [{ if: { hired: "cerdic" }, text: "Dead? Edda, come out: it's dead! Cerdic'll want to hear how, and he'll say he'd have done it quicker. Here: a silver, all I've put by, and a ham. Thank you." }, "Dead? Edda, Cerdic, come out: it's dead! Here: a silver, all I've put by, and a ham. Thank you."],
         do: { quest: ["fields_bear", "done"], coins: 100, give: "pork", opinion: 25, xp: 100 },
         options: [{ text: "Keep them safe.", goto: "hub" }],
       },

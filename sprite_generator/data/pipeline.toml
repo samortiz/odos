@@ -39,6 +39,51 @@ sprite_sheet = "chr_001_explorer.png"
 animation_set = "humanoid_sword"
 last_result = "Built final/chr_001_explorer.png; GIFs in review/chr_001_explorer/"
 
+[characters.chr_070]
+name = "Adventurer Woman"
+state = "done"
+prompt = "a lean woman for hire as a fighter or guide, chestnut hair in a long braid tied with red, a moss-green wool shoulder cape, a long woad tunic with a linen hem, tall boots, a purse at each hip; the Explorer's animations and gear layers (one of the people for hire)"
+animations = ["the Explorer's"]
+sprite_sheet = "chr_070_adventurer_woman.png"
+animation_set = "humanoid_sword"
+last_result = "Built final/chr_070_adventurer_woman.png; GIFs in review/chr_070_adventurer_woman/"
+
+[characters.chr_071]
+name = "Adventurer Youth"
+state = "done"
+prompt = "a slight youth of sixteen setting out to seek a fortune, smooth face, fair tousled hair, a short woad tunic, walnut hose with cross-garters, a small hemp sack on the back, no cape; the Explorer's animations and gear layers (one of the people for hire)"
+animations = ["the Explorer's"]
+sprite_sheet = "chr_071_adventurer_youth.png"
+animation_set = "humanoid_sword"
+last_result = "Built final/chr_071_adventurer_youth.png; GIFs in review/chr_071_adventurer_youth/"
+
+[characters.chr_072]
+name = "Adventurer Elder"
+state = "done"
+prompt = "a spare old man still on the road, white hair and a beard to his chest, a slate shoulder cape, a knee-length woad tunic, a light wooden back-frame; the Explorer's animations and gear layers (one of the people for hire)"
+animations = ["the Explorer's"]
+sprite_sheet = "chr_072_adventurer_elder.png"
+animation_set = "humanoid_sword"
+last_result = "Built final/chr_072_adventurer_elder.png; GIFs in review/chr_072_adventurer_elder/"
+
+[characters.chr_073]
+name = "Adventurer Big"
+state = "done"
+prompt = "a big heavy man, head shaved to a topknot, a thick brown beard, a walnut shoulder cape, a woad tunic, a leather satchel with a blanket roll; the Explorer's animations and gear layers (one of the people for hire)"
+animations = ["the Explorer's"]
+sprite_sheet = "chr_073_adventurer_big.png"
+animation_set = "humanoid_sword"
+last_result = "Built final/chr_073_adventurer_big.png; GIFs in review/chr_073_adventurer_big/"
+
+[characters.chr_074]
+name = "Adventurer Matron"
+state = "done"
+prompt = "a sturdy woman of middle years, greying hair knotted on the crown, a murrey shoulder cape, a long woad tunic, a pedlar's wooden back-frame; the Explorer's animations and gear layers (one of the people for hire)"
+animations = ["the Explorer's"]
+sprite_sheet = "chr_074_adventurer_matron.png"
+animation_set = "humanoid_sword"
+last_result = "Built final/chr_074_adventurer_matron.png; GIFs in review/chr_074_adventurer_matron/"
+
 [characters.chr_002]
 name = "Goblin"
 state = "done"
@@ -352,6 +397,44 @@ animations = ["idle", "walk", "run", "talk", "kneel and work", "sit", "sleep", "
 sprite_sheet = "chr_068_lad.png"
 animation_set = "villager"
 last_result = "Built final/chr_068_lad.png; GIFs in review/chr_068_lad/"
+
+# Townsfolk who work for the player's company: those above and the farmer, armed.
+
+[characters.chr_075]
+name = "Labourer at Arms"
+state = "done"
+prompt = "the Labourer (chr_065), the same in body, clothes and colour variants, able to fight and fish: what is held (sword, two-handed sword, axe, dagger, staff, bow, buckler, round shield, rod) as gear layers, no armour"
+animations = ["the Explorer's but for the sneaking", "talk", "sleep"]
+sprite_sheet = "chr_075_labourer_armed.png"
+animation_set = "villager_armed"
+last_result = "Built final/chr_075_labourer_armed.png; GIFs in review/chr_075_labourer_armed/"
+
+[characters.chr_076]
+name = "Farmer at Arms"
+state = "done"
+prompt = "the Farmer (chr_027), the same in body, clothes and colour variants, able to fight and fish: what is held (sword, two-handed sword, axe, dagger, staff, bow, buckler, round shield, rod) as gear layers, no armour"
+animations = ["the Explorer's but for the sneaking", "talk", "sleep"]
+sprite_sheet = "chr_076_farmer_armed.png"
+animation_set = "villager_armed"
+last_result = "Built final/chr_076_farmer_armed.png; GIFs in review/chr_076_farmer_armed/"
+
+[characters.chr_077]
+name = "Lad at Arms"
+state = "done"
+prompt = "the Lad (chr_068), the same in body, clothes and colour variants, able to fight and fish: what is held (sword, two-handed sword, axe, dagger, staff, bow, buckler, round shield, rod) as gear layers, no armour"
+animations = ["the Explorer's but for the sneaking", "talk", "sleep"]
+sprite_sheet = "chr_077_lad_armed.png"
+animation_set = "villager_armed"
+last_result = "Built final/chr_077_lad_armed.png; GIFs in review/chr_077_lad_armed/"
+
+[characters.chr_078]
+name = "Village Maid at Arms"
+state = "done"
+prompt = "the Village Maid (chr_031), the same in body, clothes and colour variants, able to fight and fish: what is held (sword, two-handed sword, axe, dagger, staff, bow, buckler, round shield, rod) as gear layers, no armour"
+animations = ["the Explorer's but for the sneaking", "talk", "sleep"]
+sprite_sheet = "chr_078_village_maid_armed.png"
+animation_set = "villager_armed"
+last_result = "Built final/chr_078_village_maid_armed.png; GIFs in review/chr_078_village_maid_armed/"
 
 [characters.chr_033]
 name = "Explorer Riding"

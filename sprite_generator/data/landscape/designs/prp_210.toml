@@ -1,0 +1,16 @@
+# Tapestry: a woven wall hanging on a pole with a bordered field: a tree, a stag, or a field of diamonds.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+cloth = "cloth_woad"
+cloth_alt = "cloth_weld"
+linen = "linen"
+wood = "door_wood"
+
+[options]
+kind = "tapestry"
+
+[params]
+device = [0, 2]

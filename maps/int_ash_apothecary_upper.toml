@@ -1,12 +1,11 @@
-# The rooms over Elfric's (up the stair from int_ash_apothecary): where the household sleeps. Beds along
-# the north-west wall with a chest each against the north-east wall; the stair comes up by the
-# south-east wall. Laid out with the other shops' upper floors (tools in phase 5 of the TODO).
+# The rooms over Elfric's (up the stair from int_ash_apothecary): where the household sleeps.
 interior = true
 name = "Upstairs at Elfric's"
 size = 7
 seed = 6603
 floor = "floorboards"
 walls = "prp_014"
+wall_paint = { wall = "limewash_cream" }
 start = [5.4, 3.5]
 
 [[door]]                        # the stair down to the shop
@@ -17,31 +16,53 @@ to = "int_ash_apothecary"
 asset = "prp_125"
 at = [5.75, 3.5]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 id = "elfric_bed"
-asset = "prp_019"
-at = [1.15, 1.0]
-yaw = 0
+asset = "prp_197"
+at = [1, 1.11]
+yaw = 270
+paint = { wood = "wood_honey", trim = "paint_blue", cloth = "cloth_woad" }
 
 [[place]]
 id = "chest"
-asset = "prp_020"
-at = [3.0, 0.45]
+asset = "prp_198"
+at = [0.34, 4.6]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_178"
+at = [4.1, 4.8]
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_184"
+at = [4.1, 5.59]
+yaw = 90
+paint = { wood = "wood_honey", trim = "paint_blue", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_204"
+at = [5, 0.27]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_218"
+at = [0.32, 6.61]
+
+[[place]]
+asset = "prp_213"
+at = [3.1, 0]
 yaw = 270
 
-[[place]]                       # a shelf by the window
-asset = "prp_022"
-at = [6.0, 0.3]
-yaw = 90
-
 [[place]]
-asset = "prp_025"
-at = [3.6, 2.6]
-
-[[place]]
-asset = "prp_024"
-at = [0.7, 6.3]
+asset = "prp_214"
+at = [0, 2]
+yaw = 0
+paint = { wood = "wood_honey", trim = "paint_blue" }
 
 [[view]]
 name = "room"

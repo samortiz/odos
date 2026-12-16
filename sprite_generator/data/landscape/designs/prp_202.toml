@@ -1,0 +1,15 @@
+# Cupboard: a tall cupboard with two panelled painted doors and a cornice.
+generator = "furnishing"
+furniture = "shelf"
+collision_box = [0.6, 1.2]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+
+[options]
+kind = "press"
+
+[params]

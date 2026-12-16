@@ -31,6 +31,32 @@ export const ulf: PersonDef = {
   ],
   asleep: ["...pull, lads... pull..."],
   gifts: { love: ["baked_fish_with_herbs", "sea_bass", "flask_of_mead"], like: ["@fish", "@drink"], dislike: ["@flowers"], hint: "a good sea bass, fish baked with herbs, a cup of mead." },
+  work: {
+    level: 4, skills: { fishing: 8, axe: 5, toughness: 5, cooking: 2, butchery: 3 }, kin: "thora", mourned: { thora: 35, hereward: 15, aelfwine: 10 }, ready: { quest: ["saltwood_webs", "done"] },
+    say: {
+      ask: "For the one who gave Ketil his sleep back? The boat can have a rest. It's {pay} a day, the same as I'd clear on a fair week, and {wergild} to Thora if I'm lost. Put a rod in my hand by the water and an axe by my bed, and I'll give no trouble.",
+      cool: "You did right by my boy. Still, I've a boat and a name here. Sit down and drink with me some evening, and ask me again.",
+      notYet: "And leave my Ketil, the way he is? Awake half the night, with his mother sat by him? No. Not while there's webs in that wood.",
+      sore: "You had good work out of me, and I went home to Thora with my hands empty. I don't go twice to a ground like that.",
+      hired: "Good! I'll tell Thora. And somebody tell Hereward I've gone to fish for money on dry land. No, don't. I'll tell him.",
+      home: "Is there water in it? I'm no use without water in it.",
+      glad: "My friend! Sit. It's your own bench, I know. Sit anyway.",
+      owed: "{owed}. I don't like to ask it of you, so don't make me ask twice.",
+      paid: "That's well done. I'd have waited. Not cheerfully.",
+      lot: "A bed that doesn't roll, and somebody else to curse the weather. A man could get fat.",
+      low: "A fisherman indoors is only a wet man drying.",
+      other: "Ask. I've time. It's an odd thing to have.",
+      out: "{errand}. Stand where your shadow's behind you.",
+      pack: "{have} {pack}. Hereward'd call that a year's work.",
+      recalled: "Home, then. Never leave fish to find fish, my father said. He drowned, mind.",
+      gone: "No hard words. The boat's been giving me looks every time I pass the quay. I'll take her out in the morning.",
+    },
+    family: {
+      hired: "He put his head round the door on market day, smelling of somebody else's soap. Is he eating? He'll say he's eating. He tells me the bench is hard, and then he tells me again, so I know he's happy.",
+      owed: "Twelve winters I've stood at that well and counted the boats in. And he goes on land. {fallen}. {wergild}, is it? Say it again. No, don't say it again.",
+      paid: "Ketil will have the boat. Not yet. When he's done asking me where his father is.",
+    },
+  },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

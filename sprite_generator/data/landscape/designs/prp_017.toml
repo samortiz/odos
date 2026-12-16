@@ -1,5 +1,6 @@
 # Table, with a jug.
 generator = "furniture"
+furniture = "table"
 collision_box = [1.6, 0.85]
 
 [materials]

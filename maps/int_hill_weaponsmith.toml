@@ -1,11 +1,12 @@
 # Baldric the weaponsmith's on the High Street (place hill_weaponsmith): blades on the racks,
-# the anvil by the door, his bed and his wife Hawise's.
+# the furnace and anvil behind the counter, his bed and his wife Hawise's.
 interior = true
 name = "Baldric's"
 size = 8
 seed = 6502
 floor = "flagstones"
 walls = "prp_015"
+wall_paint = { frame = "rubble_alt" }
 start = [6.6, 4]
 
 [[door]]
@@ -13,54 +14,78 @@ at = [8, 4]
 to = "hillcrest"
 place = "hill_weaponsmith"
 
-[[place]]
-asset = "prp_021"
-at = [5.6, 0.85]
-yaw = 270
+[[place]]                       # the counter, its front to the customers
+asset = "prp_234"
+at = [4.7, 6.6]
+yaw = 180
+paint = { wood = "wood_walnut", cloth = "cloth_russet" }
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [3.6, 4.6]
-yaw = 0
+[[place]]                       # the forge, behind the counter
+id = "furnace"
+asset = "str_041"
+at = [0.02, 3.9]
+facing = "se"
+
+[[place]]
+asset = "prp_175"
+at = [2.9, 3.9]
+yaw = 90
 
 [[place]]
 id = "baldric_bed"
-asset = "prp_019"
-at = [1.2, 1.15]
-yaw = 270
+asset = "prp_197"
+at = [1.11, 1.2]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_russet" }
 
 [[place]]
 id = "hawise_bed"
-asset = "prp_019"
-at = [2.75, 1.15]
+asset = "prp_195"
+at = [3.2, 1.03]
 yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_weld", cloth_alt = "cloth_russet" }
 
 [[place]]
-asset = "prp_025"
-at = [5.4, 2.4]
-
-[[place]]
-asset = "prp_017"
-at = [6, 6.9]
+asset = "prp_177"
+at = [6.6, 1]
 yaw = 0
+variant = 1
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_025"
-at = [6.3, 6]
+asset = "prp_018"
+at = [6.6, 1.78]
+yaw = 0
+paint = { wood = "wood_walnut" }
 
 [[place]]
 asset = "prp_155"
-at = [0.25, 3]
-yaw = 0
+at = [1.1, 0.21]
+yaw = 90
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_155"
-at = [0.25, 5.4]
+asset = "prp_024"
+at = [0.48, 7.45]
 yaw = 0
+variant = 1
 
 [[place]]
 asset = "prp_023"
-at = [0.7, 7.3]
+at = [0.4, 3.39]
+variant = 1
+
+[[place]]
+asset = "prp_212"
+at = [0, 1]
+yaw = 0
+paint = { cloth = "cloth_russet" }
+
+[[place]]
+asset = "prp_216"
+at = [3.4, 0]
+yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[view]]
 name = "room"
@@ -68,16 +93,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [2.6, 4.6]
+at = [3.72, 6.6]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [5.6, 3.4]
+at = [4.5, 4.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [6.3, 6]
-face = "sw"
+at = [6.25, 1.78]
+face = "ne"
 label = "at the table"

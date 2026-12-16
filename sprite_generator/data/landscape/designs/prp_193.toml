@@ -1,0 +1,21 @@
+# Bread Oven: a baker's domed oven on a brick base, its arched mouth glowing, a peel leant beside it and loaves cooling on the sill.
+generator = "furnishing"
+furniture = "hearth"
+collision_box = [1.5, 1.5]
+outline_depth_m = 0.1
+
+[materials]
+brick = "brick"
+brick_alt = "brick_alt"
+mortar = "lime_mortar"
+plaster = "whitewash"
+cave = "cave_dark"
+fire = "fire"
+log = "firewood"
+wood = "door_wood"
+bread = "bread"
+
+[options]
+kind = "bread_oven"
+
+[params]

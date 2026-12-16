@@ -1,5 +1,5 @@
 // Osric, the Millbrook smith. Works the forge in the yard above the barn (vale_03) from six
-// until evening, drinks his mead at the Arms after, and lives in the cottage over the yard
+// until evening, drinks his mead at the Arms after, and lives in the cottage beside the yard
 // (int_smithy) with his boy Kit; his brother Godric cuts wood in the Pines. Sells arms and
 // armour at the forge only;
 // the better stock (axe, mail) only to those he has come to like. Buys arms and armour for a

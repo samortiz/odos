@@ -4,8 +4,8 @@ interior = true
 name = "Brand's House"
 size = 8
 seed = 6112
-floor = "floorboards"
-walls = "prp_014"
+floor = "flagstones_sand"
+walls = "prp_236"
 start = [4, 6.6]
 
 [[door]]
@@ -14,48 +14,94 @@ to = "ashford"
 place = "ash_mason"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_190"
+at = [0.66, 1.8]
 yaw = 0
-
-[[place]]
-id = "brand_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+paint = { wood = "wood_pine", stone = "sandstone" }
 
 [[place]]
 id = "sabine_bed"
 asset = "prp_019"
-at = [1.15, 5.2]
+at = [1.1, 7.3]
 yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_russet" }
+
+[[place]]
+id = "brand_bed"
+asset = "prp_019"
+at = [6.9, 1.1]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_slate" }
 
 [[place]]                       # the girl's
 id = "elinor_bed"
-asset = "prp_019"
-at = [1.15, 6.8]
+asset = "prp_195"
+at = [1.03, 4.2]
 yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_russet" }
 
-[[place]]
-asset = "prp_017"
-at = [4.2, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.2, 3.5]
-yaw = 0
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+[[place]]                       # Sabine's mother Elgiva's, when she comes down from Hillcrest
+id = "elgiva_bed"
+asset = "prp_195"
+at = [4.3, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_slate", cloth_alt = "cloth_russet" }
 
 [[place]]
 id = "chest"
 asset = "prp_020"
-at = [5.6, 0.45]
+at = [5.3, 0.51]
 yaw = 270
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_177"
+at = [6.2, 4.4]
+yaw = 90
+variant = 1
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_018"
+at = [5.42, 4.4]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_018"
+at = [6.99, 4.4]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_024"
+at = [7.45, 7.48]
+yaw = 0
+variant = 1
+
+[[place]]
+asset = "prp_182"
+at = [2.5, 0.41]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_201"
+at = [0.34, 5.6]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_214"
+at = [3, 0]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_216"
+at = [6.9, 0]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -63,17 +109,11 @@ at = [4, 4]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [6.5, 7.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.9, 3.9]
-face = "ne"
+at = [5.42, 4.05]
+face = "se"
 label = "at the table"
-
-[[place]]                       # Sabine's mother Elgiva's, when she comes down from Hillcrest
-id = "elgiva_bed"
-asset = "prp_019"
-at = [6.9, 1.15]
-yaw = 270

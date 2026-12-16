@@ -1,6 +1,6 @@
 # Quests (`src/quests.ts`)
 
-The jobs people give. A new game starts with none, at the player's door on the shore of Grey Lake; the path south
+The jobs people give. A new game starts with none, by Edwin's hut in Ashford Vale; the lane south
 leads to Millbrook, where people have work. Each town's quests are listed in [world.md](world.md).
 
 ## How they work
@@ -9,12 +9,22 @@ leads to Millbrook, where people have work. Each town's quests are listed in [wo
   "kill"]`, `"done"` to finish) and test it with `quest`, `noQuest` and `questReady`.
 - A step can ask for kills of a kind (counted from when the step began; kin count too: goblins for
   `goblin`, the wolf chief for `wolf`) or things to bring (`bring`: ready while carried).
+- **The quarry is always there.** When a step after a kind begins (`kill`, or a `bring` with a
+  `lair`), any of that kind (kin too) already dead in its `lairsIn` maps (everywhere, without
+  one) come back at once instead of a game day later (`People.wantedBack`). Those killed after
+  that keep the usual wait.
 - Standing offers (a bounty, a buyer) never finish and have no marks.
 - The Quests tab lists quests under way (what to do now, kills so far, whom to return to), standing
-  offers, done and abandoned ones, marked • when something changed. Words link to people and
+  offers, done, failed and abandoned ones, marked • when something changed. Words link to people and
   places (a small map, with the quest's mark if any); "Where to go" lists the marks.
 - Abandon (on its page) drops it from the log and the map (`QuestState.dropped`); "Take it up
   again", or carrying it on in a conversation, restores it where it was.
+- **A death can end a quest.** When nobody still alive can bring it to one of its remaining steps
+  (worked out from whose conversations do it: `lostTo` in `src/questmarks.ts`), it fails and
+  closes (step `"failed"`), whether they died in the party or by the player's hand. Nobody sets a
+  quest that can't be finished. The log says who died, or the quest's own `failed` text;
+  `npm run maps` asks for that text wherever the quest needs somebody who can join the party.
+  None does now: Annot's horn can be finished without Tom.
 - A line floats up when a quest starts, moves on, has its kills, or is done.
 
 ## Quest marks (`src/questmarks.ts`)

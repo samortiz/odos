@@ -4,7 +4,8 @@ name = "Leofgar's Shack"
 size = 6
 seed = 6723
 floor = "floorboards"
-walls = "prp_014"
+walls = "prp_237"
+wall_paint = { wood = "wood_walnut", wood_alt = "wood_walnut" }
 start = [4.6, 3]
 
 [[door]]
@@ -14,28 +15,40 @@ place = "ald_leofgar"
 
 [[place]]
 asset = "prp_021"
-at = [1.6, 0.85]
-yaw = 270
+at = [0.85, 1.9]
+yaw = 0
+paint = { wood = "wood_walnut", stone = "rubble_alt" }
 
 [[place]]
 id = "leofgar_bed"
 asset = "prp_019"
-at = [3.9, 1.15]
+at = [3.5, 1.1]
 yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_teal" }
 
 [[place]]
 asset = "prp_017"
-at = [2.4, 4]
-yaw = 90
+at = [5.1, 4.6]
+yaw = 0
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_018"
-at = [3.3, 4]
-yaw = 90
+asset = "prp_186"
+at = [4.68, 5.4]
 
-[[place]]                       # eel traps
-asset = "prp_024"
-at = [0.7, 5]
+[[place]]
+asset = "prp_229"
+at = [0.31, 3.7]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_222"
+at = [5.43, 0.5]
+
+[[place]]
+asset = "prp_023"
+at = [5.49, 5.56]
 
 [[view]]
 name = "room"
@@ -43,11 +56,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [4.4, 3.6]
+at = [0.5, 5.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.3, 3.6]
-face = "nw"
+at = [4.68, 5.4]
+face = "ne"
 label = "at the table"

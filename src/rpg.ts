@@ -1,6 +1,6 @@
 // The player's role-playing side: purse, bag, worn gear, skills, level, and the stats that
 // come from them (HP, attack, defence). Pure data and rules; the panel (panel.ts) shows it
-// and the game (game.ts) feeds it combat, kills and loot. Saved in localStorage.
+// and the game (game.ts) feeds it combat, kills and loot. Saved by storage.ts.
 
 import { type Ailment, type DamageKind, type Inflict, type WeaponKind } from "./defs";
 import { AILMENTS } from "./data/combat";
@@ -20,6 +20,8 @@ import { ARROWS, BAGS, PROVISIONS, TOOLS, TROPHIES, WOOD_ITEMS } from "./data/it
 import { FISH, FISH_ITEMS } from "./data/fish";
 import { PRIME_VALUE, carcassGoods } from "./data/carcass";
 import { CHEST_CONTENTS } from "./data/chests";
+import { CRAFT, type Gain, PACE, TRADE } from "./data/skills";
+import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
 /** Coin values: everything is counted in copper and shown as gold, silver and copper. */
 export const COPPER_PER_SILVER = 100;
@@ -201,7 +203,7 @@ export const SLOT_MATERIAL: Partial<Record<Slot, string[]>> = {
 /** The slots whose items can be layers, in the order merged (layers.ts keeps the nearest
  *  pixel of any; the order only settles exact ties). */
 /** The explorer's shoulder cape: a layer of its own, so armour can be worn without it. */
-const CAPE_LAYER = "cape";
+export const CAPE_LAYER = "cape";
 /** The explorer's hair: a layer of its own, so headgear sits on a bare head with none poking
  *  through. */
 const HAIR_LAYER = "hair";
@@ -274,7 +276,8 @@ export interface Stack {
 export type SkillId =
   | "sword" | "greatsword" | "axe" | "dagger" | "staff" | "bow" | "brawling"
   | "shield" | "toughness" | "stealth" | "riding"
-  | "fishing" | "woodcutting" | "butchery" | "skinning" | "foraging";
+  | "fishing" | "woodcutting" | "butchery" | "skinning" | "foraging"
+  | "cooking" | "brewing" | "trading";
 
 export interface SkillDef {
   name: string;
@@ -293,6 +296,14 @@ export interface SkillDef {
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
+/** The same to a tenth, for what grows by less than 1% a level. */
+const pct1 = (n: number) => `${Math.round(n * 1000) / 10}%`;
+/** What a level of a skill gives of something in data/skills.ts. */
+export function gain(g: Gain, level: number): number {
+  return Math.min(g.most, g.per * level);
+}
+const craftEffect = (more: string, better: string) => (l: number) =>
+  `${more} ${pct1(gain(CRAFT.extra, l))}, an ingredient left over ${pct1(gain(CRAFT.saved, l))}, ${better} ${pct1(gain(CRAFT.better, l))}`;
 const weaponSkill = (name: string): SkillDef => ({
   name, group: "weapons", train: "Use it",
   effect: (l) => `+${pct(weaponDamage(l) - 1)} damage, +${pct(weaponRate(l) - 1)} attack speed`,
@@ -325,27 +336,42 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   fishing: {
     name: "Fishing", group: "trades", train: "Fish (hold a rod, click water)", taughtBy: "Edwin, an old fisherman at the Millbrook dock; Alnoth in Ashford; Rowena in Hillcrest; Aelfwine in Gullhaven; Gerard in Aldermouth",
     lessons: "Aelfwine in Gullhaven, Gerard in Aldermouth",
-    effect: (l) => `Casts ${castReach(l).toFixed(1)} m, bites ${pct(1 - workScale(l, 0.02, 0.35))} sooner, ${strikeWindow(l).toFixed(2)}s to strike, lands ${pct(fishLand(l))}${l >= FISH.at(-1)!.min ? "" : `; ${FISH.find((f) => f.min > l)!.name.toLowerCase()} from level ${FISH.find((f) => f.min > l)!.min}`}`,
+    effect: (l) => `Casts ${castReach(l).toFixed(1)} m, bites ${pct(1 - workScale("fishing", l))} sooner, ${strikeWindow(l).toFixed(2)}s to strike, lands ${pct(fishLand(l))}${l >= FISH.at(-1)!.min ? "" : `; ${FISH.find((f) => f.min > l)!.name.toLowerCase()} from level ${FISH.find((f) => f.min > l)!.min}`}`,
   },
   woodcutting: {
     name: "Woodcutting", group: "trades", train: "Chop trees (click one with an axe)", taughtBy: "Godric, a woodcutter in Greystone Pines; Hubert, a carpenter in Aldermouth",
     lessons: "Hubert, in Aldermouth",
-    effect: (l) => `A load in ${(CHOP_TIME * workScale(l, 0.02, 0.35)).toFixed(1)}s, timber ${pct(timberChance(l))}${l >= YEW_MIN ? `, yew staves ${pct(yewChance(l))}` : `; yew staves from level ${YEW_MIN}`}`,
+    effect: (l) => `A load in ${(CHOP_TIME * workScale("woodcutting", l)).toFixed(1)}s, timber ${pct(timberChance(l))}${l >= YEW_MIN ? `, yew staves ${pct(yewChance(l))}` : `; yew staves from level ${YEW_MIN}`}`,
   },
   butchery: {
     name: "Butchery", group: "trades", train: "Butcher carcasses (click one with a knife)", taughtBy: "Ailith in Millbrook; the butchers Hamo (Ashford), Roger (Hillcrest) and Herbert (Aldermouth)",
     lessons: "Hamo, Roger and Herbert, the butchers",
-    effect: (l) => `${pct(meatShare(l))} of the meat in ${(DRESS_TIME * workScale(l, 0.025, 0.3)).toFixed(1)}s, prime cuts ${pct(primeChance(l))}`,
+    effect: (l) => `${pct(meatShare(l))} of the meat in ${(DRESS_TIME * workScale("butchery", l)).toFixed(1)}s, prime cuts ${pct(primeChance(l))}`,
   },
   skinning: {
     name: "Skinning", group: "trades", train: "Skin carcasses (click one with a knife)", taughtBy: "Ailith in Millbrook; Hamo in Ashford; Wybert, Hillcrest's forester; Drogo, the Aldermouth tanner",
     lessons: "Wybert in Hillcrest, Drogo in Aldermouth",
-    effect: (l) => `Hide saved ${pct(hideChance(l))} in ${(DRESS_TIME * workScale(l, 0.025, 0.3)).toFixed(1)}s, fine hides ${pct(primeChance(l))}`,
+    effect: (l) => `Hide saved ${pct(hideChance(l))} in ${(DRESS_TIME * workScale("skinning", l)).toFixed(1)}s, fine hides ${pct(primeChance(l))}`,
   },
   foraging: {
     name: "Foraging", group: "trades", known: true, train: "Gather plants (click a flower, herb, shrub or tree)",
     lessons: "Ailith the huntress, Hedda the weaver, Gilbert the pedlar, and Godgifu the Aldermouth herbalist",
-    effect: (l) => `A small plant in ${(FORAGE_TIME.small * workScale(l, 0.02, 0.4)).toFixed(1)}s, spoiled ${pct(forageSpoil(l))}, two at once ${pct(forageDouble(l))}; the rarer parts come with practice`,
+    effect: (l) => `A small plant in ${(FORAGE_TIME.small * workScale("foraging", l)).toFixed(1)}s, spoiled ${pct(forageSpoil(l))}, two at once ${pct(forageDouble(l))}; the rarer parts come with practice`,
+  },
+  cooking: {
+    name: "Cooking", group: "trades", known: true, train: "Cook (K, or the book's Cooking tab)",
+    lessons: "Maud in Millbrook, Edith in Ashford, Ragna in Gullhaven, Elfleda in Hillcrest, Petronel in Aldermouth, and Aediva at the Holly Bush",
+    effect: craftEffect("An extra portion", "a prime dish from plain things"),
+  },
+  brewing: {
+    name: "Brewing", group: "trades", known: true, train: "Brew potions (K, or the book's Cooking tab)",
+    lessons: "The apothecaries Elfric (Ashford), Gisela (Hillcrest) and Aelred (Aldermouth)",
+    effect: craftEffect("An extra potion", "a stronger potion"),
+  },
+  trading: {
+    name: "Trading", group: "trades", known: true, train: "Sell things",
+    lessons: "Gilbert the pedlar, and Hugo the Aldermouth wine-merchant",
+    effect: (l) => `Pay ${pct1(gain(TRADE.share, l))} less, and be paid ${pct1(gain(TRADE.share, l))} more`,
   },
 };
 
@@ -366,7 +392,7 @@ function freshSkills(): Record<SkillId, { level: number; xp: number }> {
   return out;
 }
 
-const MAX_SKILL = 50;
+export const MAX_SKILL = 50;
 /** Practice needed to go from a skill level to the next. */
 export function skillNeed(level: number): number {
   return Math.round(10 * Math.pow(level, 1.5));
@@ -402,6 +428,9 @@ function weaponRate(level: number): number {
 }
 /** A blocked blow loses this share of its damage. */
 export const BLOCK_STOPS = 0.6;
+/** The share of a heavy blow it stops (AttackDef.heavy), and how much harder a critical blow lands. */
+export const BLOCK_STOPS_HEAVY = 0.5;
+export const CRIT_HARM = 1.75;
 function blockChance(level: number): number {
   return Math.min(0.45, 0.05 + 0.01 * (level - 1));
 }
@@ -422,9 +451,10 @@ export function weaponPractice(level: number, what: "air" | "tame" | "foe", chal
 // ------------------------------------------------------------------ trades
 
 /** How long a trade's work takes at a level, as a share of the base time: shorter with
- *  practice, down to a floor. */
-export function workScale(level: number, perLevel: number, floor: number): number {
-  return Math.max(floor, 1 - perLevel * (level - 1));
+ *  practice, down to a floor (PACE in data/skills.ts). */
+export function workScale(skill: keyof typeof PACE, level: number): number {
+  const { per, least } = PACE[skill];
+  return Math.max(least, 1 - per * (level - 1));
 }
 
 /**
@@ -449,6 +479,10 @@ export type Haunt = "deep" | "fast" | "slack" | "cover" | "meeting" | "out";
 export const HAUNT_TEXT: Record<Haunt, string> = {
   deep: "deep water", fast: "fast water", slack: "slack and still water", cover: "the shade under bridges and docks",
   meeting: "where waters meet", out: "well out from the bank",
+};
+/** The same in a word or two. */
+export const HAUNT_WORD: Record<Haunt, string> = {
+  deep: "deep water", fast: "fast water", slack: "slack water", cover: "shade", meeting: "where waters meet", out: "well out",
 };
 
 /** How a kind of fish comes to the bait and takes it: the seconds it swims in over at the end
@@ -644,11 +678,10 @@ const DEFENSE_HALF = 30;
 /** Chance of a critical hit without a weapon that adds to it. */
 const BASE_CRIT = 0.12;
 
-const SAVE_KEY = "odos.hero";
 /** Saves from another version are discarded unless a migration converts them: bump this when
  *  items, slots, or skills change shape. Migrations are written only when a new version of the
  *  game is released (docs/architecture.md, Releases and save migrations). */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 21;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -721,7 +754,18 @@ export class Hero {
   bag: (Stack | null)[] = new Array(BAG_SIZE).fill(null);
   /** The Equip squares (READY_SIZE): main-hand items kept ready to take up (Hero.hold). */
   ready: (Stack | null)[] = new Array(READY_SIZE).fill(null);
+  /** Spells from the book kept in the Equip squares, square by square: a square holds an item
+   *  (`ready`) or a spell, never both. The player's only. */
+  readySpells: (SpellId | null)[] = new Array(READY_SIZE).fill(null);
+  /** The spell taken up from an Equip square, cast at a right click like a bow shoots: the hands
+   *  are empty while it is held (see heldSpell). */
+  handSpell: SpellId | null = null;
   worn: Partial<Record<Slot, string>> = {};
+  /** Someone hired, in a fight: the Equip square of the weapon they have taken up in place of the one
+   *  they hold (membermagic.ts, takeArms). Never the player's, and not saved. */
+  drawn: number | null = null;
+  /** Slots whose gear is the wearer's own, not the player's (someone hired: fitting.ts). */
+  fixed: Slot[] = [];
   skills: Record<SkillId, { level: number; xp: number }> = freshSkills();
   level = 1;
   /** XP toward the next level. */
@@ -757,8 +801,8 @@ export class Hero {
   fed: { id: string; left: number } | null = null;
   /** Bait on the hook (an item's `bait`): fishing raised by `level` for `left` seconds. */
   bait: { id: string; level: number; left: number } | null = null;
-  /** The Arrows squares (ARROWS_SIZE): stacks of arrows equipped for the bow. The player's
-   *  only; a companion's bow needs none. */
+  /** The Arrows squares (ARROWS_SIZE): stacks of arrows equipped for the bow. The player's bow
+   *  shoots only from these; someone hired has plain ones of their own when theirs are empty. */
   arrows: (Stack | null)[] = new Array(ARROWS_SIZE).fill(null);
   /** The arrows chosen for the bow (an item with `ammo`), loosed first while any are equipped
    *  (Hero.nockable). */
@@ -783,7 +827,7 @@ export class Hero {
 
   private sum(key: "attack" | "defense" | "maxHp"): number {
     let n = 0;
-    for (const id of Object.values(this.worn)) n += (id && ITEMS[id]?.[key]) || 0;
+    for (const id of Object.values(this.gear)) n += (id && ITEMS[id]?.[key]) || 0;
     return n;
   }
 
@@ -792,21 +836,64 @@ export class Hero {
   get charm(): Charm {
     const fed = this.fedDef;
     const drunk = Object.values(this.potions).map((p) => p.id);
-    const key = `${JSON.stringify(this.worn)}|${this.blessings.map((b) => b.spell).join()}|${fed ? this.fed!.id : ""}|${drunk.join()}`;
+    const key = `${JSON.stringify(this.gear)}|${this.blessings.map((b) => b.spell).join()}|${fed ? this.fed!.id : ""}|${drunk.join()}`;
     if (key !== this.charmKey) {
       this.charmKey = key;
       const meal: Charm | undefined = fed && (({ secs: _, ...c }) => c)(fed);
       this.charmSum = sumCharms([
-        ...Object.values(this.worn).map((id) => ITEMS[id ?? ""]?.charm), ...this.blessings.map((b) => b.charm), meal,
+        ...Object.values(this.gear).map((id) => ITEMS[id ?? ""]?.charm), ...this.blessings.map((b) => b.charm), meal,
         ...drunk.map((id) => ITEMS[id]?.draught?.charm),
       ]);
     }
     return this.charmSum;
   }
 
+  /** What is worn, with the weapon taken up (drawn) in hand: a shield is slung while it needs both. */
+  get gear(): Partial<Record<Slot, string>> {
+    const id = this.drawn === null ? undefined : this.ready[this.drawn]?.id;
+    if (!id) return this.worn;
+    const { weapon } = ITEMS[id];
+    return { ...this.worn, main: id, ...(weapon && WEAPONS[weapon].twoHanded ? { off: undefined } : {}) };
+  }
+
+  /** Works something out as it is with the weapon of an Equip square in hand (null: what they hold). */
+  holding<T>(drawn: number | null, run: () => T): T {
+    const was = this.drawn;
+    this.drawn = drawn;
+    try {
+      return run();
+    } finally {
+      this.drawn = was;
+    }
+  }
+
+  /** The weapon for a foe at close quarters, or further off: what they hold if it is of that sort, else the
+   *  best of that sort in their Equip squares (its square), else what they hold. */
+  armFor(close: boolean): number | null {
+    const armed = (id: string | undefined) => !!id && !!ITEMS[id]?.weapon;
+    const suits = (id: string | undefined) => armed(id) && this.shootsWith(id!) !== close;
+    const best = (fits: (id: string | undefined) => boolean) => this.ready.reduce<number | null>((a, s, i) =>
+      (fits(s?.id) && (a === null || this.worth(s!.id) > this.worth(this.ready[a]!.id)) ? i : a), null);
+    return suits(this.worn.main) ? null : best(suits) ?? (armed(this.worn.main) ? null : best(armed));
+  }
+
+  /** Has something to fight with, in hand or in the Equip squares. */
+  get armed(): boolean {
+    return !!this.worn.main || this.ready.some((s) => s && ITEMS[s.id]?.weapon);
+  }
+
+  /** The weapon in hand is broken. Returns what it was. */
+  breakWeapon(): string {
+    const id = this.gear.main!;
+    if (this.drawn !== null && this.ready[this.drawn]) this.ready[this.drawn] = null;
+    else delete this.worn.main;
+    this.drawn = null;
+    return id;
+  }
+
   /** The magic of the weapon in hand, if it has any. */
   get edge(): Edge | undefined {
-    return ITEMS[this.worn.main ?? ""]?.edge;
+    return ITEMS[this.gear.main ?? ""]?.edge;
   }
 
   /** A spell in force: its charm for its seconds (cast again, it starts afresh). */
@@ -844,7 +931,7 @@ export class Hero {
   }
 
   get attack(): number {
-    const weapon = this.worn.main ? 0 : FIST_ATTACK;
+    const weapon = this.gear.main ? 0 : FIST_ATTACK;
     return weapon + this.sum("attack");
   }
 
@@ -866,7 +953,7 @@ export class Hero {
 
   /** A shield is worn in the off hand. */
   get shielded(): boolean {
-    return ITEMS[this.worn.off ?? ""]?.icon === "shield";
+    return ITEMS[this.gear.off ?? ""]?.icon === "shield";
   }
 
   /** Chance a blow taken is caught on the shield (none without one). */
@@ -935,12 +1022,12 @@ export class Hero {
 
   /** What the weapon in hand's blows may leave in the wound (ItemDef.inflicts). */
   get weaponInflicts(): Inflict | undefined {
-    return ITEMS[this.worn.main ?? ""]?.inflicts;
+    return ITEMS[this.gear.main ?? ""]?.inflicts;
   }
 
   /** Chance that a blow is a critical hit (more damage). */
   get critChance(): number {
-    return BASE_CRIT + (ITEMS[this.worn.main ?? ""]?.crit ?? 0) + (this.charm.crit ?? 0);
+    return BASE_CRIT + (ITEMS[this.gear.main ?? ""]?.crit ?? 0) + (this.charm.crit ?? 0);
   }
 
   /** Share of each blow that armour turns aside. */
@@ -1032,10 +1119,12 @@ export class Hero {
     const look: Look = { ...this.base };
     delete look.cape;  // the cape is a layer of its own (layers)
     for (const slot of Object.keys(SLOT_MATERIAL) as Slot[]) {
-      const id = this.worn[slot];
+      const id = this.gear[slot];
       if (id && ITEMS[id]?.layer) continue;
       // Bare legs and feet are the wearer's own skin.
-      const bare = slot !== "body" && this.base.skin ? { [SLOT_MATERIAL[slot]![0]]: this.base.skin } : BARE[slot];
+      // (Or in plain clothes of their own, if they have colours for them.)
+      const [cloth] = SLOT_MATERIAL[slot]!;
+      const bare = this.base[cloth] ? { [cloth]: this.base[cloth] } : slot !== "body" && this.base.skin ? { [cloth]: this.base.skin } : BARE[slot];
       Object.assign(look, id ? ITEMS[id]?.look : bare);
     }
     return look;
@@ -1045,18 +1134,18 @@ export class Hero {
   layers(): { layer: string; look?: Look }[] {
     const worn: { layer: string; look?: Look }[] = [];
     // The hair, in the wearer's own colour, unless headgear with a layer covers it.
-    if (!ITEMS[this.worn.head ?? ""]?.layer) {
+    if (!ITEMS[this.gear.head ?? ""]?.layer) {
       worn.push({ layer: HAIR_LAYER, look: this.base.hair ? { hair: this.base.hair } : undefined });
     }
     // The red shoulder cape is the explorer's own, worn over clothes but not over armour (a
     // body item with a layer); a ring's gem colour shows in its clasp too.
-    if (!ITEMS[this.worn.body ?? ""]?.layer) {
-      const ring = ITEMS[this.worn.ring ?? this.worn.ring2 ?? ""]?.look;
+    if (!ITEMS[this.gear.body ?? ""]?.layer) {
+      const ring = ITEMS[this.gear.ring ?? this.gear.ring2 ?? ""]?.look;
       const cape = this.base.cape ? { cape: this.base.cape, ...ring } : ring;
       worn.push({ layer: CAPE_LAYER, look: cape });
     }
     for (const slot of LAYER_ORDER) {
-      const def = ITEMS[this.worn[slot] ?? ""];
+      const def = ITEMS[this.gear[slot] ?? ""];
       if (def?.layer) worn.push({ layer: def.layer, look: def.look });
     }
     return worn;
@@ -1081,8 +1170,11 @@ export class Hero {
     if (s.level < 1 || s.level >= MAX_SKILL || amount <= 0) return null;
     s.xp += amount;
     if (s.xp < skillNeed(s.level)) return null;
-    s.xp -= skillNeed(s.level);
-    s.level++;
+    // (A great sale can teach more than one level.)
+    while (s.level < MAX_SKILL && s.xp >= skillNeed(s.level)) {
+      s.xp -= skillNeed(s.level);
+      s.level++;
+    }
     return { text: `${SKILLS[id].name} ${s.level}`, color: "#62d0c4" };
   }
 
@@ -1090,7 +1182,7 @@ export class Hero {
 
   /** The magic of the item in the main hand, if it is charged. */
   get charged(): Charged | undefined {
-    return ITEMS[this.worn.main ?? ""]?.charged;
+    return ITEMS[this.gear.main ?? ""]?.charged;
   }
 
   /** Whole charges a charged item has left. */
@@ -1101,12 +1193,17 @@ export class Hero {
 
   /** Shoots with what is in hand: a bow, or a charged item with a charge left. */
   get shoots(): boolean {
-    return !!WEAPONS[this.weapon].shot || (!!this.charged && this.chargesLeft(this.worn.main!) > 0);
+    return this.shootsWith(this.gear.main ?? "");
+  }
+
+  private shootsWith(id: string): boolean {
+    const d = ITEMS[id];
+    return !!d && (!!(d.weapon && WEAPONS[d.weapon].shot) || (!!d.charged && this.chargesLeft(id) > 0));
   }
 
   /** Spends a charge of the item in hand. Returns false if it had none. */
   useCharge(): boolean {
-    const id = this.worn.main;
+    const id = this.gear.main;
     const c = this.charged;
     if (!id || !c || this.chargesLeft(id) < 1) return false;
     this.charges[id] = { left: (this.charges[id]?.left ?? c.charges) - 1, idle: 0 };
@@ -1191,8 +1288,10 @@ export class Hero {
   }
 
   /** The arrows a bow would loose next, of those in the Arrows squares: the chosen kind while
-   *  any are left, then plain arrows, then any others. Null with none. */
+   *  any are left, then plain arrows, then any others; someone hired takes them in the order of
+   *  their squares. Null with none. */
   nockable(): string | null {
+    if (!this.grows) return this.arrows.find((st) => st)?.id ?? null;
     const has = (id: string) => this.arrows.some((st) => st?.id === id);
     if (this.quiver && has(this.quiver)) return this.quiver;
     if (has("arrows")) return "arrows";
@@ -1202,10 +1301,14 @@ export class Hero {
   /** Takes an arrow from its square to loose it; its id, or null with none equipped. */
   nock(): string | null {
     const id = this.nockable();
-    if (!id) return null;
-    const i = this.arrows.findIndex((st) => st?.id === id);
-    if (--this.arrows[i]!.qty <= 0) this.arrows[i] = null;
+    if (id) this.spendArrow(id);
     return id;
+  }
+
+  /** One of the arrows equipped is gone. */
+  spendArrow(id: string): void {
+    const i = this.arrows.findIndex((st) => st?.id === id);
+    if (i >= 0 && --this.arrows[i]!.qty <= 0) this.arrows[i] = null;
   }
 
   /** The Arrows square newly got arrows go to: the one with their kind, else a free one, unless
@@ -1349,12 +1452,14 @@ export class Hero {
       if (!free) return { text: "No room in the bag for the shield" };
       const shield = this.worn.off;
       delete this.worn.off;
+      this.dropSpell();
       const old = this.worn.main;
       this.worn.main = stack.id;
       items[index] = old ? { id: old, qty: 1 } : null;
       this.add(shield);
       return { text: `${ITEMS[shield].name} into the bag: the ${def.name.toLowerCase()} needs both hands` };
     }
+    if (slot === "main") this.dropSpell();
     const old = this.worn[slot];
     this.worn[slot] = stack.id;
     items[index] = old ? { id: old, qty: 1 } : null;
@@ -1392,6 +1497,21 @@ export class Hero {
     return Hero.gearScore(id) > now + 0.01;
   }
 
+  /** Takes up to so many of an item out of the bag. Returns how many there were. */
+  remove(id: string, n: number): number {
+    const had = Math.min(n, this.count(id));
+    let left = had;
+    for (let i = 0; i < this.bag.length && left > 0; i++) {
+      const s = this.bag[i];
+      if (s?.id !== id) continue;
+      const k = Math.min(left, s.qty);
+      s.qty -= k;
+      left -= k;
+      if (s.qty <= 0) this.bag[i] = null;
+    }
+    return had;
+  }
+
   /** How many of an item are in the bag. */
   count(id: string): number {
     return this.bag.reduce((n, s) => n + (s?.id === id ? s.qty : 0), 0);
@@ -1399,7 +1519,19 @@ export class Hero {
 
   /** The kind of weapon in hand ("fist" with none). */
   get weapon(): WeaponKind {
-    return ITEMS[this.worn.main ?? ""]?.weapon ?? "fist";
+    return ITEMS[this.gear.main ?? ""]?.weapon ?? "fist";
+  }
+
+  /** What is worn in a slot is the wearer's own: it can't be taken off them. */
+  owns(slot: Slot): boolean {
+    return !!this.worn[slot] && this.fixed.includes(slot);
+  }
+
+  /** What a thing is worth to this wearer in a slot's place: a weapon by how well they use its kind. */
+  worth(id: string | undefined): number {
+    const d = ITEMS[id ?? ""];
+    const knack = d?.weapon ? (d.attack ?? 0) * 1.5 * (weaponDamage(this.skill(WEAPON_SKILL[d.weapon])) - 1) : 0;
+    return Hero.gearScore(id) + knack;
   }
 
   /** Holding a weapon that takes both hands. */
@@ -1489,20 +1621,93 @@ export class Hero {
 
   // ------------------------------------------------------------ equip
 
-  /** Takes up the main-hand item in an Equip square; what was held goes into that square. */
-  hold(index: number): Note | null {
-    return this.equipFrom(this.ready, index, "main");
+  /** The spell in hand, cast at a right click: only while nothing is held in the main hand, and
+   *  only one still in the book. */
+  get heldSpell(): SpellId | null {
+    const s = this.handSpell;
+    return s && !this.worn.main && this.knowsSpell(s) ? s : null;
   }
 
-  /** Puts away what is held: into a free Equip square, else the bag. */
+  /** An Equip square with neither an item nor a spell in it, or -1. */
+  freeReady(): number {
+    return this.ready.findIndex((st, i) => !st && !this.readySpells[i]);
+  }
+
+  /** Puts a spell from the book in an Equip square (the first free one if not given; it moves
+   *  if it is in another). What was in the square goes into the bag. */
+  readySpell(id: SpellId, at?: number): Note | null {
+    if (!this.knowsSpell(id)) return { text: `${SPELLS[id].name} is not in your book` };
+    const was = this.readySpells.indexOf(id);
+    if (at === undefined && (was >= 0 || this.heldSpell === id)) return null;
+    if (this.heldSpell === id) this.handSpell = null;
+    const to = at ?? this.freeReady();
+    if (to < 0) return { text: "No free Equip square: make room under your gear (E)" };
+    if (was >= 0) this.readySpells[was] = null;
+    const there = this.ready[to];
+    this.ready[to] = null;
+    this.readySpells[to] = id;
+    if (there) this.add(there.id);
+    return null;
+  }
+
+  /** Takes a spell out of an Equip square (it stays in the book). */
+  unreadySpell(index: number): void {
+    this.readySpells[index] = null;
+  }
+
+  /** Swaps two Equip squares, items and spells alike. */
+  swapReady(a: number, b: number): void {
+    [this.ready[a], this.ready[b]] = [this.ready[b], this.ready[a]];
+    [this.readySpells[a], this.readySpells[b]] = [this.readySpells[b], this.readySpells[a]];
+  }
+
+  /** Takes up the main-hand item or spell in an Equip square; what was held goes into that square. */
+  hold(index: number): Note | null {
+    const spell = this.readySpells[index];
+    const was = this.heldSpell;
+    if (spell) {
+      // Empty hands for the spell: what was held (item or spell) takes its square.
+      this.readySpells[index] = was;
+      const old = this.worn.main;
+      if (old) this.ready[index] = { id: old, qty: 1 };
+      delete this.worn.main;
+      this.handSpell = spell;
+      return null;
+    }
+    this.handSpell = null;
+    const note = this.equipFrom(this.ready, index, "main");
+    if (was) {
+      if (this.worn.main && !this.ready[index]) this.readySpells[index] = was;
+      else if (!this.worn.main) this.handSpell = was;  // nothing taken up: the spell stays
+    }
+    return note;
+  }
+
+  /** Puts away what is held: into a free Equip square, else the bag (a spell, else only back to the book). */
   putAway(): Note | null {
+    const spell = this.heldSpell;
+    this.handSpell = null;
+    const i = this.freeReady();
+    if (spell) {
+      if (i >= 0) this.readySpells[i] = spell;
+      return null;
+    }
     const id = this.worn.main;
     if (!id) return null;
-    const i = this.ready.indexOf(null);
     if (i < 0) return this.unequip("main");
     this.ready[i] = { id, qty: 1 };
     delete this.worn.main;
     return null;
+  }
+
+  /** Something is taken up in the main hand by other means (from the bag, a chest): a spell held
+   *  goes back to a free Equip square, else only to the book. */
+  private dropSpell(): void {
+    const spell = this.handSpell;
+    this.handSpell = null;
+    if (!spell || this.readySpells.includes(spell)) return;
+    const i = this.freeReady();
+    if (i >= 0) this.readySpells[i] = spell;
   }
 
   /** Moves a bag square's item into an Equip square (main-hand items only, one at a time);
@@ -1513,6 +1718,7 @@ export class Hero {
     if (ITEMS[st.id]?.slot !== "main") return NOT_READY;
     const there = this.ready[to];
     this.ready[to] = { id: st.id, qty: 1 };
+    this.readySpells[to] = null;
     if (--st.qty <= 0) this.bag[from] = null;
     if (there) this.add(there.id);
     return null;
@@ -1553,8 +1759,9 @@ export class Hero {
 
   toJSON() {
     return {
-      version: SAVE_VERSION, name: this.name, coins: this.coins, bag: this.bag, worn: this.worn,
-      ready: this.ready, arrows: this.arrows, quiver: this.quiver as string | null | undefined,
+      version: SAVE_VERSION, name: this.name, coins: this.coins, bag: this.bag, worn: this.worn, fixed: this.fixed as Slot[] | undefined,
+      ready: this.ready, readySpells: this.readySpells as (SpellId | null)[] | undefined,
+      handSpell: this.handSpell as SpellId | null | undefined, arrows: this.arrows, quiver: this.quiver as string | null | undefined,
       skills: this.skills, level: this.level, xp: this.xp, kills: this.kills,
       hotbar: this.hotbar as (HotbarEntry | null)[] | undefined,
       spells: this.spells as SpellId[] | undefined, me: this.me as number | undefined,
@@ -1569,19 +1776,15 @@ export class Hero {
   }
 
   save(): void {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(this));
-    } catch {
-      // Not saved (private window or blocked storage); play goes on.
-    }
+    void writeRecords({ [AUTOSAVE.hero]: this });
   }
 
   /** The saved character, or a fresh one when there is no save of this version. */
   static load(): Hero {
     try {
-      return Hero.from(JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null")) ?? Hero.fresh();
+      return Hero.from(autosaved(AUTOSAVE.hero)) ?? Hero.fresh();
     } catch {
-      return Hero.fresh();  // unreadable or blocked: start afresh
+      return Hero.fresh();  // unreadable: start afresh
     }
   }
 
@@ -1589,7 +1792,7 @@ export class Hero {
   static from(s: HeroData | null): Hero | null {
     if (s?.version !== SAVE_VERSION) return null;
     const h = new Hero();
-    Object.assign(h, { name: s.name, coins: s.coins, bag: s.bag, worn: Hero.wornFrom(s.worn), level: s.level, xp: s.xp, kills: s.kills });
+    Object.assign(h, { name: s.name, coins: s.coins, bag: s.bag, worn: Hero.wornFrom(s.worn), fixed: s.fixed ?? [], level: s.level, xp: s.xp, kills: s.kills });
     h.ready = Array.from({ length: READY_SIZE }, (_, i) => {
       const st = s.ready?.[i];
       return st && ITEMS[st.id]?.slot === "main" ? st : null;
@@ -1626,6 +1829,12 @@ export class Hero {
     h.fed = s.fed && ITEMS[s.fed.id]?.fed ? s.fed : null;
     h.bait = s.bait && ITEMS[s.bait.id]?.bait ? s.bait : null;
     h.quiver = s.quiver && ITEMS[s.quiver]?.ammo ? s.quiver : null;
+    // Spells kept in the Equip squares or in hand (saves from before them have none).
+    h.readySpells = Array.from({ length: READY_SIZE }, (_, i) => {
+      const id = s.readySpells?.[i];
+      return id && !h.ready[i] && h.knowsSpell(id) ? id : null;
+    });
+    h.handSpell = s.handSpell && !h.worn.main && h.knowsSpell(s.handSpell) ? s.handSpell : null;
     return h;
   }
 }
@@ -1679,9 +1888,6 @@ export function transfer(from: (Stack | null)[], i: number, to: (Stack | null)[]
   return true;
 }
 
-const CHESTS_KEY = "odos.chests";
-
-/** Every chest's contents, by "<map id>/<place id>", saved in localStorage. */
 /** Things set down on a map (game.ts, Game.piles): a stack, where it lies, and the clock it
  *  was put there. Saved in the map's own coordinates; the game has them in world metres. */
 export interface Pile {
@@ -1711,9 +1917,9 @@ export class Chests {
 
   static load(): Chests {
     try {
-      return Chests.from(JSON.parse(localStorage.getItem(CHESTS_KEY) ?? "null"));
+      return Chests.from(autosaved(AUTOSAVE.chests));
     } catch {
-      return new Chests();  // unreadable or blocked: chests start as defined
+      return new Chests();  // unreadable: chests start as defined
     }
   }
 
@@ -1758,6 +1964,11 @@ export class Chests {
     this.moved[`${map}/${place}`] = to;
   }
 
+  /** The squares of every chest on some maps that has ever been opened, also of chests that stand there no more. */
+  on(maps: string[]): (Stack | null)[][] {
+    return Object.entries(this.all).filter(([key]) => maps.includes(key.split("/")[0])).map(([, items]) => items);
+  }
+
   /** A chest's squares, filled from CHEST_CONTENTS the first time. */
   get(map: string, place: string): (Stack | null)[] {
     const key = `${map}/${place}`;
@@ -1773,10 +1984,6 @@ export class Chests {
   }
 
   save(): void {
-    try {
-      localStorage.setItem(CHESTS_KEY, JSON.stringify(this));
-    } catch {
-      // Not saved; the chest keeps its contents this session.
-    }
+    void writeRecords({ [AUTOSAVE.chests]: this });
   }
 }

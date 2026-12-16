@@ -33,7 +33,7 @@ export const thora: PersonDef = {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "Not a fish for you." },
-      first: { say: "Thora; Ulf's wife. I sell what he brings home. Mackerel, flounder, and bass when he's lucky.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: [{ if: { hired: "ulf" }, text: "Thora; Ulf's wife. You've got him, I hear. So I sell what the other boats bring home. Mackerel, flounder, and bass when they're lucky." }, "Thora; Ulf's wife. I sell what he brings home. Mackerel, flounder, and bass when he's lucky."], options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
         say: [{ if: { at: "well" }, text: "Waiting for the boats. What is it?" }, "Buying or selling?"],
         options: [
@@ -44,7 +44,7 @@ export const thora: PersonDef = {
         ],
       },
       pinks: {
-        say: "Ulf's taking the boat out to the deep water off Gull Point this week. Silly to fret. But the wives here keep sea pinks on the sill when the men go deep, to bring them home, and mine's dried to dust. They only grow on the downs above the village. Would you pick me four? My knees won't do the cliff path.",
+        say: [{ if: { hired: "ulf" }, text: "Ulf's with you, on dry land, so you'd think I'd sleep. But it's his crew that's out in the deep water off Gull Point this week, and their wives are my friends. Silly to fret. But the wives here keep sea pinks on the sill when the men go deep, to bring them home, and mine's dried to dust. They only grow on the downs above the village. Would you pick me four? My knees won't do the cliff path." }, "Ulf's taking the boat out to the deep water off Gull Point this week. Silly to fret. But the wives here keep sea pinks on the sill when the men go deep, to bring them home, and mine's dried to dust. They only grow on the downs above the village. Would you pick me four? My knees won't do the cliff path."],
         do: { tastes: { love: ["sea_pinks"] } },
         options: [{ text: "I'll pick you some.", do: { quest: ["sea_pinks", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },

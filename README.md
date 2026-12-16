@@ -28,7 +28,7 @@ npm run maps       # compile maps/*.toml into public/assets/maps/ (previews in o
 | X | dismount (click a riding horse to mount, once taught) |
 | 1 – 8 | use a hotbar square: eat, drink, or cast (spot spells fly at the pointer; creature spells take whoever is under it). In a conversation, 1 – 9 answer |
 | Click a spell | on the hotbar: a targeted spell stays ready, cast by each left click on a target, until you click it again, press Esc or right click |
-| E, M | the book at Person (your bag), Map (click a place to travel; wheel or + / − zooms, more names showing as it does; drag to look about). Almanac, Quests, Party and Cooking open from the corner icons. The open tab's key or Esc closes it. ↑ / ↓ go up and down an almanac list |
+| E, L, M | the book at Person (your bag), Messages (every line that has shown over your head), Map (click a place to travel; wheel or + / − zooms, more names showing as it does; drag to look about). Almanac, Quests, Party and Cooking open from the corner icons. The open tab's key or Esc closes it. ↑ / ↓ go up and down an almanac list |
 | Wheel, + / − | zoom (0.75× to 2×) |
 | Esc | menu (pauses): resume, save to one of eight named slots, load, new game, help. Closes the book, a waiting spell or a conversation first. The game opens with it (Continue or Play, Load, New game, Help) |
 | H | show or hide the controls on screen |

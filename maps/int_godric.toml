@@ -5,7 +5,8 @@ name = "Godric's Hut"
 size = 6
 seed = 5161
 floor = "floorboards"
-walls = "prp_014"
+walls = "prp_237"
+wall_paint = { wood = "wood_pine", wood_alt = "wood_pine" }
 start = [3, 4.8]
 
 [[door]]
@@ -14,24 +15,49 @@ to = "vale_02"
 place = "godric_hut"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+asset = "prp_192"
+at = [3.8, 0.66]
+yaw = 270
+paint = { stone = "sandstone" }
 
 [[place]]
 id = "godric_bed"
 asset = "prp_019"
-at = [1.15, 4.6]
+at = [1.1, 4.8]
 yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_moss" }
 
 [[place]]
-asset = "prp_017"
-at = [4.2, 1.6]
-yaw = 0
+asset = "prp_176"
+at = [5.2, 4]
+paint = { wood = "wood_pine", trim = "door_wood" }
 
-[[place]]                       # axe hafts
+[[place]]
+asset = "prp_186"
+at = [5.2, 4.93]
+
+[[place]]
 asset = "prp_024"
-at = [5.4, 3.4]
+at = [0.48, 0.5]
+yaw = 0
+variant = 1
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 2.4]
+yaw = 0
+paint = { trim = "door_wood" }
+
+[[place]]
+asset = "prp_216"
+at = [0, 4.4]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_211"
+at = [2.1, 0]
+yaw = 270
 
 [[view]]
 name = "room"
@@ -39,5 +65,5 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
+at = [0.5, 3.5]
 label = "at home"
-at = [3.6, 3.6]

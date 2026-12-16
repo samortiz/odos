@@ -81,13 +81,13 @@ def part_beast_tail(beast, spec):
         return _curled_tail(beast, spec, base, length, thick, droop, material)
     if spec.get("style") == "paddle":
         # A beaver's: a short furred root, then a broad flat blade of scaly hide, flat to the
-        # ground. width is the blade's half width. The blade is held flat: it is marked like a
-        # dragged tail, so the motions only sweep it from side to side and never lift it.
+        # ground. width is the blade's half width. The joint is marked `still`: the motions
+        # never wave it, and it stays level when the body rocks.
         width = spec.get("width", 0.07)
         root_mat = spec.get("root", "skin")
         b.ball(base, tuple(axis * length * 0.14), (thick * 1.6, length * 0.18, thick * 1.3), root_mat, (-droop, 0, 0))
         b.ball(base, tuple(axis * length * 0.58), (width, length * 0.44, thick * 0.45), material, (-droop, 0, 0))
-        base["drag"] = 1
+        base["still"] = 1
         return
     b.ball(base, tuple(axis * length * 0.5), (thick, length * 0.52, thick * 1.1), material, (-droop, 0, 0))
     if spec.get("tip"):

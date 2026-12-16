@@ -124,13 +124,15 @@ base has a two-thing recipe.
 and the bases it points to. The almanac lists those heard.
 
 `npm run potstats` reports how often random pots make something (pairs in full, three and four
-by sample), which potions are made most and least, and warns where the targets are missed: 80% of
+by sample), which potions are made most and least, what a day at the pot is worth at some levels of Cooking and Brewing, and warns where the targets are missed: 80% of
 brewing pairs make a potion, about 30% of three-thing brews something better than weak (or a
 blend), 90% of pots with meat or fish a dish, 50% of pots of plants alone a dish.
 
 ## Results
 
-A successful mix takes one of each ingredient and gives the dish or potion (if the bag has room);
+A successful mix takes one of each ingredient and gives the dish or potion (if the bag has room).
+Cooking and Brewing may add to it ([skills.md](skills.md)): `mix` says what a pot makes, the same for
+everyone, and `craft` what it comes to in someone's hands. Anything that fills a pot uses both;
 the first time is a new recipe (10 XP if found by trying). A failed mix is lost. The journal
 (`Journal.recipes`) keeps a dish by the dish (`dish:<id>`), a potion by its recipe
 (`potion:<slots>`), however either was made or taught, and every failure by its ingredients

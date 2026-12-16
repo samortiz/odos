@@ -5,7 +5,8 @@ name = "Aelfwine's Shack"
 size = 6
 seed = 6306
 floor = "floorboards"
-walls = "prp_014"
+walls = "prp_237"
+wall_paint = { wood = "wood_grey", wood_alt = "wood_grey" }
 start = [3, 4.6]
 
 [[door]]
@@ -15,28 +16,49 @@ place = "gull_aelfwine"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+at = [0.8, 0.85]
+yaw = 270
+paint = { wood = "wood_grey", stone = "slate_stone" }
 
 [[place]]
 id = "aelfwine_bed"
-asset = "prp_019"
-at = [1.15, 3.9]
-yaw = 0
+asset = "prp_195"
+at = [3.2, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
 asset = "prp_017"
-at = [4, 2.4]
+at = [4.5, 3.6]
 yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
+asset = "prp_186"
+at = [4.08, 4.41]
 
-[[place]]                       # lines and hooks
+[[place]]
+asset = "prp_229"
+at = [0.31, 4.5]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
 asset = "prp_024"
-at = [5, 0.7]
+at = [1.51, 5.48]
+yaw = 0
+variant = 1
+
+[[place]]
+asset = "prp_023"
+at = [5.22, 0.4]
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [3.4, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -44,11 +66,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [3.6, 4.4]
+at = [4.5, 5.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
+at = [4.08, 4.41]
 face = "ne"
 label = "at the table"

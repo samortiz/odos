@@ -1,6 +1,7 @@
 {
  "atlases": [
   "flora.json",
+  "furnishings.json",
   "interior.json",
   "mountains.json",
   "plants.json",

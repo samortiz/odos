@@ -23,10 +23,11 @@ known skill use the `boost` effect; teaching a trade uses `teach`. Conditions `k
 
 ## Trades
 
-Trades start at level 0 until taught (`teach`, with a tool sold by the teacher, who also buys the
+Foraging, Cooking, Brewing and Trading are known from the start; the others start at level 0 until taught (`teach`, with a tool sold by the teacher, who also buys the
 goods: `buys` in `src/people/trade.ts`). Click the target to walk there and work under a progress
-bar; moving, clicking, attacking or being hit stops it. Practice makes work faster, surer and
-better.
+bar; moving, clicking, attacking or being hit stops it. Practice makes work faster (`PACE`), surer and
+better. What a try gives is worked out in `src/work.ts`, the same for the player, the party and the
+company's people (who get through less of it in a day: [company.md](company.md), Balance). A member of the party who is better at one lends a hand ([party.md](party.md)).
 
 ### Fishing (rod, held in the main hand; Edwin on the Millbrook dock, Alnoth in Ashford, Rowena in Hillcrest, Aelfwine in Gullhaven, Gerard in Aldermouth)
 
@@ -65,7 +66,9 @@ Aelfwine also gives a lesson to 10 (from 5, a friend), Gerard to 15 (from 8).
   and where waters meet (bringing the estuary's fish) each suit some fish (`haunts`). Meetings and
   shade bite faster (`biteScale`); big fish (`prime_`, 2.5× worth) are likelier far out, deep and
   at meetings (`bigChance`). Each catch within 8 m adds pressure that rests away over a few game
-  hours (`FISH_PRESSURE`). A note describes the spot when it changes, the label over the player
+  hours (`FISH_PRESSURE`). The water within 10 m holds a handful of fish (`FISH_STOCK`): take or lose
+  them all and it is fished out for a while (`FISH_EMPTY`). What has been fished is `People.fished`
+  (`src/fished.ts`), saved, and the same on both sides of a map's edge. A note describes the spot when it changes, the label over the player
   names its haunts, and after three catches a fish's almanac page says where it lies. The first
   cast names the water ("Fishing Millbrook Lake").
 - Who tells you where and when: Edwin (water by water; "Does it matter where on the water I
@@ -125,6 +128,34 @@ is moved out from the door so a click finds it (`Trades.clearOfDoors`). Yields a
   `sprite_generator/docs/landscape.md`), with its baked shadow moved (`Terrain.refresh(prop,
   before)`). The grown state shows what there is (acorns, mast, keys, blossom, catkins, berries,
   fungi).
+
+### Cooking and Brewing (a pot; everyone starts at level 1)
+
+What a pot makes never depends on skill. The skill of whoever makes it comes after (`craft` in
+`src/recipes.ts`; every figure in `CRAFT`, `src/data/skills.ts`), as three chances that grow with
+the level up to a top:
+
+- **one more** of what the pot makes;
+- **an ingredient left over**, which goes back in the bag;
+- **a better grade**: a dish's prime grade from plain things, where it has one, or a weak or regular
+  potion a step stronger, where its base comes so. A long potion stays long.
+
+Both are raised by the worth of what is made; a pot that fails teaches a little (`craftXp`). A better
+cook or brewer in the party lends a hand ([party.md](party.md)); the Cooking page shows under each
+button whose skill it goes by. `craft` takes its random numbers from the caller.
+
+Lessons (`boost`), in the order a beginner would take them: cooking from Maud (Millbrook), Aediva
+(the Holly Bush), Ragna (Gullhaven), Edith (Ashford), Elfleda (Hillcrest), Petronel (Aldermouth);
+brewing from the apothecaries Elfric (Ashford), Gisela (Hillcrest), Aelred (Aldermouth).
+
+### Trading (everyone starts at level 1)
+
+Each level takes a share off what you pay and adds it to what you are paid, up to a top (`TRADE`,
+`src/data/skills.ts`), on top of what their opinion of you does ([people.md](people.md), Trade). It
+is always your own skill, never a companion's. It grows by the worth of what you sell, counted as you
+leave the shop and without what you bought back (`Shop.leave`). Lessons: Gilbert the pedlar
+(Millbrook), then Hugo the wine-merchant (Aldermouth). Keep at least one lesson in one of these three
+in every town.
 
 ## Riding (Hob at the Millbrook paddock, 30c; Osgod by Aldermouth, with a lesson to 10)
 

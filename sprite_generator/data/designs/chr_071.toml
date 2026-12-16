@@ -1,0 +1,32 @@
+# Adventurer, a youth: slight, smooth-faced, hair standing up at the crown, and nothing on the
+# back but a small sack. No shoulder cape layer: the young sign on in what they stand up in.
+# See chr_070 for what these sheets share.
+extends = "chr_001"
+body = "adventurer_youth"
+remove_parts = ["beard", "buttons", "back_frame"]
+remove_layers = ["cape"]
+
+[materials]
+skin = ["#94553f", "#cb8862", "#efb78a", "#fbd9b2"]
+hair = ["#5a3c1e", "#8e6430", "#bf9048", "#e0ba74"]
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+hem = "linen"
+length = 0.24
+
+[[parts]]
+type = "backpack"
+material = "sack"
+strap = "leather"
+size = 1.15
+
+[[layers]]
+name = "hair"
+[[layers.parts]]
+type = "short_hair"
+material = "hair"
+[[layers.parts]]
+type = "hair"
+material = "hair"

@@ -2,6 +2,7 @@ import { loadSheet } from "./assets";
 import { SHEETS } from "./data/creatures";
 import { Game, type WorldIndex } from "./game";
 import { loadLandscape } from "./landscape";
+import { AUTOSAVE, autosaved, openStorage } from "./storage";
 
 const splash = document.getElementById("splash")!;
 
@@ -17,7 +18,8 @@ async function main() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   // There is a game to continue (an autosave) before anything is written.
-  const returning = localStorage.getItem("odos.hero") !== null;
+  await openStorage();
+  const returning = autosaved(AUTOSAVE.hero) !== null;
 
   // Three things load at once; the bar moves on as each arrives.
   let done = 0;

@@ -293,6 +293,9 @@ the top of the Pass (see section 7), and the spots people's days use
   houses too close in front of a row of shops hide the shop fronts from the camera.)
 - **Keep big buildings clear.** An inn or hall stands a little south and east of the houses
   behind it, so it doesn't hide them (Hillcrest's inn, out on its square).
+- **Keep workplaces in view.** Where someone works or trades outdoors, no building stands just
+  south of it on the map view (toward +x and +y), or they can't be seen or clicked. Osric's
+  forge yard is east of his house for this: on its near side the barn hid it.
 - **Rows are short.** Five or six buildings to a row; a town grows by another street, not a
   longer one.
 
@@ -339,12 +342,18 @@ harbour; vary a village's houses rather than repeating one. Its houses have ids 
 interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and Osmund's boatyard
 (str_039) stand by the harbour.
 - **Lone dwellings** stand by a road or path out in the country, each with an `id`, a door and its
-  own interior (`int_<id>`): the player's own cottage on the shore of Grey Lake (`vale_01`, `player_home`,
-  str_001, once Thurkil the fisher's; the game starts at its door: a bed nobody owns and two
-  chests, the one by the bed holding Thurkil's receipts, `CHEST_CONTENTS` in `src/data/chests.ts`), the charcoal hut
+  own interior (`int_<id>`): the cottage on the shore of Grey Lake (`vale_01`, `player_home`,
+  str_001, once Thurkil the fisher's; one of the buildings the player can
+  buy, below; the
+  chest by its bed holds Thurkil's receipts, `CHEST_CONTENTS` in `src/data/chests.ts`), the charcoal hut
   (`vale_02`, str_012), the Holly Bush wayside inn (`hollin_wood`, str_024, on the Hill Road),
   the hermit's cell and Saint Brannoc's well (`gull_point`), the swineherd's cottage
   (`saltwood`). Keep them clear of creature lairs: check the overview for spawns nearby.
+- **Buildings the player can buy** (`docs/company.md`): the cottage, and an empty one in every town:
+  `mill_weighhouse` (str_015, the lane south), `gull_loft` (str_013, by Hugh's shack), `ash_lodge`
+  (str_020, the end of Ford Lane), `hill_woolhouse` (str_017, the top of Back Lane) and `ald_heron`
+  (str_019, the end of the High Street). Nobody's day may use them; their doors are locked until
+  bought.
 - **Farms** stand among their fields, out of town: a cottage (str_001 or str_014) and maybe a
   barn (str_004), with a 1.2 m dirt track (`ruts = false`) down to the nearest road. Two are in
   `aldermouth_fields_east`, by the North Road. Change them there, not in the map file, then
@@ -388,6 +397,7 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
 | str_038 | Bank (ashlar, slate hip roof, gilt coin sign) | 7 × 8 | a city's bank |
 | str_039 | Boatyard (plank shed, a boat on the stocks, timber) | 10 × 9 | by a harbour |
 | str_040 | Tanner (boarded shed, hide sign, drying frame) | 7 × 7 | hides; edge of town |
+| str_041 | Smith's furnace (hooded stone hearth, bellows; no door; smokes, and lights the dark; burns while a smith works by it, else banked) | 2 × 3 | a smith's open yard or workshop, with the anvil (`prp_175`) |
 
 **A new shop or house** is a design using the building generator's shop-front options:
 `signs` with an `emblem` from `EMBLEMS` in `kit/landscape/structures.py`, `counters` with
@@ -398,7 +408,8 @@ atlases, and add it to the table above. A new trade emblem is a flat outline add
 `EMBLEMS`.
 
 **Doors and interiors.** A building's `door = { to = "int_…" }` leads into an interior map,
-which must exist; the interior's `[[door]]` names the `place` it comes out at. **The room is
+which must exist. A building that is locked until something happens (bought, say) gives its `door`
+a world flag too (`needs`, `shut`: `docs/maps.md`) and still has its interior. The interior's `[[door]]` names the `place` it comes out at. **The room is
 left the way the building is entered:** a building facing `se` has its room's door on the se
 side (`x = size`), one facing `sw` on the sw side (`y = size`); one facing `s` may use either.
 `npm run maps` fails a room whose door is on the wrong side. To fix one, move its door, or
@@ -413,7 +424,10 @@ building has its interior (`int_<id>`), in the towns and out in the country; a h
 later needs one too, or the census fails it. Interiors outside a town (`int_holly_bush`,
 `int_player_home`) come out at their place in the country map just the same.
 
-**Interiors: the checklist.** Every house is enterable and every one is laid out by hand.
+**Interiors: the checklist.** Every house is enterable, every one is laid out by hand, and
+**no two are alike**: each differs from the rest in where its furniture stands, in the style of it
+(the table below), and in its colours (`paint`, `wall_paint`, the floor). `npm run maps` fails a
+room with more than 60% of its furniture where another room has the same kind of thing.
 Copy `int_cottage.toml` for the shape of the file. For each:
 - **Size from the footprint.** The room is about the footprint's size: 6 or 7 for a cottage or
   shack (5 × 6, 4 × 5), 8 for a townhouse or shop (6 × 7, 6 × 8), 9 to 10 for a merchant's
@@ -425,35 +439,74 @@ Copy `int_cottage.toml` for the shape of the file. For each:
   Tower), whose upper room is `int_<id>_upper` with the beds and chests, the shop below.
   Moving a bed moves its sleeper's `day` stop in `src/people/`.
 - **Walls** on the far (north-west and north-east) sides only, so the near sides never hide the
-  room: `prp_014` plaster for houses, `prp_015` stone for stone buildings and cellars. Floor
-  `floorboards` (houses), `flagstones` (stone halls, shops with a stone floor).
-- **A hearth** (`prp_021`) against a far wall in every home and inn; none in a bank's counting
-  room or a shed (the player's own cottage has none).
+  room, to suit the building outside: plaster, stone, brick, wainscot (a good house) or bare
+  boards (a shack). `wall_paint` gives the limewash and the timber. Floor: boards (`floorboards`,
+  `_pale`, `_grey`, `_walnut`, `_red`) in houses, flags (`flagstones`, `_sand`, `_slate`,
+  `_brick`) in stone halls, smithies, kitchens and fish shops.
+- **Colours that belong together.** Pick one wood, perhaps a painted trim, and two cloths for a
+  room and keep to them: `paint` the pieces with those, so beds, rugs and cushions match. Rich
+  houses have walnut, cherry, gilt and paint; poor ones grey, pine or limed wood and undyed linen.
+- **A hearth** (any in the table) against a far wall in every home and inn; none in a bank's counting
+  room or a shed.
 - **Which way furniture faces.** A bed (head), hearth (fire) and chest (lock) take yaw 0
   against the north-west wall (x ≈ 0) or yaw 270 against the north-east wall (y ≈ 0), never
-  90 (that faces the wall). A bed or hearth stands back to its wall: its box from about 0
+  90 (that faces the wall). A shelf, cupboard, rack or loom stands back to a wall the same way
+  (but `prp_022` and `prp_155` take 90, not 270, on the north-east wall). A chair, armchair or
+  settle has a back: at yaw 0 its sitter faces `se`, 90 `ne`, 180 `nw`, 270 `sw`, and a spot on it
+  must have that `face`. A counter's front is to its customers: yaw 90 when they stand to the
+  south-west, 180 to the south-east. A bed or hearth stands back to its wall: its box from about 0
   (bed at x or y 1.0 to 1.15, hearth 0.85). Every chest has an `id`, so it opens.
+- **What hangs on a wall** (window, tapestry, antlers, herbs, tools) goes at exactly x = 0, yaw 0,
+  or y = 0, yaw 270, blocks nothing, and needs the wall behind it clear of tall furniture; a bed,
+  table or chest below it is fine. Tall pieces stand only against the two far walls, never on the
+  near sides, where they would hide the room.
 - **Room to walk.** The path grid is 1 m cells, and a cell within 0.45 m of a box is shut,
   so an aisle needs a whole clear cell: furniture boxes at least about 1.9 m apart across a
-  cell, and two pieces 1.35 m apart may still shut the way. Leave the middle open, put tables
-  and benches along a wall, and keep every bed's side, seat, counter spot and door reachable.
-- **A bed for each member** (`prp_019`, each with an `id`: `<name>_bed`), head to a wall; a
-  couple shares nothing (the census allows one sleeper a bed); children's beds too. An inn's
-  spare beds are let (`lets`). The census fails a bed nobody sleeps in.
-- **The furniture of the household:** a table (`prp_017`) and a bench (`prp_018`) or stools
-  (`prp_025`) for each, a chest (`prp_020`) by each bed, a shelf (`prp_022`), barrels
-  (`prp_023`) and crates (`prp_024`) for stores. A poor house has less; a merchant's more.
-- **The trade:** a shop has its counter (`prp_154`, its boarded front toward the door) with a
-  `[[spot]]` behind it where the keeper stands; a smith or armourer a weapon rack (`prp_155`)
+  cell, and two pieces 1.35 m apart may still shut the way. Tables may stand
+  anywhere that leaves a way round; keep every bed's side, seat, counter spot and door reachable.
+- **A bed for each member** (each with an `id`: `<name>_bed`), head to a wall; a
+  couple shares nothing (the census allows one sleeper a bed); children's beds too, the householder's
+  the best of them. An inn's
+  spare beds are let (`lets`). The census fails a bed nobody sleeps in. Each inn also keeps five
+  beds (`guest_bed_a` to `_e`) and five seats (`guest_a` to `_e`) for people for hire (`INNS` in
+  `src/data/hirelings.ts`; the last two for those who answer the player's notices): put nobody else in them.
+- **The furniture of the household:** a table with a seat for each, a chest by each
+  bed, a shelf or cupboard, barrels, sacks and crates for stores, and something of their own (a
+  spinning wheel, a sword, a plant, a fleece). A poor house has less; a merchant's more.
+- **The trade:** a shop has its counter, front toward the door, with a
+  `[[spot]]` behind it where the keeper stands; a smith or armourer a furnace
+  (`str_041`, against a far wall behind the counter, within 4 m of the spot he works at: it burns only
+  while someone whose stop `acts` include `work` is there) with an anvil (`prp_175`), and a weapon rack (`prp_155`)
   against a far wall; a workshop its bench and stores.
 - **Spots** for everything the household's days use: `<name>_bed` places, a `home` spot by the
   hearth, the work spot, a seat at the table; each with a `label` ("at her loom") when it is
   what the almanac should say.
 - **The way out** on the near edge, `start` just inside it, and a `[[view]]` of the room.
 - **`npm run maps` checks the room:** it fails furniture standing in a wall or out of the room,
-  two pieces in each other, a bed, chest or hearth at yaw 90, and a chest with no `id`; it
+  two pieces in each other, a bed, chest or hearth at yaw 90, and a chest with no `id`, something hung off its wall, a seat facing
+  away from its chair's front, and a room too like another; it
   warns when a bed or hearth stands more than 0.3 m out from its wall, and when a spot or door
   cannot be walked to from the room's `start`.
+
+**Furniture**, by kind. The game goes by the kind (`furniture` in the design: which piece is a
+seat, a bed, a fire, a chest), so any of a kind will do wherever one is wanted. The sizes are in
+metres at yaw 0; `variant` picks what is laid out on a table or pictured on a tapestry.
+
+| Kind | Pieces |
+|---|---|
+| tables | `prp_017` plank 1.6 × 0.85, `prp_176` round 1.1, `prp_177` trestle 1.8 × 0.85, `prp_178` small square 0.8, `prp_179` draped 1.65 × 0.95 |
+| desks | `prp_180` writing desk 0.65 × 1.3 (its sitter at +x), `prp_181` lectern, `prp_182` workbench 0.7 × 1.7 |
+| seats | `prp_018` bench, `prp_188` cushioned bench, `prp_025` stool, `prp_186` log stool, `prp_187` cushioned stool, `prp_183` ladder-back chair, `prp_184` armchair, `prp_185` settle 0.5 × 1.55 |
+| hearths | `prp_021` plain stone, `prp_189` brick, `prp_190` great hearth 1.2 × 2.5 (inns, halls), `prp_191` plaster hood, `prp_192` fieldstone, `prp_193` bread oven (bakers), `prp_194` tiled stove (the rich) |
+| beds | `prp_019` plain, `prp_195` cot (children, servants, the poor), `prp_196` posted (the rich), `prp_197` panelled |
+| chests | `prp_020` iron-bound, `prp_198` sea chest, `prp_199` painted coffer |
+| shelves | `prp_022` pots, `prp_200` books, `prp_201` dresser, `prp_202` cupboard, `prp_203` larder, `prp_204` remedies, `prp_205` casks, `prp_206` cloth |
+| counters | `prp_154` plain, `prp_233` panelled, `prp_234` plank on barrels |
+| rugs | `prp_207` braided, `prp_208` woven, `prp_209` fleece (walked over) |
+| hung on a wall | `prp_210` tapestry, `prp_211` antlers, `prp_212` crossed swords, `prp_213` herbs, `prp_214` window, `prp_215` meat rail, `prp_216` tools |
+| trades | `prp_155` weapon rack, `prp_226` armour stand, `prp_230` bows, `prp_219` spinning wheel, `prp_220` loom, `prp_227` cauldron, `prp_231` kneading trough, `prp_232` fish board, `prp_229` nets, `prp_225` churn, `prp_228` armillary sphere |
+| stores and odds | `prp_023` barrel, `prp_024` crate, `prp_221` sacks, `prp_222` wash tub, `prp_223` log pile, `prp_224` basket, `prp_217` candle stand (gives light), `prp_218` potted plant |
+| walls | `prp_014` plaster, `prp_015` stone, `prp_235` wainscot, `prp_236` brick, `prp_237` boards |
 
 ---
 
@@ -470,7 +523,7 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 - **Danger by region.** Each creature kind has a tier, and so does each map; a kind may live
   only in maps of its tier or above (`exception` says why not, as for Millbrook's lone wolf).
   - Safe (`vale_03` Millbrook, `vale_01` Ashford Vale, `saltwood_west`): farm stock, deer,
-    hares, foxes, badgers, birds, ducks, otters, herons, beavers, adders, boar; rats only at the midden (out
+    hares, foxes, badgers, birds, ducks, otters, herons, beavers, adders, boar; rats only by Millbrook's paddock, a pair at the midden north-east of it and a pair south-east (out
     only at night) and in the cave.
   - Moderate: the road to Ashford (`vale_02`), Ashford and the east (`wend_valley`,
     `wend_lake`, `sallows`, the Eastwold and `rushmere_fen_east` along the Hill Road,
@@ -517,6 +570,8 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 - A monster spawn can keep its own hours: `active` (day, night, twilight, always) over its
   kind's, and `vanishes = true` to be gone out of them rather than resting (it finishes a
   fight first). Millbrook's midden rats are out only at night.
+- An animal roams a few metres about its place; `wander` (metres) on its line in `creatures.toml` gives it the run of more:
+  Millbrook's dog and barn cat go all over the village. Keep rats and the like well away from houses.
 - A spawn with `after = "<world flag>"` is not there until the flag is set (a quest's end sets
   one): the rats and bats move into the cave under the Greyfells only once its spiders are
   cleared (`cave_cleared`), so a new character's first fight is the four cave spiders spread about
@@ -569,7 +624,8 @@ write:
   the town gathers), home, and bed. Vary the hours so the town isn't all moving at once.
 - **Shop** (if they keep one): `kinds` (SHOP_KINDS in `src/data/shops.ts`: what the census counts),
   wares (some kept for friends, `opinion`), what they buy, and what they say. An innkeeper
-  uses `innOptions` and `innNodes` (`src/people/inn.ts`) and `lets` a bed. Recipes for sale are
+  uses `innOptions` and `innNodes` (`src/people/inn.ts`) and `lets` a bed; someone must be up to
+  let it all night (`docs/people.md`, Inns). Recipes for sale are
   `recipe_<dish or potion>` items, read like scrolls.
 - **Gifts:** `love`, `like`, `dislike` and `refuse`, with a `hint`; something in their lines
   tells the player one of them (`tastes`).
@@ -588,10 +644,10 @@ How to write quests (directions from labelled features, compass directions as on
 danger and level, the beast living where the text says, `lairsIn`) is in `docs/quests.md`; each
 town's quests are in `docs/world.md`. The rule that belongs to the maps:
 
-- **The first road leads to Millbrook.** A new game starts at the player's door on the shore of Grey Lake,
-  with no quest: the shore path runs south from the door straight to the Millbrook lane
-  above the stone bridge, so the first road a new player follows goes to the starting town,
-  not up the Old Road to Ashford. Keep that path's line if `vale_01` changes.
+- **The first road leads to Millbrook.** A new game starts by Edwin's hut (`start` in `vale_01`),
+  with no quest, in sight of the Millbrook lane above the stone bridge, so the first road a new
+  player follows goes to the starting town, not up the Old Road to Ashford. The shore path from
+  the cottage on Grey Lake joins the lane there too; keep both so if `vale_01` changes.
 
 ---
 

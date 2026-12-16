@@ -140,6 +140,8 @@ export function spellKind(id: SpellId): DamageKind {
 
 /** Max ME a new character starts with. */
 export const START_ME = 20;
+/** Chance a spell strikes a critical blow. */
+export const SPELL_CRIT = 0.08;
 /** Highest max ME can grow to. */
 export const MAX_ME = 400;
 

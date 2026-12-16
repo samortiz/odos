@@ -4,8 +4,8 @@ interior = true
 name = "Drogo's"
 size = 8
 seed = 6708
-floor = "floorboards"
-walls = "prp_014"
+floor = "flagstones"
+walls = "prp_236"
 start = [4, 6.6]
 
 [[door]]
@@ -14,50 +14,75 @@ to = "aldermouth"
 place = "ald_tanner"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 5.6]
+asset = "prp_209"
+at = [4, 4]
+yaw = 0
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_192"
+at = [0.66, 4.4]
 yaw = 0
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [4.6, 3.3]
+[[place]]                       # the counter, its front to the customers
+asset = "prp_234"
+at = [6.3, 4.7]
 yaw = 90
+paint = { wood = "wood_grey", trim = "door_wood", cloth = "cloth_russet" }
 
 [[place]]
 id = "drogo_bed"
-asset = "prp_019"
-at = [1.15, 1.2]
-yaw = 0
-
-[[place]]
-asset = "prp_025"
-at = [2.4, 5.4]
+asset = "prp_195"
+at = [2.5, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_russet", cloth_alt = "cloth_weld" }
 
 [[place]]
 asset = "prp_017"
-at = [6.5, 5.6]
-yaw = 90
+at = [4.1, 1.6]
+yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
+asset = "prp_186"
+at = [3.68, 2.41]
 
 [[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+asset = "prp_186"
+at = [4.52, 2.41]
 
-[[place]]                       # bark liquor
+[[place]]
+asset = "prp_222"
+at = [7.43, 0.5]
+
+[[place]]
+asset = "prp_206"
+at = [0.29, 6.2]
+yaw = 0
+variant = 1
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
 asset = "prp_023"
-at = [5.4, 0.6]
+at = [4.84, 0.4]
+variant = 1
 
 [[place]]
-asset = "prp_023"
-at = [6.3, 0.6]
+asset = "prp_223"
+at = [0.31, 2.4]
+yaw = 0
+paint = { trim = "door_wood" }
 
-[[place]]                       # hides
-asset = "prp_024"
-at = [7.3, 0.7]
+[[place]]
+asset = "prp_216"
+at = [4.4, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_211"
+at = [6.7, 0]
+yaw = 270
 
 [[view]]
 name = "room"
@@ -65,16 +90,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [4.6, 2.3]
+at = [6.3, 3.72]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [3.4, 5.6]
+at = [1.5, 7.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "se"
+at = [3.68, 2.41]
+face = "ne"
 label = "at the table"

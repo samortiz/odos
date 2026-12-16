@@ -26,6 +26,12 @@ ID_PATTERN = re.compile(r"^(gnd|prp|str)_\d{3}$")
 ATLAS_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 STATES = ("design", "build", "done")
 GROUND_ATLAS = "ground"
+# What a piece of furniture is for, which the game goes by, whatever its shape: a hearth burns,
+# a bed is slept in, a chest opens, stools, benches and chairs are sat on (chairs have a back).
+FURNITURE = ("table", "desk", "chair", "stool", "bench", "bed", "hearth", "chest", "shelf",
+             "counter", "hanging", "candles", "wall")
+# Atlases a map may repaint piece by piece (`paint`): they tell the game their materials.
+PAINTED_ATLASES = ("interior", "furnishings")
 
 
 def kind_of(aid):
@@ -121,6 +127,8 @@ def validate_design(aid, design, palette):
         errors.append(f"{where}: collision_box must be [along x, along y] in metres")
     if box is not None and "collision_radius" in design:
         errors.append(f"{where}: give collision_radius or collision_box, not both")
+    if design.get("furniture") not in (None, *FURNITURE):
+        errors.append(f"{where}: furniture must be one of {', '.join(FURNITURE)}")
     structure = design.get("structure")
     if structure is not None:
         fp = structure.get("footprint")
@@ -217,6 +225,8 @@ def resolve(data, aid):
                    for name, table in design.get("states", {}).items()} or {"": {}},
         # Asset metadata that goes to the game as it is.
         "extra": {key: value for key, value in {
+            "furniture": design.get("furniture"),
+            "materials": design["materials"] if entry["atlas"] in PAINTED_ATLASES else None,
             "collision_box": design.get("collision_box"),
             "structure": design.get("structure"),
             "default_state": design.get("default_state", next(iter(design["states"])))

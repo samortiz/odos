@@ -1,0 +1,175 @@
+/* The desk (desk.ts): a trade window (shop.css) that fills the game view. */
+
+.tradewin.desk { inset: 12px; z-index: 13; transform: none; }
+.desk .who small { margin-left: 8px; }
+.desk select, .desk input {
+  background: var(--sq); border: 1px solid var(--line); border-radius: 4px; color: var(--ink);
+  font: inherit; padding: 3px 8px; outline: none;
+}
+.desk select:focus, .desk input:focus { border-color: #7a5a38; }
+.desk select { font-size: 17px; color: var(--gold); }
+.desk .page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+/* Overview. */
+.desk .holdings { width: 100%; border-collapse: collapse; font-size: 14px; }
+.desk .holdings th { text-align: left; font-weight: normal; color: var(--dim); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.desk .holdings td { padding: 7px 10px; vertical-align: top; }
+.desk .holdings td small { display: block; color: var(--dim); font-size: 12px; }
+.desk .holdings b { font-weight: normal; color: var(--gold); }
+.desk .holdings em { font-size: 12px; color: #8fdc78; margin-left: 4px; }
+.desk .holdings tbody tr { cursor: pointer; }
+.desk .holdings tbody tr.on { background: #33271c; }
+.desk .holdings tbody tr:hover { background: #2a2018; }
+.desk .holdings tfoot td { border-top: 1px solid var(--line); color: var(--dim); }
+
+/* Store: the search and sort, the kinds, then the store beside the till and the bag. */
+.desk .find { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+.desk .find input { width: 260px; }
+.desk .sorts { display: flex; align-items: center; gap: 4px; color: var(--dim); }
+.tradewin.desk .cols { grid-template-columns: 1fr 1fr; gap: 16px; }
+.desk .row { cursor: default; content-visibility: auto; contain-intrinsic-height: 42px; }
+.desk .num { flex: 0 0 52px; text-align: right; font: bold 13px monospace; }
+.desk .pr { flex: 0 0 92px; }
+.desk .moves { flex: 0 0 auto; color: var(--dim); font-size: 12px; }
+.desk .moves a {
+  display: inline-block; min-width: 18px; margin-left: 4px; padding: 2px 6px; text-align: center; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 3px; background: #1c150f; color: var(--ink);
+}
+.desk .moves a:hover { border-color: var(--gold); color: var(--gold); }
+.desk .till { padding-bottom: 10px; }
+.desk .sum, .desk .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.desk .sum input { width: 70px; margin-right: 5px; }
+.desk .sum label { margin-right: 8px; }
+.desk .go { padding: 4px 12px; font-size: 14px; }
+.desk .away { margin: 24px 8px; color: var(--dim); font-style: italic; }
+
+/* People: the list is a table as in Overview; then one person's page. */
+.desk .purse small { font-weight: normal; color: var(--dim); }
+.desk .topup { cursor: pointer; margin: 2px 0 8px; color: var(--dim); }
+.desk .topup:hover { color: var(--ink); }
+.desk .topup .box {
+  display: inline-block; width: 14px; height: 14px; margin-right: 7px; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--sq); color: var(--gold); font: bold 11px/14px monospace; text-align: center; vertical-align: -2px;
+}
+.desk .holdings td small.bad { color: #ff7a64; }
+.desk .person { display: flex; align-items: baseline; gap: 12px; margin: 2px 0 8px; }
+.desk .person b { font-weight: normal; font-size: 18px; color: var(--gold); }
+.desk .person small { color: var(--dim); }
+.desk .facts { display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--dim); font-size: 14px; }
+.desk .facts em { font-style: normal; color: var(--ink); }
+.desk .facts .coins { color: var(--ink); }
+.desk .can { margin: 4px 0; }
+.desk .btns { margin-bottom: 8px; }
+.desk .go.off { opacity: 0.5; cursor: default; }
+.desk .go.danger { color: #ff7a64; border-color: #ff7a64; }
+.desk [data-list="lend"] .row { content-visibility: visible; }
+.tradewin.desk .cols.worker { grid-template-columns: minmax(240px, 1fr) 284px minmax(300px, 1.3fr); }
+.desk .worker .about, .desk .worker .kit { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5f4029 transparent; }
+.desk .moves a.up { border-color: #b8843a; color: var(--gold); }
+
+/* Hiring (hirepage.ts). */
+.desk .holdings.plain tbody tr { cursor: default; }
+.desk .holdings.plain tbody tr:hover { background: none; }
+.desk .hiring .holdings .btns { margin: 0; }
+.desk .hiring .empty { margin: 4px 10px; }
+.desk .notice { padding: 2px 10px 6px; }
+.desk .notice > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 5px 0; }
+.desk .notice > div > span:first-child { flex: 0 0 84px; color: var(--dim); }
+.desk .notice small { color: var(--dim); }
+.desk .notice input { width: 56px; }
+
+/* The pages for work (planpages.ts). Their fields are plain ones. */
+.desk .page select, .desk .page input { font-size: 14px; color: var(--ink); padding: 2px 6px; }
+.desk .page h3 { margin-top: 8px; }
+.desk .list.today { flex: 0 1 auto; }
+
+.desk .nm small.bad, .desk .nm small.heed { white-space: normal; }
+.desk .nm small.bad { color: #ff7a64; }
+.desk .nm small.heed { color: #e8b860; }
+.desk p.bad, .desk p.dim { margin: 4px 0; }
+
+.desk .holdings select { max-width: 190px; font-size: 13px; padding: 1px 4px; }
+.desk .duty { margin: 8px 0; padding-top: 2px; border-top: 1px solid var(--line); }
+.desk .duty p { margin: 3px 0; }
+.desk .duty label { display: block; margin: 4px 0; color: var(--dim); }
+.desk .duty label select { max-width: 100%; }
+.desk .duty .topup { margin: 4px 0; }
+.desk .duty p.bad { color: #ff7a64; }
+.desk .keepers { align-items: center; margin: 4px 0 2px; max-height: 76px; overflow-y: auto; }
+.desk .keepers small { color: var(--dim); font-size: 11px; }
+.desk .nm span.bad, .desk .facts span.bad, .desk td span.bad { color: #ff7a64; }
+.desk .nm span.heed, .desk .facts span.heed, .desk td span.heed { color: #e8b860; }
+
+.desk .planhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+.desk .planhead input { width: 220px; }
+.desk .planhead > .btns { margin: 0 0 0 auto; align-items: center; }
+.desk .planhead .go, .desk .days .go, .desk .adds .go { font-size: 13px; padding: 2px 9px; }
+.desk .days { align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+.desk .editor {
+  flex: 1 1 auto; min-height: 0; display: grid; gap: 10px 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(150px, 5fr) minmax(160px, 6fr);
+}
+.desk .stage { cursor: pointer; }
+.desk .stage .when { flex: 0 0 96px; font: 12px monospace; color: var(--dim); }
+.desk .stage.on .when { color: var(--gold); }
+.desk .stage i { flex: 0 0 16px; font-style: normal; color: var(--gold); text-align: center; }
+.desk .stage.wrong .when { color: #ff7a64; }
+.desk .adds { align-items: center; margin-bottom: 0; }
+.desk .set { overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: #5f4029 transparent; }
+.desk .set h3 { margin-top: 0; }
+.desk .set .line { display: flex; gap: 10px; margin: 4px 0; }
+.desk .set .line > span { flex: 0 0 96px; padding-top: 3px; color: var(--dim); }
+.desk .set .line > div { flex: 1 1 auto; min-width: 0; }
+.desk .set .line em { font-style: normal; }
+.desk .set input[type="range"] { width: 220px; padding: 0; vertical-align: middle; accent-color: #b88a3a; }
+.desk .set input[data-set="placename"] { width: 260px; }
+.desk .set .topup { margin-top: 8px; }
+.desk .moves a.off { opacity: 0.35; cursor: default; }
+.desk .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.desk .chips .tab { padding: 1px 8px; }
+.desk .chips.ways { margin: 0 0 6px 34px; font-size: 13px; }
+.desk .goods { max-width: 560px; }
+.desk .goods input { width: 64px; }
+.desk .set input[data-set="potn"] { width: 64px; }
+.desk .deals .heads { display: flex; justify-content: flex-end; gap: 10px; padding-right: 34px; font-size: 12px; color: var(--dim); }
+.desk .deals .heads span { width: 64px; text-align: center; }
+.desk .planmap { grid-column: 1 / 3; position: relative; min-height: 0; border: 1px solid var(--line); border-radius: 4px; background: #0f1a22; overflow: hidden; }
+.desk .planmap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+
+.desk .reports { padding: 4px 10px; }
+.desk .reports h4 { margin: 10px 0 2px; font-weight: normal; font-size: 16px; color: var(--gold); }
+.desk .report { margin: 0 0 8px 10px; }
+.desk .report b { font-weight: normal; font-size: 15px; }
+.desk .report th { padding: 0 10px 1px 0; text-align: left; font-weight: normal; font-size: 12px; color: var(--dim); }
+.desk .report td:nth-child(2) { width: 230px; color: #d8c79a; }
+.desk .report td { padding: 1px 10px 1px 0; vertical-align: top; }
+.desk .report td:first-child { width: 100px; font: 12px/20px monospace; color: var(--dim); }
+.desk .report tr.bad td:last-child { color: #ff9a84; }
+.desk .got { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.desk .got svg { width: 18px; height: 18px; vertical-align: -4px; margin-right: 3px; }
+.desk .reports h4 { cursor: pointer; }
+.desk .reports h4:hover { color: var(--ink); }
+.desk .reports h4 small.bad { color: #ff9a84; font-size: 12px; margin-left: 8px; }
+.desk .spans { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
+.desk .spans em { width: 18px; }
+.desk .list.sums { flex: 0 0 auto; max-height: 290px; }
+.desk .books td:not(:first-child), .desk .books th:not(:first-child) { text-align: right; width: 12%; }
+.desk .books td { padding: 4px 10px; }
+.desk .books td.gain { color: #a9c77a; }
+.desk .books td.loss { color: #ff9a84; }
+.desk p.week { margin: 6px 4px; color: var(--dim); }
+.desk p.week b { font-weight: normal; color: var(--ink); }
+
+/* What wants the player's attention (reportpage.ts). */
+.desk .list.matters { flex: 0 1 auto; max-height: 40%; min-height: 44px; }
+.desk .matter { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid #2a2018; }
+.desk .matter > i { flex: 0 0 14px; font-style: normal; text-align: center; color: #ff7a64; }
+.desk .matter.good > i { color: #8fdc78; }
+.desk .matter > div:nth-child(2) { flex: 1 1 auto; }
+.desk .matter small { color: var(--dim); margin-left: 10px; }
+.desk .matter .btns { margin: 0; align-items: center; flex-wrap: nowrap; }
+.desk .matter .btns a { cursor: pointer; color: var(--dim); padding: 0 4px; }
+.desk .matter .btns a:hover { color: var(--ink); }
+.desk h3 .go { font-size: 12px; padding: 1px 8px; margin-left: 10px; }
+.desk .heed { color: #e8b860; }
+.desk .holdings td small.heed { color: #e8b860; }

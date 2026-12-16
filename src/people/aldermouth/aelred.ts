@@ -4,7 +4,7 @@
 
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
-import { buys, DRAUGHTS } from "../trade";
+import { buys, DRAUGHTS, lessons } from "../trade";
 
 export const aelred: PersonDef = {
   name: "Aelred",
@@ -42,7 +42,10 @@ export const aelred: PersonDef = {
     nodes: {
       cold: { say: "My shop is closed to you." },
       first: { say: "Aelred, apothecary. Fifty years at this counter. Elfric of Ashford and Oswin of Hillcrest learned here; one was clever and one was careful, and neither listened.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }] },
-      hub: { say: "What do you need?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "How are Elfric and Oswin?", goto: "pupils" }, { text: "Farewell." }] },
+      ...lessons("lessons", "Another pupil. I'm old, so I'll take one who can brew already and needs only to brew well. You'll listen, which will make you the first.", [
+        { skill: "brewing", to: 15, from: 8, ask: "I'm listening", price: 150, done: "There. You stopped when it was finished, and not when you were bored. That is the whole of the art, and it took Elfric nine years not to learn it." },
+      ]),
+      hub: { say: "What do you need?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "How are Elfric and Oswin?", goto: "pupils" }, { text: "Would you teach me to brew?", if: { skillUnder: ["brewing", 15] }, goto: "lessons" }, { text: "Farewell." }] },
       pupils: { say: [{ if: { quest: ["brood_mothers_eye", "done"] }, text: "Oswin can see again? A brood mother's eye! It's in my own receipts, and I never believed it. Remarkable." }, "Elfric still too heavy with the poppy, I expect. Oswin going blind, I hear. Tell them both their old master is still alive, out of spite."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

@@ -1,0 +1,14 @@
+# Wainscot Wall: one metre of interior wall, oak panelling to the waist and limewashed plaster above.
+generator = "furnishing"
+furniture = "wall"
+collision_box = [1.0, 0.3]
+
+[materials]
+wall = "plaster"
+wood = "door_wood"
+trim = "timber_frame"
+
+[options]
+kind = "wainscot_wall"
+
+[params]

@@ -6,6 +6,7 @@ size = 7
 seed = 6308
 floor = "flagstones"
 walls = "prp_015"
+wall_paint = { frame = "sandstone" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,44 +15,75 @@ to = "gullhaven"
 place = "gull_wilfred"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_209"
+at = [3.5, 3.5]
 yaw = 0
+paint = { cloth = "wool", cloth_alt = "cloth_slate" }
 
 [[place]]
-id = "wilfred_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
+asset = "prp_021"
+at = [0.85, 4.3]
 yaw = 0
+paint = { wood = "wood_honey", stone = "sandstone" }
 
 [[place]]
 id = "rose_bed"
-asset = "prp_019"
-at = [1.15, 5.2]
-yaw = 0
+asset = "prp_195"
+at = [1.2, 1.03]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_moss", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
+id = "wilfred_bed"
+asset = "prp_197"
+at = [6, 1.11]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood", cloth = "linen", cloth_alt = "cloth_moss", linen = "wool" }
 
 [[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
-
-[[place]]                       # fleeces
-asset = "prp_024"
-at = [5.6, 0.7]
+asset = "prp_178"
+at = [5.4, 3.6]
+variant = 2
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_023"
-at = [6.3, 1.6]
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
+asset = "prp_183"
+at = [5.4, 4.39]
 yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [4.61, 3.6]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_219"
+at = [6.66, 5.65]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_224"
+at = [6.57, 6.6]
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 2.6]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_214"
+at = [1.6, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_211"
+at = [0, 6]
+yaw = 0
 
 [[view]]
 name = "room"
@@ -59,11 +91,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [4.5, 0.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
+at = [5.4, 4.39]
 face = "ne"
 label = "at the table"

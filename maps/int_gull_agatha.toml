@@ -1,11 +1,12 @@
 # Mother Agatha the herbwife's rose-washed cottage (place gull_agatha): bundles of samphire and
-# sea kale from the beams, jars of salve, and her bed by the fire.
+# sea kale from the beams, jars of salve, her chair by the fire and her bed.
 interior = true
 name = "Agatha's Cottage"
 size = 7
 seed = 6304
-floor = "floorboards"
+floor = "floorboards_pale"
 walls = "prp_014"
+wall_paint = { wall = "limewash_pink" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,43 +15,68 @@ to = "gullhaven"
 place = "gull_agatha"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_207"
+at = [2.3, 4.3]
+paint = { cloth = "cloth_moss", cloth_alt = "cloth_rose" }
+
+[[place]]
+asset = "prp_191"
+at = [0.61, 4.3]
 yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_183"
+at = [1.7, 3.3]
+yaw = 270
+paint = { wood = "wood_pine" }
 
 [[place]]
 id = "agatha_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
+asset = "prp_197"
+at = [5.9, 1.11]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green", cloth = "cloth_moss", cloth_alt = "cloth_rose" }
+
+[[place]]
+asset = "prp_176"
+at = [6.1, 6.1]
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [5.17, 6.1]
+
+[[place]]
+asset = "prp_204"
+at = [1.2, 0.27]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_227"
+at = [0.44, 2.38]
+
+[[place]]
+asset = "prp_224"
+at = [0.36, 6.57]
+variant = 2
+
+[[place]]
+asset = "prp_218"
+at = [6.64, 3.71]
+
+[[place]]
+asset = "prp_213"
+at = [5.5, 0]
+yaw = 270
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [0, 1.7]
 yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [5, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_025"
-at = [2.4, 1.6]
-
-[[place]]                       # herbs drying
-asset = "prp_024"
-at = [6.3, 0.7]
+paint = { wood = "wood_pine", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -58,17 +84,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [0.5, 1.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [5.17, 6.1]
+face = "se"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.4, 1.6]
-face = "se"
+at = [1.7, 3.3]
+face = "sw"
 label = "at her simples, by the fire"

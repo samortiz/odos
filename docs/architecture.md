@@ -7,7 +7,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 ## Source layout
 
 **Core**
-- `main.ts`: entry point. `input.ts`: keyboard and mouse state, polled once a frame.
+- `main.ts`: entry point. `storage.ts`: where saves are kept (IndexedDB; see [Saving](#saving)). `input.ts`: keyboard and mouse state, polled once a frame.
 - `game.ts`: the game loop: controls, combat resolution, collision, camera, rendering, HUD;
   map loading (`loadMap`), streaming (`stream`), walking over an edge into a placed neighbour
   (`crossInto`), doors with a fade; props with states; casting and bolts (`castSpell`,
@@ -18,9 +18,9 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
     (`keepDays`, `steer`, `whereNow`). What is live is one `LiveState` (everyone about and the
     wild's state), set aside whole while the player is indoors (`suspend`, `resume`).
   - `trades.ts` (`Game.trades`): the player's work: foraging, wood, butchery and skinning,
-    fishing, and regrowth.
-  - `islandmap.ts` (`Game.islandMap`): the book's map of the island and travel from it (by a Wand of Wayfaring, or always in development).
-  - `debug.ts` (development only, F8): the give window, any item or coin into the bag.
+    fishing, and regrowth. What each try gives is in `work.ts` (below).
+  - `islandmap.ts` (`Game.islandMap`): the map of the island, for the book and the desk's schedules, and travel from it (by a Wand of Wayfaring, or always in development).
+  - `debug.ts` (development only): the give window (F8), any item or coin into the bag; a company at work (F7).
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
 - `animator.ts`: plays each sheet's own `state_machine` (events → states, one-shots → `next`).
@@ -29,7 +29,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   harm and ailments, `RIDER_SHEET`. The numbers are in `data/` (below), never in sprite data.
 - `ai.ts`: brains. `Brain` (monsters: idle/wander → chase → attack → leash home; packs, flyers,
   lures), `AnimalBrain` (neutral animals: hours, dens, hunting, fleeing, swimming),
-  `CompanionBrain`, and their shared `Tactics`. The game feeds them the hour and nearby
+  `CompanionBrain`, `WorkerBrain` (the company's people in sight), and their shared `Tactics`. The game feeds them the hour and nearby
   creatures through `Wild`.
 - `rpg.ts`: the character sheet (`Hero`: purse, bag, gear, skills, level, stats, hotbar, ME,
   spells, potions in force, charges), item and skill definitions (`ITEMS` merged from `data/`),
@@ -42,7 +42,8 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   (`recolourWith`; colour variants in a worker, `recolourAsync`, `recolour.worker.ts`,
   `pixels.ts`) and draws packed frames (`drawFrames`).
 - `layers.ts`: merges worn gear layers into one sheet by depth (`mergeLayers`).
-- `landscape.ts`: loads landscape atlases from `public/assets/landscape/`.
+- `landscape.ts`: loads landscape atlases from `public/assets/landscape/`, and makes the
+  recoloured copies maps ask for (`paint`, `assetOf`).
 - `scaled.ts`: when zoomed out, resamples each sprite once per zoom into a page cache so frames
   draw at about 1:1 without smoothing cost.
 - `terrain.ts`: the ground in 512 px chunks as they come into view, painted by a worker pool
@@ -91,8 +92,10 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `scatter.ts`: scatter rules, run by the map compiler.
 
 **UI**
-- `book.ts`/`.css`: the paused tabbed window (Person, Quests, Cooking, Party, Almanac, Map; Person
+- `book.ts`/`.css`: the paused tabbed window (Person, Quests, Cooking, Party, Almanac, Messages, Map; Person
   and Cooking with sub-tabs) and the corner icons that open it.
+- `messages.ts`/`.css`: the Messages page, and the log of what has shown over the player.
+- `kitsheet.ts`/`.css`: the character sheet of a companion or employee, shown by the bag and the desk.
 - `panel.ts`/`.css`, `icons.ts`, `itemtext.ts`: the Bag (Person) and Party pages, item icons, and how an
   item is described (shared with the shop). An item's `icon` is only its picture (24 x 24 SVG
   in `icons.ts`, tinted per item); what kind of thing it is (meat, fish, hide, trophy, a forage
@@ -106,9 +109,18 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   one list of controls, also shown as the in-game help.
 
 **Systems** (each has its own doc)
-- `talk.ts` (conversations, `People` memory), `people/`, `schedule.ts`, `shop.ts`,
-  `gifts.ts`, `quests.ts`, `questmarks.ts`, `party.ts`, `journal.ts`, `almanac.ts`:
+- `talk.ts` (conversations, `People` memory), `people/`, `schedule.ts`, `shop.ts` (the window) and `market.ts` (what a shop asks and pays),
+  `gifts.ts`, `quests.ts`, `questmarks.ts`, `party.ts`, `fitting.ts` (giving people gear, and what is their own), `hiring.ts`, `membermagic.ts`,
+  `strangers.ts` (people for hire, made up), `visitors.ts` (their stays at the inns), `journal.ts`, `almanac.ts`:
   [people.md](people.md), [quests.md](quests.md), [party.md](party.md), [player.md](player.md).
+- `company/`: `company.ts` (the player's buildings, their stores and tills, who works there), `staff.ts` (the rules for those people), `days.ts` (the days they are given), `danger.ts` (what they meet and hunt, and who comes to help), `skirmish.ts` (fights worked out unseen), `trial.ts` (development: those against real ones), `notices.ts` (notices for hands at the inns, and who answers them), `schedule.ts` (what people are to do and when, not to be
+  confused with `src/schedule.ts`), `wishes.ts` (what foragers and fishers can be sent for), `routes.ts` (how they get about), `ledger.ts` (what they do, from the clock alone), `whereabouts.ts` and `live.ts` (those the player can see),
+  `character.ts` (how far people are to be counted on), `report.ts` (alerts and the books), `pack.ts` (reports and books as saved),
+  `desk.ts`/`.css` (the desk's window), `hirepage.ts` (its page for taking people on), `planpages.ts` (for schedules, and each one's work) and `reportpage.ts` (for reports, and what needs attention):
+  [company.md](company.md).
+- `work.ts` (what a try at a trade gives and how long it takes, from a level, an hour, a place and an
+  `rng`; no player or screen in it), `fished.ts` (water fished lately, `People.fished`), `workdata.ts`
+  (a map's work data, read: [company.md](company.md), Working unseen).
 - `magic.ts`: [magic.md](magic.md). `forage.ts`: [skills.md](skills.md).
   `recipes.ts`, `dishes.ts`, `cooking.ts`, `attributes.ts` (what an ingredient is: colour, kind,
   habitat, hours, scarcity, edible): [cooking.md](cooking.md).
@@ -116,12 +128,14 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 **Tools** (`tools/`)
 - `maps.mjs`, `compile.html`, `compile.ts`: the map compiler (`npm run maps`), run in headless
   Chrome through Vite so it uses the game's own code; needs `google-chrome` (or `CHROME=...`)
-  and Python 3.11+. It runs the towns' census (`census.ts`).
+  and Python 3.11+. It runs the towns' census (`census.ts`) and writes the work data (`work.ts`).
 - `world_plan.py`, `world_build.py`: the island plan and the original map scaffolding.
 - `town_layout.py`: town layouts. `creatures.py`: creature placement from `maps/creatures.toml`.
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
 - `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
   did not ([below](#releases-and-save-migrations)).
+- `companystats.mjs`, `companystats.ts` (`npm run companystats`): what the player's people make, and how big a company's save is
+  ([company.md](company.md), Balance).
 - `potstats.mjs`, `potstats.ts` (`npm run potstats`): how often a pot makes something, against
   the targets the potion and food recipes are tuned to ([cooking.md](cooking.md)).
 
@@ -147,9 +161,14 @@ other `data/` files, so it loads before anything that reads it.
   recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
 - `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
   `shops.ts`: `SHOP_KINDS`. `chests.ts`: `CHEST_CONTENTS`. `calendar.ts`: `WEEKDAYS`.
+  `company.ts`: `BUILDINGS`, what the player can buy; `COMPANY` and `IDLE_HOURS`, how its people are found, paid and spend the day, and how they work; `ARMED`, the sheets townsfolk work in.
+  `hiring.ts`: `PAY`, what people ask to be hired for. `skills.ts`: `CRAFT` and `TRADE`, what Cooking,
+  Brewing and Trading give, and `PACE`, how much sooner practice gets a trade's work done.
+  `hirelings.ts`: what people for hire are made from: ranks, builds, colours, names, callings, gear, tempers; the inns they stay at, and how they come and go.
 
 Not here: people and their shops and lines (`src/people/`, one file a person), maps
-(`maps/*.toml`), skills (`SKILLS` in `rpg.ts`, whose text is worked out from the rules there),
+(`maps/*.toml`), skills (`SKILLS` in `rpg.ts`, whose text is worked out from the rules there; the
+figures of the other skills sit beside their rules),
 and single tuning numbers that sit beside the rule they tune (`rpg.ts`, `trades.ts`, `ai.ts`).
 
 ## Loading
@@ -173,19 +192,24 @@ A kind's colour variants are recoloured once, in a worker, when its sheet is fir
 
 ## Saving
 
-- `localStorage`: `odos.hero` (the character), `odos.chests` (chest contents by map and id,
+- Saves are kept in IndexedDB (`storage.ts`: database `odos`, store `saves`, JSON texts by key),
+  which has no small fixed limit as `localStorage` has: `odos.hero` (the character), `odos.chests` (chest contents by map and id,
   piles set down on each map, chests moved),
-  `odos.people` (what people remember: opinions, flags, clock, journal, foraged plants, the
-  wild, horses), `odos.where` (the map and spot the player was last at, noted every few
+  `odos.people` (what people remember: opinions, flags, clock, journal, the player's company, foraged plants, fished
+  water, the wild, horses), `odos.where` (the map and spot the player was last at, noted every few
   seconds and as the page closes, so Continue carries on there), prop states per map, and save slots `odos.save.<n>` (a snapshot of
-  all of it plus map and position). Loading or a new game replaces the game in progress and its
+  all of it plus map and position) with `odos.save.<n>.note` (what the menu lists of it, written in
+  the same transaction). Loading or a new game replaces the game in progress and its
   autosave.
 - Positions in saved records (a save's position, piles, chests moved, horses) are world metres,
-  like everything the game holds; only the journal's places stay in their map's own metres.
+  like everything the game holds (fished water too); only the journal's places stay in their map's own metres.
 - Saves carry `SAVE_VERSION` (`rpg.ts`); another version is discarded unless a migration converts
   it ([below](#releases-and-save-migrations)). **Bump it whenever items, slots, or skills
   change.** Prop states per map (`odos.states`) carry no version of their own.
-- Dev console: `localStorage.removeItem("odos.hero")` and reload to start afresh;
+- The autosave is read once, before the `Game` is made (`openStorage`, then `autosaved`), and from
+  then on only written (`writeRecords`: queued in order, all of a call's records or none). Each save
+  turns its whole record into JSON there and then, so size still costs time in play.
+- Dev console: `indexedDB.deleteDatabase("odos")` and reload clears every save, slots too;
   `game.people.clock = 22` jumps to 22:00 on day 1.
 
 ## Releases and save migrations
@@ -219,3 +243,7 @@ for each change along the way.
   from the release: the version's tag, or with no tag the commit that set the number. Such a
   build is for testing only; don't publish it.
 - There is no migration code yet: the first release that needs it adds it.
+- **1.0.0 kept its saves in `localStorage`**, under the same keys (`odos.hero`, `odos.chests`,
+  `odos.people`, `odos.states`, `odos.where`, `odos.save.<n>`; no `.note`). Nothing reads them now, and
+  nothing deletes them. The next release's migration must bring them into IndexedDB (once, when it
+  holds no game yet, in `openStorage` before anything is read), convert them, and write each slot's note.

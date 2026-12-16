@@ -48,7 +48,7 @@ async function devtools(port) {
 
 async function main() {
   const input = readToml();
-  const server = await createServer({ root: ROOT, logLevel: "error", server: { port: 5190, strictPort: false } });
+  const server = await createServer({ root: ROOT, logLevel: "error", server: { watch: null, port: 5190, strictPort: false } });
   await server.listen();
   const url = server.resolvedUrls.local[0];
   const port = 9300 + Math.floor(Math.random() * 500);
@@ -100,7 +100,7 @@ async function main() {
   for (const e of result.errors) console.log(`ERROR ${e}`);
   if (result.errors.length) process.exit(1);
   // Replace the previous build's files so removed maps and views disappear.
-  for (const folder of ["public/assets/maps", "output/maps", "output/maps/seams"]) {
+  for (const folder of ["public/assets/maps", "public/assets/maps/work", "output/maps", "output/maps/seams"]) {
     const dir = join(ROOT, folder);
     mkdirSync(dir, { recursive: true });
     for (const name of readdirSync(dir)) if (/\.(json|png)$/.test(name)) rmSync(join(dir, name));

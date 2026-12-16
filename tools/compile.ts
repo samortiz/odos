@@ -24,11 +24,11 @@ import { checkAttributes } from "../src/attributes";
 import { DISHES } from "../src/data/dishes";
 import { POTION_BASES } from "../src/data/potions";
 import { QUESTS } from "../src/data/quests";
-import { type WorldIndex, checkDays, keepsDays } from "../src/schedule";
-import { census } from "./census";
-import { checkQuestPlaces } from "../src/questmarks";
+import { type WorldIndex, checkDays, checkInns, keepsDays } from "../src/schedule";
+import { census, checkBuildings } from "./census";
+import { checkQuestDeaths, checkQuestPlaces } from "../src/questmarks";
 import { type Vec2, worldToScreen } from "../src/iso";
-import { baseVariants, loadLandscape, type Landscape } from "../src/landscape";
+import { assetOf, baseVariants, type Paint, paintedId, loadLandscape, type Landscape } from "../src/landscape";
 import { GameMap, fbm, mulberry32, valueNoise } from "../src/map";
 import {
   BAND,
@@ -63,10 +63,11 @@ import {
   placedAt,
   worldAlong,
 } from "../src/mapdata";
-import { type Prop, type WorldBox, collisionShape, doorPoints, footprintBox, placeProps } from "../src/props";
+import { type Prop, type WorldBox, collisionShape, doorPoints, footprintBox, placeProps, propDepth } from "../src/props";
 import { EDGE_REACH, type Placed, type ScatterRules, resolveRules, scatter } from "../src/scatter";
 import { Terrain } from "../src/terrain";
 import { type SeamMap, checkSeams, seamPreview, seamsOf } from "./seams";
+import { checkWork, loadPaces, partAt, partsOf, workData, worksOn } from "./work";
 
 interface RoadSrc {
   points: Pt[];
@@ -154,6 +155,8 @@ interface MapSrc {
   outline?: Pt[];
   /** The wall section asset laid along an interior's far sides. */
   walls?: string;
+  /** Their colours, as a place's paint. */
+  wall_paint?: Paint;
   /** An interior's ways out: a point on its edge, the map it leads to, and the place there
    *  (a building) whose door it comes out of. Between two interiors (a stair up to the
    *  chambers), leave out `place`: each side's door arrives at the other's. */
@@ -184,9 +187,13 @@ interface PlaceSrc {
   id?: string;
   facing?: "se" | "sw" | "s";
   yaw?: number;
+  /** Colours of a piece of furniture (interior and furnishings atlases): role to palette
+   *  material, as { wood = "wood_pine", cloth = "cloth_woad" }. */
+  paint?: Paint;
   state?: string;
-  /** For a structure with a door: the map its door leads to (an interior). */
-  door?: { to: string };
+  /** For a structure with a door: the map its door leads to (an interior), and the world flag
+   *  it stays locked without (needs), with what the player is told then (shut). */
+  door?: { to: string; needs?: string; shut?: string };
   /** What a signpost says when clicked: the ways it points (needs an id). */
   sign?: string;
 }
@@ -383,7 +390,7 @@ function pngOf(canvas: HTMLCanvasElement): string {
 
 /** Standing props drawn over a painted view, sorted by depth. */
 function drawStanding(ctx: CanvasRenderingContext2D, props: Prop[], left: number, top: number) {
-  for (const p of [...props].sort((a, b) => a.pos.x + a.pos.y - (b.pos.x + b.pos.y))) {
+  for (const p of [...props].sort((a, b) => propDepth(a) - propDepth(b))) {
     const v = p.variant;
     const s = worldToScreen(p.pos.x, p.pos.y);
     ctx.drawImage(p.asset.image, v.x, v.y, v.w, v.h, Math.round(s.x - v.anchor[0] - left), Math.round(s.y - v.anchor[1] - top), v.w, v.h);
@@ -405,7 +412,9 @@ function compileMap(
   const origin = input.world.maps[id]?.origin ?? [0, 0];
   // Where its noise is read: the map's place in the world (an interior at (0, 0)).
   const placed0 = placedAt({ interior, origin });
-  const materials = [interior ? "void" : (src.default_ground ?? "grass")];
+  // A plain room is all floor, straight to its edges; one with an outline (a cave) has the dark
+  // round it, into which its floor breaks up.
+  const materials = [interior ? (src.outline ? "void" : (src.floor ?? "floorboards")) : (src.default_ground ?? "grass")];
   const material = (name: string | undefined, fallback: string) => {
     const m = name ?? fallback;
     if (!GROUND_SWATCHES[m]) {
@@ -539,7 +548,7 @@ function compileMap(
   const floor: Pt[] = src.outline ?? [[0, 0], [size, 0], [size, size], [0, size]];
   if (interior && !src.floor) errors.push(`${where}: an interior needs a floor material`);
   const areaGround = [
-    ...(interior ? [{ outline: floor, ground: material(src.floor, "floorboards") }] : []),
+    ...(interior && src.outline ? [{ outline: floor, ground: material(src.floor, "floorboards") }] : []),
     ...(src.area ?? []).filter((a) => a.ground || a.impassable).map((a) => ({
       outline: a.outline, ground: material(a.ground, materials[0]), ...(a.impassable ? { impassable: true } : {}),
     })),
@@ -724,14 +733,14 @@ function compileMap(
       const v = asset.meta.variants[p.placed.variant];
       const pts = doorPoints(asset, v, { x: p.placed.x, y: p.placed.y });
       if (pl.door && !pts.length) errors.push(`${where}: place ${pl.id ?? pl.asset} has a door link but ${pl.asset} has no door`);
-      if (pts.length) placeDoors.push({ id: pl.id ?? null, to: pl.door?.to ?? null, ...pts[0] });
+      if (pts.length) placeDoors.push({ id: pl.id ?? null, to: pl.door?.to ?? null, lock: lockOf(pl.door, "The door is locked"), ...pts[0] });
     }
   }
   if (!interior) placed.push(...layBorderWalls(edges, size, src.seed, placed0, landscape, bare, keepOut, where, errors));
   if (!interior) placed.push(...layRangeWalls(data, src.seed, landscape, bare, keepOut, where, errors));
   for (const r of roads) if (r.milestones) placed.push(...layMilestones(r, size, landscape, bare, `${where}: road`, errors));
   for (const f of src.fence ?? []) placed.push(...layFence(f.from, f.to, landscape, `${where}: fence ${JSON.stringify(f.from)}`, errors));
-  if (interior) placed.push(...layWalls(floor, src.walls, landscape, where, errors));
+  if (interior) placed.push(...layWalls(floor, src.walls && painted(src.walls, src.wall_paint, landscape, `${where}: walls`, errors), landscape, where, errors));
   for (const sp of src.spot ?? []) {
     if (data.spots[sp.name]) errors.push(`${where}: two spots (or a spot and a place) are named ${sp.name}`);
     data.spots[sp.name] = sp.at;
@@ -775,13 +784,13 @@ function compileMap(
     const out = y >= size - 0.01 ? [0, 1] : x >= size - 0.01 ? [1, 0] : y <= 0.01 ? [0, -1] : x <= 0.01 ? [-1, 0] : null;
     if (!out) errors.push(`${where}: door ${JSON.stringify(d.at)} must lie on the map's edge`);
     const door: Door = { x, y, inX: (out ?? [0, 1])[0], inY: (out ?? [0, 1])[1], to: d.to, arrive: [0, 0],
-      ...(d.needs ? { needs: d.needs, shut: d.shut ?? "The way is shut" } : {}) };
+      ...lockOf(d, "The way is shut") };
     data.doors.push(door);
     exits.push({ door, place: d.place });
   }
   for (const d of placeDoors) {
     if (!d.to) continue;
-    const door: Door = { x: d.x, y: d.y, inX: d.in.x, inY: d.in.y, to: d.to, arrive: [0, 0] };
+    const door: Door = { x: d.x, y: d.y, inX: d.in.x, inY: d.in.y, to: d.to, arrive: [0, 0], ...d.lock };
     data.doors.push(door);
   }
 
@@ -820,10 +829,12 @@ function compileMap(
 
 /** Furniture that stands against a wall with its back to it, and the yaw-0 side its back is on
  *  (a bed's head, a hearth's chimney breast): at yaw 0 the back is toward -x, at 270 toward -y. */
-const BACK_TO_WALL = new Set(["Bed", "Hearth"]);
+const BACK_TO_WALL = new Set(["bed", "hearth"]);
 /** Furniture with a front that must face into the room (a chest's lock, a hearth's fire, a bed's
  *  open side): the yaw-90 variants turn it to the far wall. */
-const FACES_ROOM = new Set(["Bed", "Chest", "Hearth"]);
+const FACES_ROOM = new Set(["bed", "chest", "hearth"]);
+/** Which way someone sits on a chair at each yaw: away from its back. */
+const CHAIR_FACES: Record<number, string> = { 0: "se", 90: "ne", 180: "nw", 270: "sw" };
 
 /**
  * A room that works: furniture does not stand in a wall or in other furniture, a bed's head and a
@@ -832,13 +843,14 @@ const FACES_ROOM = new Set(["Bed", "Chest", "Hearth"]);
  */
 function checkRoom(where: string, map: GameMap, props: Prop[], data: CompiledMap, start: Pt, errors: string[], warnings: string[]) {
   const name = (p: Prop) => p.asset.meta.name;
+  const is = (p: Prop) => p.asset.meta.furniture ?? "";
   const label = (p: Prop) => `${p.id ?? name(p).toLowerCase()} at [${Math.round(p.pos.x * 100) / 100}, ${Math.round(p.pos.y * 100) / 100}]`;
   const boxOf = (p: Prop) => {
     const s = collisionShape(p.asset, p.variant, p.pos);
     return s?.kind === "box" ? s.box : null;
   };
-  const walls = props.filter((p) => /Wall$/.test(name(p))).map(boxOf).filter((b): b is WorldBox => !!b);
-  const things = props.filter((p) => !/Wall$/.test(name(p)) && boxOf(p));
+  const walls = props.filter((p) => p.asset.meta.furniture === "wall").map(boxOf).filter((b): b is WorldBox => !!b);
+  const things = props.filter((p) => p.asset.meta.furniture !== "wall" && boxOf(p));
   const overlap = (a: WorldBox, b: WorldBox, by = 0.05) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > by && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > by;
   for (let i = 0; i < things.length; i++) {
     const a = boxOf(things[i])!;
@@ -851,13 +863,23 @@ function checkRoom(where: string, map: GameMap, props: Prop[], data: CompiledMap
   }
   for (const p of things) {
     const yaw = Math.round(p.variant.yaw);
-    if (FACES_ROOM.has(name(p)) && yaw === 90) errors.push(`${where}: ${label(p)} faces the wall: turn it to yaw 270`);
-    if (name(p) === "Chest" && !p.id) errors.push(`${where}: ${label(p)} has no id, so it cannot be opened`);
-    if (BACK_TO_WALL.has(name(p)) && (yaw === 0 || yaw === 270)) {
+    if (FACES_ROOM.has(is(p)) && yaw === 90) errors.push(`${where}: ${label(p)} faces the wall: turn it to yaw 270`);
+    if (is(p) === "chest" && !p.id) errors.push(`${where}: ${label(p)} has no id, so it cannot be opened`);
+    if (BACK_TO_WALL.has(is(p)) && (yaw === 0 || yaw === 270)) {
       const b = boxOf(p)!;
       const back = yaw === 0 ? b.x0 : b.y0;
       const face = Math.max(0, ...walls.filter((w) => (yaw === 0 ? w.x1 <= b.x0 + 0.05 && w.y0 < b.y1 && w.y1 > b.y0 : w.y1 <= b.y0 + 0.05 && w.x0 < b.x1 && w.x1 > b.x0)).map((w) => (yaw === 0 ? w.x1 : w.y1)));
       if (back - face > 0.3) warnings.push(`${where}: ${label(p)} stands ${Math.round((back - face) * 10) / 10} m out from the wall behind it`);
+    }
+  }
+  for (const p of props) {
+    const yaw = Math.round(p.variant.yaw);
+    if (is(p) === "hanging" && (yaw === 0 ? p.pos.x : p.pos.y) > 0.1) errors.push(`${where}: ${label(p)} hangs in the air: its wall is at ${yaw === 0 ? "x" : "y"} = 0`);
+    if (is(p) !== "chair") continue;
+    for (const [n, face] of Object.entries(data.faces ?? {})) {
+      const at = data.spots[n];
+      const reach = name(p) === "Settle" ? 0.7 : 0.3;
+      if (Math.hypot(at[0] - p.pos.x, at[1] - p.pos.y) < reach && face !== CHAIR_FACES[yaw]) errors.push(`${where}: spot ${n} faces ${face} on ${label(p)}, which faces ${CHAIR_FACES[yaw]}`);
     }
   }
   // Walking: from the way in to every spot, every named thing (a bed, a chest) and every door.
@@ -872,12 +894,60 @@ function checkRoom(where: string, map: GameMap, props: Prop[], data: CompiledMap
   }
 }
 
+/** How much of two rooms' furniture may be the same kind of thing in the same place (within
+ *  TWIN_REACH metres), as a share of the fuller room's. */
+const TWIN_SHARE = 0.6;
+const TWIN_REACH = 0.35;
+
+/** No two interiors alike: an error for each pair that share too much of their layout, however
+ *  they are coloured. The stairs do not count (they stand by the doors). */
+function checkTwins(rooms: { id: string; props: Prop[] }[], errors: string[]) {
+  const pieces = rooms.map(({ id, props }) => ({
+    id,
+    things: props.filter((p) => p.asset.meta.furniture !== "wall" && !/^Stair/.test(p.asset.meta.name)).map((p) => ({ is: p.asset.meta.furniture ?? p.asset.meta.name, x: p.pos.x, y: p.pos.y })),
+  }));
+  pieces.forEach((a, i) => {
+    for (const b of pieces.slice(i + 1)) {
+      const left = [...b.things];
+      let same = 0;
+      for (const t of a.things) {
+        const k = left.findIndex((o) => o.is === t.is && Math.hypot(o.x - t.x, o.y - t.y) < TWIN_REACH);
+        if (k < 0) continue;
+        left.splice(k, 1);
+        same++;
+      }
+      const share = same / Math.max(a.things.length, b.things.length, 1);
+      if (share > TWIN_SHARE) errors.push(`map ${a.id}: laid out like ${b.id} (${Math.round(share * 100)}% of the furniture is the same thing in the same place)`);
+    }
+  });
+}
+
 interface PlaceDoor {
   id: string | null;
   to: string | null;
+  lock: Pick<Door, "needs" | "shut">;
   x: number;
   y: number;
   in: { x: number; y: number };
+}
+
+/** What keeps a door shut, if it needs a world flag: the flag, and what the player is told. */
+function lockOf(d: { needs?: string; shut?: string } | undefined, shut: string): Pick<Door, "needs" | "shut"> {
+  return d?.needs ? { needs: d.needs, shut: d.shut ?? shut } : {};
+}
+
+/** The asset id of a prop in a map's colours (landscape.ts, paintedId), made ready; an error for
+ *  a role it has not or a material that is none. */
+function painted(id: string, paint: Paint | undefined, landscape: Landscape, where: string, errors: string[]): string {
+  if (!paint) return id;
+  const roles = landscape.assets[id]?.meta.materials ?? {};
+  for (const [role, to] of Object.entries(paint)) {
+    if (!roles[role]) errors.push(`${where}: ${id} has no ${JSON.stringify(role)} to paint (it has ${Object.keys(roles).join(", ") || "none"})`);
+    if (!landscape.ground?.ramps[to]) errors.push(`${where}: no palette material ${JSON.stringify(to)}`);
+  }
+  const full = paintedId(id, paint);
+  assetOf(landscape, full);
+  return full;
 }
 
 /** One [[place]]: a structure by its north corner and facing, or a prop by its ground point
@@ -910,7 +980,7 @@ function placeOne(pl: PlaceSrc, landscape: Landscape, size: number, where: strin
     foot = footprintBox(asset, pick.v, { x, y });
     if (foot && (foot.x0 < 0 || foot.y0 < 0 || foot.x1 > size || foot.y1 > size)) errors.push(`${where}: its footprint leaves the map`);
   }
-  return { placed: { asset: pl.asset, variant: pick.k, x, y }, foot };
+  return { placed: { asset: painted(pl.asset, pl.paint, landscape, where, errors), variant: pick.k, x, y }, foot };
 }
 
 /** A milestone every `milestones` metres along a road (measured from its first point, so a
@@ -1732,6 +1802,7 @@ async function compileAll(input: Input) {
   const files: OutFile[] = [];
   const log: string[] = [];
   const landscape = await loadLandscape();
+  await loadPaces();
   if (!landscape.ground) errors.push("landscape: no ground swatches; build them in sprite_generator first");
   // Conversations: broken links between nodes and unknown items (src/people/).
   for (const e of checkPeople()) errors.push(`people: ${e}`);
@@ -1762,6 +1833,7 @@ async function compileAll(input: Input) {
     compiled.push({ id, src, ...compileMap(id, src, input, landscape, near[id] ?? {}, errors, warnings), ms: performance.now() - t0 });
   }
   linkDoors(compiled, errors);
+  checkTwins(compiled.filter((c) => c.src.interior), errors);
   files.push({ path: "src/data/plant_counts.ts", text: plantCountsFile(compiled.filter((c) => !c.src.interior).flatMap((c) => c.props)) });
   checkGathered(compiled.map((c) => ({ props: c.props, spawns: c.data.spawns })), errors);
 
@@ -1847,27 +1919,49 @@ async function compileAll(input: Input) {
   // Every map's ways to other maps and its named spots, so people can walk their day across
   // maps (schedule.ts); and every day checked against them.
   const places: WorldIndex["places"] = {};
-  for (const { id, data, map, roadCrossings } of compiled) {
-    const links = data.doors.map((d) => ({ to: d.to, at: [d.x, d.y] as Pt }));
+  const worked = { files: 0, plants: 0, fishing: 0, bytes: 0, most: 0 };
+  for (const { id, data, map, props, roadCrossings } of compiled) {
+    const links: WorldIndex["places"][string]["links"] = data.doors.map((d) => ({ to: d.to, at: [d.x, d.y] as Pt }));
+    const parts = partsOf(map);
     for (const e of EDGES) {
       // Where the roads cross into each neighbour; failing a road, the clear ground nearest
-      // the middle of the stretch it shares.
+      // the middle of the stretch it shares, on the main part of the map if any is.
       for (const n of data.edges[e].neighbours) {
         const roads = roadCrossings[e].filter((along) => along >= n.from && along <= n.until);
         for (const along of roads) links.push({ to: n.to, at: fromEdge(e, 1.5, along, data.size) });
         if (roads.length) continue;
         const mid = (n.from + n.until) / 2;
         const half = (n.until - n.from) / 2 - 2;
+        const clear: Pt[] = [];
         for (let off = 0; off <= half; off += 2) {
-          const along = [mid + off, mid - off].find((a) => {
+          for (const a of off ? [mid + off, mid - off] : [mid]) {
             const [x, y] = fromEdge(e, 1.5, a, data.size);
-            return map.isClear(x, y, 0.4);
-          });
-          if (along === undefined) continue;
-          links.push({ to: n.to, at: fromEdge(e, 1.5, along, data.size) });
-          break;
+            if (map.isClear(x, y, 0.4)) clear.push([x, y]);
+          }
         }
+        const at = clear.find((p) => partAt(map, parts, p) === 1) ?? clear[0];
+        if (at) links.push({ to: n.to, at });
       }
+    }
+    // Where the ground is cut in parts, which of them each way out is on.
+    const on = links.map((l) => partAt(map, parts, l.at));
+    if (new Set(on).size > 1) {
+      links.forEach((l, i) => (l.part = on[i]));
+      log.push(`${id}: in parts: ${[...new Set(on)].sort().map((p) => links.filter((l) => l.part === p).map((l) => l.to).join(", ")).join(" | ")}`);
+    }
+    // What the company's people work by when the map is not loaded (src/workdata.ts).
+    if (worksOn(data)) {
+      const work = workData(map, data, props, links, parts);
+      const text = JSON.stringify(work);
+      const found = checkWork(text, data, props, links, Object.fromEntries((input.maps[id].spot ?? []).map((sp) => [sp.name, sp.at])));
+      errors.push(...found.errors);
+      warnings.push(...found.warnings);
+      files.push({ path: `public/assets/maps/work/${id}.json`, text });
+      worked.files++;
+      worked.plants += Object.values(work.plants).reduce((n, l) => n + l.length / 3, 0);
+      worked.fishing += work.fishing.length;
+      worked.bytes += text.length;
+      worked.most = Math.max(worked.most, text.length);
     }
     const labels = Object.fromEntries((input.maps[id].spot ?? []).filter((sp) => sp.label).map((sp) => [sp.name, sp.label!]));
     // Where each kind of creature lives, for the quest marks on the overworld map (game.ts).
@@ -1878,11 +1972,13 @@ async function compileAll(input: Input) {
       ...(Object.keys(lairs).length ? { lairs } : {}),
     };
   }
+  log.push(`work data: ${worked.files} maps, ${worked.plants} plants and trees, ${worked.fishing} fishing places, ${Math.round(worked.bytes / 1024)} KB (the largest ${Math.round(worked.most / 1024)} KB)`);
   for (const e of checkDays(places)) errors.push(`people: ${e}`);
-  errors.push(...checkQuestPlaces(places));
+  for (const e of checkInns()) errors.push(`people: ${e}`);
+  errors.push(...checkQuestPlaces(places), ...checkQuestDeaths());
   // The towns' census (src/data/towns.ts): houses with interiors, beds with sleepers, the shops each needs.
   const town = census(input.maps, landscape);
-  errors.push(...town.errors);
+  errors.push(...town.errors, ...checkBuildings(input.maps, landscape));
   log.push(...town.report);
   files.push({
     path: "public/assets/maps/world.json",

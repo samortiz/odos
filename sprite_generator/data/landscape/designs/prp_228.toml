@@ -1,0 +1,14 @@
+# Armillary Sphere: a brass armillary sphere on a turned wooden stand.
+generator = "furnishing"
+collision_radius = 0.26
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+gold = "gilt"
+globe = "paint_blue"
+
+[options]
+kind = "armillary"
+
+[params]

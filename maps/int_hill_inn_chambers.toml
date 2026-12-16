@@ -2,67 +2,173 @@
 # Alric's beds, and the spare by the window, let by the night (Swithun's `lets`).
 interior = true
 name = "The Chambers over the Shepherd's Rest"
-size = 9
+size = 14
 seed = 6519
-floor = "floorboards"
-walls = "prp_014"
-start = [7.6, 7.5]
+floor = "floorboards_red"
+walls = "prp_236"
+start = [12.6, 10.5]
 
 [[door]]                        # the stair down to the taproom
-at = [9, 7.5]
+at = [14, 10.5]
 to = "int_hill_inn"
 
 [[place]]                       # the stairhead: walk in to go down
 asset = "prp_125"
-at = [7.75, 7.5]
+at = [12.75, 10.5]
 yaw = 0
+paint = { wood = "wood_cherry" }
 
 [[place]]
-id = "swithun_bed"
-asset = "prp_019"
-at = [1.15, 7.4]
+asset = "prp_209"
+at = [1.5, 6.3]
 yaw = 0
+paint = { cloth = "wool", cloth_alt = "cloth_slate" }
 
 [[place]]
-id = "elfleda_bed"
-asset = "prp_019"
-at = [1.15, 5.8]
+asset = "prp_209"
+at = [5.2, 1.5]
 yaw = 0
+paint = { cloth_alt = "wicker" }
+
+[[place]]                       # Dudda the wool-carter's: he has lodged here for years
+id = "dudda_bed"
+asset = "prp_197"
+at = [1.11, 1.9]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
 id = "alric_bed"
-asset = "prp_019"
-at = [1.15, 4.2]
+asset = "prp_197"
+at = [1.11, 8.3]
 yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "linen", cloth_alt = "cloth_russet", linen = "wool" }
 
-[[place]]                       # the spare by the window: Swithun lets it by the night
-id = "spare_bed"
-asset = "prp_019"
-at = [5.6, 1]
+[[place]]
+id = "swithun_bed"
+asset = "prp_197"
+at = [4.1, 1.11]
 yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "guest_bed_b"
+asset = "prp_195"
+at = [7.1, 1.03]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "linen", cloth_alt = "cloth_russet", linen = "wool" }
+
+[[place]]                       # kept for visitors, people for hire (INNS in src/data/hirelings.ts)
+id = "guest_bed_a"
+asset = "prp_195"
+at = [8.6, 1.03]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "spare_bed"
+asset = "prp_197"
+at = [1.11, 5.2]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "linen", cloth_alt = "cloth_russet", linen = "wool" }
+
+[[place]]                       # Hick the tinker's, on his nights in Hillcrest
+id = "hick_bed"
+asset = "prp_195"
+at = [1.03, 10.6]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "guest_bed_c"
+asset = "prp_195"
+at = [1.03, 6.8]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "linen", cloth_alt = "cloth_russet", linen = "wool" }
+
+[[place]]
+id = "guest_bed_d"
+asset = "prp_195"
+at = [1.03, 12.8]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "guest_bed_e"
+asset = "prp_195"
+at = [12.9, 1.03]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "linen", cloth_alt = "cloth_russet", linen = "wool" }
+
+[[place]]
+id = "elfleda_bed"
+asset = "prp_197"
+at = [11.3, 1.11]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
 id = "chest"
 asset = "prp_020"
-at = [3.6, 0.45]
+at = [10.4, 0.51]
 yaw = 270
+paint = { wood = "wood_cherry" }
 
 [[place]]
-asset = "prp_025"
-at = [4, 6.4]
+asset = "prp_177"
+at = [9.9, 8.4]
+yaw = 0
+variant = 1
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [9.9, 7.62]
+yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_200"
+at = [0.26, 3.9]
+yaw = 0
+variant = 1
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_185"
+at = [1, 0.31]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_russet" }
+
+[[place]]
+asset = "prp_217"
+at = [0.26, 11.32]
+
+[[place]]
+asset = "prp_023"
+at = [13.53, 13.56]
+
+[[place]]
+asset = "prp_218"
+at = [13.64, 8.17]
+
+[[place]]
+asset = "prp_214"
+at = [2.1, 0]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_214"
+at = [5.8, 0]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_211"
+at = [0, 10.5]
+yaw = 0
 
 [[view]]
 name = "room"
-at = [4.5, 4.5]
-
-[[place]]                       # Dudda the wool-carter's: he has lodged here for years
-id = "dudda_bed"
-asset = "prp_019"
-at = [1.15, 2.6]
-yaw = 0
-
-[[place]]                       # Hick the tinker's, on his nights in Hillcrest
-id = "hick_bed"
-asset = "prp_019"
-at = [1.15, 1.0]
-yaw = 0
+at = [7, 7]

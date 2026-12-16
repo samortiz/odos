@@ -8,6 +8,8 @@
 // meat, any root"; "anything red, any sap") and makes it. What a pot makes, or why it fails, is
 // the rules' (recipes.ts); every recipe found and every mix that failed is kept in the journal,
 // and a mix that failed before asks to be confirmed before it is tried again. A failed mix is lost.
+// A pot that makes something is finished by the skill of whoever is best at it here, the player or
+// a companion who lends a hand (`craft`), and both learn by it.
 
 import "./shop.css";
 import "./cooking.css";
@@ -15,8 +17,8 @@ import { HABITAT_NAMES, KIND_NAMES, SCARCITY_NAMES, SCARCITY_TINTS, TIME_NAMES, 
 import { iconSvg } from "./icons";
 import { esc, statLines } from "./itemtext";
 import type { RecipeEntry } from "./journal";
-import { POT_MAX, POT_MIN, type Mode, isIngredient, keyText, lacking, mix, potFor, recipeKey } from "./recipes";
-import { Hero, ITEMS, type Note } from "./rpg";
+import { CRAFT_SKILL, POT_MAX, POT_MIN, type Mode, craft, craftXp, isIngredient, keyText, lacking, mix, potFor, recipeKey } from "./recipes";
+import { Hero, ITEMS, type Note, SKILLS, type SkillId } from "./rpg";
 import type { People } from "./talk";
 
 /** What the window needs from the game. */
@@ -25,6 +27,10 @@ export interface CookingHost {
   people: People;
   note(n: Note): void;
   gainXp(n: number): void;
+  /** Someone in the party by the player who is better at a skill than they are, to lend a hand. */
+  helper(skill: SkillId): { name: string; level: number } | null;
+  /** Practice at a skill, for the player and whoever lent a hand. */
+  practise(skill: SkillId, amount: number): void;
   /** The bag changed (to save it). */
   changed(): void;
   /** The player shut the window (✕). */
@@ -214,21 +220,38 @@ export class Cooking {
       return;
     }
     takeFrom(h, used);
+    const skill = CRAFT_SKILL[mode];
     if (!out.ok) {
+      this.host.practise(skill, craftXp(null));
       j.tried(mode, used, null, out.why);
       this.said = { text: out.why, good: false };
     } else {
-      h.add(out.item, out.qty);
+      const { level } = this.hand(mode);
+      const made = craft(used, out, level, Math.random);
+      h.add(made.item, made.qty);
+      if (made.saved) h.add(made.saved, 1);
+      this.host.practise(skill, craftXp(made));
       const before = j.recipes[out.key];
       const fresh = !before?.result;
-      j.tried(mode, used, { key: out.key, item: out.item });
-      const name = ITEMS[out.item].name;
-      this.said = { text: `${fresh ? "A new recipe! " : ""}You made ${out.qty > 1 ? `${out.qty} × ` : ""}${name}.`, good: true };
+      j.tried(mode, used, { key: out.key, item: made.item });
+      const name = ITEMS[made.item].name;
+      const luck = [
+        made.better ? `${mode === "cook" ? "It came out uncommonly well" : "It came out stronger than it should"}.` : "",
+        made.extra ? "There was enough for one more." : "",
+        made.saved ? `You had ${ITEMS[made.saved].name} left over.` : "",
+      ].filter(Boolean).map((s) => ` ${s}`).join("");
+      this.said = { text: `${fresh ? "A new recipe! " : ""}You made ${made.qty > 1 ? `${made.qty} × ` : ""}${name}.${luck}`, good: true };
       if (!before) this.host.gainXp(FOUND_XP);
     }
     this.fit();
     this.host.changed();
     this.host.people.save();
+  }
+
+  /** Whose skill a pot is made with, and how much of it: the player's, or a better companion's. */
+  private hand(mode: Mode): { name: string | null; level: number } {
+    const skill = CRAFT_SKILL[mode];
+    return this.host.helper(skill) ?? { name: null, level: this.host.hero.skill(skill) };
   }
 
   // ---------------------------------------------------------------- drawing
@@ -239,7 +262,7 @@ export class Cooking {
     this.root.classList.toggle("narrow", narrow);
     const h = this.host.hero;
     const j = this.host.people.journal;
-    const key = JSON.stringify([h.bag, this.pot, this.said, this.confirm, this.hint, this.chosen, j.version, narrow]);
+    const key = JSON.stringify([h.bag, this.pot, this.said, this.confirm, this.hint, this.chosen, j.version, narrow, this.hand("cook"), this.hand("brew")]);
     if (key === this.shown && !this.left) return;
     this.shown = key;
     const scrolls = this.left ?? this.scrolls();
@@ -299,7 +322,7 @@ export class Cooking {
     const button = (mode: Mode, label: string) => {
       const e = was(mode);
       const again = this.confirm === recipeKey(mode, this.pot);
-      return `<div class="go${enough ? "" : " off"}${this.hint === mode ? " on" : ""}" data-make="${mode}">${again ? `${label} anyway` : label}</div>${this.knownLine(e)}`;
+      return `<div class="go${enough ? "" : " off"}${this.hint === mode ? " on" : ""}" data-make="${mode}">${again ? `${label} anyway` : label}</div>${this.handLine(mode)}${this.knownLine(e)}`;
     };
     let say = "";
     if (this.confirm) {
@@ -320,6 +343,13 @@ export class Cooking {
     const d = this.chosen ? ITEMS[this.chosen] : undefined;
     if (!d) return "";
     return `<div class="effects"><div class="ehead">${iconSvg(d.icon, d.tint)}<b>${esc(d.name)}</b></div>${statLines(d).join("")}</div>`;
+  }
+
+  /** Under a button: whose skill it is made with. */
+  private handLine(mode: Mode): string {
+    const { name, level } = this.hand(mode);
+    const def = SKILLS[CRAFT_SKILL[mode]];
+    return `<small class="${name ? "good" : "dim"}" title="${esc(`${name ? `${name} lends a hand. ` : ""}${def.effect(level)}`)}">${esc(name ? `${name}'s` : "Your")} ${def.name} ${level}</small>`;
   }
 
   /** Under a button: what that mix made before, if it was made or tried. */

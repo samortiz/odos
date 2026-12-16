@@ -4,8 +4,9 @@ interior = true
 name = "The Watchtower"
 size = 6
 seed = 6517
-floor = "flagstones"
+floor = "flagstones_sand"
 walls = "prp_015"
+wall_paint = { frame = "sandstone" }
 start = [4.6, 3]
 
 [[door]]
@@ -15,39 +16,59 @@ place = "hill_tower"
 
 [[place]]
 asset = "prp_021"
-at = [1.6, 0.85]
-yaw = 270
+at = [0.85, 4]
+yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 id = "edric_bed"
-asset = "prp_019"
-at = [3.6, 1.15]
+asset = "prp_195"
+at = [3.9, 1.03]
 yaw = 270
+paint = { wood = "wood_honey", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
 id = "lambert_bed"
-asset = "prp_019"
-at = [5.1, 1.15]
-yaw = 270
+asset = "prp_195"
+at = [1.03, 2.4]
+yaw = 0
+paint = { wood = "wood_honey", cloth = "linen", cloth_alt = "cloth_madder", linen = "wool" }
 
 [[place]]
 asset = "prp_017"
-at = [2.4, 4]
-yaw = 90
+at = [3.3, 3.9]
+yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 asset = "prp_018"
-at = [3.3, 4]
-yaw = 90
+at = [3.3, 4.68]
+yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 asset = "prp_155"
-at = [0.25, 3.4]
-yaw = 0
+at = [1.1, 0.21]
+yaw = 90
+paint = { wood = "wood_honey" }
 
-[[place]]                       # beacon wood
-asset = "prp_024"
-at = [0.7, 5.2]
+[[place]]
+asset = "prp_223"
+at = [5.1, 0.31]
+yaw = 270
+paint = { trim = "paint_red" }
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 1.2]
+yaw = 0
+paint = { trim = "paint_red" }
+
+[[place]]
+asset = "prp_212"
+at = [3.7, 0]
+yaw = 270
+paint = { cloth_alt = "linen" }
 
 [[view]]
 name = "room"
@@ -55,16 +76,16 @@ at = [3, 3]
 
 [[spot]]
 name = "guardroom"
-at = [4.4, 3.6]
+at = [5.5, 5.5]
 label = "in the guardroom"
 
 [[spot]]
 name = "supper"
-at = [3.3, 3.6]
-face = "nw"
+at = [2.95, 4.68]
+face = "ne"
 label = "at the table"
 
 [[spot]]
 name = "home"
-at = [4.6, 3]
+at = [5.5, 2.5]
 label = "off duty"

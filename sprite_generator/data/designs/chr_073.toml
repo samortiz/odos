@@ -1,0 +1,28 @@
+# Adventurer, a big man: broad and heavy, head shaved to a topknot, a thick beard, and a
+# blanket roll and satchel that look small on him. See chr_070 for what these sheets share.
+extends = "chr_001"
+body = "adventurer_big"
+remove_parts = ["buttons", "back_frame"]
+
+[materials]
+skin = ["#8a4a3a", "#bd7656", "#dfa078", "#f2c69c"]
+hair = ["#2c1c18", "#55301f", "#83492a", "#ab6c3e"]
+cape = ["#33281f", "#54422f", "#776044", "#9c8560"]
+
+[[parts]]
+type = "beard"
+material = "hair"
+length = 0.85
+
+[[parts]]
+type = "backpack"
+material = "leather"
+strap = "shoes"
+roll = "blanket"
+
+[[layers]]
+name = "hair"
+[[layers.parts]]
+type = "topknot"
+material = "hair"
+tie = "leather"

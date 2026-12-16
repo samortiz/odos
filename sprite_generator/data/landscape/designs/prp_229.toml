@@ -1,0 +1,14 @@
+# Net Rack: fishing nets with cork floats drying on a wooden frame.
+generator = "furnishing"
+collision_box = [0.5, 1.7]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+net = "hide_tan"
+cork = "cut_wood"
+
+[options]
+kind = "net_rack"
+
+[params]

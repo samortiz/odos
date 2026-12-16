@@ -2,6 +2,7 @@
 // she knows, at city prices: Aldermouth's recipe-seller.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const petronel: PersonDef = {
   name: "Petronel",
@@ -31,7 +32,10 @@ export const petronel: PersonDef = {
     nodes: {
       cold: { say: "Out of my kitchen." },
       first: { say: "Petronel; I cook at the Anchor. If you've a taste for anything better than village mutton, I sell my receipts.", options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: [{ if: { at: "market" }, text: "Herlewin's raised his prices again. What is it?" }, "Yes, love?"], options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Farewell." }] },
+      ...lessons("lessons", "I've had girls from good houses sent to me to learn. They cry. If you know a kitchen already and you don't cry, I'll show you what the earl's table looks like from this side.", [
+        { skill: "cooking", to: 14, from: 8, ask: "Teach me", price: 120, done: "That could go upstairs. A plain dish done perfectly is a fine dish: it's the hand, not the larder. Again tomorrow, at your own fire, and the day after." },
+      ]),
+      hub: { say: [{ if: { at: "market" }, text: "Herlewin's raised his prices again. What is it?" }, "Yes, love?"], options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Would you teach me to cook?", if: { skillUnder: ["cooking", 14] }, goto: "lessons" }, { text: "Farewell." }] },
     },
   },
 };

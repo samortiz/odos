@@ -1,0 +1,22 @@
+# Small Table: a small square table with a drawer on four turned legs.
+generator = "furnishing"
+furniture = "table"
+collision_box = [0.82, 0.82]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+clay = "earthenware"
+pewter = "pewter"
+candle = "tallow"
+metal = "iron"
+fire = "fire"
+bread = "bread"
+fruit = "paint_red"
+
+[options]
+kind = "small_table"
+
+[params]
+set = [0, 2]

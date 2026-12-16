@@ -3,7 +3,7 @@
 Everyone who talks is in `src/people/`: one file per named person (each
 town in its own folder, country folk and travellers in `country/`; about 175 in all), plus
 `townsfolk.ts` (nameless villagers; no map spawns any now), `inn.ts` (innkeepers), `trade.ts`
-(buying lists) and `index.ts` (the lookup; ids are unique across the island). Who they are and
+(buying lists), `hireling.ts` (what people for hire say: [party.md](party.md), People for hire) and `index.ts` (the lookup; ids are unique across the island). Who they are and
 where they live: [world.md](world.md). How to write a household: `maps/MAPMAKING.md` §7.
 `npm run maps` checks every graph (missing nodes, unknown items, spells, lore, quests, tastes).
 
@@ -16,19 +16,23 @@ clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won'
 - **A graph** of nodes with lines and answers. A node says its first line whose condition holds;
   an answer shows when its condition holds, leads to a node (none ends it), and may do things
   (opinion, flags, items, coins, XP, `quest`, `teach`, `boost`, `spell`, `lore` (a brewing hint by id), `recipe`,
-  `tastes`, `foe` (how creatures take kinds of harm, which must match their `resist`; said in words,
+  `building` (sells them one of the player's buildings: [company.md](company.md)), `employ` (comes to work at one), `tastes`, `foe` (how creatures take kinds of harm, which must match their `resist`; said in words,
   never a number), `join`, `lodge`, `heal`...). `start` picks the first node whose condition holds, so
   strangers, friends and enemies are greeted differently.
 - **Conditions** test having met, opinion, the person's and world flags, items and coins, level,
-  a drawn weapon, kills of a kind, earlier talks, `hour: [from, to]` (may wrap: `[21, 5]`), `at`
-  (what their day has them doing now: `"forge"` or a list), quests, skills, tools, recipes.
+  a drawn weapon, kills of a kind, earlier talks, `hour: [from, to]` (may wrap: `[21, 5]`), `owns`
+  (`[building, true or false]`: whether it is the player's), `employer`, `bunk`, `employed`, `hired` (someone else is, by person id), `applicant` (come about a notice) and `abroad` (out at work; the `recall` effect sends them home, and those with them) ([company.md](company.md), The people), `at`
+  (what their day has them doing now: `"forge"` or a list), quests, skills, tools, recipes, and
+  whether somebody is `dead` or `alive` (a person id).
 - `{daypart}` in a line is morning/afternoon/evening/night; `{weekday}` is the day of the week
-  ("Tuesday"); `{owed}` is a companion's dues.
+  ("Tuesday"); `{owed}` is a companion's or employee's dues; `{errand}` and `{pack}` are what someone out at work is doing and carries, and `{have}` before it is "I've", or "We've" for more than one;
+  `{price:<building>}` and `{sleeps:<building>}` are what a building costs and how many it holds; someone for hire's terms
+  have their own ([party.md](party.md)).
 - **Prices**: an answer that costs money shows its price after its words, worked out from
-  `do.coins` or a `buy`'s shaded price ("An ale (1c)"). **Never write a price into an answer's
+  `do.coins`, `do.building` or a `buy`'s shaded price ("An ale (1c)"). **Never write a price into an answer's
   `text`.**
-- `buy` and `sell` answers trade at prices shaded by opinion: a quarter off for a friend, a
-  quarter on for an enemy; they grey out when impossible.
+- `buy` and `sell` answers trade at prices shaded as a shop's are (Trade, below); they grey out when
+  impossible.
 - Trading and teaching happen at work (Osric at the forge, Edwin on the dock, Godric at the
   woodpile, Hob at the paddock, Maud and Annot at the bar); elsewhere they say when to come.
   Ailith teaches wherever she is awake but trades only at her racks or home.
@@ -83,7 +87,7 @@ name), `wander` (metres) and `acts` (what they do there). `sleep: true` beds the
 - Helpers: `daysOf`, `stopNow`, `stopAndPrior`, `stopSince`, `wayOut`, `nextWay`, `routeOf`,
   `alongRoute`.
 
-## Shops (`src/shop.ts`)
+## Shops (`src/shop.ts`, `src/market.ts`)
 
 A person's `shop` (what they sell, what they buy and for how much) opens from an answer with
 `shop: true` ("Show me what you have. (Trade)"): for sale on the left, your bag with their offers in
@@ -94,9 +98,17 @@ as possible, Esc returns to the conversation.
 - Every shop has `kinds` from `SHOP_KINDS` (inn, general, arms, armour, bows, potions, herbs, meat,
   hides, fish, recipes, scrolls, bakery, clothes, healer, timber, bank, boats), which the census
   counts.
+- **What you pay and are paid** (`buyPrice`, `sellPrice`, `priceShade` in `src/talk.ts`): a quarter in
+  your favour from a friend, a quarter against you from an enemy, and your Trading's share besides
+  ([skills.md](skills.md)); the two add up. Anything that names a price goes through these. The
+  shop window's header shows both.
+- **Who else trades**: the sums are `Market` (`src/market.ts`), for a shop, an opinion, a level of Trading and a
+  clock. The window uses it for the player, and the company's people buy and sell by it ([company.md](company.md)).
 - **No arbitrage next door**: a shop never pays as much as it asks, nor as much as the cheapest
-  shop in the same town asks a warm friend (`noteWares`; towns are `TOWNSFOLK` in
-  `src/people/index.ts`). Between towns prices differ: `markup` is what a shop asks over worth on
+  shop in the same town asks a warm friend with all the Trading there is, by the biggest bundle if it
+  sells them (`noteWares`, `leastPaid`; towns are `TOWNSFOLK` in
+  `src/people/index.ts`). So goods also sold in a town fetch little more than half their price there:
+  carry them to another. Between towns prices differ: `markup` is what a shop asks over worth on
   unpriced wares, `buys` the shares it pays.
 - Only what the shop would buy shows under "From your bag". A scroll shows its spell (schools, ME,
   what it does at your strength, what it needs) and, like a recipe, a warning and "✓ known" when
@@ -109,7 +121,7 @@ as possible, Esc returns to the conversation.
   woodpile.
 - **Stock** (`Memory.stock`): each unit bought raises that shop's prices 5%, each sold beyond that
   lowers them 1%, recovering 3 units a game hour, so a run earns tens of copper with strangers and
-  hundreds with friends, but no cartloads.
+  hundreds with friends, but no cartloads. What the player's people trade counts too: the stock is one for all.
 - **Bundles**: any ware with `ammo` (arrows) is also listed by the bundle (`BUNDLES` in
   `src/data/shops.ts`), cheaper apiece. A bundle moves the stock as one unit does, and no shop pays
   as much for one arrow as it costs in the biggest bundle.
@@ -119,8 +131,29 @@ as possible, Esc returns to the conversation.
 
 **Inns**: an innkeeper spreads `innOptions(terms)` into their hub and `innNodes(terms)` into their
 nodes (`src/people/inn.ts`): an ale, a hot supper (the `heal` effect), food and drink to take away,
-and a bed (`lets`, the `lodge` effect, `lodged` condition; `People.lodgings`: paid for once, the
-bed is yours to sleep in any night after).
+a bed (`lets`, the `lodge` effect, `lodged` condition; `People.lodgings`: paid for once, the
+bed is yours to sleep in any night after, and so is any of the inn's guest beds that no visitor holds (`goToBed` in game.ts); its price is the `INNS` entry's `bed`), and taking the wergild of someone who hired out from
+there, and telling who is staying and wants work ([party.md](party.md), Visitors at the inns).
+
+**An inn never shuts**: somebody is up in the house all night to let the bed (`checkInns`, run by
+`npm run maps`). Whoever minds it while the innkeeper sleeps has the same `lets` and spreads
+`nightOptions` and `nightNodes` (an ale and the bed, at the keeper's prices, while they serve). At the
+town inns and the Gull that is the son or daughter who serves, who sleeps by day; at the Holly Bush
+Wigmund has the night and Aediva the morning; at the Arms Maud has the night.
+
+**Townsfolk who work for you** have a `work` definition (`WorkDef`, `src/party.ts`) in their file: what they
+can do, what they ask beside others, whether they are a `child`, what must be done first (`ready`), how well they
+must like the player (`COMPANY.liking` unless they say), and who misses them (`kin`). Everything else is the same for
+all of them and is put into their conversation by `src/people/work.ts`: the answer in their `hub`, the terms, the
+bunks, working there, out at work, owed, let go. So a person's `work` is only their lines:
+
+- `say`: one for each occasion, in their own voice (`{pay}`, `{wergild}`, `{owed}`, `{errand}`, `{have} {pack}`).
+- `family`: what `kin` says of their being away; and of their death and its wergild, for whoever can die.
+- **While they work for the player their conversation starts at work**, wherever they are. Their own `hub` is an
+  answer away and begins with `say.other`. A line of theirs that takes them to be at home or at their
+  own trade should have an `at` (none of their own `doing`s hold while they work for the player) or an `employed` condition.
+- An adult needs a sheet to work in: `ARMED` (`src/data/company.ts`), by the sheet they have.
+- Who they are: [world.md](world.md), Who would work for you. What working is like: [company.md](company.md), Townsfolk.
 
 **Towns** (`src/data/towns.ts`, `tools/census.ts`): each town's map and the shop kinds it needs.
 `npm run maps` prints every census and, with `census` on (all five towns), fails a house without an

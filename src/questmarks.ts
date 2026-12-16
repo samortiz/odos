@@ -13,10 +13,11 @@
 // offers (a bounty) have no marks: they are wanted anywhere.
 
 import { DEFS } from "./data/creatures";
-import { PEOPLE } from "./people";
+import { PEOPLE, personOf } from "./people";
 import { QUESTS } from "./data/quests";
 import { type MapPlaces, placeOf, stopNow } from "./schedule";
-import type { Cond, People, PersonDef } from "./talk";
+import { over } from "./quests";
+import type { Cond, Effect, People, PersonDef } from "./talk";
 import { type Hero, ITEMS } from "./rpg";
 
 /** Spawn places marked for a kill step, at most, and how far from the giver they may be (m). */
@@ -86,9 +87,59 @@ function answerers(): Map<string, Set<string>> {
   return answering;
 }
 
+let moving: Map<string, Set<string>> | null = null;
+/** Who brings each quest to each step, "done" included ("<quest>:<step>"): people whose talk
+ *  does it (the `quest` effect). */
+function movers(): Map<string, Set<string>> {
+  if (moving) return moving;
+  moving = new Map();
+  const note = (id: string, e: Effect | undefined) => {
+    if (!e?.quest) return;
+    const key = e.quest.join(":");
+    if (!moving!.has(key)) moving!.set(key, new Set());
+    moving!.get(key)!.add(id);
+  };
+  for (const [id, p] of Object.entries(PEOPLE)) {
+    for (const node of Object.values(p.talk.nodes)) {
+      note(id, node.do);
+      for (const o of node.options ?? []) note(id, o.do);
+    }
+  }
+  return moving;
+}
+
+/** Who must be alive for a quest to be finished from a step on (null: from its start): for
+ *  each step still to come, everyone who can bring it there (any one of them will do). The
+ *  steps are taken in the order they are written. */
+function needed(q: string, step: string | null): string[][] {
+  const def = QUESTS[q];
+  if (!def || def.standing) return [];
+  const steps = [...Object.keys(def.steps), "done"];
+  return steps.slice(step === null ? 0 : steps.indexOf(step) + 1)
+    .map((s) => [...(movers().get(`${q}:${s}`) ?? [])]).filter((ids) => ids.length);
+}
+
+/** The dead person a quest cannot be finished without, from where it stands (or from its
+ *  start, if it has not been taken up); null when it can go on. */
+export function lostTo(q: string, people: People): string | null {
+  const st = people.quests[q];
+  if (st && over(st)) return null;
+  const gone = needed(q, st?.step ?? null).find((ids) => ids.every((id) => people.all[id]?.dead));
+  return gone?.[0] ?? null;
+}
+
+/** Problems with quests that a death in the party could end, for the map compiler: one that
+ *  needs somebody who can join must say how it ends without them (`failed`). */
+export function checkQuestDeaths(): string[] {
+  return Object.entries(QUESTS).flatMap(([q, def]) => {
+    const who = needed(q, null).find((ids) => ids.every((id) => PEOPLE[id]?.companion));
+    return who && !def.failed ? [`quest ${q}: needs ${who.join(" or ")}, who can join the party and die: say how it ends then (failed)`] : [];
+  });
+}
+
 /** Where someone is now, in world metres (their day's stop). */
 function personAt(id: string, clock: number, places: Record<string, MapPlaces>, origins: Record<string, Pt>): Pt | null {
-  const def = PEOPLE[id];
+  const def = personOf(id);
   const stop = def?.day ? stopNow(def, clock) : null;
   if (!stop) return null;
   const { map, spot } = placeOf(stop);
@@ -109,7 +160,7 @@ export function marksFor(
   const out: QuestMark[] = [];
   const st = people.quests[q];
   const def = QUESTS[q];
-  if (!def || !st || def.standing || st.dropped || st.step === "done") return out;
+  if (!def || !st || def.standing || st.dropped || over(st)) return out;
   const step = def.steps[st.step];
   if (!step) return out;
   const add = (at: Pt | null, what: string, extra: Partial<QuestMark>) =>
@@ -152,7 +203,7 @@ export function marksFor(
     for (const at of lairs.filter((a) => d(a) <= reach).slice(0, MAX_LAIRS)) add(at, DEFS[kind as keyof typeof DEFS]?.name ?? kind, { lair: true, ...(rooms.has(at) ? { inside: rooms.get(at) } : {}) });
   } else if (!step.bring || ready) {
     for (const id of who) {
-      const def = PEOPLE[id];
+      const def = personOf(id);
       const stop = def?.day ? stopNow(def, people.clock) : null;
       add(personAt(id, people.clock, places, origins), `Talk to ${def.name}`, { person: id, ...(stop ? { at: stop.at } : {}) });
     }

@@ -1,0 +1,22 @@
+# Hooded Hearth: a raised stone hearth under a limewashed hood tapering to the wall, a copper pot and pan by it.
+generator = "furnishing"
+furniture = "hearth"
+collision_box = [1.1, 1.45]
+outline_depth_m = 0.1
+
+[materials]
+plaster = "whitewash"
+stone = "rubble"
+stone_alt = "rubble_alt"
+mortar = "lime_mortar"
+wood = "door_wood"
+cave = "cave_dark"
+fire = "fire"
+log = "firewood"
+copper = "copper"
+metal = "iron"
+
+[options]
+kind = "plaster_hearth"
+
+[params]

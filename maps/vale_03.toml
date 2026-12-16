@@ -26,7 +26,7 @@ sw = { border = "forest" }      # across: saltwood_west
 # ---- the village ---------------------------------------------------------------------------
 
 [[area]]                        # trodden ground around the houses
-outline = [[60, 24], [110, 22], [118, 34], [114, 62], [64, 66], [56, 48]]
+outline = [[60, 24], [110, 22], [119, 25], [122, 33], [117, 38], [114, 62], [108, 71], [95, 70], [90, 64], [64, 66], [56, 48]]
 ground = "dirt"
 scatter = "clearing"
 
@@ -68,13 +68,27 @@ facing = "sw"
 variant = 1
 door = { to = "int_smithy" }
 
-[[place]]                       # the forge yard: the quench barrel and the scrap
-asset = "prp_023"
-at = [102.6, 34.2]
+# The forge yard, on the open east side of Osric's house. (Not in front of the house: there
+# the barn stands between it and the camera.)
 
-[[place]]
+[[place]]                       # the furnace, its mouth to the yard
+id = "furnace"
+asset = "str_041"
+at = [114, 27.5]
+facing = "sw"
+
+[[place]]                       # the anvil
+asset = "prp_175"
+at = [116.5, 31.8]
+yaw = 0
+
+[[place]]                       # the quench barrel
+asset = "prp_023"
+at = [118.1, 31.2]
+
+[[place]]                       # the scrap
 asset = "prp_024"
-at = [101.8, 35.4]
+at = [118.4, 29.2]
 
 [[place]]                       # Wystan and his daughter Ailith, at the meadow's edge
 id = "huntress"
@@ -90,6 +104,17 @@ at = [63, 52]
 facing = "s"
 variant = 1
 door = { to = "int_cottage_b" }
+
+[[place]]                       # the old weighhouse, on the lane south: locked until the player buys it
+id = "mill_weighhouse"
+asset = "str_015"
+at = [97, 61]
+facing = "se"
+door = { to = "int_mill_weighhouse", needs = "bought_mill_weighhouse", shut = "The door is locked. The old weighhouse stands empty; the mayor has the key" }
+
+[[remove]]                      # the young tree that comes up before the weighhouse door
+at = [103.9, 65]
+radius = 0.5
 
 [[place]]
 id = "barn"
@@ -135,6 +160,23 @@ asset = "prp_027"
 at = [118, 45]
 yaw = 90
 state = "shut"
+
+[[area]]                        # the midden, where the barn and the paddock are mucked out to
+outline = [[124.5, 26], [127, 24.6], [130, 25], [132, 27], [131.4, 30], [128.6, 31.4], [125.6, 30.4]]
+ground = "dirt"
+
+[[place]]                       # a crate and a barrel thrown out on it
+asset = "prp_024"
+at = [126.3, 26.6]
+yaw = 45
+
+[[place]]
+asset = "prp_023"
+at = [130.2, 28.4]
+
+[[view]]
+name = "midden"
+at = [128, 28]
 
 # ---- toward the mountains --------------------------------------------------------------------
 
@@ -189,6 +231,10 @@ name = "square"
 at = [86, 42]
 
 [[view]]
+name = "forge"
+at = [115, 31]
+
+[[view]]
 name = "paddock"
 at = [120, 46]
 
@@ -222,14 +268,14 @@ name = "play"
 at = [85, 40]
 label = "playing in the square"
 
-[[spot]]                        # Osric's anvil, in the yard below his house
+[[spot]]                        # Osric between the furnace and his anvil, in the yard beside his house
 name = "forge"
-at = [104.5, 35.5]
+at = [114.8, 31.4]
 label = "the forge"
 
 [[spot]]                        # where Rafe has his axe ground and talks shop with Osric
 name = "forge_yard"
-at = [102, 37.5]
+at = [113.2, 34]
 label = "the forge yard"
 
 [[spot]]                        # Hob at the paddock gate
@@ -362,10 +408,11 @@ count = 6
 at = [93, 33]
 spread = 3
 
-[[spawn]]
+[[spawn]]                       # has the run of the village
 kind = "farm_dog"
-at = [86, 48]
+at = [92, 48]
 spread = 1
+wander = 36
 
 [[spawn]]                       # in the wood above the village: after the hens at dusk, and chased off by the dog
 kind = "red_fox"
@@ -373,10 +420,11 @@ at = [78, 21]
 spread = 2
 den = "fox_earth"
 
-[[spawn]]                       # by the barn
+[[spawn]]                       # the barn's, but all over the village, and after the rats at the midden
 kind = "barn_cat"
-at = [106, 53]
+at = [106, 48]
 spread = 1
+wander = 36
 
 [[spawn]]
 kind = "pig"
@@ -414,10 +462,18 @@ count = 3
 at = [110, 96]
 spread = 8
 
-[[spawn]]                       # rats behind the barn, at the midden (Bram's quest, "Rats at the Midden"): out only at night
+[[spawn]]                       # rats at the midden, north-east of the paddock (Bram's quest, "Rats at the Midden"): out only at night
 kind = "giant_rat"
-count = 3
-at = [112, 58]
+count = 2
+at = [128, 28]
+spread = 2
+active = "night"
+vanishes = true
+
+[[spawn]]                       # the rest of them, south-east of the paddock: two pairs, well apart, so that a new player meets two at a time
+kind = "giant_rat"
+count = 2
+at = [142, 50]
 spread = 2
 active = "night"
 vanishes = true

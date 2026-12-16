@@ -256,6 +256,9 @@ grain_scale = 20
 [materials.fire]               # a hearth's glow: the one bright accent indoors
 ramp = ["#b3361a", "#e0661c", "#f5a22a", "#ffd65a"]
 
+[materials.ember]              # a banked fire: dull red under the ash
+ramp = ["#3a1712", "#6a2216", "#97331a", "#bd4e20"]
+
 [materials.plaster]            # interior walls
 ramp = ["#857b6a", "#a39883", "#bdb299", "#d0c6ac"]
 grain = 0.3
@@ -934,3 +937,171 @@ grain_scale = 40
 
 [materials.moonwort]            # moonwort: a single fleshy pale-green frond of half-moons
 ramp = ["#2c4a2a", "#40663a", "#5a8450", "#7ca46a"]
+
+# ---- rooms: the timbers, dyes, glazes and washes furniture and walls are painted with ---------
+# (a map's `paint`, docs/maps.md, names any material here; these are the ones meant for it)
+
+[materials.wood_pine]           # scrubbed pale pine
+ramp = ["#6b4f30", "#8f6d43", "#b08a58", "#cca873"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.wood_honey]          # waxed golden oak
+ramp = ["#553519", "#7a4f25", "#9c6a34", "#bb8848"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.wood_walnut]         # dark walnut
+ramp = ["#24160f", "#372218", "#4c3022", "#644231"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.wood_cherry]         # red cherrywood
+ramp = ["#3e1a12", "#5c2a1c", "#7b3c28", "#985238"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.wood_grey]           # silvered driftwood and old elm
+ramp = ["#3c3832", "#565048", "#716a5f", "#8d8578"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.wood_limed]          # limewashed or bleached boards
+ramp = ["#777063", "#9a9282", "#bab19f", "#d5ccb9"]
+grain = 0.45
+grain_scale = 12
+stretch = [1.0, 1.0, 0.25]
+
+[materials.linen]               # bleached linen
+ramp = ["#8e8674", "#b3aa95", "#d2c9b3", "#e9e1cd"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_weld]          # weld yellow
+ramp = ["#6b4e12", "#93701f", "#b98f2e", "#d8b04a"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_moss]          # moss green
+ramp = ["#24331c", "#37492a", "#4d623a", "#677d4f"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_russet]        # russet brown
+ramp = ["#4c2412", "#6f381d", "#93502c", "#b16c42"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_plum]          # plum purple
+ramp = ["#33182f", "#4d2746", "#69395f", "#86527a"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_slate]         # slate grey
+ramp = ["#2b3138", "#40484f", "#59636a", "#768188"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_teal]          # sea blue-green
+ramp = ["#14343a", "#204c52", "#31676c", "#4a8587"]
+grain = 0.3
+grain_scale = 20
+
+[materials.cloth_rose]          # faded rose
+ramp = ["#6a3a3c", "#8f5656", "#b07672", "#cc9992"]
+grain = 0.3
+grain_scale = 20
+
+[materials.earthenware]         # unglazed red pots
+ramp = ["#5a2f1a", "#7f4729", "#a3623b", "#c08152"]
+
+[materials.glaze_green]         # lead-green stove tiles
+ramp = ["#16382a", "#22543d", "#337454", "#4c9570"]
+
+[materials.glaze_green_alt]     # and the paler ones among them
+ramp = ["#1b4230", "#2b6148", "#3f8361", "#5ca57f"]
+
+[materials.copper]              # pans
+ramp = ["#5a2a16", "#8a4724", "#b8693a", "#e09a62"]
+
+[materials.steel]               # polished plate
+ramp = ["#4c5259", "#717980", "#99a2a8", "#c9d0d3"]
+
+[materials.tallow]              # candles
+ramp = ["#9a8c62", "#c2b485", "#ded2a6", "#f2ebcb"]
+
+[materials.parchment]           # papers and book pages
+ramp = ["#8c7c58", "#b5a47c", "#d4c59c", "#ebdfbc"]
+
+[materials.leaded_glass]        # greenish window quarries
+ramp = ["#3c5652", "#587874", "#7d9f98", "#abc8bd"]
+
+[materials.wicker]              # basketwork and rush seats
+ramp = ["#573d1f", "#7c5a30", "#9f7a45", "#be9a60"]
+grain = 0.5
+grain_scale = 18
+
+[materials.straw_tick]          # straw-stuffed mattresses
+ramp = ["#7a6434", "#9d8549", "#bba463", "#d4c182"]
+grain = 0.5
+grain_scale = 18
+
+[materials.sandstone]           # warm yellow stone
+ramp = ["#6a5238", "#8c7050", "#ab8d69", "#c7aa86"]
+grain = 0.3
+grain_scale = 18
+
+[materials.slate_stone]         # blue-grey stone
+ramp = ["#33393f", "#495159", "#636d75", "#808b92"]
+grain = 0.3
+grain_scale = 18
+
+[materials.limewash_green]      # a wash of green earth
+ramp = ["#545f46", "#74805f", "#939e7a", "#afb896"]
+grain = 0.3
+grain_scale = 18
+
+[materials.limewash_cream]      # buttermilk wash
+ramp = ["#8d7f5c", "#b0a077", "#cebf93", "#e3d6ad"]
+grain = 0.3
+grain_scale = 18
+
+# Floors
+
+[materials.floorboard_pale]
+ramp = ["#6b5437", "#87704d", "#a08862", "#b8a07a"]
+
+[materials.floorboard_pale_dark]
+ramp = ["#5f4a30", "#796343", "#917a56", "#a8906b"]
+
+[materials.floorboard_grey]
+ramp = ["#3c3833", "#514c45", "#676157", "#7e776b"]
+
+[materials.floorboard_grey_dark]
+ramp = ["#332f2b", "#46413b", "#5a544b", "#6f685d"]
+
+[materials.floorboard_walnut]
+ramp = ["#2d1d14", "#402b1f", "#543a2b", "#6a4c39"]
+
+[materials.floorboard_walnut_dark]
+ramp = ["#25170f", "#362318", "#483023", "#5c4030"]
+
+[materials.floorboard_red]
+ramp = ["#4f2a1a", "#6b3c27", "#885037", "#a3674a"]
+
+[materials.floorboard_red_dark]
+ramp = ["#422215", "#5a311f", "#74432d", "#8c573d"]
+
+[materials.flagstone_sand]
+ramp = ["#6a5740", "#86725a", "#a28d72", "#bda88c"]
+
+[materials.flagstone_slate]
+ramp = ["#363b40", "#4a5157", "#606970", "#78828a"]
+
+[materials.flagstone_brick]
+ramp = ["#54291f", "#703c2d", "#8b513e", "#a56953"]

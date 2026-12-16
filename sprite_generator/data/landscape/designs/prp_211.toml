@@ -1,0 +1,13 @@
+# Antlers: a spread of antlers on a board on the wall.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+bone = "old_bone"
+
+[options]
+kind = "antlers"
+
+[params]

@@ -226,6 +226,22 @@ so one shape serves several items. A character whose headgear is a layer keeps i
 layer too (the Explorer's `hair`), never in the base: the game draws the hair only when no
 headgear is worn, so hair never pokes through a hat.
 
+**People for hire** (`chr_070` to `chr_074`: a lean woman, a youth, an old man, a big man, a sturdy
+older woman) extend the Explorer's design, each on a body of its own (`adventurer_*` in
+`bodies.toml`) with its own hair, beard, tunic length and pack. They keep the Explorer's animation
+set, material names and gear layers, which the game relies on: it dresses anyone who can join the
+party from the same item definitions. So a new gear layer in `chr_001.toml` reaches them all (build
+them too), and another person for hire is another such design, a `SHEETS` and a `DEFS` entry
+(`companion`, in `src/data/creatures.ts`), and a build in `src/data/hirelings.ts`. The youth
+leaves out the `cape`.
+
+**Townsfolk at work** (`chr_075` to `chr_078`: the labourer, farmer, lad and village maid) are what the game
+draws a townsperson from while they work for the player's company. Each `extends` a townsperson's design
+(so a change to that one reaches both: build both), colour variants and all, so they look the same. They
+differ in their animation set, `villager_armed`, and in what is held in the hand as gear layers, which
+`gear_of` takes from the Explorer. Armour has no layer: it isn't drawn on them. Another is such a
+design, a `SHEETS` and a `DEFS` entry (`companion`), and an entry in `ARMED` (`src/data/company.ts`).
+
 A design can start from another one with `extends`, so variants need only their
 differences:
 
@@ -242,7 +258,9 @@ type = "robe"                          # otherwise it is added
 material = "robe"
 ```
 
-Plain fields such as `body` replace the base's. A shared base that is not itself a character
+Gear layers merge by name: a child's `[[layers]]` replaces the base's of that name or is added, and
+`remove_layers` drops some. `gear_of = { design = "chr_001", layers = ["sword", "rod"] }` brings in another
+design's layers, with the materials they need that this one hasn't. Plain fields such as `body` replace the base's. A shared base that is not itself a character
 can live in `data/designs/` under any name, such as `goblin_base.toml`. Add `draft = true` to
 hold a design back from the build while it is unfinished.
 

@@ -4,8 +4,9 @@ interior = true
 name = "Edwin's Hut"
 size = 6
 seed = 5151
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_limed", wood_alt = "wood_limed" }
 start = [3, 4.8]
 
 [[door]]
@@ -15,27 +16,49 @@ place = "edwin_hut"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+at = [4.1, 0.85]
+yaw = 270
+paint = { wood = "wood_limed", stone = "rubble" }
 
 [[place]]
 id = "edwin_bed"
-asset = "prp_019"
-at = [1.15, 4.6]
+asset = "prp_195"
+at = [1.03, 0.6]
 yaw = 0
+paint = { wood = "wood_limed", cloth = "cloth_teal", cloth_alt = "linen", linen = "wool" }
 
-[[place]]                       # salt for the catch
-asset = "prp_023"
-at = [5.3, 0.6]
+[[place]]
+asset = "prp_178"
+at = [5, 3.5]
+variant = 2
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[place]]
 asset = "prp_025"
-at = [3.6, 1.6]
+at = [5, 4.29]
+paint = { wood = "wood_limed" }
 
 [[place]]
-asset = "prp_022"
-at = [3.0, 0.3]
-yaw = 90
+asset = "prp_023"
+at = [5.56, 5.53]
+variant = 1
+
+[[place]]
+asset = "prp_229"
+at = [0.31, 4.5]
+yaw = 0
+paint = { wood = "wood_limed" }
+
+[[place]]
+asset = "prp_224"
+at = [0.36, 2.85]
+variant = 2
+
+[[place]]
+asset = "prp_214"
+at = [0, 1.8]
+yaw = 0
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -43,5 +66,5 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
+at = [5.5, 2.5]
 label = "at home"
-at = [3.6, 3.2]

@@ -1,0 +1,15 @@
+# Crossed Swords: a painted shield over two crossed swords, hung on the wall.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+cloth = "cloth_madder"
+cloth_alt = "cloth_weld"
+metal = "iron"
+wood = "door_wood"
+
+[options]
+kind = "wall_arms"
+
+[params]

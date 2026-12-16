@@ -77,7 +77,7 @@ in `Tactics`. The almanac records each trick once seen.
 | `flyer` (`FlyerDef`) | Run by `Brain.flyUpdate`. `air` states pass over everything (`Character.flying`); in `high` states only ranged attacks reach it (`Character.high`, `canHit`'s `ranged`). `always` flyers (cave bat) hover when still, dart in, bite, wheel `wheel` m off for `climb` s, jink (`erratic`), scatter from passing fire (`fearsFire`, `Brain.startle`) and avoid a lit player (`shunsLight`, `Wild.lit`). Ground fighters with `takeOffAt` (wyvern) take off at each health share, circle for `airTime` s diving with `swoop`, then land; `landing` attacks on touchdown; `groundBelow` grounds it for good. `death_flying` states fall |
 | `breath` | Fire cone (`Breath`, `updateBreaths`): `length` m long, `width` at its end, swept `sweep`° for `seconds`; everyone in it with a clear line takes damage and ailment every 0.5 s (pillars shelter). Flames in `drawMagic`, scorches `drawScorches` (40 s), glowing throat |
 
-Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
+Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
 
 ## Monsters and animals (`src/ai.ts`)
 
@@ -139,7 +139,7 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   burns it. Torn, it is spun again `WEB_RESPIN` (90 s) later, out of sight, while a spider of its
   lair lives.
 - **Hunting** (`hunts`, `Hunt`): hungry predators head for prey in range, stalk, rush, pounce and
-  stay by the kill; prey flee hunters; defensive animals fight back. Beast kills give the player
+  stay by the kill, all within `range` of home; prey flee hunters; defensive animals fight back. Beast kills give the player
   nothing (no XP, loot or quest count), except a hunter with `forQuests`, whose kills count
   for quests that ask for that kind: the barn cat's rats count toward Rats at the Midden. A predator may hunt monsters too: barn cats hunt giant
   rats (Millbrook's midden), which do not fight back.
@@ -151,7 +151,7 @@ Interior doors may need a world flag (`needs`, with `shut` as the refusal line).
   own wherever they go; when it goes cold they are remembered and gone, once out of sight.
 - **The dead and hurt are remembered** (`People.wild`, by map and spawn slot): bodies lie
   `CORPSE_SECS` (150 s; longer while workable); a killed wild creature returns a game day later
-  (`RESPAWN_HOURS`), out of sight. One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
+  (`RESPAWN_HOURS`, `src/wilds.ts`), out of sight, or at once when a quest wants it ([quests.md](quests.md)). One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
   a troll's regen heals fully).
 - Animal colour variants: random per animal, or a spawn's `variant = "black"` for its group.
 

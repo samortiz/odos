@@ -88,12 +88,12 @@ width = 3.5
 ground = "cobbles"
 
 [[road]]                        # town: Back Lane
-points = [[80, 34], [80, 100], [68, 100]]
+points = [[80, 25], [80, 100], [68, 100]]
 width = 2
 ground = "dirt"
 
 [[area]]                        # Hillcrest: the yards about the houses
-outline = [[44, 32], [86, 32], [86, 104], [72, 106], [68, 140], [48, 140], [44, 104]]
+outline = [[44, 32], [70, 32], [70, 24], [86, 24], [86, 104], [72, 106], [68, 140], [48, 140], [44, 104]]
 ground = "dirt"
 scatter = "town"
 
@@ -150,6 +150,13 @@ asset = "str_023"
 at = [66.0, 83.5]
 facing = "sw"
 door = { to = "int_hill_inn" }
+
+[[place]]                       # the wool house, empty: the player can buy it
+id = "hill_woolhouse"
+asset = "str_017"
+at = [72.2, 26.0]
+facing = "se"
+door = { to = "int_hill_woolhouse", needs = "bought_hill_woolhouse", shut = "The door is locked. The wool house stands empty; it belongs to the town" }
 
 [[place]]                       # the watchtower on the crest: the town watch
 id = "hill_tower"

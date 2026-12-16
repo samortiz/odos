@@ -3,70 +3,22 @@
 //
 // The window lists what is for sale on the left and the player's bag on the right, each with
 // its price; a third column shows the chosen item: its stats, how wearing it would change
-// the player's, its description, and a quantity to buy or sell. Prices are shaded by opinion
-// as in conversation (buyPrice, sellPrice in talk.ts): a quarter off for a friend, a quarter
-// on for an enemy. Wares kept for friends show locked until the person likes the player well
-// enough. Things sold this visit can be bought back at what was paid for them, until the
-// conversation ends. No one pays as much for a thing as the cheapest shop in the same place
-// asks for it at its friendliest (`noteWares`), so nothing can be bought in one shop and sold
-// next door at a profit; but places price things differently (fish is cheap in Gullhaven and
-// dear on the downs), so goods carried from one to another can be.
-//
-// A shop's stock and wants answer to what the player trades: each one bought puts up what the
-// next costs (and what they would pay for one), by SCARCE_SWING a unit; each one sold beyond
-// that brings what the next fetches (and what they ask) down a little, by GLUT_SWING. The shop
-// comes back to its usual prices by STOCK_MENDS units a game hour (`Memory.stock`). A cartload
-// can't be bought cheap all at once, and a glutted market pays a little less.
-//
-// Arrows and other ammunition are also sold by the bundle (BUNDLES in data/shops.ts), cheaper
-// apiece. A bundle moves the stock as one unit does, and no one pays as much for one arrow as
-// it costs in the biggest bundle.
+// the player's, its description, and a quantity to buy or sell. What they ask and pay is
+// worked out in market.ts, by the keeper's opinion of the player and the player's Trading. Wares kept
+// for friends show locked until the person likes the player well enough. Things sold this visit can be
+// bought back at what was paid for them, until the conversation ends.
 
 import "./shop.css";
 import { iconSvg } from "./icons";
 import { type ItemKind, compareHtml, esc, itemKind, kindName, statLines, statSummary } from "./itemtext";
 import { type SpellId, schoolsText, spellNeeds, spellSummary, spellSvg } from "./magic";
 import { SCHOOLS, SPELLS } from "./data/spells";
-import { type Hero, type ItemDef, ITEMS, coinText, splitCoins } from "./rpg";
-import { BUNDLES, type SHOP_KINDS } from "./data/shops";
-import { type Cond, type Line, type Talk, OPINION_MAX, buyPrice, knowsRecipe, opinionWord, sellPrice } from "./talk";
+import { type Hero, type ItemDef, ITEMS, SKILLS, coinText, splitCoins } from "./rpg";
+import { BUNDLES } from "./data/shops";
+import { Market, type ShopDef } from "./market";
+import { type Talk, knowsRecipe, opinionWord, priceShade, tradeXp } from "./talk";
 
-// ------------------------------------------------------------------ the data
-
-/** Something a shop sells. */
-export interface Ware {
-  item: string;
-  /** The asking price in copper, before opinion (default: the item's worth). */
-  price?: number;
-  /** Offered only when this holds (not listed otherwise). */
-  if?: Cond;
-  /** Kept back for those they like this well: listed, but locked, until then. */
-  opinion?: number;
-}
-
-export type ShopKind = keyof typeof SHOP_KINDS;
-
-export interface ShopDef {
-  /** The window's title ("Osric's Forge"). */
-  name: string;
-  /** What sort of shop it is (SHOP_KINDS), for the census of its town (data/towns.ts). */
-  kinds: ShopKind[];
-  /** What they say as the window opens: the first line whose condition holds. */
-  say?: Line[];
-  sells: Ware[];
-  /** Things they buy, and what they pay apiece before opinion (default: `share` of worth). */
-  buys?: { item: string; each?: number }[];
-  /** Whole kinds of things they buy, at `share` of worth ("any": everything). */
-  buysKinds?: (ItemKind | "any")[];
-  /** The share of an item's worth they pay for it (default 0.4). */
-  share?: number;
-  /** What they ask for wares without a set price, as a share of worth (default 1): above 1
-   *  for those who sell on what others bring them (fishwives, butchers), so their counter
-   *  costs more than the dock or the hunter is paid. */
-  markup?: number;
-  /** Opinion gained with each purchase (default 1). */
-  likes?: number;
-}
+// ------------------------------------------------------------------ the lists
 
 /** A line in the for-sale list. */
 export interface Listing {
@@ -89,49 +41,6 @@ export interface Offer {
   each: number | null;
 }
 
-/** What a shop asks for a ware, before opinion. */
-export function askOf(def: ShopDef, w: Ware): number {
-  return w.price ?? Math.max(1, Math.round(ITEMS[w.item].value * (def.markup ?? 1)));
-}
-
-/** The place each shop is in, and the least asked for each item in each place, before
- *  opinion (noteWares). */
-const placeOf = new WeakMap<ShopDef, string>();
-const lowestAsk = new Map<string, Map<string, number>>();
-
-/** Notes the shops of one place (a town, or a lone house in the country) and their asking
- *  prices (people/index.ts, once), so no one pays more for a thing than it can be bought for
- *  in the same place. */
-export function noteWares(place: string, shops: ShopDef[]): void {
-  const asks = lowestAsk.get(place) ?? new Map<string, number>();
-  lowestAsk.set(place, asks);
-  for (const def of shops) {
-    placeOf.set(def, place);
-    for (const w of def.sells) {
-      const ask = askOf(def, w);
-      asks.set(w.item, Math.min(ask, asks.get(w.item) ?? ask));
-    }
-  }
-}
-
-/** How far a shop's prices rise for each unit the player has bought there, as a share of them. */
-export const SCARCE_SWING = 0.05;
-/** How far they fall for each unit the player has sold there (beyond what was bought). */
-export const GLUT_SWING = 0.01;
-/** Units a game hour a shop's stock comes back toward its usual. */
-export const STOCK_MENDS = 3;
-/** The least share of their usual price a glutted shop still pays, and the most a bought-out
- *  one asks. */
-const STOCK_FLOOR = 0.6;
-const STOCK_CEIL = 2;
-
-/** A price's share of its usual with the stock `n` units off it (n > 0: the player has sold
- *  them that many more than bought; n < 0: bought). Falls as n grows, so a unit bought always
- *  costs more than it would then fetch sold back. */
-function stockShare(n: number): number {
-  return Math.max(STOCK_FLOOR, Math.min(STOCK_CEIL, 1 - (n < 0 ? SCARCE_SWING : GLUT_SWING) * n));
-}
-
 // ------------------------------------------------------------------ the trading
 
 /** One visit to a shop, for as long as its conversation lasts. */
@@ -141,12 +50,23 @@ export class Shop {
   readonly sold: { item: string; paid: number[] }[] = [];
   /** A line on the last trade, for the window's footer. */
   status: { text: string; good: boolean } | null = null;
+  /** What they ask the player and pay them. */
+  private readonly market: Market;
 
   constructor(
     readonly talk: Talk,
     /** Called after a trade changed the purse, the bag or an opinion. */
     private readonly changed: () => void,
-  ) {}
+  ) {
+    const shop = this;
+    this.market = new Market({
+      def: talk.def.shop!,
+      get memory() { return shop.talk.memory; },
+      get opinion() { return shop.opinion; },
+      get trading() { return shop.trading; },
+      get clock() { return shop.talk.host.people.clock; },
+    });
+  }
 
   get def(): ShopDef {
     return this.talk.def.shop!;
@@ -160,27 +80,31 @@ export class Shop {
     return this.talk.memory.opinion;
   }
 
+  /** The player's level of Trading. */
+  get trading(): number {
+    return this.talk.trading;
+  }
+
+  /** The visit is over: practice at Trading, by the worth of all that was sold and not bought
+   *  back (so that selling a thing and buying it back, over and over, teaches nothing). */
+  leave(): void {
+    const worth = this.sold.reduce((n, s) => n + s.paid.length * ITEMS[s.item].value, 0);
+    this.sold.length = 0;
+    if (!worth) return;
+    const up = this.hero.practise("trading", tradeXp(worth));
+    if (up) this.talk.host.note(up);
+    this.changed();
+  }
+
   /** What they say as the window opens. */
   greeting(): string {
     const line = (this.def.say ?? []).find((l) => typeof l === "string" || this.talk.holds(l.if));
     return line === undefined ? "" : typeof line === "string" ? line : line.text;
   }
 
-  /** The stock of an item: units the player has sold them more than bought, lately (what
-   *  STOCK_MENDS has not yet worn away). */
-  stock(item: string): number {
-    const st = this.talk.memory.stock?.[item];
-    if (!st) return 0;
-    const worn = STOCK_MENDS * Math.max(0, this.talk.host.people.clock - st.at);
-    return Math.abs(st.n) <= worn ? 0 : st.n - Math.sign(st.n) * worn;
-  }
-
-  private shift(item: string, by: number): void {
-    const m = this.talk.memory;
-    const n = this.stock(item) + by;
-    m.stock ??= {};
-    if (Math.abs(n) < 0.01) delete m.stock[item];
-    else m.stock[item] = { n, at: this.talk.host.people.clock };
+  /** What they pay the player for one of an item, or null if they won't buy it (Market.offer). */
+  offer(item: string, usual = false): number | null {
+    return this.market.offer(item, usual);
   }
 
   /** What is for sale: things sold back first, then the wares on offer. `usual`: at their
@@ -189,13 +113,13 @@ export class Shop {
     const out: Listing[] = usual ? [] : this.sold.filter((s) => s.paid.length).map((s) => ({ item: s.item, price: s.paid[s.paid.length - 1], back: s.paid.length }));
     for (const w of this.def.sells) {
       if (!this.talk.holds(w.if)) continue;
-      const l: Listing = { item: w.item, price: this.askAt(w, usual ? 0 : this.stock(w.item)) };
+      const l: Listing = { item: w.item, price: this.market.askAt(w, usual ? 0 : this.market.stock(w.item)) };
       if (w.opinion !== undefined && this.opinion < w.opinion) {
         l.locked = `${this.talk.name} keeps this for friends (${opinionWord(w.opinion).word})`;
       }
       out.push(l);
       if (!usual && ITEMS[w.item].ammo) {
-        for (const b of BUNDLES) out.push({ ...l, bundle: b.of, price: this.bundleAt(w, b.of, this.stock(w.item)) });
+        for (const b of BUNDLES) out.push({ ...l, bundle: b.of, price: this.market.bundleAt(w, b.of, this.market.stock(w.item)) });
       }
     }
     return out;
@@ -223,59 +147,6 @@ export class Shop {
     return out;
   }
 
-  private priceOf(w: Ware): number {
-    return buyPrice(askOf(this.def, w), this.opinion);
-  }
-
-  /** What one more of a ware costs with the stock at n: priced as if it were already gone
-   *  (n - 1), so buying one and selling it back never pays. */
-  private askAt(w: Ware, n: number): number {
-    return Math.max(1, Math.round(this.priceOf(w) * stockShare(n - 1)));
-  }
-
-  /** What a bundle of `size` of a ware costs with the stock at n (as askAt). */
-  private bundleAt(w: Ware, size: number, n: number): number {
-    const share = BUNDLES.find((b) => b.of === size)?.share ?? 1;
-    return Math.max(1, Math.round(buyPrice(askOf(this.def, w) * size * share, this.opinion) * stockShare(n - 1)));
-  }
-
-  /** What they pay for one of an item, or null if they won't buy it. Never as much as they
-   *  ask for it themselves, nor as much as the cheapest shop in the same place asks a friend,
-   *  so nothing can be bought and sold back at a profit. `usual`: whatever the player has
-   *  lately bought or sold here. */
-  offer(item: string, usual = false): number | null {
-    return this.offerAt(item, usual ? 0 : this.stock(item));
-  }
-
-  /** What they pay for one more of an item with their stock of it at n: priced as if it were
-   *  already sold (n + 1), and below what they would then ask for it back. */
-  private offerAt(item: string, n: number): number | null {
-    const def = ITEMS[item];
-    if (!def || def.keep || def.value <= 0) return null;
-    const share = this.def.share ?? 0.4;
-    const named = this.def.buys?.find((b) => b.item === item);
-    const kinds = this.def.buysKinds ?? [];
-    let each: number;
-    if (named) each = named.each ?? Math.round(def.value * share);
-    else if (kinds.includes("any") || kinds.includes(itemKind(def))) each = Math.round(def.value * share);
-    else return null;
-    let pay = sellPrice(Math.max(1, each), this.opinion);
-    const ware = this.def.sells.find((w) => w.item === item);
-    if (ware) pay = Math.min(pay, this.priceOf(ware) - 1);
-    // Below what one costs in the biggest bundle, too.
-    if (ware && def.ammo && BUNDLES.length) {
-      const big = BUNDLES.reduce((a, b) => (b.share < a.share ? b : a));
-      pay = Math.min(pay, Math.ceil(this.bundleAt(ware, big.of, 0) / big.of) - 1);
-    }
-    const place = placeOf.get(this.def);
-    const least = place === undefined ? undefined : lowestAsk.get(place)?.get(item);
-    if (least !== undefined) pay = Math.min(pay, buyPrice(least, OPINION_MAX) - 1);
-    if (pay < 1) return null;
-    pay = Math.max(1, Math.round(pay * stockShare(n + 1)));
-    if (ware) pay = Math.min(pay, this.askAt(ware, n + 1) - 1);
-    return pay >= 1 ? pay : null;
-  }
-
   /** What buying n of a listing costs in all, one at a time (each puts up the next). */
   buyCost(l: Listing, n: number): number {
     if (l.back !== undefined) {
@@ -285,14 +156,14 @@ export class Shop {
     const w = this.def.sells.find((x) => x.item === l.item);
     if (!w) return 0;
     let total = 0;
-    for (let i = 0, k = this.stock(l.item); i < n; i++, k--) total += l.bundle ? this.bundleAt(w, l.bundle, k) : this.askAt(w, k);
+    for (let i = 0, k = this.market.stock(l.item); i < n; i++, k--) total += l.bundle ? this.market.bundleAt(w, l.bundle, k) : this.market.askAt(w, k);
     return total;
   }
 
   /** What selling n of an item fetches in all, one at a time (each brings down the next). */
   sellTotal(item: string, n: number): number {
     let total = 0;
-    for (let i = 0, k = this.stock(item); i < n; i++, k++) total += this.offerAt(item, k) ?? 0;
+    for (let i = 0, k = this.market.stock(item); i < n; i++, k++) total += this.market.offerAt(item, k) ?? 0;
     return total;
   }
 
@@ -328,7 +199,7 @@ export class Shop {
       const s = this.sold.find((x) => x.item === l.item);
       if (s) s.paid.length = Math.max(0, s.paid.length - got);
     } else this.talk.host.people.sway(this.talk.memory, this.def.likes ?? 1);
-    this.shift(l.item, -Math.ceil(got / size));
+    this.market.shift(l.item, -Math.ceil(got / size));
     this.status = { text: `Bought ${qtyName(l.item, got)} for ${coinText(paid)}`, good: true };
     this.done();
   }
@@ -338,22 +209,14 @@ export class Shop {
     n = Math.min(n, h.count(item));
     if (this.offer(item) === null || n <= 0) return;
     const paid: number[] = [];
-    for (let k = this.stock(item); paid.length < n; k++) paid.push(this.offerAt(item, k) ?? 0);
+    for (let k = this.market.stock(item); paid.length < n; k++) paid.push(this.market.offerAt(item, k) ?? 0);
     const total = paid.reduce((a, b) => a + b, 0);
-    let left = n;
-    for (let i = 0; i < h.bag.length && left > 0; i++) {
-      const s = h.bag[i];
-      if (s?.id !== item) continue;
-      const k = Math.min(left, s.qty);
-      s.qty -= k;
-      left -= k;
-      if (s.qty <= 0) h.bag[i] = null;
-    }
+    h.remove(item, n);
     h.coins += total;
     const s = this.sold.find((x) => x.item === item);
     if (s) s.paid.push(...paid);
     else this.sold.unshift({ item, paid });
-    this.shift(item, n);
+    this.market.shift(item, n);
     this.status = { text: `Sold ${qtyName(item, n)} for ${coinText(total)}`, good: true };
     this.done();
   }
@@ -396,7 +259,7 @@ type Pick = { side: "buy"; item: string; back: boolean; bundle?: number } | { si
 const picked = (ls: Listing[], p: { item: string; back: boolean; bundle?: number }) =>
   ls.find((x) => x.item === p.item && (x.back !== undefined) === p.back && x.bundle === p.bundle);
 
-const coinsHtml = (copper: number) => {
+export const coinsHtml = (copper: number) => {
   const c = splitCoins(copper);
   const parts: string[] = [];
   if (c.gold) parts.push(`${c.gold}<i class="coin gold"></i>`);
@@ -453,7 +316,9 @@ export class ShopWindow {
   }
 
   hide(): void {
+    const s = this.shop;
     this.shop = null;
+    s?.leave();
     this.root.style.display = "none";
   }
 
@@ -468,7 +333,7 @@ export class ShopWindow {
     this.root.style.height = `${Math.min(640, r.height - 32)}px`;
     this.root.classList.toggle("narrow", r.width < 760);
     const h = s.talk.host.hero;
-    const key = JSON.stringify([h.coins, h.bag, h.worn, s.opinion, s.sold, s.status, this.tab, this.pick, this.qty, r.width < 760]);
+    const key = JSON.stringify([h.coins, h.bag, h.worn, s.opinion, s.trading, s.sold, s.status, this.tab, this.pick, this.qty, r.width < 760]);
     if (key === this.shown) return;
     this.shown = key;
     // Rewriting the lists would scroll them back to the top: keep where they were.
@@ -482,8 +347,9 @@ export class ShopWindow {
   private html(s: Shop): string {
     const t = s.talk;
     const mood = opinionWord(s.opinion);
-    const off = Math.round(s.opinion / 4);
-    const shade = off > 0 ? `prices ${off}% off` : off < 0 ? `prices ${-off}% higher` : "full prices";
+    const off = Math.round(100 * priceShade(s.opinion, s.trading));
+    const shade = off > 0 ? `prices ${off}% your way` : off < 0 ? `prices ${-off}% against you` : "full prices";
+    const why = `You pay less and are paid more the better they like you, and the better you are at Trading: ${SKILLS.trading.effect(s.trading).toLowerCase()}`;
     const greet = s.greeting();
     // Only the kinds they deal in get a tab; with one kind or none, no tabs at all.
     const dealt = s.kinds();
@@ -530,7 +396,7 @@ export class ShopWindow {
     return `
       <header>
         <div class="who"><b>${esc(s.def.name)}</b><small>${esc(t.name)}${t.def.title ? `, ${esc(t.def.title)}` : ""}</small></div>
-        <div class="mood"><span style="color:${mood.color}">${mood.word}</span> <small>${shade}</small></div>
+        <div class="mood" title="${esc(why)}"><span style="color:${mood.color}">${mood.word}</span> <small>· Trading ${s.trading} · ${shade}</small></div>
         <div class="purse" title="Your purse">${coinsHtml(h.coins)}</div>
         <span class="x" data-close="1" title="Close (Esc)">✕</span>
       </header>

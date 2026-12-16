@@ -6,6 +6,7 @@ size = 7
 seed = 6114
 floor = "flagstones"
 walls = "prp_015"
+wall_paint = { frame = "whitewash" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,51 +15,88 @@ to = "ashford"
 place = "ash_ebba"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_207"
+at = [2.4, 3.6]
+paint = { cloth = "cloth_moss", cloth_alt = "cloth_rose" }
+
+[[place]]
+asset = "prp_192"
+at = [0.66, 3.6]
 yaw = 0
+
+[[place]]
+asset = "prp_183"
+at = [1.9, 2.5]
+yaw = 270
+paint = { wood = "wood_pine" }
 
 [[place]]
 id = "ebba_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+asset = "prp_195"
+at = [4.9, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_moss", cloth_alt = "cloth_rose" }
 
 [[place]]                       # the boy's
 id = "tobin_bed"
-asset = "prp_019"
-at = [1.15, 5.2]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
-
-[[place]]
-asset = "prp_025"
-at = [2.4, 1.6]
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [5, 0.3]
-yaw = 90
+asset = "prp_195"
+at = [0.5, 1.03]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_rose", cloth_alt = "cloth_moss" }
 
 [[place]]
 id = "chest"
-asset = "prp_020"
-at = [6.3, 0.45]
+asset = "prp_199"
+at = [3.4, 0.36]
 yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green" }
+
+[[place]]
+asset = "prp_017"
+at = [4.5, 3.8]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [5.3, 3.38]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [5.3, 4.22]
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_227"
+at = [6.52, 4.15]
+
+[[place]]
+asset = "prp_022"
+at = [0.3, 5.2]
+yaw = 0
+variant = 1
+paint = { wood = "wood_pine", metal = "earthenware" }
+
+[[place]]
+asset = "prp_224"
+at = [2.09, 6.6]
+variant = 2
+
+[[place]]
+asset = "prp_218"
+at = [6.61, 6.64]
+
+[[place]]
+asset = "prp_213"
+at = [3.8, 0]
+yaw = 270
+
+[[place]]
+asset = "prp_214"
+at = [5.7, 0]
+yaw = 270
+paint = { wood = "wood_pine", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -66,17 +104,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [4.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [5.3, 4.22]
+face = "nw"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.4, 1.6]
-face = "se"
+at = [1.9, 2.5]
+face = "sw"
 label = "by her fire"

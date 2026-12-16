@@ -1,30 +1,27 @@
 // The player's work: foraging, cutting wood, butchering and skinning, fishing; what has been
-// gathered and when it grows back. Game holds it as `trades`.
+// gathered and when it grows back. What each try gives is worked out in work.ts, which the
+// company's people share. Game holds it as `trades`.
 
 import { CORPSE_SECS, Character } from "./character";
 import { PIXELS_PER_METER, facingVector, worldToScreen, type Vec2 } from "./iso";
 import { treeHitAt } from "./landscape";
 import { type Prop, setState, yawOffset } from "./props";
 import { Region } from "./world";
-import { CHOP_TIME, DRESS_TIME, FISH_EMPTY, FISH_FORGET, FISH_PRESSURE, FISH_REACH, FISH_STOCK, FISH_WAIT, type FishingSpot, HAUNT_TEXT, LATE_LAND, strikeWindow, ITEMS, type SkillId, TREE_LOADS, bigChance, biteScale, castReach, fishLand, hideChance, meatShare, pickFish, primeChance, timberChance, workScale, yewChance } from "./rpg";
+import { type FishingSpot, HAUNT_WORD, LATE_LAND, strikeWindow, ITEMS, type SkillId, TREE_LOADS, castReach, fishLand, pickFish } from "./rpg";
 import { WOOD } from "./data/plants";
-import { FORAGE_TIME, type PlantDef, SMALL_REGROW, firstLevel, forageDouble, forageSpoil, partXp, pickPart, plantLoads, plantRegrow } from "./forage";
+import { type PlantDef, firstLevel, plantLoads } from "./forage";
+import { CHOP_REACH, FISH_DEPTH, FORAGE_REACH, type Haul, biteSecs, butcher, chopSecs, cutWood, dressSecs, gather, gatherSecs, landFish, regrowHours, skin } from "./work";
 import { PLANTS } from "./data/plants";
-import { DAY_SECONDS, hourOf } from "./daytime";
+import { hourOf } from "./daytime";
 import { type Fish, type Game, PICKED, SMOKE_UP } from "./game";
 
 /** How far round a fallen log's ground a click still picks it, metres (Trades.onLog). */
 const LOG_PICK = 0.5;
-/** How deep water must be to fish in (how far out a line goes is castReach in rpg.ts, by
- *  Fishing level); how close the player comes to a tree or a carcass to work it. */
-const FISH_DEPTH = 0.3;
-/** A cast's haunts, in a word each, for the label over the player while fishing. */
-const SPOT_WORD: Record<keyof typeof HAUNT_TEXT, string> = { deep: "deep", fast: "fast water", slack: "slack water", cover: "shade", meeting: "where waters meet", out: "well out" };
 /** How fast a fish taking the bait draws the float along the water, m/s. */
 const FLOAT_DRIFT = 0.9;
-const CHOP_REACH = 1.4;
 /** Where the rod's tip is in the explorer's fish state: metres ahead of the feet and up. */
 const ROD_TIP: [ahead: number, up: number] = [1.15, 2.0];
+/** How close the player comes to a carcass to work it, metres (a plant or a tree: work.ts). */
 const DRESS_REACH = 1.0;
 /** A fish's shadow coming to the float: from how far (metres), how near its mouth hangs, and its
  *  opacity. Its kind's `ways` (rpg.ts) give its size, shape and how quickly it swims in. */
@@ -32,10 +29,8 @@ const FISH_SHADOW = { far: 2.6, near: 0.2, alpha: 0.2 };
 /** Seconds to take what a body gives by hand (a leech's bait: its def's `remains`). */
 const REMAINS_TIME = 1.2;
 const PULL_TIME = 0.8;
-/** How close the player comes to a plant to gather from it, metres (past a shrub's or tree's
- *  collision radius); and how far round a small plant's middle a click still takes it, in
- *  sprite pixels at zoom 1 (they are tiny). */
-const FORAGE_REACH = 1.1;
+/** How far round a small plant's middle a click still takes it, in sprite pixels at zoom 1 (they
+ *  are tiny). */
 const PLANT_PICK = 7;
 /** How far past its map's edge (metres) a small plant can still be under the pointer. */
 const PLANT_REGION_PAD = 4;
@@ -77,19 +72,9 @@ interface Cast {
 type Work = ({ kind: "fish"; spot: Vec2; cast?: Cast; at?: FishingSpot } | { kind: "chop"; prop: Prop } | { kind: "dress"; body: Character; skill: "butchery" | "skinning" }
   | { kind: "remains"; body: Character }
   | { kind: "arrows"; body: Character }
+  | { kind: "strip"; body: Character }
   | { kind: "forage"; prop: Prop; plant: PlantDef; small: boolean })
   & { t: number; need: number; swing: number };
-/** Water being fished: within FISH_REACH of (x, y), it held `stock` fish and `caught` have been
- *  taken, the last at game hour `last`; emptied, it is fished out until game hour `empty`. */
-interface FishGround {
-  x: number;
-  y: number;
-  stock: number;
-  caught: number;
-  last: number;
-  empty?: number;
-}
-
 export class Trades {
   constructor(private readonly g: Game) {}
 
@@ -109,11 +94,6 @@ export class Trades {
   plantLoads = new Map<Prop, number>();
   /** Carcasses: the trades already worked on each, and how long it has lain. */
   carcasses = new Map<Character, { done: SkillId[]; age: number }>();
-  /** Where fish have been caught lately, per map (game clock hours): a spot fished hard goes
-   *  quiet until it rests (FISH_PRESSURE). Not saved. */
-  private catches = new Map<string, { x: number; y: number; at: number }[]>();
-  /** Fishing grounds fished lately, per map (FishGround). Not saved. */
-  private grounds = new Map<string, FishGround[]>();
   /** A region's foragable props by index (see forageCache). */
   forageOf(region: Region): { plants: Map<number, Prop>; bushes: Map<number, Prop> } {
     let f = this.forageCache.get(region);
@@ -140,6 +120,8 @@ export class Trades {
     if (this.g.player.mount) return null;
     const fresh = { t: 0, need: 0, swing: 0 };
     const body = this.pickCarcass(cssX, cssY);
+    // One of the party who died: their gear is the player's, and is taken off the body.
+    if (body && this.g.fallenMember(body)) return { kind: "strip", body, ...fresh };
     // The player's arrows in a body are pulled out first (then it is worked, if it can be).
     if (body && this.g.stuck.has(body)) return { kind: "arrows", body, ...fresh };
     if (body && body.def.remains) return this.g.picked.has(body) ? null : { kind: "remains", body, ...fresh };
@@ -153,7 +135,7 @@ export class Trades {
     // axe left in the bag.
     const tree = this.pickTree(cssX, cssY);
     const plant = this.pickPlant(cssX, cssY);
-    if (h.weapon === "axe" && h.knows("woodcutting")) {
+    if (h.weapon === "axe" && this.level("woodcutting") > 0) {
       const wood = tree ?? (plant && WOOD[plant.asset.meta.name] ? plant : null);
       if (wood) return (this.treeLoads.get(wood) ?? TREE_LOADS) <= 0 ? "Cut out for now" : { kind: "chop", prop: wood, ...fresh };
     }
@@ -161,7 +143,7 @@ export class Trades {
     if (prop) {
       const def = PLANTS[prop.asset.meta.name];
       if (def) return this.forageJob(prop, def);
-      if (!WOOD[prop.asset.meta.name] || !h.knows("woodcutting")) return null;
+      if (!WOOD[prop.asset.meta.name] || this.level("woodcutting") < 1) return null;
       return h.hasTool("axe") ? "Take the axe in your hand to cut wood" : "You need an axe";
     }
     const w = this.g.mouseToWorld(cssX, cssY);
@@ -184,7 +166,7 @@ export class Trades {
     let best: Character | null = null;
     for (const n of this.g.npcs) {
       const c = n.c;
-      if (c.alive || !(c.def.carcass || (c.def.remains && !this.g.picked.has(c)) || this.g.stuck.has(c)) || c.opacity < 0.5) continue;
+      if (c.alive || !(c.def.carcass || (c.def.remains && !this.g.picked.has(c)) || this.g.stuck.has(c) || this.g.fallenMember(c)) || c.opacity < 0.5) continue;
       // A body lies flat: its box is wide and low around the feet.
       const p = this.g.toCanvas(c.pos.x, c.pos.y, cam);
       const hw = Math.max(c.def.pickBox[0], c.def.pickBox[1] * 0.6) * s;
@@ -198,7 +180,7 @@ export class Trades {
   private forageJob(prop: Prop, plant: PlantDef): Work | string {
     const small = !!prop.asset.meta.decor;
     if (this.regrowing(prop)) return "Picked over for now";
-    if (this.g.hero.skill("foraging") < firstLevel(plant)) return "You don't know what to take from it";
+    if (this.level("foraging") < firstLevel(plant)) return "You don't know what to take from it";
     const stand = this.g.world.nearestClear(prop.pos, this.g.player.radius);
     if (Math.hypot(stand.x - prop.pos.x, stand.y - prop.pos.y) > FORAGE_REACH + (prop.asset.meta.collision_radius ?? 0)) return "Out of reach";
     return { kind: "forage", prop, plant, small, t: 0, need: 0, swing: 0 };
@@ -229,14 +211,28 @@ export class Trades {
     this.g.terrain.refresh(prop, before);
   }
 
+  /** A plant someone else has gathered (one of the company's) goes from the ground, or stands
+   *  picked over, if its map is placed. */
+  gone(map: string, index: number): void {
+    const region = this.g.regionById(map);
+    if (!region) return;
+    const { plants, bushes } = this.forageOf(region);
+    const prop = plants.get(index);
+    if (prop) this.g.terrain.refresh(prop);
+    const bush = bushes.get(index);
+    if (bush) this.showPicked(bush, true);
+  }
+
   /** Plants on the placed maps that have grown back come back into the ground. */
   regrow(): void {
+    const clock = this.g.ledger.settled(this.g.people.clock);
+    this.g.people.fished.tidy(clock);
     for (const region of this.g.world.regions) {
       const picked = this.g.people.foraged[region.id];
       if (!picked) continue;
       const { plants, bushes } = this.forageOf(region);
       for (const [k, until] of Object.entries(picked)) {
-        if (until > this.g.people.clock) continue;
+        if (until > clock) continue;
         delete picked[+k];
         const prop = plants.get(+k);
         if (prop) this.g.terrain.refresh(prop);
@@ -319,9 +315,19 @@ export class Trades {
     const k = c.def.carcass;
     const done = this.carcasses.get(c)?.done ?? [];
     const out: ("butchery" | "skinning")[] = [];
-    if (k?.meat && this.g.hero.knows("butchery") && !done.includes("butchery")) out.push("butchery");
-    if (k?.hide && this.g.hero.knows("skinning") && !done.includes("skinning")) out.push("skinning");
+    if (k?.meat && this.level("butchery") > 0 && !done.includes("butchery")) out.push("butchery");
+    if (k?.hide && this.level("skinning") > 0 && !done.includes("skinning")) out.push("skinning");
     return out;
+  }
+
+  /** Is a plant gathered from on one's knees? */
+  isLow(p: Prop): boolean {
+    return p.variant.h < LOW_PLANT;
+  }
+
+  /** A carcass is somebody else's: there is nothing left on it for the player. */
+  taken(c: Character): void {
+    this.carcasses.set(c, { done: ["butchery", "skinning"], age: 0 });
   }
 
   /** Carcasses the player could still work lie on (up to CARCASS_KEEP seconds) instead of
@@ -347,7 +353,7 @@ export class Trades {
   /** A body fallen on a doorstep would be under the door's click (which goes through the
    *  door, not to the body): it is moved out from the door, along its outward line, until it
    *  lies CARCASS_DOOR_CLEAR from the door point. */
-  private clearOfDoors(c: Character): void {
+  clearOfDoors(c: Character): void {
     for (const r of this.g.world.regions) {
       for (const d of r.doors) {
         const dx = c.pos.x - d.x;
@@ -365,6 +371,20 @@ export class Trades {
         return;
       }
     }
+  }
+
+  /** The skill a trade is worked at: the player's own, or that of a member of the party by them
+   *  who is better at it and lends a hand (even at a trade the player was never taught). The
+   *  tool is the player's. Fishing is the player's alone. */
+  private level(skill: SkillId): number {
+    return this.g.helper(skill)?.kit!.skill(skill) ?? this.g.hero.skill(skill);
+  }
+
+  /** Practice at a trade, for the player and for whoever lent a hand. */
+  learn(skill: SkillId, amount: number): void {
+    const helper = this.g.helper(skill);
+    this.g.practise(skill, amount);
+    if (helper) this.g.memberPractise(helper, skill, amount);
   }
 
   /** Where the player walks to do a job. */
@@ -385,7 +405,7 @@ export class Trades {
 
   /** Where a job is worked: the water, the tree or plant, the carcass. */
   private workAt(job: Work): Vec2 {
-    return job.kind === "fish" ? job.spot : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" ? job.body.pos : job.prop.pos;
+    return job.kind === "fish" ? job.spot : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || job.kind === "strip" ? job.body.pos : job.prop.pos;
   }
 
   /** Starts a job. `again` for a line cast again by itself (after a catch or a lost fish),
@@ -405,19 +425,18 @@ export class Trades {
       if (w) this.g.people.journal.fished(w.name, w.kind, this.g.placeOf(job.spot));
       job.at = this.fishingSpot(job.spot) ?? undefined;
       if (job.at && !again) this.saySpot(job.at);
-      const [lo, hi] = FISH_WAIT;
-      job.need = (lo + this.g.rng() * (hi - lo)) * workScale(h.skill("fishing"), 0.02, 0.35) * (job.at ? biteScale(job.at) : 1);
+      job.need = biteSecs(h.skill("fishing"), job.at ?? null, this.g.rng);
       job.cast = { phase: "wait", t: 0, until: job.need, bounces: [], takes: true, how: "sink", dir: { x: 1, y: 0 }, from: this.fishFrom(job.spot), fish: this.comingFish(job.spot) };
       // Fished out: the line can go in, but nothing comes to it (until the fish are back).
       if (this.fishLeft(job.spot) < 0.5) {
         job.cast.until = Infinity;
         if (!again) this.g.note({ text: "Fished out here: nothing will bite", color: "#c9b994" });
       }
-    } else if (job.kind === "chop") job.need = CHOP_TIME * workScale(h.skill("woodcutting"), 0.02, 0.35);
-    else if (job.kind === "forage") job.need = FORAGE_TIME[job.small ? "small" : "large"] * workScale(h.skill("foraging"), 0.02, 0.4);
-    else if (job.kind === "remains") job.need = REMAINS_TIME;
+    } else if (job.kind === "chop") job.need = chopSecs(this.level("woodcutting"));
+    else if (job.kind === "forage") job.need = gatherSecs(job.small, this.level("foraging"));
+    else if (job.kind === "remains" || job.kind === "strip") job.need = REMAINS_TIME;
     else if (job.kind === "arrows") job.need = PULL_TIME;
-    else job.need = DRESS_TIME * workScale(h.skill(job.skill), 0.025, 0.3);
+    else job.need = dressSecs(job.skill, this.level(job.skill));
     job.t = 0;
     job.swing = 0;
     this.work = job;
@@ -437,8 +456,8 @@ export class Trades {
     // Fishing stands with the rod out; butchering and skinning kneel to the carcass (once the
     // weapon is away, as these start from standing).
     // Gathering from anything low (a flower, a bush, a log) kneels too; from a tree, stands.
-    const low = job.kind === "forage" && job.prop.variant.h < LOW_PLANT;
-    const pose = job.kind === "fish" ? "fish" : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || low ? "kneel" : null;
+    const low = job.kind === "forage" && this.isLow(job.prop);
+    const pose = job.kind === "fish" ? "fish" : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || job.kind === "strip" || low ? "kneel" : null;
     if (pose && p.anim.state !== pose && p.anim.accepts(pose)) p.anim.send(pose);
     if (job.kind === "chop") {
       if (!this.g.regionOfProp(job.prop).standing.includes(job.prop)) return this.stopWork();
@@ -448,7 +467,7 @@ export class Trades {
         job.swing = 1.2;
       }
     }
-    if ((job.kind === "dress" || job.kind === "remains" || job.kind === "arrows") && !this.g.characters.includes(job.body)) return this.stopWork();
+    if ((job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || job.kind === "strip") && !this.g.characters.includes(job.body)) return this.stopWork();
     if (job.kind === "forage" && this.regrowing(job.prop)) return this.stopWork();
     if (job.kind === "fish") return this.updateCast(job, dt);
     if (job.t < job.need) return;
@@ -481,6 +500,10 @@ export class Trades {
       if (!this.g.stuck.has(job.body) && skill && this.g.hero.hasTool("knife")) this.startWork({ kind: "dress", body: job.body, skill, t: 0, need: 0, swing: 0 });
       else if (!this.g.stuck.has(job.body) && job.body.def.remains && !this.g.picked.has(job.body)) this.startWork({ kind: "remains", body: job.body, t: 0, need: 0, swing: 0 });
       else this.stopWork();
+    } else if (job.kind === "strip") {
+      const id = this.g.fallenMember(job.body);
+      if (id) this.g.party.strip(id);
+      this.stopWork();
     } else if (job.kind === "remains") {
       const r = job.body.def.remains!;
       if (this.g.take(r.item, r.qty ?? 1, `Gathered: ${job.body.def.name}`)) {
@@ -653,14 +676,10 @@ export class Trades {
     const waters = water?.kind ?? "lake";
     const at = this.spotOrPlain(spot);
     const fish = job.cast!.fish;
-    const big = this.g.rng() < bigChance(level, at);
-    const id = big ? `prime_${fish.id}` : fish.id;
-    this.g.practise("fishing", big ? fish.xp * 2 : fish.xp);
+    const { id, big, xp } = landFish(fish, level, at, this.g.rng);
+    this.g.practise("fishing", xp);
     this.g.people.journal.caught(fish.id, water?.name ?? "the water", waters, this.g.placeOf(spot), id);
-    let list = this.catches.get(this.g.region.data.id);
-    if (!list) this.catches.set(this.g.region.data.id, (list = []));
-    list.push({ x: spot.x, y: spot.y, at: this.g.people.clock });
-    if (list.length > 300) list.shift();
+    this.g.people.fished.caught(spot, this.g.people.clock);
     if (big) this.g.note({ text: "A big one!", color: "#9fc8d8" });
     const more = this.spendFish(spot);
     return this.g.take(id) && more;
@@ -670,7 +689,7 @@ export class Trades {
    *  struck at too soon and fled): it counts against the ground's stock. False when that was
    *  the last of them, and fishing there should stop. */
   private spendFish(spot: Vec2): boolean {
-    const left = this.countCatch(spot);
+    const left = this.g.people.fished.spend(spot, this.g.people.clock, this.g.rng);
     if (left < 0.5) this.g.note({ text: "That was the last of them here", color: "#c9b994" });
     else if (left < 1.5) this.g.note({ text: "Few fish left here", color: "#c9b994" });
     return left >= 0.5;
@@ -687,57 +706,17 @@ export class Trades {
     return pickFish(this.g.hero.skill("fishing"), this.g.rng(), this.spotOrPlain(p), hourOf(this.g.people.clock));
   }
 
-  /** The fishing ground a point is in (within FISH_REACH of its middle), if fish have been
-   *  caught there lately; grounds that have filled up again are forgotten. */
-  private groundAt(p: Vec2): FishGround | null {
-    const clock = this.g.people.clock;
-    const list = (this.grounds.get(this.g.region.data.id) ?? []).filter((g) => (g.empty ? g.empty > clock : clock - g.last < FISH_FORGET));
-    this.grounds.set(this.g.region.data.id, list);
-    let best: FishGround | null = null;
-    for (const g of list) {
-      const d = Math.hypot(g.x - p.x, g.y - p.y);
-      if (d <= FISH_REACH && (!best || d < Math.hypot(best.x - p.x, best.y - p.y))) best = g;
-    }
-    return best;
-  }
-
-  /** How many fish are left where a point is: none in a fished-out ground (until it fills up
-   *  again, FISH_EMPTY seconds on), its stock less those caught in one being fished, and a full
-   *  stock in water not fished lately. */
+  /** How many fish are left where a point is (fished.ts). */
   private fishLeft(p: Vec2): number {
-    const g = this.groundAt(p);
-    if (!g) return FISH_STOCK[1];
-    return g.empty ? 0 : g.stock - g.caught;
-  }
-
-  /** Counts a catch in its ground (a new one, with a stock of its own, if the water there has
-   *  not been fished lately), and empties the ground at its last fish. Returns how many are left. */
-  private countCatch(p: Vec2): number {
-    let g = this.groundAt(p);
-    if (!g) {
-      const [lo, hi] = FISH_STOCK;
-      g = { x: p.x, y: p.y, stock: lo + Math.floor(this.g.rng() * (hi - lo + 1)), caught: 0, last: 0 };
-      this.grounds.get(this.g.region.data.id)!.push(g);
-    }
-    g.caught++;
-    g.last = this.g.people.clock;
-    const left = g.stock - g.caught;
-    if (left <= 0) g.empty = this.g.people.clock + (24 * FISH_EMPTY) / DAY_SECONDS;
-    return left;
+    return this.g.people.fished.left(p, this.g.people.clock);
   }
 
   /** What a cast at a point lies in, with how hard it has been fished lately. */
   private fishingSpot(p: Vec2): FishingSpot | null {
     const spot = this.g.world.fishingSpot(p.x, p.y);
     if (!spot) return null;
-    const { catch: each, reach, rest } = FISH_PRESSURE;
-    let pressure = 0;
-    for (const c of this.catches.get(this.g.region.data.id) ?? []) {
-      if (Math.hypot(c.x - p.x, c.y - p.y) > reach) continue;
-      pressure += each * Math.exp(-Math.max(0, this.g.people.clock - c.at) / rest);
-    }
     spot.depth = this.g.waterDepth(p);
-    spot.pressure = Math.min(1, pressure);
+    spot.pressure = this.g.people.fished.pressure(p, this.g.people.clock);
     return spot;
   }
 
@@ -761,28 +740,27 @@ export class Trades {
    * after its loads. True when there is more to gather from it now.
    */
   private gather(job: Work & { kind: "forage" }): boolean {
-    const level = this.g.hero.skill("foraging");
+    const level = this.level("foraging");
     const { prop, plant } = job;
     const name = prop.asset.meta.name;
-    const part = pickPart(plant, level, hourOf(this.g.people.clock), this.g.rng());
-    if (!part) {
+    const got = gather(plant, level, hourOf(this.g.people.clock), this.g.rng);
+    if (!got) {
       this.g.note({ text: "Nothing worth taking at this hour", color: "#c9b994" });
       return false;
     }
     let room = true;
-    if (this.g.rng() < forageSpoil(level)) {
+    if (!got.goods.length) {
       this.g.note({ text: job.small ? "Crushed it in the picking" : "Spoiled in the picking", color: "#c9b994" });
-      this.g.practise("foraging", 1);
     } else {
-      const had = this.g.hero.count(part.item);
-      room = this.g.take(part.item, this.g.rng() < forageDouble(level) ? 2 : 1, `Foraging: ${name}`);
+      const [[id, n]] = got.goods;
+      const had = this.g.hero.count(id);
+      room = this.g.take(id, n, `Foraging: ${name}`);
       // Nothing would go in the bag: the plant is left as it was.
-      if (this.g.hero.count(part.item) === had) return false;
-      this.g.practise("foraging", partXp(part, ITEMS[part.item].value));
+      if (this.g.hero.count(id) === had) return false;
     }
+    this.learn("foraging", got.xp);
     if (job.small) {
-      const [lo, hi] = SMALL_REGROW;
-      this.pickedOver(prop, lo + this.g.rng() * (hi - lo));
+      this.pickedOver(prop, regrowHours(plant, true, this.g.rng));
       return false;
     }
     const left = (this.plantLoads.get(prop) ?? plantLoads(plant)) - 1;
@@ -791,57 +769,71 @@ export class Trades {
       return room;
     }
     this.plantLoads.delete(prop);
-    this.pickedOver(prop, plantRegrow(plant));
+    this.pickedOver(prop, regrowHours(plant, false, this.g.rng));
     this.g.note({ text: "Picked over for now", color: "#c9b994" });
     return false;
   }
 
-  /** A load of wood from a tree: firewood, and with skill timber or (from a yew) a stave. */
+  /** Takes in what a try at a trade gave; false when the bag would not hold it all. */
+  private takeHaul(haul: Haul, from: string): boolean {
+    return haul.goods.every(([id, n]) => this.g.take(id, n, from));
+  }
+
+  /** A load of wood from a tree. */
   private cutWood(prop: Prop): boolean {
-    const level = this.g.hero.skill("woodcutting");
-    const wood = WOOD[prop.asset.meta.name];
-    let xp = 4;
-    const from = `Woodcutting: ${prop.asset.meta.name}`;
-    let ok = this.g.take("firewood", this.g.rng() < Math.min(0.5, 0.02 * level) ? 2 : 1, from);
-    if (ok && wood.timber && this.g.rng() < timberChance(level)) {
-      xp += 3;
-      ok = this.g.take("sound_timber", 1, from);
-    }
-    if (ok && wood.yew && this.g.rng() < yewChance(level)) {
-      xp += 8;
-      ok = this.g.take("yew_stave", 1, from);
-    }
-    this.g.practise("woodcutting", xp);
+    const name = prop.asset.meta.name;
+    const haul = cutWood(name, this.level("woodcutting"), this.g.rng);
+    const ok = this.takeHaul(haul, `Woodcutting: ${name}`);
+    this.learn("woodcutting", haul.xp);
     return ok;
   }
 
-  /** Meat from a carcass: a share of it by skill, some of it prime with practice. */
+  /** Meat from a carcass. */
   private butcher(c: Character): boolean {
-    const [id, qty] = c.def.carcass!.meat!;
-    const level = this.g.hero.skill("butchery");
-    const n = Math.floor(qty * meatShare(level) + this.g.rng());
-    this.g.practise("butchery", 3 + 2 * qty);
-    if (!n) {
-      this.g.note({ text: "Spoiled in the cutting", color: "#c9b994" });
-      return true;
-    }
-    let prime = 0;
-    for (let i = 0; i < n; i++) if (this.g.rng() < primeChance(level)) prime++;
-    const from = `Butchery: ${c.def.name}`;
-    return (n - prime === 0 || this.g.take(id, n - prime, from)) && (prime === 0 || this.g.take(`prime_${id}`, prime, from));
+    const haul = butcher(c.def.carcass!.meat!, this.level("butchery"), this.g.rng);
+    this.learn("butchery", haul.xp);
+    if (!haul.goods.length) this.g.note({ text: "Spoiled in the cutting", color: "#c9b994" });
+    return this.takeHaul(haul, `Butchery: ${c.def.name}`);
   }
 
-  /** A carcass's hide: taken off whole, or ruined, by skill; fine with practice. */
+  /** A carcass's hide. */
   private skin(c: Character): boolean {
-    const id = c.def.carcass!.hide!;
-    const level = this.g.hero.skill("skinning");
-    if (this.g.rng() >= hideChance(level)) {
-      this.g.note({ text: "The hide is ruined", color: "#c9b994" });
-      this.g.practise("skinning", 1);
-      return true;
-    }
-    this.g.practise("skinning", 4 + Math.round(ITEMS[id].value / 4));
-    return this.g.take(this.g.rng() < primeChance(level) ? `prime_${id}` : id, 1, `Skinning: ${c.def.name}`);
+    const haul = skin(c.def.carcass!.hide!, this.level("skinning"), this.g.rng);
+    if (!haul.goods.length) this.g.note({ text: "The hide is ruined", color: "#c9b994" });
+    this.learn("skinning", haul.xp);
+    return this.takeHaul(haul, `Skinning: ${c.def.name}`);
+  }
+
+  /** A line out to its float, from the rod's tip in the fish pose (along the facing the sprite shows), or from
+   *  the hand while it is still being raised. `f`: the float, on the canvas. */
+  private drawCord(p: Character, f: Vec2, bob: number, cam: Vec2): void {
+    const { ctx, scale: s } = this.g;
+    const ahead = facingVector(p.anim.facing);
+    const [reach, up] = p.anim.state === "fish" ? ROD_TIP : [0.3, 1.1];
+    const t0 = this.g.toCanvas(p.pos.x + ahead.x * reach, p.pos.y + ahead.y * reach, cam);
+    const tip = { x: t0.x, y: t0.y - up * PIXELS_PER_METER * SMOKE_UP * s };
+    ctx.strokeStyle = "rgba(240, 235, 215, 0.7)";
+    ctx.lineWidth = Math.max(1, 0.6 * s);
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    ctx.quadraticCurveTo((tip.x + f.x) / 2, Math.max(tip.y, f.y) + 6 * s, f.x, f.y + bob);
+    ctx.stroke();
+  }
+
+  /** Somebody else's line in the water (one of the company's: company/live.ts), its float rocking. */
+  drawLine(c: Character, at: Vec2, cam: Vec2): void {
+    const { ctx, scale: s } = this.g;
+    const f = this.g.toCanvas(at.x, at.y, cam);
+    const bob = Math.sin(this.g.time * 3 + at.x) * s;
+    this.drawCord(c, f, bob, cam);
+    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+    ctx.beginPath();
+    ctx.ellipse(f.x, f.y, 4 * s, 2 * s, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#d8463a";
+    ctx.beginPath();
+    ctx.arc(f.x, f.y + bob - 1.5 * s, 1.8 * s, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   /** The work under way: a progress bar over the player, and a line out to the float. */
@@ -897,19 +889,7 @@ export class Trades {
           ctx.fill();
         }
       }
-      // From the rod's tip in the fish pose (along the facing the sprite shows), or from the
-      // hand while it is still being raised.
-      const ahead = facingVector(p.anim.facing);
-      const posed = p.anim.state === "fish";
-      const [reach, up] = posed ? ROD_TIP : [0.3, 1.1];
-      const t0 = this.g.toCanvas(p.pos.x + ahead.x * reach, p.pos.y + ahead.y * reach, cam);
-      const tip = { x: t0.x, y: t0.y - up * PIXELS_PER_METER * SMOKE_UP * s };
-      ctx.strokeStyle = "rgba(240, 235, 215, 0.7)";
-      ctx.lineWidth = Math.max(1, 0.6 * s);
-      ctx.beginPath();
-      ctx.moveTo(tip.x, tip.y);
-      ctx.quadraticCurveTo((tip.x + f.x) / 2, Math.max(tip.y, f.y) + 6 * s, f.x, f.y + bob);
-      ctx.stroke();
+      this.drawCord(p, f, bob, cam);
       // Rings on the water: faint while it waits, a ripple with each bounce, rings spreading
       // where it went under, a wake behind it drawn away.
       const ripple = (x: number, y: number, r: number, a: number) => {
@@ -945,8 +925,12 @@ export class Trades {
         ctx.globalAlpha = 1;
       }
     }
-    const label = job.kind === "fish" ? (job.at?.haunts.length ? `Fishing · ${job.at.haunts.filter((x) => x !== "slack" || job.at!.haunts.length === 1).map((x) => SPOT_WORD[x]).join(", ")}` : "Fishing") : job.kind === "chop" ? "Cutting wood" : job.kind === "forage" ? "Gathering"
-      : job.kind === "remains" ? "Taking" : job.kind === "arrows" ? "Pulling arrows" : job.skill === "butchery" ? "Butchering" : "Skinning";
+    const doing = job.kind === "fish" ? (job.at?.haunts.length ? `Fishing · ${job.at.haunts.filter((x) => x !== "slack" || job.at!.haunts.length === 1).map((x) => HAUNT_WORD[x]).join(", ")}` : "Fishing") : job.kind === "chop" ? "Cutting wood" : job.kind === "forage" ? "Gathering"
+      : job.kind === "remains" ? "Taking" : job.kind === "arrows" ? "Pulling arrows" : job.kind === "strip" ? "Taking their gear" : job.skill === "butchery" ? "Butchering" : "Skinning";
+    // Whose skill it is, when one of the party lends a hand.
+    const trade = job.kind === "dress" ? job.skill : job.kind === "chop" ? "woodcutting" : job.kind === "forage" ? "foraging" : null;
+    const hand = trade && this.g.helper(trade)?.who?.def.name;
+    const label = hand ? `${doing}, with ${hand}` : doing;
     const w = 52 * d;
     const h = 5 * d;
     const x = Math.round(at.x - w / 2);

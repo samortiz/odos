@@ -3,8 +3,9 @@ interior = true
 name = "Tostig's Shack"
 size = 6
 seed = 6722
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_pale"
+walls = "prp_237"
+wall_paint = { wood = "wood_limed", wood_alt = "wood_limed" }
 start = [4.6, 3]
 
 [[door]]
@@ -13,29 +14,43 @@ to = "aldermouth"
 place = "ald_tostig"
 
 [[place]]
-asset = "prp_021"
-at = [1.6, 0.85]
-yaw = 270
+asset = "prp_191"
+at = [0.61, 4]
+yaw = 0
+paint = { wood = "wood_limed" }
 
 [[place]]
 id = "tostig_bed"
-asset = "prp_019"
-at = [3.9, 1.15]
+asset = "prp_195"
+at = [5, 1.03]
 yaw = 270
+paint = { wood = "wood_limed", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
-asset = "prp_017"
-at = [2.4, 4]
-yaw = 90
+asset = "prp_176"
+at = [3.2, 4.5]
+variant = 1
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[place]]
-asset = "prp_018"
-at = [3.3, 4]
-yaw = 90
+asset = "prp_186"
+at = [3.2, 3.57]
 
-[[place]]                       # nets to mend
-asset = "prp_024"
-at = [0.7, 5]
+[[place]]
+asset = "prp_229"
+at = [2, 0.31]
+yaw = 270
+paint = { wood = "wood_limed" }
+
+[[place]]
+asset = "prp_229"
+at = [0.31, 1]
+yaw = 0
+paint = { wood = "wood_limed" }
+
+[[place]]
+asset = "prp_023"
+at = [0.4, 5.53]
 
 [[view]]
 name = "room"
@@ -43,11 +58,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [4.4, 3.6]
+at = [2.5, 1.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.3, 3.6]
-face = "nw"
+at = [3.2, 3.57]
+face = "sw"
 label = "at the table"

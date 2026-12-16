@@ -1,5 +1,6 @@
 // Hugh, the salter (int_gull_hugh): salts and smokes the catch at his racks below the square, so
-// Gullhaven's fish keep for the inland markets. Sells to Gytha in Ashford.
+// Gullhaven's fish keep for the inland markets. Sells to Gytha in Ashford. Sells
+// the net loft by his shack, too, if asked.
 
 import type { PersonDef } from "../../talk";
 
@@ -22,7 +23,15 @@ export const hugh: PersonDef = {
     nodes: {
       cold: { say: "..." },
       first: { say: "Hugh. Salter. I salt it and smoke it so it'll keep as far as Ashford. Gytha up there sells my eels as her own. Don't tell her I know.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: [{ if: { at: "racks" }, text: "Smoke in your eyes? It does that." }, "What?"], options: [{ text: "How do you smoke fish?", goto: "smoke" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { at: "racks" }, text: "Smoke in your eyes? It does that." }, "What?"], options: [{ text: "How do you smoke fish?", goto: "smoke" }, { text: "Does anyone use the net loft?", if: { owns: ["gull_loft", false] }, goto: "loft" }, { text: "Farewell." }] },
+      loft: {
+        say: "No. It's mine. Was my brother's. Three boats' nets he kept in it, and the lads who mended them. Then two boats, then one. Has {sleeps:gull_loft} cots, a bed, a desk he never wrote at. Smells of tar. I'd take {price:gull_loft}.",
+        options: [{ text: "I'll buy it.", do: { building: "gull_loft", opinion: 8 }, goto: "loft_sold" }, { text: "Not today.", goto: "hub" }],
+      },
+      loft_sold: {
+        say: "Right. Key's on the nail, under the eaves. He'd have liked it used.",
+        options: [{ text: "It will be.", do: { opinion: 3 }, goto: "hub" }, { text: "Farewell." }],
+      },
       smoke: { say: "Split it, salt it a night, hang it over oak smoke two days. Oak's the thing; you can't get it on the coast, so I burn what I'm brought. Firewood's always welcome here.", do: { tastes: { love: ["firewood"] } }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

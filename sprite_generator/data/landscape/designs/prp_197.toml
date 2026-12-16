@@ -1,0 +1,17 @@
+# Panelled Bed: a boarded bed with a tall panelled head, painted panels along its sides and a hemmed quilt.
+generator = "furnishing"
+furniture = "bed"
+collision_box = [2.1, 1.12]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+cloth = "cloth_madder"
+cloth_alt = "cloth_weld"
+linen = "linen"
+
+[options]
+kind = "panel_bed"
+
+[params]

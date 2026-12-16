@@ -1,0 +1,158 @@
+# The old weighhouse on the lane south of Millbrook's square (place mill_weighhouse): one of the buildings the
+# player can buy (BUILDINGS in src/data/company.ts), locked until then. The hundred's corn and wool was weighed
+# over the long counter until Ashford took the weighing; its clerk and porters slept where they worked.
+interior = true
+name = "The Old Weighhouse"
+size = 8
+seed = 9102
+floor = "flagstones"
+walls = "prp_015"
+start = [6.6, 4.4]
+
+[[door]]
+at = [8, 4.4]
+to = "vale_03"
+place = "mill_weighhouse"
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 0.75]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [1.03, 6.2]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [1.03, 7.35]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "linen" }
+
+[[place]]
+asset = "prp_189"
+at = [0.56, 4.2]
+yaw = 0
+
+[[place]]                       # the clerk's
+id = "company_desk"
+asset = "prp_180"
+at = [3.3, 0.39]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_184"
+at = [3.3, 1.12]
+yaw = 90
+paint = { wood = "wood_walnut", cloth = "cloth_weld" }
+
+[[place]]                       # the tally-books
+asset = "prp_200"
+at = [4.75, 0.26]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [5.95, 0.51]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_197"
+at = [7.1, 1.11]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "wood_pine", cloth = "cloth_madder" }
+
+[[place]]                       # the weighing counter
+asset = "prp_234"
+at = [4.5, 3.45]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_177"
+at = [4.6, 6.5]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_018"
+at = [4.6, 7.35]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_178"
+at = [7.3, 7.1]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [6.5, 7.1]
+
+[[place]]
+asset = "prp_221"
+at = [7.4, 5.9]
+variant = 1
+
+[[place]]
+asset = "prp_023"
+at = [2.8, 7.5]
+
+[[place]]
+asset = "prp_214"
+at = [0, 3.0]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[view]]
+name = "room"
+at = [4, 4]
+
+[[spot]]
+name = "desk"
+at = [3.3, 1.12]
+face = "ne"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [2.0, 4.2]
+face = "nw"
+label = "by the fire"
+
+[[spot]]
+name = "counter"
+at = [4.4, 2.2]
+label = "behind the long counter"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [4.25, 7.35]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [4.95, 7.35]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [6.5, 7.1]
+face = "se"
+label = "at the table"

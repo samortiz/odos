@@ -4,7 +4,7 @@
 
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
-import { buys, DRAUGHTS } from "../trade";
+import { buys, DRAUGHTS, lessons } from "../trade";
 
 export const gisela: PersonDef = {
   name: "Gisela",
@@ -41,10 +41,14 @@ export const gisela: PersonDef = {
     nodes: {
       cold: { say: "I'll not sell to you." },
       first: { say: "Gisela, apothecary. My father Oswin taught me; he's in the back, mostly asleep. Potions, cures, receipts. What do you need?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      ...lessons("lessons", "Father taught me, and I'd be glad to pass it on. But you must have brewed a little already: I won't have anyone scalded in here.", [
+        { skill: "brewing", to: 9, from: 4, ask: "Teach me", price: 65, done: "Gently. Strain it twice, and what's left in the cloth will often do for another. Father says waste is the only poison we don't sell." },
+      ]),
       hub: {
         say: [{ if: { at: "home" }, text: "At home. Is someone hurt? I keep a few things here." }, "What do you need?"],
         options: [
           { text: "Let's trade. (Trade)", shop: true },
+          { text: "Would you teach me to brew?", if: { skillUnder: ["brewing", 9] }, goto: "lessons" },
           { text: "Is your father well?", if: { noQuest: "brood_mothers_eye" }, goto: "eye" },
           { text: "I've brought a brood mother's eye.", if: { quest: ["brood_mothers_eye", "bring"], has: "brood_mothers_eye" }, goto: "eye_done" },
           { text: "Farewell." },

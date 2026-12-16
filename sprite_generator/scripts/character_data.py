@@ -56,9 +56,37 @@ def load(path=PIPELINE_FILE, render_path=RENDER_FILE):
     if overlap:
         raise SystemExit(f"{Path(render_path).name} repeats settings from {LOOK_FILE.name}: "
                          f"{', '.join(overlap)}")
+    sets = render.get("animation_sets", {})
+    render["animation_sets"] = {name: extend_set(sets, name) for name in sets}
     bodies = tomllib.loads(BODIES_FILE.read_text())["bodies"]
     return {**render, **look, "camera": {**look.get("camera", {}), **camera},
             **characters, "bodies": bodies}
+
+
+def extend_set(sets, name):
+    """An animation set, with those of the set it `extends`.
+
+    `without` drops some of the base's animations, and with them the events that lead there;
+    `take` adds animations of other sets ({set = [names]}). Its own animations come last: one the
+    base has changes only what it gives, its `on` events being added to those there.
+    """
+    entry = sets[name]
+    if "extends" not in entry:
+        return entry
+    for other in (entry["extends"], *entry.get("take", {})):
+        if other not in sets:
+            raise SystemExit(f"animation set {name}: unknown set {other!r}")
+    base = extend_set(sets, entry["extends"])
+    animations = {k: dict(v) for k, v in base["animations"].items() if k not in entry.get("without", [])}
+    for other, names in entry.get("take", {}).items():
+        animations.update({k: dict(sets[other]["animations"][k]) for k in names})
+    for k, v in entry.get("animations", {}).items():
+        old = animations.get(k, {})
+        animations[k] = {**old, **v, **({"on": {**old.get("on", {}), **v["on"]}} if "on" in v else {})}
+    for animation in animations.values():
+        if "on" in animation:
+            animation["on"] = {event: to for event, to in animation["on"].items() if to in animations}
+    return {"initial": entry.get("initial", base["initial"]), "animations": animations}
 
 
 def part_key(part):
@@ -71,11 +99,12 @@ def merge_design(base, child):
     Plain fields replace the base's. Materials merge, with the child's colours winning, and so
     do variants (a child variant replaces the base's of the same name). A child part replaces
     the base part of the same type and side; other child parts are added. remove_parts lists
-    base part types to drop.
+    base part types to drop. Gear layers merge by name the same way (remove_layers drops some).
     """
     merged = {k: v for k, v in base.items() if k not in ("parts", "materials", "variants", "draft")}
     merged.update({k: v for k, v in child.items()
-                   if k not in ("parts", "materials", "variants", "extends", "remove_parts")})
+                   if k not in ("parts", "materials", "variants", "layers", "extends",
+                                "remove_parts", "remove_layers")})
     merged["materials"] = {**base.get("materials", {}), **child.get("materials", {})}
     merged["variants"] = {**base.get("variants", {}), **child.get("variants", {})}
     removed = set(child.get("remove_parts", []))
@@ -83,6 +112,11 @@ def merge_design(base, child):
     merged["parts"] = [p for p in base.get("parts", [])
                        if p.get("type") not in removed and part_key(p) not in replaced]
     merged["parts"] += child.get("parts", [])
+    layers = {layer["name"]: layer for layer in base.get("layers", []) + child.get("layers", [])}
+    for name in child.get("remove_layers", []):
+        layers.pop(name, None)
+    if layers:
+        merged["layers"] = list(layers.values())
     return merged
 
 
@@ -92,6 +126,8 @@ def read_design(name, seen=()):
     if not path.exists():
         return None
     design = tomllib.loads(path.read_text())
+    if "gear_of" in design:
+        design = with_gear(design, name, (*seen, name))
     parent = design.get("extends")
     if parent is None:
         return design
@@ -101,6 +137,25 @@ def read_design(name, seen=()):
     if base is None:
         raise SystemExit(f"design {name}: extends unknown design {parent!r}")
     return merge_design(base, design)
+
+
+def with_gear(design, name, seen):
+    """Gives a design gear layers of another's: gear_of = { design = "chr_001", layers = [...] }. The
+    materials they are made of come along, unless this design or the one it extends has its own."""
+    wish = design.pop("gear_of")
+    other = read_design(wish["design"], seen)
+    layers = {layer["name"]: layer for layer in (other or {}).get("layers", [])}
+    missing = [x for x in wish["layers"] if x not in layers]
+    if missing:
+        raise SystemExit(f"design {name}: {wish['design']!r} has no layers {', '.join(missing)}")
+    taken = [layers[x] for x in wish["layers"]]
+    parent = read_design(design["extends"], seen) if "extends" in design else {}
+    own = {**(parent or {}).get("materials", {}), **design.get("materials", {})}
+    of_them = {v for layer in taken for p in layer["parts"] for v in p.values() if isinstance(v, str)}
+    brought = {m: c for m, c in other["materials"].items() if m in of_them and m not in own}
+    design["materials"] = {**brought, **design.get("materials", {})}
+    design["layers"] = taken + design.get("layers", [])
+    return design
 
 
 def expand_ramp(color):

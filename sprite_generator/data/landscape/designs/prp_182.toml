@@ -1,0 +1,16 @@
+# Workbench: a craftsman's thick-topped bench with a vice, a saw, a mallet and curled shavings.
+generator = "furnishing"
+furniture = "desk"
+collision_box = [0.7, 1.7]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+shavings = "cut_wood"
+
+[options]
+kind = "workbench"
+
+[params]

@@ -23,7 +23,7 @@ export const hawise: PersonDef = {
       cold: { say: "Leave us be." },
       first: { say: "Hawise; Baldric's wife. I live in a house full of swords. You'd think I'd like them by now. I don't.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "Yes?", options: [{ text: "What's the gossip?", goto: "gossip" }, { text: "Farewell." }] },
-      gossip: { say: "Alric at the inn wants to join the watch. Odo wants to be a drover. Gamel the hedger's been seen walking out to the north downs at night, which nobody sensible does. And Tancred hasn't smiled since the spring of the long frost.", options: [{ text: "Something else.", goto: "hub" }] },
+      gossip: { say: [{ if: { hired: "odo" }, text: "Alric at the inn wants to join the watch. Odo's gone off to work for you, with a stick, and Rowena's lifting her own flour. Gamel the hedger's been seen walking out to the north downs at night, which nobody sensible does. And Tancred hasn't smiled since the spring of the long frost." }, "Alric at the inn wants to join the watch. Odo wants to be a drover. Gamel the hedger's been seen walking out to the north downs at night, which nobody sensible does. And Tancred hasn't smiled since the spring of the long frost."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

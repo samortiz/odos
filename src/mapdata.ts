@@ -48,12 +48,32 @@ export const GROUND_SWATCHES: Record<string, string> = {
   mud: "gnd_006",
   floorboards: "gnd_007",
   flagstones: "gnd_008",
+  /** The same boards and slabs in other woods and stones (GROUND_RAMPS). */
+  floorboards_pale: "gnd_007",
+  floorboards_grey: "gnd_007",
+  floorboards_walnut: "gnd_007",
+  floorboards_red: "gnd_007",
+  flagstones_sand: "gnd_008",
+  flagstones_slate: "gnd_008",
+  flagstones_brick: "gnd_008",
   cave_floor: "gnd_009",
   /** Ground nobody walks on: a forest border's undergrowth, a rock border's scree. */
   thicket: "gnd_010",
   scree: "gnd_011",
   /** Nothing: the dark outside an interior's floor. Painted black, never walked on. */
   void: "",
+};
+
+/** The palette ramps a ground name paints its swatch in, where they are not the swatch's own:
+ *  slot material to ramp. */
+export const GROUND_RAMPS: Record<string, Record<string, string>> = {
+  floorboards_pale: { floorboard: "floorboard_pale", floorboard_dark: "floorboard_pale_dark" },
+  floorboards_grey: { floorboard: "floorboard_grey", floorboard_dark: "floorboard_grey_dark" },
+  floorboards_walnut: { floorboard: "floorboard_walnut", floorboard_dark: "floorboard_walnut_dark" },
+  floorboards_red: { floorboard: "floorboard_red", floorboard_dark: "floorboard_red_dark" },
+  flagstones_sand: { flagstone: "flagstone_sand" },
+  flagstones_slate: { flagstone: "flagstone_slate" },
+  flagstones_brick: { flagstone: "flagstone_brick" },
 };
 
 export const RES = 4;
@@ -244,7 +264,8 @@ export interface CompiledMap {
   decks: Deck[];
   hills: { center: Pt; radius: Pt; height: number }[];
   edges: Record<Edge, EdgeInfo>;
-  /** Asset ids that props refer to by index. */
+  /** Asset ids that props refer to by index, a repainted prop's with its paint (landscape.ts,
+   *  paintedId). */
   propAssets: string[];
   /** Props, four numbers each: asset index, variant index, x, y (metres). */
   props: number[];

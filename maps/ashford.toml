@@ -34,12 +34,12 @@ width = 3.5
 ground = "cobbles"
 
 [[road]]                        # town: Ford Lane
-points = [[52, 63], [117, 63]]
+points = [[52, 63], [126, 63]]
 width = 2
 ground = "dirt"
 
 [[area]]                        # Ashford: the yards about the houses
-outline = [[40, 6], [62, 6], [62, 24], [118, 24], [118, 93], [58, 89], [42, 62]]
+outline = [[40, 6], [62, 6], [62, 24], [118, 24], [128, 54], [128, 68], [118, 93], [58, 89], [42, 62]]
 ground = "dirt"
 scatter = "town"
 
@@ -152,6 +152,13 @@ asset = "str_015"
 at = [107.0, 55.2]
 facing = "sw"
 door = { to = "int_ash_ebba" }
+
+[[place]]                       # the masons' lodge, empty: the player can buy it
+id = "ash_lodge"
+asset = "str_020"
+at = [116.0, 55.2]
+facing = "sw"
+door = { to = "int_ash_lodge", needs = "bought_ash_lodge", shut = "The door is locked. The masons' lodge stands empty; Brand built it" }
 
 [[place]]                       # Gytha's, the fishmonger, by the dock
 id = "ash_fishmonger"
@@ -325,7 +332,7 @@ label = "at her door"
 [[spawn]]                       # on Wend Lake below the town
 kind = "duck"
 count = 3
-at = [103.9, 91.5]
+at = [107.9, 91.5]
 spread = 3
 
 [[spawn]]                       # the town's hens, about Ford Lane
@@ -363,7 +370,7 @@ spread = 5
 [[spawn]]                       # Hamo's pigs, behind Ford Lane
 kind = "pig"
 count = 2
-at = [118, 60]
+at = [122, 70]
 spread = 2
 
 [[spawn]]
@@ -461,5 +468,5 @@ spread = 1
 
 [[spawn]]
 kind = "heron"
-at = [73.6, 90.4]
+at = [74.6, 90.4]
 spread = 1

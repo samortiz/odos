@@ -1,11 +1,12 @@
 # Ailward the bowyer's on Back Lane (place hill_bowyer): staves seasoning in the rafters, bows
-# on the racks, and his bed by the fire.
+# on the racks, and a fire to dry them by.
 interior = true
 name = "Ailward's"
 size = 8
 seed = 6508
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_pale"
+walls = "prp_237"
+wall_paint = { wood = "wood_walnut", wood_alt = "wood_walnut" }
 start = [6.6, 4]
 
 [[door]]
@@ -21,47 +22,70 @@ to = "int_hill_bowyer_upper"
 asset = "prp_124"
 at = [2.2, 0.55]
 yaw = 180
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_209"
+at = [4, 4]
+yaw = 90
+paint = { cloth_alt = "cloth_slate" }
 
 [[place]]
 asset = "prp_021"
-at = [5.6, 0.85]
+at = [0.85, 2.8]
+yaw = 0
+paint = { wood = "wood_pine", stone = "rubble" }
+
+[[place]]                       # the counter, its front to the customers
+asset = "prp_182"
+at = [4.3, 6.1]
+yaw = 180
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_176"
+at = [6.4, 1.7]
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [6.4, 0.77]
 yaw = 270
+paint = { wood = "wood_pine" }
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [3.3, 4.6]
+[[place]]
+asset = "prp_230"
+at = [0.26, 6.8]
 yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
 
 [[place]]
-asset = "prp_025"
-at = [5.4, 2.4]
-
-[[place]]
-asset = "prp_017"
-at = [5.6, 6.5]
+asset = "prp_230"
+at = [0.26, 5.2]
 yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
 
 [[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
-
-[[place]]
-asset = "prp_155"
-at = [0.25, 3]
-yaw = 0
-
-[[place]]
-asset = "prp_155"
-at = [0.25, 5.4]
-yaw = 0
-
-[[place]]                       # yew staves
-asset = "prp_024"
-at = [0.7, 7.3]
+asset = "prp_223"
+at = [7.3, 0.31]
+yaw = 270
+paint = { trim = "door_wood" }
 
 [[place]]
 asset = "prp_023"
-at = [1.7, 7.3]
+at = [2.99, 7.56]
+variant = 1
+
+[[place]]
+asset = "prp_211"
+at = [0, 1.4]
+yaw = 0
+
+[[place]]
+asset = "prp_214"
+at = [5.8, 0]
+yaw = 270
+paint = { wood = "wood_pine", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -69,16 +93,16 @@ at = [4, 4]
 
 [[spot]]
 name = "bench"
-at = [2.3, 4.6]
+at = [3.33, 6.1]
 label = "at his bench"
 
 [[spot]]
 name = "home"
-at = [5.6, 3.4]
+at = [7.5, 2.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
+at = [6.4, 0.77]
 face = "sw"
 label = "at the table"

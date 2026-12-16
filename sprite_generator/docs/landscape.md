@@ -175,6 +175,12 @@ climbing it), `hoard` (a low heap of coin with cups, plate, gems, a crown and ch
 it) and `bones` (scattered livestock bones, some scorched: a horned skull, a rib cage, long
 bones; animal bones only).
 
+The forge kit (`forge.py`, its docstring lists roles and parameters): `furnace` (a smith's hooded
+hearth of live coals with a bellows; a structure, `str_041`, so it smokes from its flue and faces
+like a building) and `anvil` (on an iron-banded stump, `prp_175`). What gives light at night is
+`FIRES` in the game's `src/game.ts`, by kind of furniture (`hearth`, `candles`) or asset name; the furnace's states, `lit` and `banked`, are
+swapped by `tendFires` there as smiths come to work and leave.
+
 Structure and interior generators (`structures.py`): `building` (roles `wall`, `frame`,
 `stone`, `roof`, `door`, `window`, `wood`, `mortar`, `masonry`, `chimney`; options `kit`
 timber/masonry/mixed, `masonry` rubble/ashlar/brick, `cladding` daub/boards, `roof`
@@ -201,6 +207,8 @@ draws its smoke;
 foot as a circle, which the game blocks with and sorts by, since a cone is not a box), `wall_section`
 (`wall`, `frame`; option `kind` plaster/stone/rock), `furniture` (`wood`, `cloth`, `stone`,
 `metal`, `fire`, `cave`; option `kind` table/bench/stool/bed/chest/hearth/shelf/barrel/crate),
+`furnishing` (`furnishings.py`: everything else in a room; option `kind` names one of its
+`@piece` functions, and each design lists its roles),
 `fence`, `gate` (parameter `open_deg`, set per state), `well`, `milestone` and `signpost` (a
 fingerpost: `arms` pointed boards at `arm_<k>` degrees about the post; rendered every 15
 degrees so a map's `yaw` aims it, prp_156). Buildings face
@@ -220,6 +228,13 @@ per square metre.
 **The palette** (`data/landscape/palette.toml`) holds every landscape material as four toon
 bands (or one colour to expand), with its grain. Ground materials have no grain, because grain
 noise does not repeat and would show seams.
+
+**Furniture** goes in the `interior` or `furnishings` atlas, whose pieces maps may recolour
+(`PAINTED_ATLASES` in `scripts/landscape_data.py`; `paint` in the game's `docs/maps.md`): the
+build exports each one's roles and materials, and the game swaps one palette ramp for another.
+So give each part that might be recoloured a role of its own, and no two roles of a piece the same
+material. A design's `furniture` says what kind of thing it is (`FURNITURE` there: table, chair,
+bed, hearth...), which is what the game and the map compiler go by, not its name.
 
 **Ground swatches** (`gnd_`, atlas `ground`) are one image each, `swatch_size` pixels
 (512 x 256) that tile in screen space; `seeds` and `yaws` do not apply. The generator builds

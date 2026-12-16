@@ -1,0 +1,15 @@
+# Window: a leaded casement window with painted shutters folded back.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+glass = "leaded_glass"
+metal = "iron"
+
+[options]
+kind = "window"
+
+[params]

@@ -1,87 +1,175 @@
 # The chambers over the Millbrook Arms (up the stair from int_hall): where Maud, Annot and Tom
-# sleep, and the lodgers (Gilbert, Rafe) and any traveller who wants a bed. Six beds, five
-# along the north-west wall, and a spare one under the north-east wall that Maud lets by the
-# night (her `lets`): the player may sleep in it on a night they have paid her for. The other
+# sleep, and the lodgers (Gilbert, Rafe) and any traveller who wants a bed. Maud lets
+# the spare bed by the night (her `lets`): the player may sleep in it on a night they have paid her for. The guest
+# beds are for visitors (people for hire); the other
 # beds are people's (their day, src/people/, sleeps there).
 interior = true
 name = "The Chambers over the Arms"
-size = 9
+size = 14
 seed = 5203
 floor = "floorboards"
 walls = "prp_014"
-start = [7.6, 7.5]
+start = [12.6, 3.5]
 
 [[door]]                        # the stair down to the taproom, at the far end of its well
-at = [9, 7.5]
+at = [14, 3.5]
 to = "int_hall"
 
 [[place]]                       # the stairhead: its open end toward the room; walk in to go down
 asset = "prp_125"
-at = [7.75, 7.5]
+at = [12.75, 3.5]
 yaw = 0
+paint = { wood = "wood_honey" }
 
-[[place]]                       # Maud's, nearest the stair
-id = "maud_bed"
-asset = "prp_019"
-at = [1.15, 7.4]
+[[place]]
+asset = "prp_208"
+at = [7.5, 1.5]
 yaw = 0
 
 [[place]]
-id = "annot_bed"
-asset = "prp_019"
-at = [1.15, 5.8]
-yaw = 0
+asset = "prp_207"
+at = [1.4, 2]
 
-[[place]]
-id = "tom_bed"
-asset = "prp_019"
-at = [1.15, 4.2]
+[[place]]                       # kept for visitors, people for hire (INNS in src/data/hirelings.ts)
+id = "guest_bed_a"
+asset = "prp_195"
+at = [1.03, 11.3]
 yaw = 0
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
 
 [[place]]                       # the lodgers'
 id = "gilbert_bed"
 asset = "prp_019"
-at = [1.15, 2.6]
+at = [1.1, 7.6]
 yaw = 0
+paint = { wood = "wood_honey", cloth = "cloth_weld" }
+
+[[place]]
+id = "maud_bed"
+asset = "prp_019"
+at = [4.9, 1.1]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_madder" }
+
+[[place]]
+id = "tom_bed"
+asset = "prp_019"
+at = [6.4, 1.1]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_weld" }
+
+[[place]]                       # Wenlock the palmer's, on his nights in Millbrook
+id = "wenlock_bed"
+asset = "prp_195"
+at = [1.03, 4.5]
+yaw = 0
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
+
+[[place]]                       # Hick the tinker's, on his nights in Millbrook
+id = "hick_bed"
+asset = "prp_195"
+at = [1.03, 1]
+yaw = 0
+paint = { wood = "wood_honey", cloth = "cloth_weld", cloth_alt = "cloth_madder" }
+
+[[place]]                       # the spare: Maud lets it by the night
+id = "spare_bed"
+asset = "prp_195"
+at = [1.03, 6.1]
+yaw = 0
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
+
+[[place]]
+id = "annot_bed"
+asset = "prp_019"
+at = [1.1, 9.2]
+yaw = 0
+paint = { wood = "wood_honey", cloth = "cloth_weld" }
+
+[[place]]
+id = "guest_bed_b"
+asset = "prp_195"
+at = [1.03, 2.3]
+yaw = 0
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
 
 [[place]]
 id = "rafe_bed"
 asset = "prp_019"
-at = [1.15, 1.0]
-yaw = 0
-
-[[place]]                       # the spare: Maud lets it by the night
-id = "spare_bed"
-asset = "prp_019"
-at = [5.6, 1.0]
+at = [11.3, 1.1]
 yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_weld" }
+
+[[place]]
+id = "guest_bed_c"
+asset = "prp_195"
+at = [7.8, 1.03]
+yaw = 270
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
+
+[[place]]
+id = "guest_bed_d"
+asset = "prp_195"
+at = [1.03, 12.8]
+yaw = 0
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
+
+[[place]]
+id = "guest_bed_e"
+asset = "prp_195"
+at = [12.9, 1.03]
+yaw = 270
+paint = { wood = "wood_honey", cloth_alt = "cloth_weld" }
 
 [[place]]
 id = "chest"
 asset = "prp_020"
-at = [2.75, 0.45]
-yaw = 270
-
-[[place]]                       # Gilbert's pack, under the window
-asset = "prp_024"
-at = [8.3, 0.7]
+at = [0.51, 10.3]
+yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_025"
-at = [4.0, 6.4]
+asset = "prp_202"
+at = [3.5, 0.36]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_185"
+at = [9.2, 0.31]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_217"
+at = [0.26, 0.28]
+
+[[place]]
+asset = "prp_224"
+at = [6.84, 13.6]
+
+[[place]]
+asset = "prp_023"
+at = [13.53, 13.56]
+
+[[place]]
+asset = "prp_214"
+at = [0, 5.1]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_214"
+at = [8.7, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 9.8]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[view]]
 name = "room"
-at = [4.5, 4.5]
-
-[[place]]                       # Hick the tinker's, on his nights in Millbrook
-id = "hick_bed"
-asset = "prp_019"
-at = [7.4, 1.0]
-yaw = 270
-
-[[place]]                       # Wenlock the palmer's, on his nights in Millbrook
-id = "wenlock_bed"
-asset = "prp_019"
-at = [3.9, 1]
-yaw = 270
+at = [7, 7]

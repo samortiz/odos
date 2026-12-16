@@ -1,0 +1,35 @@
+# Adventurer, a sturdy woman of middle years: greying hair knotted on the crown, a long tunic,
+# and a pedlar's back-frame. See chr_070 for what these sheets share.
+extends = "chr_001"
+body = "adventurer_matron"
+remove_parts = ["beard", "buttons"]
+
+[materials]
+skin = ["#854a3c", "#b97860", "#dca686", "#f0caac"]
+hair = ["#3e3836", "#67605c", "#918a84", "#b8b2aa"]
+cape = ["#3c2438", "#5c3a52", "#7e566e", "#a07c90"]
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+hem = "linen"
+length = 0.48
+
+[[parts]]
+type = "back_frame"
+material = "wood"
+sack = "sack"
+roll = "blanket"
+roll_core = "linen"
+cord = "leather"
+size = 0.84
+
+[[layers]]
+name = "hair"
+[[layers.parts]]
+type = "short_hair"
+material = "hair"
+[[layers.parts]]
+type = "topknot"
+material = "hair"
+tie = "leather"

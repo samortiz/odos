@@ -1,0 +1,16 @@
+# Basket: a wicker basket of apples, wool or loaves.
+generator = "furnishing"
+collision_radius = 0.28
+outline_depth_m = 0.1
+
+[materials]
+wicker = "wicker"
+fruit = "paint_red"
+wool = "wool"
+bread = "bread"
+
+[options]
+kind = "basket"
+
+[params]
+fill = [0, 2]

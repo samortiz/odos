@@ -3,8 +3,9 @@ interior = true
 name = "Warin's Cottage"
 size = 7
 seed = 6729
-floor = "floorboards"
+floor = "floorboards_grey"
 walls = "prp_014"
+wall_paint = { frame = "wood_grey" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -13,39 +14,71 @@ to = "aldermouth"
 place = "ald_ropemaker"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
-yaw = 0
+asset = "prp_209"
+at = [3.5, 3.5]
+yaw = 90
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_192"
+at = [1.8, 0.66]
+yaw = 270
+paint = { stone = "slate_stone" }
 
 [[place]]
 id = "warin_bed"
 asset = "prp_019"
-at = [1.15, 3.6]
+at = [1.1, 4.6]
 yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_teal" }
 
 [[place]]
 id = "beatrix_bed"
-asset = "prp_019"
-at = [1.15, 5.2]
-yaw = 0
+asset = "prp_195"
+at = [4.7, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_weld", cloth_alt = "cloth_teal" }
 
 [[place]]
 asset = "prp_017"
-at = [4.6, 2.6]
+at = [5.8, 4.5]
 yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
+asset = "prp_188"
+at = [5.8, 5.29]
 yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood", cloth = "cloth_teal" }
 
-[[place]]                       # hemp
+[[place]]
+asset = "prp_219"
+at = [0.3, 0.81]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 2.5]
+yaw = 0
+paint = { wood = "wood_grey", trim = "paint_green" }
+
+[[place]]
 asset = "prp_024"
-at = [5.6, 0.7]
+at = [3.69, 0.48]
+yaw = 0
+variant = 2
 
 [[place]]
 asset = "prp_023"
-at = [6.3, 1.6]
+at = [6.56, 6.53]
+variant = 1
+
+[[place]]
+asset = "prp_216"
+at = [0, 4.7]
+yaw = 0
+paint = { wood = "wood_grey", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -53,11 +86,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [4.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
+at = [5.45, 5.29]
 face = "ne"
 label = "at the table"

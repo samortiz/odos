@@ -27,7 +27,7 @@ import type { FrameRect } from "./assets";
 import type { Ground, LandscapeAsset, Swatch, VariantMeta } from "./landscape";
 import type { GameMap } from "./map";
 import type { Region } from "./world";
-import { BORDER_GROUND, BORDER_KINDS, GROUND_SWATCHES, NO_ROAD, RES, placedAt } from "./mapdata";
+import { BORDER_GROUND, BORDER_KINDS, GROUND_RAMPS, GROUND_SWATCHES, NO_ROAD, RES, placedAt } from "./mapdata";
 import {
   type FieldWindow, HILL_SHADE, type PaintBank, type PaintSetup, type PaintSwatch, Painter, type Palette, type RGB, SPOT_STRIDE,
   WORLD_NO_WATER,
@@ -225,7 +225,7 @@ class WorldPalette {
   }
 
   private swatchOf(name: string): PaintSwatch | null {
-    return name === "void" ? null : swatch(this.ground ?? null, GROUND_SWATCHES[name]);
+    return name === "void" ? null : swatch(this.ground ?? null, GROUND_SWATCHES[name], GROUND_RAMPS[name]);
   }
 
   private base(ground: Ground | null): Omit<Palette, "materials" | "banks"> {

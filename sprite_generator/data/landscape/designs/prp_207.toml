@@ -1,0 +1,14 @@
+# Braided Rug: a round braided rug in rings of colour.
+generator = "furnishing"
+decor = true
+outline_depth_m = 0.1
+
+[materials]
+cloth = "cloth_madder"
+cloth_alt = "cloth_weld"
+linen = "linen"
+
+[options]
+kind = "round_rug"
+
+[params]

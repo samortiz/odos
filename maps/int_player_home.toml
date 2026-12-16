@@ -1,13 +1,15 @@
-# The player's own cottage on the shore of Grey Lake (vale_01, place player_home; once Thurkil the fisher's,
-# str_001), on the shore where the game begins: a bed to sleep in (nobody else's, so it is always the player's), a table,
-# and two chests for keeping things in (their contents are saved like any chest's); the one by the bed
-# starts with the receipts Thurkil left (CHEST_CONTENTS.home_chest in src/data/chests.ts).
+# The cottage on the shore of Grey Lake (vale_01, place player_home; once Thurkil the fisher's,
+# str_001), locked until the player buys it from Aldous (the world flag player_home_bought on its door):
+# the cheapest of the player's buildings (BUILDINGS in src/data/company.ts). A bed, a bunk, a hearth, a
+# table and a desk, and a chest by the bed, which starts with the receipts Thurkil left
+# (CHEST_CONTENTS.home_chest in src/data/chests.ts).
 interior = true
-name = "Your Cottage"
+name = "Grey Lake Cottage"
 size = 7
 seed = 7711
-floor = "floorboards"
+floor = "floorboards_pale"
 walls = "prp_014"
+wall_paint = { wall = "limewash_blue", frame = "wood_grey" }
 start = [5.6, 3.5]
 
 [[door]]                        # out through the front door
@@ -15,47 +17,96 @@ at = [7, 3.5]
 to = "vale_01"
 place = "player_home"
 
-[[place]]
-id = "home_bed"
-asset = "prp_019"               # the bed, its head to the north-east wall
+[[place]]                       # the player's own, its head to the north-east wall
+id = "owner_bed"
+asset = "prp_019"
 at = [5.6, 1.0]
 yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_teal" }
 
 [[place]]                       # a chest by the bed
 id = "home_chest"
 asset = "prp_020"
 at = [4.3, 0.45]
 yaw = 270
+paint = { wood = "wood_pine" }
 
-[[place]]                       # and one against the north-west wall
-id = "home_chest_b"
-asset = "prp_020"
-at = [0.45, 5.6]
+[[place]]
+asset = "prp_192"
+at = [2.6, 0.66]
+yaw = 270
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 6.35]
 yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_weld", cloth_alt = "linen" }
 
 [[place]]                       # the table and its bench along the north-west wall, out of the way
 asset = "prp_017"
-at = [1.0, 3.4]
+at = [1.0, 3.2]
 yaw = 90
+paint = { wood = "wood_pine" }
 
 [[place]]
 asset = "prp_018"
-at = [1.9, 3.4]
+at = [1.9, 3.2]
 yaw = 90
+paint = { wood = "wood_pine" }
 
 [[place]]
-asset = "prp_022"               # shelf against the north-east wall
-at = [2.4, 0.3]
+id = "company_desk"
+asset = "prp_180"
+at = [4.9, 6.5]
 yaw = 90
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_183"
+at = [4.9, 5.75]
+yaw = 270
+paint = { wood = "wood_grey" }
 
 [[place]]
 asset = "prp_023"
-at = [0.6, 6.4]
+at = [2.9, 6.5]
 
 [[place]]                       # the old fisher's nets, left in the corner
 asset = "prp_024"
 at = [0.7, 0.7]
 
+[[place]]                       # a rag rug in the middle of the floor
+asset = "prp_207"
+at = [3.9, 3.6]
+paint = { cloth = "cloth_teal", cloth_alt = "cloth_weld" }
+
+[[place]]                       # a window over the table, to the lake
+asset = "prp_214"
+at = [0, 3.2]
+yaw = 0
+paint = { wood = "wood_grey", trim = "paint_blue" }
+
 [[view]]
 name = "room"
 at = [3.5, 3.5]
+
+[[spot]]
+name = "desk"
+at = [4.9, 5.75]
+face = "sw"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [2.6, 2.0]
+face = "ne"
+label = "by the fire"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [1.9, 3.2]
+face = "nw"
+label = "at the table"

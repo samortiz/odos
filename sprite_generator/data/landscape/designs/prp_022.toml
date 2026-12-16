@@ -1,5 +1,6 @@
 # Shelf, with pots.
 generator = "furniture"
+furniture = "shelf"
 collision_box = [0.4, 1.4]
 
 [materials]

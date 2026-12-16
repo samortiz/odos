@@ -31,6 +31,12 @@ export interface LandscapeAssetMeta {
   collision_radius: number | null;
   /** Draw see-through when a character stands behind it. */
   fade_behind: boolean;
+  /** What a piece of furniture is for, whatever its shape (sprite_generator, FURNITURE): a
+   *  "hearth" burns, a "bed" is slept in, a "chest" opens, a "stool", "bench" or "chair" (one
+   *  with a back) is sat on. */
+  furniture?: string;
+  /** The palette material of each of its roles (wood, cloth...), for what a map may repaint. */
+  materials?: Record<string, string>;
   /** A box that blocks movement instead of a radius: metres along x and y at yaw 0. */
   collision_box?: [number, number];
   /** A building or mountain: its footprint in cells along x and y at yaw 0, how far inside
@@ -81,7 +87,7 @@ interface AtlasMeta {
 export interface LandscapeAsset {
   id: string;
   meta: LandscapeAssetMeta;
-  image: HTMLImageElement;
+  image: HTMLImageElement | HTMLCanvasElement;
   /** Alpha of the whole atlas, for pixel tests (fading when a character is behind), and the
    *  shadows baked into the ground (terrain.ts). */
   alpha: Uint8ClampedArray;
@@ -230,6 +236,65 @@ export async function loadLandscape(): Promise<Landscape> {
     }),
   );
   return { assets, shadowOpacity: index.shadow_opacity, ground: await ground };
+}
+
+/** What a map repaints of a prop: role (its meta.materials) to palette material. */
+export type Paint = Record<string, string>;
+
+/** The asset id of a repainted prop: its own id and what is painted, as the compiled maps name
+ *  it ("prp_017?wood=wood_pine"). */
+export function paintedId(id: string, paint: Paint | undefined): string {
+  const parts = Object.entries(paint ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)).map(([role, m]) => `${role}=${m}`);
+  return parts.length ? `${id}?${parts.join("&")}` : id;
+}
+
+/**
+ * An asset by the id a compiled map names it with. A repainted one (paintedId) is made the first
+ * time it is asked for, and kept: the same sprites on a small sheet of their own, the four bands
+ * of each painted role's palette ramp swapped for the new material's. (The sprite generator
+ * draws in nothing but ramp colours, so the swap is exact.)
+ */
+export function assetOf(landscape: Landscape, id: string): LandscapeAsset | undefined {
+  const have = landscape.assets[id];
+  const cut = id.indexOf("?");
+  if (have || cut < 0) return have;
+  const base = landscape.assets[id.slice(0, cut)];
+  const ramps = landscape.ground?.ramps;
+  if (!base || !ramps) return base;
+  const swap = new Map<number, RGB>();
+  for (const part of id.slice(cut + 1).split("&")) {
+    const [role, to] = part.split("=");
+    const from = ramps[base.meta.materials?.[role] ?? ""];
+    if (!from || !ramps[to]) continue;
+    from.forEach(([r, g, b], k) => swap.set((r << 16) | (g << 8) | b, ramps[to][k]));
+  }
+  // Every sprite and shadow in a row of its own sheet.
+  const rects = base.meta.variants.flatMap((v) => (v.shadow ? [v, v.shadow] : [v]) as FrameRect[]);
+  const canvas = document.createElement("canvas");
+  canvas.width = rects.reduce((w, r) => w + r.w + 1, 0);
+  canvas.height = Math.max(...rects.map((r) => r.h));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const at = new Map<FrameRect, number>();
+  let x = 0;
+  for (const r of rects) {
+    ctx.drawImage(base.image, r.x, r.y, r.w, r.h, x, 0, r.w, r.h);
+    at.set(r, x);
+    x += r.w + 1;
+  }
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const to = d[i + 3] ? swap.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) : undefined;
+    if (to) [d[i], d[i + 1], d[i + 2]] = to;
+  }
+  ctx.putImageData(img, 0, 0);
+  const variants = base.meta.variants.map((v) => ({
+    ...v, x: at.get(v)!, y: 0, ...(v.shadow ? { shadow: { ...v.shadow, x: at.get(v.shadow)!, y: 0 } } : {}),
+  }));
+  const cuts = base.cuts ? new Map(variants.map((v) => [v as FrameRect, cutOf(d, canvas.width, v)])) : null;
+  return (landscape.assets[id] = {
+    ...base, id, meta: { ...base.meta, variants }, image: canvas, alpha: alphaOf(d), atlasWidth: canvas.width, cuts,
+  });
 }
 
 /** Is the sprite opaque at this pixel, measured from the variant's anchor (zoom 1)? */

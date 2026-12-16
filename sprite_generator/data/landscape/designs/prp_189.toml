@@ -1,0 +1,23 @@
+# Brick Fireplace: a brick fireplace and chimney breast with an oak mantel holding a jug, a cup and a candle.
+generator = "furnishing"
+furniture = "hearth"
+collision_box = [1.0, 1.75]
+outline_depth_m = 0.1
+
+[materials]
+brick = "brick"
+brick_alt = "brick_alt"
+mortar = "lime_mortar"
+wood = "door_wood"
+cave = "cave_dark"
+fire = "fire"
+log = "firewood"
+metal = "iron"
+clay = "earthenware"
+pewter = "pewter"
+candle = "tallow"
+
+[options]
+kind = "brick_fireplace"
+
+[params]

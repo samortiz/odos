@@ -1,0 +1,15 @@
+# Candle Stand: a wrought-iron floor stand of three lit candles.
+generator = "furnishing"
+furniture = "candles"
+collision_radius = 0.18
+outline_depth_m = 0.1
+
+[materials]
+metal = "iron"
+candle = "tallow"
+fire = "fire"
+
+[options]
+kind = "candle_stand"
+
+[params]

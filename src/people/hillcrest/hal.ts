@@ -20,7 +20,7 @@ export const hal: PersonDef = {
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
-      first: { say: "I'm Hal. We're playing watch-and-bandits. I'm Captain Edric. Nell's the bandits. Ivo's the dead watchmen.", options: [{ text: "Good luck, Captain.", do: { opinion: 4 }, goto: "hub" }] },
+      first: { say: [{ if: { hired: "ivo" }, text: "I'm Hal. We're playing watch-and-bandits. I'm Captain Edric. Nell's the bandits. Ivo was the dead watchmen, but he's got a job now. So nobody's dead. It's not as good." }, "I'm Hal. We're playing watch-and-bandits. I'm Captain Edric. Nell's the bandits. Ivo's the dead watchmen."], options: [{ text: "Good luck, Captain.", do: { opinion: 4 }, goto: "hub" }] },
       hub: { say: "What?", options: [{ text: "Who's winning?", goto: "win" }, { text: "Farewell." }] },
       win: { say: "Nell. She always wins. She bites.", options: [{ text: "Something else.", goto: "hub" }] },
     },

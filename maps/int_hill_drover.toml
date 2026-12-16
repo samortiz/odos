@@ -4,8 +4,8 @@ interior = true
 name = "Cuthred's House"
 size = 8
 seed = 6510
-floor = "floorboards"
-walls = "prp_014"
+floor = "flagstones"
+walls = "prp_236"
 start = [6.6, 4]
 
 [[door]]
@@ -14,52 +14,88 @@ to = "hillcrest"
 place = "hill_drover"
 
 [[place]]
-asset = "prp_021"
-at = [1.9, 0.85]
+asset = "prp_209"
+at = [1.5, 6.6]
+yaw = 0
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_190"
+at = [5.7, 0.66]
 yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[place]]
 id = "cuthred_bed"
-asset = "prp_019"
-at = [3.6, 1.15]
-yaw = 270
+asset = "prp_197"
+at = [1.11, 1.2]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_green", cloth = "cloth_russet", cloth_alt = "cloth_moss" }
 
 [[place]]
 id = "alys_bed"
 asset = "prp_019"
-at = [5.2, 1.15]
-yaw = 270
+at = [1.1, 5.6]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_moss" }
 
 [[place]]                       # the girl's
 id = "nell_bed"
-asset = "prp_019"
-at = [6.8, 1.15]
-yaw = 270
-
-[[place]]
-asset = "prp_017"
-at = [2.6, 4.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [3.5, 4.6]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [0.3, 3]
+asset = "prp_195"
+at = [1.03, 7]
 yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_russet", cloth_alt = "cloth_moss" }
 
 [[place]]
 id = "chest"
 asset = "prp_020"
-at = [0.45, 5.6]
+at = [0.51, 4.4]
 yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_017"
+at = [5.2, 7]
+yaw = 90
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.42, 7]
+yaw = 90
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [5.99, 7]
+yaw = 90
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_201"
+at = [3.5, 0.34]
+yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[place]]
 asset = "prp_023"
-at = [0.7, 7.3]
+at = [7.56, 0.42]
+
+[[place]]
+asset = "prp_221"
+at = [7.41, 7.43]
+variant = 1
+
+[[place]]
+asset = "prp_211"
+at = [0, 2.7]
+yaw = 0
+
+[[place]]
+asset = "prp_214"
+at = [0, 4.8]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -67,11 +103,11 @@ at = [4, 4]
 
 [[spot]]
 name = "home"
-at = [4.6, 4.2]
+at = [3.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.5, 4.2]
-face = "nw"
+at = [4.42, 6.65]
+face = "se"
 label = "at the table"

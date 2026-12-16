@@ -1,11 +1,12 @@
 # Osmund the shipwright's shed (place gull_boatyard): ribs and strakes, coils of rope, pots of
-# pitch, the counter where he sells tackle, and his bed and his daughter Ysolde's in the loft corner.
+# pitch, the counter where he sells tackle, and his bed and his daughter Ysolde's.
 interior = true
 name = "Osmund's Boatyard"
 size = 9
 seed = 6302
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_honey", wood_alt = "wood_honey" }
 start = [4.5, 7.6]
 
 [[door]]
@@ -14,52 +15,98 @@ to = "gullhaven"
 place = "gull_boatyard"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 6.4]
-yaw = 0
+asset = "prp_192"
+at = [6.2, 0.66]
+yaw = 270
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [5, 3]
-yaw = 90
+[[place]]                       # the counter, its front to the customers
+asset = "prp_234"
+at = [4, 5.3]
+yaw = 180
+paint = { wood = "wood_honey", trim = "door_wood", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_229"
+at = [4, 0.31]
+yaw = 270
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_018"
+at = [4, 0.96]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+id = "ysolde_bed"
+asset = "prp_195"
+at = [1.03, 7.6]
+yaw = 0
+paint = { wood = "wood_honey", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
 id = "osmund_bed"
 asset = "prp_019"
-at = [1.15, 1]
+at = [1.1, 2.3]
 yaw = 0
+paint = { wood = "wood_honey", cloth = "linen" }
 
 [[place]]
-id = "ysolde_bed"
-asset = "prp_019"
-at = [1.15, 2.6]
+asset = "prp_177"
+at = [7.3, 6.7]
 yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
-[[place]]                       # rope and pitch
+[[place]]
+asset = "prp_183"
+at = [6.88, 7.5]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [7.72, 7.5]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_182"
+at = [8.1, 5.1]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
 asset = "prp_024"
-at = [7.9, 0.7]
+at = [8.48, 3.24]
+yaw = 0
+variant = 1
 
-[[place]]                       # pitch
+[[place]]
 asset = "prp_023"
-at = [7, 0.6]
-
-[[place]]                       # nets to mend
-asset = "prp_024"
-at = [8.2, 1.7]
+at = [0.4, 0.42]
+variant = 1
 
 [[place]]
-asset = "prp_017"
-at = [7.4, 6.4]
-yaw = 90
+asset = "prp_023"
+at = [8.38, 0.4]
 
 [[place]]
-asset = "prp_025"
-at = [6.5, 6.4]
+asset = "prp_223"
+at = [0.31, 5.5]
+yaw = 0
+paint = { trim = "paint_blue" }
 
 [[place]]
-asset = "prp_022"
-at = [4.2, 0.3]
-yaw = 90
+asset = "prp_216"
+at = [2, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_216"
+at = [0, 1.1]
+yaw = 0
+paint = { wood = "wood_honey", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -67,22 +114,22 @@ at = [4.5, 4.5]
 
 [[spot]]
 name = "counter"
-at = [5, 2]
+at = [3.02, 5.3]
 label = "behind his counter"
 
 [[spot]]
 name = "bench"
-at = [6.5, 6.4]
-face = "se"
+at = [4, 0.96]
+face = "sw"
 label = "at the net bench"
 
 [[spot]]
 name = "home"
-at = [3, 5.4]
+at = [7.5, 2.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [6.5, 6.4]
-face = "se"
+at = [7.72, 7.5]
+face = "ne"
 label = "at the table"

@@ -1,0 +1,15 @@
+# Cushioned Stool: a joined stool on turned legs with a dyed cushion.
+generator = "furnishing"
+furniture = "stool"
+collision_radius = 0.22
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+cloth = "cloth_madder"
+
+[options]
+kind = "cushion_stool"
+
+[params]

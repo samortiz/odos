@@ -1,0 +1,17 @@
+# Lectern: a reading stand: an open book on a sloped top on a turned post.
+generator = "furnishing"
+furniture = "desk"
+collision_radius = 0.28
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+paper = "parchment"
+ink = "paint_black"
+cloth = "cloth_madder"
+
+[options]
+kind = "lectern"
+
+[params]

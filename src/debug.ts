@@ -1,10 +1,16 @@
-// Development only: the give window (F8 on the dev server). Any item, gear or coin straight into
-// the player's bag, for trying things out. Never built into the game: main.ts and game.ts reach
+// Development only: the give window (F8 on the dev server), any item, gear or coin straight into
+// the player's bag, for trying things out; and a company at work (F7, makeCompany). Never built into the game: main.ts and game.ts reach
 // it only under import.meta.env.DEV.
 
+import { HOME } from "./company/schedule";
+import type { Staff } from "./company/staff";
+import { BUILDINGS } from "./data/company";
 import { iconSvg } from "./icons";
 import { esc, kindName } from "./itemtext";
+import { PEOPLE } from "./people";
 import { type Hero, ITEMS, type Note, sortOf } from "./rpg";
+import { makeStranger } from "./strangers";
+import type { People } from "./talk";
 
 export interface GiveHost {
   hero: Hero;
@@ -105,4 +111,35 @@ export class GiveWindow {
       });
     });
   }
+}
+
+/** F7: buildings in Millbrook and Ashford, people with the gear for their work, goods and money in
+ *  the store, and a schedule that they keep together: root-gathering at Grey Lake. Says what it did. */
+export function makeCompany(people: People, staff: Staff, rng: () => number): string {
+  const { company } = people;
+  const home = "mill_weighhouse";
+  for (const id of [home, "ash_lodge"]) {
+    if (company.owns(id)) continue;
+    company.buy(id, people.clock);
+    people.world.push(BUILDINGS[id].flag);
+    company.till(id, 2000);
+  }
+  for (const [item, n] of [["fishing_rod", 2], ["felling_axe", 2], ["skinning_knife", 2], ["loaf_of_bread", 20]] as const) company.put(home, item, n);
+  const callings = ["forager", "brewer", "fisher", "pedlar", "woodcutter", "cook"] as const;
+  for (let i = 0; company.bunk(home); i++) {
+    const s = makeStranger(rng, { calling: callings[i % callings.length], rank: "able", taken: Object.values(people.strangers), keeperName: (id) => PEOPLE[id].name });
+    people.strangers[s.id] = s;
+    staff.hire(s.id, home);
+    if (s.calling === "fisher") staff.fitting(s.id).give("fishing_rod");
+  }
+  if (company.staff(home).some((e) => e.plan)) return "Your company is fully staffed";
+  const lake = { map: "vale_01", at: [30, 60] as [number, number], name: "the shore of Grey Lake" };
+  const plan = company.addPlan([[
+    { do: "go", to: lake, from: 6 },
+    { do: "forage", at: lake, range: 20, from: 7, until: 11, only: ["kind:root"] },
+    { do: "dropoff", at: HOME, goods: "found" },
+    { do: "rest", at: HOME },
+  ]], "Roots at Grey Lake");
+  for (const e of company.staff(home)) company.setPlan(e.id, plan.id, people.clock);
+  return "You have a company at work, from the Old Weighhouse";
 }

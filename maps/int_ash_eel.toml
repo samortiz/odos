@@ -4,8 +4,9 @@ interior = true
 name = "Leof's Shack"
 size = 6
 seed = 6115
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_pine", wood_alt = "wood_pine" }
 start = [3, 4.6]
 
 [[door]]
@@ -14,29 +15,47 @@ to = "ashford"
 place = "ash_eel"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+asset = "prp_191"
+at = [2.7, 0.61]
+yaw = 270
+paint = { wood = "wood_grey" }
 
 [[place]]
 id = "leof_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
+at = [1.1, 3.3]
 yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_moss" }
 
 [[place]]
-asset = "prp_017"
-at = [4, 2.4]
-yaw = 0
+asset = "prp_178"
+at = [5.3, 2.2]
+paint = { wood = "wood_grey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
+asset = "prp_186"
+at = [4.51, 2.2]
 
-[[place]]                       # willow eel traps
+[[place]]
+asset = "prp_222"
+at = [5.46, 1.07]
+
+[[place]]
+asset = "prp_023"
+at = [5.56, 5.53]
+variant = 1
+
+[[place]]
 asset = "prp_024"
-at = [5, 0.7]
+at = [4.52, 5.48]
+yaw = 0
+variant = 1
+
+[[place]]
+asset = "prp_229"
+at = [4.4, 0.31]
+yaw = 270
+paint = { wood = "wood_grey" }
 
 [[view]]
 name = "room"
@@ -44,11 +63,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [3.6, 4.4]
+at = [2.5, 5.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
-face = "ne"
+at = [4.51, 2.2]
+face = "se"
 label = "at the table"

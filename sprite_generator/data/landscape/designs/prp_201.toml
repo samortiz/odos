@@ -1,0 +1,17 @@
+# Dresser: a kitchen dresser, cupboard below and racks of pewter plates and jugs above.
+generator = "furnishing"
+furniture = "shelf"
+collision_box = [0.55, 1.56]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+pewter = "pewter"
+clay = "earthenware"
+metal = "iron"
+
+[options]
+kind = "dresser"
+
+[params]

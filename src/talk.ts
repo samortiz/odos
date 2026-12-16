@@ -9,21 +9,30 @@
 // can see (news that gets around) and kill counts by kind. The people and their graphs are in
 // src/people/.
 
-import type { CompanionDef, MemberState } from "./party";
+import type { CompanionDef, MemberState, Terms, Wergild, WorkDef } from "./party";
+import { workerDef } from "./hiring";
 import type { GiftMatch, GiftTaste, Reaction } from "./gifts";
-import type { ShopDef } from "./shop";
+import type { ShopDef } from "./market";
+import type { Stranger } from "./strangers";
+import type { Message } from "./messages";
 import { Journal, type JournalData } from "./journal";
 import { START_HOUR, hourOf, weekdayOf } from "./daytime";
 import type { Stop } from "./schedule";
-import { type QuestState } from "./quests";
+import { over, type QuestState } from "./quests";
 import { QUESTS } from "./data/quests";
 import { DEFS } from "./data/creatures";
 import type { CharacterDef, DamageKind, SheetKey } from "./defs";
-import { ITEMS, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText } from "./rpg";
+import { BUILDINGS } from "./data/company";
+import { Fished, type FishedData } from "./fished";
+import { Company, type CompanyData } from "./company/company";
+import { ITEMS, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText, gain } from "./rpg";
 import { type SpellId } from "./magic";
 import { SPELLS } from "./data/spells";
 import { HINTS } from "./data/potion_recipes";
+import { INNS } from "./data/hirelings";
+import { TRADE } from "./data/skills";
 import { teachRecipe, teachable } from "./recipes";
+import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
 // ------------------------------------------------------------------ the graph
 
@@ -48,6 +57,20 @@ export interface Cond {
   world?: Flags;
   /** World flags none set. */
   notWorld?: Flags;
+  /** The player has a building with a free bunk, to take someone on at (true), or not (false). */
+  employer?: boolean;
+  /** This building of the player's (data/company.ts) has a free bunk. */
+  bunk?: string;
+  /** This person works for the player's company (true) or not (false). */
+  employed?: boolean;
+  /** They are out at work for the player just now. */
+  abroad?: boolean;
+  /** Someone else (a person id) works for the player's company. */
+  hired?: string;
+  /** They are waiting at an inn about the player's notice (company/notices.ts). */
+  applicant?: boolean;
+  /** A building (data/company.ts) is the player's (true) or still for sale (false). */
+  owns?: [building: string, owned: boolean];
   /** The player carries the item (and as many). */
   has?: ItemQty;
   /** The player carries none of the item. */
@@ -82,7 +105,18 @@ export interface Cond {
   tool?: Tool;
   /** The party has room for one more. */
   room?: boolean;
-  /** This person is owed wages or a share of the loot. */
+  /** Someone (a person id) is dead, however they died; or is not; or died travelling with the
+   *  player. */
+  dead?: string;
+  alive?: string;
+  fell?: string;
+  /** A death-fee (party.ts) is owed to this person (true) or not (false). */
+  wergild?: boolean;
+  /** A death-fee is owed at the inn this person hires out from: they will not sign on. */
+  barred?: boolean;
+  /** Someone looking for work is staying at the inn this person keeps (true), or nobody. */
+  lodgers?: boolean;
+  /** This person is owed wages (in the party or the company, or left unpaid). */
   owed?: boolean;
   /** The time of day is within [from, to), hours; it may run past midnight ([21, 5]). */
   hour?: [from: number, to: number];
@@ -115,7 +149,8 @@ export interface Effect {
   /** Moves a quest (quests.ts) to a step: starting it, or "done" to finish it. */
   quest?: [id: string, step: string];
   /** This person joins the party (party.ts): true for good, or a quest id to come along
-   *  until that quest is done. The person needs a `companion` definition. */
+   *  until that quest is done. The person needs a `companion` definition. Signing on costs the
+   *  fee in their terms, which the answer shows after its words. */
   join?: true | string;
   /** Teaches the player a skill (a trade) at level 1. */
   teach?: SkillId;
@@ -136,15 +171,30 @@ export interface Effect {
   /** Tells what someone (`who`, a person id; the speaker if left out) makes of things as
    *  gifts: item ids or "@groups" (gifts.ts). Kept in the almanac under that person. */
   tastes?: { who?: string } & Partial<Record<Reaction, GiftMatch[]>>;
-  /** This person leaves the party (parted on good terms). */
+  /** This person leaves the party, or the player's company (parted on good terms). */
   leave?: true;
+  /** This person comes to work for the player's company, at this building (data/company.ts), if
+   *  it has a free bunk: straight from the party, if they were in it. They need a `companion`
+   *  definition that is `paid`. */
+  employ?: string;
+  /** Out at work for the player: they are to leave off and go home. */
+  recall?: true;
   /** The player rents the bed this person lets (their `lets`): theirs for good, to sleep in
    *  any night. Charge for it with `coins`. */
   lodge?: true;
+  /** The player buys a building (data/company.ts) from this person, at its price, which the
+   *  answer shows after its words. Its door opens to them from now on. */
+  building?: string;
+  /** Opens this person's gear beside the player's bag (fitting.ts), which ends the conversation. They are in
+   *  the party or work for the player. */
+  fit?: true;
   /** The player pays what this person is owed (as much as the purse holds). */
   pay?: true;
-  /** The player promises to pay this member later: a day's grace, at a cost in opinion. */
+  /** The player promises to pay this member later: they say no more until the next wage falls
+   *  due, at a cost in opinion. Sets their flag "promised" until they are paid. */
   wait?: true;
+  /** The player pays this person every death-fee owed to them. The answer shows how much. */
+  wergild?: true;
 }
 
 /** An answer the player can give. */
@@ -195,8 +245,10 @@ export interface PersonDef {
   opinion?: number;
   talk: Conversation;
   /** Can join the player's party: their looks, kit, wage and temper (party.ts). They are
-   *  spawned as `kind = "adventurer"`, drawn on the explorer's sheet in their own gear. */
+   *  drawn in their own gear, on the sheet their `looks` name (an "adventurer" kind). */
   companion?: CompanionDef;
+  /** A townsperson who would work for the player's company, if asked (people/work.ts). */
+  work?: WorkDef;
   /** What they sell and buy, in the shop window an answer with `shop: true` opens. */
   shop?: ShopDef;
   /** What gifts they like and dislike (gifts.ts); none: DEFAULT_TASTE. */
@@ -233,14 +285,25 @@ export function opinionWord(o: number): { word: string; color: string } {
   return { word: "Warm", color: "#ecd27a" };
 }
 
-/** What someone charges you: up to a quarter off for a friend, a quarter on for an enemy. */
-export function buyPrice(price: number, opinion: number): number {
-  return Math.max(1, Math.round(price * (1 - opinion / 400)));
+/** How far prices lean your way, as a share of them: up to a quarter for a friend (against you,
+ *  for an enemy), and besides that what your level of Trading gives (TRADE, data/skills.ts). */
+export function priceShade(opinion: number, trading: number): number {
+  return opinion / 400 + gain(TRADE.share, trading);
+}
+
+/** What someone charges you, by their opinion of you and your level of Trading. */
+export function buyPrice(price: number, opinion: number, trading: number): number {
+  return Math.max(1, Math.round(price * (1 - priceShade(opinion, trading))));
 }
 
 /** What someone pays you. */
-export function sellPrice(each: number, opinion: number): number {
-  return Math.max(1, Math.round(each * (1 + opinion / 400)));
+export function sellPrice(each: number, opinion: number, trading: number): number {
+  return Math.max(1, Math.round(each * (1 + priceShade(opinion, trading))));
+}
+
+/** Practice at Trading for selling things of this worth, in copper. */
+export function tradeXp(worth: number): number {
+  return TRADE.practice * worth;
 }
 
 // ------------------------------------------------------------------ memory
@@ -253,6 +316,10 @@ export interface Memory {
   /** Once-only answers already chosen, by "node/index". */
   chosen: string[];
   dead?: boolean;
+  /** They died travelling with the player. */
+  fell?: boolean;
+  /** Copper in wages they were owed when they left the party (party.ts), until it is paid. */
+  debt?: number;
   /** How they took each thing given them, by item (what the player has learned). */
   gifts?: Record<string, Reaction | "bribe">;
   /** How many of each thing they have been given. */
@@ -263,7 +330,7 @@ export interface Memory {
   /** The clock the fading of a grudge has been counted up to. */
   mended?: number;
   /** Their shop's stock, by item: units the player has sold them more than bought (less if
-   *  bought), as of a clock (shop.ts, Shop.stock). */
+   *  bought), as of a clock (market.ts, Market.stock). */
   stock?: Record<string, { n: number; at: number }>;
 }
 
@@ -273,7 +340,6 @@ export const GRUDGE_HOURS = 24;
  *  for one who starts out liking the player): it is gifts and kindness that win them over. */
 const GRUDGE_MEND = 8;
 
-const PEOPLE_KEY = "odos.people";
 
 /** A wild creature's spawn slot (People.wild): dead since a clock, or hurt. */
 export interface WildState {
@@ -298,7 +364,7 @@ export interface HorseState {
   hp?: number;
 }
 
-/** What every person remembers, and what the world knows. Saved in localStorage. */
+/** What every person remembers, and what the world knows. Saved by storage.ts. */
 export class People {
   all: Record<string, Memory> = {};
   world: string[] = [];
@@ -307,10 +373,25 @@ export class People {
   /** Where each quest stands. A new game begins with none; a saved game replaces this with
    *  its own. */
   quests: Record<string, QuestState> = {};
+  /** The buildings the player owns, and what is in them (company/company.ts). */
+  company = new Company();
   /** Who is in the player's party, in order (party.ts). */
   party: MemberState[] = [];
+  /** Death-fees owed for members who died (party.ts). */
+  wergilds: Wergild[] = [];
+  /** Where members who died lie with their gear still on them, by person id: the map, and the
+   *  point in its own metres (game.ts, tendBodies). */
+  bodies: Record<string, { map: string; at: [number, number]; coins?: number }> = {};
+  /** Wages are paid by themselves as each day ends, when the purse runs to it (party.ts). */
+  autoPay = false;
   /** Companions' gear and bags, by person id, kept after they leave the party. */
   kits: Record<string, Hero> = {};
+  /** People made up as they were needed (strangers.ts), by id: those about now, and those the
+   *  player has had to do with. */
+  strangers: Record<string, Stranger> = {};
+  /** Empty places at the inns, by "<inn>/<place>": the clock when the next visitor comes
+   *  (visitors.ts). */
+  vacant: Record<string, number> = {};
   /** What the player has found out, for the almanac (journal.ts). */
   journal = new Journal();
   /** The time: game hours since midnight before day 1 (daytime.ts). */
@@ -318,12 +399,19 @@ export class People {
   /** Plants gathered (forage.ts), by map and the plant's prop index: the clock when it has
    *  grown back (a small plant) or bears again (a picked-over shrub or tree). */
   foraged: Record<string, Record<number, number>> = {};
+  /** Water fished lately, by anyone: what is left in it (fished.ts). */
+  fished = new Fished();
   /** Beds let to the player ("<map>/<place id>"): once paid for, theirs for good. */
   lodgings: string[] = [];
+  /** Where the player stood by the bed they last slept in (the map's own metres): they wake
+   *  there after a death. None yet: where the game begins. */
+  bed?: { map: string; at: [number, number] };
   /** Wild creatures (a map's spawns) that are dead or hurt, by map and spawn slot
    *  ("<group>.<index>"): the clock it died (it comes back a day later), or its HP and the
    *  clock that was noted (it mends while the player is away). A whole, living one has none. */
   wild: Record<string, Record<string, WildState>> = {};
+  /** The lines that have shown over the player, oldest first (messages.ts). */
+  messages: Message[] = [];
   /** Riding horses left away from home, by their home spawn ("<map>/<group>.<index>"). One
    *  with no entry is at home; an entry a day old is forgotten (it has gone home). */
   horses: Record<string, HorseState> = {};
@@ -335,7 +423,7 @@ export class People {
 
   static load(): People {
     try {
-      return People.from(JSON.parse(localStorage.getItem(PEOPLE_KEY) ?? "null"));
+      return People.from(autosaved(AUTOSAVE.people));
     } catch {
       return new People();
     }
@@ -349,46 +437,84 @@ export class People {
     p.kills = saved.kills;
     // Quests since retired (the troll, the wyvern, the dragon of old) are dropped.
     p.quests = Object.fromEntries(Object.entries(saved.quests ?? {}).filter(([id]) => QUESTS[id]));
+    p.company = Company.from(saved.company, saved.world, saved.clock ?? 0);
     p.party = saved.party ?? [];
+    p.autoPay = saved.autoPay ?? false;
+    p.wergilds = saved.wergilds ?? [];
+    p.bodies = saved.bodies ?? {};
     for (const [id, k] of Object.entries(saved.kits ?? {})) {
       const kit = Hero.from(k);
       if (kit) p.kits[id] = kit;
     }
+    p.strangers = saved.strangers ?? {};
+    p.vacant = saved.vacant ?? {};
     p.journal = Journal.from(saved.journal);
     if (typeof saved.clock === "number" && Number.isFinite(saved.clock)) p.clock = saved.clock;
     p.foraged = saved.foraged ?? {};
+    p.fished = Fished.from(saved.fished);
     // Older saves kept one bed for a night: a bed rented then is kept.
     p.lodgings = saved.lodgings ?? (saved.lodging ? [saved.lodging.bed] : []);
+    p.bed = saved.bed;
     p.wild = saved.wild ?? {};
     p.horses = saved.horses ?? {};
+    p.messages = saved.messages ?? [];
     return p;
+  }
+
+  /** Whether the player has had to do with someone made up: talked with them, hired them (to
+   *  travel, or to work), or struck them. These are kept; others only while they stay at an inn. */
+  acquainted(id: string): boolean {
+    const m = this.all[id];
+    return this.party.some((x) => x.id === id) || !!this.company.employees[id] || (!!m && (m.talks > 0 || m.flags.length > 0 || m.soured !== undefined || !!m.dead));
+  }
+
+  /** Forgets the people made up who are gone (not `about`, with no place at an inn) and whom the
+   *  player has had nothing to do with. Those the player knew are remembered, but not their
+   *  gear. */
+  forget(about: (id: string) => boolean): void {
+    for (const [id, s] of Object.entries(this.strangers)) {
+      if (about(id) || s.stay || this.bodies[id] || this.party.some((m) => m.id === id) || this.company.employees[id]) continue;
+      if (!this.acquainted(id)) {
+        delete this.strangers[id];
+        delete this.all[id];
+        this.journal.forgetPerson(id);
+      }
+      delete this.kits[id];
+    }
   }
 
   toJSON() {
     const kits: Record<string, HeroData> = {};
-    for (const [id, k] of Object.entries(this.kits)) kits[id] = k.toJSON();
+    const passing = (id: string) => !!this.strangers[id] && !this.strangers[id].stay && !this.acquainted(id);
+    // A visitor the player doesn't know has their kit made again from what is kept of them.
+    for (const [id, k] of Object.entries(this.kits)) if (!this.strangers[id] || this.acquainted(id)) kits[id] = k.toJSON();
     return {
       version: SAVE_VERSION, all: this.all, world: this.world, kills: this.kills,
       quests: this.quests as Record<string, QuestState> | undefined,
+      company: this.company.toJSON() as CompanyData | undefined,
       party: this.party as MemberState[] | undefined,
+      autoPay: this.autoPay as boolean | undefined,
+      wergilds: this.wergilds as Wergild[] | undefined,
+      bodies: this.bodies as People["bodies"] | undefined,
       kits: kits as Record<string, HeroData> | undefined,
-      journal: this.journal.toJSON() as JournalData | undefined,
+      strangers: Object.fromEntries(Object.entries(this.strangers).filter(([id]) => !passing(id))) as Record<string, Stranger> | undefined,
+      vacant: this.vacant as Record<string, number> | undefined,
+      journal: this.journal.toJSON(passing) as JournalData | undefined,
       clock: this.clock as number | undefined,
       foraged: this.foraged as Record<string, Record<number, number>> | undefined,
+      fished: this.fished.toJSON() as FishedData | undefined,
       lodgings: this.lodgings as string[] | undefined,
+      bed: this.bed as People["bed"],
       // Older saves only (one bed, for a night): read by from(), never written.
       lodging: undefined as { bed: string; until: number } | null | undefined,
       wild: this.wild as Record<string, Record<string, WildState>> | undefined,
       horses: this.horses as Record<string, HorseState> | undefined,
+      messages: this.messages as Message[] | undefined,
     };
   }
 
   save(): void {
-    try {
-      localStorage.setItem(PEOPLE_KEY, JSON.stringify(this));
-    } catch {
-      // Not saved (private window or blocked storage); kept for this session.
-    }
+    void writeRecords({ [AUTOSAVE.people]: this });
   }
 
   /** A person's memory, made the first time it is needed. */
@@ -419,7 +545,13 @@ export class People {
   /** Abandons a quest under way (or a standing offer): it leaves the quest log and the map. */
   dropQuest(id: string): void {
     const q = this.quests[id];
-    if (q && q.step !== "done") q.dropped = true;
+    if (q && !over(q)) q.dropped = true;
+  }
+
+  /** Closes a quest that cannot be finished, `lost` having died. */
+  failQuest(id: string, lost: string): Note {
+    this.quests[id] = { step: "failed", lost };
+    return { text: `Quest failed: ${QUESTS[id].title}`, color: "#e0846f", big: true };
   }
 
   /** Takes an abandoned quest up again, where it was left. */
@@ -427,6 +559,7 @@ export class People {
     const q = this.quests[id];
     if (!q?.dropped) return null;
     delete q.dropped;
+    if (q.from !== undefined && !this.ready(id)) q.from = this.clock;
     return { text: `Quest taken up again: ${QUESTS[id]?.title ?? id}`, color: "#ecd27a" };
   }
 
@@ -434,9 +567,10 @@ export class People {
   setQuest(id: string, step: string): Note | null {
     const def = QUESTS[id];
     const was = this.quests[id];
-    if (!def || was?.step === step || was?.step === "done") return null;
+    if (!def || was?.step === step || (was && over(was))) return null;
     const kill = def.steps[step]?.kill;
-    this.quests[id] = { step, ...(kill ? { since: this.killsOf(kill[0]) } : {}) };
+    const hunts = kill || def.steps[step]?.lair;
+    this.quests[id] = { step, ...(kill ? { since: this.killsOf(kill[0]) } : {}), ...(hunts ? { from: this.clock } : {}) };
     if (step === "done") return { text: `Quest done: ${def.title}`, color: "#ecd27a", big: true };
     if (!was) return { text: `${def.standing ? "New offer" : "New quest"}: ${def.title}`, color: "#ecd27a" };
     return { text: `Quest: ${def.title}`, color: "#ecd27a" };
@@ -459,6 +593,19 @@ export class People {
     let n = this.kills[kind] ?? 0;
     for (const [k, def] of Object.entries(DEFS)) if (def.kin === kind) n += this.kills[k] ?? 0;
     return n;
+  }
+
+  /** Whether a creature of a map's, dead since `dead` (the clock), is wanted back before its
+   *  time: a quest under way is after its kind there (or its kin), and it died before the
+   *  quest's step began. One killed for the quest stays dead its usual time. */
+  wantedBack(kind: string, map: string, dead: number): boolean {
+    return Object.entries(this.quests).some(([id, q]) => {
+      if (q.dropped || q.from === undefined || dead > q.from) return false;
+      const step = QUESTS[id]?.steps[q.step];
+      const want = step?.kill?.[0] ?? step?.lair;
+      if (!want || (step!.lairsIn && !step!.lairsIn.includes(map))) return false;
+      return kind === want || DEFS[kind as keyof typeof DEFS]?.kin === want;
+    });
   }
 
   /** Counts a kill; returns lines for quests it completed the kills of. */
@@ -499,8 +646,12 @@ export interface TalkHost {
   heal(n: number): void;
   /** The player's party (party.ts). */
   party: TalkParty;
+  /** Those who work for the player's company (company/staff.ts). */
+  staff: TalkStaff;
   /** What someone is doing now, by their day (schedule.ts), or null for those without one. */
   doing(id: string): string | null;
+  /** A quest can no longer be finished, someone it needs being dead (questmarks.ts). */
+  lost(quest: string): boolean;
 }
 
 /** What a conversation can ask of the party. */
@@ -508,13 +659,42 @@ export interface TalkParty {
   has(id: string): boolean;
   /** Room for one more. */
   room(): boolean;
-  /** Copper owed to a member. */
+  /** Copper owed to a member, or to someone who left unpaid. */
   owed(id: string): number;
+  /** The death-fees owed to someone: how much in all, and for whom. */
+  wergildTo(id: string): { amount: number; names: string };
+  payWergild(id: string): void;
+  /** What someone for hire can do, in a line. */
+  skillText(id: string): string;
+  /** Who is staying at someone's inn and looking for work, in words; "" for nobody. */
+  lodgers(keeper: string): string;
+  /** A death-fee is owed at the inn someone hires out from. */
+  barred(id: string): boolean;
+  /** What it takes to hire someone, and what they have of their own, in words. */
+  terms(id: string): Terms;
+  gearText(id: string): string;
   join(id: string, quest?: string): void;
   leave(id: string): void;
   pay(id: string): void;
-  /** A promise to pay a member later (a day's grace). */
+  /** A promise to pay a member later. */
   wait(id: string): void;
+}
+
+/** What a conversation can ask of the player's company. */
+export interface TalkStaff {
+  has(id: string): boolean;
+  /** A free bunk in a building of the player's, or in any of them. */
+  room(building?: string): boolean;
+  /** What someone is paid there, or would ask, and their death-fee. */
+  terms(id: string): { wage: number; wergild: number };
+  owed(id: string): number;
+  hire(id: string, building: string): void;
+  dismiss(id: string): void;
+  pay(id: string): void;
+  /** Out at work: what they are doing ("We're ...", or "I'm ..."), and what they have with them, in words ("We've" or "I've" before it). */
+  abroad(id: string): { have: string; errand: string; pack: string } | null;
+  /** The player tells them, and whoever is with them, to leave off and go home. */
+  recall(id: string): void;
 }
 
 export interface ShownOption {
@@ -566,6 +746,8 @@ export class Talk {
   version = 0;
   /** An answer opened the shop window; the game shows it, and calls `resume` when it shuts. */
   shopping = false;
+  /** An answer asked to see to their gear; the game opens it as the conversation ends. */
+  fitting = false;
   /** A gift has been given (or offered) in this conversation: one a conversation. */
   gifted = false;
 
@@ -655,6 +837,8 @@ export class Talk {
     (node.options ?? []).forEach((o, index) => {
       if (o.once && this.memory.chosen.includes(`${id}/${index}`)) return;
       if (!this.holds(o.if)) return;
+      // Nobody is set a task that cannot be finished any more.
+      if (o.do?.quest && !this.host.people.quests[o.do.quest[0]] && this.host.lost(o.do.quest[0])) return;
       this.options.push(this.show(o, index));
     });
     if (!node.options?.length) {
@@ -673,6 +857,39 @@ export class Talk {
     this.version++;
   }
 
+  /** The effects of the answers shown. */
+  private get effects(): Effect[] {
+    return this.options.map((o) => this.def.talk.nodes[this.node]?.options?.[o.index]?.do ?? {});
+  }
+
+  /** While an answer would sign this person on: they are for hire here and now, and the box
+   *  shows what they can do and what they ask (dialogue.ts). */
+  get offers(): boolean {
+    return !!workerDef(this.def) && (this.effects.some((e) => e.employ) || (!this.host.party.has(this.id) && this.effects.some((e) => e.join)));
+  }
+
+  /** Them as the box shows them while they are for hire: `work`, what they ask to work for the
+   *  player's company, when that is what is offered. */
+  get offer(): { level: number; skills: string; gear: string; terms: Terms; paid: boolean; work?: { wage: number; wergild: number } } {
+    const { party, staff } = this.host;
+    const comp = workerDef(this.def)!;
+    return {
+      level: comp.level, skills: party.skillText(this.id), gear: party.gearText(this.id), terms: party.terms(this.id), paid: !!comp.paid,
+      work: this.effects.some((e) => e.employ) ? staff.terms(this.id) : undefined,
+    };
+  }
+
+  /** Copper this person is owed in wages. */
+  private get owed(): number {
+    const { party, staff } = this.host;
+    return (staff.has(this.id) ? staff : party).owed(this.id);
+  }
+
+  /** The player's level of Trading: always their own, as it is they who do the talking. */
+  get trading(): number {
+    return this.host.hero.skill("trading");
+  }
+
   private show(o: Option, index: number): ShownOption {
     const h = this.host.hero;
     let text = this.fill(o.text);
@@ -680,14 +897,29 @@ export class Talk {
     // An answer that costs money says what, after its words: "An ale (1c)".
     const priced = (copper: number) => (text = `${text.replace(/[.,]$/, "")} (${coinText(copper)})`);
     if (o.buy) {
-      const price = buyPrice(o.buy.price, this.memory.opinion) * (o.buy.qty ?? 1) + Math.max(0, -(o.do?.coins ?? 0));
+      const price = buyPrice(o.buy.price, this.memory.opinion, this.trading) * (o.buy.qty ?? 1) + Math.max(0, -(o.do?.coins ?? 0));
       priced(price);
       if (h.coins < price) off = "Not enough money";
       else if (!h.room(o.buy.item)) off = "No room in your bag";
+    } else if (o.do?.join && this.host.party.terms(this.id).fee) {
+      const { fee } = this.host.party.terms(this.id);
+      priced(fee);
+      if (this.def.companion?.paid && this.host.party.barred(this.id)) off = "Not while a wergild is owed here";
+      else if (h.coins < fee) off = "Not enough money";
+    } else if (o.do?.employ) {
+      if (!this.host.party.has(this.id) && this.host.party.barred(this.id)) off = "Not while a wergild is owed here";
+    } else if (o.do?.building) {
+      const { price } = BUILDINGS[o.do.building];
+      priced(price);
+      if (h.coins < price) off = "Not enough money";
+    } else if (o.do?.wergild) {
+      const { amount } = this.host.party.wergildTo(this.id);
+      priced(amount);
+      if (h.coins < amount) off = "Not enough money";
     } else if (o.do?.coins !== undefined && o.do.coins < 0) priced(-o.do.coins);
     if (o.sell) {
       const n = count(h, o.sell.item);
-      const each = sellPrice(o.sell.each, this.memory.opinion);
+      const each = sellPrice(o.sell.each, this.memory.opinion, this.trading);
       text += n ? ` (${n} × ${coinText(each)})` : "";
       if (!n) off = `You have no ${ITEMS[o.sell.item]?.name ?? o.sell.item}`;
     }
@@ -707,6 +939,14 @@ export class Talk {
     if (list(c.not).some((f) => m.flags.includes(f))) return false;
     if (!list(c.world).every((f) => p.world.includes(f))) return false;
     if (list(c.notWorld).some((f) => p.world.includes(f))) return false;
+    const { staff } = this.host;
+    if (c.employer !== undefined && staff.room() !== c.employer) return false;
+    if (c.bunk !== undefined && !staff.room(c.bunk)) return false;
+    if (c.employed !== undefined && staff.has(this.id) !== c.employed) return false;
+    if (c.abroad !== undefined && !!staff.abroad(this.id) !== c.abroad) return false;
+    if (c.hired !== undefined && !staff.has(c.hired)) return false;
+    if (c.applicant !== undefined && waits(p, this.id) !== c.applicant) return false;
+    if (c.owns && p.company.owns(c.owns[0]) !== c.owns[1]) return false;
     if (c.has !== undefined) {
       const [id, qty] = itemQty(c.has);
       if (owns(h, id) < qty) return false;
@@ -728,7 +968,13 @@ export class Talk {
     const party = this.host.party;
     if (c.party !== undefined && party.has(this.id) !== c.party) return false;
     if (c.room !== undefined && party.room() !== c.room) return false;
-    if (c.owed !== undefined && party.owed(this.id) > 0 !== c.owed) return false;
+    if (c.dead !== undefined && !p.all[c.dead]?.dead) return false;
+    if (c.alive !== undefined && p.all[c.alive]?.dead) return false;
+    if (c.fell !== undefined && !p.all[c.fell]?.fell) return false;
+    if (c.wergild !== undefined && party.wergildTo(this.id).amount > 0 !== c.wergild) return false;
+    if (c.lodgers !== undefined && !!party.lodgers(this.id) !== c.lodgers) return false;
+    if (c.barred !== undefined && party.barred(this.id) !== c.barred) return false;
+    if (c.owed !== undefined && this.owed > 0 !== c.owed) return false;
     if (c.hour && !inHours(hourOf(p.clock), c.hour)) return false;
     if (c.at !== undefined) {
       const now = this.host.doing(this.id);
@@ -790,10 +1036,25 @@ export class Talk {
       const note = p.setQuest(...e.quest);
       if (note) this.host.note(note);
     }
-    if (e.pay) this.host.party.pay(this.id);
+    if (e.building && !p.company.owns(e.building)) {
+      const def = BUILDINGS[e.building];
+      this.pay(-def.price);
+      p.company.buy(e.building, p.clock);
+      if (!p.world.includes(def.flag)) p.world.push(def.flag);
+      this.host.note({ text: `${upperFirst(def.name)} is yours`, color: "#ecd27a", big: true });
+    }
+    const { party, staff } = this.host;
+    if (e.pay) (staff.has(this.id) ? staff : party).pay(this.id);
+    if (e.wergild) this.host.party.payWergild(this.id);
     if (e.wait) this.host.party.wait(this.id);
     if (e.join) this.host.party.join(this.id, typeof e.join === "string" ? e.join : undefined);
-    if (e.leave) this.host.party.leave(this.id);
+    if (e.employ) staff.hire(this.id, e.employ);
+    if (e.recall) staff.recall(this.id);
+    if (e.fit) this.fitting = true;
+    if (e.leave) {
+      if (staff.has(this.id)) staff.dismiss(this.id);
+      else party.leave(this.id);
+    }
     p.save();
   }
 
@@ -812,7 +1073,7 @@ export class Talk {
   }
 
   private buy(b: NonNullable<Option["buy"]>): void {
-    const price = buyPrice(b.price, this.memory.opinion) * (b.qty ?? 1);
+    const price = buyPrice(b.price, this.memory.opinion, this.trading) * (b.qty ?? 1);
     if (this.host.hero.coins < price) return;
     this.pay(-price);
     this.give(b.item, b.qty ?? 1);
@@ -823,7 +1084,9 @@ export class Talk {
     const n = takeItem(h, s.item, count(h, s.item));
     if (!n) return;
     this.host.note({ text: `−${n > 1 ? `${n} ` : ""}${ITEMS[s.item]?.name ?? s.item}`, color: "#c9b994" });
-    this.pay(n * sellPrice(s.each, this.memory.opinion));
+    this.pay(n * sellPrice(s.each, this.memory.opinion, this.trading));
+    const up = h.practise("trading", tradeXp(n * (ITEMS[s.item]?.value ?? 0)));
+    if (up) this.host.note(up);
   }
 
   /** Tells the player when an answer changed their opinion. */
@@ -839,19 +1102,50 @@ export class Talk {
     this.version++;
   }
 
-  /** {name}, {count:<item>}, {coins}, {owed} (what the party owes this person), {daypart}
+  /** {name}, {count:<item>}, {coins}, {owed} (what the party owes this person), someone for
+   *  hire's {gear} (what they have of their own), {skills} (what they can do), {fee} (what it costs to sign
+   *  them on), {wage} and {wergild}, {pay} (a day's wage to work for the player's company), and, out at work for it, {errand} ("We're on
+   *  the way to ...") and {have} {pack} ("We've", or "I've", and what they have with them); for someone owed death-fees, {wergild} (the sum) and
+   *  {fallen} (for whom); {price:<building>} and {sleeps:<building>} (data/company.ts: what a
+   *  building costs, and how many it sleeps, in words); an innkeeper's {lodgers} (who is staying and wants work); {daypart}
    *  ("morning", "afternoon", "evening" or "night") and {weekday} ("Tuesday") in a line. */
   private fill(s: string): string {
-    return s.replace(/\{(\w+)(?::(\w+))?\}/g, (all, key: string, arg?: string) => {
+    return s.replace(/\{(\w+)(?::(\w+))?\}/g, (all, key: string, arg: string | undefined, at: number) => {
       if (key === "name") return this.name;
       if (key === "daypart") return daypart(hourOf(this.host.people.clock));
       if (key === "weekday") return weekdayOf(this.host.people.clock).name;
       if (key === "count" && arg) return String(count(this.host.hero, arg));
+      if (key === "price" && arg && BUILDINGS[arg]) return coinText(BUILDINGS[arg].price);
+      if (key === "sleeps" && arg && BUILDINGS[arg]) return COUNTS[BUILDINGS[arg].bunks] ?? String(BUILDINGS[arg].bunks);
       if (key === "coins") return coinText(this.host.hero.coins);
-      if (key === "owed") return coinText(this.host.party.owed(this.id));
+      if (key === "lodgers") return this.host.party.lodgers(this.id);
+      if (key === "owed") return coinText(this.owed);
+      const due = key === "wergild" || key === "fallen" ? this.host.party.wergildTo(this.id) : null;
+      if (due?.amount) return key === "fallen" ? due.names : coinText(due.amount);
+      if (workerDef(this.def)) {
+        const { party, staff } = this.host;
+        if (key === "pay") return coinText(staff.terms(this.id).wage);
+        if (key === "errand" || key === "pack" || key === "have") return staff.abroad(this.id)?.[key] ?? all;
+        if (key === "gear") {
+          const gear = party.gearText(this.id) || "nothing but what I stand in";
+          return at ? gear : gear[0].toUpperCase() + gear.slice(1);
+        }
+        if (key === "skills") return party.skillText(this.id);
+        // (One who goes with the player for nothing has a price only as one of the company.)
+        if (key === "wergild" && this.def.work) return coinText(this.host.staff.terms(this.id).wergild);
+        if (key === "fee" || key === "wage" || key === "wergild") return coinText(party.terms(this.id)[key]);
+      }
       return all;
     });
   }
+}
+
+/** Small numbers as they are said. */
+const COUNTS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** A name with a capital, to begin a line with ("The Net Loft"). */
+export function upperFirst(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** The `lore` effect as a list of hints told. */
@@ -874,8 +1168,14 @@ export function daypart(hour: number): "morning" | "afternoon" | "evening" | "ni
   return hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : hour >= 17 && hour < 22 ? "evening" : "night";
 }
 
+/** Whether someone made up is at an inn about the player's notice (in a place `kept` for those). */
+function waits(p: People, id: string): boolean {
+  const stay = p.strangers[id]?.stay;
+  return !!stay && !!INNS[stay.inn]?.places[stay.place]?.kept;
+}
+
 /** For checking graphs (the people index runs it in development). */
-export function checkConversation(id: string, c: Conversation, kinds: readonly string[], doings?: string[]): string[] {
+export function checkConversation(id: string, c: Conversation, kinds: readonly string[], doings?: string[], people?: readonly string[]): string[] {
   const errs: string[] = [];
   const nodes = new Set(Object.keys(c.nodes));
   const cond = (where: string, x: Cond | undefined) => {
@@ -885,6 +1185,8 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
     }
     if (x.killed && !kinds.includes(x.killed[0])) errs.push(`${id} ${where}: unknown kind ${x.killed[0]}`);
     if (x.quest) quest(where, x.quest);
+    if (x.bunk && !BUILDINGS[x.bunk]) errs.push(`${id} ${where}: unknown building ${x.bunk}`);
+    if (x.owns && !BUILDINGS[x.owns[0]]) errs.push(`${id} ${where}: unknown building ${x.owns[0]}`);
     for (const q of [x.noQuest, x.questReady]) if (q !== undefined && !QUESTS[q]) errs.push(`${id} ${where}: unknown quest ${q}`);
     for (const k of [x.knows?.[0], x.skill?.[0], x.skillUnder?.[0]]) if (k !== undefined && !SKILLS[k]) errs.push(`${id} ${where}: unknown skill ${k}`);
     if (x.recipe && !teachable(x.recipe[0])) errs.push(`${id} ${where}: unknown recipe ${x.recipe[0]}`);
@@ -892,14 +1194,17 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
     if (x.at !== undefined && doings && !list(x.at).every((a) => doings.includes(a))) {
       errs.push(`${id} ${where}: at ${JSON.stringify(x.at)}, but their day has only ${doings.join(", ")}`);
     }
+    for (const who of [x.dead, x.alive, x.fell, x.hired]) if (who !== undefined && people && !people.includes(who)) errs.push(`${id} ${where}: unknown person ${who}`);
     x.any?.forEach((a) => cond(where, a));
   };
   const quest = (where: string, [q, step]: [string, string]) => {
     if (!QUESTS[q]) errs.push(`${id} ${where}: unknown quest ${q}`);
-    else if (step !== "done" && !QUESTS[q].steps[step]) errs.push(`${id} ${where}: quest ${q} has no step ${step}`);
+    else if (step !== "done" && step !== "failed" && !QUESTS[q].steps[step]) errs.push(`${id} ${where}: quest ${q} has no step ${step}`);
   };
   const effect = (where: string, e: Effect | undefined) => {
     if (e?.quest) quest(where, e.quest);
+    if (e?.building && BUILDINGS[e.building]?.seller !== id) errs.push(`${id} ${where}: sells building ${e.building}, which is not theirs to sell (data/company.ts)`);
+    if (e?.employ && !BUILDINGS[e.employ]) errs.push(`${id} ${where}: works at unknown building ${e.employ}`);
     if (e?.teach && !SKILLS[e.teach]) errs.push(`${id} ${where}: teaches unknown skill ${e.teach}`);
     if (e?.boost && !SKILLS[e.boost[0]]) errs.push(`${id} ${where}: gives a lesson in unknown skill ${e.boost[0]}`);
     if (e?.spell && !SPELLS[e.spell]) errs.push(`${id} ${where}: teaches unknown spell ${e.spell}`);

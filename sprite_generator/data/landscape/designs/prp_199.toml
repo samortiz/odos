@@ -1,0 +1,24 @@
+# Painted Coffer: a panelled coffer on feet with studded painted panels, shut or open.
+generator = "furnishing"
+furniture = "chest"
+collision_box = [0.6, 1.04]
+default_state = "closed"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+cave = "cave_dark"
+linen = "linen"
+
+[options]
+kind = "coffer"
+
+[params]
+
+[states.closed]
+lid_deg = 0
+
+[states.open]
+lid_deg = 105

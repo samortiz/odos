@@ -4,8 +4,9 @@ interior = true
 name = "Ordric's Cottage"
 size = 7
 seed = 6116
-floor = "floorboards"
+floor = "floorboards_pale"
 walls = "prp_014"
+wall_paint = { wall = "limewash_ochre", frame = "wood_honey" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -15,43 +16,66 @@ place = "ash_thatcher"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.9]
+at = [0.85, 5.7]
 yaw = 0
+paint = { wood = "wood_honey", stone = "whitewash" }
+
+[[place]]
+id = "wynn_bed"
+asset = "prp_195"
+at = [4.3, 1.03]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_weld", cloth_alt = "cloth_moss" }
 
 [[place]]
 id = "ordric_bed"
 asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+at = [2.8, 1.1]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_moss" }
 
 [[place]]
-id = "wynn_bed"
-asset = "prp_019"
-at = [1.15, 5.2]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
-
-[[place]]                       # reed bundles
-asset = "prp_024"
-at = [5.6, 0.7]
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+asset = "prp_176"
+at = [6.3, 4.3]
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
 asset = "prp_025"
-at = [2.4, 1.6]
+at = [6.3, 3.37]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_025"
+at = [5.37, 4.3]
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_203"
+at = [0.27, 1.8]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 3.7]
+yaw = 0
+paint = { trim = "paint_green" }
+
+[[place]]
+asset = "prp_221"
+at = [6.4, 6.43]
+variant = 1
+
+[[place]]
+asset = "prp_224"
+at = [5.59, 0.36]
+variant = 2
+
+[[place]]
+asset = "prp_214"
+at = [5, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -59,11 +83,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [4.5, 2.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [6.3, 3.37]
+face = "sw"
 label = "at the table"

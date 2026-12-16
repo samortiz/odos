@@ -1,25 +1,25 @@
 # Odos TODO
 # Mark each item with "X -" when complete
 
-# Party Member Management
-- Members are paid a rate in copper per day, paid from your purse at the end of the day. No percentages or loot sharing. 
-- Add an option to automatically pay each day.  If the option is not checked, the player will start a conversation and ask for his pay (when not in a fight). 
-- If a member is not paid they will complain for a day or two and then leave the party unhappy. 
-- If a player comes with gear you have to purchase all the gear outright when hiring them, they are equipped at the player's expense. 
-  Party members also leave naked taking only their money. That way all inventory goods belong to the player not the party members, and inventory can be freely moved around.
-- Inventory can be moved freely between the player and members, nobody should complain as it all belongs to the player
-- When signing up for the party, members may have a sign-up fee (based on equipment cost at least), and may also have a wergild or death-fee to be paid if they die on the job.
-- If a party member dies, it is a permanent death. We need to make sure that a party member dying can't stall a quest.  If it does we need a way to cancel or fail the quest and have it close
-- Party members are mainly made up of transient people who visit the taverns and stay at an inn for a day or a week an then disappear. This will help in producing various people for hire when people get killed. 
-- Transient people can be generated at runtime, so they have different looks, names, skills, salaries.  I want some young, some unskilled and some skilled fighters, magic users etc.  
-- Party members have skills at various levels and abilities and their salary expectations will also vary
+## Misc
+- When someone is fired, they should stop following their schedule immediately, and you shouldn't get more reports from them.  I received a report for the rest of the day of what an employee did after they were let go.
 
-## Graphics
-- The beaver's tail movement is wrong.  It shouldn't waggle up and down. 
-- In the horse gallop move the legs at slightly different times, like horses gallop, each foot hits the ground at a separate times. 
+- Make the talking distance a little larger, when across a counter with some chairs in the way it can still be hard to talk to someone and you try to walk around the counter.
 
+- The people with black skin color are too black, make them brown
 
+- The storm bow (and realted spells) should have more power after jumping, maybe 100% on the first hit, then 80%, and 50% etc.  on hits afterwards. 
+
+ 
 ## -----------------  Needs Discussion (Do not implement anything below this line) --------------------------
+
+- Add map edges so everything that has not yet been explored is black.  You can only zoom out and view the map in places where the black has been removed. 
+
+- Make some longer indoor areas, like a dungeon with multiple passages and rooms.  Or a sewer system with tunnels and rats. 
+
+- Propose some ways to simplify and streamline the employee UI
+
+- Mobile
 
 - Jewelry : Create Rings and Necklaces, along with enchanting weapons and armor.
 
@@ -34,3 +34,5 @@
  Mine ore and gems : need pickaxe 
  
 
+## Companies 
+carts and pack horses, improving buildings, selling a building, rival companies, quests for companies

@@ -1,0 +1,41 @@
+# Adventurer, a lean woman: chestnut hair in a long braid, a longer tunic, tall boots,
+# and a purse at each hip instead of the Explorer's back-frame. One of the people for hire: the
+# Explorer's animations, material names and gear layers, so any gear shows on anyone and the
+# game recolours them alike.
+extends = "chr_001"
+body = "adventurer_woman"
+remove_parts = ["beard", "buttons", "wraps", "back_frame"]
+
+[materials]
+skin = ["#8a4c40", "#c07e62", "#e6ae88", "#f7d3b0"]
+hair = ["#3c2018", "#6a3a22", "#985a32", "#c0804c"]
+cape = ["#26332a", "#3c5040", "#58705a", "#7e947a"]
+tie = "#b84a3a"
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+hem = "linen"
+length = 0.4
+
+[[parts]]
+type = "boots"
+material = "shoes"
+trim = "leather"
+height = 0.6
+
+[[parts]]               # nothing on the back, so the braid shows
+type = "pouch"
+side = "left"
+material = "leather"
+tie = "brass"
+
+[[layers]]
+name = "hair"
+[[layers.parts]]
+type = "short_hair"
+material = "hair"
+[[layers.parts]]
+type = "braid"
+material = "hair"
+tie = "tie"

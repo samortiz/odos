@@ -10,6 +10,11 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "wall",
+   "materials": {
+    "wall": "plaster",
+    "frame": "timber_frame"
+   },
    "collision_box": [
     1.0,
     0.3
@@ -111,6 +116,11 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "wall",
+   "materials": {
+    "wall": "rubble",
+    "frame": "dressed_stone"
+   },
    "collision_box": [
     1.0,
     0.3
@@ -212,6 +222,11 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "wall",
+   "materials": {
+    "wall": "mountain_rock",
+    "frame": "mountain_rock"
+   },
    "collision_box": [
     1.0,
     0.3
@@ -401,6 +416,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "table",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     1.6,
     0.85
@@ -458,6 +482,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "bench",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     1.5,
     0.35
@@ -515,6 +548,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "bed",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     2.0,
     1.0
@@ -594,6 +636,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "chest",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     0.9,
     0.55
@@ -754,6 +805,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "hearth",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     1.5,
     1.3
@@ -833,6 +893,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "shelf",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     0.4,
     1.4
@@ -934,6 +1003,15 @@
    "deck": false,
    "collision_radius": 0.22,
    "fade_behind": false,
+   "furniture": "stool",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "variants": [
     {
      "seed": 1,
@@ -965,6 +1043,11 @@
    "deck": false,
    "collision_radius": 0.5,
    "fade_behind": true,
+   "materials": {
+    "stone": "dwarf_stone",
+    "trim": "dressed_stone",
+    "scorch": "soot"
+   },
    "variants": [
     {
      "seed": 1,
@@ -1062,6 +1145,11 @@
    "deck": false,
    "collision_radius": 0.5,
    "fade_behind": false,
+   "materials": {
+    "stone": "dwarf_stone",
+    "trim": "dressed_stone",
+    "scorch": "soot"
+   },
    "variants": [
     {
      "seed": 1,
@@ -1203,6 +1291,14 @@
    "deck": false,
    "collision_radius": 1.2,
    "fade_behind": false,
+   "materials": {
+    "gold": "hoard_gold",
+    "silver": "hoard_silver",
+    "gem": "gem_ruby",
+    "gem_alt": "gem_emerald",
+    "wood": "door_wood",
+    "trim": "iron"
+   },
    "variants": [
     {
      "seed": 1,
@@ -1300,6 +1396,10 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "materials": {
+    "bone": "old_bone",
+    "char": "charred_bone"
+   },
    "variants": [
     {
      "seed": 1,
@@ -1441,6 +1541,14 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": true,
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "timber_frame",
+    "stone": "door_wood",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     3.4,
     1.05
@@ -1542,6 +1650,14 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "variants": [
     {
      "seed": 1,
@@ -1639,6 +1755,15 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "furniture": "counter",
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "iron",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     0.7,
     2.2
@@ -1740,6 +1865,14 @@
    "deck": false,
    "collision_radius": null,
    "fade_behind": false,
+   "materials": {
+    "wood": "door_wood",
+    "cloth": "wool",
+    "stone": "dressed_stone",
+    "metal": "pewter",
+    "fire": "fire",
+    "cave": "cave_dark"
+   },
    "collision_box": [
     0.3,
     1.7

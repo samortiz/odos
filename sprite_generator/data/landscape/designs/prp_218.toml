@@ -1,0 +1,17 @@
+# Potted Plant: a small bay tree in a clay pot, or a pot of flowers.
+generator = "furnishing"
+collision_radius = 0.24
+outline_depth_m = 0.1
+
+[materials]
+pot = "clay_tile"
+earth = "root_earth"
+bark = "oak_bark"
+green = "herb_green"
+flower = "fruit_plum"
+
+[options]
+kind = "potted_plant"
+
+[params]
+form = [0, 1]

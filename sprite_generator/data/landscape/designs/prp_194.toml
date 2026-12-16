@@ -1,0 +1,18 @@
+# Tiled Stove: a tall two-tiered stove of glazed tiles, its iron door ajar on the fire.
+generator = "furnishing"
+furniture = "hearth"
+collision_box = [1.0, 1.0]
+outline_depth_m = 0.1
+
+[materials]
+tile = "glaze_green"
+tile_alt = "glaze_green_alt"
+stone = "rubble"
+cave = "cave_dark"
+fire = "fire"
+metal = "iron"
+
+[options]
+kind = "tiled_stove"
+
+[params]

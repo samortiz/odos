@@ -1,0 +1,16 @@
+# Kneading Trough: a baker's kneading trough on legs with dough rising in it and a board of small loaves.
+generator = "furnishing"
+collision_box = [0.75, 1.6]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+dough = "linen"
+meal = "field_mushroom"
+bread = "bread"
+
+[options]
+kind = "dough_trough"
+
+[params]

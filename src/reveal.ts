@@ -6,6 +6,7 @@
 // after it keeps it all.
 
 import { type SheetKey } from "./defs";
+import { ARMED } from "./data/company";
 import { DEFS } from "./data/creatures";
 import { DISHES } from "./data/dishes";
 import { POTION_RECIPES } from "./potions";
@@ -18,7 +19,7 @@ import { townsfolk } from "./people/townsfolk";
 import { keyResult, potionKey, teachRecipe } from "./recipes";
 import { ITEMS, type SkillId } from "./rpg";
 import type { MapPlaces, Stop } from "./schedule";
-import { askOf } from "./shop";
+import { askOf } from "./market";
 import { buyPrice, sellPrice } from "./talk";
 
 /** What reveal needs of a compiled map: who is spawned in it, and where. */
@@ -69,7 +70,7 @@ export function revealAll(j: Journal, maps: RevealMap[], places: Record<string, 
       if (!def.looks) variant = sp.variant ?? variant;
       place ??= sp.place;
     }
-    if (def.companion) kind = "adventurer";
+    if (def.companion) kind = def.looks?.kind ?? "adventurer";
     if (!kind || !(kind in DEFS)) kind = "explorer";
     place ??= { map: "", mapName: "Nowhere placed", area: "" };
     const p = j.people[id];
@@ -86,25 +87,25 @@ export function revealAll(j: Journal, maps: RevealMap[], places: Record<string, 
       for (const m of (def.gifts?.[r as "love"] ?? [])) t.told[m] ??= { r, from: id };
     }
 
-    // Their shop: what it sells and pays, to a stranger.
+    // Their shop: what it sells and pays, to a stranger new to Trading.
     const opinion = def.opinion ?? 0;
     if (def.shop) {
       j.shops[id] = { at: now, kinds: [...(def.shop.buysKinds ?? [])] };
-      for (const w of def.shop.sells) price(j, "sells", w.item, id, buyPrice(askOf(def.shop, w), opinion), now);
+      for (const w of def.shop.sells) price(j, "sells", w.item, id, buyPrice(askOf(def.shop, w), opinion, 1), now);
       for (const b of def.shop.buys ?? []) {
         const d = ITEMS[b.item];
-        if (d) price(j, "buys", b.item, id, sellPrice(Math.max(1, b.each ?? Math.round(d.value * (def.shop.share ?? 0.4))), opinion), now);
+        if (d) price(j, "buys", b.item, id, sellPrice(Math.max(1, b.each ?? Math.round(d.value * (def.shop.share ?? 0.4))), opinion, 1), now);
       }
     }
 
     // What their conversation offers: skills taught, goods bought and sold.
     for (const node of Object.values(def.talk.nodes)) {
       for (const o of node.options ?? []) {
-        if (o.buy && !o.do?.teach) price(j, "sells", o.buy.item, id, buyPrice(o.buy.price, opinion), now);
-        if (o.sell) price(j, "buys", o.sell.item, id, sellPrice(o.sell.each, opinion), now);
+        if (o.buy && !o.do?.teach) price(j, "sells", o.buy.item, id, buyPrice(o.buy.price, opinion, 1), now);
+        if (o.sell) price(j, "buys", o.sell.item, id, sellPrice(o.sell.each, opinion, 1), now);
         const skill: SkillId | undefined = o.do?.teach ?? o.do?.boost?.[0];
         if (skill) {
-          const cost = o.buy ? buyPrice(o.buy.price, opinion) * (o.buy.qty ?? 1) : Math.max(0, -(o.do?.coins ?? 0));
+          const cost = o.buy ? buyPrice(o.buy.price, opinion, 1) * (o.buy.qty ?? 1) : Math.max(0, -(o.do?.coins ?? 0));
           (j.offers[skill] ??= {})[id] ??= { text: o.text, price: cost, at: now };
         }
       }
@@ -113,7 +114,7 @@ export function revealAll(j: Journal, maps: RevealMap[], places: Record<string, 
 
   // ------------------------------------------------------------ creatures
   // Every sheet that is not a person's (the hero's, companions', townsfolk's, or any named one's).
-  const personKinds = new Set<string>(["explorer", "adventurer", ...Object.values(j.people).map((p) => p.kind)]);
+  const personKinds = new Set<string>(["explorer", ...Object.values(ARMED), ...Object.keys(DEFS).filter((k) => k.startsWith("adventurer")), ...Object.values(j.people).map((p) => p.kind)]);
   for (const m of maps) for (const s of m.spawns) if (s.person) personKinds.add(s.kind);
   const creatureKinds = (Object.keys(DEFS) as SheetKey[]).filter((k) => !personKinds.has(k) && !townsfolk(k, "reveal"));
   for (const kind of creatureKinds) {

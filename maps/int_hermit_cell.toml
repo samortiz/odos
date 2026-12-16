@@ -4,8 +4,9 @@ interior = true
 name = "Brother Cuthwin's Cell"
 size = 6
 seed = 7704
-floor = "floorboards"
-walls = "prp_014"
+floor = "flagstones"
+walls = "prp_015"
+wall_paint = { frame = "whitewash" }
 start = [3, 4.6]
 
 [[door]]
@@ -14,40 +15,63 @@ to = "gull_point"
 place = "hermit_cell"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.6]
-yaw = 0
+asset = "prp_192"
+at = [4.8, 0.66]
+yaw = 270
 
 [[place]]
-id = "cuthwin_bed"
-asset = "prp_019"
-at = [1.15, 3.9]
-yaw = 0
-
-[[place]]                       # the pilgrims' cot: Wenlock the palmer sleeps here on his round
-id = "wenlock_bed"
-asset = "prp_019"
-at = [1.15, 5.4]
-yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4, 2.4]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
-
-[[place]]
-asset = "prp_022"
-at = [4.6, 0.3]
-yaw = 90
+asset = "prp_181"
+at = [3.5, 0.34]
+yaw = 270
+paint = { wood = "wood_limed", trim = "door_wood", cloth = "linen" }
 
 [[place]]
 asset = "prp_025"
-at = [5.3, 0.4]
+at = [3.5, 1.02]
+paint = { wood = "wood_limed" }
+
+[[place]]                       # the pilgrims' cot: Wenlock the palmer sleeps here on his round
+id = "wenlock_bed"
+asset = "prp_195"
+at = [1.03, 1.9]
+yaw = 0
+paint = { wood = "wood_limed", cloth = "linen", linen = "wool" }
+
+[[place]]
+id = "cuthwin_bed"
+asset = "prp_195"
+at = [1.03, 5.2]
+yaw = 0
+paint = { wood = "wood_limed", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+asset = "prp_017"
+at = [5.2, 5]
+yaw = 90
+paint = { wood = "wood_limed" }
+
+[[place]]
+asset = "prp_188"
+at = [4.42, 5]
+yaw = 90
+paint = { wood = "wood_limed", trim = "door_wood", cloth = "linen" }
+
+[[place]]
+asset = "prp_217"
+at = [0.26, 4.24]
+
+[[place]]
+asset = "prp_022"
+at = [1.5, 0.3]
+yaw = 90
+variant = 1
+paint = { wood = "wood_limed", metal = "pewter" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 3]
+yaw = 0
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -55,17 +79,17 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [3.6, 4.4]
+at = [2.5, 1.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
-face = "ne"
+at = [4.42, 4.65]
+face = "se"
 label = "at the table"
 
 [[spot]]
 name = "prayer"
-at = [5.2, 0.9]
-face = "se"
+at = [3.5, 1.02]
+face = "ne"
 label = "at his prayers"

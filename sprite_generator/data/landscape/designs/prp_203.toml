@@ -1,0 +1,18 @@
+# Larder Shelves: open larder shelves with cheeses, covered crocks, loaves, jugs and a ham.
+generator = "furnishing"
+furniture = "shelf"
+collision_box = [0.42, 1.4]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+cheese = "awning_yellow"
+clay = "earthenware"
+bread = "bread"
+meat = "raw_meat"
+linen = "linen"
+
+[options]
+kind = "larder"
+
+[params]

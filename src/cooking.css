@@ -1,7 +1,7 @@
 /* The cooking window (cooking.ts): ingredients, the pot, and the recipes known. Built on the
    trade windows' look (shop.css). */
 
-.tradewin.cooking .cols { grid-template-columns: 1fr 300px 1fr; }
+.tradewin.cooking .cols { grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); }
 /* The close button in the window's top right corner, not beside the title. */
 .tradewin.cooking .x { position: absolute; top: 6px; right: 10px; font-size: 18px; line-height: 1; }
 .tradewin.cooking .sign { white-space: nowrap; }
@@ -41,5 +41,5 @@
 .tradewin.cooking .lore { margin-top: 10px; font-size: 12px; color: var(--dim); }
 
 /* A narrow game view: the pot on top, the lists side by side under it. */
-.tradewin.cooking.narrow .cols { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(90px, 1fr); }
+.tradewin.cooking.narrow .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(90px, 1fr); }
 .tradewin.cooking.narrow .potcol { grid-column: 1 / 3; grid-row: 1; max-height: 230px; }

@@ -1,0 +1,17 @@
+# Cot: a narrow rope cot with a straw tick and a patchwork blanket.
+generator = "furnishing"
+furniture = "bed"
+collision_box = [1.95, 0.85]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+straw = "straw_tick"
+cloth = "cloth_madder"
+cloth_alt = "cloth_slate"
+linen = "linen"
+
+[options]
+kind = "cot"
+
+[params]

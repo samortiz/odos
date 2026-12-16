@@ -201,9 +201,10 @@ export class Journal {
     return j;
   }
 
-  toJSON() {
+  /** `passing`: those left out, as they will not be about again (People.acquainted). */
+  toJSON(passing: (id: string) => boolean = () => false) {
     return {
-      clock: this.clock, people: this.people, creatures: this.creatures, plants: this.plants as Record<string, PlantEntry> | undefined,
+      clock: this.clock, people: Object.fromEntries(Object.entries(this.people).filter(([id]) => !passing(id))) as Record<string, PersonEntry>, creatures: this.creatures, plants: this.plants as Record<string, PlantEntry> | undefined,
       waters: this.waters, items: this.items,
       offers: this.offers, learned: this.learned, spells: this.spells, shops: this.shops,
       recipes: this.recipes as Record<string, RecipeEntry> | undefined,
@@ -229,6 +230,14 @@ export class Journal {
     p.kind = kind;
     p.variant = variant;
     if (moved) this.version++;
+  }
+
+  /** Someone seen in passing who is gone for good (People.forget). */
+  forgetPerson(id: string): void {
+    if (!this.people[id]) return;
+    delete this.people[id];
+    delete this.tastes[id];
+    this.version++;
   }
 
   /** A creature came into view. */
@@ -493,11 +502,11 @@ export class Journal {
     for (const shown of talk.options) {
       const opt = nodes[talk.node].options?.[shown.index];
       if (!opt) continue;
-      if (opt.buy && !opt.do?.teach) this.price("sells", opt.buy.item, talk.id, buyPrice(opt.buy.price, opinion));
-      if (opt.sell) this.price("buys", opt.sell.item, talk.id, sellPrice(opt.sell.each, opinion));
+      if (opt.buy && !opt.do?.teach) this.price("sells", opt.buy.item, talk.id, buyPrice(opt.buy.price, opinion, talk.trading));
+      if (opt.sell) this.price("buys", opt.sell.item, talk.id, sellPrice(opt.sell.each, opinion, talk.trading));
       const teach = opt.do?.teach ?? opt.do?.boost?.[0];
       if (teach) {
-        const price = opt.buy ? buyPrice(opt.buy.price, opinion) * (opt.buy.qty ?? 1) : Math.max(0, -(opt.do?.coins ?? 0));
+        const price = opt.buy ? buyPrice(opt.buy.price, opinion, talk.trading) * (opt.buy.qty ?? 1) : Math.max(0, -(opt.do?.coins ?? 0));
         this.offer(teach, talk.id, { text: shown.text, price, at: this.clock });
       }
       // An answer that leads to an offer to teach: they teach it, at a price not yet heard.

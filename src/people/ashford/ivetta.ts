@@ -27,7 +27,7 @@ export const ivetta: PersonDef = {
         options: [{ text: "Tell me, then.", goto: "gossip" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }],
       },
       hub: {
-        say: [{ if: { at: "well" }, text: "Wenna was here, and guess who walked past? Edwy." }, "Yes?"],
+        say: [{ if: { at: "well", hired: "edwy" }, text: "Wenna was here, looking down the road. There's nobody on the road. That's who she was looking for." }, { if: { at: "well" }, text: "Wenna was here, and guess who walked past? Edwy." }, "Yes?"],
         options: [{ text: "What's the gossip?", goto: "gossip" }, { text: "Farewell." }],
       },
       gossip: {

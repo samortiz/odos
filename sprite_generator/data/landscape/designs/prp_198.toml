@@ -1,0 +1,24 @@
+# Sea Chest: a sailor's chest with a rounded lid, iron straps and rope handles, shut or open.
+generator = "furnishing"
+furniture = "chest"
+collision_box = [0.55, 0.97]
+default_state = "closed"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+metal = "iron"
+rope = "hide_tan"
+cave = "cave_dark"
+linen = "linen"
+
+[options]
+kind = "sea_chest"
+
+[params]
+
+[states.closed]
+lid_deg = 0
+
+[states.open]
+lid_deg = 105

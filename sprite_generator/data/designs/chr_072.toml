@@ -1,0 +1,30 @@
+# Adventurer, an old man: spare, white-haired, with a beard to his chest, a knee-length tunic,
+# and a back-frame lighter than the Explorer's. See chr_070 for what these sheets share.
+extends = "chr_001"
+body = "adventurer_elder"
+remove_parts = ["buttons"]
+
+[materials]
+skin = ["#84503f", "#b67c62", "#dba88a", "#efcdb2"]
+hair = ["#6e6a66", "#9c9890", "#c6c2b8", "#e6e2d8"]
+cape = ["#2a2f3c", "#434b5a", "#626c7a", "#8a939c"]
+
+[[parts]]
+type = "beard"
+material = "hair"
+length = 1.3
+
+[[parts]]
+type = "tunic"
+material = "tunic"
+hem = "linen"
+length = 0.46
+
+[[parts]]
+type = "back_frame"
+material = "wood"
+sack = "sack"
+roll = "blanket"
+roll_core = "linen"
+cord = "leather"
+size = 0.82

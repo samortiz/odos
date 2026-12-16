@@ -100,9 +100,10 @@ class Animator:
         self.tail_joints = [f"tail_{i}" for i in range(1, 64) if f"tail_{i}" in joints]
         animated += self.tail_joints
         self.droop = joints["tail_1"].get("droop", 0.0) if self.tail_joints else 0.0
-        # A tail that trails on the ground (beast_tail drag) or a beaver's flat paddle: it
-        # swishes, but is never lifted.
+        # A tail that trails on the ground (beast_tail drag): it swishes, but is never lifted.
         self.drag = bool(joints["tail_base"].get("drag", 0))
+        # A beaver's flat paddle: held out behind, and level however the body rocks.
+        self.still = bool(joints["tail_base"].get("still", 0))
         for name in animated:  # the root keeps Euler rotation for the facing direction
             joints[name].rotation_mode = "QUATERNION"
 
@@ -113,6 +114,13 @@ class Animator:
         back = forearm_set_back(self.body, leg)
         return Vector((top.x, top.y + lift.y * 0.5 + back, self.body["paw_radius"]))
 
+    def tail_turn(self, pose):
+        """The tail's root against the body: as the motion has it, but for the two kinds that
+        are not waved about. (A sideways sweep seen from the side reads as up and down.)"""
+        if self.still:
+            return Euler((math.radians(self.body.get("spine_pitch_deg", 0.0)) - pose.pitch, 0, 0))
+        return Euler((0, 0, pose.tail.z)) if self.drag else pose.tail
+
     def solve(self, pose):
         m = self.body
         spine = Euler((pose.pitch, pose.roll, pose.yaw), "XYZ").to_quaternion()
@@ -122,7 +130,7 @@ class Animator:
                  "head": Quaternion((1, 0, 0), math.radians(m.get("head_pitch_deg", 0)))
                  @ pose.head.to_quaternion(),
                  "jaw": Quaternion((1, 0, 0), pose.jaw),
-                 "tail_base": (Euler((0, 0, pose.tail.z)) if self.drag else pose.tail).to_quaternion()}
+                 "tail_base": self.tail_turn(pose).to_quaternion()}
         for side in self.wings:
             local[f"wing_{side}"], local[f"wing_{side}_hand"] = wing_rotations(side, pose.wing_open, pose.flap, pose.bend)
         n = len(self.tail_joints)
@@ -333,16 +341,16 @@ class Animator:
         return period, speed, make
 
     def rotary_gallop(self):
-        """A horse's gallop: four beats, the hind paws a moment apart, then the fore paws, and
-        one moment of flight a stride (centred on phase 0.5, where the rider sheet's `bob`
-        peaks). The back stays nearly level: it rises once a stride and rocks only a few
-        degrees, so a rider sits it. The period is the bounding gallop's, but the body
-        sinks lower and each paw is down for less of the stride, so straight horse legs can
-        reach far fore and aft: long strides, about twice the bounding gallop's ground a
-        stride."""
+        """A horse's gallop: four beats, each hoof landing on its own (hind, hind, fore, fore,
+        about a seventh of the stride apart: more than one frame of eight), and one moment
+        of flight a stride (centred on phase 0.5, where the rider sheet's `bob` peaks). The
+        back stays nearly level: it rises once a stride and rocks only a few degrees, so a
+        rider sits it. The period is the bounding gallop's, but the body sinks lower and each
+        paw is down for less of the stride, so straight horse legs can reach far fore and aft:
+        long strides, about twice the bounding gallop's ground a stride."""
         k = self.size
         period, stride, duty = 0.5 * math.sqrt(k), 0.45 * k, 0.24
-        lands = {"rear_l": 0.66, "rear_r": 0.74, "front_l": 0.96, "front_r": 0.04}
+        lands = {"rear_l": 0.64, "rear_r": 0.78, "front_l": 0.94, "front_r": 0.08}
 
         def build(stride):
             speed = stride / (duty * period)

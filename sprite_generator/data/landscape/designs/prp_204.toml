@@ -1,0 +1,19 @@
+# Remedy Shelves: an apothecary's wall of small drawers with rows of coloured bottles and crocks above.
+generator = "furnishing"
+furniture = "shelf"
+collision_box = [0.42, 1.4]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+glass = "potion_glass"
+glass_alt = "potion_violet"
+clay = "earthenware"
+paper = "parchment"
+
+[options]
+kind = "remedy_shelf"
+
+[params]

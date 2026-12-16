@@ -346,6 +346,9 @@ export interface CharacterDef {
   /** A pack's leader (a goblin or wolf chief): the band of its spawn's `pack` follows its
    *  roaming, and when it is roused the whole band comes (ai.ts, Brain). */
   leader?: boolean;
+  /** A great beast, such as a troll or a dragon: the company's people keep clear of it, and of
+   *  whoever runs with it, unless a schedule names it (company/danger.ts). */
+  great?: boolean;
   /** Set for neutral animals: they never start a fight (see AnimalDef). */
   animal?: AnimalDef;
   /** When it is up and about (always, if left out). */

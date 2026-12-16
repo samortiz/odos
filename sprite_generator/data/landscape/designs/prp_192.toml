@@ -1,0 +1,18 @@
+# Fieldstone Hearth: a cottager's hearth heaped of round field stones, a black pot on a tripod over the fire.
+generator = "furnishing"
+furniture = "hearth"
+collision_box = [1.2, 1.35]
+outline_depth_m = 0.1
+
+[materials]
+stone = "rubble"
+stone_alt = "rubble_alt"
+cave = "cave_dark"
+fire = "fire"
+log = "firewood"
+metal = "iron"
+
+[options]
+kind = "cobble_hearth"
+
+[params]

@@ -18,6 +18,29 @@ export const ketil: PersonDef = {
   ],
   asleep: ["...no... no, the webs..."],
   gifts: { love: ["spider_silk"], like: ["@trophies", "@berries"], dislike: ["@herbs"], hint: "a trophy of the spiders, to know they can die." },
+  work: {
+    level: 1, skills: { foraging: 3 }, ask: 0.5, child: true, kin: "thora",
+    say: {
+      ask: "Would there be spiders? ...You'd say if there were. I can find things. I found the spiders. {pay} a day, Mother says, and nothing north of the pines.",
+      cool: "Father says I'm to stay where he can see me. He can see ever so far.",
+      sore: "I worked and you didn't pay. Father went a funny colour.",
+      hired: "I'm going! I'm really going! I'll tell the dog, if he comes back.",
+      home: "I've looked under all the beds. It's all right. There's nothing.",
+      glad: "Hello! I slept right through! Twice!",
+      owed: "It's {owed}. I'm meant to say please. Please.",
+      paid: "Thank you! I'm buying a net. A little one.",
+      lot: "There's somebody in every bunk, so if anything came it'd have to choose.",
+      low: "I don't like it here in the dark.",
+      other: "Is it about the spiders? I can do the legs. Watch.",
+      out: "{errand}. I'm keeping an eye on the trees.",
+      pack: "{have} {pack}. I turned it all over first, with a stick, to be sure.",
+      recalled: "Good. It gets shadowy.",
+      gone: "Oh. ...I can tell everyone I had a job, though. That still counts.",
+    },
+    family: {
+      hired: "He sleeps the night through, at yours. He never has at ours, since the wood. So I'll say nothing about his boots, and you'll say nothing to his father about me crying.",
+    },
+  },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

@@ -34,7 +34,7 @@ export const hereward: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       edwy: {
-        say: "A good lad with an oar. Mooning after Leofric's Wenna. He thinks I don't know. Everyone knows. I've told Leofric he could do worse.",
+        say: [{ if: { hired: "edwy" }, text: "He was a good lad with an oar. Now he's a good lad with your wages. He's saving for a ring, for Leofric's Wenna. He thinks I don't know. Everyone knows." }, "A good lad with an oar. Mooning after Leofric's Wenna. He thinks I don't know. Everyone knows. I've told Leofric he could do worse."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
     },

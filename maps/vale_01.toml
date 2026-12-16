@@ -3,9 +3,9 @@
 # (both in world.toml) run into, and that drains to the sea. A lane (in world.toml) leaves
 # the road for Millbrook in the south and crosses the Ash River on a plank bridge; a dock runs out
 # into the lake. To the north-west, where the sea was, lies Grey Lake under the Greyfells,
-# and on its shore the player's own cottage (once a fisher's), where the game begins,
+# and on its shore the cottage the player can buy (once a fisher's),
 # smoke racks and a jetty, reached by a footpath that runs south to the Millbrook lane above the
-# bridge.
+# bridge. The game begins by Edwin's hut, between the lake and that lane.
 #
 # Local metres from the map's (0, 0) corner; x runs down-right on screen, y down-left.
 name = "Ashford Vale"
@@ -13,7 +13,7 @@ size = 160
 seed = 4101
 default_ground = "grass"
 scatter = "meadow"
-start = [27, 47]
+start = [83, 112]             # by Edwin's hut, in sight of the Millbrook lane
 
 [edges]
 nw = { border = "none" }        # across: grey_lake, greyfells; Grey Lake's water fills this side
@@ -66,12 +66,12 @@ to = [63, 116]
 
 # ---- the cottage on Grey Lake ----------------------------------------------------------------------------------
 
-[[place]]                       # the player's own cottage, once a fisher's, where the game begins
+[[place]]                       # once a fisher's cottage: locked until the player buys it
 id = "player_home"            # (int_player_home)
 asset = "str_001"
 at = [20, 43]
 facing = "se"
-door = { to = "int_player_home" }
+door = { to = "int_player_home", needs = "player_home_bought", shut = "The door is locked. The cottage stands empty; the mayor of Millbrook has the key" }
 
 [[place]]
 asset = "prp_023"
@@ -195,6 +195,10 @@ label = "the pine stand"
 
 [[view]]
 name = "start"
+at = [83, 112]
+
+[[view]]
+name = "cottage"
 at = [27, 47]
 
 [[view]]

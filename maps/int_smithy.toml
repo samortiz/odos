@@ -1,12 +1,13 @@
-# Osric the smith's cottage in Millbrook (vale_03, place smithy), above his forge yard. He and
+# Osric the smith's cottage in Millbrook (vale_03, place smithy), beside his forge yard. He and
 # his boy Kit; Kit's mother died bearing him. Two beds, a hearth, a table, and iron
 # everywhere it shouldn't be.
 interior = true
 name = "Osric's Cottage"
 size = 7
 seed = 5131
-floor = "floorboards"
+floor = "flagstones"
 walls = "prp_014"
+wall_paint = { wall = "limewash_ochre" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -16,38 +17,74 @@ place = "smithy"
 
 [[place]]
 asset = "prp_021"
-at = [0.85, 1.9]
-yaw = 0
-
-[[place]]                       # Kit's
-id = "kit_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+at = [5.5, 0.85]
+yaw = 270
+paint = { wood = "wood_grey", stone = "rubble" }
 
 [[place]]
 id = "osric_bed"
 asset = "prp_019"
-at = [1.15, 5.6]
+at = [1.1, 5.1]
 yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_slate" }
+
+[[place]]                       # Kit's
+id = "kit_bed"
+asset = "prp_195"
+at = [1.03, 2.1]
+yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
 asset = "prp_017"
-at = [4.6, 2.6]
+at = [4, 4.1]
 yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
+asset = "prp_025"
+at = [3.58, 3.29]
+paint = { wood = "wood_grey" }
 
-[[place]]                       # scrap iron he means to sort
+[[place]]
+asset = "prp_025"
+at = [4.42, 3.29]
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_182"
+at = [3.9, 0.41]
+yaw = 270
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_223"
+at = [2.3, 0.31]
+yaw = 270
+paint = { trim = "door_wood" }
+
+[[place]]
 asset = "prp_024"
-at = [6.3, 0.7]
+at = [0.48, 0.5]
+yaw = 45
+variant = 1
 
 [[place]]
 asset = "prp_023"
-at = [5.5, 0.6]
+at = [6.56, 4.4]
+variant = 1
+
+[[place]]
+asset = "prp_216"
+at = [0, 5.2]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 1.8]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -55,11 +92,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [0.5, 6.5]
 label = "at home"
 
-[[spot]]                        # at the table, on the bench: dinner
+[[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [4.42, 3.29]
+face = "sw"
 label = "at his dinner"

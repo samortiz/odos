@@ -9,7 +9,8 @@ npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build into dist/, to be served under /odos/
 npm run typecheck
 npm run maps       # compile maps and check maps, people, quests and recipes; previews in output/maps/
-npm run potstats   # how often random pots make a potion or a dish, against the recipe targets
+npm run potstats   # how often random pots make a potion or a dish, against the recipe targets; what Cooking and Brewing add
+npm run companystats   # what the player's people make for their wages, by work, rank and town; --size measures the save
 ```
 
 ## Read before working on
@@ -19,6 +20,7 @@ npm run potstats   # how often random pots make a potion or a dish, against the 
 | any map, town, interior, spawn or plant placement | `maps/MAPMAKING.md` (rules), `docs/maps.md` (format) |
 | `sprite_generator/` (characters, landscape, buildings) | `sprite_generator/README.md`, then its `docs/` |
 | people, conversations, shops, gifts, days | `docs/people.md`, `docs/world.md` |
+| the player's buildings and company | `docs/company.md` (what is still to be built: `docs/design/companies_todo.md`) |
 | quests | `docs/quests.md` |
 | combat, creatures, AI | `docs/combat.md` |
 | magic, cooking, skills and trades, party | `docs/magic.md`, `docs/cooking.md`, `docs/skills.md`, `docs/party.md` |

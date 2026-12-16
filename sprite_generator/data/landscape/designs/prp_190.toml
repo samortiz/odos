@@ -1,0 +1,20 @@
+# Great Hearth: an inn's great hearth: stone jambs, a heavy oak beam, a sloped stone hood and a cauldron on a chain over the fire.
+generator = "furnishing"
+furniture = "hearth"
+collision_box = [1.2, 2.5]
+outline_depth_m = 0.1
+
+[materials]
+stone = "rubble"
+stone_alt = "rubble_alt"
+mortar = "lime_mortar"
+wood = "door_wood"
+cave = "cave_dark"
+fire = "fire"
+log = "firewood"
+metal = "iron"
+
+[options]
+kind = "great_hearth"
+
+[params]

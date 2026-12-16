@@ -57,13 +57,13 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Bram, farmer of Millbrook",
     steps: {
       kill: {
-        text: "Rats as big as cats are at the midden behind Millbrook's barn, and getting into Bram's feed. They come out only after dark. Kill three of them, then tell Bram: with his pigs below the barn by day, at the Arms of an evening. Mind their bites: rats carry filth fever.",
+        text: "Rats as big as cats are getting into Bram's feed. They come out only after dark, in two lots: some at the midden north-east of Millbrook's horse paddock, some in the grass south-east of it. Kill three of them, then tell Bram: with his pigs below the barn by day, at the Arms of an evening. Mind their bites: rats carry filth fever.",
         kill: ["giant_rat", 3],
         lairsIn: ["vale_03"],
         label: "Rats slain",
       },
     },
-    done: "You killed the rats at the midden, and Bram paid you, with a side of bacon.",
+    done: "You killed the rats by the paddock, and Bram paid you, with a side of bacon.",
   },
   nettles: {
     title: "Nettles for the Pot",

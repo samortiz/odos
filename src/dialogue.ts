@@ -3,6 +3,7 @@
 // the game runs on behind it, and the player stands still while it is open.
 
 import "./dialogue.css";
+import { coinText } from "./rpg";
 import { type Talk, opinionWord } from "./talk";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -63,12 +64,17 @@ export class Dialogue {
       ? [`<div class="opt" data-opt="-1"><b>1</b><span>Farewell.</span></div>`]
       : t.options.map((o, i) =>
         `<div class="opt${o.off ? " off" : ""}" data-opt="${i}"><b>${i + 1}</b><span>${esc(o.text)}${o.off ? ` <small>${esc(o.off)}</small>` : ""}</span></div>`);
+    // Someone for hire, as the answer that signs them on is offered: what they can do and cost.
+    const hire = !t.ended && t.offers ? t.offer : null;
+    const cost = hire && (hire.work ? `${coinText(hire.work.wage)} a day to work for your company${hire.work.wergild ? ` · ${coinText(hire.work.wergild)} if they die` : " · safe work only"} · nothing to sign on`
+      : hire.paid ? `${coinText(hire.terms.fee)} to sign on · ${coinText(hire.terms.wage)} a day · ${coinText(hire.terms.wergild)} if they die` : "Comes for nothing");
     this.root.innerHTML = `
       <div class="who"><b>${esc(t.name)}</b>${t.def.title ? `<small>${esc(t.def.title)}</small>` : ""}
         <span class="mood" style="color:${mood.color}">${mood.word}</span>
         ${t.ended ? "" : `<span class="giftbtn${t.gifted ? " off" : ""}" data-gift="1" title="${t.gifted ? "One gift a conversation" : "Offer something from your bag"}">Give a gift</span>`}</div>
       <p class="say">${esc(t.text)}</p>
       ${t.reaction ? `<p class="reaction" style="color:${t.reaction.color}">${esc(t.reaction.text)}</p>` : ""}
+      ${hire ? `<div class="hire"><b>Level ${hire.level}</b> · ${esc(hire.skills)}<br>${hire.gear ? `Their own: ${esc(hire.gear)}<br>` : ""}${cost}</div>` : ""}
       ${opts.join("")}`;
   }
 }

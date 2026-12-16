@@ -1,0 +1,15 @@
+# Wash Tub: a staved tub of water with a cloth over its rim and a bucket by it.
+generator = "furnishing"
+collision_radius = 0.42
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+metal = "iron"
+water = "shallow_water"
+linen = "linen"
+
+[options]
+kind = "wash_tub"
+
+[params]

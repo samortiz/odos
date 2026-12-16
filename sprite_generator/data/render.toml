@@ -545,6 +545,16 @@ travel = 0.25
 fit = true          # centres the fallen body over its ground point
 stance = "dead"
 
+# Townsfolk who work for the player's company (chr_075 to chr_078): the Explorer's set, so they fight,
+# fish and kneel as he does, without the sneaking, and the villagers' talk and sleep.
+[animation_sets.villager_armed]
+extends = "humanoid_sword"
+without = ["crouch", "crouch_walk", "crouch_bow", "crouch_bow_walk", "crouch_shoot"]
+take = { villager = ["talk", "sleep"] }
+
+[animation_sets.villager_armed.animations.idle]
+on = { talk = "talk", sleep = "sleep" }
+
 # ---------------------------------------------------------------------------
 # Palettes: four colour bands per material, dark to light.
 # ---------------------------------------------------------------------------

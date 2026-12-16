@@ -1,5 +1,6 @@
 # Stool.
 generator = "furniture"
+furniture = "stool"
 collision_radius = 0.22
 
 [materials]

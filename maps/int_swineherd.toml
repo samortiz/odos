@@ -5,6 +5,7 @@ size = 6
 seed = 7705
 floor = "floorboards"
 walls = "prp_014"
+wall_paint = { wall = "limewash_green", frame = "wood_grey" }
 start = [3, 4.6]
 
 [[door]]
@@ -13,35 +14,63 @@ to = "saltwood"
 place = "swineherd"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.6]
+asset = "prp_209"
+at = [1.2, 2.4]
+yaw = 90
+paint = { cloth = "wool", cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_192"
+at = [1.2, 0.66]
+yaw = 270
+
+[[place]]
+id = "wynflaed_bed"
+asset = "prp_195"
+at = [1.03, 4.4]
 yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_russet", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
 id = "huna_bed"
 asset = "prp_019"
-at = [1.15, 3.9]
-yaw = 0
+at = [5.4, 1.1]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "linen" }
 
 [[place]]
-id = "wynflaed_bed"
-asset = "prp_019"
-at = [1.15, 5.4]
-yaw = 0
+asset = "prp_178"
+at = [5, 3.1]
+paint = { wood = "wood_grey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_017"
-at = [4, 2.4]
+asset = "prp_183"
+at = [4.21, 3.1]
 yaw = 0
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_018"
-at = [4, 3.3]
-yaw = 0
+asset = "prp_183"
+at = [5, 3.89]
+yaw = 90
+paint = { wood = "wood_grey" }
 
-[[place]]                       # acorns
+[[place]]
+asset = "prp_203"
+at = [0.27, 2.1]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
 asset = "prp_023"
-at = [5, 0.6]
+at = [0.4, 5.53]
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [4.9, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -49,11 +78,11 @@ at = [3, 3]
 
 [[spot]]
 name = "home"
-at = [3.6, 4.4]
+at = [2.5, 1.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.6, 3.3]
-face = "ne"
+at = [4.21, 3.1]
+face = "se"
 label = "at the table"

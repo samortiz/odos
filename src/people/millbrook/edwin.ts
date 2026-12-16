@@ -83,11 +83,13 @@ export const edwin: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       family: {
-        say: "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished the mere on the shore of Grey Lake, under the Greyfells, till his knees went and he took his family to Ashford; that's his cottage you've got.",
+        say: "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished the mere on the shore of Grey Lake, under the Greyfells, till his knees went and he took his family to Ashford; his cottage stands empty up there yet, locked, for want of a buyer.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       hub: {
         say: [
+          { if: { fell: "tom", below: 0 }, text: "That was my grandson you took up the road. Say what you want, and let me fish." },
+          { if: { fell: "tom" }, text: "I'd have taught him to fish, if he'd ever sat still. ...Well. The line's in the water. What is it?" },
           { if: { at: "arms" }, text: "My hour by the fire. Rods and lessons are on the dock, not in my daughter's taproom." },
           { if: { at: "home" }, text: "I'm for my bed. The dock, in the morning." },
           { if: { armed: true }, text: "Put the blade away, you'll scare the water." },

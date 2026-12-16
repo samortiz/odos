@@ -253,10 +253,13 @@ export class Character {
     return !!this.ailments.stun;
   }
 
+  /** Stepping out, or dawdling, to keep with others on the road (ai.ts, WorkerBrain): a share of its speed. */
+  hurry = 1;
+
   /** Its speed as a share of normal (1, or less while slowed or fevered). */
   get pace(): number {
     const slow = Math.max(this.ailments.slow?.power ?? 0, this.ailments.fever ? FEVER_SLOW : 0);
-    return 1 - Math.min(MAX_SLOW, slow);
+    return this.hurry * (1 - Math.min(MAX_SLOW, slow));
   }
 
   /** Opacity: fading in when it appears, fading out a while after death. */
@@ -468,10 +471,18 @@ export class Character {
     }
   }
 
+  /** Nothing kills them: a child who works for the player (live.ts). */
+  spared = false;
+
+  /** Takes harm off their HP. */
+  lose(damage: number): void {
+    this.hp = Math.max(this.spared ? Math.min(1, this.hp) : 0, this.hp - damage);
+  }
+
   /** Applies damage. Returns true if the hit landed. */
   takeHit(damage: number, from: Character, knockback: number): boolean {
     if (!this.alive || this.invuln > 0) return false;
-    this.hp = Math.max(0, this.hp - damage);
+    this.lose(damage);
     this.invuln = 0.25;
     this.sinceCombat = 0;
     const dx = this.pos.x - from.pos.x;
@@ -548,7 +559,7 @@ export class Character {
     }
     // Crouch or stand when asked, wherever the sheet allows it (not with the sword drawn).
     if (this.crouched && this.anim.accepts("crouch")) this.anim.send("crouch");
-    else if (!this.crouched && this.anim.accepts("stand")) this.anim.send("stand");
+    else if (!this.crouched && this.anim.accepts("stand") && !this.anim.state.startsWith("sit")) this.anim.send("stand");
     if (this.charging) {
       // Charging: straight along its line at its run speed and more, never turning.
       const ch = this.charging;

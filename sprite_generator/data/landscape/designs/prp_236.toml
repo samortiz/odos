@@ -1,0 +1,15 @@
+# Brick Wall: one metre of interior wall of soft red brick with a stone course.
+generator = "furnishing"
+furniture = "wall"
+collision_box = [1.0, 0.3]
+
+[materials]
+mortar = "lime_mortar"
+brick = "brick"
+brick_alt = "brick_alt"
+stone = "rubble"
+
+[options]
+kind = "brick_wall"
+
+[params]

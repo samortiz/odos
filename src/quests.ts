@@ -1,7 +1,8 @@
 // Quests: the jobs townsfolk give. Each is a set of steps; conversations move a quest from
 // step to step with the `quest` effect (talk.ts), and test where it stands with the `quest`
 // and `questReady` conditions. A step may ask for kills of a kind, counted from when the
-// step began. "done" is the finished step of every quest. Standing offers (a bounty, a
+// step began. "done" is the finished step of every quest, and "failed" the end of one that
+// cannot be finished because someone it needs is dead (questmarks.ts, lostTo). Standing offers (a bounty, a
 // buyer for some goods) never finish: they stay listed as long as the offer holds.
 // Where each quest stands is saved with what people remember (People in talk.ts), and the
 // character panel lists them (the Quests tab). The overworld map marks where each wants the
@@ -36,13 +37,27 @@ export interface QuestDef {
   steps: Record<string, QuestStep>;
   /** How it ended, for the finished list. */
   done?: string;
+  /** How it ended when it could not go on, someone it needs having died (questmarks.ts,
+   *  lostTo). Must be written where that can be someone who joins the party; otherwise the
+   *  log says who died. */
+  failed?: string;
 }
 
 /** Where a quest stands: its step, and kills of the step's kind when the step began. */
 export interface QuestState {
+  /** A step of the quest, "done", or "failed": closed for good, `lost` having died. */
   step: string;
   since?: number;
+  /** The clock when the step began, if it is after a kind of creature: those of it dead by
+   *  then come back at once (People.wantedBack). */
+  from?: number;
+  lost?: string;
   /** Abandoned by the player: out of the quest log and off the map until taken up again from
    *  the almanac (or carried on in a conversation, which takes it up again). */
   dropped?: boolean;
+}
+
+/** Finished, or failed: closed for good. */
+export function over(st: QuestState): boolean {
+  return st.step === "done" || st.step === "failed";
 }

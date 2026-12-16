@@ -82,6 +82,138 @@ foot_half_width = 0.075
 camera_target_z = 1.05
 frame_size = 192
 
+# Adventurers for hire (chr_070 to chr_074): the Explorer's frame and camera, so the same gear
+# layers and animations fit, on people of other builds.
+# A lean woman, a little shorter than the Explorer.
+[bodies.adventurer_woman]
+hip_height = 0.79
+pelvis_drop = 0.03
+hip_half = 0.102
+thigh = 0.365
+shin = 0.315
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.18
+shoulder_up = 0.23
+shoulder_half = 0.225
+neck_up = 0.395
+head_radius = 0.174
+torso_half_width = 0.188
+torso_half_depth = 0.142
+upper_arm = 0.255
+forearm = 0.26
+arm_radius = 0.063
+thigh_radius = 0.095
+shin_radius = 0.062
+foot_length = 0.265
+foot_half_width = 0.066
+camera_target_z = 0.66
+frame_size = 160
+
+# A youth of sixteen or so, some 1.65 tall: slight, the head large for the shoulders.
+[bodies.adventurer_youth]
+hip_height = 0.718
+pelvis_drop = 0.03
+hip_half = 0.09
+thigh = 0.33
+shin = 0.285
+ankle = 0.09
+waist_up = 0.05
+chest_up = 0.16
+shoulder_up = 0.21
+shoulder_half = 0.205
+neck_up = 0.365
+head_radius = 0.176
+torso_half_width = 0.172
+torso_half_depth = 0.13
+upper_arm = 0.235
+forearm = 0.24
+arm_radius = 0.057
+thigh_radius = 0.08
+shin_radius = 0.055
+foot_length = 0.265
+foot_half_width = 0.066
+camera_target_z = 0.66
+frame_size = 160
+
+# An old man, spare and a little shrunken.
+[bodies.adventurer_elder]
+hip_height = 0.79
+pelvis_drop = 0.03
+hip_half = 0.105
+thigh = 0.365
+shin = 0.315
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.18
+shoulder_up = 0.225
+shoulder_half = 0.235
+neck_up = 0.385
+head_radius = 0.18
+torso_half_width = 0.195
+torso_half_depth = 0.145
+upper_arm = 0.27
+forearm = 0.275
+arm_radius = 0.06
+thigh_radius = 0.083
+shin_radius = 0.058
+foot_length = 0.3
+foot_half_width = 0.075
+camera_target_z = 0.66
+frame_size = 160
+
+# A big man: taller, wide in the shoulder and heavy in the limb.
+[bodies.adventurer_big]
+hip_height = 0.85
+pelvis_drop = 0.03
+hip_half = 0.125
+thigh = 0.395
+shin = 0.345
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.19
+shoulder_up = 0.265
+shoulder_half = 0.325
+neck_up = 0.44
+head_radius = 0.184
+torso_half_width = 0.272
+torso_half_depth = 0.195
+upper_arm = 0.29
+forearm = 0.285
+arm_radius = 0.095
+thigh_radius = 0.125
+shin_radius = 0.086
+foot_length = 0.33
+foot_half_width = 0.085
+camera_target_z = 0.66
+frame_size = 160
+
+# A sturdy woman of middle years, shorter and broader than the lean one.
+[bodies.adventurer_matron]
+hip_height = 0.75
+pelvis_drop = 0.03
+hip_half = 0.118
+thigh = 0.34
+shin = 0.3
+ankle = 0.097
+waist_up = 0.05
+chest_up = 0.18
+shoulder_up = 0.225
+shoulder_half = 0.25
+neck_up = 0.385
+head_radius = 0.178
+torso_half_width = 0.222
+torso_half_depth = 0.172
+upper_arm = 0.25
+forearm = 0.255
+arm_radius = 0.074
+thigh_radius = 0.112
+shin_radius = 0.072
+foot_length = 0.265
+foot_half_width = 0.07
+camera_target_z = 0.66
+frame_size = 160
+
 # A human child of about eight, some 1.3 tall: shorter limbs and a larger head for its size.
 [bodies.child]
 hip_height = 0.57
@@ -409,6 +541,7 @@ neck_base = 1.6
 neck_tilt_deg = 48
 head_pitch_deg = 38
 leg_style = "horse"       # upright forearm and cannon, tapered upper legs
+gallop = "rotary"        # a four-beat gallop, each hoof landing on its own
 hock_back = 0.12          # hind cannon nearly upright under the hock
 neck_lift = 0.24          # neck set on high, crest running into the withers
 head_width = 1.4
@@ -447,6 +580,7 @@ neck_base = 1.7
 neck_tilt_deg = 46
 head_pitch_deg = 32
 leg_style = "horse"
+gallop = "rotary"        # a four-beat gallop, each hoof landing on its own
 hock_back = 0.15
 
 [bodies.cow]

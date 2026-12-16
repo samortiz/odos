@@ -1,0 +1,23 @@
+# Draped Table: a table under a dyed cloth hanging in folds with a bordered hem, a runner, pewter plates and candles.
+generator = "furnishing"
+furniture = "table"
+collision_box = [1.64, 0.94]
+outline_depth_m = 0.1
+
+[materials]
+cloth = "cloth_madder"
+cloth_alt = "cloth_weld"
+trim = "timber_frame"
+pewter = "pewter"
+candle = "tallow"
+metal = "iron"
+fire = "fire"
+fruit = "paint_red"
+clay = "earthenware"
+bread = "bread"
+
+[options]
+kind = "draped_table"
+
+[params]
+set = [0, 1]

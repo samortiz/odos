@@ -14,33 +14,68 @@ to = "ashford"
 place = "ash_shepherd"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
-yaw = 0
+asset = "prp_209"
+at = [2, 2.4]
+yaw = 90
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_209"
+at = [3.5, 3.5]
+yaw = 90
+paint = { cloth = "wool", cloth_alt = "wicker" }
+
+[[place]]
+asset = "prp_192"
+at = [2, 0.66]
+yaw = 270
+paint = { stone = "rubble_alt" }
 
 [[place]]
 id = "cola_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
+asset = "prp_195"
+at = [1.03, 6.1]
 yaw = 0
+paint = { wood = "wood_pine", cloth = "linen", cloth_alt = "cloth_moss", linen = "wool" }
 
 [[place]]
 asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
+at = [6.2, 4.6]
+yaw = 90
+paint = { wood = "wood_pine" }
 
 [[place]]
 asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
-
-[[place]]                       # fleeces
-asset = "prp_024"
-at = [5.6, 0.7]
+at = [5.42, 4.6]
+yaw = 90
+paint = { wood = "wood_pine" }
 
 [[place]]
-asset = "prp_023"
-at = [6.3, 1.6]
+asset = "prp_219"
+at = [6.66, 1.06]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_224"
+at = [6.6, 2.24]
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 4.2]
+yaw = 0
+paint = { trim = "door_wood" }
+
+[[place]]
+asset = "prp_211"
+at = [0, 2.4]
+yaw = 0
+
+[[place]]
+asset = "prp_214"
+at = [0, 5.7]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -48,11 +83,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [5.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [5.42, 4.25]
+face = "se"
 label = "at the table"

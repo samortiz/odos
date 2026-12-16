@@ -4,8 +4,9 @@ interior = true
 name = "Eustace's Boatyard"
 size = 8
 seed = 6713
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_grey", wood_alt = "wood_grey" }
 start = [6.6, 4]
 
 [[door]]
@@ -14,51 +15,65 @@ to = "aldermouth"
 place = "ald_boatyard"
 
 [[place]]
-asset = "prp_021"
-at = [5.6, 0.85]
+asset = "prp_192"
+at = [2.7, 0.66]
 yaw = 270
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [3.3, 4.6]
-yaw = 0
-
-[[place]]
-id = "eustace_bed"
-asset = "prp_019"
-at = [1.2, 1.15]
-yaw = 270
+[[place]]                       # the counter, its front to the customers
+asset = "prp_234"
+at = [4.7, 5.6]
+yaw = 180
+paint = { wood = "wood_grey", trim = "door_wood", cloth = "cloth_slate" }
 
 [[place]]                       # the journeyman's
 id = "jocelyn_bed"
-asset = "prp_019"
-at = [2.75, 1.15]
-yaw = 270
+asset = "prp_195"
+at = [1.03, 4.1]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
-asset = "prp_025"
-at = [5.4, 2.4]
+id = "eustace_bed"
+asset = "prp_195"
+at = [1.03, 5.4]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "linen", linen = "wool" }
 
 [[place]]
 asset = "prp_017"
-at = [5.6, 6.5]
-yaw = 0
+at = [4.2, 3.1]
+yaw = 90
+paint = { wood = "wood_grey" }
 
 [[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
+asset = "prp_186"
+at = [3.4, 2.68]
 
-[[place]]                       # rope and pitch
-asset = "prp_024"
-at = [0.7, 7.3]
+[[place]]
+asset = "prp_186"
+at = [3.4, 3.52]
 
-[[place]]                       # pitch
+[[place]]
+asset = "prp_182"
+at = [5.4, 0.41]
+yaw = 270
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
 asset = "prp_023"
-at = [0.6, 6.6]
+at = [0.42, 0.4]
 
-[[place]]                       # nets
+[[place]]
 asset = "prp_024"
-at = [1.6, 7.3]
+at = [0.48, 2.27]
+yaw = 0
+variant = 2
+
+[[place]]
+asset = "prp_216"
+at = [5.3, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -66,16 +81,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [2.3, 4.6]
+at = [3.72, 5.6]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [5.6, 3.4]
+at = [0.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "sw"
+at = [3.4, 2.68]
+face = "se"
 label = "at the table"

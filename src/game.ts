@@ -1,5 +1,5 @@
 import { ScaledCache } from "./scaled";
-import { AnimalBrain, Brain, CompanionBrain, type NpcBrain, type Pack, type Wild, listens } from "./ai";
+import { AnimalBrain, BADLY_HURT, Brain, CompanionBrain, WorkerBrain, type NpcBrain, type Pack, type Wild, listens } from "./ai";
 import {
   type SpriteSheet, loadLayer, loadSheet, recolour, recolourAsync, recolourWith, variantNames,
 } from "./assets";
@@ -7,54 +7,70 @@ import { type DepthLayer, mergeLayers, pixelsOf } from "./layers";
 import { Animator } from "./animator";
 import { CORPSE_SECS, Character, STALK, type Surroundings } from "./character";
 import { type Ailment, type AttackDef, type DamageKind, FREEZE_CHANCE, type Inflict, REST_AFTER, type Kin, RIDER_SHEET, type SheetKey, ofKin } from "./defs";
-import { AILMENTS } from "./data/combat";
+import { AILMENTS, ARROW_SPENT } from "./data/combat";
+import { BUILDINGS } from "./data/company";
 import { DEFS, SHEETS } from "./data/creatures";
 import { WEAPONS } from "./data/weapons";
 import { type Edge as WeaponEdge, charmLines } from "./gear";
 import { Input } from "./input";
 import {
-  HALF_W, PIXELS_PER_METER, compassDirToWorld, facingFor, facingVector, screenToWorld, worldToScreen, type Vec2,
+  HALF_W, PIXELS_PER_METER, compassDirToWorld, facingVector, screenToWorld, worldToScreen, type Vec2,
 } from "./iso";
 import { type Landscape, baseVariants, opaqueAt } from "./landscape";
 import { GameMap, mulberry32 } from "./map";
 import { type CompiledMap, type Door, EDGES, type Fields, RES, deckDistance } from "./mapdata";
 import { DroppedBuild, MapBuilder } from "./mapbuild";
 import {
-  type Prop, type Slice, chimneyPoints, frontDepth, lift, placeProps, setDown, setState, yawOffset, yawsOf,
+  type Prop, type Slice, chimneyPoints, frontDepth, lift, placeProps, setDown, setState, yawOffset, yawsOf, propDepth,
 } from "./props";
 import { RIPPLE, SPARKLE, SPOT_STRIDE, STREAK } from "./paint";
 import { type ChunkedGround, Terrain, WorldTerrain } from "./terrain";
 import { BUILT_RADIUS, LIVE_RADIUS, PLACED_RADIUS, Region, World } from "./world";
 import { Panel } from "./panel";
 import { draughtText } from "./itemtext";
-import { GiveWindow } from "./debug";
+import { GiveWindow, makeCompany } from "./debug";
 import { CONTROLS, Menu, type SlotInfo } from "./menu";
 import {
-  BLOCK_STOPS, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, SKILLS, type Pile, type Look, MEAL_SECS, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type Stack, RIDE_SPEED, pickFish, sortOf, weaponPractice,
+  BLOCK_STOPS, BLOCK_STOPS_HEAVY, CRIT_HARM, CAPE_LAYER, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, SKILLS, type SkillId, type Pile, type Look, MEAL_SECS, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type Stack, RIDE_SPEED, pickFish, sortOf, weaponPractice,
 } from "./rpg";
 import { Dialogue } from "./dialogue";
 import { iconSvg } from "./icons";
 import { PLANTS } from "./data/plants";
 import { Hotbar } from "./hotbar";
-import { type SpellDef, type SpellEffect, type SpellId, cannotCast, spellHarm, spellKind, spellPower } from "./magic";
+import { SPELL_CRIT, type SpellDef, type SpellEffect, type SpellId, cannotCast, spellHarm, spellKind, spellPower } from "./magic";
 import { SPELLS } from "./data/spells";
+import { INNS, STAYS } from "./data/hirelings";
+import { chooseCast, fightsByMagic, takeArms } from "./membermagic";
 import { Almanac, type AlmanacTab } from "./almanac";
 import { BOOK_TABS, Book, type BookTab } from "./book";
+import { MessagePage, keepMessage } from "./messages";
 import { Cooking } from "./cooking";
 import { type Place, areaOf } from "./journal";
 import { Shop, ShopWindow } from "./shop";
+import { AUTOSAVE, autosaved, readRecords, writeRecords } from "./storage";
 import { GiftWindow, noteHint } from "./gifts";
-import { People, type PersonDef, Talk, opinionWord } from "./talk";
-import { worldPoint } from "./questmarks";
-import { PEOPLE } from "./people";
+import { People, type PersonDef, Talk, opinionWord, upperFirst } from "./talk";
+import { DESK, isBunk } from "./company/company";
+import { Desk } from "./company/desk";
+import { employeesFrom } from "./company/days";
+import { tendNotices } from "./company/notices";
+import { Ledger, innName } from "./company/ledger";
+import { Live } from "./company/live";
+import { Routes } from "./company/routes";
+import { Staff } from "./company/staff";
+import { lostTo, worldPoint } from "./questmarks";
+import { PEOPLE, folk, personOf } from "./people";
+import { backToInn, holder, tendVisitors } from "./visitors";
+import { type StrangerWish, makeStranger, strangersFrom } from "./strangers";
 import { MAX_PARTY, Party, pickProvision } from "./party";
 import {
   DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dateText, hourOf, hudClockText, wakeClock,
 } from "./daytime";
 import { revealAll } from "./reveal";
-import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, stopNow } from "./schedule";
+import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, outdoorMap, placeOf, stopNow, visitorsBed } from "./schedule";
 
-import { Living } from "./living";
+import type { Figure } from "./kitsheet";
+import { Living, bodyOf, coloursOf } from "./living";
 import { Trades } from "./trades";
 import { IslandMap } from "./islandmap";
 
@@ -71,6 +87,24 @@ const SMOKE_LIFE = 5.5;
 const SMOKE_RISE = 3.6;
 const SMOKE_WIND = 1.4;
 export const SMOKE_UP = Math.cos(Math.PI / 6);
+
+/** Props with a fire burning in them, which light the dark, by what they are (the furniture
+ *  kind, or else the prop's name): how far in front of the prop's middle the fire is, how high
+ *  (m), and the share of a hearth's light it gives. One that is `worked` burns only while a smith works
+ *  at it, and is banked (its "banked" state: embers) the rest of the time (tendFires). */
+const FIRES: Record<string, { out: number; height: number; glow?: number; worked?: boolean }> = {
+  hearth: { out: 0, height: 0.5 },
+  candles: { out: 0, height: 1.35, glow: 0.5 },
+  "Smith's Furnace": { out: 0.6, height: 1, worked: true },
+};
+const fireOf = (prop: Prop) => FIRES[prop.asset.meta.furniture ?? prop.asset.meta.name];
+const LIT = "lit";
+const BANKED = "banked";
+/** A fire is worked by anyone whose day has them at work (acts) this near it (m); and how much
+ *  of its light and smoke a banked one keeps. */
+const FIRE_REACH = 4;
+const BANKED_GLOW = 0.4;
+const BANKED_SMOKE = 0.3;
 
 const ZOOMS = [0.75, 1, 1.5, 2];
 /** Seconds to fade out (and in again) when changing maps. */
@@ -102,11 +136,10 @@ const SHOT_SLACK = 0.15;
 /** How far outside its picture a creature in the air can still be clicked, sprite pixels: it is
  *  small, and moves. */
 const FLYING_PICK = 18;
-/** Where the player wakes after a death: in their cottage (maps/int_player_home.toml), on
- *  the floor beside the bed (home_bed, at 5.4, 1.15). */
-const HOME_BED = { map: "int_player_home", at: { x: 4.5, y: 2.2 } };
 /** The share of the purse lost with a death (whoever found the body helped themselves). */
 const DEATH_PURSE_LOSS = 0.25;
+/** How far a creature-aimed spell reaches when its effect gives no range, metres. */
+const SPELL_REACH = 10;
 /** How close the player comes to someone to talk, metres between their edges (far enough to
  *  talk across a shop's counter), and how far apart they may drift before the conversation is
  *  broken off. */
@@ -125,6 +158,8 @@ const STOCK_OPINION = -15;
 const STOCK_WITNESS = 18;
 /** How close the player must be to a prop to change its state (open a gate), metres. */
 const USE_REACH = 2.2;
+/** How far over a desk its name is written, in sprite pixels. */
+const DESK_TALL = 46;
 /** Water glints and ripples this close to a bridge or dock, metres, are not drawn (they would
  *  show on the deck, or drift onto it). */
 const DECK_SPOT_MARGIN = 0.6;
@@ -155,8 +190,6 @@ export const SADDLED: SheetKey[] = ["riding_horse"];
  *  own walk speed reads low), and its gallop's (the sheet's run speed). */
 const HORSE_STRIDE = { walk: 1.3, run: 3.901 };
 const HOME_NEAR = 12;
-/** Where changed prop states are kept between visits and sessions. */
-const SAVE_KEY = "odos.states";
 /** Water at least this deep (metres) is a pool a lurker can lie in, and how far from its
  *  spawn point it looks for one (game.ts, poolNear). */
 export const POOL_DEPTH = 0.12;
@@ -165,11 +198,19 @@ const POOL_REACH = 16;
 const SINK = 0.8;
 /** Points up the player's body, in sprite pixels above the feet, tested for being hidden. */
 const BODY_POINTS = [12, 40, 70];
-/** Save slots in the menu, kept in localStorage as SLOT_KEY + index. */
+/** Save slots in the menu. Each is two records (storage.ts), written together: its Snapshot,
+ *  and what the menu lists of it (SlotNote), so listing the slots reads no whole save. */
 const SLOTS = 8;
-const SLOT_KEY = "odos.save.";
-/** Where the game in progress was last (map and world metres), so Continue carries on there. */
-const WHERE_KEY = "odos.where";
+const slotKey = (slot: number) => `odos.save.${slot}`;
+const slotNoteKey = (slot: number) => `odos.save.${slot}.note`;
+
+/** What the menu lists of a save slot. */
+interface SlotNote {
+  version: number;
+  savedAt: number;
+  name: string;
+  summary: string;
+}
 
 /** A save slot: everything needed to carry on from where it was saved. */
 interface Snapshot {
@@ -190,7 +231,7 @@ interface Snapshot {
   people?: ReturnType<People["toJSON"]>;
 }
 
-/** Where the game in progress was last (WHERE_KEY). */
+/** Where the game in progress was last (AUTOSAVE.where): map and world metres. */
 interface Where {
   version: number;
   map: string;
@@ -203,15 +244,14 @@ const HERO_SAVE_EVERY = 2;
 /** Recoloured explorer sheets kept for recent outfits (each is a full-size canvas): enough
  *  for the player and a full party, and a change or two. */
 const LOOK_CACHE = 4 + MAX_PARTY;
+/** Gear layers kept ready to merge, recoloured, with their pixels (some 10 MB each): what a
+ *  full party wears. An outfit already merged needs none of them. */
+const LAYER_CACHE = 8 * (1 + MAX_PARTY);
 /** How near a member must be to hand things over, metres; further than TRADE_LEAVE the open
  *  kit closes. A member further than LOST from the player catches up at once. */
 const TRADE_REACH = 6;
 const TRADE_LEAVE = 8;
 const LOST = 28;
-/** Seconds a cut-down member lies before getting up (once no foe is near), and how near a foe
- *  keeps them down, metres. */
-const DOWN_TIME = 8;
-const DOWN_FOE = 6;
 /** Seconds a line spoken by a member stays over their head. */
 const BARK_TIME = 4.5;
 /** Sleeping: seconds fading to black, lying in the dark, and fading back in. */
@@ -256,8 +296,11 @@ interface Outfit {
   layers: string;
   /** The weapon kind armed, and whether it shoots (a charged item does while it has charges). */
   weapon: string;
+  /** Their own clothes, whatever the kit has on (CompanionDef.plain): the sheet they are drawn from, which
+   *  shows only what it has layers for. */
+  own?: SpriteSheet;
 }
-export const newOutfit = (): Outfit => ({ look: "", layers: "", weapon: "" });
+export const newOutfit = (own?: SpriteSheet): Outfit => ({ look: "", layers: "", weapon: "", ...(own ? { own } : {}) });
 
 interface Floater {
   pos: Vec2;
@@ -292,6 +335,10 @@ interface Arrow extends Flight {
   inflicts?: Inflict;
   /** Its harm, when it is not its archer's present attack's (a thrown boulder). */
   damage?: [number, number];
+  /** What the arrow adds to its bow's harm, and the bow it left, by its Equip square (Hero.drawn): someone
+   *  hired may have another weapon in hand when it strikes. */
+  plus?: number;
+  drawn?: number | null;
   /** Drawn as a boulder rather than an arrow. */
   missile?: "boulder";
   /** The player's arrow (its item id): it may be found again where it falls, or pulled from
@@ -328,6 +375,9 @@ interface Scorch {
   t: number;
   life: number;
 }
+
+/** How near a member must be to lend the player their skill at a trade, metres. */
+const HELP_REACH = 10;
 
 /** A spell's bolt in flight (Magic Missile, Firebolt). */
 interface Bolt extends Flight {
@@ -401,14 +451,14 @@ export interface Npc {
   /** A companion's gear and bag (party.ts), and what they are drawn in. */
   kit?: Hero;
   outfit?: Outfit;
-  /** Seconds a member has lain cut down. */
-  downed?: number;
   /** Called up by a spell (a summoned hound) or won over by one (Beast Friend): seconds left
    *  at the player's side, and for a befriended animal its own brain and side to go back to. */
   summoned?: { left: number; was?: { brain: NpcBrain; faction: Character["faction"] } };
   /** Seconds until a member may eat or drink again. */
   eat?: number;
-  /** Seconds left before someone who has left the party is gone from this map. */
+  /** Seconds before a member can cast each of their spells again. */
+  spellWait?: Partial<Record<SpellId, number>>;
+  /** Seconds left before someone who has left the party, or a visitor moving on, is gone from this map. */
   leaving?: number;
   /** Someone with a day (schedule.ts): the stop they are keeping (null: none yet, so the
    *  next look at the clock sends them on their way), and whether they are walking out of
@@ -457,6 +507,8 @@ export function spawnKinds(data: CompiledMap): SheetKey[] {
 export class Game implements Surroundings {
   /** The living world (living.ts): which maps are live and what moves in them. */
   readonly living = new Living(this);
+  /** The company's people at work, where they can be seen (company/live.ts). */
+  readonly live = new Live(this);
   /** The player's work (trades.ts): foraging, wood, butchery and skinning, fishing. */
   readonly trades = new Trades(this);
   /** The book's map of the island (islandmap.ts), and travel from it. */
@@ -524,19 +576,21 @@ export class Game implements Surroundings {
   /** A pile walked toward, picked up on arrival; the one under the pointer. */
   private pendingPickup: Pile | null = null;
   private hoveredPile: Pile | null = null;
+  /** The player's own desk under the pointer, named as a pile is. */
+  private hoveredDesk: Prop | null = null;
   /** Item icons drawn on the canvas (SVG as images), by item id. */
   private iconImages = new Map<string, HTMLImageElement>();
   /** The light map multiplied over the world at dusk, night and dawn (daytime.ts). */
   private readonly lighting = new Lighting();
   /** Where a placed region's building doors light up at night (litDoorsOf), worked out once. */
-  private litDoors = new WeakMap<Region, Vec2[]>();
+  private litDoors = new WeakMap<Region, { x: number; y: number; door: Door }[]>();
   /** Asleep in a bed: seconds since lying down; the clock jumps to morning in the dark. */
   private sleep: { t: number; woke: boolean } | null = null;
   /** Blankets drawn for beds, made once each (see blanket). */
   private blankets = new Map<Prop, { canvas: HTMLCanvasElement; ox: number; oy: number }>();
   private clockSaveTimer = CLOCK_SAVE_EVERY;
   /** Prop states changed by the player: map id -> prop id -> state. */
-  private saved: Record<string, Record<string, string>> = loadSaved();
+  private saved: Record<string, Record<string, string>> = autosaved(AUTOSAVE.states) ?? {};
   player!: Character;
   /** Everyone about (the live state's: Living.state). */
   get npcs(): Npc[] {
@@ -565,7 +619,7 @@ export class Game implements Surroundings {
   /** Maps parsed and their fields built in workers, the next ones built ahead (mapbuild.ts). */
   private readonly builder: MapBuilder;
   /** Counts map loads, so a sheet that arrives after the player has left spawns nothing. */
-  private loads = 0;
+  loads = 0;
   rng = mulberry32(1234);
 
   private zoomIndex = ZOOMS.length - 1;
@@ -623,10 +677,13 @@ export class Game implements Surroundings {
   /** Water spots hidden under bridges and docks, per terrain chunk (spotsUnderDecks). */
   private deckSpots = new WeakMap<Float32Array, Uint8Array>();
   private giftWindow!: GiftWindow;
+  /** The desk in a building of the player's (company/desk.ts). */
+  private readonly desk: Desk;
   /** What the bag held when the gift window opened, to tell what was given. */
   private giftBag: Record<string, number> | null = null;
   private almanac!: Almanac;
   private cooking!: Cooking;
+  private readonly messages: MessagePage;
   /** Food, drink, potions and spells at a keypress (hotbar.ts). */
   private hotbar!: Hotbar;
   /** Seconds until the next look round for who and what is on screen (the journal). */
@@ -646,7 +703,8 @@ export class Game implements Surroundings {
   private menu!: Menu;
   /** Every chest's contents, and the chest the player has open (shown in the panel). */
   private chests = Chests.load();
-  private openChest: { prop: Prop; title: string; items: (Stack | null)[] } | null = null;
+  /** `store`: the player's building whose store it opens, `items` being a copy of it. */
+  private openChest: { prop: Prop; title: string; items: (Stack | null)[]; store?: string } | null = null;
   private heroSaved = "";
   private heroSaveTimer = 0;
   /** Recent outfits' recoloured sheets, by look. */
@@ -664,7 +722,12 @@ export class Game implements Surroundings {
   dpr = 1;
   /** Who travels with the player (party.ts); their state is kept in `people`. */
   readonly party: Party;
-  /** The member whose gear and bag are open in the panel. */
+  /** Who works for the player's company (company/staff.ts). */
+  readonly staff: Staff;
+  readonly ledger: Ledger;
+  /** The names of the small plants (the landscape's decoration). */
+  private smallPlants?: Set<string>;
+  /** The person whose gear and bag are open in the panel. */
   private trading: string | null = null;
 
   constructor(
@@ -675,14 +738,36 @@ export class Game implements Surroundings {
     index: WorldIndex,
   ) {
     this.world = new World(index);
+    const game = this;
     this.ctx = canvas.getContext("2d")!;
     this.builder = new MapBuilder(
       (id) => this.fetchMap(id),
       // An outdoor map's fields: (size * RES + 1)^2 samples of 29 bytes.
       (id) => (index.maps[id] ? (index.maps[id].size * RES + 1) ** 2 * 29 : null),
     );
-    // Companions are drawn on the explorer's sheet.
+    // Companions on the explorer's own sheet; the others' load when someone comes who needs one.
     sheets.adventurer = sheets.explorer;
+    strangersFrom(() => this.people.strangers);
+    employeesFrom(() => this.people.company);
+    this.ledger = new Ledger({
+      get people() { return game.people; },
+      kit: (id) => this.party.kit(id),
+      small: (name) => (this.smallPlants ??= new Set(Object.values(this.landscape.assets).filter((a) => a.meta.decor).map((a) => a.meta.name))).has(name),
+      picked: (map, index, until) => {
+        if (!this.live.holds(map, index, until)) this.trades.gone(map, index);
+      },
+      sees: (c, f, aids) => this.live.sees(c, f, aids),
+      fighting: (c) => this.live.fighting(c),
+      placed: (map) => !!this.regionById(map),
+      moved: () => (this.living.dayTimer = 0),
+      get staff() { return game.staff; },
+      wild: (map, slot, hp) => this.living.struck(map, slot, hp),
+      clip: (state) => {
+        const anim = sheets.explorer!.meta.animations[`${state}_s`];
+        return anim ? anim.frames.length / (anim.fps * (DEFS.explorer.animSpeed[state] ?? 1)) : 1;
+      },
+      run: sheets.explorer!.meta.move_speed_world_units_per_s.run,
+    }, new Routes({ maps: index.maps, places: index.places ?? {} }));
     loadSheet(RIDER_SHEET)
       .then((sheet) => (this.riderSheet = sheet))
       .catch(() => console.warn(`No rider sheet ${RIDER_SHEET}: riding is off (build it in sprite_generator)`));
@@ -691,19 +776,17 @@ export class Game implements Surroundings {
     }
     this.input = new Input(canvas);
     this.heroSaved = JSON.stringify(this.hero);
-    const game = this;
     this.party = new Party({
       get hero() { return game.hero; },
       get people() { return game.people; },
       note: (n) => this.note(n),
       bark: (id, text) => this.bark(id, text),
       near: (id) => {
-        const n = this.memberNpc(id);
+        const n = this.personNpc(id);
         return !!n && n.c.alive && this.dist(n.c, this.player) <= TRADE_REACH;
       },
       changed: (id) => {
-        const n = this.memberNpc(id);
-        if (n?.kit && n.outfit) this.dress(n.c, n.kit, n.outfit);
+        this.redressPerson(id);
         this.syncHero();
       },
       joined: (id) => {
@@ -711,9 +794,38 @@ export class Game implements Surroundings {
         if (n) this.toMember(n);
       },
       left: (id) => {
+        this.sendBack(id);
         const n = this.memberNpc(id);
         if (n) this.toTownsfolk(n);
         if (this.trading === id) this.trading = null;
+      },
+      fromCompany: (id) => this.staff.release(id, "party"),
+    });
+    this.staff = new Staff({
+      get hero() { return game.hero; },
+      get people() { return game.people; },
+      kit: (id) => this.party.kit(id),
+      note: (n) => this.note(n),
+      changed: (id) => this.redressPerson(id),
+      fromParty: (id) => {
+        this.party.leave(id, "company");
+        if (this.trading === id) this.trading = null;
+      },
+      sent: (id) => {
+        // Nobody has a place at an inn and a bunk: theirs at the inn is given up at once.
+        this.tendVisitors();
+        const n = this.memberNpc(id);
+        if (n) this.toTownsfolk(n);
+        this.living.dayTimer = 0;
+      },
+      left: (id, from) => {
+        this.sendBack(id, from);
+        this.living.dayTimer = 0;
+      },
+      doing: (c) => this.ledger.status(c, this.people.clock).text,
+      recall: (c) => {
+        const at = this.live.spot(c);
+        if (at) this.ledger.recall(c, this.people.clock, at);
       },
     });
     this.panel = new Panel({
@@ -727,15 +839,17 @@ export class Game implements Surroundings {
       moveChest: () => this.moveChest(),
       get chest() { return game.openChest && { ...game.openChest, movable: game.movable(game.openChest.prop) }; },
       get people() { return game.people; },
-      chestChanged: () => this.chests.save(),
+      chestChanged: () => this.chestChanged(),
       closeChest: () => this.shutChest(),
       party: this.party,
+      mapName: (id) => this.world.index.places?.[id]?.name ?? this.world.index.maps[id]?.name ?? id,
       memberStatus: (id) => {
-        const n = this.memberNpc(id);
+        const n = this.personNpc(id);
         if (!n) return { hp: 0, maxHp: 1, alive: false, near: false };
         return { hp: n.c.hp, maxHp: n.c.maxHp, alive: n.c.alive, near: n.c.alive && this.dist(n.c, this.player) <= TRADE_REACH };
       },
       get trading() { return game.trading; },
+      figure: (id) => this.figure(id),
       showBag: () => this.openBook("person", "bag"),
       travelBy: (id) => this.travelBy(id),
       lookUp: (id) => this.almanac.lookUp(id, "bag"),
@@ -747,6 +861,24 @@ export class Game implements Surroundings {
     this.dialogue = new Dialogue((i) => this.answer(i), () => this.openGifts());
     this.shopWindow = new ShopWindow(() => this.closeShop());
     this.giftWindow = new GiftWindow(() => this.closeGifts(), () => this.closeGifts());
+    this.desk = new Desk({
+      get hero() { return game.hero; },
+      get company() { return game.people.company; },
+      get people() { return game.people; },
+      rng: this.rng,
+      staff: this.staff,
+      ledger: this.ledger,
+      islandMap: this.islandMap,
+      world: index,
+      mapName: (id) => this.world.index.places?.[id]?.name ?? this.world.index.maps[id]?.name ?? id,
+      figure: (id) => this.figure(id),
+      changed: () => {
+        this.syncHero();
+        this.saveHero();
+        this.people.save();
+      },
+      close: () => this.closeDesk(),
+    });
     this.almanac = new Almanac({
       get hero() { return game.hero; },
       get people() { return game.people; },
@@ -767,6 +899,11 @@ export class Game implements Surroundings {
       },
       backTo: (page) => this.openBook(page === "bag" ? "person" : "cooking", page),
       note: (n) => this.note(n),
+      readySpell: (id) => {
+        const note = this.hero.readySpell(id);
+        this.note(note ?? { text: `${SPELLS[id].name} kept ready in Equip: Q takes it up, a right click casts it`, color: "#e8e0c8" });
+        this.saveHero();
+      },
     });
     this.cooking = new Cooking({
       get hero() { return game.hero; },
@@ -776,6 +913,11 @@ export class Game implements Surroundings {
         for (const note of this.hero.gainXp(n)) this.note(note);
         this.syncHero();
       },
+      helper: (skill) => {
+        const n = this.helper(skill);
+        return n && { name: n.who!.def.name, level: n.kit!.skill(skill) };
+      },
+      practise: (skill, amount) => this.trades.learn(skill, amount),
       changed: () => {
         this.saveHero();
         this.watch();
@@ -797,11 +939,22 @@ export class Game implements Surroundings {
         this.syncHero();
         this.saveHero();
       },
+      holdSpell: (id) => {
+        const h = this.hero;
+        const note = h.readySpell(id);
+        const at = h.readySpells.indexOf(id);
+        if (note) this.note(note);
+        else if (at >= 0) h.hold(at);
+        if (h.heldSpell === id) this.note({ text: `${SPELLS[id].name} in hand: right-click to cast`, color: "#e8e0c8" });
+        this.syncHero();
+        this.saveHero();
+      },
       nock: (id) => {
         this.note(this.hero.chooseArrows(id));
         this.saveHero();
       },
     });
+    this.messages = new MessagePage(() => this.people.messages);
     this.book = new Book({
       choose: (tab) => (this.book.open && this.book.tab === tab ? this.closeBook() : this.openBook(tab)),
       turnTo: (tab, sub) => this.openBook(tab, sub),
@@ -813,7 +966,7 @@ export class Game implements Surroundings {
       mapPan: (dx, dy) => this.islandMap.mapPan(dx, dy),
     }, {
       "person/bag": this.panel.root, person: this.almanac.root, party: this.panel.root, almanac: this.almanac.root, quests: this.almanac.root,
-      "cooking/pot": this.cooking.root, cooking: this.almanac.root,
+      "cooking/pot": this.cooking.root, cooking: this.almanac.root, messages: this.messages.root,
     });
     this.menu = new Menu({
       slots: () => this.slots(),
@@ -857,6 +1010,7 @@ export class Game implements Surroundings {
     if (!stale) this.living.noteAll();  // the maps being left: who there is dead or hurt
     // Leaving the outdoors for an interior: the world there is set aside as it is, its
     // creatures and people where they stood, for the way back out (section 9 of the design).
+    if (!stale && this.world.here) this.live.clear();
     if (!stale && this.world.here && !this.region.data.interior && data.interior) this.living.suspend();
     this.shutChest();
     if (this.world.here && !this.region.data.interior && data.interior) this.outside = this.player ? { ...this.player.pos } : null;
@@ -899,6 +1053,7 @@ export class Game implements Surroundings {
     this.takeRegion(region);
     // Plants that grew back while the player was elsewhere come back now.
     if (placed) this.trades.regrow();
+    this.tendFires();
     this.sleep = null;
     this.blankets.clear();
 
@@ -921,12 +1076,14 @@ export class Game implements Surroundings {
     const w = this.canvas.width / this.scale + 256;
     const h = this.canvas.height / this.scale + 256;
     await this.terrain.ready(cam.x - w / 2, cam.y - h / 2, w, h);
+    // The party's sheets, which a game just loaded may not have yet.
+    await Promise.all(this.party.members.map((m) => this.sheet(bodyOf(personOf(m.id))).catch(() => {})));
     // The map shows once its ground is ready and every creature and person on it is in
     // (their sheets loaded, at once when already prefetched).
     // Party members come along; everyone else stays behind.
     for (const n of this.npcs) {
       const m = n.who && this.party.member(n.who.id);
-      if (m && n.brain instanceof CompanionBrain) m.hp = n.c.alive ? n.c.hp : 0;
+      if (m && n.brain instanceof CompanionBrain) m.hp = n.c.hp;
     }
     this.npcs = [];
     this.brains.clear();
@@ -934,11 +1091,13 @@ export class Game implements Surroundings {
     if (resumed) {
       // Back out to the world as it was left: everyone where they stood. The clock has moved
       // on, and the day, respawns and regrowth catch up as they run.
+      this.tendVisitors();
       this.living.resume(resumed);
       for (const n of this.npcs) this.brains.set(n.c, n.brain);
       this.spawnParty(at);
       ++this.loads;
       this.living.dayPlaced = true;
+      this.forgetStrangers();
       this.prefetchNeighbours(data);
       return;
     }
@@ -946,9 +1105,11 @@ export class Game implements Surroundings {
     this.spawnParty(at);
     const load = ++this.loads;
     this.living.dayPlaced = false;
+    this.tendVisitors();
     await this.living.goLive(region, false);
     if (load !== this.loads) return;
     this.living.dayPlaced = true;
+    this.forgetStrangers();
     // Neighbours load once this map's own animals are in, so they never compete with them.
     if (this.region === region) this.prefetchNeighbours(data);
   }
@@ -967,6 +1128,7 @@ export class Game implements Surroundings {
     this.pendingUse = null;
     this.pendingPickup = null;
     this.hoveredPile = null;
+    this.hoveredDesk = null;
     this.placing = null;
     this.pendingPlace = null;
     this.trades.work = null;
@@ -1006,6 +1168,32 @@ export class Game implements Surroundings {
 
 
 
+
+  /** Smiths' furnaces burn while someone works at them and are banked otherwise: at meals, in
+   *  the evening, or when the smith is dead. */
+  private tendFires(): void {
+    for (const prop of this.standingProps()) {
+      if (!fireOf(prop)?.worked) continue;
+      const state = this.worked(prop) ? LIT : BANKED;
+      if (prop.state !== state) setState(this.regionOfProp(prop), prop, state);
+    }
+  }
+
+  private worked(prop: Prop): boolean {
+    const region = this.regionOfProp(prop);
+    const near = (p: Vec2) => Math.hypot(p.x - prop.pos.x, p.y - prop.pos.y) < FIRE_REACH;
+    return folk().some(([id, def]) => {
+      if (this.people.all[id]?.dead) return false;
+      const stop = stopNow(def, this.people.clock);
+      if (!stop?.acts?.includes("work")) return false;
+      const { map, spot } = placeOf(stop);
+      const at = map === region.data.id ? region.spots[spot] : undefined;
+      if (!at || !near({ x: at[0], y: at[1] })) return false;
+      // Still on the way there: not until they arrive (one already burning is left to burn).
+      const npc = this.npcs.find((n) => n.who?.id === id);
+      return !npc || prop.state === LIT || near(npc.c.pos);
+    });
+  }
 
   /**
    * Walks the player on into a placed neighbour, with no fade: it becomes the player's map.
@@ -1050,7 +1238,8 @@ export class Game implements Surroundings {
       if (m) setDown(region, pr, { x: m.x, y: m.y }, m.yaw);
     }
     const picked = this.people.foraged[id];
-    if (picked) for (const [k, until] of Object.entries(picked)) if (until <= this.people.clock) delete picked[+k];
+    const settled = this.ledger.settled(this.people.clock);
+    if (picked) for (const [k, until] of Object.entries(picked)) if (until <= settled) delete picked[+k];
     for (const k of Object.keys(picked ?? {})) {
       const bush = props[+k];
       if (bush && !bush.asset.meta.decor && PLANTS[bush.asset.meta.name]) setState(region, bush, PICKED);
@@ -1195,6 +1384,11 @@ export class Game implements Surroundings {
     if (there && there !== this.region && this.region.distance(p.x, p.y) > CROSS_MARGIN) this.crossInto(there);
   }
 
+  /** Whether a door stays shut to the player: it needs a world flag not yet set. */
+  private locked(door: Door): boolean {
+    return !!door.needs && !this.people.world.includes(door.needs);
+  }
+
   /** Goes through a door (a building, a cave mouth, an interior's way out) when the player
    *  reaches its door point. */
   private checkDoor(): void {
@@ -1211,7 +1405,7 @@ export class Game implements Surroundings {
       this.note({ text: "Get down from the horse first (X)", color: "#e8e0c8" });
       return;
     }
-    if (door.needs && !this.people.world.includes(door.needs)) {
+    if (this.locked(door)) {
       this.doorLock = true;
       this.note({ text: door.shut ?? "The way is shut", color: "#e8e0c8" });
       return;
@@ -1259,7 +1453,12 @@ export class Game implements Surroundings {
     return best;
   }
 
-  /** The prop that can be used (a gate, a chest, a bed) under the cursor, if any. */
+  /** The desk the player's company is run from, in a building of theirs. */
+  private isDesk(prop: Prop): boolean {
+    return prop.id === DESK && !!this.people.company.at(this.regionOfProp(prop).id);
+  }
+
+  /** The prop that can be used (a gate, a chest, a bed, the player's desk) under the cursor, if any. */
   private pickUsable(cssX: number, cssY: number): Prop | null {
     const { x: sx, y: sy } = this.cursorScreen(cssX, cssY);
     let best: Prop | null = null;
@@ -1267,8 +1466,9 @@ export class Game implements Surroundings {
       // A chest opens only if it is placed with an id (it holds things); other props with
       // states (a gate) change state. A plant's states (picked over) are the game's to set,
       // not the player's: clicking one forages it (jobAt).
-      if (PLANTS[prop.asset.meta.name]) continue;
-      if (!prop.sign && (prop.asset.meta.name === "Chest" ? !isChest(prop) : !prop.asset.meta.states && !isBed(prop))) continue;
+      // Nor is a smith's fire (tendFires).
+      if (PLANTS[prop.asset.meta.name] || fireOf(prop)?.worked) continue;
+      if (!prop.sign && (prop.asset.meta.furniture === "chest" ? !isChest(prop) : !prop.asset.meta.states && !isBed(prop) && !this.isDesk(prop))) continue;
       const at = worldToScreen(prop.pos.x, prop.pos.y);
       if (!opaqueAt(prop.asset, prop.variant, sx - at.x, sy - at.y)) continue;
       if (!best || prop.pos.x + prop.pos.y > best.pos.x + best.pos.y) best = prop;
@@ -1291,15 +1491,21 @@ export class Game implements Surroundings {
       }
       this.shutChest();
       this.trading = null;
-      this.openChest = { prop, title: prop.asset.meta.name, items: this.chests.get(this.regionOfProp(prop).id, prop.id!) };
+      const store = this.people.company.at(this.regionOfProp(prop).id);
+      if (store) this.openChest = { prop, title: `${upperFirst(BUILDINGS[store].name)}: the store`, items: this.storeOf(store, this.regionOfProp(prop)), store };
+      else this.openChest = { prop, title: prop.asset.meta.name, items: this.chests.get(this.regionOfProp(prop).id, prop.id!) };
       for (const st of this.openChest.items) if (st) this.people.journal.item(st.id);
       setState(this.regionOfProp(prop), prop, "open");
       this.openBook("person", "bag");
       return;
     }
-    if (prop.asset.meta.name === "Chest") return;  // furniture, with nothing in it
+    if (prop.asset.meta.furniture === "chest") return;  // furniture, with nothing in it
     if (isBed(prop)) {
       this.goToBed(prop);
+      return;
+    }
+    if (this.isDesk(prop)) {
+      this.openDesk(prop);
       return;
     }
     const states = Object.keys(prop.asset.meta.states ?? {});
@@ -1319,6 +1525,37 @@ export class Game implements Surroundings {
     }
   }
 
+  /** The store of a building of the player's, as squares, with whatever its chests held of
+   *  their own (from before it was theirs) put into it. */
+  private storeOf(building: string, room: Region): (Stack | null)[] {
+    this.gatherStore(building, room);
+    return this.people.company.squares(building);
+  }
+
+  /** Moves what a building's chests still hold of their own into its store: the one in this room, and any
+   *  it had when there were more of them. */
+  private gatherStore(building: string, room: Region): void {
+    const company = this.people.company;
+    for (const chest of room.standing.filter(isChest)) this.chests.get(room.id, chest.id!);
+    for (const own of this.chests.on(BUILDINGS[building].rooms)) {
+      own.forEach((st, i) => {
+        if (st) company.put(building, st.id, st.qty);
+        own[i] = null;
+      });
+    }
+    this.chests.save();
+    this.people.save();
+  }
+
+  /** Something was put in or taken from the open chest. */
+  private chestChanged(): void {
+    const open = this.openChest;
+    if (open?.store) {
+      this.people.company.keep(open.store, open.items);
+      this.people.save();
+    } else this.chests.save();
+  }
+
   /** Shuts the open chest, if any: its lid closes and the panel stops showing it. Chests are
    *  not saved open, so every chest starts shut. */
   private shutChest(): void {
@@ -1330,11 +1567,7 @@ export class Game implements Surroundings {
   }
 
   private saveStates(): void {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(this.saved));
-    } catch {
-      // Not saved (private window or blocked storage); the change still holds this visit.
-    }
+    void writeRecords({ [AUTOSAVE.states]: this.saved });
   }
 
   private resize(): void {
@@ -1418,19 +1651,18 @@ export class Game implements Surroundings {
     this.attackTarget = null;
   }
 
-  /** After a death: the player wakes in their own cottage on the shore of Grey Lake, on their feet beside
-   *  the bed (HOME_BED), whole again. */
-  private riseAtHome(): void {
+  /** After a death: the player wakes whole again, by the bed they last slept in, or where the
+   *  game begins if they have slept in none. */
+  private riseAgain(): void {
     this.endTalk();
     // A share of the purse is gone.
     const lost = Math.floor(this.hero.coins * DEATH_PURSE_LOSS);
     this.hero.coins -= lost;
     if (lost) this.saveHero();
-    this.changeMap(HOME_BED.map, HOME_BED.at, () => {
-      this.spawnPlayer(this.world.nearestClear(this.region.at(HOME_BED.at), 0.4));
-      const bed = this.region.standing.find((pr) => pr.id === "home_bed");
-      if (bed) this.player.anim.facing = facingFor(bed.pos.x - this.player.pos.x, bed.pos.y - this.player.pos.y, "s");
-      this.note({ text: "You wake in your cottage", color: "#f3ead0", big: true });
+    const bed = this.people.bed;
+    this.changeMap(bed?.map ?? this.world.index.start.map, bed ? { x: bed.at[0], y: bed.at[1] } : null, () => {
+      this.spawnPlayer(bed ? this.world.nearestClear(this.region.at({ x: bed.at[0], y: bed.at[1] }), 0.4) : undefined);
+      this.note({ text: bed ? `You wake in ${this.mapName}` : "You wake where your road began", color: "#f3ead0", big: true });
       if (lost) this.note({ text: `Your purse is ${coinText(lost)} lighter`, color: "#ff7a64" });
     });
   }
@@ -1474,6 +1706,11 @@ export class Game implements Surroundings {
     return Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y);
   }
 
+  /** Someone's character here, whatever they are to the player. */
+  private personNpc(id: string): Npc | undefined {
+    return this.npcs.find((n) => n.who?.id === id);
+  }
+
   /** A party member's character on this map. */
   private memberNpc(id: string): Npc | undefined {
     return this.npcs.find((n) => n.who?.id === id && n.brain instanceof CompanionBrain);
@@ -1491,15 +1728,116 @@ export class Game implements Surroundings {
   /** The party, arriving with the player: a step or two behind them, at the HP they had. */
   private spawnParty(at: Vec2): void {
     this.party.members.forEach((m, i) => {
-      const def = PEOPLE[m.id];
+      const def = personOf(m.id);
       if (!def?.companion) return;
       const a = Math.PI * 0.75 + i * 0.9;
       const spot = this.world.nearestClear({ x: at.x + Math.cos(a) * 1.2, y: at.y + Math.sin(a) * 1.2 }, 0.4);
-      const npc = this.living.makeNpc("adventurer", spot, "base", { id: m.id, def });
-      if (m.hp !== undefined) npc.c.hp = m.hp > 0 ? Math.min(m.hp, npc.c.maxHp) : Math.round(npc.c.maxHp * 0.3);
+      const npc = this.living.makeNpc(bodyOf(def), spot, "base", { id: m.id, def });
+      if (m.hp !== undefined) npc.c.hp = Math.max(1, Math.min(m.hp, npc.c.maxHp));
       this.toMember(npc);
       this.npcs.push(npc);
     });
+  }
+
+  /** People made up (strangers.ts) whom the player never had to do with are forgotten once they
+   *  are gone: neither here nor in the world set aside outside. */
+  private forgetStrangers(): void {
+    const about = new Set([...this.npcs, ...(this.living.suspended?.state.npcs ?? [])].map((n) => n.who?.id));
+    this.people.forget((id) => about.has(id) || this.trading === id);
+  }
+
+  /** Brings the visitors at the inns up to the clock (visitors.ts). */
+  tendVisitors(): void {
+    if (tendVisitors(this.people, this.rng, (id) => this.talking?.npc.who?.id === id)) this.forgetStrangers();
+    const came = this.player ? tendNotices(this.people, this.rng) : [];
+    for (const s of came) this.people.company.tell(this.people.clock, { kind: "applicant", text: `Someone has come about your notice at ${innName(s.stay!.inn)}` });
+    if (came.length) this.people.save();
+  }
+
+  /** Whether the player is in talk with someone. */
+  talkingTo(n: Npc): boolean {
+    return this.talking?.npc === n;
+  }
+
+  /** Someone's kit has changed (redress), if they are about. */
+  private redressPerson(id: string): void {
+    const n = this.personNpc(id);
+    if (n) this.redress(n.c);
+  }
+
+  /** Someone made up who has left the party, or the company, makes for their inn: at once, if it is
+   *  in the town they are in (`from`, a map: the player's, if left out), else they are some hours
+   *  on the road. */
+  private sendBack(id: string, from = this.region.id): void {
+    const s = this.people.strangers[id];
+    if (!s) return;
+    const places = this.world.index.places ?? {};
+    const inn = Object.values(INNS).find((i) => i.keeper === s.inn);
+    const town = inn && outdoorMap(places, inn.places[0].seat.split("/")[0]);
+    backToInn(this.people, this.rng, id, town && outdoorMap(places, from) === town ? 0 : STAYS.travel);
+  }
+
+  /** Puts someone new, made up for the occasion, at a point in the player's map, once their
+   *  sheet has come. They stay about until the map is left or goes cold: for trying things out,
+   *  as the inns' visitors come by themselves (tendVisitors). */
+  async addStranger(at: Vec2, wish: StrangerWish = {}): Promise<string> {
+    const s = makeStranger(this.rng, { taken: Object.values(this.people.strangers), keeperName: (id) => PEOPLE[id].name, ...wish });
+    const load = this.loads;
+    await this.sheet(s.kind).catch(() => {});
+    if (load !== this.loads) return s.id;  // the player has gone elsewhere meanwhile
+    this.people.strangers[s.id] = s;
+    const npc = this.living.makeNpc(s.kind, this.world.nearestClear(at, 0.4), "base", { id: s.id, def: personOf(s.id) });
+    npc.keep = { wander: 1 };
+    (npc.brain as AnimalBrain).keep = npc.keep;
+    this.npcs.push(npc);
+    return s.id;
+  }
+
+  /** Catches the company up with the clock, in the order things happen: what its people do, and each
+   *  evening the wages. */
+  private tendCompany(): void {
+    const { clock } = this.people;
+    for (let pay = this.staff.due(); pay <= clock; pay = this.staff.due()) {
+      if (!this.ledger.tend(pay)) return;
+      this.staff.update(pay);
+    }
+    if (this.ledger.tend(clock)) this.staff.update(clock);
+  }
+
+  /** Of an evening, a line on what has gone on with the company that the player should know; not in a fight or a
+   *  talk, when it waits. */
+  private tendNews(): void {
+    const { company, clock } = this.people;
+    if (clock - company.newsAt < 1) return;
+    const p = this.player;
+    if (!p.alive || this.talking || this.shopWindow.open || this.sleep || this.transition || p.sinceCombat < 5) return;
+    if (this.foes().some((f) => this.dist(f, p) < 15)) return;
+    const news = company.news(clock);
+    if (news) this.note({ text: news.text, color: news.good ? "#a9c77a" : "#e0846f", big: true });
+  }
+
+  /** Development only: `game.company.skip(24)` in the console lets so many hours pass at once, and F7
+   *  gives the player a company at work (makeCompany in debug.ts). */
+  readonly company = {
+    skip: (hours: number): void => {
+      this.people.clock += hours;
+      this.tendCompany();
+      this.living.resetDays();
+      this.people.save();
+    },
+    /** A fight worked out and for real, side by side (company/trial.ts). */
+    trial: import.meta.env.DEV ? async (t: import("./company/trial").Trial) =>
+      (await import("./company/trial")).trial(this as unknown as import("./company/trial").TrialGame, this.ledger.host, t) : undefined,
+  };
+
+  /** Development only (F4 on the dev server, or `game.callStrangers(6, { rank: "master" })` in
+   *  the console): people for hire round the player. */
+  callStrangers(count = 4, wish: StrangerWish = {}): Promise<string[]> {
+    const p = this.player.pos;
+    return Promise.all(Array.from({ length: count }, (_, i) => {
+      const a = (i / count) * Math.PI * 2;
+      return this.addStranger({ x: p.x + Math.cos(a) * 2.2, y: p.y + Math.sin(a) * 2.2 }, wish);
+    }));
   }
 
   /** Someone joins: they follow and fight with the player. */
@@ -1511,6 +1849,10 @@ export class Game implements Surroundings {
       foes: () => this.foes(),
       focus: () => this.attackTarget,
       ranged: () => !!n.kit?.shoots,
+      careful: true,
+      caster: () => !!n.kit && fightsByMagic(n.kit),
+      cast: (target) => this.memberCast(n, target),
+      arms: (close) => this.takeArms(n, close),
     });
     if (listens(old)) brain.listening = old.listening;
     n.brain = brain;
@@ -1521,10 +1863,10 @@ export class Game implements Surroundings {
 
   /** Someone leaves the party: back to their own business. In the map they live in they go
    *  home; anywhere else they walk off and are gone, to be found at home again. */
-  private toTownsfolk(n: Npc): void {
+  toTownsfolk(n: Npc): void {
     const old = n.brain;
     const id = n.who!.id;
-    if (keepsDays(n.who!.def)) {
+    if (keepsDays(personOf(id))) {
       // Back to their day: the next look at the clock sends them to where it has them.
       const brain = new AnimalBrain(n.c, { ...n.c.pos }, this.rng);
       if (old instanceof CompanionBrain && old.listening) brain.listening = old.listening;
@@ -1534,12 +1876,6 @@ export class Game implements Surroundings {
       this.brains.set(n.c, brain);
       n.c.faction = "neutral";
       n.c.crouched = false;
-      if (!n.c.alive) {
-        n.c.alive = true;
-        n.c.hp = Math.round(n.c.maxHp * 0.3);
-        n.c.deadTime = 0;
-        n.c.anim.set("idle");
-      }
       n.leaving = undefined;
       this.members.forEach((m, i) => ((m.brain as CompanionBrain).slot = i));
       this.living.dayTimer = 0;
@@ -1555,12 +1891,6 @@ export class Game implements Surroundings {
     this.brains.set(n.c, brain);
     n.c.faction = "neutral";
     n.c.crouched = false;
-    if (!n.c.alive) {
-      n.c.alive = true;
-      n.c.hp = Math.round(n.c.maxHp * 0.3);
-      n.c.deadTime = 0;
-      n.c.anim.set("idle");
-    }
     n.leaving = spawn ? undefined : 12;
     // The rest of the party closes up.
     this.members.forEach((m, i) => ((m.brain as CompanionBrain).slot = i));
@@ -1580,7 +1910,7 @@ export class Game implements Surroundings {
   }
 
   /** Living characters hostile to the party: monsters, and animals fighting back. */
-  private foes(): Character[] {
+  foes(): Character[] {
     return this.npcs
       .filter((n) => n.c.alive && !(n.c.flying && !n.c.def.flyer) && !n.c.hidden && (n.c.faction === "monster"
         || (n.brain instanceof AnimalBrain && n.brain.mode === "fight" && (!n.brain.foe || n.brain.foe.faction === "player"))))
@@ -1589,7 +1919,7 @@ export class Game implements Surroundings {
 
   /** Whom a monster goes for: the nearest of the player and the party (the player a little
    *  before others). */
-  private quarry(c: Character, guard: Npc[] = [...this.members, ...this.allies]): Character {
+  private quarry(c: Character, guard: Npc[] = [...this.members, ...this.allies, ...this.live.fighters]): Character {
     let best = this.player;
     let bestD = this.player.alive ? this.dist(c, this.player) - 0.5 : Infinity;
     for (const m of guard) {
@@ -1613,22 +1943,22 @@ export class Game implements Surroundings {
   private bark(id: string, text: string): void {
     const n = this.npcs.find((x) => x.who?.id === id);
     if (!n) {
-      this.note({ text: `${PEOPLE[id]?.name ?? id}: ${text}`, color: "#e8e0c8" });
+      this.note({ text: `${personOf(id)?.name ?? id}: ${text}`, color: "#e8e0c8" });
       return;
     }
     this.barks = this.barks.filter((b) => b.c !== n.c);
     this.barks.push({ c: n.c, text, t: 0 });
   }
 
-  /** Members heal out of a fight, eat and drink from their bags when hurt, get up after
-   *  being cut down, and catch up when lost. Those who have left walk off and are gone. */
+  /** Members eat and drink from their bags when hurt, and catch up when lost. Those who have left walk off and are gone. */
   private updateMembers(dt: number): void {
-    const foes = this.foes();
     const p = this.player;
     for (const n of this.npcs) {
       const c = n.c;
       if (n.leaving !== undefined) {
         n.leaving -= dt;
+        // Out of the door (a visitor moving on, living.ts seeOff).
+        if (n.brain instanceof AnimalBrain && n.brain.arrived) n.leaving = 0;
         if (n.leaving <= 0 || (this.dist(c, p) > 12 && n.leaving < 8)) n.leaving = 0;
         continue;
       }
@@ -1636,21 +1966,7 @@ export class Game implements Surroundings {
       const kit = n.kit;
       c.maxHp = kit.maxHp;
       const m = this.party.member(n.who!.id);
-      if (!c.alive) {
-        n.downed = (n.downed ?? 0) + dt;
-        c.deadTime = Math.min(c.deadTime, 9);  // lies there, but does not fade away
-        const threat = foes.some((f) => this.dist(f, c) < DOWN_FOE);
-        if (n.downed > DOWN_TIME && !threat) {
-          c.alive = true;
-          c.hp = Math.round(c.maxHp * 0.3);
-          c.deadTime = 0;
-          c.anim.set("idle");
-          n.downed = 0;
-          this.party.bark(n.who!.id, "up");
-        }
-        if (m) m.hp = 0;
-        continue;
-      }
+      if (!c.alive) continue;
       // No healing by itself: what they have eaten mends them, and a night's sleep.
       // A filth fever stops all mending.
       if (!c.ailments.fever) c.hp = Math.min(c.maxHp, c.hp + (kit.mealRegen + kit.regen(c.sinceCombat >= REST_AFTER)) * dt);
@@ -1658,7 +1974,7 @@ export class Game implements Surroundings {
       n.eat = Math.max(0, (n.eat ?? 0) - dt);
       const fighting = c.sinceCombat < 4;
       const due = c.hp + kit.mealLeft;  // what they will be at once their meals have mended them
-      const low = fighting ? c.hp < c.maxHp * 0.35 : due < c.maxHp * 0.6 && c.sinceCombat > 8;
+      const low = fighting ? c.hp < c.maxHp * BADLY_HURT : due < c.maxHp * 0.6 && c.sinceCombat > 8;
       // Poisoned or bleeding, they reach for a cure if they carry one.
       const cure = n.eat <= 0 ? kit.bag.findIndex((st) => !!st && (ITEMS[st.id]?.cures ?? []).some((a) => c.ailments[a])) : -1;
       if (cure >= 0) {
@@ -1681,9 +1997,12 @@ export class Game implements Surroundings {
         c.pos = this.world.nearestClear({ x: p.pos.x - p.aimDir.x * 1.5, y: p.pos.y - p.aimDir.y * 1.5 }, 0.4);
       }
     }
-    this.npcs = this.npcs.filter((n) => n.leaving !== 0);
+    if (this.npcs.some((n) => n.leaving === 0)) {
+      this.npcs = this.npcs.filter((n) => n.leaving !== 0);
+      this.forgetStrangers();
+    }
     // The open kit closes when its owner is gone or far off.
-    const t = this.trading && this.memberNpc(this.trading);
+    const t = this.trading && this.personNpc(this.trading);
     if (this.trading && (!t || this.dist(t.c, p) > TRADE_LEAVE)) this.trading = null;
     this.barks = this.barks.filter((b) => (b.t += dt) < BARK_TIME && this.npcs.some((n) => n.c === b.c));
   }
@@ -1724,7 +2043,7 @@ export class Game implements Surroundings {
     const a = att.attack;
     const kit = this.kitOf(att);
     // Chopping a tree: the axe bites wood, not whoever is by.
-    if (att === this.player && this.trades.work?.kind === "chop") return;
+    if ((att === this.player && this.trades.work?.kind === "chop") || this.live.cuts(att)) return;
     if (kit) {
       const mark = att === this.player && this.mark && this.canHit(att, this.mark, true, this.mark) ? this.mark : null;
       // A charged staff or wand looses its spell, while it has a charge.
@@ -1742,14 +2061,14 @@ export class Game implements Surroundings {
           }
         }
         att.sinceCombat = 0;
-        const name = ITEMS[kit.worn.main!].name;
-        if (att === this.player && kit.chargesLeft(kit.worn.main!) === 0) this.note({ text: `The ${name} is spent`, color: "#c9b994" });
+        const name = ITEMS[kit.gear.main!].name;
+        if (att === this.player && kit.chargesLeft(kit.gear.main!) === 0) this.note({ text: `The ${name} is spent`, color: "#c9b994" });
         return;
       }
       const shot = WEAPONS[kit.weapon].shot;
       if (shot) {
-        // The player looses an arrow from the Arrows squares (a companion's quiver never runs dry): what
-        // it adds to the bow's harm, what it harms by, and what it may leave.
+        // An arrow from the Arrows squares: what it adds to the bow's harm, what it harms by, and what
+        // it may leave. (Someone hired gathers up most of theirs, and has plain ones when they are gone.)
         let ammo: string | undefined;
         if (att === this.player) {
           ammo = this.hero.nock() ?? undefined;
@@ -1757,14 +2076,15 @@ export class Game implements Surroundings {
           this.practiseWeapon("air");
           this.saveHero();
         }
-        const am = ammo ? ITEMS[ammo].ammo : undefined;
-        const plus = am?.damage ?? 0;
+        const theirs = att !== this.player && kit.usesArrows ? kit.nockable() : null;
+        if (theirs && this.rng() < ARROW_SPENT) kit.spendArrow(theirs);
+        const am = ITEMS[ammo ?? theirs ?? ""]?.ammo;
         if (mark?.flying) this.leadMark(att, mark, shot.speed);
         this.arrows.push({
           pos: { x: att.pos.x + att.aimDir.x * 0.4, y: att.pos.y + att.aimDir.y * 0.4 },
           dir: { ...att.aimDir }, speed: shot.speed, left: shot.range, from: att, knockback: a.knockback,
           kind: am?.kind ?? WEAPONS[kit.weapon].kind, inflicts: am?.inflicts ?? a.inflicts,
-          damage: plus ? [a.damage[0] + plus, a.damage[1] + plus] : undefined, ammo, ...this.flightAt(att, mark),
+          plus: am?.damage, drawn: kit.drawn, ammo, ...this.flightAt(att, mark),
         });
         att.sinceCombat = 0;
         return;
@@ -1917,14 +2237,17 @@ export class Game implements Surroundings {
     return { x: dx / d, y: dy / d };
   }
 
-  /** Practice for the weapon in the player's hand: a swing at nothing, or a blow on `c`. */
-  private practiseWeapon(what: "air" | "hit", c?: Character, crit = false): void {
-    const skill = this.hero.weaponSkill;
-    const level = this.hero.skills[skill].level;
+  /** Practice for the weapon in the player's hand (or a member's): a swing at nothing, or a
+   *  blow on `c`. */
+  private practiseWeapon(what: "air" | "hit", c?: Character, crit = false, member?: Npc): void {
+    const kit = member?.kit ?? this.hero;
+    const skill = kit.weaponSkill;
+    const level = kit.skills[skill].level;
     const amount = what === "air"
       ? weaponPractice(level, "air")
       : weaponPractice(level, c!.faction === "neutral" ? "tame" : "foe", c!.def.xp);
-    this.practise(skill, crit ? amount * 2 : amount);
+    if (member) this.memberPractise(member, skill, crit ? amount * 2 : amount);
+    else this.practise(skill, crit ? amount * 2 : amount);
   }
 
   /** Whom a melee swing from `att` along `aim` (a unit vector) would strike: the first body
@@ -1987,7 +2310,7 @@ export class Game implements Surroundings {
 
   /** One blow or arrow from `att` landing on `c`. `kind` is what it harms by (for `c`'s
    *  resistances): the attack's own, or else the weapon in hand's. */
-  private hit(att: Character, c: Character, a: Pick<AttackDef, "damage" | "knockback" | "kind" | "inflicts" | "heavy" | "pull"> & { magic?: boolean; splash?: boolean }): void {
+  private hit(att: Character, c: Character, a: Pick<AttackDef, "damage" | "knockback" | "kind" | "inflicts" | "heavy" | "pull"> & { magic?: boolean; splash?: boolean; plus?: number }): void {
     // A nimble foe rolls aside from what it sees coming (defs.ts, dodge).
     if (c.def.dodge && c !== this.player && this.faces(c, att, 120) && this.rng() < c.def.dodge) {
       const from = this.unit({ x: c.pos.x - att.pos.x, y: c.pos.y - att.pos.y });
@@ -2013,8 +2336,8 @@ export class Game implements Surroundings {
     const edge = attKit && !a.magic && !a.splash ? attKit.edge : undefined;
     const crit = !!attKit && this.rng() < (a.magic ? SPELL_CRIT : attKit.critChance);
     const range = attKit && !a.magic ? attKit.damage : a.damage;
-    let dmg = range[0] + Math.floor(this.rng() * (range[1] - range[0] + 1));
-    if (crit) dmg = Math.round(dmg * 1.75);
+    let dmg = range[0] + Math.floor(this.rng() * (range[1] - range[0] + 1)) + (a.plus ?? 0);
+    if (crit) dmg = Math.round(dmg * CRIT_HARM);
     // What it is proof against, or weak to (defs.ts, resist).
     const kind = a.kind ?? (attKit && !a.magic ? WEAPONS[attKit.weapon].kind : undefined);
     let mult = this.resistOf(c, kind);
@@ -2071,7 +2394,7 @@ export class Game implements Surroundings {
     // A shield catches some blows, and takes most of their force.
     const blocked = !!defKit && this.rng() < defKit.blockChance;
     // A heavy blow (a bear's, an ogre's) breaks through a shield: half still lands.
-    if (blocked) dmg = Math.max(1, Math.round(dmg * (1 - (a.heavy ? 0.5 : BLOCK_STOPS))));
+    if (blocked) dmg = Math.max(1, Math.round(dmg * (1 - (a.heavy ? BLOCK_STOPS_HEAVY : BLOCK_STOPS))));
     if (defKit) dmg = defKit.damageTaken(dmg);
     if (!c.takeHit(dmg, att, a.knockback + (edge?.knock ?? 0))) return;
     // A blade that drinks: a share of the harm comes back to the striker as HP.
@@ -2100,6 +2423,16 @@ export class Game implements Surroundings {
       this.practise("toughness", dmg / 4);
       if (this.hero.shielded) this.practise("shield", raw / 3 + (blocked ? 1 : 0));
       if (this.trades.work) this.trades.stopWork();
+    }
+    // The party learns by doing as the player does.
+    if (att.faction === "player" || c.faction === "player") {
+      const striker = !a.magic && att !== this.player ? [...this.members, ...this.live.fighters].find((n) => n.c === att) : undefined;
+      if (striker) this.practiseWeapon("hit", c, crit, striker);
+      const struck = c !== this.player ? [...this.members, ...this.live.fighters].find((n) => n.c === c) : undefined;
+      if (struck) {
+        this.memberPractise(struck, "toughness", dmg / 4);
+        if (struck.kit!.shielded) this.memberPractise(struck, "shield", raw / 3 + (blocked ? 1 : 0));
+      }
     }
     if (blocked) this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text: "Blocked", color: "#a9c4d8", t: 0, big: false });
 
@@ -2157,9 +2490,10 @@ export class Game implements Surroundings {
       for (const o of near(b.radius)) this.hit(att, o, { damage: [share, share], knockback: 2, kind: b.kind, magic: true, splash: true });
     }
     if (edge.brittle && this.rng() < edge.brittle) {
-      const id = kit.worn.main!;
-      delete kit.worn.main;
-      this.floaters.push({ pos: { x: att.pos.x, y: att.pos.y - 0.4 }, text: `The ${ITEMS[id].name} shatters!`, color: "#ff7a64", t: 0, big: true });
+      const id = kit.breakWeapon();
+      const text = `The ${ITEMS[id].name} shatters!`;
+      if (att === this.player) this.note({ text, color: "#ff7a64", big: true });
+      else this.floaters.push({ pos: { x: att.pos.x, y: att.pos.y - 0.4 }, text, color: "#ff7a64", t: 0, big: true });
       this.bursts.push({ pos: { ...att.pos }, radius: 0.6, height: 1.1, color: ITEMS[id].tint, t: 0, life: 0.4 });
       if (att === this.player) {
         this.syncHero();
@@ -2183,12 +2517,19 @@ export class Game implements Surroundings {
 
   /** `c` has just died, at `att`'s hand (or of what `att` left in it). */
   private fallen(c: Character, att: Character | null): void {
+    const dead = this.npcOf(c);
+    if (dead?.who && this.staff.has(dead.who.id)) {
+      if (dead.brain instanceof WorkerBrain) return this.live.fell(dead);
+      this.staff.died(dead.who.id);
+    }
+    const killedBy = att && this.npcOf(att);
+    if (killedBy?.brain instanceof WorkerBrain) return this.live.kills(killedBy, c);
+    if (att?.faction === "player") this.live.helped(c);
     const member = c.faction === "player" && c !== this.player ? this.npcOf(c) : undefined;
     if (member?.summoned) {
       member.summoned.left = Math.min(member.summoned.left, 1.2);
     } else if (member?.who) {
-      member.downed = 0;
-      this.party.downed(member.who!.id);
+      this.memberDied(member);
     } else if (att && c !== this.player && att.faction === "player") {
       const killer = att !== this.player ? this.npcOf(att) : undefined;
       if (killer?.who && this.rng() < 0.3) this.party.bark(killer.who.id, "kill");
@@ -2198,6 +2539,71 @@ export class Game implements Surroundings {
       // A hunter whose kills count for quests (defs.ts, HuntDef.forQuests): no XP or loot.
       for (const n of this.people.killed(c.def.sheet)) this.note(n);
       this.people.save();
+    }
+  }
+
+  /** A party member is dead (party.ts, died). The body lies where it fell, with their gear on
+   *  it, until the player takes it: People.bodies, kept by tendBodies. */
+  private memberDied(n: Npc): void {
+    const id = n.who!.id;
+    this.party.died(id);
+    const region = this.world.regionAt(n.c.pos.x, n.c.pos.y) ?? this.region;
+    this.trades.clearOfDoors(n.c);
+    const at = region.toLocal(n.c.pos);
+    if (this.party.laden(id)) this.people.bodies[id] = { map: region.id, at: [at.x, at.y] };
+    this.lay(n, region.id);
+    this.failQuests();
+    // The rest of the party closes up.
+    this.members.forEach((m, i) => ((m.brain as CompanionBrain).slot = i));
+    this.people.save();
+  }
+
+  /** Makes someone's character a body of that map's, going nowhere. */
+  lay(n: Npc, region: string): void {
+    n.brain = new AnimalBrain(n.c, { ...n.c.pos }, this.rng);
+    this.brains.set(n.c, n.brain);
+    n.c.faction = "neutral";
+    n.region = region;
+    n.home = { ...n.c.pos };
+    n.day = undefined;
+  }
+
+  /** The bodies of members who died, with their gear still on them, do not fade, and are there
+   *  again whenever their map is. */
+  private tendBodies(): void {
+    for (const [id, b] of Object.entries(this.people.bodies)) {
+      const region = this.regionById(b.map);
+      if (!region || !(region === this.region || this.living.isLive(b.map))) continue;
+      let n = this.npcs.find((x) => x.who?.id === id);
+      if (!n) {
+        const def = personOf(id);
+        if (!this.sheets[bodyOf(def)]) {
+          void this.sheet(bodyOf(def)).catch(() => {});
+          continue;
+        }
+        n = this.living.makeNpc(bodyOf(def), region.at(b.at), coloursOf(def), { id, def }, b.map);
+        n.c.hp = 0;
+        n.c.die();
+        n.c.anim.update(60);  // long since fallen
+        this.lay(n, b.map);
+        this.npcs.push(n);
+      }
+      n.c.deadTime = Math.min(n.c.deadTime, 9);
+    }
+  }
+
+  /** The person whose body, still with its gear, this is (People.bodies). */
+  fallenMember(c: Character): string | null {
+    if (c.alive) return null;
+    const id = this.npcOf(c)?.who?.id;
+    return id && this.people.bodies[id] ? id : null;
+  }
+
+  /** Closes the quests under way that someone's death has made impossible. */
+  private failQuests(): void {
+    for (const q of Object.keys(this.people.quests)) {
+      const lost = lostTo(q, this.people);
+      if (lost) this.note(this.people.failQuest(q, lost));
     }
   }
 
@@ -2242,7 +2648,7 @@ export class Game implements Surroundings {
   /** Harm that is no blow (thorns, a lightning leap): straight off `c`'s HP, with a number. */
   private scathe(c: Character, damage: number, from: Character, color: string): void {
     if (!c.alive || damage <= 0) return;
-    c.hp = Math.max(0, c.hp - damage);
+    c.lose(damage);
     c.sinceCombat = 0;
     this.floaters.push({ pos: { ...c.pos }, text: `${damage}`, color, t: 0, big: false });
     this.brains.get(c)?.provoke(from);
@@ -2265,7 +2671,7 @@ export class Game implements Surroundings {
    *  flinch the body or make it briefly unhittable as a blow does. */
   ailing(c: Character, ailment: Ailment, damage: number, from: Character | null): void {
     if (!c.alive) return;
-    c.hp = Math.max(0, c.hp - damage);
+    c.lose(damage);
     c.sinceCombat = 0;
     this.floaters.push({ pos: { ...c.pos }, text: `${damage}`, color: AILMENTS[ailment].tint, t: 0, big: false });
     if (c === this.player && this.trades.work) this.trades.stopWork();
@@ -2294,7 +2700,10 @@ export class Game implements Surroundings {
           if (!this.canHit(arrow.from, c, true, arrow.mark)) continue;
           if (Math.hypot(c.pos.x - arrow.pos.x, c.pos.y - arrow.pos.y) > c.radius + 0.12 + this.slack(arrow.from)) continue;
           if (arrow.missile && c === this.player) this.people.journal.saw(arrow.from.def.sheet, "throw");
-          this.hit(arrow.from, c, { damage: arrow.damage ?? arrow.from.attack.damage, knockback: arrow.knockback, kind: arrow.kind, inflicts: arrow.inflicts });
+          const strike = () => this.hit(arrow.from, c, { damage: arrow.damage ?? arrow.from.attack.damage, plus: arrow.plus, knockback: arrow.knockback, kind: arrow.kind, inflicts: arrow.inflicts });
+          const bow = this.kitOf(arrow.from);
+          if (bow) bow.holding(arrow.drawn ?? null, strike);
+          else strike();
           // The player's arrow stays in what it struck, to be pulled out of the body, unless
           // it broke.
           if (arrow.ammo && this.rng() < ARROW_PULLED) {
@@ -2331,8 +2740,9 @@ export class Game implements Surroundings {
     this.handleGlobalKeys();
     this.updateHotbar();
     this.updateBook(dt);
-    // The menu pauses the game, and so does the book.
-    if (this.menu.open || this.book.open) {
+    if (this.desk.open) this.desk.update(dt);
+    // The menu pauses the game, and so do the book and the desk.
+    if (this.menu.open || this.book.open || this.desk.open) {
       this.input.endFrame();
       return;
     }
@@ -2385,6 +2795,7 @@ export class Game implements Surroundings {
     if ((this.trades.regrowTimer -= dt) <= 0) {
       this.trades.regrowTimer = 2;
       this.trades.regrow();
+      this.tendFires();
     }
     this.updatePlayer(dt);
     this.people.journal.tick(dt);
@@ -2422,7 +2833,7 @@ export class Game implements Surroundings {
     this.wild.lit = this.wisp > 0 || !!this.hero.charm.light;
     this.wildList = this.npcs.filter((n) => !n.who && !n.summoned && n.c.alive && !n.c.hidden).map((n) => ({ c: n.c, brain: n.brain }));
     // The party and allies, gathered once for every monster's quarry (not once a monster).
-    const guard = [...this.members, ...this.allies];
+    const guard = [...this.members, ...this.allies, ...this.live.fighters];
     for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain ? this.quarry(n.c, guard) : this.player, this.world);
     this.living.watchAmbushes();
     this.living.updateWebs(dt);
@@ -2439,7 +2850,11 @@ export class Game implements Surroundings {
     }
     this.chargeContacts();
     this.updateMembers(dt);
+    this.tendBodies();
     this.party.update(dt);
+    this.tendCompany();
+    this.live.update(dt);
+    this.tendNews();
     this.memberWantsWord();
     this.separateBodies();
     this.living.respawnNpcs();
@@ -2469,6 +2884,9 @@ export class Game implements Surroundings {
     for (const n of this.members) {
       n.kit?.tickCharges(dt);
       n.kit?.tickPotions(dt);
+      n.kit?.regainMe(dt, n.c.sinceCombat < REST_AFTER);
+      if (n.kit?.tickBlessings(dt)) this.redress(n.c);
+      for (const id of Object.keys(n.spellWait ?? {}) as SpellId[]) n.spellWait![id] = Math.max(0, n.spellWait![id]! - dt);
     }
     this.updateAllies(dt);
     for (const w of Object.values(this.spellWait)) w.left = Math.max(0, w.left - dt);
@@ -2513,6 +2931,11 @@ export class Game implements Surroundings {
       if (inp.hit("Escape")) this.menu.back();
       return;
     }
+    // At the desk, only Esc does.
+    if (this.desk.open) {
+      if (inp.hit("Escape")) this.closeDesk();
+      return;
+    }
     // While the book is open: Esc or the open tab's key shuts it, another tab's key turns to
     // that tab. Nothing else happens.
     const keyed = BOOK_TABS.find((t) => inp.hit(...t.keys))?.id;
@@ -2533,10 +2956,15 @@ export class Game implements Surroundings {
     if (inp.hit("Minus", "NumpadSubtract")) this.zoomIndex = Math.max(0, this.zoomIndex - 1);
     if (inp.hit("KeyG")) this.debug = !this.debug;
     if (import.meta.env.DEV && inp.hit("F9")) void this.revealAlmanac();
+    if (import.meta.env.DEV && inp.hit("F4")) void this.callStrangers();
     if (import.meta.env.DEV && inp.hit("F8")) {
       const game = this;
       this.giveWindow ??= new GiveWindow({ get hero() { return game.hero; }, note: (n) => this.note(n), changed: () => this.syncHero() });
       this.giveWindow.toggle();
+    }
+    if (import.meta.env.DEV && inp.hit("F7")) {
+      this.note({ text: makeCompany(this.people, this.staff, this.rng) });
+      this.living.resetDays();
     }
     if (inp.hit("KeyH")) this.showHelp = !this.showHelp;
     if (inp.hit("Escape")) {
@@ -2558,12 +2986,12 @@ export class Game implements Surroundings {
     const inp = this.input;
     p.moveDir = { x: 0, y: 0 };
     // A melee swing out of a run carries the player on through it; a bow is loosed standing.
-    p.momentum = this.hero.shoots || this.trades.work ? 0 : 1;
+    p.momentum = this.shooter || this.trades.work ? 0 : 1;
     this.hovered = this.pick(inp.mouseX, inp.mouseY);
 
     if (!p.alive && p.mount) this.dismount();  // thrown: the horse stands there
     if (!p.alive) {
-      if (inp.hit("KeyR") && p.deadTime > 1) this.riseAtHome();
+      if (inp.hit("KeyR") && p.deadTime > 1) this.riseAgain();
       return;
     }
 
@@ -2572,7 +3000,7 @@ export class Game implements Surroundings {
     if (inp.hit("KeyF", "Tab")) p.toggleWeapon();
     if (inp.hit("KeyQ")) {
       const name = this.hotbar.cycle();
-      this.note({ text: name ? `${name} in hand` : "Nothing ready to hold: put weapons in Equip, under your gear (E)", color: "#e8e0c8" });
+      this.note({ text: name ? `${name} in hand` : "Nothing ready to hold: put weapons or spells in Equip, under your gear (E)", color: "#e8e0c8" });
     }
     if (inp.hit("KeyX") && p.mount) this.dismount();
     // On horseback there is no fighting: get down first.
@@ -2591,6 +3019,7 @@ export class Game implements Surroundings {
 
     const usable = this.pickUsable(inp.mouseX, inp.mouseY);
     const talker = this.hovered && this.npcOf(this.hovered)?.who;
+    this.hoveredDesk = usable && !this.hovered && this.isDesk(usable) ? usable : null;
     this.hoveredPile = this.hovered ? null : this.pickPile(inp.mouseX, inp.mouseY);
     const door = this.hovered || this.hoveredPile || usable ? null : this.pickDoor(inp.mouseX, inp.mouseY);
     const job = this.hovered || this.hoveredPile || door ? null : this.trades.jobAt(inp.mouseX, inp.mouseY);
@@ -2733,7 +3162,7 @@ export class Game implements Surroundings {
         this.talkTarget = null;
         // With a bow (or a charged staff or wand) in hand, a click on a bird on the wing shoots it:
         // there is no walking up to it.
-        if (picked?.flying && !target && this.hero.shoots && !p.mount) {
+        if (picked?.flying && !target && this.shooter && !p.mount) {
           this.mountTarget = null;
           this.attackTarget = null;
           this.playerPath = null;
@@ -2813,7 +3242,7 @@ export class Game implements Surroundings {
         this.talkTarget = null;
         this.mountTarget = null;
         // (A path after a foe or to a person ends with the errand.)
-        if (this.hero.shoots || errand) this.playerPath = null;
+        if (this.shooter || errand) this.playerPath = null;
         this.attackTarget = null;
         this.rightHeld = true;
         this.swingAtPointer(click.x, click.y);
@@ -2822,7 +3251,7 @@ export class Game implements Surroundings {
     // Right button held after a right click: swing (or shoot) again toward the pointer as each
     // blow ends.
     if (!inp.mouseDown[2]) this.rightHeld = false;
-    else if (this.rightHeld && !p.isAttacking && !this.attackTarget && !(this.hero.shoots && this.playerPath)) this.swingAtPointer(inp.mouseX, inp.mouseY);
+    else if (this.rightHeld && !p.isAttacking && !this.attackTarget && !(this.shooter && this.playerPath)) this.swingAtPointer(inp.mouseX, inp.mouseY, true);
 
     // Holding the left button on the ground keeps walking towards the cursor.
     if (inp.mouseDown[0] && !this.attackTarget && !this.mouseHeld) {
@@ -2838,10 +3267,11 @@ export class Game implements Surroundings {
 
     if (inp.hit("Space", "KeyJ")) {
       // On the way somewhere, a swing doesn't stop the player; a shot, or giving up a foe, does.
-      if (this.hero.shoots || this.attackTarget) this.playerPath = null;
+      if (this.shooter || this.attackTarget) this.playerPath = null;
       this.attackTarget = null;
-      // A bow is aimed by hand: it shoots toward the mouse pointer.
-      if (this.hero.shoots) {
+      // A bow is aimed by hand: it shoots toward the mouse pointer (a spell in hand is cast there).
+      if (this.hero.heldSpell) this.swingAtPointer(inp.mouseX, inp.mouseY);
+      else if (this.hero.shoots) {
         const { at: m, mark } = this.aimAt(inp.mouseX, inp.mouseY);
         const aim = { x: m.x - p.pos.x, y: m.y - p.pos.y };
         this.strike(Math.hypot(aim.x, aim.y) > 1e-3 ? aim : p.aimDir, mark);
@@ -2863,13 +3293,27 @@ export class Game implements Surroundings {
       } else {
         const dx = t.pos.x - p.pos.x;
         const dy = t.pos.y - p.pos.y;
-        const reach = p.attack.range + p.radius + t.radius;
+        // A spell in hand is cast from as far as it reaches (as a bow shoots from its range).
+        const spell = this.hero.heldSpell;
+        const fx = spell ? SPELLS[spell].effect : null;
+        const reach = (fx ? ("range" in fx ? fx.range : SPELL_REACH) : p.attack.range) + p.radius + t.radius;
         if (Math.hypot(dx, dy) <= reach * 0.9) {
           // One click = one swing (or shot); hold to keep swinging. The button is still down
           // as the first blow starts, so a click let go of after it is not another.
           const held = inp.mouseDown[0] || inp.mouseDown[2];
           if (this.blowTaken && !held) this.attackTarget = null;
-          else if (!p.isAttacking && this.strike({ x: dx, y: dy }, t)) {
+          else if (spell) {
+            const why = this.castBlock(spell);
+            if (!why) {
+              this.castSpell(spell, { ...t.pos }, t, null);
+              this.blowTaken = true;
+              this.playerPath = null;
+              if (!held) this.attackTarget = null;
+            } else if (!this.blowTaken) {
+              this.note({ text: why, color: "#c9b994" });
+              this.attackTarget = null;
+            }
+          } else if (!p.isAttacking && this.strike({ x: dx, y: dy }, t)) {
             this.blowTaken = true;
             this.playerPath = null;  // come up to the foe: no running on into it
             if (!held) this.attackTarget = null;
@@ -2916,7 +3360,7 @@ export class Game implements Surroundings {
   }
 
   /** A region's doors that light up at night: a building's (not a cave mouth's). */
-  private litDoorsOf(region: Region): Vec2[] {
+  private litDoorsOf(region: Region): { x: number; y: number; door: Door }[] {
     let lit = this.litDoors.get(region);
     if (!lit) {
       const buildings = region.standing.filter((p) => p.asset.meta.structure);
@@ -2925,7 +3369,7 @@ export class Game implements Surroundings {
           const [fw, fh] = b.asset.meta.structure!.footprint;
           return Math.hypot(d.x - b.pos.x, d.y - b.pos.y) < Math.max(fw, fh) / 2 + 1.5;
         }))
-        .map((d) => ({ x: d.x - d.inX * 0.4, y: d.y - d.inY * 0.4 }));
+        .map((d) => ({ x: d.x - d.inX * 0.4, y: d.y - d.inY * 0.4, door: d }));
       this.litDoors.set(region, lit);
     }
     return lit;
@@ -2962,10 +3406,12 @@ export class Game implements Surroundings {
         this.note({ text: `+${n} HP over ${MEAL_SECS}s`, color: "#7fdc6a" });
       },
       party: this.party,
+      staff: this.staff,
       doing: (id) => {
-        const stop = PEOPLE[id] ? stopNow(PEOPLE[id], this.people.clock) : null;
+        const stop = personOf(id) ? stopNow(personOf(id), this.people.clock) : null;
         return stop ? doingAt(stop) : null;
       },
+      lost: (q) => !!lostTo(q, this.people),
     }, from);
     this.talking = { npc, talk, from, held: !!from };
     if (from) this.mouseHeld = this.input.mouseDown[0];
@@ -2978,22 +3424,23 @@ export class Game implements Surroundings {
   }
 
   /**
-   * A member owed money and unhappy about it (party.ts) comes to the player and starts the
+   * A member whose wage has fallen due (party.ts) comes to the player and starts the
    * conversation: once no foe is near, nothing else is open, and they are at the player's side.
    * The player stops what they were doing. They start at their `dues` node (`dues_last` for a
-   * last warning); someone without one only says so.
+   * last warning, a day's wage being late); someone without one only says so.
    */
   private memberWantsWord(): void {
-    const m = this.party.wantsWord();
+    const wants = this.party.wantWord();
     const p = this.player;
-    if (!m || !p.alive || this.talking || this.talkTarget || this.shopWindow.open || this.giftWindow.open || this.sleep || this.transition) return;
-    const npc = this.memberNpc(m.id);
-    if (!npc?.c.alive || !listens(npc.brain) || !npc.brain.calm) return;
+    if (!wants.length || !p.alive || this.talking || this.talkTarget || this.shopWindow.open || this.giftWindow.open || this.sleep || this.transition) return;
     if (p.sinceCombat < 5 || this.foes().some((f) => this.dist(f, p) < 15)) return;
-    // They catch up first (they follow a step or two behind).
-    if (this.dist(npc.c, p) > 4) return;
+    // Whoever is up, not fighting, and has caught up (they follow a step or two behind).
+    const npc = wants.map((w) => this.memberNpc(w.id))
+      .find((n) => n?.c.alive && listens(n.brain) && n.brain.calm && this.dist(n.c, p) <= 4);
+    const m = npc && this.party.member(npc.who!.id);
+    if (!m) return;
     const nodes = npc.who!.def.talk.nodes;
-    const node = m.word === "last" && nodes.dues_last ? "dues_last" : "dues";
+    const node = this.party.late(m.id) > 0 && nodes.dues_last ? "dues_last" : "dues";
     this.party.spoke(m.id);
     if (!nodes[node]) {
       this.party.bark(m.id, "unpaid", { owed: coinText(m.owed) });
@@ -3021,6 +3468,14 @@ export class Game implements Surroundings {
     j.chose(t.talk, i);
     const left = t.talk.choose(i);
     this.syncHero();
+    if (t.talk.fitting) {
+      // They let the player see to their gear: the bag opens, with it beside.
+      const { id } = t.talk;
+      this.endTalk();
+      this.openBook("person", "bag");
+      this.trading = this.book.open ? id : null;
+      return;
+    }
     if (t.talk.shopping) {
       // The answer opened their shop: the window takes the conversation box's place. Its
       // prices go in the journal, and again after every trade (opinion shades them).
@@ -3099,7 +3554,7 @@ export class Game implements Surroundings {
     // Walked off from someone who came to talk about money, without an answer: they mind, and
     // will ask again.
     if (t.from && !t.talk.ended && t.talk.node === t.from && this.party.has(t.npc.who!.id)) {
-      this.party.brushedOff(t.npc.who!.id, t.from === "dues_last" ? "last" : "dues");
+      this.party.brushedOff(t.npc.who!.id);
     }
     t.talk.end();
     this.people.journal.endTalk();
@@ -3118,6 +3573,7 @@ export class Game implements Surroundings {
     const killed = !c.alive;
     if (killed) {
       people.memory(victim.who.id, victim.who.def).dead = true;
+      this.failQuests();
       if (!people.world.includes("villager_killed")) people.world.push("villager_killed");
     }
     for (const n of this.npcs) {
@@ -3396,11 +3852,16 @@ export class Game implements Surroundings {
     this.drawnProps = visible;
     for (const prop of visible) {
       if (prop.slices) for (const slice of prop.slices) items.push({ depth: slice.depth, prop, slice });
-      else items.push({ depth: prop.pos.x + prop.pos.y, prop });
+      else items.push({ depth: propDepth(prop), prop });
     }
     for (const c of chars) {
       const npc = this.asleep(c) || this.seated(c) ? this.npcOf(c) : undefined;
       const under = npc?.bed ?? npc?.seat?.prop;
+      // On a chair, turned away from the viewer: its back hides theirs.
+      if (under && under.asset.meta.furniture === "chair" && /^n/.test(c.anim.facing)) {
+        items.push({ depth: under.pos.x + under.pos.y - 0.01, c });
+        continue;
+      }
       const own = this.characterDepth(c, visible);
       items.push({ depth: under ? Math.max(own, under.pos.x + under.pos.y) + 0.01 : own, c });
     }
@@ -3473,11 +3934,13 @@ export class Game implements Surroundings {
     this.drawLight(cam);
     this.drawOverheadBars(cam);
     this.trades.drawWork(cam);
+    this.live.drawLines(cam);
     this.drawBarks(cam);
     this.drawArrows(cam);
     this.drawTongues(cam);
     this.drawMagic(cam);
     this.drawAim(cam);
+    this.drawDeskName(cam);
     this.drawFloaters(cam);
     this.drawHud();
     this.drawFade();
@@ -3580,7 +4043,7 @@ export class Game implements Surroundings {
   }
 
   /** A soft, pulsing glow on the ground at every door that leads somewhere: building doors
-   *  and cave mouths outside, the ways out inside. */
+   *  and cave mouths outside, the ways out inside. A locked door has none. */
   private drawDoorways(cam: Vec2): void {
     const ctx = this.ctx;
     const s = this.scale;
@@ -3588,6 +4051,7 @@ export class Game implements Surroundings {
     // inside, it is on the room's edge (pointing out), so the glow sits a little inside.
     const shift = this.region.data.interior ? -0.3 : 0.15;
     for (const d of this.world.regions.flatMap((r) => r.doors)) {
+      if (this.locked(d)) continue;
       const p = this.toCanvas(d.x + d.inX * shift, d.y + d.inY * shift, cam);
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 2.2);
       const rx = HALF_W * s * 0.95;
@@ -3863,9 +4327,9 @@ export class Game implements Surroundings {
     return null;
   }
 
-  /** Can the player move this chest? Only their own, at home. */
+  /** Can the player move this chest? Only in a building they own. */
   movable(prop: Prop): boolean {
-    return isChest(prop) && this.regionOfProp(prop).id === HOME_BED.map;
+    return isChest(prop) && !!this.people.company.at(this.regionOfProp(prop).id);
   }
 
   /** Starts moving the open chest (one of the player's own): it shuts, and is lifted until it
@@ -4042,6 +4506,16 @@ export class Game implements Surroundings {
         this.outlinedText(`${ITEMS[pile.id].name}${pile.qty > 1 ? ` ×${pile.qty}` : ""}`, at.x, at.y - size - 4 * d, "#f3ead0");
       }
     }
+  }
+
+  /** "Your desk", over the player's own desk under the pointer. */
+  private drawDeskName(cam: Vec2): void {
+    const desk = this.hoveredDesk;
+    if (!desk) return;
+    const at = this.toCanvas(desk.pos.x, desk.pos.y, cam);
+    this.ctx.font = `bold ${11 * this.dpr}px monospace`;
+    this.ctx.textAlign = "center";
+    this.outlinedText("Your desk", at.x, at.y - DESK_TALL * this.scale, "#f3ead0");
   }
 
   private drawMarker(cam: Vec2): void {
@@ -4240,7 +4714,8 @@ export class Game implements Surroundings {
     const W = this.canvas.width;
     const H = this.canvas.height;
     for (const prop of this.standingProps()) {
-      if (!prop.asset.meta.structure?.chimneys) continue;
+      if (!prop.asset.meta.structure?.chimneys || this.region.data.interior) continue;  // indoors it goes up the house's own
+      const thick = prop.state === BANKED ? BANKED_SMOKE : 1;
       for (const c of chimneyPoints(prop.asset, prop.variant, prop.pos)) {
         const base = this.toCanvas(c.x, c.y, cam);
         base.y -= c.z * up;
@@ -4253,7 +4728,7 @@ export class Game implements Surroundings {
           const sway = Math.sin(this.time * 0.9 + i * 1.7 + seed * 6) * 0.12 * age;
           const drift = SMOKE_WIND * Math.pow(age, 1.6) + sway;
           const r = (0.12 + 0.42 * Math.pow(age, 0.7)) * PIXELS_PER_METER * s;
-          const alpha = 0.7 * Math.min(1, age * 8) * Math.pow(1 - age, 1.2);
+          const alpha = 0.7 * thick * Math.min(1, age * 8) * Math.pow(1 - age, 1.2);
           if (alpha < 0.02) continue;
           const x = px(base.x + drift * PIXELS_PER_METER * s);
           const y = px(base.y - rise * up);
@@ -4430,7 +4905,7 @@ export class Game implements Surroundings {
    *  conversation, a trade window, the menu or a fall. */
   private updateHotbar(): void {
     const over = this.dialogue.open || this.shopWindow.open || this.giftWindow.open
-      || this.menu.open || !!this.sleep || !this.player?.alive;
+      || this.desk.open || this.menu.open || !!this.sleep || !this.player?.alive;
     if (over || this.book.open) this.aiming = null;
     this.hotbar.update(this.canvas, !over);
   }
@@ -4480,13 +4955,9 @@ export class Game implements Surroundings {
       return;
     }
     const e = def.effect;
-    const power = spellPower(this.hero, id);
-    // Harm also grows with what is drunk or worn for the spell's school (gear.ts, spellHarm).
-    const harm = power * spellHarm(this.hero, id);
-    const scale = (d: [number, number]): [number, number] => [Math.round(d[0] * harm), Math.round(d[1] * harm)];
     let victim: Character | null = null;
     if (def.target === "creature") {
-      const range = "range" in e ? e.range : 10;
+      const range = "range" in e ? e.range : SPELL_REACH;
       // Soothing and befriending are for animals; anything else (binding) for whoever can be struck.
       const beasts = e.kind === "soothe" || e.kind === "befriend";
       // (A bird on the wing can be struck by a spell, but hears nothing.)
@@ -4519,6 +4990,20 @@ export class Game implements Surroundings {
     const hand = { x: p.pos.x + p.aimDir.x * 0.35, y: p.pos.y + p.aimDir.y * 0.35 };
     this.bursts.push({ pos: hand, radius: 0.35, height: 1.15, color: def.tint, t: 0, life: 0.3 });
 
+    this.workSpell(p, this.hero, id, at, on, victim);
+    for (const n of learnt) this.note(n);
+    if (up) this.note(up);
+  }
+
+  /** What a spell does, cast by the player or a member of the party (`p`, with their kit): at a
+   *  point, on the creature aimed at (`on`), or on the one it was found to reach (`victim`). */
+  private workSpell(p: Character, kit: Hero, id: SpellId, at: Vec2 | null, on: Character | null, victim: Character | null): void {
+    const def = SPELLS[id];
+    const e = def.effect;
+    const power = spellPower(kit, id);
+    // Harm also grows with what is drunk or worn for the spell's school (gear.ts, spellHarm).
+    const harm = power * spellHarm(kit, id);
+    const scale = (d: [number, number]): [number, number] => [Math.round(d[0] * harm), Math.round(d[1] * harm)];
     const kind = spellKind(id);
     switch (e.kind) {
       case "bolt": {
@@ -4568,15 +5053,21 @@ export class Game implements Surroundings {
           c.hp = Math.min(c.maxHp, c.hp + hp);
           return c.hp - before;
         };
-        const got = heal(p, this.hero);
-        this.bursts.push({ pos: { ...p.pos }, radius: e.party ?? 0.9, height: e.party ? 0 : 0.9, color: def.tint, t: 0, life: 0.7, ring: !!e.party });
+        // The player's own healing is for themselves; a member's, for whoever needs it.
+        const who = p === this.player ? p : on ?? p;
+        const got = heal(who, this.kitOf(who));
+        const centre = e.party ? p : who;
+        this.bursts.push({ pos: { ...centre.pos }, radius: e.party ?? 0.9, height: e.party ? 0 : 0.9, color: def.tint, t: 0, life: 0.7, ring: !!e.party });
+        const shown = (c: Character, n: number) => {
+          if (n > 0) this.floaters.push({ pos: { ...c.pos }, text: `+${Math.round(n)}`, color: "#7fdc6a", t: 0, big: false });
+        };
+        if (who !== this.player) shown(who, got);
+        else this.note({ text: got > 0 ? `+${Math.round(got)} HP${e.over ? ` over ${e.over}s` : ""}` : e.cures ? "Cleansed" : "Already at full health", color: "#7fdc6a" });
         if (e.party) {
-          for (const n of [...this.members, ...this.allies]) {
-            if (this.dist(n.c, p) > e.party) continue;
-            if (heal(n.c, n.kit ?? null) > 0) this.floaters.push({ pos: { ...n.c.pos }, text: `+${hp}`, color: "#7fdc6a", t: 0, big: false });
+          for (const c of [this.player, ...this.members.map((n) => n.c), ...this.allies.map((n) => n.c)]) {
+            if (c !== who && this.dist(c, p) <= e.party) shown(c, heal(c, this.kitOf(c)));
           }
         }
-        this.note({ text: got > 0 ? `+${Math.round(got)} HP${e.over ? ` over ${e.over}s` : ""}` : e.cures ? "Cleansed" : "Already at full health", color: "#7fdc6a" });
         break;
       }
       case "light":
@@ -4625,13 +5116,15 @@ export class Game implements Surroundings {
         break;
       }
       case "buff":
-        this.hero.bless(id, e.charm, e.seconds * power);
+        kit.bless(id, e.charm, e.seconds * power);
         this.bursts.push({ pos: { ...p.pos }, radius: 0.9, height: 0.9, color: def.tint, t: 0, life: 0.7 });
-        this.note({ text: def.name, color: def.tint });
-        this.syncHero();
+        if (p === this.player) {
+          this.note({ text: def.name, color: def.tint });
+          this.syncHero();
+        } else this.redress(p);
         break;
       case "summon":
-        void this.summon(e.sheet, e.count, e.seconds * power, def.tint);
+        void this.summon(p, e.sheet, e.count, e.seconds * power, def.tint);
         break;
       case "befriend":
         this.befriend(victim!, e.seconds * power, def.tint);
@@ -4670,8 +5163,71 @@ export class Game implements Surroundings {
         break;
       }
     }
-    for (const n of learnt) this.note(n);
-    if (up) this.note(up);
+  }
+
+  /** A member of the party casts what is worth casting now, if anything (membermagic.ts): on a
+   *  friend who is hurt, on themselves, or at the foe they fight. As for the player, it costs
+   *  ME and is practice. */
+  memberCast(n: Npc, target: Character | null): boolean {
+    const { c, kit } = n;
+    if (!kit?.spells.length || c.stunned) return false;
+    const foes = this.foes();
+    const cast = chooseCast({
+      me: c, kit, target, foes,
+      friends: [this.player, ...this.members.map((m) => m.c)].map((f) => ({ c: f, kit: this.kitOf(f) })),
+      bystanders: this.npcs.filter((x) => x.c.alive && x.c.faction !== "player" && !foes.includes(x.c)).map((x) => x.c),
+      helped: this.allies.length > 0,
+      ready: (id) => !(n.spellWait?.[id] ?? 0),
+      resist: (f, kind) => this.resistOf(f, kind),
+      clear: (a, b) => this.world.lineClear(a, b, 0.05),
+    });
+    if (!cast) return false;
+    const def = SPELLS[cast.id];
+    const to = cast.on ?? target;
+    if (to && to !== c) c.face({ x: to.pos.x - c.pos.x, y: to.pos.y - c.pos.y });
+    kit.spendMe(def.cost);
+    (n.spellWait ??= {})[cast.id] = def.cooldown;
+    this.bursts.push({ pos: { x: c.pos.x + c.aimDir.x * 0.35, y: c.pos.y + c.aimDir.y * 0.35 }, radius: 0.35, height: 1.15, color: def.tint, t: 0, life: 0.3 });
+    this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.4 }, text: def.name, color: def.tint, t: 0, big: false });
+    this.workSpell(c, kit, cast.id, cast.at, cast.on, cast.on);
+    for (const note of kit.practiseSchools(cast.id)) this.memberLearnt(n, note);
+    return true;
+  }
+
+  /** Practice for a member of the party, as the player's own. */
+  memberPractise(n: Npc, skill: SkillId, amount: number): void {
+    const up = n.kit?.practise(skill, amount);
+    if (up) this.memberLearnt(n, up);
+  }
+
+  private memberLearnt(n: Npc, up: Note): void {
+    this.note({ text: `${n.who!.def.name}: ${up.text}`, color: up.color });
+    this.redress(n.c);
+  }
+
+  /** Someone hired changes weapons, if another of theirs serves better now (membermagic.ts). */
+  takeArms(n: Npc, close: boolean | null): boolean {
+    if (!n.kit || !takeArms(n.kit, close)) return false;
+    this.redress(n.c);
+    return true;
+  }
+
+  /** Someone's kit has changed what they can do: their weapon's pace, their legs, their looks. */
+  redress(c: Character): void {
+    const n = this.npcOf(c);
+    if (n?.kit && n.outfit) this.dress(c, this.live.shown(n), n.outfit);
+  }
+
+  /** The member near the player who is best at a trade, if better than the player. */
+  helper(skill: SkillId): Npc | null {
+    let best: Npc | null = null;
+    let level = this.hero.skill(skill);
+    for (const n of this.members) {
+      if (!n.c.alive || !n.kit || this.dist(n.c, this.player) > HELP_REACH || n.kit.skill(skill) <= level) continue;
+      level = n.kit.skill(skill);
+      best = n;
+    }
+    return best;
   }
 
   /** Looses a spell's bolt from `from` along `dir` (a unit vector), its damage scaled by
@@ -4706,12 +5262,11 @@ export class Game implements Surroundings {
     return best;
   }
 
-  /** Calls creatures of a kind to the player's side for a while (a summoning spell). */
-  private async summon(key: SheetKey, count: number, seconds: number, tint: string): Promise<void> {
+  /** Calls creatures of a kind to the caster's side (`p`) for a while (a summoning spell). */
+  private async summon(p: Character, key: SheetKey, count: number, seconds: number, tint: string): Promise<void> {
     const region = this.world.here;
     await this.sheet(key);
-    if (this.world.here !== region || !this.player.alive) return;
-    const p = this.player;
+    if (this.world.here !== region || !p.alive) return;
     for (let i = 0; i < count; i++) {
       const a = Math.atan2(-p.aimDir.y, -p.aimDir.x) + (i - (count - 1) / 2) * 0.9;
       const spot = this.world.nearestClear({ x: p.pos.x + Math.cos(a) * 1.6, y: p.pos.y + Math.sin(a) * 1.6 }, DEFS[key].radius);
@@ -4769,11 +5324,25 @@ export class Game implements Surroundings {
     }
   }
 
+  /** Shoots at the pointer rather than swinging: a bow or charged item, or a spell in hand. */
+  private get shooter(): boolean {
+    return this.hero.shoots || !!this.hero.heldSpell;
+  }
+
   /** A right click's blow, from where the player stands: a shot at the pointer (`aimAt`), or a
-   *  swing toward whatever is under it (animals too), else toward the spot. */
-  private swingAtPointer(cssX: number, cssY: number): void {
+   *  swing toward whatever is under it (animals too), else toward the spot. With a spell in hand,
+   *  it is cast there as from its hotbar key; `again` (the button held on) casts only when it can,
+   *  without saying why not. */
+  private swingAtPointer(cssX: number, cssY: number, again = false): void {
     const p = this.player;
     if (p.mount) return;
+    const spell = this.hero.heldSpell;
+    if (spell) {
+      if (again && this.castBlock(spell)) return;
+      if (this.book.open) return;
+      this.castSpell(spell, this.mouseToWorld(cssX, cssY), this.pick(cssX, cssY), null);
+      return;
+    }
     const picked = this.hero.shoots ? null : this.pick(cssX, cssY);
     const { at, mark } = this.hero.shoots ? this.aimAt(cssX, cssY)
       : { at: picked && picked.faction !== "player" ? picked.pos : this.mouseToWorld(cssX, cssY), mark: null };
@@ -5240,7 +5809,11 @@ export class Game implements Surroundings {
     canvas.height = h;
     const ctx = canvas.getContext("2d")!;
     const seed = [...(bed.id ?? `${bed.pos.x},${bed.pos.y}`)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
-    const wool = BLANKET_WOOLS[seed % BLANKET_WOOLS.length];
+    // The blanket is the bed's own cloth: its map's `paint`, or the colour it was made in. (The
+    // plain bed's undyed wool is one of BLANKET_WOOLS instead.)
+    const ownCloth = bed.asset.meta.materials?.cloth;
+    const dyed = /[?&]cloth=(\w+)/.exec(bed.asset.id)?.[1] ?? (ownCloth === "wool" ? undefined : ownCloth);
+    const wool = (dyed && this.landscape.ground?.ramps[dyed]?.[2]) || BLANKET_WOOLS[seed % BLANKET_WOOLS.length];
     const tone = (c: [number, number, number], f: number) => `rgb(${c.map((x) => Math.min(255, Math.round(x * f))).join(",")})`;
     const quad = (q: [number, number][], fill: string) => {
       ctx.fillStyle = fill;
@@ -5331,13 +5904,30 @@ export class Game implements Surroundings {
     if (!p.alive || p.mount) return;
     const owner = bed?.id ? bedOwner(`${this.regionOfProp(bed).id}/${bed.id}`) : null;
     if (owner) {
-      this.note({ text: `That is ${PEOPLE[owner].name}'s bed` });
+      this.note({ text: `That is ${personOf(owner).name}'s bed` });
       return;
     }
     // A bed an innkeeper lets (the spare at the Arms) is the player's once rented, for good.
     const key = bed?.id ? `${this.regionOfProp(bed).id}/${bed.id}` : "";
-    const letter = key ? Object.values(PEOPLE).find((def) => def.lets === key) : undefined;
-    if (letter && !this.people.lodged(key)) {
+    if (bed?.id && isBunk(bed.id)) {
+      this.note({ text: "A bunk, for whoever works here. Your own bed is the better one" });
+      return;
+    }
+    // Whoever has rented at an inn may sleep in any bed of it that nobody has: a traveller's, or the one it lets.
+    const inn = key ? Object.entries(INNS).find(([, i]) => i.places.some((pl) => pl.bed === key) || PEOPLE[i.keeper].lets === key) : undefined;
+    const rented = !!inn && this.people.lodged(PEOPLE[inn[1].keeper].lets!);
+    const held = !!inn && inn[1].places.some((pl, i) => pl.bed === key && holder(this.people, inn[0], i));
+    if (held) {
+      this.note({ text: "That bed is taken" });
+      return;
+    }
+    if (visitorsBed(key) && !rented) {
+      this.note({ text: "That bed is kept for travellers: ask the innkeeper for yours" });
+      return;
+    }
+    // Named by its keeper, though whoever minds the inn while they sleep lets it too.
+    const letter = key ? [...Object.values(INNS).map((i) => PEOPLE[i.keeper]), ...Object.values(PEOPLE)].find((def) => def.lets === key) : undefined;
+    if (letter && !this.people.lodged(key) && !rented) {
       this.note({ text: `That bed is let by ${letter.name}: rent it first` });
       return;
     }
@@ -5362,6 +5952,10 @@ export class Game implements Surroundings {
    *  and rid of every ailment and everything in force (spells, potions, a meal's good). */
   private wake(): void {
     this.people.clock = wakeClock(this.people.clock);
+    this.tendCompany();
+    // Here they wake after a death, from now on (riseAgain).
+    const by = this.region.toLocal(this.player.pos);
+    this.people.bed = { map: this.region.id, at: [by.x, by.y] };
     // Horses left on other maps find their way home in the night.
     const near = [this.region.data.id, ...Object.keys(this.world.index.maps).filter((id) => this.world.placed(id))];
     for (const [id, h] of Object.entries(this.people.horses)) {
@@ -5375,6 +5969,7 @@ export class Game implements Surroundings {
     for (const n of this.members) {
       if (!n.c.alive) continue;
       n.kit?.sleep();
+      if (n.kit) n.kit.me = n.kit.maxMe;
       n.c.ailments = {};
       n.c.hp = n.c.maxHp;
     }
@@ -5394,13 +5989,17 @@ export class Game implements Surroundings {
     const up = PIXELS_PER_METER * SMOKE_UP * s;
     const lights: Light[] = [];
     for (const prop of this.standingProps()) {
-      if (prop.asset.meta.name !== "Hearth") continue;
-      const at = this.toCanvas(prop.pos.x, prop.pos.y, cam);
+      const fire = fireOf(prop);
+      if (!fire) continue;
+      const glow = (fire.glow ?? 1) * (prop.state === BANKED ? BANKED_GLOW : 1);
+      const mouth = yawOffset(fire.out, 0, prop.variant.yaw);
+      const at = this.toCanvas(prop.pos.x + mouth.x, prop.pos.y + mouth.y, cam);
       const seed = prop.pos.x * 3.1 + prop.pos.y * 1.7;
       const flicker = 0.88 + 0.08 * Math.sin(this.time * 7.3 + seed) + 0.04 * Math.sin(this.time * 19.1 + seed * 2);
-      lights.push({ x: at.x, y: at.y - 0.5 * up, radius: 6.5 * m * flicker, rgb: [255, 170, 90], strength: 0.95 * flicker });
+      lights.push({ x: at.x, y: at.y - fire.height * up, radius: 6.5 * m * flicker * glow, rgb: [255, 170, 90], strength: 0.95 * flicker * glow });
     }
     for (const d of this.world.regions.flatMap((r) => this.litDoorsOf(r))) {
+      if (this.locked(d.door)) continue;  // nobody home
       const at = this.toCanvas(d.x, d.y, cam);
       lights.push({ x: at.x, y: at.y - 0.6 * up, radius: 3.2 * m, rgb: [255, 180, 100], strength: 0.75 * dark });
     }
@@ -5480,25 +6079,52 @@ export class Game implements Surroundings {
 
   // ------------------------------------------------------------ the book
 
+  /** Ends what the player is in the middle of: a conversation, a trade, work, a walk. */
+  private breakOff(): void {
+    if (this.talking) this.endTalk();
+    if (this.shopWindow.open) this.closeShop();
+    if (this.giftWindow.open) this.closeGifts();
+    if (this.trades.work) this.trades.stopWork();
+    this.aiming = null;
+    this.playerPath = null;
+    this.attackTarget = null;
+  }
+
+  /** Sits the player down at the desk of one of their buildings. The game waits meanwhile. */
+  private openDesk(desk: Prop): void {
+    const room = this.regionOfProp(desk);
+    const building = this.people.company.at(room.id);
+    if (!building) return;
+    this.breakOff();
+    this.shutChest();
+    this.trading = null;
+    this.gatherStore(building, room);
+    for (const item of Object.keys(this.people.company.goods([building]))) this.people.journal.item(item);
+    this.desk.show(building);
+  }
+
+  private closeDesk(): void {
+    this.desk.hide();
+    this.people.company.seen();
+    // A button still held from before must not turn into a move order once play resumes.
+    this.mouseHeld = this.input.mouseDown[0];
+  }
+
   /** Opens the book at a tab, or turns it there. Opening it pauses the game: a conversation, a
    *  trade window or work under way ends first. */
   private openBook(tab: BookTab, sub?: string): void {
     if (this.menu.open || this.transition || this.sleep) return;
     if (!this.book.open) {
-      if (this.talking) this.endTalk();
-      if (this.shopWindow.open) this.closeShop();
-      if (this.giftWindow.open) this.closeGifts();
-      if (this.trades.work) this.trades.stopWork();
-      this.aiming = null;
-      this.playerPath = null;
-      this.attackTarget = null;
+      this.breakOff();
       this.watch();
       this.almanac.reset();
     }
     const turned = !this.book.open || this.book.tab !== tab || (sub !== undefined && this.book.sub(tab) !== sub);
     this.islandMap.mapFocus = null;
     this.panel.hideTip();
+    this.messages.leave();
     this.book.show(tab, sub);
+    if (tab === "messages") this.messages.enter();
     const at = this.book.sub(tab);
     if (tab === "party" || at === "bag") this.panel.show(tab === "party" ? "party" : "bag");
     else if (tab === "almanac" || tab === "quests") this.almanac.section(tab);
@@ -5527,6 +6153,7 @@ export class Game implements Surroundings {
   closeBook(): void {
     if (!this.book.open) return;
     this.travelWand = null;
+    this.messages.leave();
     this.book.hide();
     this.panel.hideTip();
     this.shutChest();
@@ -5544,9 +6171,9 @@ export class Game implements Surroundings {
     this.book.mark(
       // The almanac is never marked: there is almost always something new in it.
       { quests: Object.keys(people.quests).length ? log : "" },
-      { party: party.members.some((m) => m.requests.length > 0 || (m.owed > 0 && m.unpaid > 0)) },
+      { party: party.members.some((m) => m.owed > 0) },
     );
-    this.book.update(this.canvas, !this.menu.open);
+    this.book.update(this.canvas, !this.menu.open && !this.desk.open);
     if (!this.book.open) return;
     const tab = this.book.tab;
     const sub = this.book.sub();
@@ -5609,11 +6236,38 @@ export class Game implements Surroundings {
 
   /** A plant's picture for the almanac: the first unpicked variant of the landscape prop of
    *  that name. */
-  private plantArt(name: string): { image: HTMLImageElement; x: number; y: number; w: number; h: number } | null {
+  private plantArt(name: string): { image: CanvasImageSource; x: number; y: number; w: number; h: number } | null {
     const asset = Object.values(this.landscape.assets).find((a) => a.meta.name === name);
     if (!asset) return null;
     const v = asset.meta.variants[baseVariants(asset.meta)[0] ?? 0];
     return v ? { image: asset.image, x: v.x, y: v.y, w: v.w, h: v.h } : null;
+  }
+
+  /** People being dressed to be drawn in the almanac, until their layers have come (picture). */
+  private portraits = new Map<string, Animator>();
+
+  /** People drawn on their character sheets (kitsheet.ts), dressed as their gear changes. */
+  private figures = new Map<string, { anim: Animator; outfit: Outfit }>();
+
+  /** Someone as they are dressed now, about or not: null until their sheet has come. */
+  private figure(id: string): Figure | null {
+    const def = personOf(id);
+    const kind = bodyOf(def);
+    const sheet = this.sheets[kind];
+    if (!sheet) {
+      if (SHEETS[kind]) this.sheet(kind).catch(() => {});
+      return null;
+    }
+    const kit = this.party.kit(id);
+    let f = this.figures.get(id);
+    if (!f) {
+      const own = def.companion?.plain && this.sheetIn(kind, coloursOf(def));
+      this.figures.set(id, (f = { anim: new Animator(own || sheet), outfit: newOutfit(own) }));
+    }
+    const base = f.outfit.own ?? sheet;
+    if (!f.outfit.own) this.recolourBody(f.anim, base, kit, f.outfit);
+    this.dressLayers(f.anim, base, kit.layers(), f.outfit);
+    return { sheets: [f.anim.sheet, ...f.anim.layers], state: WEAPONS[kit.weapon].states.idle ?? "idle" };
   }
 
   /** Sheets to draw someone or something from, for the almanac: as last seen on screen, or
@@ -5624,6 +6278,24 @@ export class Game implements Surroundings {
     if (!this.sheets[kind]) {
       if (SHEETS[kind]) this.sheet(kind).catch(() => {});
       return null;
+    }
+    // Someone who can join the party, not seen since the game was loaded: in what they wear, once
+    // the layers of it have come.
+    const comp = person ? personOf(person)?.companion : undefined;
+    if (comp && !comp.plain) {
+      let anim = this.portraits.get(person!);
+      if (!anim) {
+        const kit = this.people.kits[person!] ?? Object.assign(new Hero(), { worn: { ...comp.worn } });
+        kit.base = comp.look;
+        const o = newOutfit();
+        this.portraits.set(person!, (anim = new Animator(this.sheets[kind]!)));
+        this.recolourBody(anim, this.sheets[kind]!, kit, o);
+        this.dressLayers(anim, this.sheets[kind]!, kit.layers(), o);
+      }
+      if (!anim.layers.length) return null;
+      this.portraits.delete(person!);
+      this.pictures.set(`p:${person}`, [anim.sheet, ...anim.layers]);
+      return [anim.sheet, ...anim.layers];
     }
     return [this.sheetIn(kind, variant)];
   }
@@ -5642,13 +6314,9 @@ export class Game implements Surroundings {
 
   // ------------------------------------------------------------ saving
 
-  private slots(): SlotInfo[] {
-    return Array.from({ length: SLOTS }, (_, i) => {
-      const s = readSlot(i);
-      if (!s) return { summary: null };
-      const summary = `Level ${s.hero.level} ${s.hero.name} · ${s.mapName}`;
-      return { name: s.name, summary, savedAt: s.savedAt, stale: s.version !== SAVE_VERSION };
-    });
+  private async slots(): Promise<SlotInfo[]> {
+    const notes = await readRecords<SlotNote>(Array.from({ length: SLOTS }, (_, i) => slotNoteKey(i)));
+    return notes.map((s) => (s ? { name: s.name, summary: s.summary, savedAt: s.savedAt, stale: s.version !== SAVE_VERSION } : { summary: null }));
   }
 
   /** A save's name when the player gives none: who and where. */
@@ -5656,7 +6324,8 @@ export class Game implements Surroundings {
     return `${this.hero.name} at ${this.mapName}`;
   }
 
-  private saveSlot(slot: number, name: string): void {
+  /** Saves the game to a slot; whether it was kept. */
+  private saveSlot(slot: number, name: string): Promise<boolean> {
     this.living.noteAll();
     const snapshot: Snapshot = {
       version: SAVE_VERSION,
@@ -5671,19 +6340,19 @@ export class Game implements Surroundings {
       states: this.saved,
       people: this.people.toJSON(),
     };
-    try {
-      localStorage.setItem(SLOT_KEY + slot, JSON.stringify(snapshot));
-    } catch (err) {
-      console.error(err);
-      this.note({ text: "Could not save", color: "#ff7a64" });
-    }
+    const note: SlotNote = {
+      version: SAVE_VERSION, savedAt: snapshot.savedAt, name, summary: `Level ${this.hero.level} ${this.hero.name} · ${this.mapName}`,
+    };
+    return writeRecords({ [slotKey(slot)]: snapshot, [slotNoteKey(slot)]: note });
   }
 
-  private loadSlot(slot: number): void {
-    const s = readSlot(slot);
+  /** Loads a slot's game; whether there was one to load. */
+  private async loadSlot(slot: number): Promise<boolean> {
+    const [s] = await readRecords<Snapshot>([slotKey(slot)]);
     const hero = s && Hero.from(s.hero);
-    if (!s || !hero) return;
+    if (!s || !hero) return false;
     this.restore(hero, Chests.from(s.chests), People.from(s.people), s.states, s.map, s.pos, s.hp);
+    return true;
   }
 
   /** The menu as the game starts: Continue (or Play, for a first game), load, new, help. */
@@ -5712,6 +6381,8 @@ export class Game implements Surroundings {
     this.people = people;
     this.people.save();
     this.pictures.clear();
+    this.portraits.clear();
+    this.figures.clear();
     this.worldStale = true;  // the game left behind's maps are not this one's (loadMap)
     this.outside = null;
     this.closeBook();
@@ -5732,26 +6403,17 @@ export class Game implements Surroundings {
     });
   }
 
-  /** Notes where the player is, for Continue (WHERE_KEY). */
+  /** Notes where the player is, for Continue. */
   saveWhere(): void {
     if (!this.player || !this.world.here) return;
     const where: Where = { version: SAVE_VERSION, map: this.region.data.id, pos: { ...this.player.pos } };
-    try {
-      localStorage.setItem(WHERE_KEY, JSON.stringify(where));
-    } catch (err) {
-      console.error(err);
-    }
+    void writeRecords({ [AUTOSAVE.where]: where });
   }
 
   /** Where Continue carries on: the map the game in progress was last in, and the point in
    *  that map's own metres (as loadMap takes it), if it was noted and the map is still there. */
   lastWhere(): { map: string; arrival: Vec2 } | null {
-    let where: Where | null = null;
-    try {
-      where = JSON.parse(localStorage.getItem(WHERE_KEY) ?? "null");
-    } catch {
-      return null;
-    }
+    const where = autosaved<Where>(AUTOSAVE.where);
     if (!where || where.version !== SAVE_VERSION) return null;
     const index = this.world.index;
     const origin = index.maps[where.map]?.origin;
@@ -5762,8 +6424,10 @@ export class Game implements Surroundings {
 
   // ------------------------------------------------------------ character sheet
 
-  /** A line floating up over the player (level ups, loot, messages from the panel). */
+  /** A line floating up over the player (level ups, loot, messages from the panel), kept to be read again
+   *  (messages.ts). */
   note(n: Note): void {
+    keepMessage(this.people.messages, this.people.clock, n);
     // Stagger notes that arrive together so they do not overlap.
     const stacked = this.floaters.filter((f) => f.t < 0.25).length;
     this.floaters.push({
@@ -5805,8 +6469,9 @@ export class Game implements Surroundings {
     if (c.attack.state === "shoot") boost[STALK.shoot] = rate;
     if (legs !== 1) for (const s of Object.keys(c.anim.sheet.meta.move_speed_world_units_per_s ?? {})) boost[s] = legs;
     if (JSON.stringify(boost) !== JSON.stringify(c.anim.boost)) c.anim.boost = boost;
-    this.recolourBody(c.anim, this.sheets.explorer!, kit, o);
-    this.dressLayers(c.anim, this.sheets.explorer!, this.layersFor(c, kit), o);
+    const base = o.own ?? this.sheets[c.def.sheet]!;
+    if (!o.own) this.recolourBody(c.anim, base, kit, o);
+    this.dressLayers(c.anim, base, this.layersFor(c, kit), o);
   }
 
   /** Gives a character the attack and animations of the weapon in hand, when it changes: an
@@ -5814,7 +6479,7 @@ export class Game implements Surroundings {
    *  into the new weapon's guard. */
   private arm(p: Character, kit: Hero, o: Outfit): void {
     const kind = kit.weapon;
-    const key = `${kind}|${kit.shoots}|${kit.worn.main ?? ""}`;
+    const key = `${kind}|${kit.shoots}|${kit.gear.main ?? ""}`;
     if (key === o.weapon) return;
     o.weapon = key;
     const guarding = Object.values(WEAPONS).some((w) => p.anim.state === (w.states.guard ?? "guard"));
@@ -5830,7 +6495,7 @@ export class Game implements Surroundings {
   }
 
   /** Recolours a character's sheet for the gear worn (and their own colours), when it changes. */
-  /** Recolours a base sheet (the explorer's, or the rider's) for a kit's looks, onto `anim`. */
+  /** Recolours a base sheet (the explorer's, the rider's, another adventurer's) for a kit's looks, onto `anim`. */
   private recolourBody(anim: Animator, base: SpriteSheet, kit: Hero, o: Outfit): void {
     const look = kit.look();
     const key = `${base.meta.image}|${JSON.stringify(look)}`;
@@ -5848,8 +6513,8 @@ export class Game implements Surroundings {
    *  place of the weapon (the explorer's "rod" layer). */
   private layersFor(c: Character, kit: Hero): { layer: string; look?: Look }[] {
     const worn = kit.layers();
-    if (c !== this.player || this.trades.work?.kind !== "fish") return worn;
-    const weapon = ITEMS[kit.worn.main ?? ""]?.layer;
+    if (c === this.player ? this.trades.work?.kind !== "fish" : !this.live.fishes(c)) return worn;
+    const weapon = ITEMS[kit.gear.main ?? ""]?.layer;
     return [...worn.filter((w) => w.layer !== weapon), { layer: "rod" }];
   }
 
@@ -5859,6 +6524,8 @@ export class Game implements Surroundings {
    * or behind a mail shirt as it should.
    */
   private dressLayers(anim: Animator, base: SpriteSheet, worn: { layer: string; look?: Look }[], o: Outfit): void {
+    // Not every adventurer's sheet has a cape to wear.
+    worn = worn.filter((w) => (w.layer !== CAPE_LAYER && !o.own) || base.meta.layers?.[w.layer]);
     const key = `${base.meta.image}|${JSON.stringify(worn)}`;
     if (key === o.layers) return;
     o.layers = key;
@@ -5867,7 +6534,11 @@ export class Game implements Surroundings {
       const file = names[w.layer];
       const id = `${file}|${JSON.stringify(w.look ?? {})}`;
       const ready = this.layerSheets.get(id);
-      if (ready) return ready;
+      if (ready) {
+        this.layerSheets.delete(id);  // put back as the most recent
+        this.layerSheets.set(id, ready);
+        return ready;
+      }
       if (!file) {
         console.warn(`${base.meta.image} has no layer ${w.layer}; rebuild it (sprite_generator)`);
         return null;
@@ -5887,6 +6558,7 @@ export class Game implements Surroundings {
         depth: depth ? pixelsOf(depth) : pixelsOf(sheet.image),
       };
       this.layerSheets.set(id, part);
+      while (this.layerSheets.size > LAYER_CACHE) this.layerSheets.delete(this.layerSheets.keys().next().value!);
       return part;
     });
     Promise.all(parts)
@@ -6062,7 +6734,6 @@ export class Game implements Surroundings {
       if (n > 0) {
         h.coins += n;
         this.note({ text: `+${n} copper`, color: "#e0a070" });
-        this.party.onCoins(n);
       }
     }
     for (const [id, chance] of loot?.items ?? []) {
@@ -6070,7 +6741,6 @@ export class Game implements Surroundings {
       if (h.add(id)) {
         this.note({ text: ITEMS[id].name, color: "#ecd27a" });
         this.people.journal.item(id, `Loot: ${c.def.name}`);
-        this.party.onLoot(id);
       } else this.note({ text: `No room for ${ITEMS[id].name}`, color: "#ff7a64" });
     }
     // The last foe nearby down: the party has won a fight together.
@@ -6243,14 +6913,15 @@ export class Game implements Surroundings {
       ctx.fillRect(12, y, 228, 20);
       ctx.font = "11px monospace";
       ctx.fillStyle = opinionWord(this.party.opinion(m.id)).color;
-      ctx.fillText(PEOPLE[m.id]?.name ?? m.id, 20, y + 14);
+      // Their first name, as much of it as there is room for.
+      ctx.fillText((personOf(m.id)?.name ?? m.id).split(" ")[0].slice(0, 9), 20, y + 14);
       ctx.fillStyle = "#3b0d0d";
       ctx.fillRect(92, y + 6, 138, 8);
       if (n) {
         ctx.fillStyle = n.c.alive ? "#a9c77a" : "#5a4a3a";
         ctx.fillRect(92, y + 6, Math.round((138 * Math.max(0, n.c.hp)) / n.c.maxHp), 8);
       }
-      if (m.requests.length || m.unpaid) {
+      if (m.owed > 0) {
         ctx.fillStyle = "#ecd27a";
         ctx.fillText("!", 82, y + 14);
       }
@@ -6338,15 +7009,6 @@ function bagCounts(hero: Hero): Record<string, number> {
   return out;
 }
 
-/** A save slot's snapshot, if it holds one. */
-function readSlot(slot: number): Snapshot | null {
-  try {
-    return JSON.parse(localStorage.getItem(SLOT_KEY + slot) ?? "null");
-  } catch {
-    return null;
-  }
-}
-
 /** Seconds someone gestures (the talk state) while saying a line. */
 function speakTime(text: string): number {
   return Math.min(5, Math.max(1.2, text.length * 0.045));
@@ -6354,7 +7016,7 @@ function speakTime(text: string): number {
 
 /** A placed chest with an id: it opens, and holds items (see Chests in rpg.ts). */
 function isChest(prop: Prop): boolean {
-  return !!prop.id && prop.asset.meta.name === "Chest";
+  return !!prop.id && prop.asset.meta.furniture === "chest";
 }
 
 /** The convex hull of points, in order round it (monotone chain). */
@@ -6375,20 +7037,8 @@ function convexHull(points: [number, number][]): [number, number][] {
 
 /** A bed: clicked at night, the player sleeps in it until morning. */
 export function isBed(prop: Prop): boolean {
-  return prop.asset.meta.name === "Bed";
+  return prop.asset.meta.furniture === "bed";
 }
-
-/** Prop states saved by earlier visits; empty when storage is unavailable. */
-function loadSaved(): Record<string, Record<string, string>> {
-  try {
-    return JSON.parse(localStorage.getItem(SAVE_KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-}
-
-/** Chance a spell strikes a critical blow. */
-const SPELL_CRIT = 0.08;
 
 /** A "#rrggbb" colour as [r, g, b]. */
 function hexRgb(hex: string): [number, number, number] {

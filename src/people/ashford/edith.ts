@@ -3,6 +3,7 @@
 // the dishes she cooks: the town's recipe-seller. Was a cook in a Gullhaven house as a girl.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const edith: PersonDef = {
   name: "Edith",
@@ -47,6 +48,9 @@ export const edith: PersonDef = {
         ],
         options: [{ text: "Do you teach cooking?", goto: "teach" }, { text: "Good to meet you, Edith.", do: { opinion: 3 }, goto: "hub" }],
       },
+      ...lessons("lessons", [{ if: { skillUnder: ["cooking", 3] }, text: "You've hardly held a spoon, love. Cook a few pots of your own, spoil one or two, and then come and stand by me." }, "Standing over it yourself, with me at your elbow? That's another thing than reading. It's a morning's work, and you'll scrub the pots after."], [
+        { skill: "cooking", to: 8, from: 3, ask: "Show me, then", price: 35, done: "You see? Brown it before you wet it. And keep a pinch of everything back for the next pot: that's how a poor house eats well." },
+      ]),
       hub: {
         say: [
           { if: { at: "market" }, text: "Turnips like wood, these. What is it?" },
@@ -64,7 +68,7 @@ export const edith: PersonDef = {
       },
       teach: {
         say: "Teach? I sell my mother's receipts, written out fair, and you can read them by your own fire. Porridge and pottage for a start, a good stew, a fish stew. The roast and the trencher I keep for friends.",
-        options: [{ text: "Let me see them. (Trade)", shop: true }, { text: "Something else.", goto: "hub" }],
+        options: [{ text: "Let me see them. (Trade)", shop: true }, { text: "I'd sooner you showed me.", if: { skillUnder: ["cooking", 8] }, goto: "lessons" }, { text: "Something else.", goto: "hub" }],
       },
       gullhaven: {
         say: "In Gullhaven, in a fish-merchant's kitchen, when I was Wenna's age. Every day fish, fish, fish. I swore I'd marry someone who kept sheep. I married Leofric, who keeps beer. Close enough.",

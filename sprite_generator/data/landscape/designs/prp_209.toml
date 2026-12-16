@@ -1,0 +1,13 @@
+# Fleece Rug: a fleece thrown on the floor.
+generator = "furnishing"
+decor = true
+outline_depth_m = 0.1
+
+[materials]
+cloth = "linen"
+cloth_alt = "wool"
+
+[options]
+kind = "hide_rug"
+
+[params]

@@ -13,7 +13,8 @@
 #
 # A spawn: kind, count (1), spread (metres; 3 for a group), pack (monsters that fight as one;
 # a pack's spawns share one place), den (an animal's burrow, a place id or spot in the map),
-# variant, active and vanishes (a monster group's own hours, defs.ts Activity, and whether it is
+# variant, wander (how far each roams from its place, metres, over its kind's own: an animal that has the
+# run of a town), active and vanishes (a monster group's own hours, defs.ts Activity, and whether it is
 # simply gone out of them), note (the comment written beside it), and where:
 #   at = [x, y]          exactly there (hand-placed: farm stock, dens, lairs)
 #   in = "Saltwood"      inside an area (by its comment) or swamp (by its name) containing this
@@ -42,16 +43,17 @@ spawn = [
   { kind = "draft_horse", at = [129, 49], spread = 1.5 },
   { kind = "donkey", at = [123, 51], spread = 1 },
   { kind = "hen", count = 6, at = [93, 33], spread = 3, note = "about the village" },
-  { kind = "farm_dog", at = [86, 48], spread = 1 },
+  { kind = "farm_dog", at = [92, 48], spread = 1, wander = 36, note = "has the run of the village" },
   { kind = "red_fox", at = [78, 21], spread = 2, den = "fox_earth", note = "in the wood above the village: after the hens at dusk, and chased off by the dog" },
-  { kind = "barn_cat", at = [106, 53], spread = 1, note = "by the barn" },
+  { kind = "barn_cat", at = [106, 48], spread = 1, wander = 36, note = "the barn's, but all over the village, and after the rats at the midden" },
   { kind = "pig", count = 2, at = [100, 58], spread = 2 },
   { kind = "milk_cow", count = 3, at = [84, 82], spread = 5, note = "on the meadow" },
   { kind = "sheep", count = 6, at = [104, 76], spread = 5 },
   { kind = "goat", count = 3, at = [46, 46], spread = 4, note = "among the rocks below the mountains" },
   { kind = "brown_hare", count = 2, at = [70, 112], spread = 8 },
   { kind = "skylark", count = 3, at = [110, 96], spread = 8 },
-  { kind = "giant_rat", count = 4, at = [112, 58], spread = 2, active = "night", vanishes = true, note = "rats behind the barn, at the midden (Bram's quest, \"Rats at the Midden\"): out only at night" },
+  { kind = "giant_rat", count = 2, at = [128, 28], spread = 2, active = "night", vanishes = true, note = "rats at the midden, north-east of the paddock (Bram's quest, \"Rats at the Midden\"): out only at night" },
+  { kind = "giant_rat", count = 2, at = [142, 50], spread = 2, active = "night", vanishes = true, note = "the rest of them, south-east of the paddock: two pairs, well apart, so that a new player meets two at a time" },
   { kind = "wolf", at = [120, 110], spread = 2, exception = "one lone wolf after the flock: Aldous's starter quest", note = "a lone wolf, after the sheep (Aldous's quest, \"A Wolf at the Flock\")" },
   # filling the empty ground: more life about the map
   { kind = "goat", count = 3, at = [30.5, 89.5], spread = 4 },
@@ -647,7 +649,7 @@ spawn = [
   { kind = "riding_horse", at = [66, 21], spread = 1.5, note = "a traveller's horse in the Ford House yard" },
   { kind = "draft_horse", at = [61, 20], spread = 1.5, note = "Oswy's carthorse" },
   { kind = "sheep", count = 6, at = [138, 48], spread = 5, note = "Cola's flock on the downs east of the town" },
-  { kind = "pig", count = 2, at = [118, 60], spread = 2, note = "Hamo's pigs, behind Ford Lane" },
+  { kind = "pig", count = 2, at = [122, 70], spread = 2, note = "Hamo's pigs, behind Ford Lane" },
   # filling the empty ground: more life about the map
   { kind = "brigand", count = 2, at = [45.5, 114.5], spread = 2.5, pack = "ashford_fill0" },
   { kind = "goblin", count = 2, at = [85.5, 130.5], spread = 3, pack = "ashford_fill1" },

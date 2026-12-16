@@ -766,6 +766,16 @@ export class Brain implements NpcBrain {
     if (def.lurks) me.lurkWant = this.mode === "idle" && distHome < 1.2 ? 1 : 0;
   }
 
+  /** Done with whoever it was after (a child it has beaten, live.ts): home, and not at anyone's heels for a while. */
+  letBe(): void {
+    if (this.mode !== "chase") return;
+    this.mode = "return";
+    this.path = null;
+    this.alerted = 0;
+    this.leashed = false;
+    this.letGo = GIVE_UP_COOL;
+  }
+
   /** Gives up the chase at its leash: home, letting the player be for GIVE_UP_COOL s. */
   private giveUp(player: Character): void {
     this.mode = "return";
@@ -1811,14 +1821,15 @@ export class AnimalBrain implements NpcBrain {
     const a = this.rng() * Math.PI * 2;
     let r = wander !== undefined ? this.rng() * wander : 1 + this.rng() * this.kind.wander;
     if (!this.up) r = Math.min(r, 1.5);
-    else if (this.hunt?.prowling) r = this.hunt.def.range * (0.3 + this.rng() * 0.6);
+    else if (this.hunt?.prowling) r = Math.max(this.hunt.def.range, wander ?? 0) * (0.3 + this.rng() * 0.6);
     const smell = this.up && this.hunt?.prowling && this.wild ? this.hunt.scent(me, this.home, this.wild) : null;
     const goal = smell ?? { x: this.home.x + Math.cos(a) * r, y: this.home.y + Math.sin(a) * r };
     this.path = world.isClear(goal.x, goal.y, me.radius, true, this.swim)
       ? world.findPath(me.pos, goal, me.radius, this.swim)
       : null;
     this.mode = this.path ? "wander" : "idle";
-    this.timer = this.path ? (this.hunt?.prowling ? 30 : 10) : 1 + this.rng() * 3;
+    // (Long enough to get there, for one that roams wide.)
+    this.timer = this.path ? Math.max(this.hunt?.prowling ? 30 : 10, 2 * gap(me.pos, goal)) : 1 + this.rng() * 3;
   }
 
   /** Walks to the goal, finding the way again now and then (doors open and shut, bodies
@@ -2120,7 +2131,36 @@ export interface CompanionSight {
   focus(): Character | null;
   /** Shoots with a bow: strikes from range rather than walking up. */
   ranged(): boolean;
+  /** Looks after itself: badly hurt, it backs off from the fight (a party member, not a
+   *  creature called up by a spell). */
+  careful?: boolean;
+  /** Fights by magic now (membermagic.ts): keeps its distance. */
+  caster?(): boolean;
+  /** Casts a spell if there is one worth casting, at `target` or on a friend. True if it did. */
+  cast?(target: Character | null): boolean;
+  /** Runs from its foes rather than fight them, unless it is cornered. */
+  flees?(): boolean;
+  /** Takes up the weapon for foes at close quarters, or further off; null: the fight is over. True if it
+   *  changed weapons. */
+  arms?(close: boolean | null): boolean;
 }
+
+/** A companion below this share of its health backs off (and drinks a potion, game.ts), until
+ *  it is above the second. */
+export const BADLY_HURT = 0.35;
+const FIT_AGAIN = 0.55;
+/** It keeps this far from any foe while it does, metres, and steps this far at a time. */
+const BACK_OFF = 6;
+/** And this far from them if it wants no fight at all. */
+const RUN_FROM = 14;
+const BACK_STEP = 3;
+/** Someone who fights by magic stands this near its target, and gives ground when any foe
+ *  comes nearer than the second, metres. */
+const CAST_RANGE = 8;
+const KEEP_CLEAR = 3.5;
+/** Pause after a companion's spell, and between its looks for one to cast, seconds. */
+const CAST_PAUSE = 1.1;
+const CAST_LOOK = 0.3;
 
 /** How far a companion keeps from the player, and how far it strays to fight, metres. */
 const FOLLOW_NEAR = 2.2;
@@ -2132,6 +2172,11 @@ const GUARD_RADIUS = 7;
 const SWING_PAUSE = 0.35;
 /** How near a bow-armed companion stands to shoot, metres. */
 const SHOOT_RANGE = 8;
+/** With a bow and a blade, it takes up the blade once a foe is this near, metres, and the bow again
+ *  when none is within the second; changing takes this many seconds. */
+const BLADE_AT = 2.6;
+const BOW_AT = 4.5;
+const CHANGE_ARMS = 0.4;
 
 export class CompanionBrain implements NpcBrain, Listener {
   home: Vec2;
@@ -2140,6 +2185,12 @@ export class CompanionBrain implements NpcBrain, Listener {
   private path: Vec2[] | null = null;
   private repath = 0;
   private pause = 0;
+  private backing = false;
+  /** Foes are at close quarters. */
+  private close = false;
+  /** The path is one away from foes. */
+  private fleeing = false;
+  private castLook = 0;
 
   constructor(
     readonly self: Character,
@@ -2174,14 +2225,21 @@ export class CompanionBrain implements NpcBrain, Listener {
       me.face({ x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y });
       return;
     }
+    if (this.sight.cast && (this.castLook -= dt) <= 0 && this.pause <= 0 && !me.isAttacking) {
+      this.castLook = CAST_LOOK;
+      if (this.sight.cast(this.target)) this.pause = CAST_PAUSE;
+    }
     if (this.target) {
       me.crouched = false;
-      this.fight(this.target, world);
+      const health = me.hp / me.maxHp;
+      this.backing = !!this.sight.flees?.() || (!!this.sight.careful && health < (this.backing ? FIT_AGAIN : BADLY_HURT));
+      if (!this.backing || !this.backOff(player, world)) this.fight(this.target, player, world);
       return;
     }
     me.crouched = player.crouched;
     // No fight: put the weapon away after a while.
     if (me.armed && me.sinceCombat > 6 && me.anim.is("guard")) me.toggleWeapon();
+    if (me.sinceCombat > 6 && !me.isAttacking) this.sight.arms?.(null);
     this.follow(player, world, toPlayer);
   }
 
@@ -2209,10 +2267,79 @@ export class CompanionBrain implements NpcBrain, Listener {
     return best;
   }
 
-  private fight(t: Character, world: World): void {
+  /** How far the nearest foe is from a point. */
+  private gap(p: Vec2): number {
+    return Math.min(...this.sight.foes().map((f) => Math.hypot(f.pos.x - p.x, f.pos.y - p.y)));
+  }
+
+  /** Badly hurt: away from every foe near. Stands clear of them once far enough. False when
+   *  there is nowhere better to go (cornered, it fights), or when it can shoot or cast from
+   *  where it is. */
+  private backOff(player: Character, world: World): boolean {
+    const me = this.self;
+    if (this.gap(me.pos) < (this.sight.flees?.() ? RUN_FROM : BACK_OFF)) return this.retreat(player, world);
+    if (!this.sight.flees?.() && (this.sight.ranged() || this.sight.caster?.())) return false;
+    this.path = null;
+    me.face({ x: this.target!.pos.x - me.pos.x, y: this.target!.pos.y - me.pos.y });
+    return true;
+  }
+
+  /** A step away from every foe near, and near the player if it can. False when cornered. */
+  private retreat(player: Character, world: World): boolean {
+    const me = this.self;
+    const near = this.sight.foes().filter((f) => Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y) < (this.sight.flees?.() ? RUN_FROM : BACK_OFF) * 2);
+    const gap = (p: Vec2) => Math.min(...near.map((f) => Math.hypot(f.pos.x - p.x, f.pos.y - p.y)));
+    const now = gap(me.pos);
+    if (this.repath <= 0 || !this.path || !this.fleeing) {
+      this.fleeing = true;
+      this.repath = 0.3;
+      let best: Vec2 | null = null;
+      let bestScore = -Infinity;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const p = { x: me.pos.x + Math.cos(a) * BACK_STEP, y: me.pos.y + Math.sin(a) * BACK_STEP };
+        if (!world.isClear(p.x, p.y, me.radius) || !world.lineClear(me.pos, p, me.radius)) continue;
+        const away = gap(p);
+        if (away < now + 0.5) continue;
+        const score = away - (player.alive ? Math.max(0, Math.hypot(player.pos.x - p.x, player.pos.y - p.y) - 4) * 0.5 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      if (!best) {
+        this.path = null;
+        return false;
+      }
+      this.path = [best];
+    }
+    me.wantRun = true;
+    this.walk();
+    return true;
+  }
+
+  private fight(t: Character, player: Character, world: World): void {
     const me = this.self;
     const to = { x: t.pos.x - me.pos.x, y: t.pos.y - me.pos.y };
     const d = Math.hypot(to.x, to.y);
+    if (this.fleeing) {
+      this.fleeing = false;
+      this.path = null;
+    }
+    if (this.sight.caster?.()) {
+      const gap = this.gap(me.pos);
+      if (gap < KEEP_CLEAR && this.retreat(player, world)) return;
+      if (gap >= KEEP_CLEAR && d <= CAST_RANGE && world.lineClear(me.pos, t.pos, 0.05)) {
+        this.path = null;
+        if (!me.isAttacking) me.face(to);
+        return;
+      }
+    }
+    if (this.sight.arms && !me.isAttacking) {
+      // (One in the air is out of a blade's reach.)
+      this.close = !t.flying && this.gap(me.pos) < (this.close ? BOW_AT : BLADE_AT);
+      if (this.sight.arms(this.close)) this.pause = Math.max(this.pause, CHANGE_ARMS);
+    }
     const ranged = this.sight.ranged();
     const reach = ranged ? SHOOT_RANGE : me.attack.range + me.radius + t.radius;
     if (d <= reach * 0.9 && (!ranged || world.lineClear(me.pos, t.pos, 0.05))) {
@@ -2270,5 +2397,171 @@ export class CompanionBrain implements NpcBrain, Listener {
     }
     this.path = null;
     return false;
+  }
+}
+
+// ------------------------------------------------------------------ people at the player's work
+
+/** Where someone out at work for the player is to be, and what they do there (company/live.ts). */
+export interface Errand {
+  at: Vec2;
+  /** They are on the road: `at` goes on ahead of them as they walk. */
+  road: boolean;
+  /** Near enough, metres. */
+  reach: number;
+  /** What they do once there: a state of their sheet to be in, or blows to strike at a tree. */
+  pose?: "kneel" | "fish" | "sit";
+  swing?: boolean;
+  face?: Vec2;
+}
+
+/** How far ahead of someone on the road the point they make for goes, metres: at that they run as they
+ *  would, nearer slower, further quicker, between these shares of their speed. */
+const ROAD_AHEAD = 1.8;
+const ROAD_PACE = [0.55, 1.5] as const;
+/** Near enough to a thing they can come no nearer to, metres. */
+const CLOSE = 2.5;
+/** They run to a thing further off than this, metres. */
+const STROLL = 5;
+/** Seconds between blows at a tree. */
+const CHOP_EVERY = 1.2;
+/** Seconds they keep out of the way of a player who has struck them. */
+const SHY = 4;
+
+/** One of the company's people, about their work in sight of them. Where they go and what they do is set from
+ *  outside (`errand`); a fight of theirs is fought as one of the party would (`fight`). */
+export class WorkerBrain implements NpcBrain, Listener {
+  home: Vec2;
+  errand: Errand | null = null;
+  fight: CompanionBrain | null = null;
+  listening: { speaking: number } | null = null;
+  /** They are where they were to go. */
+  there = false;
+  private path: Vec2[] | null = null;
+  private goal: Vec2 | null = null;
+  private repath = 0;
+  private swing = 0;
+  private side = 1;
+  private shy = 0;
+  private from: Character | null = null;
+
+  constructor(readonly self: Character) {
+    this.home = { ...self.pos };
+  }
+
+  get calm(): boolean {
+    return !this.fight && this.shy <= 0;
+  }
+
+  get target(): Character | null {
+    return this.fight?.target ?? null;
+  }
+
+  provoke(by?: Character): void {
+    if (this.fight) return this.fight.provoke();
+    if (by?.faction !== "player") return;
+    this.shy = SHY;
+    this.from = by;
+    this.path = null;
+    this.listening = null;
+  }
+
+  update(dt: number, player: Character, world: World): void {
+    const me = this.self;
+    me.moveDir = { x: 0, y: 0 };
+    me.precise = false;
+    me.hurry = 1;
+    if (!me.alive) return;
+    this.repath -= dt;
+    this.swing -= dt;
+    if (this.fight) {
+      this.path = null;
+      this.there = false;
+      this.rise();
+      // (It looks to nobody but itself: it is its own leader.)
+      this.fight.update(dt, me, world);
+      return;
+    }
+    if (this.listening) {
+      this.listening.speaking -= dt;
+      this.rise();
+      me.face({ x: player.pos.x - me.pos.x, y: player.pos.y - me.pos.y });
+      return;
+    }
+    const e = this.errand;
+    if ((this.shy -= dt) > 0 && this.from) {
+      const away = { x: me.pos.x - this.from.pos.x, y: me.pos.y - this.from.pos.y };
+      const d = Math.hypot(away.x, away.y) || 1;
+      this.rise();
+      me.wantRun = true;
+      if (d < 9) me.moveDir = { x: away.x / d, y: away.y / d };
+      return;
+    }
+    if (!e) return this.rise();
+    const to = { x: e.at.x - me.pos.x, y: e.at.y - me.pos.y };
+    const d = Math.hypot(to.x, to.y);
+    // Once there they stay there, until they are sent elsewhere.
+    if (e.road || !this.goal || Math.hypot(e.at.x - this.goal.x, e.at.y - this.goal.y) > 0.3) this.there = false;
+    this.goal = { ...e.at };
+    if (d <= e.reach) this.there = true;
+    if (this.there) return this.busy(e);
+    this.rise();
+    if (me.armed && me.sinceCombat > 6 && me.anim.is("guard")) me.toggleWeapon();
+    me.wantRun = e.road || d > STROLL;
+    me.hurry = e.road ? Math.max(ROAD_PACE[0], Math.min(ROAD_PACE[1], d / ROAD_AHEAD)) : 1;
+    if (me.stuckTime > 0.4 && this.repath <= 0.3) {
+      // Somebody in the way: a step to one side, then the other.
+      this.side = -this.side;
+      this.repath = 0.8;
+      const k = (this.side * 1.2) / (d || 1);
+      this.path = [{ x: me.pos.x - to.y * k, y: me.pos.y + to.x * k }, { ...e.at }];
+    } else if (this.repath <= 0 || !this.path) {
+      this.repath = 0.5;
+      this.path = world.lineClear(me.pos, e.at, me.radius) ? [{ ...e.at }] : world.findPath(me.pos, e.at, me.radius) ?? [{ ...e.at }];
+    }
+    this.step();
+    // As near as they can get, with something in the way.
+    if (!this.path && !e.road && d < CLOSE) this.there = true;
+  }
+
+  /** At the place: whatever they came to do. */
+  private busy(e: Errand): void {
+    const me = this.self;
+    this.path = null;
+    const { anim } = me;
+    if (e.face && !me.isAttacking) me.face({ x: e.face.x - me.pos.x, y: e.face.y - me.pos.y });
+    if (e.swing && e.face) {
+      if (this.swing <= 0 && !me.isAttacking && me.tryAttack({ x: e.face.x - me.pos.x, y: e.face.y - me.pos.y })) this.swing = CHOP_EVERY;
+      return;
+    }
+    if (me.armed && me.sinceCombat > 2 && anim.is("guard")) me.toggleWeapon();
+    // A child's sheet has no kneeling, only stooping to their work.
+    const pose = e.pose === "kneel" && !anim.hasState("kneel") ? "work" : e.pose;
+    if (anim.state !== pose) this.rise();
+    if (pose && anim.state !== pose && anim.accepts(pose)) anim.send(pose);
+  }
+
+  /** Up on their feet, the rod put away. */
+  private rise(): void {
+    const { anim } = this.self;
+    if (anim.state === "kneel" || anim.state === "work" || anim.state === "fish") anim.send("stop");
+    else if (anim.state === "sit" || anim.state === "sit_talk") anim.set("idle");
+  }
+
+  private step(): void {
+    const me = this.self;
+    while (this.path?.length) {
+      const [wp] = this.path;
+      const dx = wp.x - me.pos.x;
+      const dy = wp.y - me.pos.y;
+      const d = Math.hypot(dx, dy);
+      if (d < (this.path.length === 1 ? 0.15 : 0.5)) {
+        this.path.shift();
+        continue;
+      }
+      me.moveDir = { x: dx / d, y: dy / d };
+      return;
+    }
+    this.path = null;
   }
 }

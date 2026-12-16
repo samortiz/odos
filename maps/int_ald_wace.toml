@@ -5,6 +5,7 @@ size = 7
 seed = 6725
 floor = "floorboards"
 walls = "prp_014"
+wall_paint = { wall = "limewash_ochre", frame = "wood_walnut" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -13,34 +14,65 @@ to = "aldermouth"
 place = "ald_wace"
 
 [[place]]
+asset = "prp_207"
+at = [4.5, 4.1]
+paint = { cloth = "cloth_weld", cloth_alt = "cloth_slate" }
+
+[[place]]
 asset = "prp_021"
-at = [0.85, 1.9]
+at = [0.85, 6.1]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
 id = "wace_bed"
 asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+at = [4.3, 1.1]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_weld" }
 
 [[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
+asset = "prp_178"
+at = [4.5, 4.1]
+variant = 1
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
+asset = "prp_183"
+at = [5.29, 4.1]
+yaw = 180
+paint = { wood = "wood_honey" }
 
-[[place]]                       # lamp oil
+[[place]]
+asset = "prp_183"
+at = [3.71, 4.1]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_217"
+at = [0.26, 0.28]
+
+[[place]]
+asset = "prp_217"
+at = [6.67, 6.7]
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 1.4]
+yaw = 0
+paint = { wood = "wood_honey", trim = "paint_red" }
+
+[[place]]
 asset = "prp_023"
-at = [5.6, 0.6]
+at = [0.4, 2.94]
+variant = 1
 
 [[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+asset = "prp_214"
+at = [3.6, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "paint_red" }
 
 [[view]]
 name = "room"
@@ -48,11 +80,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [1.5, 2.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [5.29, 4.1]
+face = "nw"
 label = "at the table"

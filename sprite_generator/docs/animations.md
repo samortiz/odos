@@ -15,6 +15,10 @@ stance = "combat"        # label for the game
 on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
 ```
 
+- **A set can start from another**: `extends = "humanoid_sword"`, with `without = ["crouch_idle"]` to leave
+  states out (and the events that lead to them), and `take = { villager = ["talk", "sleep"] }` to bring states in from
+  a third set. A state written out in it changes only what it gives, and its `on` is added to. `villager_armed`
+  (the townsfolk who work for the player's company) is the Explorer's set made so.
 - **Looping animations** need an `on` table of `event = "next state"`. Unlisted events are refused.
 - **One-shots** set `loop = false` and `next = "<state>"`. They ignore events until they finish.
 - **Terminal one-shots** such as death set `terminal = true` and never end.
@@ -45,7 +49,7 @@ Useful library clips: `Idle_Loop`, `Walk_Loop`, `Jog_Fwd_Loop`, `Sprint_Loop`,
 `Death01`, `Roll`, `Jump_Start`, `Jump_Loop`, `Jump_Land`, `Spell_Simple_Shoot`,
 `Crouch_Idle_Loop`, and `Interact`.
 
-`humanoid_sword` (the Explorer):
+`humanoid_sword` (the Explorer, and the people for hire, chr_070 to chr_074):
 
 | State | Plays | Accepted events |
 |---|---|---|

@@ -1,5 +1,6 @@
 # Bench.
 generator = "furniture"
+furniture = "bench"
 collision_box = [1.5, 0.35]
 
 [materials]

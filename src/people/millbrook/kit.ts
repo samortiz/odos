@@ -27,6 +27,29 @@ export const kit: PersonDef = {
     say: { refuse: "Da says I'm not allowed those. Not till I'm twelve." },
     hint: "bread, cheese, pie. Anything to eat that isn't raw; hedgerow pudding most of all.",
   },
+  work: {
+    level: 1, skills: { foraging: 2, trading: 1 }, ask: 0.5, child: true, kin: "osric",
+    say: {
+      ask: "A job? A REAL one? I can carry things, and I can whistle, and I know where the brambles are. Da says I'm to ask for {pay} a day and not a pie. Can I have a pie as well?",
+      cool: "Da says I'm not to go off with people I don't know. You could be anybody. You could be a goblin.",
+      sore: "I did a whole day for you and I never got paid. Da was so quiet about it.",
+      hired: "I'm a working man! I'll tell Da! I'll get my other shirt!",
+      home: "I've counted all the pegs. There's nine. What'll I do now?",
+      glad: "It's you! I swept! Come and see where I swept!",
+      owed: "Da says I'm to ask for my {owed} and look at you till you give it me. I'm looking.",
+      paid: "Thanks! I'm going to keep it in my shoe.",
+      lot: "I've a bunk! With a bed under it! Nobody here makes me pump anything.",
+      low: "I want my da.",
+      other: "Is it about knights?",
+      out: "{errand}. I'm in charge of looking.",
+      pack: "{have} {pack}. I carried the heavy one. I did for a bit.",
+      recalled: "Aw. All right. Race you. ...I'm racing anyway.",
+      gone: "Oh. Was it the window? ...I'll go and do the bellows, then.",
+    },
+    family: {
+      hired: "He went off with his shirt tucked in. I've never seen it tucked in. Keep him away from anything with teeth. I've a forge to run, and it's very quiet, and I find I don't care for it.",
+    },
+  },
   talk: {
     start: [
       { if: { below: -40 }, goto: "afraid" },
@@ -47,7 +70,7 @@ export const kit: PersonDef = {
         ],
       },
       knight: {
-        say: "I KNEW it. I won't tell. Not even Tom. ...Can I see your sword? Later. When Da's not looking.",
+        say: "I KNEW it. I won't tell. Not even Da. ...Can I see your sword? Later. When Da's not looking.",
         options: [{ text: "Later.", goto: "hub" }],
       },
       hub: {

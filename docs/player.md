@@ -5,16 +5,19 @@ Controls are in the [README](../README.md#controls); `CONTROLS` in `src/menu.ts`
 ## The book (`src/book.ts`)
 
 Everything that is not play is one paused window with tabs: Person · Quests · Cooking ·
-Party · Almanac · Map. Person and Cooking have sub-tabs in a row under the tabs (`BOOK_SUBTABS`), each
+Party · Almanac · Messages · Map. Person and Cooking have sub-tabs in a row under the tabs (`BOOK_SUBTABS`), each
 page opening at the one last shown: Person's Bag, Skills, Spells; Cooking's Pot, Recipes, Lore,
 Potions, Foraged, Fish, Provisions, Meat. Each level of tabs has its own colour (set at the top
 of `book.css`): gold for the book's, copper for the second row (sub-tabs and the Almanac page's own),
-green for the bag's item tabs. Keys open a tab (E Person at the Bag, M Map; the
+green for the bag's item tabs. Keys open a tab (E Person at the Bag, L Messages, M Map; the
 others are opened by mouse); the open tab's key or Esc closes it. Opening it ends a conversation, trade window or work under
-way. Six corner icons (bottom right) open the same tabs, each with a badge (•, also on the tab)
-when something needs you: a quest moved on, a companion's request or wages. The Almanac is never
+way. Seven corner icons (bottom right) open the same tabs, each with a badge (•, also on the tab)
+when something needs you: a quest moved on, a companion's wages owed. The Almanac is never
 marked: there is nearly always something new in it.
 
+- **Messages** (`src/messages.ts`): every line that has floated up over the player (`Game.note`), the latest
+  first, by day, with a search. The last few hundred are kept, in the save (`People.messages`); the same line again at once is counted,
+  not repeated. Numbers in a fight and what people say aloud are not kept.
 - **Map**: the island (`world.toml`'s overworld) with the player (indoors, at the way in,
   `Game.outside`), quest flags and any place a link asked for (zoomed in on it). With a Wand of Wayfaring used from the bag
   ([magic.md](magic.md#magic-staffs-and-wands)), or always in development, click a place to
@@ -49,13 +52,16 @@ Saved as `Hero.hotbar`; a new character starts with a Healing Potion, bread, and
 Hidden during conversations, shops, gift window, menu, sleep and falls; stays under the open book
 (for dragging), with spells held while it is open.
 
-Left of square 1, set apart, the **hand**: what the main hand holds (weapon or tool; a faded
-glove for fists). Click it for a list of the main-hand items in the Equip squares (below; one row
-each, with attack, or "tool") and "Put it away" (into a free Equip square, else the bag:
+Left of square 1, set apart, the **hand**: what the main hand holds (weapon or tool; a spell, with
+its ME cost, greyed when it can't be cast; a faded glove for fists). Click it for a list of the
+main-hand items and spells in the Equip squares (below; one row each, with attack, "tool" or ME) and
+"Put it away" (into a free Equip square, else the bag, or for a spell only the book:
 `Hero.putAway`); a row swaps it with what is held (`Hero.hold`, so a two-hander still puts a shield
 away). A click elsewhere shuts the list. Q in play takes up the next one in the Equip squares
 (`Hotbar.cycle`, which remembers the square it took from, so repeated presses go round them all)
-and says what is in hand.
+and says what is in hand. A spell dropped on the hand (from the book or a hotbar square) goes into a
+free Equip square and is taken up. A spell in hand leaves the hands empty and is cast with a right
+click ([magic.md](magic.md), Casting).
 
 With a bow in hand (`Hero.usesArrows`), a square off the bar's left end shows the **arrows** it
 shoots next and how many are left (faded, 0: none equipped). Click it for a list of those in the
@@ -65,7 +71,7 @@ Arrows squares (below) and click a row to shoot that kind (`Hero.chooseArrows`).
 
 The Person page's Bag: character sheet (portrait with worn gear either side; click to turn it;
 the Equip squares; level, XP, HP, ME, attack, defence, purse), the bag, and
-beside it an open chest or a companion's kit. With nothing open beside it the bag is twelve
+beside it an open chest, or the character sheet of a companion or employee ([party.md](party.md)). With nothing open beside it the bag is twelve
 squares wide (its tabs on one line); a chest or kit narrows it to six (`.bagview.wide` in
 `panel.css`; six under 900 px). Click an item to wear, eat, drink or read it (arrows:
 equip and shoot these next); right-click for its menu; drag between squares and gear slots;
@@ -77,10 +83,13 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
 - **Tabs**: All, Gear, Foraged, Fish, Meat, Potions, Dishes, Food, Other (`BAG_TABS`, `bagTab`
   in `panel.ts`; a kind's tab shows only while you carry some), each scrolling past eight rows and
   keeping its own scroll. A kind's tab shows its items, then empty squares to drop into.
-- **Equip**: four squares under the gear (`Hero.ready`, `READY_SIZE`) for main-hand items kept
-  ready: the hotbar's hand lists them and Q goes round them (above). Drag one in from the bag or
-  the main-hand slot, click one to take it up, drag it back to the bag. They are not in the bag,
-  so shops never offer to buy them.
+- **Equip**: four squares under the gear (`Hero.ready`, `READY_SIZE`) for main-hand items and
+  spells kept ready: the hotbar's hand lists them and Q goes round them (above). Drag an item in
+  from the bag or the main-hand slot, click one to take it up, drag it back to the bag. They are not
+  in the bag, so shops never offer to buy them. A spell (`Hero.readySpells`, a square holds an item
+  or a spell) comes from a hotbar square dragged here, the hand (above), or "Keep ready in Equip" on
+  its page in the book; dragged to the bag it leaves the square (it stays in the book). Wearing a
+  main-hand item another way while a spell is held sends the spell back to a free square.
 - **Arrows**: four squares under Equip (`Hero.arrows`, `ARROWS_SIZE`), a stack of one kind to each;
   a bow shoots only from these. Click arrows in the bag or drag them here to equip them; click a
   square to shoot that kind next (marked ➶); drag back to the bag to put them away. Arrows bought,
@@ -97,7 +106,7 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   a metre or so away). Either way it lies as an icon pile; click to pick up. Piles are saved per
   map with the chests (`Chests.pilesOn`): indoors they stay, outdoors they are gone after
   `PILE_HOURS` (3 days).
-- **Moving chests**: in your own cottage, an open chest's header has Move: click where it goes
+- **Moving chests**: in a building of your own ([company.md](company.md)), an open chest's header has Move: click where it goes
   (R turns it), right-click to leave it. It must stand clear, off the player and out of doorways.
   Moves are saved (`Chests.move`) and applied when the map loads.
 - **Coins**: in copper; 100 copper = 1 silver, 100 silver = 1 gold. Millbrook deals in copper;
@@ -119,9 +128,10 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   Prime meat), `scroll_<spell>`, `recipe_<dish>` / `recipe_potion_<base>`, and brewed potions
   `potion_<base>_<variant>` (weak, regular, strong, long). A forage item's id is its own, apart from the plant's.
 - **Loot**: monsters drop coins and items straight into purse and bag (`loot` in `src/data/creatures.ts`).
-- **Chests** (`prp_020` placed with an `id`): click to walk up and open (lid lifts, `open` state);
+- **Chests** (any chest placed with an `id`): click to walk up and open (lid lifts, `open` state);
   the book opens at Person's Bag with the chest beside it until closed. Click or drag to move items.
   A chest has `CHEST_SIZE` (81) squares, nine by nine. Contents persist per map and id (`odos.chests`); first contents from `CHEST_CONTENTS` (`src/data/chests.ts`).
+  In a building of the player's the one chest opens its store instead, and the desk shows it in a window of its own ([company.md](company.md)).
 
 ## Looks, armour and weapons
 
@@ -162,7 +172,7 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   where it struck or ran out: `ARROW_FOUND` (50%) lies there as a pile, unless in water. One that
   hits stays in the body `ARROW_PULLED` (85%) of the time (`Game.stuck`); click the body to pull
   them out (`PULL_TIME`), then it is butchered or skinned as usual. A body with arrows in it lies
-  like a workable carcass. Companions' bows need no arrows. Every town sells plain arrows (the
+  like a workable carcass. Those of people hired are in [party.md](party.md) (Equip and Arrows). Every town sells plain arrows (the
   census checks it); bowyers and smiths the others, the rarest for friends (Hamon has them all).
 - **Range of gear** (`src/data/weapons.ts`, `armour.ts`, `jewellery.ts`, merged into `ITEMS`
   through `data/gear.ts`): every weapon, armour piece, shield, ring and neck-piece is defined
@@ -212,11 +222,13 @@ whole date ("Tuesday, day 3"). The clock is `People.clock`, saved.
 
 - **Light**: the world is drawn as by day, then multiplied by a light map (`Lighting`): the sky's
   colour (`SKY`: white 07:30–17:00, golden and rose at sunset, violet dusk, moonlit blue
-  21:30–04:30, rose dawn) plus light pools: hearths (`prp_021`) flicker, doors spill warm light
+  21:30–04:30, rose dawn) plus light pools: hearths flicker, candle stands glow, doors spill warm light
   after dark, a faint pool surrounds the player. Interiors dim to brown at night.
-- **Beds** (`prp_019`): click from 19:00 until dawn, with no foe within 18 m, to sleep until
+- **Beds** (any kind): click from 19:00 until dawn, with no foe within 18 m, to sleep until
   06:00; player and party wake at full HP and ME, rid of every ailment and of everything in
   force: spells, potions, a meal's good, food still mending, bait (`Hero.sleep`, `Game.wake`).
+- **After a death** (R) the player wakes by the bed they last slept in (`People.bed`), or at the
+  game's start if they have slept in none (`Game.riseAgain`).
 
 ## Almanac (`src/almanac.ts`, `src/journal.ts`)
 
@@ -261,7 +273,8 @@ Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
 - **Spells**: ME, schools, the spells in your book and those seen only as scrolls
   ([magic.md](magic.md)); `Journal.spells` keeps how each was learned and its casts.
 
-**Development tools** (only on the dev server, `import.meta.env.DEV`): F8 opens the give window
+**Development tools** (only on the dev server, `import.meta.env.DEV`): F7 gives a company at work
+([company.md](company.md)); F8 opens the give window
 (`src/debug.ts`: any item or gear by name or kind, in any number, and coins), and the map travels
 without a wand.
 

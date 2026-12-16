@@ -1,14 +1,19 @@
 // Fulk, innkeeper of the Anchor on Aldermouth square (int_ald_inn): tradesmen, the harbour and
 // the ships' crews drink here. Wife Petronel cooks and sells written recipes; daughter Avelina
-// serves. Rents out the spare bed.
+// serves, and keeps the bar all night. Rents out the spare bed.
 
+import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
 
-const INN: InnTerms = {
-  at: "bar", ale: 2, supper: 14, bed: 6,
+export const INN: InnTerms = {
+  at: "bar", ale: 2, supper: 14, bed: INNS.aldermouth.bed,
+  lodgers: {
+    some: "This is the Anchor: the best on the island drink here, and they charge like it.",
+    none: "Nobody, for once. In Aldermouth! Give it a day, they come in with the ships.",
+  },
   say: {
     ale: [{ if: { talks: 4 }, text: "Same again? You'll be a regular, and I'll have to be civil." }, "Aldermouth ale, and dearer than a village's: it's a city. Worth it."],
     supper: [{ if: { opinion: 30 }, text: "Petronel's roast, with the good bread. On the house's best plate, for you." }, "A city supper: roast, bread, a cup of wine off Hugo's ships."],
@@ -25,7 +30,7 @@ export const fulk: PersonDef = {
   looks: { kind: "townsman", variant: "madder_red" },
   day: [{ from: 7, at: "int_ald_inn/bar", wander: 0.8, acts: ["work", "talk"] }, { from: 23, at: "int_ald_inn_chambers/fulk_bed", sleep: true }],
   lets: "int_ald_inn_chambers/spare_bed",
-  asleep: ["...last orders... ships in..."],
+  asleep: ["...last orders... ships in...", "...Avelina's up... ask her..."],
   shop: {
     name: "The Anchor",
     kinds: ["inn"],
@@ -47,9 +52,10 @@ export const fulk: PersonDef = {
       },
       hub: {
         say: [{ if: { hour: [19, 23] }, text: "The crews are in. Find a corner." }, { if: { opinion: 40 }, text: "My friend!" }, "What'll it be?"],
-        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Is there work in the city?", goto: "work" }, { text: "Farewell." }],
+        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Does any house here stand empty?", if: { owns: ["ald_heron", false] }, goto: "empty" }, { text: "Is there work in the city?", goto: "work" }, { text: "Farewell." }],
       },
       ...innNodes(INN),
+      empty: { say: "Heron House, the big one at the end of the High Street. Captain Geoffrey's, till the Heron went down. Dame Isabel on Quay Street has the key, and I hear she might part with it, if she liked you.", options: [{ text: "Something else.", goto: "hub" }] },
       news: {
         say: [
           { if: { world: "pass_open" }, text: "The Pass is open! Carts from Ashford for the first time in a year. Gervase is counting money again, and smiling." },

@@ -2,15 +2,17 @@
 // night (so a traveller can always get a bed), sleeps the morning away in the chambers upstairs
 // (int_hall_chambers) while Annot minds the house, goes out to the well for an hour after
 // noon, and is back behind the bar from three. Her Annot and Tom sleep upstairs too; her lodgers Gilbert and Rafe sleep there too, and she lets the spare
-// bed (3 copper once, then the player's any night; free to a good friend). Her father is Edwin, the fisherman on Millbrook Lake. At the bar she sells food and drink (to
+// bed (paid for once, then the player's any night; free to a good friend). Her father is Edwin, the fisherman on Millbrook Lake. At the bar she sells food and drink (to
 // take away, or a hot supper by the fire that mends you there and then) and her own healing
 // potions, passes on what the village is saying (what the world flags say has happened),
 // points you to the regulars, and likes those who buy a round. Her kitchen buys what the
 // hedges give: berries, nuts, pot-herbs and the mushrooms worth eating (forage.ts). She teaches
 // her dishes (recipes.ts) to those she likes, and knows what colour warms a pot (a brewing hint).
 
+import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
-import { buys, DISH_IDS } from "../trade";
+import { buys, DISH_IDS, lessons } from "../trade";
+import { lodgersNode, lodgersOption } from "../inn";
 
 /** What the Arms' kitchen buys from foragers. */
 const KITCHEN = [
@@ -30,7 +32,7 @@ export const maud: PersonDef = {
   looks: { kind: "market_woman", variant: "tawny_woad" },
   day: [
     { from: 0, at: "int_hall/bar", wander: 0.6, acts: ["talk"] },
-    { from: 7, at: "int_hall_chambers/maud_bed", sleep: true },
+    { from: 8, at: "int_hall_chambers/maud_bed", sleep: true },
     { from: 14, at: "vale_03/well", wander: 1.2, acts: ["talk"] },
     { from: 15, at: "int_hall/bar", wander: 0.6, acts: ["talk"] },
   ],
@@ -71,6 +73,9 @@ export const maud: PersonDef = {
   },
   talk: {
     start: [
+      { if: { fell: "tom", not: "told_tom" }, goto: "tom_dead" },
+      { if: { wergild: true, not: "asked_wergild" }, goto: "wergild" },
+      { if: { wergild: true, below: -40 }, goto: "wergild" },
       { if: { below: -40 }, goto: "cold" },
       { if: { met: false }, goto: "first" },
       { goto: "hub" },
@@ -84,11 +89,37 @@ export const maud: PersonDef = {
         say: "Honey fungus: the yellow clumps round the foot of a dying tree. Stew it a long while with whatever meat you have. A long while, mind: half-cooked, it'll have you up all night.",
         options: [{ text: "More, Maud.", goto: "cookery" }, { text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
+      // Tom went with the player and did not come back (party.ts, died).
+      tom_dead: {
+        say: "Don't. I know. I knew when you came in and he didn't come in behind you. ...I had his supper keeping warm. Did he... was it quick?",
+        options: [
+          { text: "It was quick. He stood his ground, Maud.", do: { set: "told_tom", opinion: 8 }, goto: "tom_stood" },
+          { text: "I'm sorry. I should have kept him safe.", do: { set: "told_tom", opinion: 5 }, goto: "tom_sorry" },
+          { text: "He knew what he was coming to.", do: { set: "told_tom", opinion: -10 }, goto: "tom_hard" },
+        ],
+      },
+      tom_stood: { say: "Did he? He never stood his ground in his life. ...My Tom. Wat would have been proud, the great fool. Go and sit down. I'll be a while.", options: [{ text: "Sit with her a moment.", do: { opinion: 3 } }, { text: "Leave her be." }] },
+      tom_sorry: { say: "Yes. You should. ...And I should have kept him at the barrels. Go on, now. Let me be.", options: [{ text: "Leave her be." }] },
+      tom_hard: { say: "He was a boy who liked horses. Get out of my sight.", options: [{ text: "Go." }] },
+      // A death-fee owed to her, for someone who hired out from the Arms (party.ts).
+      wergild: {
+        say: "Word's come about {fallen}. No family to take it, so the wergild falls to me, for the burying and the slate: {wergild}, with any wages owing. Nobody who lodges under my roof signs on with you till it's paid.",
+        do: { set: "asked_wergild" },
+        options: [
+          { text: "Here, for {fallen}.", do: { wergild: true, unset: "asked_wergild", opinion: 5 }, goto: "wergild_paid" },
+          { text: "I'll bring it.", goto: "hub" },
+          { text: "Farewell." },
+        ],
+      },
+      wergild_paid: {
+        say: "That's honest. There's plenty would have slipped off down the lane. I'll see it's done properly, and a cup poured.",
+        options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
+      },
       cold: { say: "You'll drink elsewhere. There is no elsewhere. So you'll not drink." },
       first: {
         say: [
           { if: { at: "well" }, text: "You'll be the stranger they're all on about. Maud; I keep the Arms. I'm only out for my water and my gossip: come by the Arms after three, or any hour of the night, for ale, supper, or a bed." },
-          "A new face! You'll be the one who's taken the old fisher's cottage up on the shore of Grey Lake; Oswy saw smoke from the chimney. I'm Maud, and this is the Arms. Come in by the fire: ale's a copper, supper's six, and the gossip's free to them that's buying.",
+          "A new face! Walked in off the lane, by the look of your boots. I'm Maud, and this is the Arms. Come in by the fire: ale's a copper, supper's six, and the gossip's free to them that's buying.",
         ],
         options: [
           { text: "An ale, then.", if: { coins: 1, at: "bar" }, do: { coins: -1, heal: 6, opinion: 3 }, goto: "jug_of_ale" },
@@ -100,9 +131,14 @@ export const maud: PersonDef = {
         say: "Everyone, sooner or later. Hick the tinker every eighth day, with his barrow and his lies. Wenlock the palmer every sixth, on his way to the well on Gull Point. Oswy from Ashford with my barley. My aunt Ragna keeps the Gull down in Gullhaven, and Leofric the Ford House in Ashford; tell them Maud's doing well, and charging less.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
+      ...lessons("lessons", "Cook? You? Well, I've taught worse. Come round behind, wash your hands, and do as you're told.", [
+        { skill: "cooking", to: 5, ask: "Teach me to cook", price: 15, done: "There. Cut it all the one size, so it's done all at once. Salt at the end. And never you walk off from a pot, not for a fight in the yard, not for anything." },
+      ]),
       hub: {
         say: [
           { if: { world: "villager_hurt", below: 0 }, text: "I know what you did. Say what you want and be quick about it." },
+          { if: { fell: "tom", below: 0 }, text: "What is it. I'm serving, aren't I? Say what you want." },
+          { if: { fell: "tom", at: "bar" }, text: "Sit where you like. Not the corner. ...What'll it be?" },
           { if: { at: "well" }, text: "Out for my water. I'm back behind the bar at three, love; Annot's pouring till then." },
           { if: { hour: [1, 6] }, text: "Still up? So am I. The Arms never shuts: there's a fire in and a bed upstairs if you want one." },
           { if: { hour: [21, 1] }, text: "Getting on, isn't it. Don't mind the hour; I keep the house all night." },
@@ -112,6 +148,7 @@ export const maud: PersonDef = {
           "What'll it be?",
         ],
         options: [
+          { text: "About the wergild.", if: { wergild: true }, goto: "wergild" },
           { text: "An ale, Maud.", if: { coins: 1, at: "bar" }, do: { coins: -1, heal: 6, opinion: 2 }, goto: "jug_of_ale" },
           { text: "A hot supper, by the fire.", if: { coins: 6, at: "bar", hour: [15, 3] }, do: { coins: -6, heal: 60, opinion: 2 }, goto: "supper" },
           { text: "A round for the house!", if: { coins: 8, at: "bar", hour: [17, 1] }, once: true, do: { coins: -8, opinion: 12, world: "stood_round" }, goto: "round" },
@@ -119,7 +156,9 @@ export const maud: PersonDef = {
           { text: "Is there a bed to be had?", if: { lodged: false }, goto: "bed" },
           { text: "Which bed is mine?", if: { lodged: true }, goto: "abed" },
           { text: "Any news?", goto: "gossip" },
+          { text: "Would you teach me to cook?", if: { at: "bar", skillUnder: ["cooking", 5] }, goto: "lessons" },
           { text: "Anyone here looking for help?", goto: "regulars" },
+          lodgersOption,
           { text: "Do you buy in fish for the kitchen?", goto: "fishing" },
           { text: "Do you want anything from the hedges?", goto: "kitchen" },
           { text: "I've brought your nettle tops.", if: { quest: ["nettles", "bring"], has: ["nettle_tops", 4] }, goto: "nettles_done" },
@@ -130,12 +169,13 @@ export const maud: PersonDef = {
       },
       bed: {
         say: [
+          { if: { opinion: 40, dead: "rafe" }, text: "For you? The bed under the far window upstairs, and put your purse away; you've done enough for this house. Gilbert snores, so don't come crying to me." },
           { if: { opinion: 40 }, text: "For you? The bed under the far window upstairs, and put your purse away; you've done enough for this house. Gilbert snores, and Rafe comes up late, so don't come crying to me." },
           "Three coppers, and the bed under the far window upstairs is yours whenever you're in Millbrook: clean straw and a blanket, and you're out by morning. Gilbert snores, I'll warn you. The rest are ours and the lodgers', so keep to your own.",
         ],
         options: [
           { text: "I'll take it, thank you.", if: { opinion: 40 }, do: { lodge: true, opinion: 1 }, goto: "let" },
-          { text: "I'll take it.", if: { below: 40, coins: 3 }, do: { coins: -3, lodge: true, opinion: 1 }, goto: "let" },
+          { text: "I'll take it.", if: { below: 40, coins: INNS.millbrook.bed }, do: { coins: -INNS.millbrook.bed, lodge: true, opinion: 1 }, goto: "let" },
           { text: "Something else.", goto: "hub" },
           { text: "Farewell." },
         ],
@@ -213,6 +253,10 @@ export const maud: PersonDef = {
         ],
         options: [{ text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
+      inn_lodgers: lodgersNode({
+        some: "There's always somebody under my roof who'd sooner be paid than pay.",
+        none: "Not tonight, love. They come in by the lane of an afternoon, when they come. Look in again.",
+      }),
       regulars: {
         say: [
           { if: { noQuest: "wolves" }, text: "Wystan by the hearth's been on about the wolves in the Pines all week; stand him an ale and he'll tell you. Gilbert the pedlar's always got some errand. And our Annot's been moping about something, if you can get it out of her, which I can't." },
@@ -229,6 +273,7 @@ export const maud: PersonDef = {
       gossip: {
         say: [
           { if: { world: "villager_killed" }, text: "Someone's killed one of ours. Murdered, here, in Millbrook. The mayor's sent to the hundred for men." },
+          { if: { fell: "tom" }, text: "I've had no heart for it. Ask Annot. Folk have been kind, I'll say that for them; Bram dug the grave himself." },
           { if: { world: "villager_hurt", notWorld: "cave_cleared" }, text: "Some stranger's been laying hands on village folk. If I find out who, they'll drink in the river." },
           { if: { world: "stone_moved" }, text: "Bram moved the boundary stone back! Hedda's been smiling all week; it's unsettling. They say you talked him round." },
           { if: { world: "cave_cleared" }, text: "Everyone's talking about you and those spiders. Bram tells it like he was there." },

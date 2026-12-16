@@ -1,0 +1,22 @@
+# Round Table: a round table on a turned pedestal with three feet, a jug and cups, a loaf and candle, or a bowl of apples on it.
+generator = "furnishing"
+furniture = "table"
+collision_box = [1.1, 1.1]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+clay = "earthenware"
+pewter = "pewter"
+candle = "tallow"
+metal = "iron"
+fire = "fire"
+bread = "bread"
+fruit = "paint_red"
+
+[options]
+kind = "round_table"
+
+[params]
+set = [0, 2]

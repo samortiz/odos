@@ -1,6 +1,7 @@
 # Chest: shut, or open with the lid thrown back (the game opens it while its contents show
 # in the panel).
 generator = "furniture"
+furniture = "chest"
 collision_box = [0.9, 0.55]
 default_state = "closed"
 

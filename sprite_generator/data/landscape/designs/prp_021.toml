@@ -1,5 +1,6 @@
 # Hearth: a stone fireplace opening to +x, a fire burning.
 generator = "furniture"
+furniture = "hearth"
 collision_box = [1.5, 1.3]
 
 [materials]

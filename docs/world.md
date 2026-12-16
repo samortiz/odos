@@ -36,13 +36,15 @@ The starting village, safe country (`maps/vale_03.toml`). Its 15 people are in `
   carter brings barley from Ashford by day. Millbrook folk know the wider island: Aldous the roads,
   Maud who comes through, Gilbert Hick, Osric his masters and the charcoal burners, Edwin his family
   in Gullhaven and Ashford.
+- **Standing empty**: the old weighhouse on the lane south, for sale by Aldous ([company.md](company.md)).
 
 ## Ashford
 
 The market town at the Wend ford, north-east along the Old Road (`maps/ashford.toml`, laid out by
 `tools/town_layout.py`; interiors `int_ash_*`). 34 people in `src/people/ashford/`.
 
-- **The Ford House** (Leofric, innkeeper; Edith the cook sells dish recipes; Wenna serves). Most of
+- **The Ford House** (Leofric, innkeeper; Edith the cook sells dish recipes; Wenna serves, and has
+  the bar all night). Most of
   the town drinks there of an evening.
 - **Market Street**: Thurstan's general store, Mildred's bakery, Elfric the apothecary (potions,
   cures, potion recipes; buys herbs and odd things), Godwin the armourer, Sigeric the weaponsmith
@@ -54,6 +56,8 @@ The market town at the Wend ford, north-east along the Old Road (`maps/ashford.t
 - **Quests**: Wulfstan's brigands on the Old Road, Cola's wolves at the fold, Elfric's wisp-light,
   Gytha's toads in the Sallows, Hilda's letter to Hedda, Ealdred's pack at the Wend spring (hard
   Greyfells, from level 4).
+- **Standing empty**: the masons' lodge at the end of Ford Lane, Brand's, built for the crew who
+  rebuilt the bridge ([company.md](company.md)).
 
 ## Hillcrest
 
@@ -61,7 +65,7 @@ The wool town on the downs at the end of the Hill Road, north of Ashford (`maps/
 `int_hill_*`). 35 people in `src/people/hillcrest/`.
 
 - **The Shepherd's Rest** (Swithun, Leofric's cousin; Elfleda the cook sells dish recipes; Alric
-  serves): mutton stew.
+  serves, and has the bar all night): mutton stew.
 - **High Street**: Rowena's general store, Baldric the weaponsmith, Tancred the armourer (the best
   plate, for friends), Wulfrun the clothier (buys fleece), Gisela the apothecary, Roger the butcher.
   Bennet's bakery by the square; Ailward the bowyer on Back Lane (buys yew).
@@ -72,6 +76,8 @@ The wool town on the downs at the end of the Hill Road, north of Ashford (`maps/
 - **Quests**: Rowena's brigands on the Hill Road, Wybert's wolves of Hollin Wood, Ailward's yew, and
   into hard country: Leofwine's hobgoblins on the north downs, Gisela's brood mother's eye (deep
   Eastwold), Edric's Crown bandits on the North Road under the Crowns (from level 5).
+- **Standing empty**: the wool house at the top of Back Lane, the town's, sold by Ranulf
+  ([company.md](company.md)).
 
 ## Aldermouth
 
@@ -79,7 +85,8 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
 `int_ald_*`). 55 people, plus 5 on the two farms in `aldermouth_fields_east`, in
 `src/people/aldermouth/`. It has a shop of every kind.
 
-- **The Anchor** on the square (Fulk; Petronel the cook sells recipes; their daughter Avelina).
+- **The Anchor** on the square (Fulk; Petronel the cook sells recipes; their daughter Avelina
+  serves, and has the bar all night).
 - **Square and Quay Street**: Gervase's bank (buys gems, gold and rare things at 85%, the
   dwarf-king's crown above all; clerk Simon), the mayor Aethelstan, Hugo the wine-merchant,
   Aldwin the scrivener (the dwarves and the dragon), Dame Isabel, the Mage's Tower (Aelfgifu:
@@ -98,13 +105,15 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
   the goblin warren's chief; level 6; sets `pass_open`), Wymar's wyvern on the Crowns (5),
   Bartholomew's stone guardian (7; the black breastplate), Sweyn's ogre on the north coast (6),
   Godgifu's scorpion venom (5), Aylmer's bear by his farm, Aelfgifu's dragon in the Burnt Hall (9).
+- **Standing empty**: Heron House at the end of the High Street, the counting-house of Dame Isabel's
+  late husband Captain Geoffrey, named for his ship; she sells it ([company.md](company.md)).
 
 ## Gullhaven
 
 The fishing village at the end of the Salt Road, south-west of Ashford (`maps/gullhaven.toml`,
 placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`.
 
-- **The Gull** (Ragna, Edwin's sister; her son Haldor serves): fish stew.
+- **The Gull** (Ragna, Edwin's sister; her son Haldor serves, and has the bar all night): fish stew.
 - **Trade**: Thora sells the catch from her door and buys fish; Godfrey's chandlery; Mother Agatha
   the herbwife (cures; buys herbs and shore goods; tells a friend the signs of mind and warding);
   Osmund's boatyard (tackle; buys timber), where his daughter Ysolde makes nets.
@@ -112,17 +121,20 @@ placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`.
   Bryce the harbourmaster and Matilda, Wilfred the shepherd and his daughter Rose.
 - **Quests**: Bryce's goblins on the Saltwood coast, Thora's sea pinks (thrift grows only on the
   downs above), Ulf's spiders in the deep Saltwood, Wilfred's wolf pair, Osmund's keel timber.
+- **Standing empty**: the net loft by Hugh's shack, his drowned brother's; Hugh sells it
+  ([company.md](company.md)).
 
 ## The country between (`src/people/country/`)
 
-- **The shore of Grey Lake** (`vale_01`): the player's cottage (`int_player_home`, once old Thurkil
-  the fisher's, now gone to Ashford): a bed and two chests, the one by the bed holding the
+- **The shore of Grey Lake** (`vale_01`): a cottage (`int_player_home`, once old Thurkil
+  the fisher's, now gone to Ashford), locked until the player buys it from Aldous in Millbrook
+  ([company.md](company.md)). The chest by the bed holds the
   receipts Thurkil left (`CHEST_CONTENTS.home_chest`: Fish in Leaves, Dandelion Pottage, Purging);
   smoke racks and a jetty outside.
 - **The charcoal burners** in Greystone Pines (`vale_02`): Cynric (clamps by night) and Leofrun (by
   day); charcoal and firewood.
-- **The Holly Bush** (`hollin_wood`, on the Hill Road), a wayside inn: Wigmund, Aediva the cook, their
-  boy Tibbe.
+- **The Holly Bush** (`hollin_wood`, on the Hill Road), a wayside inn: Wigmund (up all night),
+  Aediva the cook (who minds it in the morning), their boy Tibbe.
 - **The hermitage** on Gull Point: Brother Cuthwin keeps Saint Brannoc's well; blesses travellers
   (a full mend) and tells a friend the signs of warding and vigour.
 - **The swineherd** in the Saltwood: Huna (sells pork) and his mother Wynflaed.
@@ -132,3 +144,16 @@ placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`.
   and back).
 - **Visits**: Elgiva rides with Dudda to her daughter Sabine in Ashford three days in eight; Ulf
   spends one day in seven with Hereward in Ashford.
+
+## Who would work for you
+
+Townsfolk who will come and work for the player's company ([people.md](people.md), Townsfolk who work for you),
+once they like the player a little:
+
+| Town | At any time | Once their quest is done |
+|---|---|---|
+| Millbrook | Kit (child) | Tom (the horn) |
+| Ashford | Tobin (child), Edwy | |
+| Gullhaven | Ketil (child), Rose | Ulf (the Saltwood webs): the fisherman |
+| Hillcrest | Ivo (child), Odo, Lucy | |
+| Aldermouth | Jordan and Cerdic (children), Juetta | Sweyn (the north ogre): a fisherman; Edda (the bear) |

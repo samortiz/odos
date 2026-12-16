@@ -1,0 +1,17 @@
+# Fish Board: a fishmonger's sloped board of the day's catch on seaweed, with a crab.
+generator = "furnishing"
+collision_box = [0.85, 1.65]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+fish = "fish_silver"
+fish_alt = "limewash_pink"
+weed = "herb_green"
+crab = "clay_tile"
+
+[options]
+kind = "fish_stall"
+
+[params]

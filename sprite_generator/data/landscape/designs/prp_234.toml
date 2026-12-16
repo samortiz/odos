@@ -1,0 +1,17 @@
+# Barrel Counter: planks laid across two barrels for a counter, an apron of cloth tacked along the front, jugs and a bowl on it.
+generator = "furnishing"
+furniture = "counter"
+collision_box = [0.72, 2.2]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+metal = "iron"
+cloth = "burlap"
+clay = "earthenware"
+
+[options]
+kind = "plank_counter"
+
+[params]

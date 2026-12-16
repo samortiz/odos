@@ -4,8 +4,9 @@ interior = true
 name = "The Mayor's House"
 size = 7
 seed = 6509
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_walnut"
+walls = "prp_235"
+wall_paint = { wall = "limewash_pink", wood = "wood_walnut" }
 start = [5.6, 3.5]
 
 [[door]]
@@ -14,46 +15,87 @@ to = "hillcrest"
 place = "hill_mayor"
 
 [[place]]
-asset = "prp_021"
-at = [1.9, 0.85]
-yaw = 270
+asset = "prp_207"
+at = [4.1, 4.7]
+paint = { cloth = "cloth_plum", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
-id = "ranulf_bed"
-asset = "prp_019"
-at = [3.6, 1.15]
-yaw = 270
+asset = "prp_194"
+at = [0.56, 2.7]
+yaw = 0
+paint = { tile = "limewash_cream", tile_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_184"
+at = [1.5, 3.5]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_plum" }
 
 [[place]]
 id = "emma_bed"
-asset = "prp_019"
-at = [5.2, 1.15]
+asset = "prp_196"
+at = [5.3, 1.11]
 yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_plum", cloth_alt = "linen", linen = "wool" }
 
 [[place]]
-asset = "prp_017"
-at = [2.6, 4.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [3.5, 4.6]
-yaw = 90
+id = "ranulf_bed"
+asset = "prp_196"
+at = [1.11, 5.8]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "linen", cloth_alt = "cloth_plum", linen = "wool" }
 
 [[place]]                       # the town's rolls
 id = "chest"
 asset = "prp_020"
-at = [0.45, 5.6]
-yaw = 0
+at = [6.3, 0.51]
+yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_022"
-at = [0.3, 3]
-yaw = 0
+asset = "prp_176"
+at = [4.1, 4.7]
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_025"
-at = [2.1, 2.4]
+asset = "prp_184"
+at = [4.1, 5.63]
+yaw = 90
+paint = { wood = "wood_walnut", cloth = "cloth_plum" }
+
+[[place]]
+asset = "prp_184"
+at = [5.03, 4.7]
+yaw = 180
+paint = { wood = "wood_walnut", cloth = "cloth_plum" }
+
+[[place]]
+asset = "prp_200"
+at = [1.9, 0.26]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_217"
+at = [6.7, 6.67]
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 1.1]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_210"
+at = [0, 5.1]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_plum", cloth_alt = "linen", linen = "cloth_weld" }
+
+[[place]]
+asset = "prp_214"
+at = [3.6, 0]
+yaw = 270
+paint = { wood = "wood_walnut" }
 
 [[view]]
 name = "room"
@@ -61,17 +103,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.6, 4.2]
+at = [1.5, 4.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.5, 4.2]
-face = "nw"
+at = [4.1, 5.63]
+face = "ne"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.1, 2.4]
-face = "sw"
+at = [1.5, 3.5]
+face = "se"
 label = "by the fire"

@@ -1,0 +1,14 @@
+# Log Pile: split logs stacked between two posts.
+generator = "furnishing"
+collision_box = [0.5, 1.12]
+outline_depth_m = 0.1
+
+[materials]
+bark = "oak_bark"
+cut = "cut_wood"
+trim = "timber_frame"
+
+[options]
+kind = "log_pile"
+
+[params]

@@ -13,7 +13,11 @@
 
 import type { Pt } from "./mapdata";
 import { DEFS } from "./data/creatures";
-import { PEOPLE } from "./people";
+import { companyDay } from "./company/days";
+import { BUILDINGS } from "./data/company";
+import { INNS } from "./data/hirelings";
+import { PEOPLE, folk } from "./people";
+import { visitorDay } from "./strangers";
 
 /** One part of someone's day. */
 export interface Stop {
@@ -38,8 +42,10 @@ export interface Stop {
 /** What world.json knows about each map, for walking people between them. */
 export interface MapPlaces {
   name: string;
-  /** Ways out: the map each leads to, and where in this map to walk to take it. */
-  links: { to: string; at: Pt }[];
+  /** Ways out: the map each leads to, and where in this map to walk to take it. Where the ground is
+   *  cut in parts (a river, a range), `part` says which each is on (1 the largest): only those on
+   *  the same part can be walked between. */
+  links: { to: string; at: Pt; part?: number }[];
   spots: Record<string, Pt>;
   /** What the almanac calls a spot ("the forge"); none: just the map's name. */
   labels?: Record<string, string>;
@@ -324,7 +330,14 @@ export function stopSince(p: Keeps, clock: number): number | null {
  *  sleep in, and a way between each stop and the next. */
 export function checkDays(places: Record<string, MapPlaces>): string[] {
   const errs: string[] = [];
-  for (const [id, p] of Object.entries(PEOPLE)) {
+  // With the visitors' places at the inns and the bunks in the player's buildings, each as someone
+  // who always has it.
+  const all: [string, Keeps & { looks?: { kind: string } }][] = [...Object.entries(PEOPLE),
+    ...Object.entries(INNS).flatMap(([inn, { places: at }]) => at.map((_, i): [string, Keeps & { looks: { kind: string } }] =>
+      [`visitor ${inn}/${i}`, { day: visitorDay(inn, i), looks: { kind: "adventurer" } }])),
+    ...Object.entries(BUILDINGS).flatMap(([b, { bunks }]) => Array.from({ length: bunks }, (_, i): [string, Keeps & { looks: { kind: string } }] =>
+      [`employee ${b}/${i + 1}`, { day: companyDay(b, i + 1), looks: { kind: "adventurer" } }]))];
+  for (const [id, p] of all) {
     const days = daysOf(p);
     if (!days.length) continue;
     if (p.day && p.round) errs.push(`${id}: give a day or a round, not both`);
@@ -346,9 +359,14 @@ export function checkDays(places: Record<string, MapPlaces>): string[] {
       });
     });
   }
+  // A visitor's seat, or one of the company's, is nobody else's, and there is one for each.
+  const inns = Object.values(INNS).flatMap((i) => i.places.map((p) => p.seat));
+  const seats = new Set([...inns, ...Object.values(BUILDINGS).flatMap((b) => b.seats)]);
+  for (const [id, p] of Object.entries(PEOPLE)) for (const s of stopsOf(p)) if (seats.has(s.at)) errs.push(`${id}: at ${s.at}, which is kept for ${inns.includes(s.at) ? "visitors" : "the player's people"}`);
+  for (const [id, b] of Object.entries(BUILDINGS)) if (new Set(b.seats).size !== b.bunks) errs.push(`building ${id}: ${b.bunks} bunks, but seats for ${new Set(b.seats).size}`);
   // Two people asleep in one bed (a couple would need a bigger bed).
   const beds = new Map<string, string>();
-  for (const [id, p] of Object.entries(PEOPLE)) {
+  for (const [id, p] of all) {
     for (const s of stopsOf(p)) {
       if (!s.sleep) continue;
       const other = beds.get(s.at);
@@ -357,6 +375,28 @@ export function checkDays(places: Record<string, MapPlaces>): string[] {
     }
   }
   return errs;
+}
+
+/** The hours of the night an inn must have someone up to let a bed. */
+const NIGHT_HOURS = [20, 7];
+
+/** Inns with nobody up and in the house to let a bed, at some hour of some night. */
+export function checkInns(): string[] {
+  return Object.entries(INNS).flatMap(([inn, { keeper, places }]) => {
+    const house = places[0].seat.slice(0, places[0].seat.indexOf("/"));
+    const letters = Object.values(PEOPLE).filter((p) => p.lets && p.lets === PEOPLE[keeper]?.lets);
+    // Nights differ (startsOn): a few weeks of them, every tenth of an hour.
+    for (let t = NIGHT_HOURS[0]; t < 24 * 21; t += 0.1) {
+      const hour = t % 24;
+      if (hour >= NIGHT_HOURS[1] && hour < NIGHT_HOURS[0]) continue;
+      const up = letters.some((p) => {
+        const stop = stopNow(p, t);
+        return stop && !stop.sleep && placeOf(stop).map === house;
+      });
+      if (!up) return [`inn ${inn}: nobody up to let a bed at ${hourText(hour)}`];
+    }
+    return [];
+  });
 }
 
 /** The outdoor map a map is in: itself, or for a room the one its building stands in, through as
@@ -394,6 +434,11 @@ export function hourText(hour: number): string {
 
 /** Whose bed a placed bed is ("<map>/<id>"), if anyone sleeps in it. */
 export function bedOwner(at: string): string | null {
-  for (const [id, p] of Object.entries(PEOPLE)) if (stopsOf(p).some((s) => s.sleep && s.at === at)) return id;
+  for (const [id, p] of folk()) if (stopsOf(p).some((s) => s.sleep && s.at === at)) return id;
   return null;
+}
+
+/** Whether a placed bed is one an inn keeps for visitors, whoever has it now. */
+export function visitorsBed(at: string): boolean {
+  return Object.values(INNS).some((i) => i.places.some((p) => p.bed === at));
 }

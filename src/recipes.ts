@@ -12,6 +12,9 @@
 // - Cooking: the same pot against the dishes (dishes.ts), each asking for kinds ("any meat, any
 //   root"), tags ("any game"), kitchen classes (grain, something sweet), groups, or the very
 //   thing. The first that fits is made. A prime cut or a big fish makes the prime grade.
+// What a pot makes (`mix`) is the same whoever makes it. The skill of the cook or brewer comes
+// after (`craft`): now and then one more of it, a better grade, or an ingredient left over.
+//
 // A mix that makes nothing is lost. The journal keeps every recipe that made something by the
 // recipe (a dish by its id, a potion by its recipe's id), shown as its pattern ("Venison, any
 // grain"; "Anything red, any sap"), and every failure by its ingredients. People teach recipes
@@ -20,14 +23,17 @@
 import { DISH_GROUPS, type DishDef, FED_KEYS, NEEDS, NEED_KINDS, type NeedClass } from "./dishes";
 import { DISHES, DISH_WORTH } from "./data/dishes";
 import { COLOURS, HABITATS, HABITAT_NAMES, KIND_NAMES, PLANT_KINDS, SCARCITY_NAMES, type Kind, type Scarcity, attributesOf, hueOf, isEdible, isPoison } from "./attributes";
-import { POTION_RECIPES, type PotionRecipe, STRONGER, type Variant, effectCount, plainVariant, potionId, variantsOf } from "./potions";
+import { POTION_RECIPES, type PotionRecipe, STRONGER, type Variant, effectCount, plainVariant, potionId, potionOf, variantsOf } from "./potions";
 import { HINTS } from "./data/potion_recipes";
 import { POTION_BASES } from "./data/potions";
 import { PLANTS } from "./data/plants";
-import { ITEMS, dishRecipeWorth, sortOf } from "./rpg";
+import { CRAFT } from "./data/skills";
+import { ITEMS, type SkillId, dishRecipeWorth, gain, sortOf } from "./rpg";
 import type { DayPart } from "./daytime";
 
 export type Mode = "cook" | "brew";
+/** The skill each is done by. */
+export const CRAFT_SKILL = { cook: "cooking", brew: "brewing" } as const satisfies Record<Mode, SkillId>;
 /** Fewest and most ingredients in a pot. */
 export const POT_MIN = 2;
 export const POT_MAX = 4;
@@ -280,6 +286,50 @@ function cook(items: string[]): Outcome {
   return { ok: false, why: "It doesn't come together as anything: a sorry mess that even the dogs would leave." };
 }
 
+// ------------------------------------------------------------------ skill
+
+/** What a pot came to in someone's hands. */
+export interface Crafted {
+  item: string;
+  /** How many, an extra one among them. */
+  qty: number;
+  extra: boolean;
+  /** It came out a grade better than the pot makes by itself. */
+  better: boolean;
+  /** An ingredient left over, to go back where it came from. */
+  saved: string | null;
+}
+
+/** The grade above a thing a pot makes, if there is one: a dish's prime grade, or the next
+ *  stronger of a weak or regular potion (a long one is left as it is: strong, it would be
+ *  shorter). */
+function betterOf(out: Outcome & { ok: true }): string | null {
+  if (out.dish) return !isPrime(out.item) && ITEMS[`prime_${out.dish}`] ? `prime_${out.dish}` : null;
+  const p = potionOf(out.item);
+  if (!p || p.variant === "long" || p.variant === "strong") return null;
+  const up = STRONGER[p.variant];
+  return variantsOf(p.base).includes(up) ? potionId(p.base, up) : null;
+}
+
+/** What a pot of `items` that makes `out` comes to at a level of Cooking or Brewing (CRAFT,
+ *  data/skills.ts). `rng` gives numbers from 0 to 1; it is always asked four times. */
+export function craft(items: string[], out: Outcome & { ok: true }, level: number, rng: () => number): Crafted {
+  const [more, left, which, grade] = [rng(), rng(), rng(), rng()];
+  const up = grade < gain(CRAFT.better, level) ? betterOf(out) : null;
+  const extra = more < gain(CRAFT.extra, level);
+  return {
+    item: up ?? out.item, qty: out.qty + (extra ? 1 : 0), extra, better: !!up,
+    saved: left < gain(CRAFT.saved, level) ? items[Math.floor(which * items.length)] : null,
+  };
+}
+
+/** Practice at Cooking or Brewing for a pot: by the worth of what it made, or a little for one
+ *  that failed (null). */
+export function craftXp(made: { item: string; qty: number } | null): number {
+  const p = CRAFT.practice;
+  return made ? Math.min(p.most, p.base + p.worth * ITEMS[made.item].value * made.qty) : p.failed;
+}
+
 // ------------------------------------------------------------------ patterns
 
 /** A dish's needs one by one ("meat", "meat", "grain"). */
@@ -344,6 +394,12 @@ function keySlots(key: string): { slots: string[]; ok: (id: string, s: string) =
 /** Does a thing answer one of a dish's needs? (For the almanac: the dishes a thing goes in.) */
 export function dishTakes(dish: string, id: string): boolean {
   return Object.keys(DISHES[dish]?.needs ?? {}).some((need) => meets(id, need));
+}
+
+/** Might a thing go in a pot that makes a recipe (a journal key)? */
+export function goesIn(key: string, id: string): boolean {
+  const k = keySlots(key);
+  return !!k && isIngredient(id) && k.allowed(id) && (k.slots.some((s) => k.ok(id, s)) || (k.extra > 0 && k.only === true));
 }
 
 /** The needs or slots of a recipe that nothing to hand fills (`have`: how many of each), in

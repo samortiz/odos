@@ -17,5 +17,5 @@ export const cecilia: PersonDef = {
   ],
   asleep: ["...Jordan, come in..."],
   gifts: { love: ["blackberries"], like: ["@berries", "@flowers"], dislike: ["@fish"], hint: "berries." },
-  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Cecilia; the miller's wife. Have you seen my Jordan? He's always somewhere he shouldn't be." }, "Yes, dear?"], options: [{ text: "Farewell." }] } } },
+  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false, hired: "jordan" }, text: "Cecilia; the miller's wife. And you're who my Jordan works for. Then I know where he is. It's the first time in nine years." }, { if: { met: false }, text: "Cecilia; the miller's wife. Have you seen my Jordan? He's always somewhere he shouldn't be." }, "Yes, dear?"], options: [{ text: "Farewell." }] } } },
 };

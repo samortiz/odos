@@ -3,8 +3,9 @@ interior = true
 name = "Muriel's Cottage"
 size = 7
 seed = 6730
-floor = "floorboards"
+floor = "floorboards_pale"
 walls = "prp_014"
+wall_paint = { wall = "limewash_pink" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -13,40 +14,79 @@ to = "aldermouth"
 place = "ald_muriel"
 
 [[place]]
+asset = "prp_207"
+at = [3.5, 3.5]
+paint = { cloth = "cloth_rose", cloth_alt = "cloth_plum" }
+
+[[place]]
 asset = "prp_021"
-at = [0.85, 1.9]
+at = [0.85, 1.1]
 yaw = 0
+paint = { wood = "wood_limed", stone = "whitewash" }
+
+[[place]]
+asset = "prp_183"
+at = [2, 2.2]
+yaw = 90
+paint = { wood = "wood_limed" }
 
 [[place]]
 id = "muriel_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
+asset = "prp_197"
+at = [1.11, 5.3]
 yaw = 0
-
-[[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
-yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
-
-[[place]]
-asset = "prp_025"
-at = [2.4, 1.6]
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
+paint = { wood = "wood_limed", trim = "paint_red", cloth = "cloth_rose", cloth_alt = "cloth_plum" }
 
 [[place]]
 id = "chest"
-asset = "prp_020"
-at = [5.6, 0.45]
+asset = "prp_199"
+at = [0.36, 3.5]
+yaw = 0
+paint = { wood = "wood_limed", trim = "paint_red" }
+
+[[place]]
+asset = "prp_176"
+at = [5.6, 4.2]
+variant = 1
+paint = { wood = "wood_limed", trim = "door_wood" }
+
+[[place]]
+asset = "prp_187"
+at = [5.6, 5.13]
+paint = { wood = "wood_limed", trim = "paint_red", cloth = "cloth_rose" }
+
+[[place]]
+asset = "prp_187"
+at = [5.6, 3.27]
+paint = { wood = "wood_limed", trim = "paint_red", cloth = "cloth_rose" }
+
+[[place]]
+asset = "prp_206"
+at = [3.8, 0.29]
 yaw = 270
+variant = 1
+paint = { wood = "wood_limed", trim = "paint_red" }
+
+[[place]]
+asset = "prp_219"
+at = [6.32, 0.6]
+yaw = 0
+paint = { wood = "wood_limed", trim = "door_wood" }
+
+[[place]]
+asset = "prp_224"
+at = [0.38, 6.6]
+
+[[place]]
+asset = "prp_218"
+at = [2.42, 0.32]
+variant = 1
+
+[[place]]
+asset = "prp_214"
+at = [1.6, 0]
+yaw = 270
+paint = { wood = "wood_limed", trim = "paint_red" }
 
 [[view]]
 name = "room"
@@ -54,17 +94,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [3.5, 3.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [5.6, 3.27]
+face = "sw"
 label = "at the table"
 
 [[spot]]
 name = "hearth"
-at = [2.4, 1.6]
-face = "se"
+at = [2, 2.2]
+face = "ne"
 label = "at her sewing, by the fire"

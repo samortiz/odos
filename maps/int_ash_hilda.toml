@@ -4,8 +4,9 @@ interior = true
 name = "Hilda's Cottage"
 size = 7
 seed = 6111
-floor = "floorboards"
+floor = "floorboards_pale"
 walls = "prp_014"
+wall_paint = { wall = "limewash_pink", frame = "wood_grey" }
 start = [3.5, 5.6]
 
 [[door]]
@@ -14,38 +15,66 @@ to = "ashford"
 place = "ash_hilda"
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 1.9]
+asset = "prp_209"
+at = [2.2, 4.1]
 yaw = 0
+paint = { cloth = "wool", cloth_alt = "cloth_slate" }
 
 [[place]]
-id = "hilda_bed"
-asset = "prp_019"
-at = [1.15, 3.6]
-yaw = 0
+asset = "prp_189"
+at = [5.2, 0.56]
+yaw = 270
+paint = { wood = "wood_limed" }
 
 [[place]]
-asset = "prp_017"
-at = [4.6, 2.6]
+asset = "prp_219"
+at = [5.3, 5.3]
 yaw = 0
-
-[[place]]
-asset = "prp_018"
-at = [4.6, 3.5]
-yaw = 0
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[place]]
 asset = "prp_025"
-at = [2.4, 1.6]
-
-[[place]]                       # fleece to spin
-asset = "prp_024"
-at = [5.6, 0.7]
+at = [5.88, 5.3]
+paint = { wood = "wood_limed" }
 
 [[place]]
-asset = "prp_022"
-at = [3.2, 0.3]
-yaw = 90
+id = "hilda_bed"
+asset = "prp_197"
+at = [0.6, 1.11]
+yaw = 270
+paint = { wood = "wood_limed", trim = "door_wood", cloth = "cloth_plum", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+asset = "prp_176"
+at = [2.2, 4.1]
+variant = 3
+paint = { wood = "wood_limed", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [3.13, 4.1]
+yaw = 180
+paint = { wood = "wood_limed" }
+
+[[place]]
+asset = "prp_224"
+at = [0.36, 3.11]
+
+[[place]]
+asset = "prp_224"
+at = [6.6, 1.9]
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 4.4]
+yaw = 0
+paint = { wood = "wood_limed", trim = "door_wood" }
+
+[[place]]
+asset = "prp_214"
+at = [2.1, 0]
+yaw = 270
+paint = { wood = "wood_limed", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -53,17 +82,17 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.2, 4.6]
+at = [2.5, 6.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [4.2, 3.5]
-face = "ne"
+at = [3.13, 4.1]
+face = "nw"
 label = "at the table"
 
 [[spot]]
 name = "wheel"
-at = [2.4, 1.6]
-face = "se"
+at = [5.88, 5.3]
+face = "nw"
 label = "at her wheel"

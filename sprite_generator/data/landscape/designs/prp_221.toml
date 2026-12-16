@@ -1,0 +1,15 @@
+# Sacks: a heap of tied sacks, one open on its meal.
+generator = "furnishing"
+collision_radius = 0.45
+outline_depth_m = 0.1
+
+[materials]
+sack = "burlap"
+sack_alt = "wool"
+rope = "hide_tan"
+meal = "field_mushroom"
+
+[options]
+kind = "sacks"
+
+[params]

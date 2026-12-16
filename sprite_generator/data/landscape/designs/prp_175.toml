@@ -1,0 +1,13 @@
+# Anvil: on an iron-banded stump, a hammer on its face and tongs leaning by
+generator = "anvil"
+collision_radius = 0.4
+outline_depth_m = 0.08
+
+[materials]
+wood = "firewood"
+metal = "iron"
+face = "pewter"
+handle = "door_wood"
+
+[params]
+stump = 0.52

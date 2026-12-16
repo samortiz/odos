@@ -4,8 +4,9 @@ interior = true
 name = "Wybert's Cottage"
 size = 7
 seed = 6514
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_walnut"
+walls = "prp_237"
+wall_paint = { wood = "wood_honey", wood_alt = "wood_honey" }
 start = [5.6, 3.5]
 
 [[door]]
@@ -14,38 +15,66 @@ to = "hillcrest"
 place = "hill_forester"
 
 [[place]]
-asset = "prp_021"
-at = [1.9, 0.85]
+asset = "prp_209"
+at = [3.5, 3.5]
+yaw = 90
+paint = { cloth_alt = "cloth_slate" }
+
+[[place]]
+asset = "prp_192"
+at = [6.2, 0.66]
 yaw = 270
 
 [[place]]
 id = "wybert_bed"
 asset = "prp_019"
-at = [3.6, 1.15]
+at = [1.2, 1.1]
+yaw = 270
+paint = { wood = "wood_honey", cloth = "cloth_moss" }
+
+[[place]]
+asset = "prp_177"
+at = [5.6, 5.8]
+yaw = 0
+variant = 1
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [5.18, 5]
+
+[[place]]
+asset = "prp_186"
+at = [6.02, 5]
+
+[[place]]
+asset = "prp_230"
+at = [4.4, 0.26]
+yaw = 270
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 6.2]
+yaw = 0
+paint = { trim = "door_wood" }
+
+[[place]]
+asset = "prp_202"
+at = [0.36, 4.8]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_211"
+at = [2.5, 0]
 yaw = 270
 
 [[place]]
-asset = "prp_017"
-at = [2.6, 4.6]
-yaw = 90
-
-[[place]]
-asset = "prp_018"
-at = [3.5, 4.6]
-yaw = 90
-
-[[place]]
-asset = "prp_155"
-at = [5.8, 0.25]
-yaw = 90
-
-[[place]]
-asset = "prp_024"
-at = [0.7, 5.6]
-
-[[place]]
-asset = "prp_025"
-at = [1.6, 2.4]
+asset = "prp_214"
+at = [0, 2.3]
+yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[view]]
 name = "room"
@@ -53,11 +82,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.6, 4.2]
+at = [3.5, 5.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.5, 4.2]
-face = "nw"
+at = [5.18, 5]
+face = "sw"
 label = "at the table"

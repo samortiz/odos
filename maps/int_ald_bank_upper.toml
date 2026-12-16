@@ -1,59 +1,85 @@
-# The rooms over Gervase's Bank (up the stair from int_ald_bank): where the household sleeps. Beds along
-# the north-west wall with a chest each against the north-east wall; the stair comes up by the
-# south-east wall. Laid out with the other shops' upper floors (tools in phase 5 of the TODO).
+# The rooms over Gervase's Bank (up the stair from int_ald_bank): where the household sleeps.
 interior = true
 name = "Upstairs at Gervase's Bank"
 size = 7
 seed = 7214
-floor = "floorboards"
-walls = "prp_014"
-start = [5.4, 3.5]
+floor = "floorboards_red"
+walls = "prp_235"
+wall_paint = { wall = "limewash_cream", wood = "wood_cherry" }
+start = [5.4, 2.5]
 
 [[door]]                        # the stair down to the shop
-at = [7, 3.5]
+at = [7, 2.5]
 to = "int_ald_bank"
 
 [[place]]                       # the stairhead: its open end toward the room; walk in to go down
 asset = "prp_125"
-at = [5.75, 3.5]
+at = [5.75, 2.5]
 yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_208"
+at = [1.5, 2.7]
+yaw = 90
+paint = { cloth = "cloth_plum" }
 
 [[place]]
 id = "gervase_bed"
-asset = "prp_019"
-at = [1.15, 1.0]
+asset = "prp_196"
+at = [1.11, 1.5]
 yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_plum" }
 
 [[place]]
 id = "simon_bed"
-asset = "prp_019"
-at = [1.15, 2.6]
+asset = "prp_197"
+at = [1.11, 4.8]
 yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut", cloth = "cloth_weld", cloth_alt = "cloth_plum" }
 
 [[place]]
 id = "chest"
 asset = "prp_020"
-at = [3.0, 0.45]
+at = [4.3, 0.51]
 yaw = 270
+paint = { wood = "wood_cherry" }
 
 [[place]]
 id = "chest_2"
-asset = "prp_020"
-at = [4.2, 0.45]
+asset = "prp_199"
+at = [2.1, 0.36]
 yaw = 270
-
-[[place]]                       # a shelf by the window
-asset = "prp_022"
-at = [6.0, 0.3]
-yaw = 90
+paint = { wood = "wood_cherry", trim = "gilt" }
 
 [[place]]
-asset = "prp_025"
-at = [3.6, 2.6]
+asset = "prp_180"
+at = [4.9, 4.7]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
 
 [[place]]
-asset = "prp_024"
-at = [0.7, 6.3]
+asset = "prp_217"
+at = [0.26, 6.67]
+
+[[place]]
+asset = "prp_200"
+at = [5.6, 0.26]
+yaw = 270
+variant = 1
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_210"
+at = [3.4, 0]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "cloth_plum" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 3.2]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
 
 [[view]]
 name = "room"

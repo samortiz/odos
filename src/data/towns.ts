@@ -5,7 +5,7 @@
 // interiors reached through its doors; a shop is in the town when its keeper's day takes them
 // there. Turn a town's census on when its people are written (TODO-odos.md, phases 3 to 6).
 
-import type { ShopKind } from "../shop";
+import type { ShopKind } from "../market";
 
 export interface TownDef {
   name: string;

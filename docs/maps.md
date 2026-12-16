@@ -20,7 +20,9 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
 Checks every map (and the people, quests and recipes: see the other docs), places scattered props
 (seeded), records where roads cross shared edges (people's ways between maps), and writes
 `public/assets/maps/<id>.json`, `world.json` (every map's spots and its ways to other maps, for
-walking people between them; quest lairs), and `overworld.png` (the map view: each map painted on
+walking people between them; quest lairs), `work/<id>.json` (what can be gathered, cut, fished and
+hunted on each outdoor map, and its ground to find ways over: [company.md](company.md), Working
+unseen), and `overworld.png` (the map view: each map painted on
 the image's own pixel grid by `Terrain.overworldPiece`, transparent outside its diamond, so the
 maps meet with no seam). Previews: `output/maps/<id>_overview.png` (whole map; exits, start,
 spawns, spots in blue, views) and `output/maps/<id>_<view>.png` close-ups at game scale.
@@ -153,6 +155,7 @@ edges, and ruts curve where roads meet.
 
 **Interiors**: `interior = true`, a `floor` material, optional floor `outline`, `walls` (a wall
 section asset laid along the far, nw and ne, sides so the near sides never hide the room),
+optional `wall_paint`,
 furniture as `[[place]]`s, and the way out:
 
 ```toml
@@ -162,8 +165,33 @@ to = "vale_03"
 place = "hall"            # come out just outside this place's door
 ```
 
+**Paint.** A `[[place]]`'s `paint` and an interior's `wall_paint` recolour a piece: each names the
+piece's roles and the palette material to use instead.
+
+```toml
+[[place]]
+asset = "prp_196"
+at = [1.1, 5.1]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+```
+
+A piece's roles and what they are made of are its `materials` in
+`public/assets/landscape/interior.json` and `furnishings.json`, the only atlases whose pieces can
+be painted; the materials are the palette's (`sprite_generator/data/landscape/palette.toml`). An
+unknown role or material fails the compile. The game makes the recoloured sprites as they are
+asked for (`assetOf`, `src/landscape.ts`), so a new colour never needs a new sprite. Most used:
+woods `door_wood`, `wood_pine`, `_honey`, `_walnut`, `_cherry`, `_grey`, `_limed`; paints
+`paint_red`, `_green`, `_blue`, `_black`, `gilt`; cloths `linen`, `cloth_madder`, `_woad`, `_weld`,
+`_moss`, `_russet`, `_plum`, `_slate`, `_teal`, `_rose`; walls `whitewash`, `limewash_ochre`, `_pink`,
+`_blue`, `_green`, `_cream`; stone `sandstone`, `slate_stone`.
+
 Two interiors link with a `[[door]]` on each naming the other and no `place` (the Arms' stair).
-Interior doors may need a world flag (`needs`, with `shut`).
+
+**Locked doors**: any door, a building's (`door = { to = "int_x", needs = "flag", shut = "The door is
+locked" }`) or an interior's `[[door]]`, may need a world flag (`needs`): until a conversation's
+`world` effect sets it, the player is told `shut` instead of going through, and the door neither
+glows nor is lit at night.
 
 ## Mountain ranges
 

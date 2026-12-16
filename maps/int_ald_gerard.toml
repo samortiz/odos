@@ -3,8 +3,9 @@ interior = true
 name = "Gerard's Cottage"
 size = 7
 seed = 6721
-floor = "flagstones"
+floor = "flagstones_sand"
 walls = "prp_015"
+wall_paint = { frame = "sandstone" }
 start = [5.6, 3.5]
 
 [[door]]
@@ -13,39 +14,60 @@ to = "aldermouth"
 place = "ald_gerard"
 
 [[place]]
-asset = "prp_021"
-at = [1.9, 0.85]
-yaw = 270
-
-[[place]]
-id = "gerard_bed"
-asset = "prp_019"
-at = [3.6, 1.15]
+asset = "prp_192"
+at = [5.8, 0.66]
 yaw = 270
 
 [[place]]
 id = "mariot_bed"
-asset = "prp_019"
-at = [5.2, 1.15]
+asset = "prp_195"
+at = [1.03, 4]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "gerard_bed"
+asset = "prp_195"
+at = [0.6, 1.03]
 yaw = 270
+paint = { wood = "wood_grey", cloth = "linen", cloth_alt = "cloth_woad", linen = "wool" }
 
 [[place]]
-asset = "prp_017"
-at = [2.6, 4.6]
-yaw = 90
+asset = "prp_176"
+at = [3.6, 3.7]
+variant = 2
+paint = { wood = "wood_grey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_018"
-at = [3.5, 4.6]
-yaw = 90
+asset = "prp_025"
+at = [3.6, 4.63]
+paint = { wood = "wood_grey" }
 
-[[place]]                       # nets
-asset = "prp_024"
-at = [0.7, 5.6]
+[[place]]
+asset = "prp_025"
+at = [4.53, 3.7]
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_229"
+at = [2.6, 0.31]
+yaw = 270
+paint = { wood = "wood_grey" }
 
 [[place]]
 asset = "prp_023"
-at = [1.6, 6.3]
+at = [0.4, 6.53]
+variant = 1
+
+[[place]]
+asset = "prp_224"
+at = [6.57, 6.6]
+
+[[place]]
+asset = "prp_214"
+at = [0, 3.8]
+yaw = 0
+paint = { wood = "wood_grey", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -53,11 +75,11 @@ at = [3.5, 3.5]
 
 [[spot]]
 name = "home"
-at = [4.6, 4.2]
+at = [2.5, 1.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [3.5, 4.2]
+at = [4.53, 3.7]
 face = "nw"
 label = "at the table"

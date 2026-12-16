@@ -1,0 +1,176 @@
+# Over Heron House (up the stair from int_ald_heron): ten bunks for a ship's company, and the bed Captain
+# Geoffrey slept in when his wife was cross with him.
+interior = true
+name = "Upstairs at Heron House"
+size = 10
+seed = 9108
+floor = "floorboards_walnut"
+walls = "prp_014"
+wall_paint = { wall = "limewash_blue", frame = "wood_walnut" }
+start = [8.4, 7.2]
+
+[[door]]                        # the stair down to the hall
+at = [10, 7.2]
+to = "int_ald_heron"
+
+[[place]]                       # the stairhead: its open end toward the room; walk in to go down
+asset = "prp_125"
+at = [8.75, 7.2]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 0.75]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [1.03, 2.05]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [1.03, 3.35]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_4"
+asset = "prp_195"
+at = [1.03, 4.65]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_5"
+asset = "prp_195"
+at = [1.03, 5.95]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_6"
+asset = "prp_195"
+at = [1.03, 7.25]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_7"
+asset = "prp_195"
+at = [3.3, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_8"
+asset = "prp_195"
+at = [4.45, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_9"
+asset = "prp_195"
+at = [5.6, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_10"
+asset = "prp_195"
+at = [6.7, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_196"
+at = [8.9, 1.11]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "gilt", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_177"
+at = [4.9, 5.2]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.9, 6.05]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.9, 4.35]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_208"
+at = [8.9, 3.1]
+yaw = 0
+paint = { cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_023"
+at = [4.0, 9.2]
+
+[[place]]
+asset = "prp_217"
+at = [6.6, 9.3]
+
+[[place]]
+asset = "prp_214"
+at = [0, 2.7]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_214"
+at = [4.8, 0]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[view]]
+name = "room"
+at = [5, 5]
+
+[[spot]]
+name = "bunks"
+at = [3.0, 4.0]
+label = "among the bunks"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_7"
+at = [4.55, 6.05]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_8"
+at = [5.25, 6.05]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_9"
+at = [4.55, 4.35]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_10"
+at = [5.25, 4.35]
+face = "sw"
+label = "at the table"

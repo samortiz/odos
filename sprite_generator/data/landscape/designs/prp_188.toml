@@ -1,0 +1,15 @@
+# Panelled Bench: a bench with shaped board ends and a padded runner.
+generator = "furnishing"
+furniture = "bench"
+collision_box = [1.5, 0.35]
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+trim = "timber_frame"
+cloth = "cloth_madder"
+
+[options]
+kind = "panel_bench"
+
+[params]

@@ -1,5 +1,6 @@
 # Bed: a plank frame, a straw mattress under wool, the head to -x.
 generator = "furniture"
+furniture = "bed"
 collision_box = [2.0, 1.0]
 
 [materials]

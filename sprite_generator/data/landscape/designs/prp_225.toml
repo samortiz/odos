@@ -1,0 +1,14 @@
+# Butter Churn: a tall butter churn with its dasher and a pail of milk.
+generator = "furnishing"
+collision_radius = 0.28
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+metal = "iron"
+milk = "linen"
+
+[options]
+kind = "churn"
+
+[params]

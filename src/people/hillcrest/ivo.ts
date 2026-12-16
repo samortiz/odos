@@ -17,6 +17,29 @@ export const ivo: PersonDef = {
   ],
   asleep: ["...I'm dead... I'm still dead..."],
   gifts: { love: ["hedgerow_pudding", "@berries"], like: ["loaf_of_bread"], dislike: ["@herbs"], hint: "berries, and hedgerow pudding." },
+  work: {
+    level: 1, skills: { foraging: 2, trading: 1 }, ask: 0.5, child: true, kin: "gunhild",
+    say: {
+      ask: "I'd have to stop being dead. ...All right. {pay} a day. Hal only gives me the good sword.",
+      cool: "You can't hire me. I'm dead. And I don't know you.",
+      sore: "I got up for you. I was alive for a whole job. And you didn't pay!",
+      hired: "I'm ALIVE! Hal! Hal, I'm alive, I've got work!",
+      home: "Shh. I'm guarding. From down here.",
+      glad: "I told Hal you fight real ones. He said prove it. Will you come and prove it?",
+      owed: "You owe me {owed}. I died for less.",
+      paid: "I'm rich! I'm a rich dead watchman!",
+      lot: "You can do a really good death on those stairs.",
+      low: "Nobody here'll play.",
+      other: "You've got to whisper. I'm on watch.",
+      out: "{errand}. If there's bandits I'm to run, and I'm really good at it. I practise.",
+      pack: "{have} {pack}. I was the scout.",
+      recalled: "Fall back! Everyone fall back!",
+      gone: "Then I'm dead again. Tell Hal it was bandits.",
+    },
+    family: {
+      hired: "Every night of his life that child has died on my clean floor. It's been spotless since he went. Send him back for a Sunday, would you, and I'll not even mop first.",
+    },
+  },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {

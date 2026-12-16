@@ -1,11 +1,12 @@
 # Wulfrun the clothier's on the High Street (place hill_clothier): bolts of Hillcrest wool, a
-# loom in the corner, her bed and her husband Eadric the fuller's.
+# loom and a spinning wheel. She and her husband Eadric the fuller sleep upstairs.
 interior = true
 name = "Wulfrun's"
 size = 8
 seed = 6504
-floor = "floorboards"
+floor = "floorboards_red"
 walls = "prp_014"
+wall_paint = { wall = "limewash_green" }
 start = [6.6, 4]
 
 [[door]]
@@ -21,52 +22,77 @@ to = "int_hill_clothier_upper"
 asset = "prp_124"
 at = [2.2, 0.55]
 yaw = 180
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_021"
-at = [5.6, 0.85]
-yaw = 270
+asset = "prp_207"
+at = [4, 4]
+paint = { cloth = "cloth_woad", cloth_alt = "cloth_rose" }
 
-[[place]]                       # the counter, its front to the door
+[[place]]
+asset = "prp_189"
+at = [0.56, 2.2]
+yaw = 0
+paint = { wood = "wood_honey" }
+
+[[place]]                       # the counter, its front to the customers
 asset = "prp_154"
-at = [3.3, 4.6]
+at = [6.4, 2.1]
+yaw = 90
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_178"
+at = [5.1, 6.2]
+variant = 2
+paint = { wood = "wood_honey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [5.1, 5.41]
+yaw = 270
+paint = { wood = "wood_honey" }
+
+[[place]]
+asset = "prp_183"
+at = [4.31, 6.2]
 yaw = 0
+paint = { wood = "wood_honey" }
 
 [[place]]
-asset = "prp_025"
-at = [5.4, 2.4]
-
-[[place]]
-asset = "prp_017"
-at = [5.6, 6.5]
+asset = "prp_206"
+at = [0.29, 4.1]
 yaw = 0
+variant = 1
+paint = { wood = "wood_honey", trim = "paint_blue" }
 
 [[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
-
-[[place]]
-asset = "prp_022"
-at = [0.3, 3]
+asset = "prp_220"
+at = [0.41, 6]
 yaw = 0
+paint = { wood = "wood_honey", trim = "door_wood", cloth = "cloth_woad", cloth_alt = "cloth_rose" }
 
 [[place]]
-asset = "prp_022"
-at = [0.3, 5.2]
-yaw = 0
-
-[[place]]                       # fleeces to card
-asset = "prp_024"
-at = [0.7, 7.3]
-
-[[place]]                       # bolts of cloth
-asset = "prp_024"
-at = [1.7, 7.3]
+asset = "prp_219"
+at = [7.27, 7.66]
+yaw = 90
+paint = { wood = "wood_honey", trim = "door_wood" }
 
 [[place]]
-asset = "prp_017"
-at = [3.6, 7.2]
-yaw = 0
+asset = "prp_224"
+at = [1.04, 7.6]
+
+[[place]]
+asset = "prp_210"
+at = [5, 0]
+yaw = 270
+paint = { wood = "wood_honey", cloth_alt = "cloth_rose" }
+
+[[place]]
+asset = "prp_214"
+at = [6.8, 0]
+yaw = 270
+paint = { wood = "wood_honey", trim = "paint_blue" }
 
 [[view]]
 name = "room"
@@ -74,16 +100,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [2.3, 4.6]
+at = [6.4, 1.13]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [5.6, 3.4]
+at = [7.5, 3.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "sw"
+at = [4.31, 6.2]
+face = "se"
 label = "at the table"

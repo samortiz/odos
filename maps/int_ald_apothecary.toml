@@ -4,8 +4,9 @@ interior = true
 name = "Master Aelred's"
 size = 8
 seed = 6702
-floor = "floorboards"
-walls = "prp_014"
+floor = "floorboards_walnut"
+walls = "prp_235"
+wall_paint = { wall = "limewash_green", wood = "wood_walnut" }
 start = [4, 6.6]
 
 [[door]]
@@ -21,54 +22,77 @@ to = "int_ald_apothecary_upper"
 asset = "prp_124"
 at = [0.55, 2.2]
 yaw = 90
+paint = { wood = "wood_walnut" }
 
 [[place]]
-asset = "prp_021"
-at = [0.85, 5.6]
+asset = "prp_208"
+at = [2.9, 2.2]
 yaw = 0
+paint = { cloth = "cloth_moss" }
 
-[[place]]                       # the counter, its front to the door
-asset = "prp_154"
-at = [4.6, 3.3]
+[[place]]
+asset = "prp_194"
+at = [2.9, 0.56]
+yaw = 270
+
+[[place]]                       # the counter, its front to the customers
+asset = "prp_233"
+at = [4.8, 4.4]
 yaw = 90
-
-[[place]]
-asset = "prp_025"
-at = [2.4, 5.4]
-
-[[place]]
-asset = "prp_017"
-at = [6.5, 5.6]
-yaw = 90
-
-[[place]]
-asset = "prp_025"
-at = [5.6, 5.6]
-
-[[place]]
-asset = "prp_022"
-at = [3, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [5.2, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_022"
-at = [7.2, 0.3]
-yaw = 90
-
-[[place]]
-asset = "prp_023"
-at = [7.3, 1.5]
+paint = { wood = "wood_walnut", trim = "paint_green" }
 
 [[place]]
 id = "chest"
-asset = "prp_020"
-at = [2.6, 7.4]
+asset = "prp_199"
+at = [5.1, 0.36]
 yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_green" }
+
+[[place]]
+asset = "prp_176"
+at = [2.7, 3.2]
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_187"
+at = [2.7, 2.27]
+paint = { wood = "wood_walnut", trim = "paint_green", cloth = "cloth_moss" }
+
+[[place]]
+asset = "prp_187"
+at = [2.7, 4.13]
+paint = { wood = "wood_walnut", trim = "paint_green", cloth = "cloth_moss" }
+
+[[place]]
+asset = "prp_204"
+at = [7.2, 0.27]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_204"
+at = [0.27, 6.5]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_227"
+at = [7.52, 6.36]
+
+[[place]]
+asset = "prp_218"
+at = [0.34, 7.64]
+
+[[place]]
+asset = "prp_213"
+at = [0, 4.9]
+yaw = 0
+
+[[place]]
+asset = "prp_214"
+at = [4.9, 0]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_green" }
 
 [[view]]
 name = "room"
@@ -76,16 +100,16 @@ at = [4, 4]
 
 [[spot]]
 name = "counter"
-at = [4.6, 2.3]
+at = [4.8, 3.42]
 label = "behind the counter"
 
 [[spot]]
 name = "home"
-at = [3.4, 5.6]
+at = [4.5, 5.5]
 label = "at home"
 
 [[spot]]
 name = "supper"
-at = [5.6, 5.6]
-face = "se"
+at = [2.7, 4.13]
+face = "ne"
 label = "at the table"

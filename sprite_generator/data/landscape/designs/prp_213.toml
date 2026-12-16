@@ -1,0 +1,16 @@
+# Drying Herbs: bundles of herbs and flowers drying from a rail along the wall.
+generator = "furnishing"
+furniture = "hanging"
+outline_depth_m = 0.1
+
+[materials]
+wood = "door_wood"
+rope = "hide_tan"
+green = "herb_green"
+green_alt = "awning_green"
+flower = "fruit_plum"
+
+[options]
+kind = "hanging_herbs"
+
+[params]
