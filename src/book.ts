@@ -8,9 +8,9 @@
 // tabs that have news.
 //
 // Keys open a tab (E: Person's Bag, L: Messages, M: Map; the others have none); the key of the open tab
-// closes the book, another tab's key turns to it, Esc closes it. For the mouse, a strip
-// of icons in the bottom right corner of the screen opens the same tabs, each with its key and a
-// badge when something there needs the player.
+// closes the book, another tab's key turns to it, Esc closes it. For the mouse, a single bag icon
+// in the bottom right corner of the screen opens the book at the Bag (or shuts it), with a badge
+// when something on any tab needs the player; the book's own tabs lead on from there.
 
 import "./book.css";
 import { iconSvg } from "./icons";
@@ -41,16 +41,8 @@ export const BOOK_SUBTABS: Partial<Record<BookTab, { id: string; name: string }[
 /** The letter a tab's key shows ("" for a tab with no key). */
 const keyLetter = (t: (typeof BOOK_TABS)[number]) => (t.keys[0] ?? "").replace("Key", "");
 
-/** The icons in the corner strip: drawn in the item icons' style (icons.ts), 24 x 24. */
-const ICONS: Record<BookTab, string> = {
-  map: `<svg viewBox="0 0 24 24"><path d="M2.5 5.5l6-2.5 7 2.5 6-2.5v15.5l-6 2.5-7-2.5-6 2.5z" fill="#d8c79a"/><path d="M8.5 3v15.5M15.5 5.5V21" stroke="#0005" stroke-width="1" fill="none"/><path d="M4.5 13c2-1 3-3 5.5-2.5s3 2.5 5.5 1.5 3-2 4.5-2" stroke="#5f8a9a" stroke-width="1.3" fill="none"/><path d="M16.5 7.5l2 2M18.5 7.5l-2 2" stroke="#a03a2a" stroke-width="1.4"/></svg>`,
-  almanac: `<svg viewBox="0 0 24 24"><path d="M4 4.5c3-1 6-1 8 .8 2-1.8 5-1.8 8-.8v14.5c-3-1-6-1-8 .8-2-1.8-5-1.8-8-.8z" fill="#7a4a2a"/><path d="M5.5 5.3c2.5-.6 4.8-.4 6.5.9v12.3c-1.7-1.2-4-1.4-6.5-.8zM18.5 5.3c-2.5-.6-4.8-.4-6.5.9v12.3c1.7-1.2 4-1.4 6.5-.8z" fill="#efe3c4"/><path d="M7 8.5c1.5-.3 2.8-.1 3.6.4M7 11c1.5-.3 2.8-.1 3.6.4M13.4 8.9c.8-.5 2.1-.7 3.6-.4M13.4 11.4c.8-.5 2.1-.7 3.6-.4" stroke="#0005" stroke-width="0.9" fill="none"/></svg>`,
-  person: iconSvg("pouch", "#a8743e"),
-  quests: iconSvg("scroll", "#e8dcb4"),
-  party: `<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="3.2" fill="#cdb98e"/><path d="M2.5 20c0-4.5 2.7-7.5 6-7.5s6 3 6 7.5z" fill="#7a5a38"/><circle cx="16" cy="8.5" r="2.8" fill="#b8a478"/><path d="M12.8 20c.3-3.6 1.4-6.4 3.2-6.4 3 0 5.5 2.6 5.5 6.4z" fill="#5a6a48"/></svg>`,
-  cooking: iconSvg("pot", "#cfc6b0"),
-  messages: iconSvg("letter", "#e8dcb4"),
-};
+/** The bag icon in the corner, in the item icons' style (icons.ts). */
+const BAG_ICON = iconSvg("pouch", "#a8743e");
 
 /** What the book needs from the game. */
 export interface BookHost {
@@ -115,11 +107,12 @@ export class Book {
     }
     document.body.append(root);
 
-    // The strip of icons in the corner.
+    // The bag icon in the corner: opens the book at the Bag. Its title lists every tab's key.
     const bar = (this.bar = document.createElement("div"));
     bar.id = "bookbar";
-    bar.innerHTML = BOOK_TABS.map((t) =>
-      `<div class="bicon" data-btab="${t.id}" title="${t.name}${keyLetter(t) ? ` (${keyLetter(t)})` : ""}: ${t.hint}">${ICONS[t.id]}${keyLetter(t) ? `<b>${keyLetter(t)}</b>` : ""}<i></i></div>`).join("");
+    const keys = BOOK_TABS.map((t) => `${t.name}${keyLetter(t) ? ` (${keyLetter(t)})` : ""}`).join(", ");
+    const bag = BOOK_TABS.find((t) => t.id === "person")!;
+    bar.innerHTML = `<div class="bicon" data-btab="person" title="Your bag and the book: ${keys}">${BAG_ICON}<b>${keyLetter(bag)}</b><i></i></div>`;
     document.body.append(bar);
 
     // Nothing in the book's frame takes keyboard focus, so keys stay with the game.
@@ -138,7 +131,8 @@ export class Book {
     });
     bar.addEventListener("click", (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>("[data-btab]");
-      if (el) this.host.choose(el.dataset.btab as BookTab);
+      if (el && this.isOpen) this.host.close();
+      else if (el) this.host.choose(el.dataset.btab as BookTab);
     });
     mapControls(this.mapCanvas, {
       pan: (dx, dy) => this.host.mapPan(dx, dy),
@@ -184,7 +178,7 @@ export class Book {
     const page = (at && this.pages[`${tab}/${at}`]) || this.pages[tab];
     for (const el of new Set(Object.values(this.pages))) el.style.display = el === page ? "" : "none";
     for (const el of this.root.querySelectorAll<HTMLElement>(".btab")) el.classList.toggle("on", el.dataset.btab === tab);
-    for (const el of this.bar.querySelectorAll<HTMLElement>(".bicon")) el.classList.toggle("on", el.dataset.btab === tab);
+    for (const el of this.bar.querySelectorAll<HTMLElement>(".bicon")) el.classList.add("on");
     this.marked = "";
   }
 
@@ -233,6 +227,6 @@ export class Book {
     if (key === this.marked) return;
     this.marked = key;
     for (const el of this.root.querySelectorAll<HTMLElement>(".btab")) el.classList.toggle("new", on.includes(el.dataset.btab as BookTab));
-    for (const el of this.bar.querySelectorAll<HTMLElement>(".bicon")) el.classList.toggle("new", on.includes(el.dataset.btab as BookTab));
+    for (const el of this.bar.querySelectorAll<HTMLElement>(".bicon")) el.classList.toggle("new", on.length > 0);
   }
 }

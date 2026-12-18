@@ -10,6 +10,7 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
 - `scatter.toml`: scatter rules (what grows where); `base = "<rule>"` grows that rule's items then
   its own.
 - `creatures.toml`: creature tiers and placement input for `tools/creatures.py`.
+- `world.toml` also holds the `[[rockfall]]`s (below), in world metres like its roads.
 - `<id>.toml`: one map: size, `default_ground`, `scatter`, `[[area]]`s, roads, rivers, lakes,
   swamps, bridges, docks, fences, `[[place]]`d props and structures, hills, `[[spawn]]`s (any
   character in `src/data/creatures.ts` but the explorer), edges, `[[spot]]`s, and preview `[[view]]`s.
@@ -196,12 +197,42 @@ glows nor is lit at night.
 ## Mountain ranges
 
 Areas with `impassable = true` (and `scatter = "mountains"`). Their scree is open for about
-`RANGE_REACH` (12 m, wandering 2.5 m) in from the open ground; there the compiler lays the range's
-wall (`layRangeWalls`): close-set boulders with juniper, gorse and young pines
-(`RANGE_WALL_ITEMS`). Behind it the range is blocked (`MASSIF` in the blocked field, from
-`rangeDepth`, a metre behind the wall's line). Depth is measured from open ground past the map's
-edges too, so neighbouring maps agree on where the wall stands. A strip along every road through a
-range stays open (`PASS_CLEAR`) and the wall breaks for it: a road through a range is its pass.
-`npm run maps` warns where a body could get behind the wall (`rangeLeak`). The open foot is packed
-with massifs, ridges, mountains and crags (`str_005`, `str_008`–`str_011`); behind the wall
-`mountains_edge` heaps rock in the first 4 m and `mountains_massif` fills the rest.
+`RANGE_REACH` (12 m, wandering 2.5 m, and zigzagging a metre or two at a few metres' scale,
+`rangeLine`) in from the open ground; there the compiler lays the range's wall (`layRangeWalls`,
+the same chain of boulders as a rockfall's, `layChain`; `RANGE_WALL_ITEMS` is boulders only).
+Behind it the range is blocked (`MASSIF` in the blocked field, from `rangeDepth`, a metre behind
+the wall's line). Depth is measured from open ground past the map's edges too (`RANGE_MARGIN`, 18 m):
+the compiler gives each map the impassable outlines of the maps round it that come that near
+(`CompiledMap.ranges`), so a range across an edge is one range, and neighbouring maps agree on
+where the wall stands with no strip of foot opening along their edge. A strip along every road
+through a range stays open (`PASS_CLEAR`) and the wall breaks for it: a road through a range is
+its pass. `npm run maps` warns where a body could get behind the wall (`rangeLeak`). The wall is
+buried as a rockfall's chain is: the open foot grows the area's rule (massifs, ridges, mountains
+and crags, `str_005`, `str_008`–`str_011`) with the `rockfall` overlay on top of it, full at the
+wall and thinning to nothing before the open ground in front (`rangeFootThickness`); behind the
+wall `mountains_edge` heaps outcrops and boulders among the chain's in the first 4 m and
+`mountains_massif` fills the rest.
+
+Mountains the player may walk into are not ranges but open fells: an area with `scatter = "fells"`
+and no `impassable`, so no wall and no blocked ground, only the rock the rule scatters.
+
+## Rockfalls
+
+```toml
+[[rockfall]]              # world.toml, world metres (a map's own [[rockfall]] is in its metres)
+points = [[3, 24], [10, 11], [13, -2], [9, -15]]   # its line, smoothed
+width = 9                 # the blocked core's mean width, metres (default 6)
+```
+
+A heap of fallen rock along a wandering line that nobody finds a way through (`Rockfall`,
+`rockfallDepth` in `src/mapdata.ts`). Each side of its core wanders on its own, from about a third
+of the width to three halves of it, read at world metres so maps agree across edges. The compiler
+rings the core with a chain of boulders (`layRockfallWalls`, the same chain as a range's wall,
+`layChain`, broken only for roads, deep water and buildings) and blocks it behind (`MASSIF`); the
+ground over it is scree, heaped a little higher (relief). The core grows `rockfall_massif`
+(`rockfall_edge` next to open ground), with fells, crags and outcrops among the boulders; round it
+the `rockfall` scatter rule, an overlay (`overlay = true`: it grows on top of the ground's own
+rule), sets down crags, outcrops and boulders at a density that is full at the core's edge and
+thins to nothing about `ROCKFALL_REACH` (18 m, wandering) out (`rockfallThickness`). `npm run maps`
+warns where a body could get into a core past its chain, as for a range (`rangeLeak`), and
+`tools/creatures.py` keeps spawns off it.

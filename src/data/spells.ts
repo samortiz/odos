@@ -80,7 +80,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   lightning_bolt: {
     name: "Lightning Bolt", major: "energy", cost: 15, target: "point", cooldown: 1.5, price: 450, harm: "shock",
-    effect: { kind: "bolt", damage: [12, 18], speed: 34, range: 16, color: "#fff2a0", size: 0.12, knockback: 1, chain: 2 },
+    effect: { kind: "bolt", damage: [12, 18], speed: 34, range: 16, color: "#fff2a0", size: 0.12, knockback: 1, chain: 3 },
     needs: { schools: { energy: 6 } },
     glyph: '<path d="M15 1.5L6 12h5l-3 10.5 10-13h-5.5z"/>',
     tint: "#fff2a0",
@@ -104,7 +104,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   chain_lightning: {
     name: "Chain Lightning", major: "energy", minor: "fire", cost: 28, target: "point", cooldown: 3, price: 900, harm: "shock",
-    effect: { kind: "bolt", damage: [18, 26], speed: 34, range: 16, color: "#fff2a0", size: 0.14, knockback: 1.5, chain: 4 },
+    effect: { kind: "bolt", damage: [18, 26], speed: 34, range: 16, color: "#fff2a0", size: 0.14, knockback: 1.5, chain: 4, steady: true },
     needs: { schools: { energy: 11 } },
     glyph: '<path d="M10 1.5L3 10h4l-2 7 7-9H8zM19 7l-5 6h3l-1.5 9.5L22 13h-3.5z"/>',
     tint: "#fff2a0",

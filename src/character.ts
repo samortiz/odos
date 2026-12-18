@@ -332,6 +332,13 @@ export class Character {
     return s in this.anim.sheet.meta.move_speed_world_units_per_s || s.startsWith("walk") || s.startsWith("run");
   }
 
+  /** While the game is paused (in a conversation): it stops where it stands and only its
+   *  animation plays on; nothing else of it (ailments, cooldowns, mending) goes on. */
+  holdStill(dt: number): void {
+    if (this.moving && !this.mount) this.anim.send("stop");
+    this.anim.update(dt);
+  }
+
   /** Faces a world direction immediately (also sets the attack aim). */
   face(dir: Vec2): void {
     const len = Math.hypot(dir.x, dir.y);

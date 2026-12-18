@@ -21,7 +21,9 @@
 //
 // A rule with edge = true is an edge rule: it covers the banks of the water features that
 // name it (a river's or lake's scatter), within EDGE_REACH of their water, on top of
-// whatever rule covers that ground. Nothing grows on docks or bridges, nor inside the
+// whatever rule covers that ground. A rule with overlay = true grows only where overlayAt
+// names it (round a rockfall), on top of whatever rule covers that ground too, each item's
+// density scaled by how thick the overlay lies there (0 to 1). Nothing grows on docks or bridges, nor inside the
 // footprint of a structure (keepOut, which grows as structures such as mountains are
 // scattered).
 
@@ -44,7 +46,7 @@ export interface ScatterItem {
 
 /** A rule may name a `base` rule: it grows everything the base does, then its own items (a
  *  named place that is the downs or a pine wood with a plant of its own). */
-export type ScatterRules = Record<string, { edge?: boolean; base?: string; items: ScatterItem[] }>;
+export type ScatterRules = Record<string, { edge?: boolean; overlay?: boolean; base?: string; items: ScatterItem[] }>;
 
 /** The rules with every `base` folded in: base items first, then the rule's own. */
 export function resolveRules(rules: ScatterRules): { rules: ScatterRules; errors: string[] } {
@@ -59,7 +61,7 @@ export function resolveRules(rules: ScatterRules): { rules: ScatterRules; errors
       return (out[name] = { ...r, base: undefined });
     }
     const base = resolve(r.base, [...seen, name]);
-    return (out[name] = { edge: r.edge ?? base.edge, items: [...base.items, ...r.items] });
+    return (out[name] = { edge: r.edge ?? base.edge, overlay: r.overlay ?? base.overlay, items: [...base.items, ...r.items] });
   };
   for (const name of Object.keys(rules)) resolve(name, [name]);
   return { rules: out, errors };
@@ -99,6 +101,7 @@ export function scatter(
   placed: Placed[],
   edgeRuleAt: (x: number, y: number) => string | null = () => null,
   keepOut: WorldBox[] = [],
+  overlayAt: (x: number, y: number) => { rule: string; k: number } | null = () => null,
 ): Placed[] {
   const out: Placed[] = [];
   const [ox, oy] = origin;
@@ -164,7 +167,7 @@ export function scatter(
   const nearDeck = (x: number, y: number, r: number) =>
     map.onDeck(x, y) || map.onDeck(x + r, y) || map.onDeck(x - r, y) || map.onDeck(x, y + r) || map.onDeck(x, y - r);
   for (const [name, rule] of Object.entries(rules)) {
-    const at = rule.edge ? edgeRuleAt : ruleAt;
+    const at = rule.overlay ? (x: number, y: number) => overlayAt(x, y)?.rule ?? null : rule.edge ? edgeRuleAt : ruleAt;
     for (const item of rule.items) {
       const key = itemKey(`${name}/${item.asset}`);
       const asset = landscape.assets[item.asset];
@@ -189,6 +192,7 @@ export function scatter(
           const variant = base[Math.floor(hash2(cx, cy, key + 3) * base.length)];
           let p = chance;
           if (item.patch) p *= 2.2 * valueNoise((x + ox) / item.patch, (y + oy) / item.patch, key + 4) ** 2;
+          if (rule.overlay) p *= overlayAt(x, y)?.k ?? 0;
           if (pick >= p || at(x, y) !== name) continue;
           const water = map.waterAt(x, y);
           if (item.water) {

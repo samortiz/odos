@@ -42,6 +42,7 @@
 #menu .note { color: #a89a7c; }
 #menu p { color: #d8cdb2; }
 #menu p.small { font-size: 12px; color: #a89a7c; }
+#menu h2 .version { float: right; font-size: 12px; font-weight: normal; color: #a89a7c; }
 /* The help page: wider, the controls in two columns so it seldom needs to scroll. */
 #menu .box.wide { width: min(980px, calc(100vw - 32px)); }
 #menu .keys { columns: 2; column-gap: 24px; font-size: 13px; line-height: 1.3; }

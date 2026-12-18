@@ -68,6 +68,48 @@
 # so tall sprites do not hide the view. Woods mix several species (most 3-5 m) so they
 # read as woods rather than rows of one tree. Border forests can be tall.
 
+# A rockfall ([[rockfall]], docs/maps.md): a heap of fallen rock nobody finds a way through.
+# The compiler blocks its core and rings it with a chain of boulders; these rules bury that
+# chain in rock, the big pieces first. rockfall_massif fills the core, rockfall_edge the core
+# next to open ground, and the rockfall overlay grows on top of the ground's own rule round
+# it, thickest at the core and thinning to nothing about 18 m out (ROCKFALL_REACH), so it
+# reads as a heap of rock, not a line. The overlay heaps a mountain range's open foot towards
+# its wall the same way (rangeFootThickness). They come first here so their rock is placed before
+# anything else grows round it. The big pieces keep only a little way from other solids
+# (spacing), so they can stand among the chain's boulders.
+[rules.rockfall_massif]
+items = [
+  { asset = "str_010", per_100m2 = 3, spacing = 1.6 },
+  { asset = "str_005", per_100m2 = 1, spacing = 2 },
+  { asset = "str_008", per_100m2 = 2.5, spacing = 1.4 },
+  { asset = "str_007", per_100m2 = 18, spacing = 1.0 },
+  { asset = "prp_003", per_100m2 = 55, spacing = 0.85 },
+  { asset = "prp_076", per_100m2 = 0.6, spacing = 1.2 },
+  { asset = "prp_002", per_100m2 = 35 },
+]
+
+[rules.rockfall_edge]
+items = [
+  { asset = "str_010", per_100m2 = 1.5, spacing = 1.6 },
+  { asset = "str_008", per_100m2 = 2, spacing = 1.4 },
+  { asset = "str_007", per_100m2 = 18, spacing = 1.0 },
+  { asset = "prp_003", per_100m2 = 55, spacing = 0.85 },
+  { asset = "prp_076", per_100m2 = 0.6, spacing = 1.2 },
+  { asset = "prp_002", per_100m2 = 35 },
+]
+
+[rules.rockfall]
+overlay = true
+items = [
+  { asset = "str_010", per_100m2 = 1.2, spacing = 2.2 },
+  { asset = "str_008", per_100m2 = 1.6, spacing = 2 },
+  { asset = "str_007", per_100m2 = 16, spacing = 1.3 },
+  { asset = "prp_003", per_100m2 = 55, spacing = 0.85 },
+  { asset = "prp_076", per_100m2 = 0.8, spacing = 1.2 },
+  { asset = "prp_073", per_100m2 = 0.4, spacing = 1.4 },
+  { asset = "prp_002", per_100m2 = 40 },
+]
+
 [rules.meadow]
 items = [
   { asset = "prp_115", per_100m2 = 0.006, spacing = 12 },   # now and then an old trunk out in the open
@@ -598,20 +640,19 @@ items = [
   { asset = "prp_138", per_100m2 = 0.4, patch = 6 },             # roseroot, on the open scree at a range's foot
 ]
 
-# The blocked ground just behind a range's wall (the wall itself is laid by the compiler):
-# outcrops, crags and fells close behind it, and boulders and juniper heaped between them,
-# so the wall reads as the front of a jumble of rock rather than a line on bare scree.
+# The blocked ground just behind a range's wall (the wall itself, a chain of boulders, is
+# laid by the compiler): as a rockfall's edge, outcrops, crags and fells standing among the
+# chain's boulders and boulders heaped between them, so the wall reads as the front of a
+# jumble of rock rather than a line; the rockfall overlay heaps more on the open foot in front.
 [rules.mountains_edge]
 items = [
-  { asset = "str_010", per_100m2 = 2.5, spacing = 3.5 },
-  { asset = "str_008", per_100m2 = 2.5, spacing = 3.5 },
-  { asset = "str_007", per_100m2 = 10, spacing = 1.8 },
-  { asset = "prp_003", per_100m2 = 40, spacing = 1.0 },
-  { asset = "prp_076", per_100m2 = 6, spacing = 1.3 },
-  { asset = "prp_055", per_100m2 = 1.5, spacing = 1.5 },
-  { asset = "prp_002", per_100m2 = 20 },
+  { asset = "str_010", per_100m2 = 2, spacing = 1.6 },
+  { asset = "str_008", per_100m2 = 2.5, spacing = 1.4 },
+  { asset = "str_007", per_100m2 = 18, spacing = 1.0 },
+  { asset = "prp_003", per_100m2 = 55, spacing = 0.85 },
+  { asset = "prp_076", per_100m2 = 1, spacing = 1.2 },
+  { asset = "prp_002", per_100m2 = 35 },
 ]
-
 # The rest of a range's blocked ground, out of reach behind the wall: packed with peaks of
 # every size, smaller ones filling between the great ones, and boulders between those, so
 # no bare scree shows behind the wall.
@@ -626,6 +667,28 @@ items = [
   { asset = "prp_003", per_100m2 = 30, spacing = 1.0 },
   { asset = "prp_076", per_100m2 = 3, spacing = 1.3 },
   { asset = "prp_002", per_100m2 = 20 },
+]
+
+# Open fells (the Greyfells): walkable mountain ground, no wall. Peaks of every size with
+# scree between, and boulders, outcrops and juniper heaped in patches, thick enough in places
+# that there is no way through, so the way across winds between the heaps.
+[rules.fells]
+items = [
+  { asset = "str_011", per_100m2 = 0.6, spacing = 9 },
+  { asset = "str_009", per_100m2 = 0.5, spacing = 8 },
+  { asset = "str_005", per_100m2 = 1.3, spacing = 6 },
+  { asset = "str_010", per_100m2 = 1.2, spacing = 4, patch = 18 },
+  { asset = "str_008", per_100m2 = 3, spacing = 2.5, patch = 14 },
+  { asset = "str_007", per_100m2 = 10, spacing = 1.8, patch = 12 },
+  { asset = "prp_003", per_100m2 = 50, spacing = 0.95, patch = 9 },
+  { asset = "prp_076", per_100m2 = 1, spacing = 1.4, patch = 9 },
+  { asset = "prp_073", per_100m2 = 0.4, spacing = 1.6, patch = 9 },
+  { asset = "prp_055", per_100m2 = 0.3, spacing = 2 },
+  { asset = "prp_030", per_100m2 = 0.25, spacing = 2.5 },
+  { asset = "prp_002", per_100m2 = 22 },
+  { asset = "prp_085", per_100m2 = 1.5, patch = 6 },
+  { asset = "prp_138", per_100m2 = 0.4, patch = 6 },             # roseroot, on the open scree
+  { asset = "prp_164", per_100m2 = 0.015, spacing = 12 },   # a rock den among the boulders (src/defs.ts, DENS)
 ]
 
 [rules.rocky_foot]

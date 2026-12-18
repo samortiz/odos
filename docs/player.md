@@ -11,8 +11,8 @@ Potions, Foraged, Fish, Provisions, Meat. Each level of tabs has its own colour 
 of `book.css`): gold for the book's, copper for the second row (sub-tabs and the Almanac page's own),
 green for the bag's item tabs. Keys open a tab (E Person at the Bag, L Messages, M Map; the
 others are opened by mouse); the open tab's key or Esc closes it. Opening it ends a conversation, trade window or work under
-way. Seven corner icons (bottom right) open the same tabs, each with a badge (•, also on the tab)
-when something needs you: a quest moved on, a companion's wages owed. The Almanac is never
+way. A single bag icon in the bottom right corner opens the book at the Bag (or shuts it), with a
+badge (•) when something on any tab needs you, as the tab itself is marked: a quest moved on, a companion's wages owed. The Almanac is never
 marked: there is nearly always something new in it.
 
 - **Messages** (`src/messages.ts`): every line that has floated up over the player (`Game.note`), the latest
@@ -127,7 +127,10 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   item renames its id. Only made families keep a pattern: `prime_<id>` (Big fish, Fine pelts,
   Prime meat), `scroll_<spell>`, `recipe_<dish>` / `recipe_potion_<base>`, and brewed potions
   `potion_<base>_<variant>` (weak, regular, strong, long). A forage item's id is its own, apart from the plant's.
-- **Loot**: monsters drop coins and items straight into purse and bag (`loot` in `src/data/creatures.ts`).
+- **Loot**: a kill's coins and items (`loot` in `src/data/creatures.ts`) are rolled when it dies but stay on the
+  body (`Game.loot`, a gold twinkle over it) until the player left-clicks it and kneels a moment to search it
+  (the `loot` work in `trades.ts`, before pulling arrows or butchering). What the bag has no room for stays on the body.
+  The body lies as long as a carcass (`CARCASS_KEEP`); if it fades, or its map is left, the loot is lost with it.
 - **Chests** (any chest placed with an `id`): click to walk up and open (lid lifts, `open` state);
   the book opens at Person's Bag with the chest beside it until closed. Click or drag to move items.
   A chest has `CHEST_SIZE` (81) squares, nine by nine. Contents persist per map and id (`odos.chests`); first contents from `CHEST_CONTENTS` (`src/data/chests.ts`).
@@ -206,7 +209,7 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   (`Hero.ownMe`, the part that grows and is saved).
 - **Edge** (`edge` on a weapon): `bane` (× harm to a family, or `slays`: Spider-Bane kills a
   spider at any blow that lands), `harm` (fire, frost, shock or poison points a blow; shock may
-  `chain` to more foes), `burst` (a share of the blow to all round the one struck), `hits` (cuts
+  `chain` to more foes, each leap a falling share of the blow, `CHAIN_FALLOFF`), `burst` (a share of the blow to all round the one struck), `hits` (cuts
   through that many; 9 strikes all in the sweep), `reach`, `knock`, `brittle` (a chance to
   shatter for good at each blow: the Glass Dagger). Applied in `Game.hit` and `Game.edgeStrikes`;
   also on a bow's arrows. A weapon's `inflicts` give ailments as before.

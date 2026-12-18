@@ -229,6 +229,10 @@ at = [152, 62]
 name = "lane_exit"              # the lane leaving for Millbrook through the sw edge
 at = [96, 150]
 
+[[view]]                        # where the rockfall from Glasswater comes down to Grey Lake
+name = "rockfall_shore"
+at = [9, 9]
+
 # Small woods breaking up the open ground.
 
 [[area]]                        # pines at the foot of the mountains
@@ -260,7 +264,7 @@ spread = 3
 [[spawn]]                       # along the Ash River and the lake shore
 kind = "river_otter"
 count = 2
-at = [151.2, 139.5]
+at = [149.4, 135.7]
 spread = 3
 
 [[spawn]]                       # west meadow, between Grey Lake and Millbrook Lake
@@ -381,16 +385,16 @@ spread = 10
 
 [[spawn]]                       # a heron fishing the lake shallows
 kind = "heron"
-at = [10.8, 9.2]
+at = [12.3, 67.7]
 spread = 1
 
 [[spawn]]
 kind = "heron"
-at = [51.8, 98.4]
+at = [53.9, 97.3]
 spread = 1
 
-[[spawn]]                       # beavers on the Ash River, where it runs into the lake
+[[spawn]]                       # beavers on the shore of Grey Lake, north of the cottage's jetty
 kind = "beaver"
 count = 2
-at = [14.5, 71.7]
-spread = 4
+at = [19, 38]
+spread = 3

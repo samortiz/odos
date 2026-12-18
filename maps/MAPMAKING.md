@@ -90,8 +90,41 @@ see, never bare blocked scree; roads through a range are its passes; the foot of
 walkable ground just outside it, an area with `scatter = "rocky_foot"`; the `mountains` rule grows
 roseroot on the open scree, and nothing to forage goes behind the wall (`mountains_edge`,
 `mountains_massif`), which can't be reached. A range narrower than about 25 m is open scree all
-through, with no wall: make it wider, or wall it with placed boulders, if it must block. A range is
-drawn in every map it covers, so its outline must agree across shared edges.
+through, with no wall: make it wider, or use a rockfall, if it must block. A range is drawn in
+every map it covers, so its outline must agree across shared edges (the compiler reads the
+neighbours' outlines too, so a range running across an edge is walled as one range, with its wall
+heaped like a rockfall's).
+
+**Open fells.** Mountains the player may walk into are an area with `scatter = "fells"` and no
+`impassable`: peaks with scree between and boulders heaped in patches, thick enough in places
+that the way across winds between them. No wall stands in them. The Greyfells are open fells,
+from the coast north of the Grey River round the north of Grey Lake and up to the Pass and
+Glasswater (`wealds`, `grey_lake`, `greyfells`, `greyfells_east`, the south of `greyspine`, and
+the corner of `rushmere_fen_west` south of the Pass); the Greyspine north of Glasswater and the
+Pass (`greyspine`'s north, `greyspine_north`, `rushmere_fen_west`), the Crowns and Cold Tarn's arms
+are walled ranges.
+
+**Lines of rock.** Where rock must stop the player along a line (in the mountains above all), use
+a rockfall (`[[rockfall]]` in `world.toml`, format in `docs/maps.md`), never a thin range or a row of
+placed boulders: a thick heap of big and small rock, thinning out slowly on both sides, so it
+reads as a pile nobody can find a way through, not a line. Let its line wander, give it a width
+of 7 to 9 m, start and end it well inside deep water or a walled range so nothing slips round
+its ends, and cross map edges squarely, away from corners where three maps meet. Look at it in
+the overview and a close-up `[[view]]`. A range's open foot against a river is a way along the
+bank, so where a range meets a river and must stop walkers, close the bank with a rockfall from
+the water into the range's core. The three there are:
+
+- **Grey Lake to Glasswater**: from Grey Lake's north-east corner (right at the shore, in
+  `vale_01`) up through the Greyfells to Glasswater's south-east shore. With Grey Lake, the Grey
+  River, Glasswater and the Alder River above it, it parts the Greyfells in two: walkers between
+  Ashford Vale and Aldermouth go up the Pass, take the path north and cross the Alder by its
+  timber bridge. Keep every other way across closed (the Alder and Grey River unfordable and
+  unbridged there).
+- **The dragon's valley**: from the Alder (starting on its west bank) round the south of the
+  block behind the dragon's gate and along the valley's south side to the clearing at the top of
+  the Pass, so the valley is reached only from the clearing.
+- **The valley's west end**: from the Alder's westward bend into the core of the range north of
+  the valley, so the range's foot along the river is no way round the clearing to the bridge.
 
 **Hills** (`[[hill]]`) raise the ground; Hillcrest sits on them.
 
@@ -247,6 +280,10 @@ people will be sent to. The labels are how players find places.
 - Put a label at the middle of its area across all the maps it covers.
 - Put a river's label on a straight stretch, with `angle` in screen degrees along it. A
   river's screen direction is `(dx - dy, (dx + dy) / 2)` for a world step (dx, dy).
+- Label a long river more than once: on each stretch between lakes, and twice on a stretch
+  long enough to need it (the Wend above Ashford).
+- Label a range parted in two once on each part: the Greyfells west of the rockfall from Grey
+  Lake to Glasswater, and again on the block south and south-east of Glasswater.
 - Labels must not overlap. Check with a screenshot of the map view.
 - Don't label small things (a bridge, a cave, a clearing): give directions to them from labels
   instead.
@@ -581,8 +618,8 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 - **The clearing at the top of the Pass** (`greyspine`, about [133, 22]): dirt and gravel in the
   middle of the Greyspine, where three ways meet: the Pass up from the south-east, the path north
   over the Alder River to the North Road and Aldermouth, and the dragon path west down a valley
-  the range closes round, ending at the dragon's gate (`dragon_gate`, the only way in: a block of
-  the range seals the valley's west end behind it). Three dead-end cave mouths (`str_006`, places
+  the range (north), the Alder and two rockfalls (west and south) close round, ending at the dragon's gate (`dragon_gate`,
+  the only way in: a block of the range seals the valley's west end behind it). Three dead-end cave mouths (`str_006`, places
   `ambush_cave_1..3`) stand round its far side, and a spot `clearing_middle` marks its middle: the
   goblin ambush uses them: `[[ambush]] pass_clearing` posts a goblin sentry in the middle; once he
   sees you (or is struck), three goblins, two swordsmen, an archer, a hobgoblin and two trolls come

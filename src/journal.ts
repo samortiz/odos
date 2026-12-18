@@ -403,6 +403,10 @@ export class Journal {
   /** The player's answer, before it is acted on: who gives what, and who taught what. */
   chose(talk: Talk, shownIndex: number): void {
     const shown = talk.options[shownIndex];
+    if (shown?.about) {
+      this.line("you", shown.text);
+      return;
+    }
     const node = talk.def.talk.nodes[talk.node];
     const opt: Option | undefined = shown && node.options?.[shown.index];
     if (!shown || !opt || shown.off) return;

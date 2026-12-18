@@ -68,10 +68,11 @@ export type SpellEffect =
    *  within that many metres of where it lands (at half damage, but the one it struck);
    *  `hold` keeps the one struck to the spot for that many seconds; `inflicts` may leave an
    *  ailment. `count` bolts fan out `spread` degrees apart; `chain`: lightning leaps on to so
-   *  many more foes near the one struck; `pierce`: it flies on through everyone in its path. */
+   *  many more foes near the one struck, each leap weaker (CHAIN_FALLOFF) unless `steady`, when
+   *  every leap strikes as hard as the bolt; `pierce`: it flies on through everyone in its path. */
   | {
     kind: "bolt"; damage: [number, number]; speed: number; range: number; color: string; size: number; knockback: number;
-    burst?: number; hold?: number; inflicts?: Inflict; count?: number; spread?: number; chain?: number; pierce?: boolean;
+    burst?: number; hold?: number; inflicts?: Inflict; count?: number; spread?: number; chain?: number; steady?: boolean; pierce?: boolean;
   }
   /** Holds a creature to the spot for `seconds`, with a little damage. */
   | { kind: "bind"; damage: [number, number]; seconds: number; range: number }

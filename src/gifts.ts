@@ -312,8 +312,10 @@ export class GiftWindow {
     const rows = !held.length ? `<p class="empty">Your bag is empty.</p>`
       : liked.length ? `<div class="sub">What ${esc(t.name)} is known to like</div>${liked.map(row).join("")}${rest.length ? `<div class="sub">The rest</div>${rest.map(row).join("")}` : ""}`
       : rest.map(row).join("");
-    const hint = taste.hint && (t.memory.opinion >= HINT_AT || t.host.people.journal.tastes[t.id]?.hint)
-      ? `<p class="greet">${esc(t.name)} has let slip: ${esc(taste.hint)}</p>`
+    const from = t.memory.opinion >= HINT_AT ? t.id : t.host.people.journal.tastes[t.id]?.hint;
+    const teller = from && from !== t.id ? t.host.people.journal.people[from]?.name : undefined;
+    const hint = taste.hint && from
+      ? `<p class="greet">${esc(teller ? `${teller} says ${t.name} would like` : `${t.name} has let slip`)}: ${esc(taste.hint)}</p>`
       : `<p class="greet dim">${esc(t.name)} hasn't said what they like. Get on better terms, or try something.</p>`;
     return `
       <header>

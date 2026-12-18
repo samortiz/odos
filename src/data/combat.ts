@@ -12,6 +12,11 @@ export const DAMAGE_KINDS: Record<DamageKind, { name: string; what: string }> = 
   magic: { name: "Magic", what: "spellcraft" },
 };
 
+/** Lightning that leaps (a Stormbow's arrow, a storm blade, Lightning Bolt): the share of the
+ *  first strike's harm that each leap in turn does, the first leap first. Leaps past the end of
+ *  the list do its last share. A `steady` bolt (Chain Lightning) leaps at full strength. */
+export const CHAIN_FALLOFF = [0.75, 0.5, 0.25];
+
 /** The chance that an arrow loosed by someone hired is lost or broken: the rest they gather up again. */
 export const ARROW_SPENT = 0.35;
 

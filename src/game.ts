@@ -7,7 +7,7 @@ import { type DepthLayer, mergeLayers, pixelsOf } from "./layers";
 import { Animator } from "./animator";
 import { CORPSE_SECS, Character, STALK, type Surroundings } from "./character";
 import { type Ailment, type AttackDef, type DamageKind, FREEZE_CHANCE, type Inflict, REST_AFTER, type Kin, RIDER_SHEET, type SheetKey, ofKin } from "./defs";
-import { AILMENTS, ARROW_SPENT } from "./data/combat";
+import { AILMENTS, ARROW_SPENT, CHAIN_FALLOFF } from "./data/combat";
 import { BUILDINGS } from "./data/company";
 import { DEFS, SHEETS } from "./data/creatures";
 import { WEAPONS } from "./data/weapons";
@@ -30,6 +30,7 @@ import { Panel } from "./panel";
 import { draughtText } from "./itemtext";
 import { GiveWindow, makeCompany } from "./debug";
 import { CONTROLS, Menu, type SlotInfo } from "./menu";
+import { version } from "../package.json";
 import {
   BLOCK_STOPS, BLOCK_STOPS_HEAVY, CRIT_HARM, CAPE_LAYER, coinText, levelNeed, splitCoins, Chests, HOTBAR_SIZE, SKILLS, type SkillId, type Pile, type Look, MEAL_SECS, Hero, type HeroData, ITEMS, type Note, SAVE_VERSION, type Stack, RIDE_SPEED, pickFish, sortOf, weaponPractice,
 } from "./rpg";
@@ -59,7 +60,7 @@ import { Live } from "./company/live";
 import { Routes } from "./company/routes";
 import { Staff } from "./company/staff";
 import { lostTo, worldPoint } from "./questmarks";
-import { PEOPLE, folk, personOf } from "./people";
+import { PEOPLE, folk, kith, personOf } from "./people";
 import { backToInn, holder, tendVisitors } from "./visitors";
 import { type StrangerWish, makeStranger, strangersFrom } from "./strangers";
 import { MAX_PARTY, Party, pickProvision } from "./party";
@@ -143,8 +144,8 @@ const SPELL_REACH = 10;
 /** How close the player comes to someone to talk, metres between their edges (far enough to
  *  talk across a shop's counter), and how far apart they may drift before the conversation is
  *  broken off. */
-const TALK_REACH = 1.6;
-const TALK_LEAVE = 4;
+const TALK_REACH = 2.4;
+const TALK_LEAVE = 5;
 /** Opinion lost by someone the player hits, by those who see it (within WITNESS metres), and
  *  by everyone on the map when someone is killed. */
 const HIT_OPINION = -25;
@@ -399,8 +400,9 @@ interface Bolt extends Flight {
   burst?: number;
   /** What it may leave in the wound. */
   inflicts?: Inflict;
-  /** Lightning: leaps on to so many more foes near the one struck. */
+  /** Lightning: leaps on to so many more foes near the one struck; `steady`, at full strength. */
   chain?: number;
+  steady?: boolean;
   /** Flies on through everyone in its path (each struck once). */
   pierce?: boolean;
   struck?: Set<Character>;
@@ -553,6 +555,10 @@ export class Game implements Surroundings {
   private noArrowsSaid = 9;
   /** Bodies whose `remains` have been taken. */
   picked = new WeakSet<Character>();
+  /** What a creature the player's side killed carries (rolled at the kill): it stays on the
+   *  body until the player clicks it to take it (trades.ts, the "loot" work), and is lost if
+   *  the body fades or its map is left first. */
+  loot = new Map<Character, { coins: number; items: string[] }>();
   /** The horse under the player (its NPC, off the map while ridden), and one walked toward
    *  to mount. The rider sheet (the explorer seated) loads with the game. */
   ridden: Npc | null = null;
@@ -2402,7 +2408,7 @@ export class Game implements Surroundings {
     // Thorns: whoever strikes a wearer in reach takes harm back.
     const thorns = defKit?.charm.thorns;
     if (thorns && !a.magic && !att.attack.shot && att !== c && this.dist(att, c) < att.radius + c.radius + 3) this.scathe(att, thorns, c, "#c8e070");
-    if (edge) this.edgeStrikes(att, attKit!, c, edge, dmg);
+    if (edge) this.edgeStrikes(att, attKit!, c, edge, dmg, raw);
     // A wisp blinks out of sight when struck (defs.ts, blinks).
     if (c.def.blinks && c.alive) {
       c.blink = c.def.blinks;
@@ -2468,18 +2474,17 @@ export class Game implements Surroundings {
     }
   }
 
-  /** What a weapon's magic does after a blow has landed on `c` for `dmg`: lightning leaps on,
+  /** What a weapon's magic does after a blow has landed on `c` for `dmg` (`raw` before shield
+   *  and armour): lightning leaps on,
    *  a burst hurts those about, and a brittle blade may shatter. */
-  private edgeStrikes(att: Character, kit: Hero, c: Character, edge: WeaponEdge, dmg: number): void {
+  private edgeStrikes(att: Character, kit: Hero, c: Character, edge: WeaponEdge, dmg: number, raw: number): void {
     const near = (r: number) => this.characters
       .filter((o) => o !== c && this.canHit(att, o, true) && Math.hypot(o.pos.x - c.pos.x, o.pos.y - c.pos.y) <= r + o.radius)
       .sort((x, y) => Math.hypot(x.pos.x - c.pos.x, x.pos.y - c.pos.y) - Math.hypot(y.pos.x - c.pos.x, y.pos.y - c.pos.y));
     if (edge.harm?.chain) {
-      const tint = edge.harm.kind === "shock" ? "#fff2a0" : "#ffffff";
-      for (const o of near(CHAIN_REACH).slice(0, edge.harm.chain)) {
-        this.zap(c.pos, o.pos, tint);
-        this.scathe(o, Math.max(1, Math.round(edge.harm.damage * this.resistOf(o, edge.harm.kind))), att, tint);
-      }
+      const kind = edge.harm.kind;
+      const tint = kind === "shock" ? "#fff2a0" : "#ffffff";
+      this.leaps(att, c, edge.harm.chain, raw, tint, false, (o, n) => this.scathe(o, Math.max(1, Math.round(n * this.resistOf(o, kind))), att, tint));
     }
     if (edge.burst) {
       const b = edge.burst;
@@ -2780,6 +2785,27 @@ export class Game implements Surroundings {
       return;
     }
 
+    // Talking, or trading or giving at a shop or gift window, pauses the game too: only the
+    // player's keys are read (to answer, or to move off and end it), and the two who talk
+    // keep their animations. The frame that ends it does nothing more; play goes on the next.
+    if (this.paused()) {
+      this.updatePlayer(dt);
+      if (this.paused()) {
+        // The one talking turns to the player and gestures as they speak (their brain is
+        // only listening); everyone else stands frozen.
+        const them = this.talking?.npc;
+        if (them) them.brain.update(dt, this.player, this.world);
+        this.player.holdStill(dt);
+        if (them && !this.seated(them.c)) them.c.holdStill(dt);
+        else if (them) them.c.anim.update(dt);
+        this.dialogue.update(this.canvas);
+        this.shopWindow.update(this.canvas);
+        this.giftWindow.update(this.canvas);
+      }
+      this.input.endFrame();
+      return;
+    }
+
     this.people.clock += (24 * dt) / DAY_SECONDS;
     if ((this.clockSaveTimer -= dt) <= 0) {
       this.clockSaveTimer = CLOCK_SAVE_EVERY;
@@ -2922,6 +2948,11 @@ export class Game implements Surroundings {
     this.giftWindow.update(this.canvas);
 
     this.input.endFrame();
+  }
+
+  /** In a conversation, or with a shop or gift window open: the world waits. */
+  private paused(): boolean {
+    return !!this.talking || this.shopWindow.open || this.giftWindow.open;
   }
 
   private handleGlobalKeys(): void {
@@ -3412,6 +3443,7 @@ export class Game implements Surroundings {
         return stop ? doingAt(stop) : null;
       },
       lost: (q) => !!lostTo(q, this.people),
+      kith: (id) => kith(id).map((k) => ({ id: k, def: PEOPLE[k] })),
     }, from);
     this.talking = { npc, talk, from, held: !!from };
     if (from) this.mouseHeld = this.input.mouseDown[0];
@@ -3941,6 +3973,7 @@ export class Game implements Surroundings {
     this.drawMagic(cam);
     this.drawAim(cam);
     this.drawDeskName(cam);
+    this.drawLoot(cam);
     this.drawFloaters(cam);
     this.drawHud();
     this.drawFade();
@@ -4516,6 +4549,33 @@ export class Game implements Surroundings {
     this.ctx.font = `bold ${11 * this.dpr}px monospace`;
     this.ctx.textAlign = "center";
     this.outlinedText("Your desk", at.x, at.y - DESK_TALL * this.scale, "#f3ead0");
+  }
+
+  /** A twinkle over each body that still carries loot (Game.loot): click it to take it. */
+  private drawLoot(cam: Vec2): void {
+    if (!this.loot.size) return;
+    const ctx = this.ctx;
+    const s = this.scale;
+    for (const c of this.loot.keys()) {
+      if (c.alive || c.opacity < 0.5) continue;
+      const p = this.toCanvas(c.pos.x, c.pos.y, cam);
+      const k = 0.55 + 0.45 * Math.sin(this.time * 4 + c.pos.x);
+      const r = (2.5 + 1.5 * k) * s;
+      const y = p.y - (c.def.pickBox[1] * 0.35 + 4) * s;
+      ctx.fillStyle = `rgba(255, 226, 140, ${0.5 + 0.5 * k})`;
+      ctx.beginPath();
+      ctx.moveTo(p.x, y - r * 1.6);
+      ctx.lineTo(p.x + r * 0.45, y);
+      ctx.lineTo(p.x, y + r * 1.6);
+      ctx.lineTo(p.x - r * 0.45, y);
+      ctx.closePath();
+      ctx.moveTo(p.x - r * 1.6, y);
+      ctx.lineTo(p.x, y + r * 0.45);
+      ctx.lineTo(p.x + r * 1.6, y);
+      ctx.lineTo(p.x, y - r * 0.45);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
 
   private drawMarker(cam: Vec2): void {
@@ -5237,7 +5297,7 @@ export class Game implements Surroundings {
       pos: { x: from.pos.x + dir.x * 0.4, y: from.pos.y + dir.y * 0.4 }, dir: { ...dir }, speed: e.speed, left: e.range, from, kind,
       damage: [Math.max(1, Math.round(e.damage[0] * power)), Math.max(1, Math.round(e.damage[1] * power))],
       knockback: e.knockback, color: e.color, size: e.size, burst: e.burst, hold: e.hold,
-      inflicts: e.inflicts, chain: e.chain, pierce: e.pierce, struck: e.pierce ? new Set() : undefined, ...this.flightAt(from, mark),
+      inflicts: e.inflicts, chain: e.chain, steady: e.steady, pierce: e.pierce, struck: e.pierce ? new Set() : undefined, ...this.flightAt(from, mark),
     });
   }
 
@@ -5551,19 +5611,28 @@ export class Game implements Surroundings {
     }
   }
 
-  /** Where a bolt ends: a flash, and for a bursting one, harm all round (but to `struck`,
-   *  already hit). */
-  /** Lightning leaps from the one a bolt struck to the nearest others, each once, at three
-   *  quarters of the harm. */
+  /** Lightning leaps from the one a bolt struck on from body to body, each once, the harm
+   *  falling off with each leap (CHAIN_FALLOFF), or for a steady bolt not at all. */
   private chainFrom(b: Bolt, first: Character): void {
+    const mid = (b.damage[0] + b.damage[1]) / 2;
+    this.leaps(b.from, first, b.chain!, mid, b.color, b.steady, (o, n) => {
+      const share = n / mid;
+      const dmg: [number, number] = [Math.max(1, Math.round(b.damage[0] * share)), Math.max(1, Math.round(b.damage[1] * share))];
+      this.hit(b.from, o, { damage: dmg, knockback: 0.5, magic: true, kind: b.kind });
+    });
+  }
+
+  /** Lightning from `att`'s strike on `first` (for `harm`) leaping on `count` times, each time
+   *  to the nearest foe within CHAIN_REACH of the last one struck that it has not yet struck;
+   *  `strike` lands each leap with its share of the harm (CHAIN_FALLOFF), or all of it if `steady`. */
+  private leaps(att: Character, first: Character, count: number, harm: number, color: string, steady: boolean | undefined, strike: (o: Character, harm: number) => void): void {
     const hit = new Set<Character>([first]);
     let from = first;
-    const dmg: [number, number] = [Math.max(1, Math.round(b.damage[0] * 0.75)), Math.max(1, Math.round(b.damage[1] * 0.75))];
-    for (let i = 0; i < b.chain!; i++) {
+    for (let i = 0; i < count; i++) {
       let next: Character | null = null;
       let best = CHAIN_REACH;
       for (const c of this.characters) {
-        if (hit.has(c) || !this.canHit(b.from, c, true)) continue;
+        if (hit.has(c) || !this.canHit(att, c, true)) continue;
         const d = this.dist(c, from) - c.radius;
         if (d < best) {
           best = d;
@@ -5571,13 +5640,15 @@ export class Game implements Surroundings {
         }
       }
       if (!next) return;
-      this.zap(from.pos, next.pos, b.color);
-      this.hit(b.from, next, { damage: dmg, knockback: 0.5, magic: true, kind: b.kind });
+      this.zap(from.pos, next.pos, color);
+      strike(next, steady ? harm : harm * CHAIN_FALLOFF[Math.min(i, CHAIN_FALLOFF.length - 1)]);
       hit.add(next);
       from = next;
     }
   }
 
+  /** Where a bolt ends: a flash, and for a bursting one, harm all round (but to `struck`,
+   *  already hit). */
   private boltLands(b: Bolt, struck: Character | null): void {
     this.bursts.push({ pos: { ...b.pos }, radius: b.burst ?? b.size * 3, height: b.height, color: b.color, t: 0, life: b.burst ? 0.5 : 0.25 });
     this.living.burnWebs(b.pos, b.burst ?? 0.5, b.kind);
@@ -6679,6 +6750,30 @@ export class Game implements Surroundings {
 
 
 
+  /** Takes what a body carries (Game.loot) into the purse and bag; what the bag has no room
+   *  for stays on it. */
+  takeLoot(c: Character): void {
+    const l = this.loot.get(c);
+    if (!l) return;
+    const h = this.hero;
+    if (l.coins) {
+      h.coins += l.coins;
+      this.note({ text: `+${l.coins} copper`, color: "#e0a070" });
+      l.coins = 0;
+    }
+    const left: string[] = [];
+    for (const id of l.items) {
+      if (h.add(id)) {
+        this.note({ text: ITEMS[id].name, color: "#ecd27a" });
+        this.people.journal.item(id, `Loot: ${c.def.name}`);
+      } else left.push(id);
+    }
+    if (left.length) this.note({ text: `No room for ${left.map((id) => ITEMS[id].name).join(", ")}`, color: "#ff7a64" });
+    if (left.length) l.items = left;
+    else this.loot.delete(c);
+    this.syncHero();
+  }
+
   /** Puts goods in the bag with a note; false when the bag is full. */
   take(id: string, qty = 1, source?: string): boolean {
     const n = this.hero.add(id, qty);
@@ -6720,7 +6815,7 @@ export class Game implements Surroundings {
     this.syncHero();
   }
 
-  /** XP, coins and loot for a kill, straight into the purse and bag. */
+  /** XP for a kill, at once; its coins and loot are left on the body (Game.loot). */
   private onKill(c: Character): void {
     const h = this.hero;
     h.kills++;
@@ -6728,21 +6823,13 @@ export class Game implements Surroundings {
     this.people.save();
     for (const n of h.gainXp(Math.round(c.def.xp * (1 + (h.charm.xp ?? 0))))) this.note(n);
     const loot = c.def.loot;
+    let coins = 0;
     if (loot?.coins) {
       const [lo, hi] = loot.coins;
-      const n = Math.round((lo + Math.floor(this.rng() * (hi - lo + 1))) * (1 + (h.charm.gold ?? 0)));
-      if (n > 0) {
-        h.coins += n;
-        this.note({ text: `+${n} copper`, color: "#e0a070" });
-      }
+      coins = Math.max(0, Math.round((lo + Math.floor(this.rng() * (hi - lo + 1))) * (1 + (h.charm.gold ?? 0))));
     }
-    for (const [id, chance] of loot?.items ?? []) {
-      if (this.rng() >= chance) continue;
-      if (h.add(id)) {
-        this.note({ text: ITEMS[id].name, color: "#ecd27a" });
-        this.people.journal.item(id, `Loot: ${c.def.name}`);
-      } else this.note({ text: `No room for ${ITEMS[id].name}`, color: "#ff7a64" });
-    }
+    const items = (loot?.items ?? []).filter(([, chance]) => this.rng() < chance).map(([id]) => id);
+    if (coins || items.length) this.loot.set(c, { coins, items });
     // The last foe nearby down: the party has won a fight together.
     if (this.party.members.length && !this.foes().some((f) => this.dist(f, this.player) < 12)) this.party.victory();
     this.syncHero();
@@ -6965,7 +7052,7 @@ export class Game implements Surroundings {
     if (shown) this.drawChipTip(shown, 12 + 232 + 4, shownY, viewH);
 
     if (this.showHelp) {
-      const lines = CONTROLS.map(([keys, action]) => `${keys.padEnd(14)} ${action}`);
+      const lines = [...CONTROLS.map(([keys, action]) => `${keys.padEnd(14)} ${action}`), "", `Odos version ${version}`];
       const h = lines.length * 15 + 12;
       const y0 = Math.max(12, viewH - h - 76);  // above the hotbar
       ctx.font = "11px monospace";

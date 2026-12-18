@@ -102,7 +102,7 @@ spawn = [
   # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
   { kind = "heron", near = "water", note = "a heron fishing the lake shallows" },
   { kind = "heron", near = "water" },
-  { kind = "beaver", count = 2, near = "water", spread = 4, note = "beavers on the Ash River, where it runs into the lake" },
+  { kind = "beaver", count = 2, at = [19, 38], spread = 3, note = "beavers on the shore of Grey Lake, north of the cottage's jetty" },
 ]
 
 [map.saltwood_west]             # the birch copses and the shore south-west of Millbrook
@@ -1128,7 +1128,7 @@ tier = "hard"
 spawn = [
   { kind = "goat", count = 4, in = "stony ground", spread = 4 },
   { kind = "giant_scorpion", count = 3, in = "stony ground", spread = 4, note = "scorpions out on the scree at night" },
-  { kind = "hobgoblin", count = 3, spread = 2, pack = "greyfells_patrol", note = "a hobgoblin patrol" },
+  { kind = "hobgoblin", count = 3, at = [125, 118], spread = 2, pack = "greyfells_patrol", note = "a hobgoblin patrol, on the stony foot of the fells west of the spider cave" },
   { kind = "adder", count = 3, in = "stony ground", spread = 3 },
   { kind = "cougar", in = "pines" },
   { kind = "seagull", count = 3, near = "sea", spread = 6 },

@@ -2,6 +2,7 @@
 // help. A DOM overlay over the canvas; the game is paused while it is open. The game also opens
 // with it, as a title page (show({ returning })): Continue (or Play), load, new game, help.
 
+import { version } from "../package.json";
 import "./menu.css";
 
 /** Every control, for the menu's help page and the in-game help box. */
@@ -223,7 +224,7 @@ export class Menu {
           progress is lost unless saved; save slots are kept.</p>
           <div class="btn danger" data-act="new">Start a new game</div>${back}`;
       case "help":
-        return `<h2>Help</h2>
+        return `<h2>Help <span class="version">version ${version}</span></h2>
           <div class="keys">${CONTROLS.map(([k, a]) => `<div class="key"><b>${k}</b><span>${a}</span></div>`).join("")}</div>
           <p class="small">Walk off a map where a road leaves it to go on; walk into a glowing doorway
           to go inside. Monsters drop coins and gear. Gear in the bag (E) is worn with a click;

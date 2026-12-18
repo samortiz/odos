@@ -42,6 +42,7 @@ import {
   type Lake,
   type Neighbour,
   type River,
+  type Rockfall,
   type Swamp,
   EDGES,
   type Edge,
@@ -55,7 +56,13 @@ import {
   fromEdge,
   insidePolygon,
   nearest,
+  PolygonScan,
   rangeDepth,
+  rangeFootThickness,
+  RANGE_MARGIN,
+  rockfallDepth,
+  rockfallThickness,
+  ROCKFALL_REACH,
   segmentDistance,
   smooth,
   smoothClosed,
@@ -129,6 +136,12 @@ interface BridgeLine {
   to: Pt;
   kind: "wood" | "stone";
 }
+/** A rockfall (mapdata.ts, Rockfall): a heap of rock nobody finds a way through, along a
+ *  wandering line; width is its blocked core's mean width (DEFAULT_ROCKFALL_WIDTH). */
+interface RockfallSrc {
+  points: Pt[];
+  width?: number;
+}
 interface MapSrc {
   name: string;
   size: number;
@@ -142,6 +155,7 @@ interface MapSrc {
   /** impassable: a mountain range; bodies cannot cross it except along roads (its passes). */
   area?: { outline: Pt[]; ground?: string; scatter?: string; impassable?: boolean }[];
   road?: RoadSrc[];
+  rockfall?: RockfallSrc[];
   river?: RiverSrc[];
   lake?: LakeSrc[];
   swamp?: SwampSrc[];
@@ -201,6 +215,7 @@ interface WorldSrc {
   start: { map: string };
   maps: Record<string, { origin: Pt }>;
   road?: RoadSrc[];
+  rockfall?: RockfallSrc[];
   river?: RiverSrc[];
   bridge?: DeckSrc[];
   /** Names shown on the overworld map: towns and a few great features. */
@@ -450,6 +465,24 @@ function compileMap(
       milestones: r.milestones,
     }),
   );
+  // Rockfalls: the world's (smoothed in world metres, so every map lays the same line) and the
+  // map's own, kept where they come near enough to matter.
+  const rockfalls: Rockfall[] = [];
+  for (const [r, shiftBy] of [
+    ...(interior ? [] : (input.world.rockfall ?? [])).map((r) => [r, origin] as const),
+    ...(src.rockfall ?? []).map((r) => [r, [0, 0] as Pt] as const),
+  ]) {
+    const width = r.width ?? DEFAULT_ROCKFALL_WIDTH;
+    if (r.points.length < 2 || !(width > 0)) {
+      errors.push(`${where}: a rockfall needs two points or more and a width over 0`);
+      continue;
+    }
+    const points = shift(smooth(r.points, 1).points, shiftBy);
+    const reach = width * 1.5 + ROCKFALL_REACH + 4;
+    if (points.some(([x, y]) => x > -reach && y > -reach && x < size + reach && y < size + reach)) {
+      rockfalls.push({ points, width, ground: material("scree", "scree") });
+    }
+  }
   // Water features, and the edge scatter rule each names (by waterId order).
   const resolved = resolveRules(input.scatter.rules);
   const rules = resolved.rules;
@@ -547,6 +580,18 @@ function compileMap(
 
   const floor: Pt[] = src.outline ?? [[0, 0], [size, 0], [size, size], [0, size]];
   if (interior && !src.floor) errors.push(`${where}: an interior needs a floor material`);
+  // The ranges of every map round this one that come within RANGE_MARGIN of it (rangeDepth):
+  // without them a range running across an edge would open a strip of foot along it on each
+  // side, a corridor through the range.
+  const neighbourRanges: Pt[][] = [];
+  for (const [oid, o] of interior ? [] : Object.entries(input.maps)) {
+    const at = input.world.maps[oid]?.origin;
+    if (oid === id || o.interior || !at) continue;
+    const dx = at[0] - origin[0];
+    const dy = at[1] - origin[1];
+    if (dx > size + RANGE_MARGIN || dy > size + RANGE_MARGIN || dx + o.size < -RANGE_MARGIN || dy + o.size < -RANGE_MARGIN) continue;
+    for (const a of o.area ?? []) if (a.impassable) neighbourRanges.push(a.outline.map(([x, y]) => [x + dx, y + dy] as Pt));
+  }
   const areaGround = [
     ...(interior && src.outline ? [{ outline: floor, ground: material(src.floor, "floorboards") }] : []),
     ...(src.area ?? []).filter((a) => a.ground || a.impassable).map((a) => ({
@@ -572,7 +617,9 @@ function compileMap(
     seed: src.seed,
     materials,
     areas: areaGround,
+    ...(neighbourRanges.length ? { ranges: neighbourRanges } : {}),
     roads: roads.map(({ milestones: _, ...r }) => r),
+    ...(rockfalls.length ? { rockfalls } : {}),
     rivers,
     lakes,
     swamps,
@@ -633,7 +680,46 @@ function compileMap(
   for (const name of [fallback, ...(src.area ?? []).map((a) => a.scatter), ...swampRules.map((w) => w.scatter)]) {
     if (name && !rules[name]) errors.push(`${where}: unknown scatter rule ${JSON.stringify(name)}`);
     else if (name && rules[name].edge) errors.push(`${where}: edge rule ${name} can only be a river's or lake's scatter`);
+    else if (name && rules[name].overlay) errors.push(`${where}: overlay rule ${name} only grows round a rockfall`);
   }
+  // A rockfall: its core takes rockfall_massif (rockfall_edge next to open ground), and the
+  // rockfall overlay thins out round it.
+  const fallDepth = rockfallDepth(data);
+  if (fallDepth) {
+    for (const name of ["rockfall", "rockfall_massif", "rockfall_edge"]) {
+      if (!rules[name]) errors.push(`${where}: a rockfall needs the scatter rule ${name}`);
+    }
+    if (rules.rockfall && !rules.rockfall.overlay) errors.push(`${where}: scatter rule rockfall must be an overlay rule (overlay = true)`);
+  }
+  // A range's open foot heaps up with the same fallen rock towards its wall.
+  const footDepth = rangeDepth(data);
+  if (footDepth && !fallDepth) {
+    for (const name of ["rockfall"]) if (!rules[name]) errors.push(`${where}: a mountain range needs the scatter rule ${name}`);
+  }
+  // How thick it lies, on a half-metre grid (read for every candidate the overlay tries).
+  const ores = 2;
+  const on = size * ores + 1;
+  const thick = new Float32Array(on * on);
+  if (fallDepth || footDepth) {
+    const ranged = data.areas.filter((a) => a.impassable).map((a) => new PolygonScan(a.outline));
+    for (let j = 0; j < on; j++) {
+      for (let i = 0; i < on; i++) {
+        const x = i / ores;
+        const y = j / ores;
+        const wx = x + placed0[0];
+        const wy = y + placed0[1];
+        let k = fallDepth ? rockfallThickness(fallDepth(x, y), wx, wy) : 0;
+        if (footDepth && ranged.some((sc) => sc.inside(x, y))) k = Math.max(k, rangeFootThickness(footDepth(x, y), wx, wy));
+        thick[j * on + i] = k;
+      }
+    }
+  }
+  const overlayAt = (x: number, y: number) => {
+    const i = Math.min(on - 1, Math.max(0, Math.round(x * ores)));
+    const j = Math.min(on - 1, Math.max(0, Math.round(y * ores)));
+    const k = thick[j * on + i];
+    return k > 0 ? { rule: "rockfall", k } : null;
+  };
   const ruleRes = 2;
   const rn = size * ruleRes;
   const ruleNames: (string | null)[] = [fallback];
@@ -667,6 +753,7 @@ function compileMap(
         // little deeper, behind its wall. The rest of a range's blocked ground has its own
         // rule too (<rule>_massif: packed with peaks and boulders, so no bare scree shows).
         const massif = blockedHere === MASSIF;
+        if (massif && fallDepth && fallDepth(x, y) > 0) rule = "rockfall";
         if (massif && rule && rules[`${rule}_massif`]) rule = `${rule}_massif`;
         const base = massif && rule?.endsWith("_massif") ? rule.slice(0, -"_massif".length) : rule;
         const open = (massif ? [1.25, 2.5, 4] : [1.25, 2.5]).some((r) =>
@@ -738,6 +825,7 @@ function compileMap(
   }
   if (!interior) placed.push(...layBorderWalls(edges, size, src.seed, placed0, landscape, bare, keepOut, where, errors));
   if (!interior) placed.push(...layRangeWalls(data, src.seed, landscape, bare, keepOut, where, errors));
+  if (!interior) placed.push(...layRockfallWalls(data, src.seed, landscape, bare, keepOut, where, errors));
   for (const r of roads) if (r.milestones) placed.push(...layMilestones(r, size, landscape, bare, `${where}: road`, errors));
   for (const f of src.fence ?? []) placed.push(...layFence(f.from, f.to, landscape, `${where}: fence ${JSON.stringify(f.from)}`, errors));
   if (interior) placed.push(...layWalls(floor, src.walls && painted(src.walls, src.wall_paint, landscape, `${where}: walls`, errors), landscape, where, errors));
@@ -768,7 +856,7 @@ function compileMap(
       return { x, y };
     })),
   ];
-  let scattered = interior ? [] : scatter(bare, landscape, rules, ruleAt, placed0, keepClear, placed, edgeRuleAt, keepOut);
+  let scattered = interior ? [] : scatter(bare, landscape, rules, ruleAt, placed0, keepClear, placed, edgeRuleAt, keepOut, overlayAt);
   for (const r of src.remove ?? []) scattered = scattered.filter((p) => Math.hypot(p.x - r.at[0], p.y - r.at[1]) > r.radius);
   for (const p of [...placed, ...scattered]) {
     let a = data.propAssets.indexOf(p.asset);
@@ -812,7 +900,7 @@ function compileMap(
     const leak = wallLeak(map, start);
     if (leak) errors.push(`${where}: the border wall has an opening near ${JSON.stringify(leak)}: a body can get behind it`);
     const range = rangeLeak(map, data);
-    if (range) warnings.push(`${where}: a mountain range's wall has an opening near ${JSON.stringify(range)}: a body can get behind it`);
+    if (range) warnings.push(`${where}: a mountain range's wall or a rockfall's chain has an opening near ${JSON.stringify(range)}: a body can get behind it`);
   }
   for (const s of data.spawns) {
     const near = map.nearestClear({ x: s.at[0], y: s.at[1] }, 0.5);
@@ -1081,8 +1169,11 @@ function wallLeak(map: GameMap, start: Pt): Pt | null {
  *  line, off the passes), or null if the walls hold. A flood fill over all the open ground in
  *  front of every wall, as wallLeak. */
 function rangeLeak(map: GameMap, data: CompiledMap): Pt | null {
-  const depth = rangeDepth(data);
-  if (!depth) return null;
+  // A range's depth behind its wall, or a rockfall's inside its chain, whichever is more.
+  const range = rangeDepth(data);
+  const fall = rockfallDepth(data);
+  if (!range && !fall) return null;
+  const depth = (x: number, y: number) => Math.max(range ? range(x, y) : -1e3, fall ? fall(x, y) : -1e3);
   const step = 0.25;
   const r = 0.27;
   const n = Math.round(map.size / step);
@@ -1257,9 +1348,10 @@ function layBorderWalls(
   return out;
 }
 
-/** What a mountain range's wall is made of (see layRangeWalls): boulders, mostly, with
- *  juniper, gorse and a young pine among them. Every one blocks with a circle. */
-const RANGE_WALL_ITEMS: [string, number][] = [["prp_003", 7], ["prp_076", 1.6], ["prp_073", 0.8], ["prp_055", 0.5], ["prp_030", 0.25]];
+/** What a mountain range's wall is made of (see layRangeWalls): boulders only, as a
+ *  rockfall's chain (a bush among them shows the chain's line); the rockfall overlay and
+ *  mountains_edge heap rock on both sides of it. Every one blocks with a circle. */
+const RANGE_WALL_ITEMS: [string, number][] = [["prp_003", 1]];
 
 /**
  * The wall at a mountain range's foot: a chain of solid props (boulders, mountain shrubs)
@@ -1279,14 +1371,52 @@ function layRangeWalls(
 ): Placed[] {
   const depth = rangeDepth(data);
   if (!depth) return [];
-  const items = RANGE_WALL_ITEMS.filter(([id]) => {
+  return layChain(depth, RANGE_WALL_ITEMS, seed * 37 + 4241, data, landscape, map, keepOut, `${where}: range wall`, errors);
+}
+
+/** A rockfall's core's mean width, metres, when its source gives none. */
+const DEFAULT_ROCKFALL_WIDTH = 6;
+/** What the chain round a rockfall's core is made of: boulders only (a bush among them shows
+ *  the chain's line). The rockfall rules heap rock on both sides of it. */
+const ROCKFALL_WALL_ITEMS: [string, number][] = [["prp_003", 1]];
+
+/** The chain round each rockfall's core (rockfallDepth's 0 line), as a range's wall: no
+ *  opening a body could pass, broken only for roads, deep water and buildings. */
+function layRockfallWalls(
+  data: CompiledMap,
+  seed: number,
+  landscape: Landscape,
+  map: GameMap,
+  keepOut: WorldBox[],
+  where: string,
+  errors: string[],
+): Placed[] {
+  const depth = rockfallDepth(data);
+  if (!depth) return [];
+  return layChain(depth, ROCKFALL_WALL_ITEMS, seed * 41 + 7193, data, landscape, map, keepOut, `${where}: rockfall`, errors);
+}
+
+/** Solid props set down along the line where depth() crosses 0, each just meeting the one
+ *  before, so no body can pass between them (a range's wall, a rockfall's chain). */
+function layChain(
+  depth: (x: number, y: number) => number,
+  wallItems: [string, number][],
+  seed: number,
+  data: CompiledMap,
+  landscape: Landscape,
+  map: GameMap,
+  keepOut: WorldBox[],
+  where: string,
+  errors: string[],
+): Placed[] {
+  const items = wallItems.filter(([id]) => {
     const ok = !!landscape.assets[id]?.meta.collision_radius;
-    if (!ok) errors.push(`${where}: range wall needs the solid asset ${id}`);
+    if (!ok) errors.push(`${where} needs the solid asset ${id}`);
     return ok;
   });
   if (!items.length) return [];
   const total = items.reduce((t, [, w]) => t + w, 0);
-  const rng = mulberry32(seed * 37 + 4241);
+  const rng = mulberry32(seed);
   const pick = () => {
     let r = rng() * total;
     for (const [id, w] of items) if ((r -= w) <= 0) return id;

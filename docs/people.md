@@ -172,7 +172,12 @@ interior, an unslept bed, or a missing shop kind. Details in `maps/MAPMAKING.md`
 - Loved ≈ +10 opinion, liked +5, other +1, disliked −4; good gifts scale with worth (×0.6 to ×1.5)
   and diminish on repeats (½, ⅓...). From opinion 15 the window shows their `hint`. Quest items
   can't be given.
-- The almanac keeps what you've learned (`Journal.tastes`): the hint, what lines have said (the
+- Anyone also tells what someone they know would like: their hub gets "What would {name} like,
+  as a gift?" (`Talk.askable`), above the leave-taking, for one of their `kith` (people/index.ts:
+  whom their `ties` name, or whose `ties` name them) whom the player has met or seen and whose
+  hint nobody has told yet; the answer is that person's `hint`. Once a conversation, and not
+  from someone who dislikes the player. So every `hint` must read as speech after "{name}? ".
+- The almanac keeps what you've learned (`Journal.tastes`): the hint (and who told it), what lines have said (the
   `tastes` effect `{ who?, love?, like?, dislike?, refuse? }`, checked against their `gifts`), and
   every gift and its effect.
 

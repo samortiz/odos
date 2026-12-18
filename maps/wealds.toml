@@ -26,14 +26,12 @@ scatter = "rocky_foot"
 [[area]]                        # the Greyfells
 outline = [[163, 109.5], [163, 71.2], [161, 75], [160, 78.6], [160, 79], [157.7, 84.9], [154.2, 104.1], [154.5, 112.8]]
 ground = "scree"
-scatter = "mountains"
-impassable = true
+scatter = "fells"
 
 [[area]]                        # the Greyfells
 outline = [[161, 135], [163, 138.4], [163, 124.6], [157.7, 126.7]]
 ground = "scree"
-scatter = "mountains"
-impassable = true
+scatter = "fells"
 
 [[lake]]                        # the sea
 name = "the sea"

@@ -26,7 +26,8 @@
 //            backs it up. MASSIF deep inside an impassable area (a mountain range): its
 //            foot is open scree for RANGE_REACH or so (rangeLine), where the compiler lays a
 //            wall of boulders and mountain shrubs, and only behind that wall is the range
-//            blocked; and never along its roads (its passes)
+//            blocked; and never along its roads (its passes). MASSIF too in a rockfall's
+//            core (rockfallDepth), behind the chain of boulders round it
 
 import type { Waters } from "./rpg";
 import { fbm } from "./noise";
@@ -136,22 +137,25 @@ export const PASS_CLEAR = 2.5;
 export const RANGE_REACH = 12;
 export const RANGE_WANDER = 2.5;
 /** How far past a map's edges a range's depth is measured, metres (more than the reach, so
- *  maps either side of an edge agree where the wall stands). */
-const RANGE_MARGIN = 18;
+ *  maps either side of an edge agree where the wall stands): the neighbouring maps' ranges
+ *  within it come with the map (CompiledMap.ranges). */
+export const RANGE_MARGIN = 18;
 
 /**
  * How far each point is behind a range's wall line (rangeLine), metres: negative on its open
  * foot and outside, positive behind the wall, where the range is blocked. Depth is measured
- * from the open ground nearest (not in any impassable area), past the map's edges too, so
- * two maps sharing a range agree. Null for a map with no range.
+ * from the open ground nearest (not in this map's impassable areas nor its neighbours'
+ * (CompiledMap.ranges)), past the map's edges too, so two maps sharing a range agree and
+ * no strip along their edge opens. Null for a map with no range.
  */
 export function rangeDepth(m: CompiledMap): ((x: number, y: number) => number) | null {
-  const ranges = m.areas.filter((a) => a.impassable);
+  const ranges = m.areas.filter((a) => a.impassable).map((a) => a.outline);
   if (!ranges.length) return null;
+  ranges.push(...(m.ranges ?? []));
   const n = (m.size + 2 * RANGE_MARGIN) * RES + 1;
   const far = 1e6;
   const d = new Float32Array(n * n);
-  const scans = ranges.map((a) => new PolygonScan(a.outline));
+  const scans = ranges.map((o) => new PolygonScan(o));
   for (let j = 0; j < n; j++) {
     const y = j / RES - RANGE_MARGIN;
     for (let i = 0; i < n; i++) {
@@ -202,11 +206,104 @@ export function rangeDepth(m: CompiledMap): ((x: number, y: number) => number) |
   };
 }
 
+/** A rockfall ([[rockfall]] in world.toml): a wandering heap of fallen rock along a line, too
+ *  thick to find a way through. Its core (about `width` across, each side wandering on its
+ *  own) is walled by a chain of boulders and blocked behind it; rock thins out for about
+ *  ROCKFALL_REACH beyond it (the `rockfall` scatter rule), so it reads as a heap, not a line. */
+export interface Rockfall {
+  /** Centre line, map metres. */
+  points: Pt[];
+  /** The core's mean width, metres. */
+  width: number;
+  /** Ground under it (scree). */
+  ground: number;
+}
+
+/** How far past a rockfall's core its rocks thin out to nothing, metres (wandering). */
+export const ROCKFALL_REACH = 18;
+/** How far past its core a rockfall's scree ground reaches, metres. */
+const ROCKFALL_GROUND = 3;
+/** How high a rockfall heaps the ground over its core, metres (relief only). */
+const ROCKFALL_RISE = 2.6;
+
+/**
+ * How far each point is inside a rockfall's core, metres: positive in the core (blocked past
+ * BAND_BEHIND, its wall at 0), negative outside (minus the distance to the core). Each side of
+ * the line wanders on its own, read at world metres so maps either side of an edge agree.
+ * Null when the map has none.
+ */
+export function rockfallDepth(m: CompiledMap, only?: Rockfall): ((x: number, y: number) => number) | null {
+  const falls = only ? [only] : (m.rockfalls ?? []);
+  if (!falls.length) return null;
+  const [ox, oy] = placedAt(m);
+  const n = m.size * RES + 1;
+  const far = -1e3;
+  const d = new Float32Array(n * n).fill(far);
+  for (const f of falls) {
+    const near = new Float32Array(n * n).fill(1e6);
+    const side = new Int8Array(n * n);
+    const reach = f.width + ROCKFALL_REACH + 4;
+    for (let s = 0; s + 1 < f.points.length; s++) {
+      const a = f.points[s];
+      const b = f.points[s + 1];
+      eachSample(n, bounds([a, b], reach), (k, x, y) => {
+        const { d: dist } = segmentDistance(x, y, a, b);
+        if (dist >= near[k]) return;
+        near[k] = dist;
+        side[k] = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0 ? 1 : -1;
+      });
+    }
+    for (let k = 0; k < n * n; k++) {
+      if (near[k] >= 1e6) continue;
+      const wx = (k % n) / RES + ox;
+      const wy = Math.floor(k / n) / RES + oy;
+      // Each side's own slow wander (from a third of the width to three halves of it), and a
+      // jostle at a few metres and at one, so the chain's stones zigzag in and out as a heap's
+      // foot does rather than lying on a smooth curve.
+      const half = (f.width / 2) * (0.35 + 1.3 * fbm(wx / 13, wy / 13, WORLD_SEED + (side[k] > 0 ? 421 : 587), 2)) +
+        (fbm(wx / 4.5, wy / 4.5, WORLD_SEED + 641, 1) - 0.5) * 2.4 + (fbm(wx / 1.6, wy / 1.6, WORLD_SEED + 613, 1) - 0.5) * 1.6;
+      d[k] = Math.max(d[k], Math.max(0.8, half) - near[k]);
+    }
+  }
+  return (x: number, y: number) => {
+    const fx = Math.min(n - 1.001, Math.max(0, x * RES));
+    const fy = Math.min(n - 1.001, Math.max(0, y * RES));
+    const i = Math.floor(fx);
+    const j = Math.floor(fy);
+    const tx = fx - i;
+    const ty = fy - j;
+    const k = j * n + i;
+    return (d[k] * (1 - tx) + d[k + 1] * tx) * (1 - ty) + (d[k + n] * (1 - tx) + d[k + n + 1] * tx) * ty;
+  };
+}
+
+/** How thick a rockfall's rocks lie at a point, 0 to 1: 1 at its core's edge, thinning to
+ *  nothing about ROCKFALL_REACH out (the reach wandering by world noise). 0 in the core. */
+export function rockfallThickness(depth: number, wx: number, wy: number): number {
+  if (depth > 0) return 0;
+  const reach = ROCKFALL_REACH * (0.6 + 0.8 * fbm(wx / 11, wy / 11, WORLD_SEED + 677, 2));
+  const t = 1 + depth / reach;
+  return t <= 0 ? 0 : t ** 1.7;
+}
+
 /** How deep into a range its wall stands at a world point (world metres, so maps either side
  *  of an edge agree). */
 export function rangeLine(x: number, y: number): number {
-  // A slow wander, and a short jostle so the wall's stones don't lie on a smooth curve.
-  return RANGE_REACH + (fbm(x / 9, y / 9, 313, 2) - 0.5) * 2 * RANGE_WANDER + (fbm(x / 2.2, y / 2.2, 911, 1) - 0.5) * 1.6;
+  // A slow wander, and a jostle at a few metres and at one, so the wall's stones zigzag in
+  // and out as a heap's foot does (as a rockfall's chain) rather than lying on a smooth curve.
+  return RANGE_REACH + (fbm(x / 9, y / 9, 313, 2) - 0.5) * 2 * RANGE_WANDER +
+    (fbm(x / 4.5, y / 4.5, 547, 1) - 0.5) * 2.4 + (fbm(x / 1.6, y / 1.6, 911, 1) - 0.5) * 1.6;
+}
+
+/** How thick fallen rock lies on a range's open foot, 0 to 1, as round a rockfall
+ *  (rockfallThickness): 1 at the wall, thinning to nothing before the open ground in front
+ *  (where depth is minus rangeLine), so the wall is buried in a heap, not a line on bare
+ *  scree. `depth` is rangeDepth's; 0 behind the wall. */
+export function rangeFootThickness(depth: number, wx: number, wy: number): number {
+  if (depth > 0) return 0;
+  const reach = rangeLine(wx, wy) * (0.65 + 0.35 * fbm(wx / 11, wy / 11, WORLD_SEED + 677, 2));
+  const t = 1 + depth / reach;
+  return t <= 0 ? 0 : t ** 1.7;
 }
 
 export interface EdgeInfo {
@@ -256,7 +353,12 @@ export interface CompiledMap {
   materials: string[];
   /** Ground areas; an impassable one (a mountain range) blocks movement except along roads. */
   areas: { outline: Pt[]; ground: number; impassable?: boolean }[];
+  /** The neighbouring maps' impassable outlines that come within RANGE_MARGIN of this map,
+   *  in this map's metres: read by rangeDepth only, so a range across an edge is one range. */
+  ranges?: Pt[][];
   roads: { points: Pt[]; width: number; ground: number; ruts?: boolean }[];
+  /** Rockfalls reaching this map (Rockfall): blocked heaps of rock along a line. */
+  rockfalls?: Rockfall[];
   rivers: River[];
   lakes: Lake[];
   swamps: Swamp[];
@@ -567,6 +669,21 @@ export function buildFields(m: CompiledMap): Fields {
       if (scan.inside(x, y)) ground[k] = area.ground;
     });
   }
+  // A rockfall's scree, over its core and a little past it (the edge broken up by noise).
+  const falls = (m.rockfalls ?? []).map((f) => ({ f, depth: rockfallDepth(m, f)! }));
+  for (const { f, depth } of falls) {
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = i / RES;
+        const y = j / RES;
+        const dep = depth(x, y);
+        if (dep < -ROCKFALL_GROUND * 1.6) continue;
+        const [fx, fy] = placedAt(m);
+        const pad = ROCKFALL_GROUND * (0.4 + 1.2 * fbm((x + fx) / 4, (y + fy) / 4, WORLD_SEED + 701, 2));
+        if (dep > -pad) ground[j * n + i] = f.ground;
+      }
+    }
+  }
   // Ruts follow a smooth union of every rutted road's centre line, so where two roads meet
   // the tracks curve round the corner as carts turn, instead of crossing.
   const rutDist = new Map<number, { d: number; track: number }>();
@@ -621,6 +738,15 @@ export function buildFields(m: CompiledMap): Fields {
       if (r < 1) relief[k] += h.height * (0.5 + 0.5 * Math.cos(Math.PI * r));
     });
   }
+  // A rockfall heaps the ground a little over its core.
+  for (const { depth } of falls) {
+    for (let k = 0; k < count; k++) {
+      const dep = depth((k % n) / RES, Math.floor(k / n) / RES);
+      if (dep <= -6) continue;
+      const t = Math.min(1, (dep + 6) / 9);
+      relief[k] += ROCKFALL_RISE * t * t * (3 - 2 * t);
+    }
+  }
 
   // An interior: everything outside its floor is blocked.
   if (m.interior && m.floor) {
@@ -632,6 +758,7 @@ export function buildFields(m: CompiledMap): Fields {
 
   // Impassable areas (mountain ranges): blocked behind the wall at their foot (rangeDepth),
   // but for a strip along every road through them, which is the pass.
+  // Rockfalls the same way: blocked a little behind the wall round their core.
   const behind = rangeDepth(m);
   if (behind) {
     for (const area of m.areas) {
@@ -641,6 +768,13 @@ export function buildFields(m: CompiledMap): Fields {
         if (!blocked[k] && scan.inside(x, y) && behind(x, y) > BAND_BEHIND) blocked[k] = MASSIF;
       });
     }
+  }
+  for (const { depth } of falls) {
+    for (let k = 0; k < count; k++) {
+      if (!blocked[k] && depth((k % n) / RES, Math.floor(k / n) / RES) > BAND_BEHIND) blocked[k] = MASSIF;
+    }
+  }
+  if (behind || falls.length) {
     for (const r of m.roads) {
       for (let s = 0; s < r.points.length - 1; s++) {
         const a = r.points[s];

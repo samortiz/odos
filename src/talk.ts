@@ -652,6 +652,8 @@ export interface TalkHost {
   doing(id: string): string | null;
   /** A quest can no longer be finished, someone it needs being dead (questmarks.ts). */
   lost(quest: string): boolean;
+  /** Those this person knows well enough to say what they like (people/index.ts, kith). */
+  kith(id: string): { id: string; def: PersonDef }[];
 }
 
 /** What a conversation can ask of the party. */
@@ -701,8 +703,11 @@ export interface ShownOption {
   text: string;
   /** Greyed out (shown, but cannot be chosen), with why. */
   off?: string;
-  /** Index into the node's options. */
+  /** Index into the node's options; -1 for the leave-taking offered to someone who won't talk,
+   *  -2 for asking what `about` would like. */
   index: number;
+  /** Asking what someone they know would like as a gift (Talk.askable). */
+  about?: string;
 }
 
 const list = (f: Flags | undefined): string[] => (f === undefined ? [] : typeof f === "string" ? [f] : f);
@@ -750,6 +755,8 @@ export class Talk {
   fitting = false;
   /** A gift has been given (or offered) in this conversation: one a conversation. */
   gifted = false;
+  /** They have been asked what someone they know would like: once a conversation. */
+  asked = false;
 
   constructor(
     readonly id: string,
@@ -775,6 +782,10 @@ export class Talk {
     if (this.ended) return false;
     const shown = this.options[shownIndex];
     if (!shown || shown.off) return false;
+    if (shown.about) {
+      this.tell(shown.about);
+      return false;
+    }
     if (shown.index < 0) {  // the leave-taking offered to someone who won't talk
       this.end();
       return true;
@@ -821,6 +832,32 @@ export class Talk {
 
   // ---------------------------------------------------------------- internals
 
+  /** Someone they know (kin, a friend, a neighbour: their ties, or whose ties name them) whom
+   *  the player has met or seen, and whose taste in gifts nobody has yet let slip: they can be
+   *  asked what that one would like, once a conversation, unless they dislike the player. */
+  private askable(): { id: string; def: PersonDef } | null {
+    if (this.asked || this.memory.opinion < 0) return null;
+    const p = this.host.people;
+    return this.host.kith(this.id).find(({ id, def }) =>
+      !!def.gifts?.hint && !p.all[id]?.dead && !!p.journal.people[id] && !p.journal.tastes[id]?.hint) ?? null;
+  }
+
+  /** What they say `about` would like: that one's own hint, kept in the almanac as theirs. */
+  private tell(about: string): void {
+    const k = this.host.kith(this.id).find((x) => x.id === about)!;
+    const name = k.def.name;
+    const hint = upperFirst(k.def.gifts!.hint!);
+    const leads = [`${name}? ${hint}`, `For ${name}? ${hint}`, `${name}, now. ${hint}`];
+    const said = leads[[...this.id + about].reduce((n, ch) => n + ch.charCodeAt(0), 0) % leads.length];
+    this.asked = true;
+    this.host.people.journal.heardHint(about, this.id);
+    this.host.note({ text: `Noted in the almanac: what ${name} likes`, color: "#a9c77a" });
+    this.reaction = null;
+    this.enter(this.node, false);
+    this.text = said;
+    this.version++;
+  }
+
   private enter(id: string, run = true): void {
     const node = this.def.talk.nodes[id];
     if (!node) {
@@ -854,6 +891,18 @@ export class Talk {
     }
     // Every answer hidden (an author's slip): let the player leave rather than be stuck.
     if (!this.options.length) this.end();
+    else if (id === "hub") {
+      // Asking after someone they know, just above the leave-taking (an answer that only
+      // leaves: no goto and nothing done).
+      const k = this.askable();
+      if (k) {
+        const opts = node.options!;
+        const last = this.options.length - 1;
+        const o = opts[this.options[last].index];
+        const leaves = o && !o.goto && !o.do && !o.buy && !o.sell && !o.shop;
+        this.options.splice(leaves ? last : last + 1, 0, { text: `What would ${k.def.name} like, as a gift?`, index: -2, about: k.id });
+      }
+    }
     this.version++;
   }
 

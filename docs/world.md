@@ -111,7 +111,9 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
 ## Gullhaven
 
 The fishing village at the end of the Salt Road, south-west of Ashford (`maps/gullhaven.toml`,
-placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`.
+placed by hand; `int_gull_*`). 16 people in `src/people/gullhaven/`. The Salt Road comes into the
+square from the east, past Wilfred's cottage, and the Saltwood path from the west; Bryce's cottage
+stands east of the Gull, its door to the harbour.
 
 - **The Gull** (Ragna, Edwin's sister; her son Haldor serves, and has the bar all night): fish stew.
 - **Trade**: Thora sells the catch from her door and buys fish; Godfrey's chandlery; Mother Agatha

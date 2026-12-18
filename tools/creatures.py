@@ -140,6 +140,10 @@ class Ground:
                 for k in fill(a["outline"], n):
                     blocked[k] = 1
                 stamp(blocked, a["outline"], MASSIF_GAP, n, True)
+        # A rockfall: its core (up to about 1.7 times half its width either side of its line)
+        # and the gap beyond it.
+        for f in d.get("rockfalls", []):
+            stamp(blocked, f["points"], f["width"] * 0.85 + MASSIF_GAP, n)
         self.houses = []
         assets, p = d["propAssets"], d["props"]
         for i in range(0, len(p), 4):

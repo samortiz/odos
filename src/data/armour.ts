@@ -134,7 +134,7 @@ const FEET: ItemDef[] = [
     { charm: { resist: { fire: 0.2 }, ward: { burn: 0.5 } }, value: 380 }),
   armour("feet", "Mountain Boots", 3, "#6a5038", undefined, { shoes: C.darkLeather }, "Stiff boots for rock and scree. Hard to knock off your feet, hard to slow.",
     { charm: { ward: { slow: 0.5, stun: 0.3 } }, mag: 2 }),
-  armour("feet", "Fen-Strider's Boots", 3, "#4a6b3e", undefined, { shoes: C.jade }, "Green boots of a fen-warden, charmed against the marsh: they stride over bog and shallows and keep out the leech's sting.",
+  armour("feet", "Fen-Strider's Boots", 3, "#4a6b3e", undefined, { shoes: C.fen }, "Green boots of a fen-warden, charmed against the marsh: they stride over bog and shallows and keep out the leech's sting.",
     { charm: { wade: true, ward: { poison: 0.3 }, kinWard: { mire: 0.15 } }, mag: 4 }),
   armour("feet", "Iron Sabatons", 4, "#9aa0a3", undefined, { shoes: C.steel }, "Laminated iron shoes, laced over leather."),
   armour("feet", "Steel Sabatons", 6, "#d6dde2", undefined, { shoes: C.bright }, "Polished steel shoes with a pointed toe, a knight's."),

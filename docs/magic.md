@@ -48,10 +48,10 @@ yourself or round you.
 | Repulse | Energy | Energy 2 | 8 | self | 80c | 3–5 damage to every foe within 2.5 m, thrown back |
 | Missile Volley | Energy | Energy 4 | 12 | point | 160c | 3 darts, each 5–8 damage; flies 14 m |
 | Thunderclap | Energy | Energy 5 | 20 | self | 400c | 10–16 damage to every foe within 3.5 m, thrown back |
-| Lightning Bolt | Energy | Energy 6 | 15 | point | 450c | 12–18 damage, leaps to 2 more; flies 16 m |
+| Lightning Bolt | Energy | Energy 6 | 15 | point | 450c | 12–18 damage, leaps to 3 more; flies 16 m |
 | Quicken | Energy | Energy 7 | 20 | self | 500c | +25% attack speed; +10% movement speed, for 45s |
 | Overcharge | Energy | Energy 9 | 25 | self | 650c | ME comes back 50% faster; Spells 30% stronger, for 30s |
-| Chain Lightning | Energy (Fire) | Energy 11 | 28 | point | 900c | 18–26 damage, leaps to 4 more; flies 16 m |
+| Chain Lightning | Energy (Fire) | Energy 11 | 28 | point | 900c | 18–26 damage, leaps to 4 more at full strength; flies 16 m |
 | Starfall | Energy | Energy 14 | 45 | point | 1400c | 32–46 damage to all within 3 m of a spot; 14 m |
 | Spark | Fire |  | 3 | point | 45c | 4–6 damage; flies 10 m |
 | Kindle Blade | Fire | Fire 2 | 10 | self | 110c | Blows burn for +4 fire harm, for 60s |
@@ -107,8 +107,8 @@ yourself or round you.
 Numbers are before `spellPower`.
 
 **Effect kinds** (`SpellEffect`; each handled in `workSpell`):
-- `bolt`: a dart (`count` fanned, `burst` at the end, `hold` roots, `chain` leaps to more foes
-  within `CHAIN_REACH`, `pierce` flies through everyone, `inflicts` an ailment).
+- `bolt`: a dart (`count` fanned, `burst` at the end, `hold` roots, `chain` leaps from foe to foe
+  within `CHAIN_REACH`, each leap a falling share of the harm, `CHAIN_FALLOFF`, or all of it if `steady`, `pierce` flies through everyone, `inflicts` an ailment).
 - `bind`, `curse`: a creature is held, or harmed and afflicted, without a missile.
 - `heal`: at once or `over` seconds, on friends within `party` m, ending `cures`.
 - `light`: a wisp at the shoulder. `blast`: round the caster, thrown back. `area`: round a spot.

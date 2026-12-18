@@ -73,6 +73,7 @@ type Work = ({ kind: "fish"; spot: Vec2; cast?: Cast; at?: FishingSpot } | { kin
   | { kind: "remains"; body: Character }
   | { kind: "arrows"; body: Character }
   | { kind: "strip"; body: Character }
+  | { kind: "loot"; body: Character }
   | { kind: "forage"; prop: Prop; plant: PlantDef; small: boolean })
   & { t: number; need: number; swing: number };
 export class Trades {
@@ -122,6 +123,8 @@ export class Trades {
     const body = this.pickCarcass(cssX, cssY);
     // One of the party who died: their gear is the player's, and is taken off the body.
     if (body && this.g.fallenMember(body)) return { kind: "strip", body, ...fresh };
+    // What a kill carries is taken first (Game.loot), then the arrows, then the carcass.
+    if (body && this.g.loot.has(body)) return { kind: "loot", body, ...fresh };
     // The player's arrows in a body are pulled out first (then it is worked, if it can be).
     if (body && this.g.stuck.has(body)) return { kind: "arrows", body, ...fresh };
     if (body && body.def.remains) return this.g.picked.has(body) ? null : { kind: "remains", body, ...fresh };
@@ -156,8 +159,8 @@ export class Trades {
     return null;
   }
 
-  /** A dead creature under the pointer that gives meat or a hide, or something to take by
-   *  hand (`remains`). */
+  /** A dead creature under the pointer that gives meat or a hide, carries loot, or has
+   *  something to take by hand (`remains`). */
   private pickCarcass(cssX: number, cssY: number): Character | null {
     const mx = cssX * this.g.dpr;
     const my = cssY * this.g.dpr;
@@ -166,7 +169,7 @@ export class Trades {
     let best: Character | null = null;
     for (const n of this.g.npcs) {
       const c = n.c;
-      if (c.alive || !(c.def.carcass || (c.def.remains && !this.g.picked.has(c)) || this.g.stuck.has(c) || this.g.fallenMember(c)) || c.opacity < 0.5) continue;
+      if (c.alive || !(c.def.carcass || (c.def.remains && !this.g.picked.has(c)) || this.g.stuck.has(c) || this.g.loot.has(c) || this.g.fallenMember(c)) || c.opacity < 0.5) continue;
       // A body lies flat: its box is wide and low around the feet.
       const p = this.g.toCanvas(c.pos.x, c.pos.y, cam);
       const hw = Math.max(c.def.pickBox[0], c.def.pickBox[1] * 0.6) * s;
@@ -335,17 +338,19 @@ export class Trades {
   keepCarcasses(dt: number): void {
     for (const n of this.g.npcs) {
       const c = n.c;
-      if (c.alive || !(c.def.carcass || this.g.stuck.has(c))) continue;
+      if (c.alive || !(c.def.carcass || this.g.stuck.has(c) || this.g.loot.has(c))) continue;
       let k = this.carcasses.get(c);
       if (!k) {
         this.carcasses.set(c, (k = { done: [], age: 0 }));
         this.clearOfDoors(c);
       }
       k.age += dt;
-      const working = (this.work?.kind === "dress" || this.work?.kind === "arrows") && this.work.body === c;
-      if (working || (k.age < CARCASS_KEEP && (this.dressSkills(c).length || this.g.stuck.has(c)))) c.deadTime = Math.min(c.deadTime, 9);
+      const working = !!this.work && "body" in this.work && this.work.body === c;
+      if (working || (k.age < CARCASS_KEEP && (this.dressSkills(c).length || this.g.stuck.has(c) || this.g.loot.has(c)))) c.deadTime = Math.min(c.deadTime, 9);
     }
     for (const c of this.carcasses.keys()) if (c.alive || !this.g.characters.includes(c)) this.carcasses.delete(c);
+    // Loot on a body gone from the map (faded, or left behind) is lost with it.
+    for (const c of this.g.loot.keys()) if (c.alive || !this.g.characters.includes(c)) this.g.loot.delete(c);
     // Arrows in a body gone from the map (faded, or left) are lost with it.
     for (const c of this.g.stuck.keys()) if (!this.g.characters.includes(c)) this.g.stuck.delete(c);
   }
@@ -405,7 +410,7 @@ export class Trades {
 
   /** Where a job is worked: the water, the tree or plant, the carcass. */
   private workAt(job: Work): Vec2 {
-    return job.kind === "fish" ? job.spot : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || job.kind === "strip" ? job.body.pos : job.prop.pos;
+    return job.kind === "fish" ? job.spot : "body" in job ? job.body.pos : job.prop.pos;
   }
 
   /** Starts a job. `again` for a line cast again by itself (after a catch or a lost fish),
@@ -435,7 +440,7 @@ export class Trades {
     } else if (job.kind === "chop") job.need = chopSecs(this.level("woodcutting"));
     else if (job.kind === "forage") job.need = gatherSecs(job.small, this.level("foraging"));
     else if (job.kind === "remains" || job.kind === "strip") job.need = REMAINS_TIME;
-    else if (job.kind === "arrows") job.need = PULL_TIME;
+    else if (job.kind === "arrows" || job.kind === "loot") job.need = PULL_TIME;
     else job.need = dressSecs(job.skill, this.level(job.skill));
     job.t = 0;
     job.swing = 0;
@@ -457,7 +462,7 @@ export class Trades {
     // weapon is away, as these start from standing).
     // Gathering from anything low (a flower, a bush, a log) kneels too; from a tree, stands.
     const low = job.kind === "forage" && this.isLow(job.prop);
-    const pose = job.kind === "fish" ? "fish" : job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || job.kind === "strip" || low ? "kneel" : null;
+    const pose = job.kind === "fish" ? "fish" : "body" in job || low ? "kneel" : null;
     if (pose && p.anim.state !== pose && p.anim.accepts(pose)) p.anim.send(pose);
     if (job.kind === "chop") {
       if (!this.g.regionOfProp(job.prop).standing.includes(job.prop)) return this.stopWork();
@@ -467,7 +472,7 @@ export class Trades {
         job.swing = 1.2;
       }
     }
-    if ((job.kind === "dress" || job.kind === "remains" || job.kind === "arrows" || job.kind === "strip") && !this.g.characters.includes(job.body)) return this.stopWork();
+    if (("body" in job) && !this.g.characters.includes(job.body)) return this.stopWork();
     if (job.kind === "forage" && this.regrowing(job.prop)) return this.stopWork();
     if (job.kind === "fish") return this.updateCast(job, dt);
     if (job.t < job.need) return;
@@ -484,6 +489,16 @@ export class Trades {
         if (ok) this.g.note({ text: "Cut out for now", color: "#c9b994" });
         this.stopWork();
       }
+    } else if (job.kind === "loot") {
+      // Searched: then on to the arrows in it, or its butchery or skinning, or its remains.
+      this.g.takeLoot(job.body);
+      if (this.g.loot.has(job.body)) return this.stopWork();  // the bag is full
+      const skill = this.dressSkills(job.body)[0];
+      const fresh = { body: job.body, t: 0, need: 0, swing: 0 };
+      if (this.g.stuck.has(job.body)) this.startWork({ kind: "arrows", ...fresh });
+      else if (skill && this.g.hero.hasTool("knife")) this.startWork({ kind: "dress", skill, ...fresh });
+      else if (job.body.def.remains && !this.g.picked.has(job.body)) this.startWork({ kind: "remains", ...fresh });
+      else this.stopWork();
     } else if (job.kind === "arrows") {
       // Pulled out, as many as the bag takes; then on to its butchery or skinning, if any.
       const st = this.g.stuck.get(job.body) ?? {};
@@ -926,7 +941,7 @@ export class Trades {
       }
     }
     const doing = job.kind === "fish" ? (job.at?.haunts.length ? `Fishing · ${job.at.haunts.filter((x) => x !== "slack" || job.at!.haunts.length === 1).map((x) => HAUNT_WORD[x]).join(", ")}` : "Fishing") : job.kind === "chop" ? "Cutting wood" : job.kind === "forage" ? "Gathering"
-      : job.kind === "remains" ? "Taking" : job.kind === "arrows" ? "Pulling arrows" : job.kind === "strip" ? "Taking their gear" : job.skill === "butchery" ? "Butchering" : "Skinning";
+      : job.kind === "remains" ? "Taking" : job.kind === "loot" ? "Searching" : job.kind === "arrows" ? "Pulling arrows" : job.kind === "strip" ? "Taking their gear" : job.skill === "butchery" ? "Butchering" : "Skinning";
     // Whose skill it is, when one of the party lends a hand.
     const trade = job.kind === "dress" ? job.skill : job.kind === "chop" ? "woodcutting" : job.kind === "forage" ? "foraging" : null;
     const hand = trade && this.g.helper(trade)?.who?.def.name;

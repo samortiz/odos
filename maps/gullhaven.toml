@@ -24,7 +24,7 @@ ground = "grass"
 scatter = "gullhaven_downs"
 
 [[area]]                        # Gullhaven: trodden ground about the houses
-outline = [[56.8, 52.2], [52.9, 55.1], [51.5, 58.5], [51.8, 66.8], [52.4, 72.2], [58, 73], [63.2, 71], [67.5, 68.9], [74.5, 68.7], [77.2, 67.1], [79.8, 63.1], [91.3, 61.8], [93.9, 57.4], [93, 41.8], [97.5, 35.7], [96.4, 25.6], [92, 23], [62.3, 23.5], [58.8, 25.2], [56.2, 29.2], [50.6, 30.6], [48.1, 34.2], [48.2, 42.1], [50.8, 45.5], [56.5, 47.2]]
+outline = [[56.8, 52.2], [52.9, 55.1], [51.5, 58.5], [51.8, 66.8], [52.4, 72.2], [58, 73], [63.2, 71], [67.5, 68.9], [74.5, 68.7], [77.2, 67.1], [79.8, 63.1], [91.3, 65.5], [100, 64.5], [100.5, 54], [98.5, 44], [99.5, 35.7], [96.4, 25.6], [92, 23], [62.3, 23.5], [58.8, 25.2], [56.2, 29.2], [50.6, 30.6], [48.1, 34.2], [48.2, 42.1], [50.8, 45.5], [56.5, 47.2]]
 ground = "dirt"
 scatter = "clearing"
 
@@ -87,11 +87,11 @@ at = [65.1, 55.1]
 facing = "s"
 door = { to = "int_gull_aelfwine" }
 
-[[place]]                       # Bryce the harbourmaster's cottage
+[[place]]                       # Bryce the harbourmaster's cottage, east of the Gull, door to the harbour
 id = "gull_bryce"
 asset = "str_001"
-at = [80.1, 49.1]
-facing = "s"
+at = [92.5, 57.5]
+facing = "sw"
 door = { to = "int_gull_bryce" }
 
 [[place]]                       # Wilfred the shepherd's stone cottage

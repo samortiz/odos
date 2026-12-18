@@ -240,6 +240,28 @@ export function personOf(id: string): PersonDef {
   return withDay(id, PEOPLE[id] ?? (strangerOf(id) as PersonDef));
 }
 
+/** Those who know someone well enough to say what they like: everyone named in their ties, and
+ *  everyone who names them in theirs (people of the island only, by id). */
+export function kith(id: string): string[] {
+  if (!KITH) {
+    KITH = new Map();
+    const tie = (a: string, b: string) => {
+      if (a === b || !PEOPLE[a] || !PEOPLE[b]) return;
+      const list = KITH!.get(a) ?? [];
+      if (!list.includes(b)) list.push(b);
+      KITH!.set(a, list);
+    };
+    for (const [a, def] of Object.entries(PEOPLE)) {
+      for (const t of def.ties ?? []) {
+        tie(a, t.who);
+        tie(t.who, a);
+      }
+    }
+  }
+  return KITH.get(id) ?? [];
+}
+let KITH: Map<string, string[]> | null = null;
+
 /** Everyone there is: PEOPLE, and those made up who are about. For what goes by people's days. */
 export function folk(): [string, PersonDef][] {
   return [...Object.entries(PEOPLE), ...strangersNow()].map(([id, def]) => [id, withDay(id, def)]);
