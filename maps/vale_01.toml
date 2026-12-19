@@ -393,8 +393,3 @@ kind = "heron"
 at = [53.9, 97.3]
 spread = 1
 
-[[spawn]]                       # beavers on the shore of Grey Lake, north of the cottage's jetty
-kind = "beaver"
-count = 2
-at = [19, 38]
-spread = 3

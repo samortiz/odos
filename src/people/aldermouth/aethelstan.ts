@@ -32,7 +32,7 @@ export const aethelstan: PersonDef = {
         say: [{ if: { world: "pass_open" }, text: "The one who opened the Pass! Aldermouth is in your debt." }, { if: { at: "inn" }, text: "Sit, sit. Fulk, wine." }, "What is it?"],
         options: [
           { text: "What holds the Pass?", if: { noQuest: "open_pass" }, goto: "pass" },
-          { text: "The troll under the bridge is dead.", if: { quest: ["open_pass", "troll"], questReady: "open_pass" }, goto: "troll_done" },
+          { text: "The troll on the bridge is dead.", if: { quest: ["open_pass", "troll"], questReady: "open_pass" }, goto: "troll_done" },
           { text: "The goblin chief on the Pass is dead.", if: { quest: ["open_pass", "warren"], questReady: "open_pass" }, goto: "warren_done" },
           { text: "About the Pass...", if: { any: [{ quest: ["open_pass", "troll"] }, { quest: ["open_pass", "warren"] }] }, goto: "pass_remind" },
           { text: "Tell me about the city.", goto: "city" },
@@ -41,12 +41,12 @@ export const aethelstan: PersonDef = {
       },
       pass: {
         say: [
-          { if: { level: 6 }, text: "A troll lairs under the bridge where the way down to the Pass crosses the Alder River, east along the North Road and south off it, and a goblin warren sits where that way meets the North Road. Between them, nothing gets through. Kill the troll first: the tales say fire is what it fears. Then the warren's chief. Open the Pass, and the city will remember it." },
+          { if: { level: 6 }, text: "A troll stands on the bridge where the way down to the Pass crosses the Alder River, east along the North Road and south off it, with goblins watching it from both banks, and a goblin warren sits where that way meets the North Road. Between them, nothing gets through. Kill the troll first: the tales say fire is what it fears. Then the warren's chief. Open the Pass, and the city will remember it." },
           "A troll, and goblins, and worse. It wants someone seasoned. Prove yourself on the farms first: Aylmer has a bear, Wymar has a wyvern. Come back when you've the measure of the mountains.",
         ],
         options: [{ text: "I'll open the Pass.", if: { level: 6 }, do: { quest: ["open_pass", "troll"], foe: { troll: ["fire"] } }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
-      pass_remind: { say: [{ if: { quest: ["open_pass", "warren"] }, text: "The goblin warren where the way down to the Pass meets the North Road, east of here. Their chief." }, "The troll under the Alder bridge, on the way down to the Pass, east along the North Road. Bring fire."], options: [{ text: "Something else.", goto: "hub" }] },
+      pass_remind: { say: [{ if: { quest: ["open_pass", "warren"] }, text: "The goblin warren where the way down to the Pass meets the North Road, east of here. Their chief." }, "The troll on the Alder bridge, on the way down to the Pass, east along the North Road. Bring fire."], options: [{ text: "Something else.", goto: "hub" }] },
       troll_done: {
         say: "The troll is dead? Then half the work is done. Now the warren: where the way down to the Pass meets the North Road. Kill their chief and they'll scatter.",
         do: { quest: ["open_pass", "warren"], coins: 150, opinion: 10, xp: 100 },

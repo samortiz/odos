@@ -206,12 +206,6 @@ at = [118.2, 8.8]
 spread = 1
 
 [[spawn]]
-kind = "beaver"
-count = 2
-at = [125.9, 21.9]
-spread = 4
-
-[[spawn]]
 kind = "giant_leech"
 at = [153.6, 65.5]
 spread = 1.2

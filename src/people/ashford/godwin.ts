@@ -3,6 +3,8 @@
 // a man alive longer.
 
 import type { PersonDef } from "../../talk";
+import { PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const godwin: PersonDef = {
   name: "Godwin",
@@ -32,8 +34,8 @@ export const godwin: PersonDef = {
       { item: "scale_chausses", opinion: 25 },
     ],
     buysKinds: ["armour"],
-    share: 0.35,
-    buys: [{ item: "charcoal", each: 4 }],
+    share: PAYS.dealer,
+    buys: buys(["charcoal"], PAYS.dealer),
   },
   gifts: {
     love: ["chitin_plate", "troll_hide"],

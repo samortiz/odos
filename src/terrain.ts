@@ -177,12 +177,12 @@ class WorldPalette {
     d.materials.forEach((name, i) => (material[i] = this.material(name)));
     const water = new Uint16Array(256).fill(WORLD_NO_WATER);
     const features = [
-      ...d.rivers.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: false })),
-      ...d.lakes.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: false })),
-      ...d.swamps.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: true })),
+      ...d.rivers.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: false, sea: false })),
+      ...d.lakes.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: false, sea: w.fish === "sea" })),
+      ...d.swamps.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: true, sea: false })),
     ];
     features.forEach((f, i) => {
-      water[i] = this.banks.push({ material: f.bank < 0 ? -1 : material[f.bank], width: f.width, murky: f.murky }) - 1;
+      water[i] = this.banks.push({ material: f.bank < 0 ? -1 : material[f.bank], width: f.width, murky: f.murky, sea: f.sea }) - 1;
     });
     if (this.banks.length >= WORLD_NO_WATER) throw new Error("more water features than the world palette can number");
     const remap = { material, water };

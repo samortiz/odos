@@ -26,7 +26,7 @@ export const gervase: PersonDef = {
     kinds: ["bank"],
     say: [{ if: { has: "hoard_crown" }, text: "Is that... the crown of the Greyfells? Name your price. Within reason. Within very generous reason." }, "Gems, gold, rare things: I pay better than any shop on the island. And I've a ring or two, if you're courting."],
     sells: [{ item: "knotwork_ring" }, { item: "bone_charm" }, { item: "chieftains_torc", opinion: 20 }],
-    buys: buys(["ruby", "emerald", "gold_chalice", "hoard_crown", "chieftains_torc", "rune_stone", "dragon_scale", "wyvern_scale", "dragons_heart", "knotwork_ring"], 0.85),
+    buys: buys(["ruby", "emerald", "gold_chalice", "hoard_crown", "chieftains_torc", "rune_stone", "dragon_scale", "wyvern_scale", "dragons_heart", "knotwork_ring"]),
   },
   gifts: { love: ["ruby", "emerald", "gold_chalice"], like: ["@trinkets"], dislike: ["@fish", "@hides"], hint: "gems and gold, naturally." },
   talk: {

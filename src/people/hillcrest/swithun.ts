@@ -6,6 +6,7 @@ import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS, SEA_FISH } from "../trade";
+import { PAYS } from "../../data/market";
 
 export const INN: InnTerms = {
   at: "bar", ale: 1, supper: 9, bed: INNS.hillcrest.bed,
@@ -37,8 +38,8 @@ export const swithun: PersonDef = {
     name: "The Shepherd's Rest",
     kinds: ["inn"],
     say: ["Bread, cheese, a mutton pie for the road, something to drink."],
-    sells: [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "flask_of_mead", price: 6 }, { item: "loaf_of_bread", price: 2 }, { item: "wedge_of_cheese", price: 3 }, { item: "mutton_pie", price: 10 }, { item: "dried_meat", price: 8 }],
-    buys: buys(["mutton", "pork", "beef", "venison", "dressed_fowl", "brown_trout"], 0.6).concat(buys(SEA_FISH, 1.1), buys(["perch", "bream", "tench", "eel", "pike"], 1), buys(DISH_IDS, 0.7)),
+    sells: [{ item: "jug_of_ale" }, { item: "jug_of_cider" }, { item: "flask_of_mead" }, { item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "mutton_pie" }, { item: "dried_meat" }],
+    buys: buys(["mutton", "pork", "beef", "venison", "dressed_fowl", "brown_trout", ...SEA_FISH, "perch", "bream", "tench", "eel", "pike"], PAYS.side).concat(buys(DISH_IDS)),
   },
   gifts: { love: ["flask_of_mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead, the good stuff." },
   talk: {

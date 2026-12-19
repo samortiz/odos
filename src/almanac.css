@@ -158,6 +158,8 @@
 /* What anyone can see of an ingredient (attributes.ts): colour, habitat, hours, scarcity. */
 .stats .attrs { color: #c8b898; }
 .stats .attrs .bad { color: #ff7a64; }
+/* What a recipe makes does (itemtext.ts, statLines), set in under its name. */
+.stats .made, .itemtip .made { padding-left: 12px; }
 /* Under Person and Cooking the tabs are the book's (book.css, .bsubs): Back and the search box go
    up onto the end of that row, where the Almanac page has them. */
 #almanac.subview nav { display: none; }

@@ -5,6 +5,7 @@
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, DRAUGHTS, lessons } from "../trade";
+import { ASKS } from "../../data/market";
 
 export const gisela: PersonDef = {
   name: "Gisela",
@@ -22,8 +23,8 @@ export const gisela: PersonDef = {
   shop: {
     name: "Gisela's",
     kinds: ["potions", "herbs", "healer", "recipes"],
-    say: ["Potions, cures, and receipts for those who'd brew. Everything's labelled; Father insists."],
-    markup: 0.8,
+    say: ["Potions, cures, and recipes for those who'd brew. Everything's labelled; Father insists."],
+    markup: ASKS.door,
     sells: [{ item: "healing_potion" }, { item: "strong_healing_potion", opinion: 15 }, { item: "antidote" }, { item: "linen_bandage" },
       { item: "potion_embers_weak" }, { item: "potion_rime_weak" }, { item: "potion_ox_weak" }, { item: "potion_winters_cloak_weak" },
       { item: "potion_wolf_ward_weak" }, { item: "potion_stone_ward_weak" }, { item: "potion_quickening_weak" }, { item: "potion_waking_weak" },
@@ -33,14 +34,14 @@ export const gisela: PersonDef = {
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour", opinion: 10 },
       { item: "scroll_purity", opinion: 20 }, { item: "ring_of_the_adder", opinion: 15 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "scorpion_venom", "brood_mothers_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "scorpion_venom", "brood_mothers_eye"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["brood_mothers_eye"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare things for her craft; she doesn't drink." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "I'll not sell to you." },
-      first: { say: "Gisela, apothecary. My father Oswin taught me; he's in the back, mostly asleep. Potions, cures, receipts. What do you need?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: "Gisela, apothecary. My father Oswin taught me; he's in the back, mostly asleep. Potions, cures, recipes. What do you need?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       ...lessons("lessons", "Father taught me, and I'd be glad to pass it on. But you must have brewed a little already: I won't have anyone scalded in here.", [
         { skill: "brewing", to: 9, from: 4, ask: "Teach me", price: 65, done: "Gently. Strain it twice, and what's left in the cloth will often do for another. Father says waste is the only poison we don't sell." },
       ]),
@@ -55,11 +56,11 @@ export const gisela: PersonDef = {
         ],
       },
       eye: {
-        say: "His eyes are going. He can't read his own receipts. There's an old cure, in his own hand: a brood mother's eye, ground fine in wine. A brood mother keeps a den of spiders deep in the Eastwold, east of the Hill Road. I'd not ask anyone to go there. But if you go, and you live, bring me an eye.",
+        say: "His eyes are going. He can't read his own recipes. There's an old cure, in his own hand: a brood mother's eye, ground fine in wine. A brood mother keeps a den of spiders deep in the Eastwold, east of the Hill Road. I'd not ask anyone to go there. But if you go, and you live, bring me an eye.",
         options: [{ text: "I'll bring you one.", do: { quest: ["brood_mothers_eye", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
       eye_done: {
-        say: "You... you went in there. Father! Here: four healing potions, two strong ones, and the receipt for the ox-potion. And whatever else you want from this shop, at cost, for as long as I have it.",
+        say: "You... you went in there. Father! Here: four healing potions, two strong ones, and the recipe for the ox-potion. And whatever else you want from this shop, at cost, for as long as I have it.",
         do: { take: "brood_mothers_eye", quest: ["brood_mothers_eye", "done"], give: ["healing_potion", 4], recipe: "potion_ox", coins: 100, opinion: 40, xp: 90 },
         options: [{ text: "I hope it works.", goto: "hub" }],
       },

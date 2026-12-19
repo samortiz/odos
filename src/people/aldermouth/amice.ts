@@ -3,6 +3,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
+import { ASKS } from "../../data/market";
 
 export const amice: PersonDef = {
   name: "Amice",
@@ -24,7 +25,7 @@ export const amice: PersonDef = {
       { item: "linen_breeches" }, { item: "riding_breeches" }, { item: "travellers_coat" }, { item: "fur_lined_boots" },
       { item: "dancers_shoes", opinion: 10 }, { item: "amulet_of_health", opinion: 15 }, { item: "misers_ring", opinion: 20 },
       { item: "ring_of_swiftness", opinion: 20 }, { item: "shadow_hose", opinion: 25 }, { item: "seven_league_boots", opinion: 40 }],
-    markup: 1.2, buys: [...buys(["sheepskin", "prime_sheepskin"], 1.2), ...buys(["spider_silk", "nettle_fibre"], 0.7)] },
+    markup: ASKS.city, buys: buys(["sheepskin", "spider_silk", "nettle_fibre"]) },
   gifts: { love: ["spider_silk"], like: ["@clothes", "@trinkets"], dislike: ["@meat"], hint: "spider silk." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],

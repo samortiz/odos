@@ -4,8 +4,10 @@
 import { AILMENTS, DAMAGE_KINDS } from "./data/combat";
 import { WEAPONS } from "./data/weapons";
 import { type Hero, type ItemDef, ITEMS, SKILLS, SLOT_NAMES, healText } from "./rpg";
-import { schoolsText } from "./magic";
+import { schoolsText, spellSummary } from "./magic";
+import { teachRecipe } from "./recipes";
 import { SPELLS } from "./data/spells";
+import { DISHES } from "./data/dishes";
 import { charmLines, edgeLines } from "./gear";
 import { FISH_TAG_NAMES, HABITAT_NAMES, KIND_NAMES, MEAT_TAG_NAMES, SCARCITY_NAMES, SCARCITY_TINTS, TIME_NAMES, attributesOf } from "./attributes";
 
@@ -95,10 +97,27 @@ export function draughtText(def: ItemDef): string {
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
-/** The item's stats and uses, one `<div>` each. */
-export function statLines(def: ItemDef): string[] {
+/** What reading a recipe teaches to make (a dish, or the potion of the recipe taught), by
+ *  item id; kept, for finding a potion's recipe takes a while. */
+const recipeMade = new Map<string, string | null>();
+export function recipeMakes(recipe: string): string | null {
+  if (!recipeMade.has(recipe)) {
+    const r = teachRecipe(recipe);
+    recipeMade.set(recipe, r && ITEMS[r.result] ? r.result : null);
+  }
+  return recipeMade.get(recipe)!;
+}
+
+/** The item's stats and uses, one `<div>` each. Given a hero, a scroll says what its spell
+ *  would do in their hands (the shop shows that in its own box, so gives none). */
+export function statLines(def: ItemDef, hero?: Hero): string[] {
   const id = idOf(def);
-  const lines: string[] = id ? attributeLines(id) : [];
+  return [...(id ? attributeLines(id) : []), ...useLines(def, hero)];
+}
+
+/** What an item does, one `<div>` each: statLines without what is seen of an ingredient. */
+function useLines(def: ItemDef, hero?: Hero): string[] {
+  const lines: string[] = [];
   if (def.attack) lines.push(`<div class="good">+${def.attack} attack</div>`);
   if (def.defense) lines.push(`<div class="good">+${def.defense} defence</div>`);
   if (def.maxHp) lines.push(`<div class="good">+${def.maxHp} max HP</div>`);
@@ -111,7 +130,17 @@ export function statLines(def: ItemDef): string[] {
     lines.push(`<div class="good">Shoots ${SPELLS[c.spell].name}: ${c.charges} charges</div>`);
     lines.push(`<div class="dim">Regains a charge every ${c.recharge}s once left unused for ${c.rest}s${def.weapon === "staff" ? "; spent, it is a staff to fight with" : "; spent, it is only a stick"}</div>`);
   }
-  if (def.spell) lines.push(`<div class="good">Teaches ${SPELLS[def.spell].name} (${schoolsText(def.spell)})</div>`);
+  if (def.spell) {
+    lines.push(`<div class="good">Teaches ${SPELLS[def.spell].name} (${schoolsText(def.spell)})</div>`);
+    if (hero) lines.push(`<div class="magic">${esc(spellSummary(hero, def.spell))} · ${SPELLS[def.spell].cost} ME</div>`);
+  }
+  // A recipe: what it makes, and what that does (not what goes in: that is what it sells).
+  const made = def.recipe ? recipeMakes(def.recipe) : null;
+  if (made) {
+    const m = ITEMS[made];
+    lines.push(`<div class="good">Teaches ${esc(m.name)}${m.dish && def.recipe && DISHES[def.recipe]?.makes > 1 ? ` (makes ${DISHES[def.recipe].makes})` : ""}:</div>`);
+    for (const l of useLines(m)) lines.push(l.replace(/^<div class="(\w+)">/, `<div class="$1 made">`));
+  }
   if (def.weapon) {
     const how = { sword: "Swings", greatsword: "Cuts wide and heavy, past a sword's reach", axe: "Chops overhead", dagger: "Stabs, short and quick", staff: "Sweeps from the end, at the longest reach",
       bow: "Shoots arrows", wand: "Pointed and thrust", fist: "" }[def.weapon];

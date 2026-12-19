@@ -3,6 +3,7 @@
 // (quest "burnt_hall", the hardest in the game). Her apprentice Wido.
 
 import type { PersonDef } from "../../talk";
+import { buys } from "../trade";
 
 export const aelfgifu: PersonDef = {
   name: "Aelfgifu",
@@ -47,7 +48,7 @@ export const aelfgifu: PersonDef = {
       { item: "scroll_flame_shroud", opinion: 45 }, { item: "scroll_stone_servant", opinion: 45 },
       { item: "scroll_pack_of_hounds", opinion: 50 }, { item: "scroll_starfall", opinion: 55 }, { item: "scroll_blizzard", opinion: 55 },
       { item: "scroll_great_bear", opinion: 60 }],
-    buys: [{ item: "wisp_light", each: 40 }, { item: "brood_mothers_eye", each: 120 }, { item: "dragon_scale", each: 170 }, { item: "wyvern_scale", each: 65 }, { item: "rune_stone", each: 160 }],
+    buys: buys(["wisp_light", "brood_mothers_eye", "dragon_scale", "wyvern_scale", "rune_stone"]),
   },
   gifts: { love: ["rune_stone", "dragon_scale"], like: ["@trinkets", "wisp_light"], dislike: ["@meat"], hint: "old rune-stones, and things of power." },
   talk: {

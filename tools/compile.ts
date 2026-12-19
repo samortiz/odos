@@ -74,6 +74,7 @@ import { type Prop, type WorldBox, collisionShape, doorPoints, footprintBox, pla
 import { EDGE_REACH, type Placed, type ScatterRules, resolveRules, scatter } from "../src/scatter";
 import { Terrain } from "../src/terrain";
 import { type SeamMap, checkSeams, seamPreview, seamsOf } from "./seams";
+import { type RouteMap, tradeRoutesFile } from "./routes";
 import { checkWork, loadPaces, partAt, partsOf, workData, worksOn } from "./work";
 
 interface RoadSrc {
@@ -1966,6 +1967,12 @@ async function compileAll(input: Input) {
   checkTwins(compiled.filter((c) => c.src.interior), errors);
   files.push({ path: "src/data/plant_counts.ts", text: plantCountsFile(compiled.filter((c) => !c.src.interior).flatMap((c) => c.props)) });
   checkGathered(compiled.map((c) => ({ props: c.props, spawns: c.data.spawns })), errors);
+  files.push({ path: "src/data/trade_routes.ts", text: tradeRoutesFile(compiled.filter((c) => !c.src.interior).map((c): RouteMap => {
+    const props = new Map<string, number>();
+    for (const p of c.props) props.set(p.asset.meta.name, (props.get(p.asset.meta.name) ?? 0) + 1);
+    const d = c.data as unknown as RouteMap;
+    return { ...d, id: c.id, props, walk: (x, y) => c.map.isWalkable(x, y) };
+  }), input.world.label ?? [], warnings) });
 
   for (const { id, src, data, map, props, ms } of compiled) {
     const t0 = performance.now() - ms;

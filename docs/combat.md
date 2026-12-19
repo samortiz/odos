@@ -58,8 +58,9 @@ in `Tactics`. The almanac records each trick once seen.
 | `spells` (`MonsterSpell`) | Cast with a sheet `cast` state (`Character.tryCast`, effect on the hit frame, `Game.monsterCast`): bolts (`launchBolt`) or heals the worst-hurt of its band below 75%. Casters stand off at about 80% of bolt range (goblin shaman) |
 | `pull` | The hit is dragged that many metres toward the attacker; tongue drawn by `drawTongues` (mire toad) |
 | `venomSkin` | Striking it barehanded may give that ailment (mire toad) |
-| `lurks` | Waits sunk in a pool (home moved to nearest water): still, `sink` m under, unclickable, no bar, until a foe enters aggro radius or hurts it; its `state` plays while sunk; `ring` dims its water rings. `shore`: follows onto land but gives up beyond that many metres and returns (wary a few s), unless shot or spelled from afar since last home (giant leech 3 m, bog lurker) |
-| `paces` | Its own speeds in water and on land (leech 4.6 / under 0.3 m/s; lurker 3.7 / 0.25) |
+| `lurks` | Waits sunk in a pool (home moved to nearest water): still, `sink` m under, unclickable, no bar, until a foe enters aggro radius or hurts it; its `state` plays while sunk; `ring` dims its water rings. `shore`: follows onto land but gives up beyond that many metres and returns (wary a few s; a last grab first if one is ready), unless shot or spelled from afar since last home (giant leech 3 m, bog lurker 2.5 m); `bored`: on land and unhurt that many seconds, it forgets being shot at (bog lurker 6 s) |
+| `paces` | Its own speeds in water and on land (leech 4.6 / under 0.3 m/s; lurker 3.7 / 1.65) |
+| `leads` (on an attack) | Aims where the foe will be by the hit frame if they hold their course (`Tactics.led`): running straight on doesn't escape it, turning aside does (bog lurker's grab) |
 | `sprint` / `stalks` | Full speed for `seconds`, then `tired` share until rested; creeps at a walk until that near, then runs (cougar) |
 | sheet `run_attack` | Loosing on the run: an archer (goblin archer, crossbowman) whose sheet has it shoots while running in at a foe once in range with a clear line (`Brain.pursue`); the run state sends `attack` there, and the body keeps its running pace along its aim meanwhile (`Character.runAttacking`). Built in the sprite sets as the attack's arms on a `Jog_Fwd_Loop` body |
 | `missile: "boulder"` | A thrown rock, drawn as one (attack with `shot`) |
@@ -70,7 +71,7 @@ in `Tactics`. The almanac records each trick once seen.
 | `territory` | An animal attacks anyone within that many metres of home (bear) |
 | `strikes` | An animal strikes whoever comes within that range while up, then slips away (adder) |
 | `floats` | Floats that high; crosses water and bog like a swimmer, never drawn sunk (wisp) |
-| `glow` | A halo and a light pool at night (`drawLight`; redrawn undimmed in `drawMagic`) |
+| `glow` | A halo and a light pool at night (`drawLight`; redrawn undimmed in `drawMagic`); dead, no light, only a dull grey smudge of halo (`deadGlow`) |
 | `vanishes` | Out of its hours it is gone (hidden at home, mended) instead of resting. A spawn can set its own `active`/`vanishes` (`Brain.hours`), and finishes a fight first |
 | `blinks` | Fades out for that many seconds after landing a blow; can't be struck meanwhile (`Character.blink`) |
 | `lures` | `Brain`'s `lure` mode: seen within `sight` m it keeps `ahead` m in front of the player drifting toward bad ground (deep water, bog, toads), then fights once they are in it, in aggro range, or after `patience` s (wisp) |

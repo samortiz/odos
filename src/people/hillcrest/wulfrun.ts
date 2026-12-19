@@ -4,6 +4,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
+import { ASKS } from "../../data/market";
 
 export const wulfrun: PersonDef = {
   name: "Wulfrun",
@@ -22,13 +23,13 @@ export const wulfrun: PersonDef = {
     name: "Wulfrun's",
     kinds: ["clothes"],
     say: ["Hillcrest wool, the best on the island. Warm, and it'll turn a little rain."],
-    sells: [{ item: "sheepskin", price: 5 }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "wool_hose" }, { item: "madder_hose" }, { item: "leather_gloves" },
+    sells: [{ item: "sheepskin" }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "wool_hose" }, { item: "madder_hose" }, { item: "leather_gloves" },
       { item: "pale_turnshoes" }, { item: "riding_boots" }, { item: "padded_gambeson", opinion: 10 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "fur_lined_boots" }, { item: "foresters_tunic" }, { item: "woollen_hood" }, { item: "huntsmans_boots" },
       { item: "owl_feather_hood", opinion: 15 }, { item: "torc_of_the_hearth", opinion: 20 }],
-    markup: 0.9,
-    buys: buys(["sheepskin", "prime_sheepskin", "nettle_fibre", "spider_silk"], 0.7),
+    markup: ASKS.door,
+    buys: buys(["sheepskin", "nettle_fibre", "spider_silk"]),
   },
   gifts: { love: ["prime_sheepskin", "spider_silk"], like: ["@clothes", "@flowers"], dislike: ["@meat"], hint: "fine fleece, or spider silk to weave." },
   talk: {

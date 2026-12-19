@@ -10,6 +10,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys, lessons } from "../trade";
+import { PAYS } from "../../data/market";
 
 /** Rare plant goods an apothecary in the south pays well for (forage.ts). */
 const SIMPLES = [
@@ -40,31 +41,31 @@ export const gilbert: PersonDef = {
       "Knives, bows, good leather, a potion or two, a scroll of words from a scholar who needed the coin. Everything a traveller needs and several things they don't. And I'll take anything off your hands, for a price.",
     ],
     sells: [
-      { item: "rondel_dagger", price: 130 },
-      { item: "hunting_bow", price: 190 },
+      { item: "rondel_dagger" },
+      { item: "hunting_bow" },
       { item: "arrows" },
-      { item: "leather_helm", price: 65 },
-      { item: "leather_bracers", price: 75 },
-      { item: "healing_potion", price: 38 },
-      { item: "antidote", price: 35 },
-      { item: "linen_bandage", price: 6 },
+      { item: "leather_helm" },
+      { item: "leather_bracers" },
+      { item: "healing_potion" },
+      { item: "antidote" },
+      { item: "linen_bandage" },
       { item: "wand_of_wayfaring", opinion: 25 },
-      { item: "wedge_of_cheese", price: 3 },
+      { item: "wedge_of_cheese" },
       // A hedge-wizard's leavings: wands and staffs that shoot their spell until spent.
-      { item: "wand_of_missiles", price: 300 },
-      { item: "wand_of_frost", price: 380 },
-      { item: "apprentices_staff", price: 480 },
-      { item: "staff_of_embers", price: 950, if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
+      { item: "wand_of_missiles" },
+      { item: "wand_of_frost" },
+      { item: "apprentices_staff" },
+      { item: "staff_of_embers", if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
       // Scrolls bought off a wandering scholar who needed the coin more than the words.
-      { item: "scroll_spark", price: 55 },
-      { item: "scroll_frost_shard", price: 65 },
-      { item: "scroll_will_o_wisp", price: 70 },
-      { item: "scroll_mend", price: 140 },
-      { item: "scroll_firebolt", price: 280 },
-      { item: "scroll_binding", price: 320 },
-      { item: "scroll_thunderclap", price: 450, if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
+      { item: "scroll_spark" },
+      { item: "scroll_frost_shard" },
+      { item: "scroll_will_o_wisp" },
+      { item: "scroll_mend" },
+      { item: "scroll_firebolt" },
+      { item: "scroll_binding" },
+      { item: "scroll_thunderclap", if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
       // The piece at the bottom of the pack: for friends, or the carrier who proved honest.
-      { item: "woodsmans_shield", price: 440, if: { any: [{ opinion: 35 }, { quest: ["parcel", "done"] }] } },
+      { item: "woodsmans_shield", if: { any: [{ opinion: 35 }, { quest: ["parcel", "done"] }] } },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "hazel_wand" }, { item: "wand_of_sparks" }, { item: "staff_of_sparks" }, { item: "pilgrims_staff" },
       { item: "copper_band" }, { item: "hares_foot_charm" }, { item: "pilgrims_token" }, { item: "pilgrims_sandals" },
@@ -75,9 +76,9 @@ export const gilbert: PersonDef = {
       { item: "scroll_soothe_wounds" }, { item: "scroll_grey_hound", opinion: 10 },
     ],
     // A pedlar takes anything, and pays like one; but rare simples sell in the south.
-    buys: buys(SIMPLES, 0.55),
+    buys: buys(SIMPLES, PAYS.side),
     buysKinds: ["any"],
-    share: 0.3,
+    brought: true,
   },
   gifts: {
     love: ["loaded_trencher", "@trinkets", "spider_silk", "otter_pelt", "prime_otter_pelt"],

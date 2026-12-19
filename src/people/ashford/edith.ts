@@ -1,5 +1,5 @@
 // Edith, Leofric's wife, who keeps the cooking fire at the Ford House (int_ash_inn) and does the
-// town's marketing of a morning. Sells written recipes (her mother's receipts, copied out) for
+// town's marketing of a morning. Sells written recipes (her mother's recipes, copied out) for
 // the dishes she cooks: the town's recipe-seller. Was a cook in a Gullhaven house as a girl.
 
 import type { PersonDef } from "../../talk";
@@ -19,9 +19,9 @@ export const edith: PersonDef = {
   ],
   asleep: ["...more salt... no, less..."],
   shop: {
-    name: "Edith's Receipts",
+    name: "Edith's Recipes",
     kinds: ["recipes"],
-    say: ["My mother's receipts, copied out fair. Cook them right and you'll eat like a lord on the road."],
+    say: ["My mother's recipes, copied out fair. Cook them right and you'll eat like a lord on the road."],
     sells: [
       { item: "recipe_loaf_of_bread" }, { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_hunters_stew" },
       { item: "recipe_fishermans_stew" }, { item: "recipe_herb_roast_meat", opinion: 15 }, { item: "recipe_loaded_trencher", opinion: 25 },
@@ -60,14 +60,14 @@ export const edith: PersonDef = {
         ],
         options: [
           { text: "Do you teach cooking?", goto: "teach" },
-          { text: "Show me your receipts. (Trade)", shop: true },
+          { text: "Show me your recipes. (Trade)", shop: true },
           { text: "Where did you learn to cook?", goto: "gullhaven" },
           { text: "What do you want from the hedges?", goto: "hedges" },
           { text: "Farewell." },
         ],
       },
       teach: {
-        say: "Teach? I sell my mother's receipts, written out fair, and you can read them by your own fire. Porridge and pottage for a start, a good stew, a fish stew. The roast and the trencher I keep for friends.",
+        say: "Teach? I sell my mother's recipes, written out fair, and you can read them by your own fire. Porridge and pottage for a start, a good stew, a fish stew. The roast and the trencher I keep for friends.",
         options: [{ text: "Let me see them. (Trade)", shop: true }, { text: "I'd sooner you showed me.", if: { skillUnder: ["cooking", 8] }, goto: "lessons" }, { text: "Something else.", goto: "hub" }],
       },
       gullhaven: {

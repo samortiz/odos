@@ -2,7 +2,8 @@
 // island. Ralf, Sigeric's journeyman in Ashford, dreams of working for him. Married to Sibyl.
 
 import type { PersonDef } from "../../talk";
-import { lessons } from "../trade";
+import { lessons, buys } from "../trade";
+import { PAYS } from "../../data/market";
 
 export const roland: PersonDef = {
   name: "Roland",
@@ -32,7 +33,7 @@ export const roland: PersonDef = {
       { item: "emberbrand", opinion: 30 }, { item: "gilded_greatsword", opinion: 30 }, { item: "wolfsbane_sword", opinion: 35 },
       { item: "giant_slayer", opinion: 35 }, { item: "stormblade", opinion: 40 }, { item: "frostbrand", opinion: 40 },
       { item: "earls_shield", opinion: 45 }, { item: "stormcaller", opinion: 55 }],
-    buysKinds: ["arms"], share: 0.4, buys: [{ item: "charcoal", each: 5 }],
+    buysKinds: ["arms"], share: PAYS.dealer, buys: buys(["charcoal"], PAYS.dealer),
   },
   gifts: { love: ["dragon_scale", "rune_stone"], like: ["@weapons", "@drink"], dislike: ["@flowers"], hint: "old runes, or a dragon's scale for a hilt." },
   talk: {

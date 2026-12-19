@@ -4,7 +4,7 @@
 
 import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
-import { SEA_FISH, buys } from "../trade";
+import { buys } from "../trade";
 
 export const gytha: PersonDef = {
   name: "Gytha",
@@ -23,9 +23,8 @@ export const gytha: PersonDef = {
     name: "Gytha's",
     kinds: ["fish"],
     say: [{ if: { opinion: 30 }, text: "For you, the pick of the morning's catch." }, "Fresh from Wend Lake this morning, smoked from last week. I buy too, if it's fresh."],
-    markup: 0.9,
     sells: [{ item: "perch" }, { item: "bream" }, { item: "tench" }, { item: "eel" }, { item: "pike" }, { item: "smoked_eel" }, { item: "brown_trout", opinion: 10 }],
-    buys: [...buys(FISH.map((f) => f.id).filter((f) => !SEA_FISH.includes(f)), 0.75), ...buys(SEA_FISH, 0.95)],
+    buys: buys(FISH.map((f) => f.id)),
   },
   gifts: { love: ["pike", "salmon"], like: ["@fish", "@drink"], dislike: ["@flowers"], hint: "a big pike or a salmon; she's a fishwife, after all." },
   talk: {

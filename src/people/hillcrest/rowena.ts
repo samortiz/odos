@@ -23,13 +23,13 @@ export const rowena: PersonDef = {
     name: "Rowena's",
     kinds: ["general"],
     say: [{ if: { world: "hill_road_cleared" }, text: "Stock's in, all of it, thanks to you. Take your pick." }, "What I have, I have. What the brigands took, I haven't."],
-    sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
-      { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood", price: 2 },
+    sells: [{ item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
+      { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood" },
       { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "foragers_gloves" }],
     buysKinds: ["goods", "provisions"],
-    share: 0.35,
+    brought: true,
   },
   gifts: { love: ["ruby", "emerald"], like: ["@trinkets", "@drink"], dislike: ["@hides"], hint: "a gem. A widow likes a little shine." },
   talk: {

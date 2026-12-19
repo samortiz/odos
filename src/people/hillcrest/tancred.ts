@@ -2,6 +2,8 @@
 // and the worst temper. Rival of Godwin in Ashford. His apprentice Jory lives in.
 
 import type { PersonDef } from "../../talk";
+import { PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const tancred: PersonDef = {
   name: "Tancred",
@@ -29,8 +31,8 @@ export const tancred: PersonDef = {
       { item: "miners_kettle_hat", opinion: 15 }, { item: "collar_of_iron", opinion: 25 }, { item: "greaves_of_the_stag", opinion: 35 },
       { item: "wyvern_scale_shirt", opinion: 50 }],
     buysKinds: ["armour"],
-    share: 0.35,
-    buys: [{ item: "charcoal", each: 5 }],
+    share: PAYS.dealer,
+    buys: buys(["charcoal"], PAYS.dealer),
   },
   gifts: { love: ["chitin_plate", "blackened_breastplate"], like: ["@armour"], dislike: ["@flowers", "@drink"], hint: "fine armour, or strange plates to work. He doesn't drink." },
   talk: {

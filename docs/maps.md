@@ -228,7 +228,8 @@ A heap of fallen rock along a wandering line that nobody finds a way through (`R
 `rockfallDepth` in `src/mapdata.ts`). Each side of its core wanders on its own, from about a third
 of the width to three halves of it, read at world metres so maps agree across edges. The compiler
 rings the core with a chain of boulders (`layRockfallWalls`, the same chain as a range's wall,
-`layChain`, broken only for roads, deep water and buildings) and blocks it behind (`MASSIF`); the
+`layChain`, broken only for roads, deep water and buildings; a road through it cuts the core
+back, `ROCKFALL_ROAD_CUT` past its clear strip, so the chain lines the cut) and blocks it behind (`MASSIF`); the
 ground over it is scree, heaped a little higher (relief). The core grows `rockfall_massif`
 (`rockfall_edge` next to open ground), with fells, crags and outcrops among the boulders; round it
 the `rockfall` scatter rule, an overlay (`overlay = true`: it grows on top of the ground's own

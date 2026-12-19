@@ -847,7 +847,7 @@ export class Panel {
     const id = el.dataset.item;
     if (!id) return `<b>${SLOT_NAMES[(el.dataset.slot ?? el.dataset.kslot) as Slot]}</b><div class="dim">Empty</div>`;
     const def = ITEMS[id];
-    const lines = statLines(def);
+    const lines = statLines(def, this.host.hero);
     const worn = !!el.dataset.slot;
     const open = !!this.host.chest;
     const tid = open ? null : this.host.trading;

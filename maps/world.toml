@@ -494,3 +494,11 @@ width = 7
 [[rockfall]]                    # the Greyspine: the west end of the dragon's valley, from the Alder's bend into the range north of the valley, so the range's open foot along the river is no way round the clearing
 points = [[-115, -228], [-106, -230], [-97, -230], [-88, -232], [-78, -233]]
 width = 7
+
+[[rockfall]]                    # the Pass's north mouth: across the path north below the Alder bridge, from the range west of it into the range east of it, so the way into the Pass is the path's own width, with fallen rock scattered either side down to it
+points = [[-70, -247], [-58, -251], [-45, -255], [-30, -257], [-15, -258]]
+width = 8
+
+[[rockfall]]                    # the Pass's south mouth: across the Pass where the range's arm south of Cold Tarn ends, from inside the arm out into the fells, so the way in from the fen is the road's own width, with fallen rock scattered either side down to it
+points = [[48, -218], [41, -203], [32, -189], [22, -178], [14, -170]]
+width = 8

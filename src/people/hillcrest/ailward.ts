@@ -25,7 +25,7 @@ export const ailward: PersonDef = {
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "short_bow" }, { item: "ash_flatbow" }, { item: "archers_bracer" }, { item: "poachers_bow", opinion: 10 },
       { item: "deerstalkers_bow", opinion: 15 }, { item: "huntsmans_helm", opinion: 20 }],
-    buys: buys(["yew_stave", "sound_timber"], 0.9),
+    buys: buys(["yew_stave", "sound_timber"]),
   },
   gifts: { love: ["yew_stave"], like: ["@wood"], dislike: ["@flowers"], hint: "a good yew stave." },
   talk: {

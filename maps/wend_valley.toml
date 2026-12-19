@@ -215,12 +215,6 @@ kind = "heron"
 at = [55.3, 103.5]
 spread = 1
 
-[[spawn]]                       # beavers damming the Wend River
-kind = "beaver"
-count = 2
-at = [63.1, 124.6]
-spread = 4
-
 [[spawn]]
 kind = "giant_leech"
 at = [13.4, 54.8]

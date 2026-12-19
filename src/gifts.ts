@@ -5,15 +5,17 @@
 //
 // Opened from the conversation box ("Give a gift"), in a window like the shop's: the bag on
 // the left, marked with how this person took each thing before, and the chosen item on the
-// right. One gift a conversation. A gift counts for more the more it is worth, and less each
-// time the same thing is given again. How a person took each gift is remembered (Memory.gifts),
+// right. GIFTS_A_DAY gifts a person a day, the count starting afresh at midnight. A gift counts for
+// more the more it is worth, and less each time the same thing is given again that day. How a person took each gift is remembered (Memory.gifts),
 // and a person who likes the player well enough lets slip what they like (`hint`).
 
 import { iconSvg } from "./icons";
 import { type ItemKind, esc, itemKind, kindName, statSummary } from "./itemtext";
+import { dayOf } from "./daytime";
 import { ITEMS, coinText, sortOf } from "./rpg";
 import { FISH } from "./data/fish";
-import { type Talk, opinionWord } from "./talk";
+import { DELIGHTED_AT, GIFTS_A_DAY, GIFT_OPINION, GIFT_WORTH, HINT_AT } from "./data/gifts";
+import { type Talk, opinionDelta, opinionMeter, opinionTip } from "./talk";
 
 // ------------------------------------------------------------------ tastes
 
@@ -97,18 +99,15 @@ export function reaction(taste: GiftTaste, id: string): Reaction | "bribe" | "ke
   return def.dish ? "like" : "neutral";
 }
 
-/** Opinion a reaction is worth before the item's worth and repeats are counted. */
-const BASE: Record<Reaction, number> = { love: 10, like: 5, neutral: 1, dislike: -4, refuse: -1 };
-/** Opinion at which a person tells the player what they like. */
-export const HINT_AT = 15;
+export { GIFTS_A_DAY, HINT_AT };
 
-/** How much a gift changes an opinion: a good gift counts for more the more it is worth
- *  (about ×0.7 for a copper's worth to ×1.5 for gold), and for less each time the same thing
- *  is given again (half the second time, a third the third...). */
+/** How much a gift changes an opinion (GIFT_OPINION): a good gift counts for more the more it
+ *  is worth (GIFT_WORTH), and for less each time the same thing is given again that day (half
+ *  the second time, a third the third...). */
 export function giftOpinion(r: Reaction, value: number, givenBefore: number): number {
-  const base = BASE[r];
+  const base = GIFT_OPINION[r];
   if (base <= 0) return base;
-  const worth = Math.max(0.6, Math.min(1.5, 0.6 + 0.3 * Math.log10(value + 1)));
+  const worth = Math.min(GIFT_WORTH.most, GIFT_WORTH.from + GIFT_WORTH.perTenfold * Math.log10(Math.max(0, value) + 1));
   const n = Math.round((base * worth) / (1 + givenBefore));
   return r === "neutral" ? n : Math.max(1, n);
 }
@@ -167,7 +166,7 @@ export function noteHint(talk: Talk): void {
 export function giveGift(talk: Talk, bagIndex: number): boolean {
   const h = talk.host.hero;
   const st = h.bag[bagIndex];
-  if (!st || talk.gifted) return false;
+  if (!st || giftsLeft(talk) <= 0) return false;
   const def = ITEMS[st.id];
   const taste = tasteOf(talk);
   const r = reaction(taste, st.id);
@@ -180,20 +179,18 @@ export function giveGift(talk: Talk, bagIndex: number): boolean {
     return false;
   }
   if (talk.host.people.raw(m)) {  // too soon after an ill turn: nothing is taken, nothing learned
-    talk.gifted = true;
     talk.host.people.journal.gave(talk.id, st.id, "raw", 0);
     talk.say(RAW_LINE, { text: `${talk.name} is still too angry to take anything. Give it a day.`, color: "#e0846f" });
     return false;
   }
   m.gifts ??= {};
   m.gifts[st.id] = r;
-  talk.gifted = true;
   if (r === "refuse" || r === "bribe") {
-    talk.host.people.sway(m, BASE.refuse);
+    talk.host.people.sway(m, GIFT_OPINION.refuse);
   } else {
-    m.given ??= {};
-    const n = m.given[st.id] ?? 0;
-    m.given[st.id] = n + 1;
+    const given = givenToday(talk);
+    const n = given[st.id] ?? 0;
+    given[st.id] = n + 1;
     talk.host.people.sway(m, giftOpinion(r, def.value, n));
     st.qty -= 1;
     if (st.qty <= 0) h.bag[bagIndex] = null;
@@ -202,10 +199,32 @@ export function giveGift(talk: Talk, bagIndex: number): boolean {
   talk.host.people.journal.gave(talk.id, st.id, r, d);
   const who = talk.name;
   const how = r === "refuse" || r === "bribe" ? `${who} would not take the ${name.toLowerCase()}.`
-    : d >= 8 ? `${who} was delighted.` : d > 0 ? `${who} was pleased.` : d < 0 ? `${who} did not like that.` : `${who} took it politely.`;
-  talk.say(line, { text: how, color: d > 0 ? "#a9c77a" : d < 0 ? "#e0846f" : "#b9ad8e" });
+    : d >= DELIGHTED_AT ? `${who} was delighted.` : d > 0 ? `${who} was pleased.` : d < 0 ? `${who} did not like that.` : `${who} took it politely.`;
+  talk.say(line, { text: how + opinionDelta(d), color: d > 0 ? "#a9c77a" : d < 0 ? "#e0846f" : "#b9ad8e" });
   talk.host.people.save();
   return true;
+}
+
+/** What this person has been given today, by item (Memory.given), cleared when the day has turned. */
+function givenToday(talk: Talk): Record<string, number> {
+  const m = talk.memory;
+  const day = dayOf(talk.host.people.clock);
+  if (m.giftDay !== day || !m.given) {
+    m.given = {};
+    m.giftDay = day;
+  }
+  return m.given;
+}
+
+/** What this person has been given today, without clearing an old day's count. */
+function seenToday(talk: Talk): Record<string, number> {
+  const m = talk.memory;
+  return m.giftDay === dayOf(talk.host.people.clock) ? m.given ?? {} : {};
+}
+
+/** How many more gifts this person will take today. */
+export function giftsLeft(talk: Talk): number {
+  return Math.max(0, GIFTS_A_DAY - Object.values(seenToday(talk)).reduce((a, b) => a + b, 0));
 }
 
 // ------------------------------------------------------------------ the window
@@ -266,7 +285,7 @@ export class GiftWindow {
 
   private give(): void {
     const t = this.talk;
-    if (!t || this.pick < 0 || t.gifted || !t.host.hero.bag[this.pick]) return;
+    if (!t || this.pick < 0 || giftsLeft(t) <= 0 || !t.host.hero.bag[this.pick]) return;
     giveGift(t, this.pick);
     this.given();
   }
@@ -281,7 +300,7 @@ export class GiftWindow {
     this.root.style.height = `${Math.min(560, r.height - 32)}px`;
     this.root.classList.toggle("narrow", r.width < 620);
     const h = t.host.hero;
-    const key = JSON.stringify([h.bag, t.memory.opinion, t.memory.gifts, t.host.people.journal.tastes[t.id], t.gifted, this.pick, r.width < 620]);
+    const key = JSON.stringify([h.bag, t.memory.opinion, t.memory.gifts, t.host.people.journal.tastes[t.id], giftsLeft(t), this.pick, r.width < 620]);
     if (key === this.shown) return;
     this.shown = key;
     const scroll = this.root.querySelector<HTMLElement>(".list")?.scrollTop ?? 0;
@@ -291,7 +310,6 @@ export class GiftWindow {
   }
 
   private html(t: Talk): string {
-    const mood = opinionWord(t.memory.opinion);
     const h = t.host.hero;
     const taste = tasteOf(t);
     const row = (i: number) => {
@@ -320,7 +338,7 @@ export class GiftWindow {
     return `
       <header>
         <div class="who"><b>A gift for ${esc(t.name)}</b>${t.def.title ? `<small>${esc(t.def.title)}</small>` : ""}</div>
-        <div class="mood" title="Opinion ${t.memory.opinion}"><span style="color:${mood.color}">${mood.word}</span></div>
+        <div class="mood" title="${esc(opinionTip(t.memory.opinion))}">${opinionMeter(t.memory.opinion)}</div>
         <span class="x" data-close="1" title="Close (Esc)">✕</span>
       </header>
       ${hint}
@@ -344,21 +362,23 @@ export class GiftWindow {
     if (!st) return `<p class="empty">Choose something from your bag.</p>`;
     const def = ITEMS[st.id];
     const k = this.known(t, st.id);
-    const times = t.memory.given?.[st.id] ?? 0;
+    const times = seenToday(t)[st.id] ?? 0;
     const knew = k?.given
-      ? `<div class="${KNOWN_CLASS[k.r]}">${esc(t.name)} ${KNOWN[k.r]} before${times > 1 ? ` (given ${times} times)` : ""}.</div>`
+      ? `<div class="${KNOWN_CLASS[k.r]}">${esc(t.name)} ${KNOWN[k.r]} before.</div>`
       : k ? `<div class="${KNOWN_CLASS[k.r]}">You've heard ${esc(t.name)} ${TOLD[k.r]}.</div>`
       : `<div class="dim">You don't know how ${esc(t.name)} would take this.</div>`;
-    const why = t.gifted ? "You've given a gift already. Another time."
+    const left = giftsLeft(t);
+    const why = !left ? `${t.name} has had ${GIFTS_A_DAY} gifts from you today. Come back tomorrow.`
       : t.host.people.raw(t.memory) ? "Too soon: they are still angry. Give it a day."
       : def.keep ? "That's not yours to give away." : "";
     return `<div class="info"><div class="dhead"><div class="big">${iconSvg(def.icon, def.tint)}</div>
         <div class="title"><b>${esc(def.name)}</b><small>${esc(kindName(def))}</small></div></div>
         <p class="text">${esc(def.text)}</p>
         <div class="dim">Worth ${coinText(def.value)}</div>
-        <div class="stats">${knew}</div></div>
+        <div class="stats">${knew}${times ? `<div class="dim">Given ${times === 1 ? "once" : `${times} times`} today: worth less again until tomorrow.</div>` : ""}</div></div>
       <div class="trade">
         <div class="go${why ? " off" : ""}" data-do="1">Give${st.qty > 1 ? " one" : ""}</div>
+        <div class="dim">${left} of ${GIFTS_A_DAY} gifts left today</div>
         ${why ? `<div class="why">${esc(why)}</div>` : ""}
       </div>`;
   }

@@ -7,6 +7,7 @@ import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS, lessons } from "../trade";
+import { PAYS } from "../../data/market";
 
 export const INN: InnTerms = {
   at: "bar", ale: 1, supper: 4, bed: INNS.gullhaven.bed,
@@ -38,8 +39,8 @@ export const ragna: PersonDef = {
     name: "The Gull",
     kinds: ["inn"],
     say: ["Bread, cheese, smoked fish, something to drink. Fishermen's fare."],
-    sells: [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "flask_of_mead", price: 6 }, { item: "loaf_of_bread", price: 2 }, { item: "wedge_of_cheese", price: 3 }, { item: "dried_meat", price: 8 }, { item: "smoked_eel" }],
-    buys: buys(FISH.map((f) => f.id), 0.55).concat(buys(DISH_IDS, 0.7)),
+    sells: [{ item: "jug_of_ale" }, { item: "jug_of_cider" }, { item: "flask_of_mead" }, { item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "smoked_eel" }],
+    buys: buys(FISH.map((f) => f.id), PAYS.side).concat(buys(DISH_IDS)),
   },
   gifts: { love: ["baked_fish_with_herbs", "sea_bass", "flask_of_mead"], like: ["@fish", "@drink"], dislike: ["@weapons"], hint: "a fat sea bass, fish baked with herbs, or a cup of mead." },
   talk: {

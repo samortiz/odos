@@ -7,6 +7,8 @@
 // parcel (the quest "parcel").
 
 import type { PersonDef } from "../../talk";
+import { PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const osric: PersonDef = {
   name: "Osric",
@@ -51,9 +53,9 @@ export const osric: PersonDef = {
       { item: "iron_greatsword", opinion: 15 }, { item: "bronze_helm", opinion: 15 }, { item: "iron_buckler", opinion: 20 },
     ],
     // Goblin blades are soft iron: they make nails.
-    buys: [{ item: "rusty_falchion", each: 12 }, { item: "charcoal", each: 3 }],
+    buys: buys(["charcoal"], PAYS.dealer),
     buysKinds: ["arms", "armour"],
-    share: 0.33,
+    share: PAYS.dealer,
     likes: 2,
   },
   gifts: {

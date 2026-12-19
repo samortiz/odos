@@ -285,10 +285,36 @@ export function opinionWord(o: number): { word: string; color: string } {
   return { word: "Warm", color: "#ecd27a" };
 }
 
-/** How far prices lean your way, as a share of them: up to a quarter for a friend (against you,
- *  for an enemy), and besides that what your level of Trading gives (TRADE, data/skills.ts). */
+/** Where `opinionWord` changes word, low to high. */
+const OPINION_BANDS = [-50, -15, 15, 50];
+
+/** An opinion as its word, its number and a small bar from −100 to 100 with the bands marked
+ *  (styles: `.opmeter` in dialogue.css). HTML, numbers only, so nothing to escape. */
+export function opinionMeter(o: number): string {
+  const v = Math.round(o);
+  const { word, color } = opinionWord(v);
+  const at = (x: number) => ((x - OPINION_MIN) / (OPINION_MAX - OPINION_MIN)) * 100;
+  const ticks = OPINION_BANDS.map((b) => `<i class="tick" style="left:${at(b)}%"></i>`).join("");
+  return `<span class="opmeter"><span class="word" style="color:${color}">${word}</span><span class="num">${v}</span>`
+    + `<span class="bar">${ticks}<i class="mark" style="left:${at(v)}%;background:${color}"></i></span></span>`;
+}
+
+/** What the meter's tooltip says. */
+export function opinionTip(o: number): string {
+  return `Opinion ${Math.round(o)} (−100 to 100). Wary below −15, Friendly from 15, Warm from 50. `
+    + "Gifts, kind answers and help raise it; harm lowers it. Some wares are kept for those they like well enough.";
+}
+
+/** A change in opinion as it is shown after a reaction: " (+5)", or nothing. */
+export function opinionDelta(d: number): string {
+  return d ? ` (${d > 0 ? "+" : "−"}${Math.abs(Math.round(d))})` : "";
+}
+
+/** How far prices lean your way, as a share of them: by their opinion of you (TRADE.opinion at its
+ *  best, against you for an enemy), and besides that what your level of Trading gives (TRADE,
+ *  data/skills.ts). */
 export function priceShade(opinion: number, trading: number): number {
-  return opinion / 400 + gain(TRADE.share, trading);
+  return (TRADE.opinion * opinion) / OPINION_MAX + gain(TRADE.share, trading);
 }
 
 /** What someone charges you, by their opinion of you and your level of Trading. */
@@ -322,8 +348,11 @@ export interface Memory {
   debt?: number;
   /** How they took each thing given them, by item (what the player has learned). */
   gifts?: Record<string, Reaction | "bribe">;
-  /** How many of each thing they have been given. */
+  /** How many of each thing they have been given on `giftDay` (gifts.ts): a new day starts it
+   *  afresh, so a favourite is worth its full value again the next day. */
   given?: Record<string, number>;
+  /** The day (dayOf) `given` counts. */
+  giftDay?: number;
   /** The clock when the player last lowered their opinion (a blow, a bad gift): a grudge
    *  fades only after GRUDGE_HOURS from then. */
   soured?: number;
@@ -753,8 +782,6 @@ export class Talk {
   shopping = false;
   /** An answer asked to see to their gear; the game opens it as the conversation ends. */
   fitting = false;
-  /** A gift has been given (or offered) in this conversation: one a conversation. */
-  gifted = false;
   /** They have been asked what someone they know would like: once a conversation. */
   asked = false;
 
@@ -1146,7 +1173,7 @@ export class Talk {
       const strong = Math.abs(d) >= 10;
       const text = d > 0 ? (strong ? `${this.name} liked that a great deal.` : `${this.name} liked that.`)
         : strong ? `${this.name} did not like that at all.` : `${this.name} did not like that.`;
-      this.reaction = { text, color: d > 0 ? "#a9c77a" : "#e0846f" };
+      this.reaction = { text: text + opinionDelta(d), color: d > 0 ? "#a9c77a" : "#e0846f" };
     }
     this.version++;
   }

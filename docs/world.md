@@ -16,7 +16,7 @@ The starting village, safe country (`maps/vale_03.toml`). Its 15 people are in `
   evening Aldous and Osric take the long table, Bram the middle one. A stair in the west corner leads
   to the chambers (`int_hall_chambers`, back down by the stairhead) where family and lodgers sleep;
   Maud rents out the spare bed for 3c, yours for good once paid, free from opinion 40.
-- **Trade**: Osric the smith (arms and armour, buys them at a third; mail only for friends),
+- **Trade**: Osric the smith (arms and armour, buys them too; mail only for friends),
   Gilbert the pedlar (a little of everything; buys anything cheaply, rare simples for more; scrolls,
   staffs, wands, recipes), Hedda the weaver (buys dye plants and fibre, sells nothing), Maud and Annot
   (food and drink), and the trade teachers Edwin (on the Ashford dock), Godric (Greystone Pines) and
@@ -87,7 +87,7 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
 
 - **The Anchor** on the square (Fulk; Petronel the cook sells recipes; their daughter Avelina
   serves, and has the bar all night).
-- **Square and Quay Street**: Gervase's bank (buys gems, gold and rare things at 85%, the
+- **Square and Quay Street**: Gervase's bank (buys gems, gold and rare things, the
   dwarf-king's crown above all; clerk Simon), the mayor Aethelstan, Hugo the wine-merchant,
   Aldwin the scrivener (the dwarves and the dragon), Dame Isabel, the Mage's Tower (Aelfgifu:
   scrolls, staffs, wands; apprentice Wido).
@@ -101,7 +101,7 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
   barber-surgeon, Hamon the bowyer (Ailward's brother; the war bow), Godgifu the herbalist (Mother
   Gode's granddaughter; her grandmother's brewing hints), Wace the lamplighter, Margery the washerwoman, Hubert the
   carpenter, Ansel the miller, Warin the rope-maker, Muriel the seamstress.
-- **Quests** (the hardest): Aethelstan's "Open the Pass" (the troll under the Pass's bridge, then
+- **Quests** (the hardest): Aethelstan's "Open the Pass" (the troll on the Pass's bridge, then
   the goblin warren's chief; level 6; sets `pass_open`), Wymar's wyvern on the Crowns (5),
   Bartholomew's stone guardian (7; the black breastplate), Sweyn's ogre on the north coast (6),
   Godgifu's scorpion venom (5), Aylmer's bear by his farm, Aelfgifu's dragon in the Burnt Hall (9).
@@ -131,7 +131,7 @@ stands east of the Gull, its door to the harbour.
 - **The shore of Grey Lake** (`vale_01`): a cottage (`int_player_home`, once old Thurkil
   the fisher's, now gone to Ashford), locked until the player buys it from Aldous in Millbrook
   ([company.md](company.md)). The chest by the bed holds the
-  receipts Thurkil left (`CHEST_CONTENTS.home_chest`: Fish in Leaves, Dandelion Pottage, Purging);
+  recipes Thurkil left (`CHEST_CONTENTS.home_chest`: Fish in Leaves, Dandelion Pottage, Purging);
   smoke racks and a jetty outside.
 - **The charcoal burners** in Greystone Pines (`vale_02`): Cynric (clamps by night) and Leofrun (by
   day); charcoal and firewood.

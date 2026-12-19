@@ -134,10 +134,63 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
 - `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
   did not ([below](#releases-and-save-migrations)).
-- `companystats.mjs`, `companystats.ts` (`npm run companystats`): what the player's people make, and how big a company's save is
-  ([company.md](company.md), Balance).
-- `potstats.mjs`, `potstats.ts` (`npm run potstats`): how often a pot makes something, against
-  the targets the potion and food recipes are tuned to ([cooking.md](cooking.md)).
+- `potstats`, `companystats`, `peoplestats`, `productstats` (`.mjs` to run, `.ts` for the report): reports for
+  balancing, run through Vite on the game's own code ([Stats tools](#stats-tools)).
+
+## Stats tools
+
+Four reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
+terminal. Options go after `--`, so npm passes them on: `npm run peoplestats -- --bare`. Their output is long:
+send it to a file (`> out.txt`) or through `less`. Town ids are those of `TOWNS` (`src/data/towns.ts`):
+`millbrook`, `ashford`, `hillcrest`, `gullhaven`, `aldermouth`.
+
+**`npm run potstats`** (`tools/potstats.ts`): how often random pots make something, against the targets the potion
+and food recipes are tuned to; what they mean is in [cooking.md](cooking.md). Ends with `WARNING` lines where a
+target is missed.
+- `--samples N`: how many random three- and four-thing pots to try (default 20000; pairs are always tried in full).
+
+**`npm run companystats`** (`tools/companystats.ts`): what the player's people make over a stretch of days, by
+work, rank and town, by the company's real ledger; what to look for is in [company.md](company.md) (Balance).
+With no `--town` it runs every town at once, one process each.
+- `--town <id>`: one town only.
+- `--only <work>`: one kind of work: `forage`, `fish`, `chop`, `hunt`, `pot` or `trade`.
+- `--days N`: how many days each run lasts (default 30).
+- `--tries N`: how many people each figure is the mean of (default 3).
+- `--show`: add the first days of each one's report.
+- `--size`: instead, fill a company to its limit and measure what it adds to a save (default 60 days);
+  with `--alone`, everyone goes out alone, which makes the most reports.
+- (`--part` is used by the tool itself, between its processes.)
+
+**`npm run peoplestats`** (`tools/peoplestats.ts`): everyone on the island by town, read from their conversations:
+the gifts they like, the quests they give, carry on, end or speak of, their shop (and trades in talk), what they
+teach, recipes, spells, lore, foes, buildings, gifts, inn, party and work. Each person is tagged with what they
+offer the player, and a summary lists those with nothing but talk and gifts, those who only work for the
+company, and those with only a gift or a bit of lore.
+- `--town <id>`: one town only, or `country` for those who live between the towns.
+- `--bare`: only those with nothing for the player but talk and gifts.
+
+**`npm run productstats`** (`tools/productstats.ts`): every product anyone sells or buys, by group (weapons by kind,
+shields, armour by slot, jewellery, arrows, tools, scrolls, recipes, potions, dishes, provisions, bait, fish, meat,
+hides, trophies, foraged goods by kind, wood). For each: its worth, description, stats or effects (as its
+tooltip), how it is made (cooked, brewed), where it is found (the plants that give it, with the Foraging level,
+hours and share of picks; the trees for wood; the waters, hours and Fishing level for fish; the creatures that drop
+it or whose carcass gives it; chests; people who give it in conversation), each with the maps that have the most;
+and everyone who sells it and buys it, by town, at the base price. Base prices are what the shop window shows a
+stranger: no opinion, no Trading, the usual stock (the first unit), with the market's rules applied
+(`src/market.ts`): each town's local price, a shop's markup and share. `[by kind]` marks a shop that buys the
+item as one of a whole kind (`buysKinds`), `(in talk)` a trade offered in conversation, not the shop window.
+Each product both sold and bought gets an `arbitrage` line: the best round trip, bought from the cheapest seller
+(by the unit, leaving out stock kept for friends) and sold to the dearest buyer, with the gain or loss in coins
+and as a share of the buying price.
+An Arbitrage section before the summary lists the best trips (by coins and by share gained) and the worst (by
+share and by coins lost).
+It reads the compiled maps in `public/assets/maps/`, so run `npm run maps` first after changing a map.
+- `--only <text>`: only the groups, item ids or names that contain it (`potions`, `weapons: sword`, `wolf`).
+- `--all`: also list the items no one sells or buys.
+- `--brief`: leave out the descriptions.
+- `--top N`: how many products each Arbitrage list shows (default 15).
+- `--opinion N`, `--trading N`: price for a player every shopkeeper thinks so well of, with so much Trading (for
+  what a friend makes on a route).
 
 ## Game data
 
@@ -155,12 +208,16 @@ other `data/` files, so it loads before anything that reads it.
   `rpg.ts` merges these, the gear, forage goods, dishes and potions into `ITEMS`, in that order.
 - `forage.ts`: the foraged goods and their `HABITAT`. `plants.ts`: `PLANTS` (what each plant
   gives) and `WOOD` (what can be cut). `plant_counts.ts`: written by `npm run maps`.
+- `market.ts`: how prices differ between places and how far a shop's asking and paying prices are apart
+  (`ASKS`, `PAYS`, `LOCAL`, `SWING_BY_KIND`, `ROUTE`, `SOURCES`). `trade_routes.ts`: written by `npm run maps`
+  (`tools/routes.ts`): the danger-weighted road cost between trading places and into each map, and where
+  the wild goods are found.
 - `ingredients.ts`: what `attributes.ts` cannot work out for an ingredient (colours, kinds,
   poison, inedible, set scarcities, scarcity steps, fish and meat tags).
 - `potions.ts`: `POTION_BASES` and how each variant scales them. `potion_recipes.ts`: the
   recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
 - `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
-  `shops.ts`: `SHOP_KINDS`. `chests.ts`: `CHEST_CONTENTS`. `calendar.ts`: `WEEKDAYS`.
+  `shops.ts`: `SHOP_KINDS`. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`. `calendar.ts`: `WEEKDAYS`.
   `company.ts`: `BUILDINGS`, what the player can buy; `COMPANY` and `IDLE_HOURS`, how its people are found, paid and spend the day, and how they work; `ARMED`, the sheets townsfolk work in.
   `hiring.ts`: `PAY`, what people ask to be hired for. `skills.ts`: `CRAFT` and `TRADE`, what Cooking,
   Brewing and Trading give, and `PACE`, how much sooner practice gets a trade's work done.

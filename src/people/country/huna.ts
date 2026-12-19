@@ -2,6 +2,7 @@
 // sells pork to Gullhaven. Lives with his old mother Wynflaed.
 
 import type { PersonDef } from "../../talk";
+import { ASKS } from "../../data/market";
 
 export const huna: PersonDef = {
   name: "Huna",
@@ -16,7 +17,7 @@ export const huna: PersonDef = {
     { from: 21, at: "int_swineherd/huna_bed", sleep: true },
   ],
   asleep: ["...sooey... sooey..."],
-  shop: { name: "Huna's Pigs", kinds: ["meat"], markup: 0.75, say: ["Saltwood pork, fattened on acorns. Best on the island."], sells: [{ item: "pork" }, { item: "dried_meat", price: 10 }] },
+  shop: { name: "Huna's Pigs", kinds: ["meat"], markup: ASKS.door, say: ["Saltwood pork, fattened on acorns. Best on the island."], sells: [{ item: "pork" }, { item: "dried_meat" }] },
   gifts: { love: ["sweet_porridge", "hazelnuts"], like: ["@food", "@drink"], dislike: ["@flowers"], hint: "nuts; for him, not the pigs. Sweet porridge of a morning." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],

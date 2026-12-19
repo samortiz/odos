@@ -9,8 +9,9 @@
 
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
+import { PAYS } from "../../data/market";
 
-const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "beaver_pelt", "wolf_pelt"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "wolf_pelt"];
 const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat"];
 /** With the prime grade of each (worth more: rpg.ts, carcassGoods). */
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
@@ -36,7 +37,7 @@ export const ailith: PersonDef = {
     ],
     // A knife comes with a lesson first (the "trades" node).
     sells: [
-      { item: "skinning_knife", price: 30, if: { any: [{ knows: ["skinning", true] }, { knows: ["butchery", true] }] } },
+      { item: "skinning_knife", if: { any: [{ knows: ["skinning", true] }, { knows: ["butchery", true] }] } },
       // Her mother's words for a frightened animal, copied out for those she trusts.
       { item: "scroll_soothe_beast", price: 80, opinion: 10 },
       // Her own fletching, and her mother's briar-bound shafts for those she trusts most.
@@ -52,7 +53,7 @@ export const ailith: PersonDef = {
       { item: "scroll_beast_friend", opinion: 30 }, { item: "scroll_foxs_cunning", opinion: 30 }, { item: "scroll_roar", opinion: 45 },
       { item: "scroll_hornet_swarm", opinion: 55 },
     ],
-    buys: [...buys(graded(HIDES)), ...buys(graded(MEAT), 0.7)],
+    buys: [...buys(graded(HIDES)), ...buys(graded(MEAT), PAYS.side)],
   },
   gifts: {
     love: ["hunters_stew", "hunting_bow", "yew_stave", "rondel_dagger"],

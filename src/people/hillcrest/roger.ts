@@ -3,6 +3,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys, lessons } from "../trade";
+import { ASKS } from "../../data/market";
 
 const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
 const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "goatskin", "badger_pelt", "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt"];
@@ -25,9 +26,9 @@ export const roger: PersonDef = {
     name: "Roger's",
     kinds: ["meat", "hides"],
     say: ["Downs mutton, best on the island. And I'll buy what you've hunted, if it's cleanly done."],
-    markup: 0.8,
+    markup: ASKS.door,
     sells: [{ item: "mutton" }, { item: "beef" }, { item: "dressed_fowl" }, { item: "dried_meat" }],
-    buys: [...buys(graded(MEAT), 0.75), ...buys(graded(HIDES), 0.65)],
+    buys: buys([...graded(MEAT), ...graded(HIDES)]),
   },
   gifts: { love: ["prime_mutton", "prime_venison"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "a prime cut, well butchered." },
   talk: {

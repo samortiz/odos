@@ -4,7 +4,8 @@
 
 import "./dialogue.css";
 import { coinText } from "./rpg";
-import { type Talk, opinionWord } from "./talk";
+import { GIFTS_A_DAY, giftsLeft } from "./gifts";
+import { type Talk, opinionMeter, opinionTip } from "./talk";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -59,7 +60,7 @@ export class Dialogue {
     this.root.style.maxWidth = `${Math.max(260, r.width - 32)}px`;
     if (t.version === this.shown) return;
     this.shown = t.version;
-    const mood = opinionWord(t.memory.opinion);
+    const left = giftsLeft(t);
     const opts = t.ended
       ? [`<div class="opt" data-opt="-1"><b>1</b><span>Farewell.</span></div>`]
       : t.options.map((o, i) =>
@@ -70,8 +71,8 @@ export class Dialogue {
       : hire.paid ? `${coinText(hire.terms.fee)} to sign on · ${coinText(hire.terms.wage)} a day · ${coinText(hire.terms.wergild)} if they die` : "Comes for nothing");
     this.root.innerHTML = `
       <div class="who"><b>${esc(t.name)}</b>${t.def.title ? `<small>${esc(t.def.title)}</small>` : ""}
-        <span class="mood" style="color:${mood.color}">${mood.word}</span>
-        ${t.ended ? "" : `<span class="giftbtn${t.gifted ? " off" : ""}" data-gift="1" title="${t.gifted ? "One gift a conversation" : "Offer something from your bag"}">Give a gift</span>`}</div>
+        <span class="mood" title="${esc(opinionTip(t.memory.opinion))}">${opinionMeter(t.memory.opinion)}</span>
+        ${t.ended ? "" : `<span class="giftbtn${left ? "" : " off"}" data-gift="1" title="${left ? `Offer something from your bag (${left} of ${GIFTS_A_DAY} left today)` : `${GIFTS_A_DAY} gifts a day: come back tomorrow`}">Give a gift</span>`}</div>
       <p class="say">${esc(t.text)}</p>
       ${t.reaction ? `<p class="reaction" style="color:${t.reaction.color}">${esc(t.reaction.text)}</p>` : ""}
       ${hire ? `<div class="hire"><b>Level ${hire.level}</b> · ${esc(hire.skills)}<br>${hire.gear ? `Their own: ${esc(hire.gear)}<br>` : ""}${cost}</div>` : ""}

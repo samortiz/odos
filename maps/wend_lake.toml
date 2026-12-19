@@ -105,8 +105,3 @@ count = 2
 at = [84.4, 151.9]
 spread = 12
 
-[[spawn]]                       # beavers on the lake
-kind = "beaver"
-count = 2
-at = [80.3, 129.6]
-spread = 4

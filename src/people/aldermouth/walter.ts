@@ -2,6 +2,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys, DISH_IDS } from "../trade";
+import { ASKS, PAYS } from "../../data/market";
 
 export const walter: PersonDef = {
   name: "Walter",
@@ -16,8 +17,9 @@ export const walter: PersonDef = {
     { from: 20, at: "int_ald_bakery/walter_bed", sleep: true },
   ],
   asleep: ["...knead... knead..."],
-  shop: { name: "Walter's Bakehouse", kinds: ["bakery"], say: ["White bread, brown bread, pies. City bread."], sells: [{ item: "loaf_of_bread", price: 2 }, { item: "mutton_pie", price: 12 }],
-    buys: [{ item: "wild_oats", each: 2 }, { item: "hazelnuts", each: 2 }, { item: "blackberries", each: 2 }, ...buys(DISH_IDS, 0.6)] },
+  shop: { name: "Walter's Bakehouse", kinds: ["bakery"], say: ["White bread, brown bread, pies. City bread."], sells: [{ item: "loaf_of_bread" }, { item: "mutton_pie" }],
+    markup: ASKS.city,
+    buys: buys(["wild_oats", "hazelnuts", "blackberries", ...DISH_IDS], PAYS.side) },
   gifts: { love: ["sweet_porridge", "wild_oats"], like: ["@berries"], dislike: ["@hides"], hint: "oats and berries, and sweet porridge he didn't bake." },
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],

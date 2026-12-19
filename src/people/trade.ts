@@ -8,12 +8,12 @@ import type { ShopDef } from "../market";
 import type { SkillId, Tool } from "../rpg";
 import type { Cond, Line, Option, TalkNode } from "../talk";
 
-/** What a person pays for goods, at `share` of their worth apiece (opinion shades it
- *  further), for a shop's `buys`. Whoever buys a good buys its prime grade too (a big fish,
- *  a prime cut, a fine hide). */
-export function buys(items: string[], share = 0.8): NonNullable<ShopDef["buys"]> {
+/** What a person pays for goods, at `share` of their local price apiece (PAYS in data/market.ts;
+ *  default the shop's `share`, or PAYS.dealer; opinion shades it further), for a shop's `buys`.
+ *  Whoever buys a good buys its prime grade too (a big fish, a prime cut, a fine hide). */
+export function buys(items: string[], share?: number): NonNullable<ShopDef["buys"]> {
   const all = [...new Set(items.flatMap((id) => (ITEMS[`prime_${id}`] ? [id, `prime_${id}`] : [id])))];
-  return all.map((item) => ({ item, each: Math.max(1, Math.round(ITEMS[item].value * share)) }));
+  return all.map((item) => (share === undefined ? { item } : { item, share }));
 }
 
 /** Every potion, at every strength, for those who buy them (apothecaries, herbwives, healers,

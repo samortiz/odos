@@ -151,7 +151,7 @@ brewing from the apothecaries Elfric (Ashford), Gisela (Hillcrest), Aelred (Alde
 ### Trading (everyone starts at level 1)
 
 Each level takes a share off what you pay and adds it to what you are paid, up to a top (`TRADE`,
-`src/data/skills.ts`), on top of what their opinion of you does ([people.md](people.md), Trade). It
+`src/data/skills.ts`), on top of what their opinion of you does ([people.md](people.md), Shops). It
 is always your own skill, never a companion's. It grows by the worth of what you sell, counted as you
 leave the shop and without what you bought back (`Shop.leave`). Lessons: Gilbert the pedlar
 (Millbrook), then Hugo the wine-merchant (Aldermouth). Keep at least one lesson in one of these three

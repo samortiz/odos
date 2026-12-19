@@ -17,9 +17,9 @@ export const petronel: PersonDef = {
   ],
   asleep: ["...more pepper... the earl's cook uses more pepper..."],
   shop: {
-    name: "Petronel's Receipts",
+    name: "Petronel's Recipes",
     kinds: ["recipes"],
-    say: ["A city kitchen's receipts. The earl's cook paid me for one of them, once."],
+    say: ["A city kitchen's recipes. The earl's cook paid me for one of them, once."],
     sells: [{ item: "recipe_hunters_stew" }, { item: "recipe_fishermans_stew" }, { item: "recipe_herb_roast_meat" }, { item: "recipe_baked_fish_with_herbs" },
       { item: "recipe_mushroom_fry" }, { item: "recipe_hedgerow_pudding" }, { item: "recipe_bramble_jelly" }, { item: "recipe_loaded_trencher" },
       { item: "recipe_sweet_porridge" }, { item: "recipe_green_pottage" }, { item: "recipe_loaf_of_bread" },
@@ -31,11 +31,11 @@ export const petronel: PersonDef = {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "Out of my kitchen." },
-      first: { say: "Petronel; I cook at the Anchor. If you've a taste for anything better than village mutton, I sell my receipts.", options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: "Petronel; I cook at the Anchor. If you've a taste for anything better than village mutton, I sell my recipes.", options: [{ text: "Show me your recipes. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       ...lessons("lessons", "I've had girls from good houses sent to me to learn. They cry. If you know a kitchen already and you don't cry, I'll show you what the earl's table looks like from this side.", [
         { skill: "cooking", to: 14, from: 8, ask: "Teach me", price: 120, done: "That could go upstairs. A plain dish done perfectly is a fine dish: it's the hand, not the larder. Again tomorrow, at your own fire, and the day after." },
       ]),
-      hub: { say: [{ if: { at: "market" }, text: "Herlewin's raised his prices again. What is it?" }, "Yes, love?"], options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Would you teach me to cook?", if: { skillUnder: ["cooking", 14] }, goto: "lessons" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { at: "market" }, text: "Herlewin's raised his prices again. What is it?" }, "Yes, love?"], options: [{ text: "Show me your recipes. (Trade)", shop: true }, { text: "Would you teach me to cook?", if: { skillUnder: ["cooking", 14] }, goto: "lessons" }, { text: "Farewell." }] },
     },
   },
 };

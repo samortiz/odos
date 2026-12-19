@@ -11,6 +11,9 @@ npm run typecheck
 npm run maps       # compile maps and check maps, people, quests and recipes; previews in output/maps/
 npm run potstats   # how often random pots make a potion or a dish, against the recipe targets; what Cooking and Brewing add
 npm run companystats   # what the player's people make for their wages, by work, rank and town; --size measures the save
+npm run peoplestats    # everyone by town: tastes, quests, shops, teaching, recipes, work; --bare for those with nothing to offer
+npm run productstats   # every product bought or sold, by group: stats, where found, who sells and buys it at what base price, arbitrage
+# stats tools: options after --, e.g. npm run peoplestats -- --town ashford; all options in docs/architecture.md (Stats tools)
 ```
 
 ## Read before working on
@@ -54,7 +57,7 @@ all). Don't repeat a fact in several docs; point to the one that has it.
   an entry there and nowhere else: never copy its values (a price, damage, a drop chance) into
   code, docs or lines, and never define a new list of game content in a module; read it from
   `src/data/`. Data files hold data only: they import types from the modules and values only
-  from other `data/` files. `plant_counts.ts` is written by `npm run maps`: don't hand-edit it.
+  from other `data/` files. `plant_counts.ts` and `trade_routes.ts` are written by `npm run maps`: don't hand-edit them.
 - **Saves**: bump `SAVE_VERSION` (`src/rpg.ts`) whenever items, slots or skills change.
 - **Releases**: the game is released (1.0.0 on), and saves must carry over between released
   versions. Write save migrations only when the user sets a new version number, never for changes

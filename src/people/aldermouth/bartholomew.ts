@@ -3,6 +3,8 @@
 // (quest "stone_guardian"), to see what it guards.
 
 import type { PersonDef } from "../../talk";
+import { PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const bartholomew: PersonDef = {
   name: "Bartholomew",
@@ -28,7 +30,7 @@ export const bartholomew: PersonDef = {
       { item: "steel_gorget" }, { item: "great_helm", opinion: 20 }, { item: "gauntlets_of_precision", opinion: 25 },
       { item: "stone_gauntlets", opinion: 30 }, { item: "gilded_helm", opinion: 35 }, { item: "knights_plate", opinion: 40 },
       { item: "salamander_shield", opinion: 40 }],
-    buysKinds: ["armour"], share: 0.4, buys: [{ item: "charcoal", each: 5 }],
+    buysKinds: ["armour"], share: PAYS.dealer, buys: buys(["charcoal"], PAYS.dealer),
   },
   gifts: { love: ["dragon_scale", "chitin_plate"], like: ["@armour"], dislike: ["@flowers"], hint: "dragon scale, or strange plate to work." },
   talk: {

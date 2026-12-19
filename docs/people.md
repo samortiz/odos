@@ -10,7 +10,9 @@ where they live: [world.md](world.md). How to write a household: `maps/MAPMAKING
 ## Conversations (`src/talk.ts`, box in `src/dialogue.ts`)
 
 Left-click a townsperson to walk up and talk; they stop, turn, and gesture. The box shows who they
-are, their opinion of you, their line and your answers (click or 1–9). Walking off, moving,
+are, their opinion of you (`opinionMeter`: the word, the number and a bar with the bands ticked; the
+shop and gift windows show it too), their line and your answers (click or 1–9). Whatever changes
+the opinion, an answer or a gift, says by how much: "Agatha liked that. (+5)". Walking off, moving,
 clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won't talk.
 
 - **A graph** of nodes with lines and answers. A node says its first line whose condition holds;
@@ -98,34 +100,47 @@ as possible, Esc returns to the conversation.
 - Every shop has `kinds` from `SHOP_KINDS` (inn, general, arms, armour, bows, potions, herbs, meat,
   hides, fish, recipes, scrolls, bakery, clothes, healer, timber, bank, boats), which the census
   counts.
-- **What you pay and are paid** (`buyPrice`, `sellPrice`, `priceShade` in `src/talk.ts`): a quarter in
-  your favour from a friend, a quarter against you from an enemy, and your Trading's share besides
-  ([skills.md](skills.md)); the two add up. Anything that names a price goes through these. The
-  shop window's header shows both.
+- **Local prices** (`localShare` in `src/market.ts`; tuning in `src/data/market.ts`): every trading place (a
+  town, or a shop-keeper's house in the country) has its own price for each item, its worth times a share:
+  `LOCAL.best` where the item is most easily had, and dearer the further away by road, up to `LOCAL.most`.
+  An item comes from the wild ground that gives it (plants, trees, waters, creatures), from the places whose
+  shops sell it, and from `SOURCES` (the boats land sea fish and shellfish at Gullhaven, fewer at Aldermouth).
+  A ware marked `brought`, or everything in a shop marked `brought` (pedlars, general stores, Bertrade's fish,
+  Sigeric's Hillcrest bows), doesn't count as made there. Roads are measured by danger as well as length:
+  a stretch with monsters near it counts for more, so places across dangerous country differ more. Arms,
+  armour, scrolls and recipes travel well and vary less (`SWING_BY_KIND`). The routes and where wild goods
+  are found are measured by `npm run maps` into `src/data/trade_routes.ts` (`tools/routes.ts`). So sea fish
+  is cheap in Gullhaven and dear in Hillcrest, Sea Pinks cheap by Gullhaven and dear in Hillcrest and
+  Aldermouth, charcoal cheapest at the Clamps.
+- **Asking and paying**: a shop asks `markup` of the local price (`ASKS`: `usual`, `door` for those who sell
+  what they make or catch, `city` for Aldermouth's dearer shops) and pays `share` of it (`PAYS`: `dealer` for
+  what they deal in, `side` for what they take on the side, like an inn buying the catch, `any` for whole
+  kinds bought by a pedlar or general store). A `buys` entry can carry its own `share`, or a set `each`; a ware
+  its own set `price` (kept for a few tools and things taught with a trade).
+- **What you pay and are paid** (`buyPrice`, `sellPrice`, `priceShade` in `src/talk.ts`): their opinion of you
+  moves prices your way by up to `TRADE.opinion` (against you for an enemy), and your Trading's share adds to
+  that ([skills.md](skills.md)). Both are small beside the gap between asking and paying. A stranger loses on
+  any round trip within a town. A warm friend of two shops who trades well can make a little buying in one
+  and selling in the next, and a good profit carrying goods between towns. Nobody profits selling back to
+  the shop they bought from (a shop never pays as much as it asks). Anything that names a price goes through
+  these. The shop window's header shows both.
 - **Who else trades**: the sums are `Market` (`src/market.ts`), for a shop, an opinion, a level of Trading and a
   clock. The window uses it for the player, and the company's people buy and sell by it ([company.md](company.md)).
-- **No arbitrage next door**: a shop never pays as much as it asks, nor as much as the cheapest
-  shop in the same town asks a warm friend with all the Trading there is, by the biggest bundle if it
-  sells them (`noteWares`, `leastPaid`; towns are `TOWNSFOLK` in
-  `src/people/index.ts`). So goods also sold in a town fetch little more than half their price there:
-  carry them to another. Between towns prices differ: `markup` is what a shop asks over worth on
-  unpriced wares, `buys` the shares it pays.
 - Only what the shop would buy shows under "From your bag". A scroll shows its spell (schools, ME,
   what it does at your strength, what it needs) and, like a recipe, a warning and "✓ known" when
   you know it already (it can still be bought).
-- **Trade routes**: Gullhaven sea fish (Thora, 0.75 of worth) to Gytha in Ashford (0.95) or the
-  Shepherd's Rest in Hillcrest (1.1, also good for lake fish); Cynric's charcoal (2c) to every
-  smith, dearer further from the Clamps; Hillcrest fleece (Wulfrun, 5c) to Amice in Aldermouth
-  (1.2); Huna's pork and downs mutton to Herbert in Aldermouth; provincial potions (Gisela 0.8,
-  Agatha 0.75) to Master Aelred (0.9); timber to the boatyards (Osmund 1.1, Eustace 1) over Godric's
-  woodpile.
+- **Trade routes**: `npm run productstats` lists the best round trips (and `--opinion`, `--trading` for a
+  friend's). For example: Gullhaven sea fish (Thora) to Gytha in Ashford or the inns of Hillcrest; lake fish
+  from Gytha to Gullhaven and Aldermouth; Cynric's charcoal to the smiths; Hillcrest sheepskins (Wulfrun) to
+  Amice in Aldermouth; a herbwife's own potions to the others; Aldermouth's arms and armour to Ashford.
 - **Stock** (`Memory.stock`): each unit bought raises that shop's prices 5%, each sold beyond that
   lowers them 1%, recovering 3 units a game hour, so a run earns tens of copper with strangers and
   hundreds with friends, but no cartloads. What the player's people trade counts too: the stock is one for all.
 - **Bundles**: any ware with `ammo` (arrows) is also listed by the bundle (`BUNDLES` in
   `src/data/shops.ts`), cheaper apiece. A bundle moves the stock as one unit does, and no shop pays
   as much for one arrow as it costs in the biggest bundle.
-- A ware with `opinion` is locked until they like you that much; one with `if` is hidden until it
+- A ware with `opinion` is locked until they like you that much (the row shows the number needed,
+  the trade box it and yours); one with `if` is hidden until it
   holds. Things sold on a visit can be bought back at the price paid until the conversation ends.
   Items marked `keep` (quest things) are bought by nobody.
 
@@ -162,15 +177,18 @@ interior, an unslept bed, or a missing shop kind. Details in `maps/MAPMAKING.md`
 ## Gifts (`src/gifts.ts`)
 
 "Give a gift" opens a window of your bag, with what the player knows they love, then like
-(given before, or told: `knownReaction`), in a section at the top; one gift per conversation. Each person's `gifts`
+(given before, or told: `knownReaction`), in a section at the top. A person takes `GIFTS_A_DAY` (`src/data/gifts.ts`) gifts a day from the player (refusals
+don't count), in one conversation or several; the count starts again at midnight. Each person's `gifts`
 (townsfolk share one per kind; default: food and drink) lists `love`, `like`, `dislike`, `refuse`
 (won't take it, costs a little goodwill) by item id or group (`@drink`, `@food`, `@fish`, `@meat`,
 `@hides`, `@wood`, `@herbs` (any forage), `@flowers`, `@berries` (and nuts), `@mushrooms`,
 `@trinkets`, `@trophies`, `@weapons`, `@clothes`, item kinds like `@arms`, `@any`), a `bribe` limit
 (refuse anything worth more), `say` lines and a `hint`.
 
-- Loved ≈ +10 opinion, liked +5, other +1, disliked −4; good gifts scale with worth (×0.6 to ×1.5)
-  and diminish on repeats (½, ⅓...). From opinion 15 the window shows their `hint`. Quest items
+- What a gift is worth by how it is taken, how its value scales that, how many a day and when the
+  hint shows are in `src/data/gifts.ts`. Repeats of the same thing the same day count for less
+  (½, ⅓...; `Memory.given`, cleared by `giftDay`), so a favourite is worth its full value again the
+  next day. From `HINT_AT` the window shows their `hint`. Quest items
   can't be given.
 - Anyone also tells what someone they know would like: their hub gets "What would {name} like,
   as a gift?" (`Talk.askable`), above the leave-taking, for one of their `kith` (people/index.ts:

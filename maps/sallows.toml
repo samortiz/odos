@@ -162,12 +162,6 @@ count = 2
 at = [58.2, 67.8]
 spread = 12
 
-[[spawn]]                       # a beaver family, felling the sallows
-kind = "beaver"
-count = 3
-at = [85.7, 9.8]
-spread = 5
-
 [[spawn]]                       # a lurker under the willow roots, deep in the carr
 kind = "bog_lurker"
 at = [34.1, 150.2]

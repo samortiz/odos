@@ -4,8 +4,8 @@
 import type { PersonDef } from "../../talk";
 import { buys, lessons } from "../trade";
 
-const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat", "toad_legs", "beaver_tail"];
-const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt", "beaver_pelt",
+const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat", "toad_legs"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "pigskin", "goatskin", "badger_pelt", "otter_pelt",
   "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 
@@ -26,8 +26,8 @@ export const hamo: PersonDef = {
     name: "Hamo's",
     kinds: ["meat", "hides"],
     say: [{ if: { opinion: 30 }, text: "Best cuts for you. And I'll pay top for good hides." }, "Meat sold, meat bought, hides bought. Bring me a carcass jointed clean and you'll get a fair price."],
-    sells: [{ item: "mutton" }, { item: "pork" }, { item: "beef" }, { item: "dressed_fowl" }, { item: "dried_meat" }, { item: "mutton_pie", price: 12 }],
-    buys: [...buys(graded(MEAT), 0.75), ...buys(graded(HIDES), 0.7)],
+    sells: [{ item: "mutton" }, { item: "pork" }, { item: "beef" }, { item: "dressed_fowl" }, { item: "dried_meat" }, { item: "mutton_pie" }],
+    buys: [...buys(graded(MEAT)), ...buys(graded(HIDES))],
   },
   gifts: {
     love: ["prime_venison", "bear_pelt"],

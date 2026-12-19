@@ -312,19 +312,32 @@ export class Tactics {
     if (!alt || this.altWait > 0) return false;
     let fits: boolean;
     let leap = 0;
+    // One that leads its foe aims where they will be by the hit frame, and must reach there.
+    const aim = alt.leads ? this.led(t, alt) : to;
+    const reachTo = Math.hypot(aim.x, aim.y);
     if (alt.leap) {
       fits = gap >= alt.leap.from && gap <= alt.leap.to && world.lineClear(me.pos, t.pos, me.radius);
       leap = gap - alt.range * 0.5;
     } else if (alt.when === "far") {
-      fits = d > melee + 1 && d <= alt.range + me.radius + t.radius && clear();
+      fits = d > melee + 1 && reachTo <= (alt.range + me.radius + t.radius) * (alt.leads ? 0.95 : 1) && clear()
+        && (!alt.leads || world.lineClear(me.pos, { x: me.pos.x + aim.x, y: me.pos.y + aim.y }, 0.05));
     } else {
-      fits = d <= alt.range + me.radius + t.radius && (alt.when !== "crowded" || crowd(alt.range + me.radius) >= 2);
+      fits = reachTo <= alt.range + me.radius + t.radius && (alt.when !== "crowded" || crowd(alt.range + me.radius) >= 2);
     }
-    if (fits && me.tryAlt(alt, to, leap)) {
+    if (fits && me.tryAlt(alt, aim, leap)) {
       this.altWait = this.again(alt);
       return true;
     }
     return false;
+  }
+
+  /** Where `t` will be, from this one, by the time `a` lands if they hold their course
+   *  (AttackDef.leads). */
+  private led(t: Character, a: AltAttack): Vec2 {
+    const me = this.me;
+    const v = t.velocity;
+    const secs = me.anim.timeTo(a.hitFrame, a.state);
+    return { x: t.pos.x + v.x * secs - me.pos.x, y: t.pos.y + v.y * secs - me.pos.y };
   }
 
   /** Whether the foe is placed for one of its further attacks (alts). */
@@ -447,6 +460,8 @@ export class Brain implements NpcBrain {
   /** Seconds it stays wary after giving a foe up at the shore: meanwhile only one within its
    *  shore distance brings it out again, so it does not shuttle in and out at a bank. */
   private shy = 0;
+  /** Seconds since the player last hurt it (lurks.bored). */
+  private sinceHurt = 0;
   /** Seconds spent leading the player on (lure mode). */
   private lureTime = 0;
   /** Seconds it still keeps after whoever hurt it, past its leash (ALERTED). */
@@ -573,6 +588,7 @@ export class Brain implements NpcBrain {
       this.mode = "chase";
     }
     this.alerted = ALERTED;
+    this.sinceHurt = 0;
     this.letGo = 0;
     this.leashed = false;
     this.struck = true;  // hurt from afar, an ambusher comes out after whoever did it
@@ -624,6 +640,7 @@ export class Brain implements NpcBrain {
     this.repath -= dt;
     this.unstickWait -= dt;
     this.alerted -= dt;
+    this.sinceHurt += dt;
     this.tactics.tick(dt);
     if (this.pack?.owner === this) this.pack.timer -= dt;
     // Badly hurt, one that knows when it is beaten breaks off and runs.
@@ -701,7 +718,16 @@ export class Brain implements NpcBrain {
         // One that keeps to the water lets a foe go once it is out on dry ground and they are
         // a few metres off, unless they have shot at it.
         const shore = def.lurks?.shore;
-        if (shore && !this.goaded && world.depthAt(me.pos.x, me.pos.y) < 0.05 && distPlayer > shore) {
+        const ashore = world.depthAt(me.pos.x, me.pos.y) < 0.05;
+        // Left alone a while out on dry ground, it forgets having been shot at (lurks.bored).
+        const bored = def.lurks?.bored;
+        if (bored && ashore && this.sinceHurt > bored) {
+          this.goaded = false;
+          this.alerted = 0;
+        }
+        if (shore && !this.goaded && ashore && distPlayer > shore) {
+          // A last snatch from the bank if it is ready (a lurker's grab), else back to the water.
+          if (me.isAttacking || this.tactics.use(player, world, [], (r) => this.crowd(r))) break;
           this.mode = "return";
           this.path = null;
           this.shy = SHORE_SHY;

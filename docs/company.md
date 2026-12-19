@@ -152,7 +152,7 @@ maps loaded:
 - An outing whose map's work data is not here yet waits, and catches up. So plants grow back and water fills only
   up to whoever is furthest behind (`Ledger.settled`).
 - **Work** goes by the player's own rules at each one's level, and each practises by it. What they get done in the time is
-  scaled by `COMPANY.rates`. Plants they pick are the real ones, gone for the player too, and the last
+  scaled by `COMPANY.rates` (for foragers only the gathering: they walk between plants at `COMPANY.pace`). Plants they pick are the real ones, gone for the player too, and the last
   `COMPANY.leave` of a patch is left. A forager picks whatever a plant gives that day, so people sent for
   roots bring some seeds too; what is not wanted only makes a plant less worth going to. Fish not wanted are put back.
 - **Fishing from the shore** (`Ledger.shore`): they cast from any shore within the step's circle, whatever water it is on and
@@ -269,14 +269,14 @@ over the whole game view. The game waits while it is open; Esc closes it.
 ## Balance
 
 `npm run companystats` (`tools/companystats.ts`) works out what people make over a month in every town, for each kind of
-work and rank, by the real ledger with nothing drawn. The aim: well-run people, in a town that suits the
-work, bring in two to three times their wages; no work or route makes more than twice what the next does; a building pays for
-itself in three to five weeks. Run it after changing wages, `COMPANY.rates`, `COMPANY.pot`, prices, shops, recipes
+work and rank, by the real ledger with nothing drawn: what each brings in for every copper of wages. There is no
+fixed target for wages; what each work and town brings in varies, and is tuned by hand as needed. A building should
+pay for itself in three to five weeks. Run it after changing wages, `COMPANY.rates`, `COMPANY.pot`, prices, shops, recipes
 or where things grow.
 
-- `--town ashford`, `--only forage` (fish, chop, hunt, pot, trade), `--tries`, `--days`; `--show` adds the first days' reports.
-- `--size` fills every bunk instead, for 60 days, and measures the save: a company should stay under 60 KB. With
-  `--alone` nobody goes together, which makes the most reports.
+- Its options (one town, one kind of work, days, `--size` for the save...) are in
+  [architecture.md](architecture.md#stats-tools).
+- With `--size`, a company should stay under 60 KB of save.
 - What suits a town differs, and is meant to: there is little to cut or hunt right by Gullhaven, and nobody in
   Millbrook buys fish. Brewing pays best, for one who knows the best recipes. A pedlar needs a guard on the road and
   goods for both ways.

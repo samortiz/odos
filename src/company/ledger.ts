@@ -845,7 +845,8 @@ export class Ledger {
 
   /** How long someone stands over a pot that makes so many of a thing: what is worth more takes longer. */
   overPot(makes: string | null, n: number, skill: "cooking" | "brewing", level: number): number {
-    return (COMPANY.pot.any + ((makes ? ITEMS[makes].value : 0) * n) / COMPANY.pot[skill === "cooking" ? "cook" : "brew"]) * workScale(skill, level);
+    const pot = COMPANY.pot[skill === "cooking" ? "cook" : "brew"];
+    return (pot.any + ((makes ? ITEMS[makes].value : 0) * n) / pot.per) * workScale(skill, level);
   }
 
   /** One pot, by the best of them at it, of what is in the building's store (but for what is to be kept)
@@ -1146,7 +1147,7 @@ export class Ledger {
       const all = parts.reduce((n, q) => n + q.w, 0);
       const good = parts.reduce((n, q) => n + (wanted(q.part.item, step.only) ? q.w : 0), 0);
       if (!good) continue;
-      const secs = (walkSecs(dist(h.at, p.at.x, p.at.y)) + gatherSecs(this.host.small(p.name), level)) * (all / good);
+      const secs = (walkSecs(dist(h.at, p.at.x, p.at.y)) + gatherSecs(this.host.small(p.name), level) / rate) * (all / good);
       if (secs < cost) [best, cost] = [p, secs];
     }
     // What is wanted only shows at another hour: they look again in a while.
@@ -1154,7 +1155,8 @@ export class Ledger {
     const def = PLANTS[best.name];
     const small = this.host.small(best.name);
     const loads = small ? 1 : plantLoads(def);
-    const hours = hoursOf((walkSecs(dist(h.at, best.at.x, best.at.y)) + gatherSecs(small, level) * loads) / rate);
+    // They walk from plant to plant at their own pace; only the gathering goes at their rate.
+    const hours = hoursOf(walkSecs(dist(h.at, best.at.x, best.at.y)) + (gatherSecs(small, level) * loads) / rate);
     if (hours > left) return "time";
     for (let i = 0; i < loads; i++) {
       const got = gather(def, level, hour, rng);

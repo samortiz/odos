@@ -112,7 +112,10 @@ of 7 to 9 m, start and end it well inside deep water or a walled range so nothin
 its ends, and cross map edges squarely, away from corners where three maps meet. Look at it in
 the overview and a close-up `[[view]]`. A range's open foot against a river is a way along the
 bank, so where a range meets a river and must stop walkers, close the bank with a rockfall from
-the water into the range's core. The three there are:
+the water into the range's core. A rockfall laid across a road narrows the way to the road
+itself: its core is cut back from the road (`ROCKFALL_ROAD_CUT` past `PASS_CLEAR`), its chain
+lines both faces of the cut, and its rocks lie scattered in the grass on both sides down to the
+road's edge. The five there are:
 
 - **Grey Lake to Glasswater**: from Grey Lake's north-east corner (right at the shore, in
   `vale_01`) up through the Greyfells to Glasswater's south-east shore. With Grey Lake, the Grey
@@ -125,6 +128,10 @@ the water into the range's core. The three there are:
   the Pass, so the valley is reached only from the clearing.
 - **The valley's west end**: from the Alder's westward bend into the core of the range north of
   the valley, so the range's foot along the river is no way round the clearing to the bridge.
+- **The Pass's mouths**: one across the path north below the Alder bridge, from the range west
+  of it into the range east of it, and one across the Pass where the range's arm south of Cold
+  Tarn ends, from inside the arm out into the fells. Each leaves the way in no wider than the
+  road and its verges, so the Pass's foes are not easily run round.
 
 **Hills** (`[[hill]]`) raise the ground; Hillcrest sits on them.
 
@@ -151,7 +158,7 @@ one gap about 12 m wide. Its river leaves by a gorge of its own.
 |---|---|---|
 | River | `river_bank`: reeds, rushes, flags, meadowsweet | mud |
 | Lake | `lake_bank`: reed beds, cattails, lilies | sand |
-| Sea | `shore`: barnacled rocks and sea boulders from the shallows up the sand, mussel and clam beds and wrack at the tide line, samphire, sea kale, sea beet and sea holly above it | sand |
+| Sea (its sand shows the tide's strand lines along the shore, painted by the game: `STRAND` in `src/paint.ts`) | `shore`: barnacled rocks and sea boulders from the shallows up the sand, mussel and clam beds and wrack at the tide line, samphire, sea kale, sea beet and sea holly above it | sand |
 | Swamp | the `swamp` rule (or the place's own) | mud |
 
 **Crossings.** Bridges (`[[bridge]]` in `world.toml` for world rivers) go where roads cross
@@ -236,6 +243,10 @@ Greyfells, the Crowns, the Greyspine, Grey Lake, Wend Lake, Aldermouth Fields.
 - **Hours** come from the part's `hours` (dawn, day, dusk, night).
 - **Scarcity** comes from how many of its plants the maps place: `npm run maps` writes the counts
   to `src/data/plant_counts.ts`. So where a plant grows, and how thickly, is how scarce its goods are.
+- **Prices** follow the maps too: `npm run maps` measures the roads between the towns (dearer where monsters
+  spawn near them) and where each wild good is found, into `src/data/trade_routes.ts`, and each town prices
+  a thing by how far it is from where it comes from ([docs/people.md](../docs/people.md), Shops). A new
+  road, a lair beside one, or a plant's new home changes prices.
 
 **Densities.**
 - Decor plants: about 0.3 to 5 per 100 m², with `patch` for clumps.
@@ -382,7 +393,7 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
   own interior (`int_<id>`): the cottage on the shore of Grey Lake (`vale_01`, `player_home`,
   str_001, once Thurkil the fisher's; one of the buildings the player can
   buy, below; the
-  chest by its bed holds Thurkil's receipts, `CHEST_CONTENTS` in `src/data/chests.ts`), the charcoal hut
+  chest by its bed holds Thurkil's recipes, `CHEST_CONTENTS` in `src/data/chests.ts`), the charcoal hut
   (`vale_02`, str_012), the Holly Bush wayside inn (`hollin_wood`, str_024, on the Hill Road),
   the hermit's cell and Saint Brannoc's well (`gull_point`), the swineherd's cottage
   (`saltwood`). Keep them clear of creature lairs: check the overview for spawns nearby.
@@ -560,7 +571,7 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 - **Danger by region.** Each creature kind has a tier, and so does each map; a kind may live
   only in maps of its tier or above (`exception` says why not, as for Millbrook's lone wolf).
   - Safe (`vale_03` Millbrook, `vale_01` Ashford Vale, `saltwood_west`): farm stock, deer,
-    hares, foxes, badgers, birds, ducks, otters, herons, beavers, adders, boar; rats only by Millbrook's paddock, a pair at the midden north-east of it and a pair south-east (out
+    hares, foxes, badgers, birds, ducks, otters, herons, adders, boar; rats only by Millbrook's paddock, a pair at the midden north-east of it and a pair south-east (out
     only at night) and in the cave.
   - Moderate: the road to Ashford (`vale_02`), Ashford and the east (`wend_valley`,
     `wend_lake`, `sallows`, the Eastwold and `rushmere_fen_east` along the Hill Road,
@@ -569,8 +580,9 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
     brigands, spiders, cougars, mire toads, wisps, giant leeches.
   - Hard (the Greyfells and `greyfells_east`, Grey Lake, the Wealds, `rushmere_fen_west`, the
     deep Eastwold): goblin chiefs, hobgoblins, the wolf chief, bears, scorpions, brigand
-    crossbowmen, the brood mother, bog lurkers (one also deep in each of the Sallows and
-    Rushmere Fen east, whose fens are hard zones; Pine Marsh is a safe marsh, with none).
+    crossbowmen, the brood mother, bog lurkers (six in Rushmere Fen, three in each map, one
+    to each of its biggest pools at the pool's deepest spot, Rushmere Fen east's fen being a
+    hard zone; one deep in the Sallows; Pine Marsh is a safe marsh, with none).
   - Hardest (the Greyspine, the Crowns, the north coast, `hillcrest_downs_west`): ogres, the
     stone golem, the wyvern, the troll, the dragon.
   - The Aldermouth farmland and the city are moderate, but the woods beside the fields are
@@ -579,13 +591,14 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   their comment): a spawn `in` a zone may be of the zone's tier. Use them for a dangerous wood
   beside safer farmland or a town.
 - **Lairs** follow the plan's red stars: the Crown bandits' toll gate and the goblin warren on
-  the path north (`greyspine_north`, D1, D2), the troll under its bridge over the Alder River (D3),
+  the path north (`greyspine_north`, D1, D2), the troll on its bridge over the Alder River (D3: on the deck itself, with a goblin band of
+  the warren, two archers in each, watching from each bank),
   the dragon's gate at the end of the dragon path (`greyspine`, D4), the wolf pack at the Wend River
   spring (`greyfells_east`, D5), the brigands raiding the Hill Road (`rushmere_fen_east`, D6),
   and the giant spiders' den deep in the Eastwold (`eastwold_east`, D7).
 - **Spread wildlife by habitat**, so no map has the whole list: deer and hares on downs and in
   woods, boar and badgers in woods, pheasants in woods, field margins and downs, ducks and
-  otters on water, herons wading and beavers on mere and brook banks, toads, wisps, bats and
+  otters on water, herons wading on mere and brook banks, toads, wisps, bats and
   giant rats on the mud of every fen (ones and twos in a safe one, packs of four to six in a
   hard one), and in the Pine Marsh (`pine_marsh`, a gentle fen though its tier is moderate)
   every toad, wisp, bat and rat is a spawn of one, never a `count` or `pack`, so they come at

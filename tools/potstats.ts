@@ -13,7 +13,8 @@ import { PLANT_KINDS, SCARCITY_NAMES, attributesOf } from "../src/attributes";
 import { POTION_RECIPES } from "../src/potions";
 import { POTION_BASES } from "../src/data/potions";
 import { ITEMS } from "../src/rpg";
-import { type Mode, craft, isIngredient, mix } from "../src/recipes";
+import { type Mode, craft, isIngredient, mix, slotsText } from "../src/recipes";
+import { DISHES } from "../src/data/dishes";
 
 /** What the design asks for. */
 export const TARGETS = {
@@ -99,12 +100,16 @@ export function potStats(samples = 20000): PotStats {
   lines.push(`  Potions made least: ${[...madeBy].sort((a, b) => a[1] - b[1]).slice(0, 12).map(([b, n]) => `${b} ${n}`).join(", ")}`);
   if (never.length) lines.push(`  Never made by a random pot: ${never.join(", ")}`);
   const idle = POTION_RECIPES.filter((r) => !recipeHits.has(r.id));
-  if (idle.length) lines.push(`  ${idle.length} recipes never hit by a random pot`);
+  if (idle.length) {
+    lines.push(`  ${idle.length} recipes never hit by a random pot:`);
+    for (const r of idle) lines.push(`    ${POTION_BASES[r.makes]?.name ?? r.makes} (${r.variant}): ${slotsText(r.id)}`);
+  }
 
   // ---------------------------------------------------------------- cooking
   const food = all.filter(edible);
   const meatFish = food.filter(animal);
   const plants = food.filter((id) => !animal(id));
+  const dishHits = new Set<string>();
   lines.push(`Cooking: ${food.length} edible things (${meatFish.length} meat and fish, ${plants.length} plants and staples)`);
   for (const n of [2, 3, 4]) {
     // With meat or fish: one of them, the rest from anything edible.
@@ -112,12 +117,19 @@ export function potStats(samples = 20000): PotStats {
       ? meatFish.flatMap((m) => food.map((f) => [m, f]))
       : Array.from({ length: samples }, () => [meatFish[Math.floor(rnd() * meatFish.length)], ...Array.from({ length: n - 1 }, () => food[Math.floor(rnd() * food.length)])]);
     const plain = pots(plants, n, samples, rnd);
-    const rate = (list: string[][]) => list.filter((p) => mix("cook", p).ok).length;
+    const rate = (list: string[][]) => list.filter((p) => {
+      const o = mix("cook", p);
+      if (o.ok) dishHits.add(o.item);
+      return o.ok;
+    }).length;
     const a = rate(withMeat), b = rate(plain);
     lines.push(`  ${n} things: with meat or fish ${pc(a, withMeat.length)} (${withMeat.length} pots); plants alone ${pc(b, plain.length)} (${plain.length} pots)`);
     if (a / withMeat.length < TARGETS.cookMeat) warnings.push(`cooking: ${n}-thing pots with meat or fish make a dish ${pc(a, withMeat.length)} of the time (want ${pc(TARGETS.cookMeat, 1)})`);
     if (b / plain.length < TARGETS.cookPlants) warnings.push(`cooking: ${n}-thing pots of plants alone make a dish ${pc(b, plain.length)} of the time (want ${pc(TARGETS.cookPlants, 1)})`);
   }
+
+  const idleDishes = Object.keys(DISHES).filter((d) => !dishHits.has(d));
+  if (idleDishes.length) lines.push(`  ${idleDishes.length} dishes never made by a random pot: ${idleDishes.map((d) => DISHES[d].name).join(", ")}`);
 
   // ---------------------------------------------------------------- a day's work
   // Pots of two and three that make something, drawn as above (a cook's with meat or fish in half).

@@ -3,6 +3,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys, DRAUGHTS } from "../trade";
+import { ASKS, PAYS } from "../../data/market";
 
 export const ermengarde: PersonDef = {
   name: "Ermengarde",
@@ -20,7 +21,7 @@ export const ermengarde: PersonDef = {
   shop: {
     name: "Ermengarde's", kinds: ["healer"],
     say: [{ if: { opinion: 20 }, text: "For you, the good salve, at cost." }, "Bandages, salves, cures. Sit down if you're bleeding; not on that, on the chair."],
-    markup: 1.2,
+    markup: ASKS.city,
     sells: [{ item: "linen_bandage" }, { item: "healing_potion" }, { item: "strong_healing_potion" }, { item: "great_healing_potion", opinion: 30 }, { item: "antidote" }, { item: "potion_vigour_weak" }, { item: "potion_vigour_regular", opinion: 10 },
       { item: "potion_stanching_weak" }, { item: "potion_cooling_weak" }, { item: "potion_mending_regular", opinion: 15 }, { item: "potion_pilgrim_weak", opinion: 25 },
       { item: "recipe_potion_cooling" }, { item: "recipe_potion_healers_hand", opinion: 20 },
@@ -29,7 +30,7 @@ export const ermengarde: PersonDef = {
       { item: "scroll_healing_circle", opinion: 10 }, { item: "scroll_aegis", opinion: 20 }, { item: "scroll_purity", opinion: 20 },
       { item: "scroll_greater_mend", opinion: 30 }, { item: "scroll_renewal", opinion: 40 }, { item: "scroll_restoration", opinion: 60 },
       { item: "willow_wand", opinion: 10 }, { item: "ring_of_mending", opinion: 25 }, { item: "amulet_of_vigour", opinion: 30 }],
-    buys: [{ item: "spider_silk", each: 12 }, { item: "nettle_fibre", each: 3 }, ...buys(DRAUGHTS, 0.8)],
+    buys: [...buys(["spider_silk", "nettle_fibre"], PAYS.side), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["spider_silk"], like: ["@herbs", "@drink"], dislike: ["@trophies"], hint: "spider silk; it makes the best stitches." },
   talk: {

@@ -59,6 +59,8 @@ export interface PaintBank {
   material: number;
   width: number;
   murky: boolean;
+  /** The sea: its sand shows the strand lines the tide leaves (STRAND). */
+  sea: boolean;
 }
 
 /** The world palette: every ground material and water feature of the maps placed so far, by
@@ -126,6 +128,20 @@ const CHUNK_JUMP = 2.2;
 const ROAD_WARP = 0.3;
 /** Blocked ground follows the collision closely, so you see exactly where you can't go. */
 const BORDER_WARP = 0.3;
+/** The lines the tide leaves on the sea's sand, running along the shore: each at `at` metres
+ *  up from the water (all wandering together along the coast), `w` metres across (give or
+ *  take), broken where noise along it falls under `gap`, and `strength` as strong as the main
+ *  one. The high-tide mark is the main
+ *  one, nearly unbroken; a second just above it now and then, and a faint one lower down. */
+const STRAND = [
+  { at: 1.75, w: 0.13, gap: 0.3, strength: 1 },
+  { at: 2.1, w: 0.1, gap: 0.55, strength: 0.7 },
+  { at: 1.0, w: 0.08, gap: 0.68, strength: 0.6 },
+] as const;
+/** At most this share of a line's pixels are a band lighter, so the lines are faint. */
+const STRAND_STRENGTH = 0.45;
+/** How far the strand lines wander up and down the beach along the coast, metres. */
+const STRAND_WANDER = 1.3;
 /** A pixel of deeper water holds an overlay spot with this chance. */
 const SPOT_CHANCE = 1 / 650;
 const FALLBACK_GRASS: RGB = [86, 128, 56];
@@ -312,9 +328,36 @@ export class Painter {
     shift = Math.max(-1, Math.min(1, shift));
     if (wet) shift -= 1; // wet ground at the waterline is a band darker
     if (rut) shift -= 1;
+    // The tide's strand lines: a faint lightening on a share of the pixels, by the dither.
+    if (bank?.sea && pal.sandIndex >= 0 && (paint === pal.wetSand || paint === pal.materials[pal.sandIndex]) && strandAt(X, Y, water) > dither) shift += 1;
     const band = Math.max(0, Math.min(3, (value & 3) + shift));
     return paint.colours[slot][band];
   }
+}
+
+/** The tide's strand lines (STRAND) on the sea's sand at world (X, Y), `water` metres from
+ *  the sea: how strongly a line lightens the sand there, 0 to STRAND_STRENGTH, fading to
+ *  nothing at its edges and patchy along it, so it reads as a faint mark, not a furrow. They
+ *  follow the distance from the water, so they run along the shore however it turns. */
+function strandAt(X: number, Y: number, water: number): number {
+  const seed = WORLD_SEED + 41;
+  const wander = (valueNoise(X * 0.05, Y * 0.05, seed) - 0.5) * STRAND_WANDER + (valueNoise(X * 0.22, Y * 0.22, seed + 1) - 0.5) * 0.35;
+  let most = 0;
+  for (let i = 0; i < STRAND.length; i++) {
+    const line = STRAND[i];
+    const d = water - (line.at + wander);
+    if (d > 0.4 || d < -0.4) continue;
+    const along = valueNoise(X * 0.28, Y * 0.28, seed + 2 + i);
+    if (along < line.gap) continue;
+    const w = line.w * (0.7 + 0.9 * valueNoise(X * 0.8, Y * 0.8, seed + 6 + i));
+    const across = 1 - Math.abs(d) / w;
+    if (across <= 0) continue;
+    // Patchy along its length: fine noise thins it into a scatter of pale grains in places.
+    const grain = valueNoise(X * 3.1, Y * 3.1, seed + 9 + i);
+    const fade = Math.min(1, (along - line.gap) / 0.15);
+    most = Math.max(most, STRAND_STRENGTH * line.strength * across * fade * (0.4 + 0.6 * grain));
+  }
+  return most;
 }
 
 /** Paints one square chunk of `size` pixels whose top-left is (left, top) on the canvas. */

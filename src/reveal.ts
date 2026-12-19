@@ -19,7 +19,7 @@ import { townsfolk } from "./people/townsfolk";
 import { keyResult, potionKey, teachRecipe } from "./recipes";
 import { ITEMS, type SkillId } from "./rpg";
 import type { MapPlaces, Stop } from "./schedule";
-import { askOf } from "./market";
+import { askOf, payOf } from "./market";
 import { buyPrice, sellPrice } from "./talk";
 
 /** What reveal needs of a compiled map: who is spawned in it, and where. */
@@ -93,8 +93,8 @@ export function revealAll(j: Journal, maps: RevealMap[], places: Record<string, 
       j.shops[id] = { at: now, kinds: [...(def.shop.buysKinds ?? [])] };
       for (const w of def.shop.sells) price(j, "sells", w.item, id, buyPrice(askOf(def.shop, w), opinion, 1), now);
       for (const b of def.shop.buys ?? []) {
-        const d = ITEMS[b.item];
-        if (d) price(j, "buys", b.item, id, sellPrice(Math.max(1, b.each ?? Math.round(d.value * (def.shop.share ?? 0.4))), opinion, 1), now);
+        const pay = payOf(def.shop, b.item);
+        if (pay !== null) price(j, "buys", b.item, id, sellPrice(pay, opinion, 1), now);
       }
     }
 

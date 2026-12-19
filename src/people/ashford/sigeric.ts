@@ -3,6 +3,8 @@
 // the armourer next door; old friend of Dunstan, who carried his sword in the wars.
 
 import type { PersonDef } from "../../talk";
+import { PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const sigeric: PersonDef = {
   name: "Sigeric",
@@ -24,15 +26,15 @@ export const sigeric: PersonDef = {
     say: [{ if: { opinion: 30 }, text: "You've earned a look at the good steel. Back here." }, "Good steel, honestly made. Every edge is mine; the bows come down from Hillcrest."],
     sells: [
       { item: "rondel_dagger" }, { item: "quarterstaff" }, { item: "short_sword" }, { item: "bearded_axe" }, { item: "felling_axe" },
-      { item: "hunting_bow" }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "fire_arrows", opinion: 15 }, { item: "woodsmans_shield", opinion: 10 }, { item: "long_sword", opinion: 30 }, { item: "two_handed_sword", opinion: 45 },
+      { item: "hunting_bow", brought: true }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "fire_arrows", opinion: 15 }, { item: "woodsmans_shield", opinion: 10 }, { item: "long_sword", opinion: 30 }, { item: "two_handed_sword", opinion: 45 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
-      { item: "poniard" }, { item: "hatchet" }, { item: "hand_axe" }, { item: "short_bow" }, { item: "ash_flatbow" },
-      { item: "steel_sword", opinion: 10 }, { item: "elm_longbow", opinion: 10 }, { item: "friars_staff", opinion: 15 },
+      { item: "poniard" }, { item: "hatchet" }, { item: "hand_axe" }, { item: "short_bow", brought: true }, { item: "ash_flatbow", brought: true },
+      { item: "steel_sword", opinion: 10 }, { item: "elm_longbow", opinion: 10, brought: true }, { item: "friars_staff", opinion: 15 },
       { item: "serrated_dirk", opinion: 20 }, { item: "wardens_staff", opinion: 30 }, { item: "wardens_shield", opinion: 35 },
     ],
     buysKinds: ["arms"],
-    share: 0.35,
-    buys: [{ item: "charcoal", each: 4 }],
+    share: PAYS.dealer,
+    buys: buys(["charcoal"], PAYS.dealer),
   },
   gifts: {
     love: ["yew_stave", "rune_stone"],

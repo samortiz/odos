@@ -67,7 +67,7 @@ export const INEDIBLE = new Set([
 /** Scarcity a table gives outright (meat by the beast; bread and cheese are in every shop). */
 export const SCARCITY: Record<string, Scarcity> = {
   jointed_hare: 1, dressed_fowl: 1, mutton: 1, pork: 2, beef: 2, goat_meat: 2, pheasant: 2,
-  venison: 3, toad_legs: 3, beaver_tail: 3, boar_meat: 3, bear_meat: 4,
+  venison: 3, toad_legs: 3, boar_meat: 3, bear_meat: 4,
   loaf_of_bread: 1, wedge_of_cheese: 1, smoked_eel: 2,
 };
 /** Plant scores below these are uncommon, scarce, rare (attributes.ts, plantScore). */
@@ -81,7 +81,7 @@ export const PART_STEPS = [5, 20, 60];
 
 export const SMALL_FRY = new Set(["minnow", "bleak", "stone_loach", "sprat", "smelt"]);
 export const MEAT_TAGS: Record<string, MeatTag[]> = {
-  jointed_hare: ["game"], pheasant: ["game", "fowl"], venison: ["game"], bear_meat: ["game"], boar_meat: ["game"], beaver_tail: ["game"],
+  jointed_hare: ["game"], pheasant: ["game", "fowl"], venison: ["game"], bear_meat: ["game"], boar_meat: ["game"],
   toad_legs: ["game"], dressed_fowl: ["farm", "fowl"], mutton: ["farm"], pork: ["farm"], beef: ["farm"], goat_meat: ["farm"],
 };
 /** Salt waters: their fish are salt-water fish. */

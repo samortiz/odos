@@ -124,9 +124,10 @@ base has a two-thing recipe.
 and the bases it points to. The almanac lists those heard.
 
 `npm run potstats` reports how often random pots make something (pairs in full, three and four
-by sample), which potions are made most and least, what a day at the pot is worth at some levels of Cooking and Brewing, and warns where the targets are missed: 80% of
+by sample), which potions are made most and least, the potion recipes and dishes no random pot made, what a day at the pot is worth at some levels of Cooking and Brewing, and warns where the targets are missed: 80% of
 brewing pairs make a potion, about 30% of three-thing brews something better than weak (or a
-blend), 90% of pots with meat or fish a dish, 50% of pots of plants alone a dish.
+blend), 90% of pots with meat or fish a dish, 50% of pots of plants alone a dish. Its options are in
+[architecture.md](architecture.md#stats-tools).
 
 ## Results
 
@@ -161,7 +162,7 @@ leg animation (`Game.dress`), veil in `Character.veil`. HUD chips show each one 
   `recipe` condition (`["hunters_stew", false]`) tests for one. `recipe_<dish>` and
   `recipe_potion_<base>` items (`recipeItems` in `rpg.ts`) teach the same when read, and the
   journal notes "from a written recipe".
-- **Early recipes.** A new player finds three receipts in the chest by the bed at home (Fish in
+- **Early recipes.** A new player finds three recipes in the chest by the bed at home (Fish in
   Leaves, Dandelion Pottage, Purging), and Millbrook's starter quests each teach one: Maud's
   nettles (Nettle Soup), Hedda's stone (Goblin-Ward), Annot's horn (Herb-Roast Meat) and Bram's rats
   (Farm Roast in Leaves). Edwin teaches Fisherman's Stew to anyone who has learnt to fish, Maud

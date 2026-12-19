@@ -3,6 +3,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys, lessons } from "../trade";
+import { ASKS } from "../../data/market";
 
 const MEAT = ["jointed_hare", "dressed_fowl", "pheasant", "venison", "mutton", "pork", "beef", "goat_meat", "boar_meat", "bear_meat"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
@@ -23,9 +24,9 @@ export const herbert: PersonDef = {
   shop: {
     name: "Herbert's", kinds: ["meat"],
     say: ["Field beef and good pork. And I'll take what you've hunted."],
-    markup: 1.4,
+    markup: ASKS.city,
     sells: [{ item: "beef" }, { item: "pork" }, { item: "mutton" }, { item: "dressed_fowl" }, { item: "dried_meat" }],
-    buys: buys(graded(MEAT), 1),
+    buys: buys(graded(MEAT)),
   },
   gifts: { love: ["herb_roast_meat", "prime_beef", "prime_bear_meat"], like: ["@meat", "@drink"], dislike: ["@flowers"], hint: "a prime cut, or herb-roast meat." },
   talk: {

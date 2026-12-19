@@ -18,8 +18,8 @@ export const bertrade: PersonDef = {
     { from: 21, at: "int_ald_fishmonger/bertrade_bed", sleep: true },
   ],
   asleep: ["...a penny the pound..."],
-  shop: { name: "Bertrade's", kinds: ["fish"], markup: 1.1, say: ["Off the boats this morning. I buy too."],
-    sells: [{ item: "herring" }, { item: "mackerel" }, { item: "flounder" }, { item: "cod" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }, { item: "turbot", opinion: 30 }], buys: [...buys(FISH.map((f) => f.id), 0.75), ...buys(["mussels", "periwinkles", "clams"], 0.75)] },
+  shop: { name: "Bertrade's", kinds: ["fish"], brought: true, say: ["Off the boats this morning. I buy too."],
+    sells: [{ item: "herring" }, { item: "mackerel" }, { item: "flounder" }, { item: "cod" }, { item: "sea_bass" }, { item: "salmon", opinion: 15 }, { item: "turbot", opinion: 30 }], buys: buys([...FISH.map((f) => f.id), "mussels", "periwinkles", "clams"]) },
   gifts: { love: ["salmon"], like: ["@fish", "@flowers"], dislike: ["@weapons"], hint: "a salmon." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],

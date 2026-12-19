@@ -303,7 +303,7 @@ export const QUESTS: Record<string, QuestDef> = {
         lair: "brood_mother",
       },
     },
-    done: "You brought Gisela a brood mother's eye, and old Oswin can read his receipts again, or says he can.",
+    done: "You brought Gisela a brood mother's eye, and old Oswin can read his recipes again, or says he can.",
   },
   crown_bandits: {
     title: "The Crown Bandits",
@@ -324,7 +324,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Aethelstan, mayor of Aldermouth",
     steps: {
       troll: {
-        text: "The Pass over the Greyspine has been shut a year: a troll lairs under the bridge where the way up to the clearing at the top of the Pass crosses the Alder River, south of the North Road, east of Aldermouth. Kill it (it fears fire, the tales say), then report to Aethelstan: at his house on Quay Street by day, the Anchor of an evening.",
+        text: "The Pass over the Greyspine has been shut a year: a troll holds the bridge where the way up to the clearing at the top of the Pass crosses the Alder River, south of the North Road, east of Aldermouth, and goblins of the warren keep watch on both banks. Kill it (it fears fire, the tales say), then report to Aethelstan: at his house on Quay Street by day, the Anchor of an evening.",
         kill: ["troll", 1],
         lairsIn: ["greyspine_north"],
         label: "Troll slain",
@@ -336,7 +336,7 @@ export const QUESTS: Record<string, QuestDef> = {
         label: "Goblin chief slain",
       },
     },
-    done: "You killed the troll under the Alder bridge and the chief of the Pass's goblin warren, and the Pass is open again: the carts of Aldermouth go over to Ashford.",
+    done: "You killed the troll on the Alder bridge and the chief of the Pass's goblin warren, and the Pass is open again: the carts of Aldermouth go over to Ashford.",
   },
   crowns_wyvern: {
     title: "Wings over the Crowns",

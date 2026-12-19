@@ -199,7 +199,7 @@ import { wynflaed } from "./country/wynflaed";
 /** Everyone in each town, for their shops' prices (noteWares): no one pays more for a thing than
  *  another shop in the same town would ask a friend for it, but towns price things differently,
  *  so goods carried from one to another can turn a profit. */
-const TOWNSFOLK: Record<string, Record<string, PersonDef>> = {
+export const TOWNSFOLK: Record<string, Record<string, PersonDef>> = {
   millbrook: { aldous, osric, kit, maud, hedda, bram, hob, annot, wystan, gilbert, tom, rafe, edwin, godric, ailith },
   ashford: { leofric, edith, wenna, ealdred, aldith, thurstan, cuthbert, mildred, ivetta, elfric, godwin, juliana, sigeric, ralf, hamo, cecily, piers, gytha, alnoth, oswy, wulfstan, hilda, brand, sabine, elinor, cola, ebba, tobin, leof, ordric, wynn, dunstan, hereward, edwy },
   gullhaven: { ragna, haldor, osmund, ysolde, ulf, thora, ketil, agatha, godfrey, lettice, aelfwine, bryce, matilda, wilfred, rose, hugh },
@@ -208,7 +208,7 @@ const TOWNSFOLK: Record<string, Record<string, PersonDef>> = {
 };
 
 /** Those in the country between, each on their own (a farm, a clearing, a barrow on the road). */
-const COUNTRYFOLK: Record<string, PersonDef> = { aediva, cuthwin, cynric, dudda, hick, huna, leofrun, tibbe, wenlock, wigmund, wynflaed };
+export const COUNTRYFOLK: Record<string, PersonDef> = { aediva, cuthwin, cynric, dudda, hick, huna, leofrun, tibbe, wenlock, wigmund, wynflaed };
 
 export const PEOPLE: Record<string, PersonDef> = offerWork({ ...Object.assign({}, ...Object.values(TOWNSFOLK)), ...COUNTRYFOLK });
 

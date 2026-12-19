@@ -23,15 +23,15 @@ export const thurstan: PersonDef = {
     kinds: ["general"],
     say: [{ if: { opinion: 30 }, text: "For you, a fair price. Don't spread it about." }, "Everything a traveller needs, and some things they don't. Prices are prices."],
     sells: [
-      { item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" },
+      { item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" },
       { item: "wool_hose" }, { item: "leather_gloves" }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "riding_boots" },
-      { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood", price: 2 },
+      { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood" },
       { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "skinners_gloves" },
     ],
     buysKinds: ["goods", "provisions"],
-    share: 0.35,
+    brought: true,
   },
   gifts: {
     love: ["ruby", "gold_chalice"],

@@ -78,60 +78,60 @@ pack = "hill_road_brigands"
 [[spawn]]
 kind = "mire_toad"
 count = 3
-at = [20.8, 147.3]
+at = [12.8, 147.3]
 spread = 6
 
 [[spawn]]
 kind = "duck"
 count = 3
-at = [128.4, 120.7]
+at = [131.5, 138.2]
 spread = 3
 
 [[spawn]]
 kind = "wisp"
 count = 2
-at = [9.2, 47.4]
+at = [12.4, 59.2]
 spread = 8
 
 [[spawn]]
 kind = "red_deer_hind"
 count = 2
-at = [145.3, 54.8]
+at = [81.5, 84.7]
 spread = 3
 
 [[spawn]]
 kind = "river_otter"
 count = 2
-at = [69.4, 79.6]
+at = [39.6, 14.3]
 spread = 3
 
 [[spawn]]                       # bats over the fen at dusk
 kind = "cave_bat"
 count = 6
-at = [75.8, 141.8]
+at = [70.2, 140.5]
 spread = 6
 
 [[spawn]]
 kind = "duck"
 count = 3
-at = [28.3, 100.4]
+at = [32.3, 105.9]
 spread = 3
 
 [[spawn]]
 kind = "red_deer_stag"
-at = [47.8, 17.6]
+at = [150.3, 62.7]
 spread = 1
 
 [[spawn]]
 kind = "wild_boar"
 count = 2
-at = [100.9, 56.4]
+at = [150.2, 10.6]
 spread = 3
 
 [[spawn]]
 kind = "pheasant"
 count = 2
-at = [145.9, 10.7]
+at = [119.9, 98.9]
 spread = 6
 
 [[spawn]]
@@ -214,12 +214,22 @@ pack = "rushmere_fen_east_fill11"
 [[spawn]]
 kind = "heron"
 count = 2
-at = [77.4, 111.3]
+at = [74.2, 56.5]
 spread = 12
 
-[[spawn]]                       # a lurker in the fen, well off the Hill Road
+[[spawn]]                       # lurkers in the fen, well off the Hill Road
 kind = "bog_lurker"
-at = [19.6, 73.8]
+at = [30.6, 33.6]
+spread = 1
+
+[[spawn]]
+kind = "bog_lurker"
+at = [47.1, 87.2]
+spread = 1
+
+[[spawn]]
+kind = "bog_lurker"
+at = [55.5, 128.7]
 spread = 1
 
 [[spawn]]
@@ -429,23 +439,23 @@ spread = 2.2
 [[spawn]]
 kind = "giant_rat"
 count = 5
-at = [77.9, 47.8]
+at = [112.6, 124.5]
 spread = 3
 
 [[spawn]]
 kind = "giant_rat"
 count = 4
-at = [107.7, 113.6]
+at = [103.2, 106.5]
 spread = 3
 
 [[spawn]]
 kind = "giant_rat"
 count = 5
-at = [124.5, 94.6]
+at = [17.6, 86.6]
 spread = 3
 
 [[spawn]]
 kind = "giant_rat"
 count = 4
-at = [87.6, 69.9]
+at = [23.2, 126.4]
 spread = 3

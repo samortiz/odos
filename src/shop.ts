@@ -16,7 +16,7 @@ import { SCHOOLS, SPELLS } from "./data/spells";
 import { type Hero, type ItemDef, ITEMS, SKILLS, coinText, splitCoins } from "./rpg";
 import { BUNDLES } from "./data/shops";
 import { Market, type ShopDef } from "./market";
-import { type Talk, knowsRecipe, opinionWord, priceShade, tradeXp } from "./talk";
+import { type Talk, knowsRecipe, opinionMeter, opinionTip, priceShade, tradeXp } from "./talk";
 
 // ------------------------------------------------------------------ the lists
 
@@ -27,6 +27,8 @@ export interface Listing {
   price: number;
   /** Why it is not for sale to the player yet (kept for friends). */
   locked?: string;
+  /** The opinion a locked ware needs. */
+  need?: number;
   /** Sold this visit: bought back at what the player was paid, as many as were sold. */
   back?: number;
   /** A bundle of this many (BUNDLES): `price` is for the bundle. */
@@ -115,7 +117,8 @@ export class Shop {
       if (!this.talk.holds(w.if)) continue;
       const l: Listing = { item: w.item, price: this.market.askAt(w, usual ? 0 : this.market.stock(w.item)) };
       if (w.opinion !== undefined && this.opinion < w.opinion) {
-        l.locked = `${this.talk.name} keeps this for friends (${opinionWord(w.opinion).word})`;
+        l.need = w.opinion;
+        l.locked = `${this.talk.name} keeps this for friends: needs opinion ${w.opinion} (you: ${Math.round(this.opinion)})`;
       }
       out.push(l);
       if (!usual && ITEMS[w.item].ammo) {
@@ -346,7 +349,6 @@ export class ShopWindow {
 
   private html(s: Shop): string {
     const t = s.talk;
-    const mood = opinionWord(s.opinion);
     const off = Math.round(100 * priceShade(s.opinion, s.trading));
     const shade = off > 0 ? `prices ${off}% your way` : off < 0 ? `prices ${-off}% against you` : "full prices";
     const why = `You pay less and are paid more the better they like you, and the better you are at Trading: ${SKILLS.trading.effect(s.trading).toLowerCase()}`;
@@ -372,7 +374,7 @@ export class ShopWindow {
       const def = ITEMS[l.item];
       const can = s.canBuy(l);
       const on = p?.side === "buy" && p.item === l.item && p.back === (l.back !== undefined) && p.bundle === l.bundle;
-      const what = l.locked ? "🔒 for friends" : l.back !== undefined ? "sold this visit · buy back"
+      const what = l.locked ? `🔒 for friends · needs ${l.need}` : l.back !== undefined ? "sold this visit · buy back"
         : l.bundle ? `a bundle${saves(l)}` : esc(statSummary(def));
       return `<div class="row${on ? " on" : ""}${l.locked ? " off locked" : ""}" data-row="buy" data-item="${l.item}" data-back="${l.back !== undefined ? 1 : ""}" data-bundle="${l.bundle ?? ""}">
         <div class="ic">${iconSvg(def.icon, def.tint)}${l.back || l.bundle ? `<span class="qty">${l.back || l.bundle}</span>` : ""}</div>
@@ -396,7 +398,7 @@ export class ShopWindow {
     return `
       <header>
         <div class="who"><b>${esc(s.def.name)}</b><small>${esc(t.name)}${t.def.title ? `, ${esc(t.def.title)}` : ""}</small></div>
-        <div class="mood" title="${esc(why)}"><span style="color:${mood.color}">${mood.word}</span> <small>· Trading ${s.trading} · ${shade}</small></div>
+        <div class="mood" title="${esc(`${opinionTip(s.opinion)} ${why}`)}">${opinionMeter(s.opinion)} <small>· Trading ${s.trading} · ${shade}</small></div>
         <div class="purse" title="Your purse">${coinsHtml(h.coins)}</div>
         <span class="x" data-close="1" title="Close (Esc)">✕</span>
       </header>

@@ -23,7 +23,12 @@ export const CRAFT = {
 
 export const TRADE = {
   /** Off what you pay, and on top of what you are paid, beside what their opinion of you does. */
-  share: { per: 0.005, most: 0.15 } as Gain,
+  share: { per: 0.0015, most: 0.06 } as Gain,
+  /** The same from their opinion of you, at its best (OPINION_MAX in talk.ts), and against you at its
+   *  worst; in between, in step with it. With the Trading share, small beside the gap between what a
+   *  shop asks and pays (ASKS, PAYS in market.ts), so that only a warm friend who trades well makes a
+   *  profit buying in one shop and selling in the next. */
+  opinion: 0.12,
   /** Practice for each copper of the worth of what you sell. */
   practice: 0.2,
 };

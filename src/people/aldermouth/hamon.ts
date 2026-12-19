@@ -28,7 +28,7 @@ export const hamon: PersonDef = {
       { item: "elm_longbow" }, { item: "horn_bow" }, { item: "composite_bow" }, { item: "yew_longbow" }, { item: "archers_bracer" },
       { item: "ember_bow", opinion: 15 }, { item: "frostwood_bow", opinion: 15 }, { item: "stormbow", opinion: 35 },
       { item: "earls_greatbow", opinion: 45 }],
-    buys: buys(["yew_stave"], 0.8),
+    buys: buys(["yew_stave"]),
   },
   gifts: { love: ["yew_stave"], like: ["@wood", "@drink"], dislike: ["@flowers"], hint: "a good yew stave." },
   talk: {

@@ -13,6 +13,7 @@ import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { buys, DISH_IDS, lessons } from "../trade";
 import { lodgersNode, lodgersOption } from "../inn";
+import { PAYS } from "../../data/market";
 
 /** What the Arms' kitchen buys from foragers. */
 const KITCHEN = [
@@ -47,17 +48,17 @@ export const maud: PersonDef = {
       "Bread, pies, cheese, dried meat, drink by the jug, and my potions, for them as gets bitten.",
     ],
     sells: [
-      { item: "loaf_of_bread", price: 2 },
-      { item: "mutton_pie", price: 10 },
-      { item: "wedge_of_cheese", price: 3 },
-      { item: "dried_meat", price: 8 },
-      { item: "jug_of_ale", price: 1 },
-      { item: "jug_of_cider", price: 2 },
-      { item: "flask_of_mead", price: 6 },
-      { item: "healing_potion", price: 40 },
-      { item: "linen_bandage", price: 7 },
+      { item: "loaf_of_bread" },
+      { item: "mutton_pie" },
+      { item: "wedge_of_cheese" },
+      { item: "dried_meat" },
+      { item: "jug_of_ale" },
+      { item: "jug_of_cider" },
+      { item: "flask_of_mead" },
+      { item: "healing_potion", brought: true },
+      { item: "linen_bandage", brought: true },
     ],
-    buys: [...buys(KITCHEN, 0.7), ...buys(DISH_IDS, 0.7)],
+    buys: [...buys(KITCHEN, PAYS.side), ...buys(DISH_IDS)],
   },
   gifts: {
     love: ["baked_fish_with_herbs", "salmon", "brown_trout", "eel", "venison", "prime_venison", "beef", "prime_beef"],

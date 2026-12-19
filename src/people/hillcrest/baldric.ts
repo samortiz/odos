@@ -2,6 +2,8 @@
 // and for travellers on the dangerous roads north. Married to Hawise.
 
 import type { PersonDef } from "../../talk";
+import { PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const baldric: PersonDef = {
   name: "Baldric",
@@ -30,8 +32,8 @@ export const baldric: PersonDef = {
       { item: "berserkers_axe", opinion: 35 }, { item: "whirlwind_axe", opinion: 40 }, { item: "thunder_axe", opinion: 45 },
       { item: "dwarven_war_axe", opinion: 55 }],
     buysKinds: ["arms"],
-    share: 0.35,
-    buys: [{ item: "charcoal", each: 5 }],
+    share: PAYS.dealer,
+    buys: buys(["charcoal"], PAYS.dealer),
   },
   gifts: { love: ["rune_stone"], like: ["@weapons", "@drink"], dislike: ["@flowers"], hint: "old things with runes on them." },
   talk: {

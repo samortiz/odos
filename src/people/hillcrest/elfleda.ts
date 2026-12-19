@@ -17,7 +17,7 @@ export const elfleda: PersonDef = {
   ],
   asleep: ["...a pinch of thyme... no more..."],
   shop: {
-    name: "Elfleda's Receipts",
+    name: "Elfleda's Recipes",
     kinds: ["recipes"],
     say: ["The downs way of cooking. Read them by your fire."],
     sells: [{ item: "recipe_sweet_porridge" }, { item: "recipe_mushroom_fry" }, { item: "recipe_bramble_jelly" }, { item: "recipe_baked_fish_with_herbs" },
@@ -29,13 +29,13 @@ export const elfleda: PersonDef = {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "Out of my kitchen." },
-      first: { say: "Elfleda; I cook here. If it's not mutton, it's mushrooms, and the mushrooms are better. I sell my receipts too, written fair.", options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: "Elfleda; I cook here. If it's not mutton, it's mushrooms, and the mushrooms are better. I sell my recipes too, written fair.", options: [{ text: "Show me your recipes. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       ...lessons("lessons", "Lessons? If you've your own knife and you've burnt a few pots already, I'll take you. I don't start anyone from the beginning. I haven't the patience.", [
         { skill: "cooking", to: 10, from: 5, ask: "Teach me", price: 55, done: "Better! Mushrooms dry in the pan first, till they squeak. Mutton slow. And taste it, love, taste it all the way through. You're the only one who can tell the pot what it wants." },
       ]),
       hub: {
         say: [{ if: { at: "market" }, text: "Merewyn's cheese is good this week. What is it?" }, "Yes, love?"],
-        options: [{ text: "Show me your receipts. (Trade)", shop: true }, { text: "What do you want from the woods?", goto: "woods" }, { text: "Would you teach me to cook?", if: { skillUnder: ["cooking", 10] }, goto: "lessons" }, { text: "Farewell." }],
+        options: [{ text: "Show me your recipes. (Trade)", shop: true }, { text: "What do you want from the woods?", goto: "woods" }, { text: "Would you teach me to cook?", if: { skillUnder: ["cooking", 10] }, goto: "lessons" }, { text: "Farewell." }],
       },
       woods: { say: "Mushrooms! Chicken-of-the-woods off a dead oak in Hollin Wood: yellow shelves, eats like fowl. Bring me some and you'll eat free.", do: { tastes: { love: ["chicken_of_the_woods"] } }, options: [{ text: "Something else.", goto: "hub" }] },
     },

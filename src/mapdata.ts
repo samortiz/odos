@@ -219,6 +219,9 @@ export interface Rockfall {
   ground: number;
 }
 
+/** How far a rockfall's core keeps back from a road's clear strip (PASS_CLEAR) where the road
+ *  runs through it, metres: more than its chain's boulders reach, so they line the cut. */
+const ROCKFALL_ROAD_CUT = 1.4;
 /** How far past a rockfall's core its rocks thin out to nothing, metres (wandering). */
 export const ROCKFALL_REACH = 18;
 /** How far past its core a rockfall's scree ground reaches, metres. */
@@ -263,6 +266,20 @@ export function rockfallDepth(m: CompiledMap, only?: Rockfall): ((x: number, y: 
       const half = (f.width / 2) * (0.35 + 1.3 * fbm(wx / 13, wy / 13, WORLD_SEED + (side[k] > 0 ? 421 : 587), 2)) +
         (fbm(wx / 4.5, wy / 4.5, WORLD_SEED + 641, 1) - 0.5) * 2.4 + (fbm(wx / 1.6, wy / 1.6, WORLD_SEED + 613, 1) - 0.5) * 1.6;
       d[k] = Math.max(d[k], Math.max(0.8, half) - near[k]);
+    }
+  }
+  // A road through a rockfall cuts its core back ROCKFALL_ROAD_CUT past the road's clear strip
+  // (PASS_CLEAR), so the chain turns along both faces of the cut and the way through is the
+  // road and its verges, walled on each side with rock that can be seen.
+  for (const r of m.roads) {
+    const cut = r.width / 2 + PASS_CLEAR + ROCKFALL_ROAD_CUT;
+    for (let s = 0; s + 1 < r.points.length; s++) {
+      const a = r.points[s];
+      const b = r.points[s + 1];
+      eachSample(n, bounds([a, b], cut + 2), (k, x, y) => {
+        if (d[k] <= far) return;
+        d[k] = Math.min(d[k], segmentDistance(x, y, a, b).d - cut);
+      });
     }
   }
   return (x: number, y: number) => {

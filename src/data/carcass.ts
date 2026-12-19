@@ -19,7 +19,6 @@ export const MEAT: [id: string, name: string, value: number, tint: string, text:
   ["goat_meat", "Goat Meat", 15, "#a05048", "Lean and strong-tasting."],
   ["bear_meat", "Bear Meat", 20, "#7a3a2e", "Dark and rich, marbled with fat. Wants long, slow cooking."],
   ["boar_meat", "Boar Meat", 20, "#8a3e36", "Dark, lean wild pork. The Arms' cook would give a great deal for a haunch of it."],
-  ["beaver_tail", "Beaver Tail", 10, "#4a3e36", "A beaver's flat scaly tail, all fat under the scales. The friars hold it is fish, so it may be eaten in Lent."],
   ["toad_legs", "Toad Legs", 8, "#b8a888", "The meaty hind legs of a mire toad, skinned. A delicacy, fried in butter, if you can face it."],
 ];
 export const HIDES: [id: string, name: string, value: number, tint: string, text: string][] = [
@@ -32,7 +31,6 @@ export const HIDES: [id: string, name: string, value: number, tint: string, text
   ["pigskin", "Pigskin", 10, "#d8a090", "Tough and bristly."],
   ["goatskin", "Goatskin", 10, "#b8a080", "For a water skin, or vellum."],
   ["badger_pelt", "Badger Pelt", 16, "#7a7a7a", "Coarse grey hair, prized for brushes."],
-  ["beaver_pelt", "Beaver Pelt", 30, "#5e3c22", "Thick, glossy chestnut fur with a dense underfur. The best felt hats are made of it."],
   ["otter_pelt", "Otter Pelt", 30, "#5a4030", "Dense, waterproof fur. Furriers fight over these."],
   ["bear_pelt", "Bear Pelt", 150, "#5a3d26", "A whole brown bearskin, heavy as a man. A lord's bed-cover, or a winter cloak."],
   ["cougar_pelt", "Cougar Pelt", 80, "#a8784a", "A long tawny pelt, the tail tipped black. Hunters who take one tell the story for years."],
@@ -40,8 +38,8 @@ export const HIDES: [id: string, name: string, value: number, tint: string, text
 ];
 /** Carcass goods drawn as something more particular than a joint or a hide. */
 const CARCASS_LOOKS: Record<string, Icon> = {
-  dressed_fowl: "fowl", pheasant: "fowl", beaver_tail: "beaver_tail", toad_legs: "toad_legs",
-  hare_pelt: "pelt", fox_pelt: "pelt", badger_pelt: "pelt", beaver_pelt: "pelt", otter_pelt: "pelt",
+  dressed_fowl: "fowl", pheasant: "fowl", toad_legs: "toad_legs",
+  hare_pelt: "pelt", fox_pelt: "pelt", badger_pelt: "pelt", otter_pelt: "pelt",
   bear_pelt: "pelt", cougar_pelt: "pelt", sheepskin: "fleece",
 };
 /** The prime grade of a carcass good: how much more it is worth. */

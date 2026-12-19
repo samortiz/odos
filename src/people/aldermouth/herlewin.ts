@@ -17,12 +17,12 @@ export const herlewin: PersonDef = {
   ],
   asleep: ["...pepper from the south... dear, dear..."],
   shop: { name: "Herlewin's", kinds: ["general"], say: ["Everything the city needs, and spice off the ships besides."],
-    sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
-      { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe" }, { item: "firewood", price: 2 }, { item: "antidote", opinion: 10 },
+    sells: [{ item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
+      { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe" }, { item: "firewood" }, { item: "antidote", opinion: 10 },
       { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "hatchet" }, { item: "marsh_boots" }],
-    buysKinds: ["goods", "provisions"], share: 0.35 },
+    buysKinds: ["goods", "provisions"], brought: true },
   gifts: { love: ["gold_chalice"], like: ["@trinkets", "@drink"], dislike: ["@hides"], hint: "something fine." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],

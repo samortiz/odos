@@ -21,14 +21,14 @@ export const godfrey: PersonDef = {
     name: "The Chandlery",
     kinds: ["general"],
     say: ["Rope, candles, salt, biscuit, and whatever else a body needs. Don't haggle; Lettice will hear."],
-    sells: [{ item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "fishing_rod" },
-      { item: "pale_turnshoes" }, { item: "wool_hose" }, { item: "leather_gloves" }, { item: "firewood", price: 2 }, { item: "skinning_knife" },
+    sells: [{ item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "fishing_rod" },
+      { item: "pale_turnshoes" }, { item: "wool_hose" }, { item: "leather_gloves" }, { item: "firewood" }, { item: "skinning_knife" },
       { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "linen_breeches" }, { item: "fishers_mitts" }, { item: "marsh_boots" }, { item: "fishers_charm", opinion: 10 },
       { item: "fishers_ring", opinion: 15 }, { item: "waders_leggings", opinion: 20 }, { item: "ring_of_the_eel", opinion: 20 }],
     buysKinds: ["goods", "provisions"],
-    share: 0.35,
+    brought: true,
   },
   gifts: { love: ["gold_chalice"], like: ["@trinkets", "@drink"], dislike: ["@fish"], hint: "something fine: he's tired of fish." },
   talk: {

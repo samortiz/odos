@@ -55,7 +55,6 @@ export const SHEETS = {
   river_otter: "chr_024_river_otter",
   pheasant: "chr_060_pheasant",
   heron: "chr_061_grey_heron",
-  beaver: "chr_062_beaver",
   giant_leech: "chr_063_giant_leech",
   bog_lurker: "chr_064_bog_lurker",
   riding_horse: "chr_025_riding_horse",
@@ -661,7 +660,9 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   },
   // A warty mound sunk in the deep fen, ringed with tentacles: only two of them show, standing
   // out of the water, until someone comes near. Its long arms snatch whoever comes within
-  // five paces and drag them in to be lashed; it is slow, and burns.
+  // five paces, aimed where they are running to, and drag them in to be lashed. It humps
+  // along quickly enough on land, but soon goes back to its pool if nobody stands to fight
+  // it there; and it burns.
   bog_lurker: {
     name: "Bog Lurker",
     sheet: "bog_lurker",
@@ -670,11 +671,12 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     animSpeed: { walk: 1.0, attack: 1.0, grab: 1.0 },
     attack: { state: "attack", hitFrame: 6, range: 1.3, arc: 130, damage: [10, 16], cooldown: 1.8, knockback: 2, kind: "crush" },
     alt: { state: "grab", hitFrame: 5, range: 5, arc: 30, damage: [3, 6], cooldown: 0.4, knockback: 0, kind: "crush", pull: 3.5,
-      reach: "tentacle", inflicts: { ailment: "root", chance: 1, seconds: 1.5 }, every: [5, 8], when: "far" },
+      reach: "tentacle", leads: true, inflicts: { ailment: "root", chance: 1, seconds: 1.5 }, every: [5, 8], when: "far" },
     resist: { crush: 0.7, pierce: 0.8, fire: 1.6 },
-    lurks: { sink: 0.58, state: "lurk", ring: 0.4, ambush: true, calm: true },
-    // Its creep is 0.41 m/s on its clip: 3.7 m/s through the water, a 0.25 m/s drag on land.
-    paces: { water: 9, land: 0.6 },
+    lurks: { sink: 0.58, state: "lurk", ring: 0.4, ambush: true, calm: true, shore: 2.5, bored: 6 },
+    // Its creep is 0.41 m/s on its clip: 3.7 m/s through the water, 1.65 m/s on land (quicker
+    // than a walk, slower than a run).
+    paces: { water: 9, land: 4 },
     pickBox: [60, 50],
     aggroRadius: 5,
     leashRadius: 9,
@@ -872,7 +874,6 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
   // Stands motionless in the shallows and stabs at fish; lifts off on slow wings when you near.
   heron: animal("Grey Heron", "heron", { hp: 8, radius: 0.2, pick: [18, 50], temperament: "skittish", flee: 10, acts: ["peck"], wander: 5, flies: true, speed: { walk: 1.1, run: 2.4 }, xp: 2, carcass: { meat: ["dressed_fowl", 2] }, active: "day" }),
   // Fells saplings and dams the brooks; slaps its tail and dives when startled.
-  beaver: animal("Beaver", "beaver", { hp: 14, radius: 0.24, pick: [24, 22], temperament: "skittish", flee: 6, wander: 6, swims: true, floatDepth: 0.12, speed: { run: 1.9 }, xp: 3, carcass: { meat: ["beaver_tail", 1], hide: "beaver_pelt" }, active: "twilight" }),
   seagull: animal("Seagull", "seagull", { hp: 5, radius: 0.17, pick: [16, 22], temperament: "skittish", flee: 5, acts: ["peck"], wander: 4, flies: true, speed: { walk: 1.4, run: 2.8 }, xp: 1, active: "day" }),
   // A pheasant runs from you through the grass, and bursts up and flies only when hard pressed.
   pheasant: animal("Pheasant", "pheasant", { hp: 6, radius: 0.18, pick: [18, 26], temperament: "skittish", flee: 6, acts: ["peck"], wander: 5, flies: true, speed: { walk: 1.3, run: 2.4 }, xp: 2, carcass: { meat: ["pheasant", 1] }, active: "day" }),

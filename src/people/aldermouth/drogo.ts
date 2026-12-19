@@ -4,7 +4,7 @@
 import type { PersonDef } from "../../talk";
 import { buys, lessons } from "../trade";
 
-const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "goatskin", "badger_pelt", "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt", "otter_pelt", "beaver_pelt"];
+const HIDES = ["hare_pelt", "fox_pelt", "deer_hide", "stag_hide", "sheepskin", "cowhide", "goatskin", "badger_pelt", "wolf_pelt", "boar_hide", "bear_pelt", "cougar_pelt", "otter_pelt"];
 const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 
 export const drogo: PersonDef = {
@@ -24,7 +24,7 @@ export const drogo: PersonDef = {
     name: "Drogo's", kinds: ["hides"],
     say: ["Every hide on the island ends up here, sooner or later. Leather for sale; pelts bought."],
     sells: [{ item: "leather_gloves" }, { item: "pale_turnshoes" }, { item: "riding_boots" }],
-    buys: buys(graded(HIDES), 0.75),
+    buys: buys(graded(HIDES)),
   },
   gifts: { love: ["prime_bear_pelt", "prime_cougar_pelt"], like: ["@hides", "@drink"], dislike: ["@flowers"], hint: "a fine pelt; he can smell nothing else anyway." },
   talk: {

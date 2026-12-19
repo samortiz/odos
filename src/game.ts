@@ -49,7 +49,7 @@ import { Cooking } from "./cooking";
 import { type Place, areaOf } from "./journal";
 import { Shop, ShopWindow } from "./shop";
 import { AUTOSAVE, autosaved, readRecords, writeRecords } from "./storage";
-import { GiftWindow, noteHint } from "./gifts";
+import { GiftWindow, giftsLeft, noteHint } from "./gifts";
 import { People, type PersonDef, Talk, opinionWord, upperFirst } from "./talk";
 import { DESK, isBunk } from "./company/company";
 import { Desk } from "./company/desk";
@@ -3550,7 +3550,7 @@ export class Game implements Surroundings {
   /** "Give a gift" in the conversation box: the gift window takes its place. */
   private openGifts(): void {
     const t = this.talking;
-    if (!t || t.talk.ended || t.talk.gifted || this.shopWindow.open) return;
+    if (!t || t.talk.ended || !giftsLeft(t.talk) || this.shopWindow.open) return;
     this.giftBag = bagCounts(this.hero);
     this.dialogue.hide();
     this.giftWindow.show(t.talk);
@@ -5674,6 +5674,7 @@ export class Game implements Surroundings {
     const shining = this.characters.filter((c) => c.def.glow && !c.hidden && c.opacity > 0);
     if (dark > 0) {
       for (const c of shining) {
+        if (!c.alive) continue;
         const p = this.toCanvas(c.pos.x, c.pos.y, cam);
         ctx.globalAlpha = c.opacity * Math.min(1, dark * 1.2);
         c.anim.draw(ctx, p.x, p.y, s);
@@ -5682,9 +5683,9 @@ export class Game implements Surroundings {
     }
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const glow = (x: number, y: number, r: number, color: string, alpha: number) => {
+    const glow = (x: number, y: number, r: number, color: string, alpha: number, core = true) => {
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+      g.addColorStop(0, core ? `rgba(255,255,255,${alpha})` : hexA(color, alpha));
       g.addColorStop(0.3, hexA(color, alpha * 0.9));
       g.addColorStop(1, hexA(color, 0));
       ctx.fillStyle = g;
@@ -5727,9 +5728,14 @@ export class Game implements Surroundings {
       const at = this.toCanvas(c.pos.x + c.aimDir.x * c.radius * 1.4, c.pos.y + c.aimDir.y * c.radius * 1.4, cam);
       glow(at.x, at.y - lift(c.flying ? 3.2 : 2.2), (10 + 18 * Math.min(1, share * 3)) * Math.max(0.6, s), "#ff7a20", 0.8);
     }
-    // ...with a halo about the light, flickering, faint by day.
+    // ...with a halo about the light, flickering, faint by day. A dead one leaves only a dull,
+    // grey smudge of it where it fell, still and without the white heart.
     for (const c of shining) {
       const p = this.toCanvas(c.pos.x, c.pos.y, cam);
+      if (!c.alive) {
+        glow(p.x, p.y - lift(0.15), 9 * Math.max(0.6, s), deadGlow(c.def.glow!), (0.18 + 0.22 * dark) * c.opacity, false);
+        continue;
+      }
       const flicker = 0.85 + 0.1 * Math.sin(this.time * 9 + c.pos.x) + 0.05 * Math.sin(this.time * 23 + c.pos.y);
       glow(p.x, p.y - lift(c.def.floats ?? 0.5), 16 * Math.max(0.6, s) * flicker, c.def.glow!, (0.25 + 0.6 * dark) * c.opacity);
     }
@@ -7131,6 +7137,14 @@ export function isBed(prop: Prop): boolean {
 function hexRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1, 7), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** A shining creature's light gone dull in death: darkened and drained toward ash grey. */
+function deadGlow(hex: string): string {
+  const [r, g, b] = hexRgb(hex);
+  const ash = (v: number, grey: number) => Math.round((v * 0.35 + grey * 0.65) * 0.55);
+  const grey = (r + g + b) / 3;
+  return `#${[ash(r, grey), ash(g, grey), ash(b, grey)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** A "#rrggbb" colour at an opacity, for canvas styles. */

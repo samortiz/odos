@@ -25,7 +25,7 @@ export const INN: InnTerms = {
 };
 
 /** What the Bush sells for the road, from him or (while he sleeps) from Aediva. */
-export const LARDER: Ware[] = [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "loaf_of_bread", price: 2 }, { item: "wedge_of_cheese", price: 3 }, { item: "mutton_pie", price: 10 }, { item: "dried_meat", price: 8 }];
+export const LARDER: Ware[] = [{ item: "jug_of_ale" }, { item: "jug_of_cider" }, { item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "mutton_pie" }, { item: "dried_meat" }];
 
 export const wigmund: PersonDef = {
   name: "Wigmund",
@@ -39,7 +39,7 @@ export const wigmund: PersonDef = {
     name: "The Holly Bush", kinds: ["inn"],
     say: ["Bread, cheese, a pie for the road, ale in a skin."],
     sells: LARDER,
-    buys: buys(DISH_IDS, 0.7),
+    buys: buys(DISH_IDS),
   },
   gifts: { love: ["flask_of_mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead; he can't brew it." },
   talk: {

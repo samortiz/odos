@@ -127,6 +127,10 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   item renames its id. Only made families keep a pattern: `prime_<id>` (Big fish, Fine pelts,
   Prime meat), `scroll_<spell>`, `recipe_<dish>` / `recipe_potion_<base>`, and brewed potions
   `potion_<base>_<variant>` (weak, regular, strong, long). A forage item's id is its own, apart from the plant's.
+- **Describing items** (`itemtext.ts`, `statLines`): in tooltips, the shop and the almanac. A recipe
+  names what reading it teaches (`recipeMakes`: the dish, or the potion `teachRecipe` gives) and what that
+  does, never what goes in. A scroll's spell is shown in the shop's spell box, and in tooltips as what it
+  would do in the hero's hands (`spellSummary`).
 - **Loot**: a kill's coins and items (`loot` in `src/data/creatures.ts`) are rolled when it dies but stay on the
   body (`Game.loot`, a gold twinkle over it) until the player left-clicks it and kneels a moment to search it
   (the `loot` work in `trades.ts`, before pulling arrows or butchering). What the bag has no room for stays on the body.

@@ -5,6 +5,7 @@
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, DRAUGHTS } from "../trade";
+import { ASKS } from "../../data/market";
 
 export const agatha: PersonDef = {
   name: "Agatha",
@@ -23,19 +24,19 @@ export const agatha: PersonDef = {
     name: "Mother Agatha's",
     kinds: ["herbs", "healer"],
     say: ["Salves and simples. And I'll buy what you've picked, if you've picked it right."],
-    markup: 0.75,
+    markup: ASKS.door,
     sells: [{ item: "antidote" }, { item: "linen_bandage" }, { item: "healing_potion", opinion: 15 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_cleanse" }, { item: "scroll_soothe_wounds" }, { item: "scroll_healing_circle", opinion: 15 },
       { item: "amber_amulet", opinion: 25 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.6), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye"], 0.6), ...buys(DRAUGHTS, 0.6)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["green_pottage", "@herbs"], like: ["@flowers", "@berries"], dislike: ["@drink"], hint: "anything that grows, and a plain green pottage. She doesn't drink." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       shore_food: {
-        say: [{ if: { opinion: 25 }, text: "Shore broth: shellfish and sea greens boiled in seawater, for the men to come home to. And for the men who don't feel like coming home, candied eryngo, sea holly root in syrup. It puts heart in a man. Don't tell Ebba; she'll say it's her receipt." }, "Shore broth: winkles or mussels or clams, and sea greens, boiled in seawater. Something hot for the men to come home to."],
+        say: [{ if: { opinion: 25 }, text: "Shore broth: shellfish and sea greens boiled in seawater, for the men to come home to. And for the men who don't feel like coming home, candied eryngo, sea holly root in syrup. It puts heart in a man. Don't tell Ebba; she'll say it's her recipe." }, "Shore broth: winkles or mussels or clams, and sea greens, boiled in seawater. Something hot for the men to come home to."],
         options: [{ text: "The broth.", if: { opinion: 10, recipe: ["shore_broth", false] }, do: { recipe: "shore_broth" }, goto: "shore_taught" }, { text: "The eryngo.", if: { opinion: 25, recipe: ["candied_eryngo", false] }, do: { recipe: "candied_eryngo" }, goto: "shore_taught" }, ...[{ text: "Something else.", goto: "hub" }, { text: "Farewell." }]],
       },
       shore_taught: { say: "There. The sea gives, if you know where to look.", options: [{ text: "Something else.", goto: "hub" }] },

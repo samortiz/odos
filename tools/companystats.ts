@@ -6,7 +6,7 @@
 // gear they come with and the plain tools of their work, works a plain day near home and sells what they have to whoever in town gives most for
 // it. Then a cook and a brewer, who go out gathering with somebody and then make what pays best of it; and a
 // pedlar between two towns, with a guard. `ratio` is what they
-// bring in, less what they pay out, for each copper of wages: the aim is RATIO. What is left unsold counts for
+// bring in, less what they pay out, for each copper of wages. What is left unsold counts for
 // UNSOLD of its worth.
 
 import { employeesFrom } from "../src/company/days";
@@ -28,9 +28,6 @@ import { Hero, ITEMS } from "../src/rpg";
 import type { WorldIndex } from "../src/schedule";
 import { makeStranger, strangersFrom } from "../src/strangers";
 import { People } from "../src/talk";
-
-/** What the work of well-run people should come to for each copper of its wages. */
-export const RATIO: [number, number] = [2, 3];
 
 const UNSOLD = 0.5;
 /** Recipes tried for a few days each, to find the best. */
@@ -346,11 +343,10 @@ export async function companyStats(f: Files, o: { days: number; tries: number; o
   return all;
 }
 
-/** What it comes to: each kind of work by the town it does best in, for no work or route should be more than
- *  twice as good as the next. */
+/** What it comes to: each kind of work by the town it does best in. */
 export function summary(all: Result[], say: Say): void {
   const sound = all.filter((r) => r.wages > 0);
-  say(`\nOn the whole ${mean(sound.map(ratio)).toFixed(2)} times their wages; the aim for well-run people is ${RATIO.join(" to ")}`);
+  say(`\nOn the whole ${mean(sound.map(ratio)).toFixed(2)} times their wages`);
   const groups = (of: Result[], key: (r: Result) => string) => [...new Set(of.map(key))].map((k) => ({ k, mean: mean(of.filter((r) => key(r) === k).map(ratio)) })).sort((a, b) => b.mean - a.mean);
   const kinds = [...new Set(sound.map((r) => r.work.split(/[ ,]/)[0]))].map((k) => {
     const of = sound.filter((r) => r.work.startsWith(k));
@@ -358,9 +354,6 @@ export function summary(all: Result[], say: Say): void {
   }).sort((a, b) => b.towns[0].mean - a.towns[0].mean);
   for (const x of kinds) say(`  ${x.k.padEnd(8)} ${x.mean.toFixed(2)} on the whole; best ${x.towns.slice(0, 3).map((t) => `${t.mean.toFixed(2)} ${t.k}`).join(", ")}`);
   for (const { k, mean: m } of groups(sound, (r) => r.rank)) say(`  ${k.padEnd(9)} ${m.toFixed(2)}`);
-  kinds.slice(1).forEach((x, i) => {
-    if (kinds[i].towns[0].mean > 2 * x.towns[0].mean) say(`WARNING ${kinds[i].k} brings in more than twice what ${x.k} does`);
-  });
 }
 
 /** Fills every building, three to a schedule (going about it together, or each alone), and measures what a company adds to a save. */

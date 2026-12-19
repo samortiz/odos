@@ -27,7 +27,7 @@
 safe = ["hen", "pig", "sheep", "goat", "milk_cow", "riding_horse", "draft_horse", "donkey", "farm_dog",
         "barn_cat", "brown_hare", "red_fox", "badger", "skunk", "skylark", "duck", "seagull",
         "red_deer_hind", "red_deer_stag", "river_otter", "pheasant", "giant_rat", "cave_bat", "cave_spider",
-        "adder", "wild_boar", "heron", "beaver"]
+        "adder", "wild_boar", "heron"]
 moderate = ["hunting_spider", "wolf", "goblin", "goblin_archer", "goblin_swordsman", "goblin_shaman", "spider", "cougar",
             "brigand", "mire_toad", "wisp", "giant_leech"]
 hard = ["goblin_chief", "wolf_chief", "hobgoblin", "brown_bear", "giant_scorpion", "brigand_crossbow",
@@ -99,10 +99,9 @@ spawn = [
   { kind = "wild_boar", count = 2, at = [14.5, 145.5], spread = 3 },
   { kind = "brown_hare", count = 3, at = [16.5, 115.5], spread = 8 },
   { kind = "skylark", count = 3, at = [147.5, 12.5], spread = 10 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", near = "water", note = "a heron fishing the lake shallows" },
   { kind = "heron", near = "water" },
-  { kind = "beaver", count = 2, at = [19, 38], spread = 3, note = "beavers on the shore of Grey Lake, north of the cottage's jetty" },
 ]
 
 [map.saltwood_west]             # the birch copses and the shore south-west of Millbrook
@@ -166,7 +165,7 @@ spawn = [
   { kind = "red_deer_stag", at = [87.5, 13.5], spread = 1 },
   { kind = "badger", at = [146.5, 13.5], spread = 1 },
   { kind = "wild_boar", count = 2, at = [44.5, 98.5], spread = 3 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", near = "water" },
   # giant leeches lying in the fen's pools (6 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [56.5, 150.4], spread = 4 },
@@ -222,7 +221,7 @@ spawn = [
   { kind = "river_otter", count = 2, at = [90.5, 13.5], spread = 3 },
   { kind = "adder", at = [147.5, 80.5], spread = 1 },
   { kind = "wisp", at = [12.5, 117.5], spread = 2 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", count = 2, in = "Pine Marsh", spread = 12, note = "herons stalking the marsh pools" },
   # giant leeches lying in the fen's pools (35 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [17.8, 124.7], spread = 4 },
@@ -301,7 +300,7 @@ spawn = [
   { kind = "skylark", count = 3, at = [26.5, 105.5], spread = 10 },
   { kind = "skunk", at = [73.5, 43.5], spread = 1 },
   { kind = "red_deer_hind", count = 3, at = [85.5, 98.5], spread = 4 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", in = "Pine Marsh" },
   # giant leeches lying in the fen's pools (5 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [83, 1.6], spread = 3.4 },
@@ -447,9 +446,8 @@ spawn = [
   { kind = "badger", at = [12.5, 47.5], spread = 1 },
   { kind = "wolf", count = 3, at = [125.5, 53.5], spread = 3, pack = "gullhaven_downs_north_fill14" },
   { kind = "pheasant", count = 3, at = [138.5, 26.5], spread = 6 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", near = "water" },
-  { kind = "beaver", count = 2, near = "water", spread = 4 },
   # giant leeches lying in the fen's pools (1 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [153.6, 65.5], spread = 1.2 },
   # giant rats in ones and twos on the mud between the pools
@@ -483,7 +481,7 @@ spawn = [
   { kind = "red_fox", at = [49.5, 40.5], spread = 1 },
   { kind = "badger", at = [82.5, 32.5], spread = 1 },
   { kind = "red_deer_hind", count = 3, at = [68.5, 85.5], spread = 4 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", near = "water" },
   # giant leeches lying in the fen's pools (5 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [27.8, 1.4], spread = 2.2 },
@@ -597,9 +595,8 @@ spawn = [
   { kind = "red_fox", at = [95.5, 109.5], spread = 1 },
   { kind = "skylark", count = 3, at = [23.5, 36.5], spread = 10 },
   { kind = "badger", at = [72.5, 48.5], spread = 1 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", count = 2, near = "water", spread = 12, note = "herons in the willow carr" },
-  { kind = "beaver", count = 3, near = "water", spread = 5, note = "a beaver family, felling the sallows" },
   { kind = "bog_lurker", in = "the Sallows", note = "a lurker under the willow roots, deep in the carr" },
   # giant leeches lying in the fen's pools (12 pools of 15 m² or more): leeches in every pool, two or three to each
   { kind = "giant_leech", count = 3, at = [54.3, 104.5], spread = 4 },
@@ -634,9 +631,8 @@ spawn = [
   # filling the empty ground: more life about the map
   { kind = "brown_hare", count = 3, at = [30.5, 63.5], spread = 8 },
   { kind = "pheasant", count = 3, at = [71.5, 113.5], spread = 6 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", count = 2, near = "water", spread = 12, note = "herons along the reed beds" },
-  { kind = "beaver", count = 2, near = "water", spread = 4, note = "beavers on the lake" },
 ]
 
 [map.ashford]
@@ -666,7 +662,7 @@ spawn = [
   { kind = "wolf", count = 3, at = [145.5, 74.5], spread = 3, pack = "ashford_fill10" },
   { kind = "brown_hare", count = 3, at = [106.5, 147.5], spread = 8 },
   { kind = "badger", at = [12.5, 12.5], spread = 1 },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", near = "water" },
 ]
 
@@ -699,9 +695,8 @@ spawn = [
   { kind = "duck", count = 3, at = [56.5, 78.5], spread = 3 },
   { kind = "wolf", count = 3, at = [143.5, 45.5], spread = 3, pack = "wend_valley_fill10" },
   { kind = "wisp", count = 2, at = [91.5, 44.5], spread = 8, pack = "wend_valley_fill11" },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", near = "water" },
-  { kind = "beaver", count = 2, near = "water", spread = 4, note = "beavers damming the Wend River" },
   # giant leeches lying in the fen's pools (21 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [13.4, 54.8], spread = 4 },
   { kind = "giant_leech", at = [57, 1.4], spread = 4 },
@@ -791,9 +786,12 @@ spawn = [
   { kind = "river_otter", count = 2, at = [13.5, 27.5], spread = 3 },
   { kind = "goblin", count = 2, at = [146.5, 48.5], spread = 3, pack = "rushmere_fen_east_fill11" },
   { kind = "goblin_archer", at = [147.7, 49.3], spread = 2, pack = "rushmere_fen_east_fill11" },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", count = 2, in = "Rushmere Fen", spread = 12 },
-  { kind = "bog_lurker", in = "Rushmere Fen", note = "a lurker in the fen, well off the Hill Road" },
+  # bog lurkers, one to each of the fen's biggest pools, at its deepest (three here, three in rushmere_fen_west)
+  { kind = "bog_lurker", at = [30.6, 33.6], in = "Rushmere Fen", note = "lurkers in the fen, well off the Hill Road" },
+  { kind = "bog_lurker", at = [47.1, 87.2], in = "Rushmere Fen" },
+  { kind = "bog_lurker", at = [55.5, 128.7], in = "Rushmere Fen" },
   # giant leeches lying in the fen's pools (34 pools of 15 m² or more): leeches in every pool, two or three to each
   { kind = "giant_leech", count = 3, at = [55.5, 128.7], spread = 4 },
   { kind = "giant_leech", count = 3, at = [9.1, 110], spread = 4 },
@@ -898,7 +896,7 @@ spawn = [
   { kind = "pheasant", count = 3, at = [146.5, 58.5], spread = 6 },
   { kind = "river_otter", count = 2, at = [79.5, 107.5], spread = 3 },
   { kind = "mire_toad", count = 2, at = [44.5, 147.5], spread = 6, pack = "hollin_wood_fill11" },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", in = "Rushmere Fen" },
   # giant leeches lying in the fen's pools (26 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [148.9, 102.7], spread = 4 },
@@ -1220,10 +1218,12 @@ spawn = [
   { kind = "giant_scorpion", at = [64.5, 146.5], spread = 1 },
   { kind = "badger", at = [88.5, 101.5], spread = 1 },
   { kind = "mire_toad", count = 2, at = [120.5, 69.5], spread = 6, pack = "rushmere_fen_west_fill12" },
-  # the fens' new creatures: herons, beavers, giant leeches, bog lurkers
+  # the fens' new creatures: herons, giant leeches, bog lurkers
   { kind = "heron", count = 2, in = "Rushmere Fen", spread = 12 },
-  { kind = "bog_lurker", in = "Rushmere Fen", note = "bog lurkers in the deep fen under the Greyspine" },
-  { kind = "bog_lurker", in = "Rushmere Fen" },
+  # bog lurkers, one to each of the fen's biggest pools, at its deepest (three here, three in rushmere_fen_east)
+  { kind = "bog_lurker", at = [78.5, 24.6], note = "bog lurkers in the deep fen under the Greyspine" },
+  { kind = "bog_lurker", at = [140.7, 62.3] },
+  { kind = "bog_lurker", at = [137.2, 118.2] },
   # giant leeches lying in the fen's pools (29 pools of 15 m² or more): leeches in every pool, two or three to each
   { kind = "giant_leech", count = 3, at = [140.7, 62.3], spread = 4 },
   { kind = "giant_leech", count = 3, at = [129.7, 22.1], spread = 4 },
@@ -1296,7 +1296,13 @@ spawn = [
   { kind = "goblin_archer", count = 2, spread = 3, pack = "pass_warren" },
   { kind = "goblin_shaman", spread = 1, pack = "pass_warren" },
   { kind = "hobgoblin", count = 2, spread = 3, pack = "pass_warren" },
-  { kind = "troll", at = [95, 127], note = "the troll under the Pass's bridge over the Alder River: out at night (plan D3)" },
+  { kind = "troll", at = [101.1, 126.4], spread = 0.3, note = "the troll that holds the Pass's bridge over the Alder River, standing on it: about by night, by day stock-still on the deck (plan D3)" },
+  { kind = "hobgoblin", at = [89, 118], spread = 2, pack = "bridge_north", note = "goblins of the warren watching the bridge from the north bank, archers among them, so it can't be slipped across" },
+  { kind = "goblin_swordsman", at = [89, 118], spread = 3, pack = "bridge_north" },
+  { kind = "goblin_archer", count = 2, at = [89, 118], spread = 3, pack = "bridge_north" },
+  { kind = "hobgoblin", at = [110.5, 134.5], spread = 2, pack = "bridge_south", note = "and from the south bank, on the path down to the Pass's north mouth" },
+  { kind = "goblin", at = [110.5, 134.5], spread = 3, pack = "bridge_south" },
+  { kind = "goblin_archer", count = 2, at = [110.5, 134.5], spread = 3, pack = "bridge_south" },
   { kind = "goat", count = 3, in = "stony ground", spread = 4 },
   { kind = "goat", count = 4, in = "stony ground", spread = 4 },
   { kind = "adder", count = 2, in = "stony ground", spread = 3 },

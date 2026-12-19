@@ -100,8 +100,6 @@ export const DISHES: Record<string, DishDef> = {
     "A haunch of boar roasted with sour crab apples. The Arms' cook would weep to see it."),
   boar_and_beechmast: dish("Boar and Beechmast", { boar_meat: 1, beechnuts: 1 }, 75, "roast", "#7a5030", sk({ axe: 4, shield: 3 }),
     "Boar roasted with the beechnuts it fattened on in the autumn woods."),
-  braised_beaver_tail: dish("Braised Beaver Tail", { beaver_tail: 1, root: 1 }, 60, "pot", "#5a4a3a", sk({ woodcutting: 6 }, { wade: true }),
-    "The scaly tail braised with roots until the fat melts. Rich as butter, and allowed in Lent."),
   toad_legs_in_ramsons: dish("Toad Legs in Ramsons", { toad_legs: 1, ramsons: 1 }, 40, "skillet", "#b8b070", sk({ stealth: 6, dagger: 4 }),
     "Toad legs fried with wild garlic leaves. Close your eyes and it might be chicken."),
 

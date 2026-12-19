@@ -5,6 +5,7 @@
 import type { PersonDef } from "../../talk";
 import { FORAGE_ITEMS } from "../../data/forage";
 import { buys, lessons } from "../trade";
+import { ASKS } from "../../data/market";
 
 export const godgifu: PersonDef = {
   name: "Godgifu",
@@ -23,9 +24,9 @@ export const godgifu: PersonDef = {
   shop: {
     name: "Godgifu's", kinds: ["herbs"],
     say: ["Gathered by the moon, dried on the beams. I'll buy what you forage, if you've picked it properly."],
-    markup: 1.2,
+    markup: ASKS.city,
     sells: [{ item: "antidote" }, { item: "healing_potion" }, { item: "linen_bandage" }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.7), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "lurkers_eye"], 0.65)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "lurkers_eye"])],
   },
   gifts: { love: ["mushroom_fry", "scorpion_venom", "@mushrooms"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare mushrooms, or venom. A mushroom fry." },
   talk: {

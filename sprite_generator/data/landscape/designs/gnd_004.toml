@@ -1,4 +1,4 @@
-# Sand in wind ripples, a few pebbles.
+# Sand, only faintly rippled (the tide's strand lines along the shore are painted by the game, src/paint.ts STRAND), a few pebbles.
 generator = "sand_ground"
 
 [materials]
@@ -7,7 +7,7 @@ pebble = "pebble"
 
 [params]
 undulation = 0.05
-ripple_height = 0.014
+ripple_height = 0.003
 ripples = 14          # ripples across one swatch
 pebbles = 0.8
 pebble_size = 0.03

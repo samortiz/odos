@@ -139,6 +139,9 @@ export interface AttackDef {
   pull?: number;
   /** What the game draws for a pull reaching out: a tongue (the default) or a tentacle. */
   reach?: "tongue" | "tentacle";
+  /** Aims where its foe will be by the hit frame if they hold their course (a lurker's grab),
+   *  not where they stand: running straight on does not escape it, turning aside does. */
+  leads?: boolean;
   /** A breath (a dragon's fire, game.ts Breath): on the hit frame it sprays a cone along
    *  its aim, `length` metres long and `width` across at its end, swept `sweep` degrees to
    *  either side, for `seconds`; everyone in it takes `damage` (and `inflicts`) every half
@@ -306,8 +309,10 @@ export interface CharacterDef {
    *  still, only when it moves. `shore`: it keeps to the water: it will follow a foe out onto
    *  land, but once it is on dry ground and the foe is more than this many metres off it gives
    *  up and goes back to its pool, unless it was struck from afar (an arrow, a bolt) since it
-   *  was last home, which sends it after them wherever they go. */
-  lurks?: { sink: number; state?: string; ring: number; ambush?: boolean; calm?: boolean; shore?: number };
+   *  was last home, which sends it after them wherever they go. `bored`: on dry ground and
+   *  not hurt for this many seconds, it forgets being shot at and keeps to the water again,
+   *  so a foe who stops shooting is let go once they are beyond its `shore` distance. */
+  lurks?: { sink: number; state?: string; ring: number; ambush?: boolean; calm?: boolean; shore?: number; bored?: number };
   /** Its pace in water and on land, as multipliers on its clips' speeds in place of the
    *  ground's (a giant leech: fast swimming, quicker than anyone wading or running, and
    *  hardly able to drag itself over dry ground). */

@@ -23,7 +23,7 @@ export const elfric: PersonDef = {
   shop: {
     name: "Elfric's",
     kinds: ["potions", "herbs", "recipes"],
-    say: [{ if: { opinion: 30 }, text: "For you, the good stock. Don't tell Ebba." }, "Potions, cures and receipts. Everything labelled. Nothing that'll kill you, if you read the labels."],
+    say: [{ if: { opinion: 30 }, text: "For you, the good stock. Don't tell Ebba." }, "Potions, cures and recipes. Everything labelled. Nothing that'll kill you, if you read the labels."],
     sells: [
       { item: "healing_potion" }, { item: "strong_healing_potion", opinion: 20 }, { item: "antidote" }, { item: "linen_bandage" },
       { item: "potion_vigour_weak" }, { item: "potion_oak_skin_weak" }, { item: "potion_hare_weak" }, { item: "potion_clear_mind_weak" },
@@ -32,7 +32,7 @@ export const elfric: PersonDef = {
       { item: "recipe_potion_vigour" }, { item: "recipe_potion_mending" }, { item: "recipe_potion_stanching" },
       { item: "recipe_potion_oak_skin", opinion: 10 }, { item: "recipe_potion_hare", opinion: 20 }, { item: "recipe_potion_mire_ward", opinion: 20 },
     ],
-    buys: [...buys(Object.keys(FORAGE_ITEMS), 0.55), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "troll_tooth", "scorpion_venom", "spider_silk"], 0.6), ...buys(DRAUGHTS, 0.6)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "troll_tooth", "scorpion_venom", "spider_silk"]), ...buys(DRAUGHTS)],
   },
   gifts: {
     love: ["wisp_light", "four_leaf_clover"],
@@ -46,7 +46,7 @@ export const elfric: PersonDef = {
     nodes: {
       cold: { say: "My potions are not for you. Go to Ebba, if she'll have you." },
       first: {
-        say: "Don't touch the green jar. Elfric, apothecary. I make potions and cures, buy what grows in the hedges, and sell receipts to those who'd brew their own.",
+        say: "Don't touch the green jar. Elfric, apothecary. I make potions and cures, buy what grows in the hedges, and sell recipes to those who'd brew their own.",
         options: [{ text: "Show me your potions. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }],
       },
       ...lessons("lessons", "Teach you the bench? Hm. I had nine years of it under Aelred. I can give you an afternoon. Touch nothing until I say.", [
@@ -72,12 +72,12 @@ export const elfric: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       wisp_done: {
-        say: "Two! Still cold. Here: three healing potions, and the receipt for a potion of vigour, which I don't give away. Read it by your own fire.",
+        say: "Two! Still cold. Here: three healing potions, and the recipe for a potion of vigour, which I don't give away. Read it by your own fire.",
         do: { take: ["wisp_light", 2], quest: ["wisp_light", "done"], give: ["healing_potion", 3], recipe: "potion_vigour", opinion: 15, xp: 40 },
         options: [{ text: "Thank you, Elfric.", goto: "hub" }],
       },
       brewing: {
-        say: "Everything that grows has its uses: its colour, its sort, where it grows, when it's picked. A brewer learns which go together, and puts the right two or three or four in the pot. The scarcer the things in it, the stronger it comes out. My receipts give you a mix that works. The rest you learn by trying, and some of the trying hurts.",
+        say: "Everything that grows has its uses: its colour, its sort, where it grows, when it's picked. A brewer learns which go together, and puts the right two or three or four in the pot. The scarcer the things in it, the stronger it comes out. My recipes give you a mix that works. The rest you learn by trying, and some of the trying hurts.",
         do: { lore: "scarce_stronger" },
         options: [{ text: "Would you teach me to brew?", if: { skillUnder: ["brewing", 6] }, goto: "lessons" }, { text: "Something else.", goto: "hub" }],
       },

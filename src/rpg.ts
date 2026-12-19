@@ -73,7 +73,7 @@ export type Icon =
   | "arrows" | "satchel" | "chest"
   // Goods drawn as what they are (each with its `sort`, the general kind it counts as).
   | "tusk" | "claw" | "gem" | "eye" | "heart" | "scale" | "chitin" | "wing" | "snakeskin" | "toadskin" | "ear" | "tail"
-  | "beaver_tail" | "shackle" | "stone" | "rune" | "skein" | "jaws" | "bandage" | "vial" | "sac" | "crown" | "chalice"
+  | "shackle" | "stone" | "rune" | "skein" | "jaws" | "bandage" | "vial" | "sac" | "crown" | "chalice"
   | "flask" | "charcoal" | "stave" | "timber" | "pelt" | "fleece" | "fowl" | "toad_legs" | "eel" | "flatfish" | "jerky"
   | "fish_slim" | "fish_deep" | "fish_spiny" | "fish_whiskered" | "fish_pike" | "fish_spotted" | "fish_sail" | "fish_barred" | "fish_plated"
   | "pie" | "letter" | "recipe" | "gobbet";
@@ -681,7 +681,7 @@ const BASE_CRIT = 0.12;
 /** Saves from another version are discarded unless a migration converts them: bump this when
  *  items, slots, or skills change shape. Migrations are written only when a new version of the
  *  game is released (docs/architecture.md, Releases and save migrations). */
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -715,21 +715,21 @@ export function dishRecipeWorth(dishValue: number): number {
 }
 
 /** A written recipe for each dish and each potion, `recipe_<dish or potion>`: a cook's
- *  receipt for a dish, a brewer's for a potion. Priced at a few of what it makes (a dish's once
+ *  recipe for a dish, a brewer's for a potion. Priced at a few of what it makes (a dish's once
  *  the dish is priced: recipes.ts priceDishes). */
 function recipeItems(): Record<string, ItemDef> {
   const out: Record<string, ItemDef> = {};
   for (const [id, d] of Object.entries(DISHES)) {
     out[`recipe_${id}`] = {
       name: `Recipe: ${d.name}`, value: dishRecipeWorth(0), stacks: true, icon: "recipe", tint: "#d8c49a", recipe: id,
-      text: `A cook's receipt, written out fair on a scrap of linen paper. Read it to learn how ${d.name} is made: what goes in the pot.`,
+      text: `A cook's recipe, written out fair on a scrap of linen paper. Read it to learn how ${d.name} is made: what goes in the pot.`,
     };
   }
   for (const [id, b] of Object.entries(POTION_BASES)) {
     out[`recipe_potion_${id}`] = {
       name: `Recipe: ${b.name}`, value: Math.max(30, Math.round(b.value * (effectCount(b) > 1 ? 1.2 : 1.5))), stacks: true, icon: "recipe", tint: b.tint,
       recipe: `potion_${id}`,
-      text: `A brewer's receipt in a crabbed hand, with notes in the margin. Read it to learn a way to brew ${b.name}.`,
+      text: `A brewer's recipe in a crabbed hand, with notes in the margin. Read it to learn a way to brew ${b.name}.`,
     };
   }
   return out;

@@ -3,6 +3,7 @@
 
 import type { PersonDef } from "../../talk";
 import { buys, DISH_IDS } from "../trade";
+import { PAYS } from "../../data/market";
 
 export const bennet: PersonDef = {
   name: "Bennet",
@@ -17,7 +18,7 @@ export const bennet: PersonDef = {
     { from: 20, at: "int_hill_bakery/bennet_bed", sleep: true },
   ],
   asleep: ["...the fourth hour already..."],
-  shop: { name: "Bennet's Bakehouse", kinds: ["bakery"], say: ["Fresh, from the fourth hour."], sells: [{ item: "loaf_of_bread", price: 2 }, { item: "mutton_pie", price: 10 }], buys: [{ item: "wild_oats", each: 2 }, { item: "hazelnuts", each: 2 }, ...buys(DISH_IDS, 0.6)] },
+  shop: { name: "Bennet's Bakehouse", kinds: ["bakery"], say: ["Fresh, from the fourth hour."], sells: [{ item: "loaf_of_bread" }, { item: "mutton_pie" }], buys: buys(["wild_oats", "hazelnuts", ...DISH_IDS], PAYS.side) },
   gifts: { love: ["sweet_porridge", "wild_oats"], like: ["@berries", "@food"], dislike: ["@hides"], hint: "oats and nuts for the baking, and sweet porridge." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],

@@ -7,6 +7,7 @@ import type { PersonDef } from "../../talk";
 import { FISH } from "../../data/fish";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
+import { PAYS } from "../../data/market";
 
 export const INN: InnTerms = {
   at: "bar", ale: 2, supper: 14, bed: INNS.aldermouth.bed,
@@ -35,8 +36,8 @@ export const fulk: PersonDef = {
     name: "The Anchor",
     kinds: ["inn"],
     say: ["Bread, cheese, a pie, wine off the ships. City fare."],
-    sells: [{ item: "jug_of_ale", price: 2 }, { item: "jug_of_cider", price: 3 }, { item: "flask_of_mead", price: 7 }, { item: "loaf_of_bread", price: 3 }, { item: "wedge_of_cheese", price: 4 }, { item: "mutton_pie", price: 12 }, { item: "dried_meat", price: 10 }],
-    buys: buys([...FISH.map((f) => f.id), "mutton", "pork", "beef", "venison"], 0.55).concat(buys(DISH_IDS, 0.7)),
+    sells: [{ item: "jug_of_ale" }, { item: "jug_of_cider" }, { item: "flask_of_mead" }, { item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "mutton_pie" }, { item: "dried_meat" }],
+    buys: buys([...FISH.map((f) => f.id), "mutton", "pork", "beef", "venison"], PAYS.side).concat(buys(DISH_IDS)),
   },
   gifts: { love: ["flask_of_mead"], like: ["@drink", "@food"], dislike: ["@hides"], hint: "mead." },
   talk: {
@@ -59,7 +60,7 @@ export const fulk: PersonDef = {
       news: {
         say: [
           { if: { world: "pass_open" }, text: "The Pass is open! Carts from Ashford for the first time in a year. Gervase is counting money again, and smiling." },
-          "The Pass is shut: a troll under the bridge and goblins on the top. A wyvern on the Crowns, taking the farms' cattle. And something worse under the Greyspine, if you believe Aelfgifu at the tower, and I do.",
+          "The Pass is shut: a troll on the bridge and goblins on the top. A wyvern on the Crowns, taking the farms' cattle. And something worse under the Greyspine, if you believe Aelfgifu at the tower, and I do.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },

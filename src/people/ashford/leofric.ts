@@ -9,6 +9,7 @@ import { INNS } from "../../data/hirelings";
 import type { PersonDef } from "../../talk";
 import { innNodes, innOptions, type InnTerms } from "../inn";
 import { buys, DISH_IDS } from "../trade";
+import { PAYS } from "../../data/market";
 
 export const INN: InnTerms = {
   at: "bar", ale: 1, supper: 9, bed: INNS.ashford.bed,
@@ -52,9 +53,9 @@ export const leofric: PersonDef = {
     name: "The Ford House",
     kinds: ["inn"],
     say: [{ if: { opinion: 30 }, text: "Take what you need. I'll put it on your slate, and forget the slate." }, "Bread, cheese, a pie for the road, something to drink. Travellers' fare."],
-    sells: [{ item: "jug_of_ale", price: 1 }, { item: "jug_of_cider", price: 2 }, { item: "flask_of_mead", price: 6 }, { item: "loaf_of_bread", price: 2 },
-      { item: "wedge_of_cheese", price: 3 }, { item: "mutton_pie", price: 10 }, { item: "dried_meat", price: 8 }],
-    buys: buys(["brown_trout", "eel", "pike", "bream", "tench", "mutton", "pork", "venison", "dressed_fowl"], 0.6).concat(buys(DISH_IDS, 0.7)),
+    sells: [{ item: "jug_of_ale" }, { item: "jug_of_cider" }, { item: "flask_of_mead" }, { item: "loaf_of_bread" },
+      { item: "wedge_of_cheese" }, { item: "mutton_pie" }, { item: "dried_meat" }],
+    buys: buys(["brown_trout", "eel", "pike", "bream", "tench", "mutton", "pork", "venison", "dressed_fowl"], PAYS.side).concat(buys(DISH_IDS)),
   },
   gifts: {
     love: ["flask_of_mead", "salmon"],
@@ -101,7 +102,7 @@ export const leofric: PersonDef = {
         options: [{ text: "The Pass?", goto: "pass" }, { text: "Something else.", goto: "hub" }],
       },
       pass: {
-        say: "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road. Wolves at the spring, goblins on the top, and they say a troll under the bridge where it crosses the Alder River. Merchants for Aldermouth go round by sea now, from Gullhaven, when they go at all.",
+        say: "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road. Wolves at the spring, goblins on the top, and they say a troll on the bridge where it crosses the Alder River. Merchants for Aldermouth go round by sea now, from Gullhaven, when they go at all.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       folk: {

@@ -36,3 +36,13 @@
 #dialogue .opt.off { opacity: 0.45; cursor: default; }
 #dialogue .opt.off:hover { background: none; color: #d8cdb2; }
 #dialogue .opt small { color: #a89a7c; font-style: italic; }
+
+/* The opinion meter (opinionMeter, talk.ts): word, number and a bar from −100 to 100 with the
+   bands ticked. Used by the conversation box and the shop and gift windows. */
+.opmeter { display: inline-flex; align-items: center; gap: 5px; cursor: help; white-space: nowrap; }
+.opmeter .num { font-variant: normal; font-size: 11px; color: #c9bc9c; min-width: 2ch; text-align: right; }
+.opmeter .bar { position: relative; display: inline-block; width: 64px; height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, #e0614f55 0 25%, #d8955a55 25% 42.5%, #b9ad8e44 42.5% 57.5%, #a9c77a55 57.5% 75%, #ecd27a55 75% 100%);
+  box-shadow: inset 0 0 0 1px #0008; }
+.opmeter .tick { position: absolute; top: -1px; bottom: -1px; width: 1px; background: #0009; }
+.opmeter .mark { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1.5px; border-radius: 1px; box-shadow: 0 0 0 1px #000a; }

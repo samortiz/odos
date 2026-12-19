@@ -84,14 +84,15 @@ export const COMPANY = {
    *  a hunt). */
   range: { least: 5, most: 60, usual: 20, hunt: 60 },
   /** How much of what the player would get done in the time they do, by kind of work. */
-  rates: { forage: 0.38, fish: 0.17, chop: 0.45, hunt: 1.15 },
+  rates: { forage: 0.5, fish: 0.5, chop: 1, hunt: 1.15 },
   /** The share of a patch's plants that foragers leave. */
-  leave: 0.2,
+  leave: 0.05,
   /** How long foragers wait, in hours, to look again for what only shows at another time. */
   look: 0.5,
-  /** Hours a cook or brewer, as a beginner, stands over each pot (less with practice: PACE): so many for
-   *  any, and an hour more for every so much copper that what it makes is worth (a draught must settle). */
-  pot: { any: 0.4, cook: 60, brew: 22 },
+  /** Hours a cook or brewer, as a beginner, stands over each pot (less with practice: PACE): `any` for
+   *  any pot, and an hour more for every `per` copper that what it makes is worth. A potion of middling
+   *  worth takes a beginner about half an hour. */
+  pot: { cook: { any: 0.4, per: 60 }, brew: { any: 0.15, per: 130 } },
   /** Trading: the hours a visit to a shopkeeper takes, how long they wait for one who is
    *  asleep, and the opinion of the player under which nobody will deal with the player's people. */
   trade: { time: 0.25, wait: 2, shunned: -40 },

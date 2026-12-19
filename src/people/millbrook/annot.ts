@@ -23,9 +23,9 @@ export const annot: PersonDef = {
     kinds: ["inn"],
     say: ["Ale, cider, or the mead if you're flush. Mam brews the ale; the cider's the Carters'."],
     sells: [
-      { item: "jug_of_ale", price: 1 },
-      { item: "jug_of_cider", price: 2 },
-      { item: "flask_of_mead", price: 6 },
+      { item: "jug_of_ale" },
+      { item: "jug_of_cider" },
+      { item: "flask_of_mead" },
     ],
   },
   gifts: {
