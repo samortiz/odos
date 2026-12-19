@@ -48,7 +48,7 @@ import { MessagePage, keepMessage } from "./messages";
 import { Cooking } from "./cooking";
 import { type Place, areaOf } from "./journal";
 import { Shop, ShopWindow } from "./shop";
-import { AUTOSAVE, autosaved, readRecords, writeRecords } from "./storage";
+import { AUTOSAVE, SLOTS, autosaved, readRecords, slotKey, slotNoteKey, writeRecords } from "./storage";
 import { GiftWindow, giftsLeft, noteHint } from "./gifts";
 import { People, type PersonDef, Talk, opinionWord, upperFirst } from "./talk";
 import { DESK, isBunk } from "./company/company";
@@ -199,11 +199,6 @@ const POOL_REACH = 16;
 const SINK = 0.8;
 /** Points up the player's body, in sprite pixels above the feet, tested for being hidden. */
 const BODY_POINTS = [12, 40, 70];
-/** Save slots in the menu. Each is two records (storage.ts), written together: its Snapshot,
- *  and what the menu lists of it (SlotNote), so listing the slots reads no whole save. */
-const SLOTS = 8;
-const slotKey = (slot: number) => `odos.save.${slot}`;
-const slotNoteKey = (slot: number) => `odos.save.${slot}.note`;
 
 /** What the menu lists of a save slot. */
 interface SlotNote {

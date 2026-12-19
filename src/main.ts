@@ -2,6 +2,7 @@ import { loadSheet } from "./assets";
 import { SHEETS } from "./data/creatures";
 import { Game, type WorldIndex } from "./game";
 import { loadLandscape } from "./landscape";
+import { upgradeSave } from "./migrate";
 import { AUTOSAVE, autosaved, openStorage } from "./storage";
 
 const splash = document.getElementById("splash")!;
@@ -17,8 +18,9 @@ async function main() {
   const canvas = document.getElementById("game") as HTMLCanvasElement;
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  // There is a game to continue (an autosave) before anything is written.
-  await openStorage();
+  // There is a game to continue (an autosave) before anything is written. Saves from an earlier
+  // release are brought up to date first (migrate.ts).
+  await openStorage(upgradeSave);
   const returning = autosaved(AUTOSAVE.hero) !== null;
 
   // Three things load at once; the bar moves on as each arrives.

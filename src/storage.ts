@@ -14,6 +14,12 @@ export const AUTOSAVE = {
   where: "odos.where",
 } as const;
 
+/** Save slots in the menu. Each is two records, written together: its snapshot, and what the
+ *  menu lists of it (game.ts, Snapshot and SlotNote), so listing the slots reads no whole save. */
+export const SLOTS = 8;
+export const slotKey = (slot: number) => `odos.save.${slot}`;
+export const slotNoteKey = (slot: number) => `odos.save.${slot}.note`;
+
 type AutosaveKey = (typeof AUTOSAVE)[keyof typeof AUTOSAVE];
 
 const DB_NAME = "odos";
@@ -45,15 +51,40 @@ async function connect(): Promise<void> {
   db = got;
 }
 
-/** Opens the storage and reads the game in progress. Call it before the game is made. */
-export async function openStorage(): Promise<void> {
+/** Brings a saved record up to this version of the game (migrate.ts): what it becomes, or
+ *  undefined to leave it as it is. */
+export type Upgrade = (key: string, value: unknown) => unknown;
+
+/** Opens the storage and reads the game in progress. Call it before the game is made. First
+ *  every save (the autosave and each slot) is brought up to date by `upgrade` and written back,
+ *  all in one go, so nothing reads or writes over a save from an older release. */
+export async function openStorage(upgrade: Upgrade): Promise<void> {
   try {
     await connect();
-    const store = db!.transaction(STORE).objectStore(STORE);
-    await Promise.all(Object.values(AUTOSAVE).map(async (key) => {
-      const text: string | undefined = await done(store.get(key));
-      if (text !== undefined) opened.set(key, text);
-    }));
+    const autosaves = Object.values(AUTOSAVE).length;
+    const keys = [...Object.values(AUTOSAVE), ...Array.from({ length: SLOTS }, (_, i) => [slotKey(i), slotNoteKey(i)]).flat()];
+    const t = db!.transaction(STORE, "readwrite");
+    const store = t.objectStore(STORE);
+    const texts: (string | undefined)[] = await Promise.all(keys.map((key) => done(store.get(key))));
+    keys.forEach((key, i) => {
+      let text = texts[i];
+      if (text === undefined) return;
+      try {
+        const now = upgrade(key, JSON.parse(text));
+        if (now !== undefined) {
+          text = JSON.stringify(now);
+          store.put(text, key);
+        }
+      } catch (err) {
+        console.error(`Could not bring ${key} up to date:`, err);  // left as it was
+      }
+      if (i < autosaves) opened.set(key, text);
+    });
+    await new Promise<void>((ok, fail) => {
+      t.oncomplete = () => ok();
+      t.onabort = () => fail(t.error);
+      t.commit();
+    });
   } catch (err) {
     console.error("Saves are unavailable:", err);
   }

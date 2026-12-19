@@ -279,6 +279,7 @@ for each change along the way.
 |---|---|
 | 1.0.0 | 16 |
 | 1.0.1 | 21 |
+| 1.0.2 | 22 |
 
 - **Between releases**, work as before: bump `SAVE_VERSION` when the save's shape changes, and
   write no migration. Saves made by unreleased builds may be lost.
@@ -300,7 +301,14 @@ for each change along the way.
 - `npm run build` warns (`tools/version_check.mjs`) when `src/`, `public/` or `index.html` differ
   from the release: the version's tag, or with no tag the commit that set the number. Such a
   build is for testing only; don't publish it.
-- There is no migration code yet: the first release that needs it adds it.
+- Migrations are in `src/migrate.ts`: one step for each release, by the `SAVE_VERSION` it starts
+  from, run as the page opens (`openStorage` in `storage.ts`, called with `upgradeSave`) on the
+  autosave keys and every slot and slot note, before anything reads them, and written back. A step
+  changes each part (character, chests, people, where) and each companion's kit; a save of a
+  version with no step (an unreleased build's) is left alone and discarded as before.
+- **1.0.2** (21 → 22): the beaver's ids are taken out wherever a save names them; the wild's spawn
+  slots (and horses' keys) are renumbered in the eight maps whose spawn groups changed; `foraged`
+  is dropped for the maps whose props moved.
 - **1.0.1 carries no saves over from 1.0.0** (by the user's choice: there were none to keep).
   1.0.0 kept its saves in `localStorage` under the same keys; nothing reads them now, and
   nothing deletes them. Saves must carry over from 1.0.1 on.
