@@ -2,6 +2,7 @@
 // butcher money he lost at dice, and wants to go to Aldermouth and make swords for lords.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const ralf: PersonDef = {
   name: "Ralf",
@@ -28,8 +29,13 @@ export const ralf: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "inn" }, text: "Buying? No? Then sit and lose to me at dice." }, "What is it?"],
-        options: [{ text: "About Hamo...", goto: "debt" }, { text: "Why Aldermouth?", goto: "aldermouth" }, { text: "Farewell." }],
+        options: [{ text: "Could you teach me smithing?", goto: "lessons" }, { text: "About Hamo...", goto: "debt" }, { text: "Why Aldermouth?", goto: "aldermouth" }, { text: "Farewell." }],
       },
+      ...lessons("lessons", "Teach? For coin? Yes. Only not so loud: Sigeric thinks I give it away. And Hamo would want to know where the money went.", [
+        { skill: "smithing", ask: "Teach me to forge", price: 55, tool: { tool: "hammer", item: "smiths_hammer", with: 140, buy: "Buy a hammer and learn to forge" }, done: "Let the hammer do the work, and turn the piece every blow or it'll bend like a fish. You'll spoil some. I spoiled a whole winter of them. Keep the bits: iron forgives.",
+          fixture: { item: "anvil", ask: "I want an anvil of my own", done: "Sigeric's old one. He's been on at me to shift it out of the yard since autumn. Mind your toes." } },
+        { skill: "smithing", to: 6, from: 2, ask: "Show me what a journeyman knows", price: 110, if: { opinion: 5 }, done: "See the line down the middle? Work out from that, both sides the same, and the blade stays true. Five years, that took me. You've had it in an hour. Don't tell anyone what I charged." },
+      ]),
       debt: {
         say: "Four shillings at dice, over the winter. Hamo's patient, for a man with a cleaver. Don't tell Sigeric.",
         options: [{ text: "Something else.", goto: "hub" }],

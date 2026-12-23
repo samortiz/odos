@@ -14,8 +14,9 @@ export const placeName = (t: string | undefined) => (t === "country" ? "the coun
 
 export interface Deal { place: string; who: string; price: number; note: string; unit: number; gated?: boolean }
 
-/** Everyone who sells each item to the player, and everyone who buys it, at the base price. */
-export function trades(opinion = 0, trading = 0): { sells: Map<string, Deal[]>; buys: Map<string, Deal[]> } {
+/** Everyone who sells each item to the player, and everyone who buys it, at the base price. `made`: things of the player's making
+ *  (src/made.ts), which no list has, to find buyers for too. */
+export function trades(opinion = 0, trading = 0, made: string[] = []): { sells: Map<string, Deal[]>; buys: Map<string, Deal[]> } {
   const sells = new Map<string, Deal[]>(), buys = new Map<string, Deal[]>();
   const push = (m: Map<string, Deal[]>, item: string, d: Deal) => {
     if (!m.has(item)) m.set(item, []);
@@ -33,7 +34,7 @@ export function trades(opinion = 0, trading = 0): { sells: Map<string, Deal[]>; 
         const price = market.askAt(w, 0);
         push(sells, w.item, { place, who, price, note, unit: price, gated: !!w.opinion });
       }
-      for (const item of Object.keys(ITEMS)) {
+      for (const item of [...Object.keys(ITEMS), ...made]) {
         const each = market.offerAt(item, 0);
         if (each !== null) push(buys, item, { place, who, price: each, unit: each, note: def.buys?.some((b) => b.item === item) ? "" : "by kind" });
       }

@@ -172,7 +172,7 @@ export class Hotbar {
         const id = e.dataTransfer?.getData(ITEM_DRAG) ?? "";
         if (!ITEMS[id]) return;
         if (!hotbarItem(id)) {
-          this.host.note({ text: "Only things to use from the bag (food, drink, potions, bait, wands of travel) go in the hotbar" });
+          this.host.note({ text: "Only things to use from the bag (food, drink, potions, bait, wands of travel, enchanted things that cast) go in the hotbar" });
           return;
         }
         // One square an item: putting it in a second moves it.
@@ -205,7 +205,7 @@ export class Hotbar {
     this.root.style.left = `${r.left + r.width / 2}px`;
     const hero = this.host.hero;
     // Items: how many are carried. Spells: whether they can be cast (redrawn when that turns).
-    const state = hero.hotbar.map((e) => (!e ? 0 : e.kind === "item" ? hero.carried(e.id) : cannotCast(hero, e.id) ?? ""));
+    const state = hero.hotbar.map((e) => (!e ? 0 : e.kind === "item" ? (ITEMS[e.id]?.casts ? (hero.castsWorn(e.id) ? hero.chargesLeft(e.id) : 0) : hero.carried(e.id)) : cannotCast(hero, e.id) ?? ""));
     const sig = JSON.stringify([hero.hotbar, state, this.host.aiming]);
     if (sig !== this.drawn) {
       this.drawn = sig;
@@ -322,6 +322,13 @@ export class Hotbar {
     const def = e && ITEMS[e.id];
     if (!e || !def) return `<div class="hb empty" data-hb="${i}" title="Drag food, drink, a potion, bait or a spell here"><b>${i + 1}</b></div>`;
     const n = state as number;
+    if (def.casts) {
+      const { spell } = def.casts;
+      const on = this.host.hero.castsWorn(e.id);
+      const why = !on ? " · wear it to cast from it" : n ? "" : " · spent; it wakes again in time";
+      return `<div class="hb spell${n ? "" : " out"}${this.host.aiming === i ? " aiming" : ""}" data-hb="${i}" draggable="true" title="${esc(`${def.name}: ${SPELLS[spell].name}, ${n} of ${def.casts.charges} charges${why} · press ${i + 1} or click to cast · drag off or right-click to empty`)}">
+        ${spellSvg(spell)}<b>${i + 1}</b><span class="n">✦${n}</span></div>`;
+    }
     const title = `${def.name}${def.draught ? ` (${def.draught.short})` : def.heal ? ` (+${healText(def)})` : ""} · press ${i + 1} or click to use · drag off or right-click to empty${n ? "" : " · none left"}`;
     return `<div class="hb${n ? "" : " out"}" data-hb="${i}" draggable="true" title="${esc(title)}">
       ${iconSvg(def.icon, def.tint)}<b>${i + 1}</b>${n ? `<span class="n">${n}</span>` : ""}</div>`;

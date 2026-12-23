@@ -106,7 +106,7 @@ export class SewerRun {
   arrived(id: string): void {
     const { people, chests } = this.g;
     const gone = (map: string) => map !== id && !!sewerOf(map);
-    for (const kept of [people.wild, people.foraged, this.g.propStates]) for (const map of Object.keys(kept)) if (gone(map)) delete kept[map];
+    for (const kept of [people.wild, people.foraged, people.mined, this.g.propStates]) for (const map of Object.keys(kept)) if (gone(map)) delete kept[map];
     for (const [who, b] of Object.entries(people.bodies)) if (gone(b.map)) delete people.bodies[who];
     if (chests.forget(gone)) chests.save();
     const s = people.sewer;

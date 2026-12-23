@@ -180,7 +180,9 @@
     "helm": "chr_033_explorer_riding__helm",
     "chausses": "chr_033_explorer_riding__chausses",
     "greaves": "chr_033_explorer_riding__greaves",
-    "cape": "chr_033_explorer_riding__cape"
+    "cape": "chr_033_explorer_riding__cape",
+    "pickaxe": "chr_033_explorer_riding__pickaxe",
+    "hammer": "chr_033_explorer_riding__hammer"
   },
   "animations": {
     "idle_s": {

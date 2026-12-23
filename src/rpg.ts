@@ -18,10 +18,18 @@ import { GEAR_ITEMS } from "./data/gear";
 import { DAY_PARTS, type DayPart, dayPart } from "./daytime";
 import { ARROWS, BAGS, PROVISIONS, TOOLS, TROPHIES, WOOD_ITEMS } from "./data/items";
 import { FISH, FISH_ITEMS } from "./data/fish";
+import { MINERAL_ITEMS } from "./data/minerals";
+import { FIXTURE_ITEMS } from "./data/fixtures";
+import { MINING } from "./data/rocks";
 import { PRIME_VALUE, carcassGoods } from "./data/carcass";
 import { CHEST_CONTENTS } from "./data/chests";
 import { treasureOf } from "./treasure";
 import { CRAFT, type Gain, PACE, TRADE } from "./data/skills";
+import { oreYield, scrapYield } from "./smelt";
+import { cutChance, cutSecs, qualityOdds } from "./gemcut";
+import { formOf, madeDef } from "./made";
+import { makeChance, makeSecs } from "./making";
+import { ENCHANTING } from "./data/enchanting";
 import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
 /** Coin values: everything is counted in copper and shown as gold, silver and copper. */
@@ -65,7 +73,7 @@ export function fitsSlot(def: ItemDef | undefined, slot: Slot): boolean {
 
 export type Icon =
   | "sword" | "shield" | "helm" | "tunic" | "glove" | "legs" | "boot" | "ring" | "amulet"
-  | "bread" | "potion" | "pouch" | "mug" | "cheese" | "horn" | "parcel" | "mail" | "cuirass" | "dagger" | "axe" | "staff" | "greatsword" | "bow"
+  | "bread" | "potion" | "pouch" | "mug" | "cheese" | "horn" | "parcel" | "mail" | "cuirass" | "dagger" | "axe" | "pick" | "hammer" | "staff" | "greatsword" | "bow"
   | "rod" | "knife" | "fish" | "log" | "hide" | "meat" | "scroll" | "wand"
   | "herb" | "flower" | "berry" | "root" | "mushroom" | "sap" | "nut" | "bark"
   | "petals" | "bells" | "spike" | "umbel" | "daisy" | "puff" | "clover" | "leaf" | "moss" | "fern" | "stems" | "needles"
@@ -77,6 +85,7 @@ export type Icon =
   | "shackle" | "stone" | "rune" | "skein" | "jaws" | "bandage" | "vial" | "sac" | "crown" | "chalice"
   | "flask" | "charcoal" | "stave" | "timber" | "pelt" | "fleece" | "fowl" | "toad_legs" | "eel" | "flatfish" | "jerky"
   | "fish_slim" | "fish_deep" | "fish_spiny" | "fish_whiskered" | "fish_pike" | "fish_spotted" | "fish_sail" | "fish_barred" | "fish_plated"
+  | "ore" | "ingot" | "rough" | "furnace" | "gemtable" | "anvil" | "bench" | "drawknife" | "enchtable"
   | "pie" | "letter" | "recipe" | "gobbet" | "bell" | "book";
 
 /** Material recolours, each material's four toon bands dark to light (see recolourWith). */
@@ -124,6 +133,14 @@ export interface ItemDef {
   /** The gear sheet drawn over the explorer when it is worn (a layer of the explorer's sheet,
    *  see SheetMeta.layers); with `look`, that layer is what gets recoloured. */
   layer?: string;
+  /** Set up in a building of the player's, to work at (data/fixtures.ts): the landscape asset it stands as, and its craft. */
+  fixture?: { asset: string; craft: SkillId };
+  /** Made by the player (made.ts): whether an enchantment can still be tried on it. Nothing else has this, and nothing else can be enchanted. */
+  enchantable?: boolean;
+  /** There is magic in it that the player put there. */
+  enchanted?: true;
+  /** While it is worn, this spell can be cast from the hotbar, for a charge and no ME. Charges come back as a charged item's do. */
+  casts?: Charged;
   /** Not for sale: no shop buys it (something a quest needs). */
   keep?: true;
   /** A scroll: reading it (a click in the bag) writes this spell into the book (magic.ts). */
@@ -184,10 +201,10 @@ export interface Recharge {
   recharge: number;
 }
 
-/** An item's charges, if it has any (a charged staff or wand, a wand of travel). */
+/** An item's charges, if it has any (a charged staff or wand, a wand of travel, an enchanted ring). */
 export function chargesOf(id: string): Recharge | undefined {
   const d = ITEMS[id];
-  return d?.charged ?? d?.travels;
+  return d?.charged ?? d?.travels ?? d?.casts;
 }
 
 /**
@@ -220,7 +237,7 @@ const BARE: Partial<Record<Slot, Look>> = {
 };
 
 /** The kinds of things there are tools for. */
-export type Tool = "rod" | "knife" | "axe";
+export type Tool = "rod" | "knife" | "axe" | "pick" | "hammer" | "drawknife";
 
 export const ITEMS: Record<string, ItemDef> = {
   // The everyday things (data/items.ts), in the order the almanac and the shops list them.
@@ -234,6 +251,9 @@ export const ITEMS: Record<string, ItemDef> = {
   ...TROPHIES,
   ...TOOLS,
   ...FISH_ITEMS,
+  // Ore, ingots and gems, rough and cut (data/minerals.ts).
+  ...MINERAL_ITEMS,
+  ...FIXTURE_ITEMS,
   ...WOOD_ITEMS,
   // Meat and hides from carcasses, each with its prime grade (data/carcass.ts).
   ...carcassGoods(),
@@ -244,6 +264,16 @@ export const ITEMS: Record<string, ItemDef> = {
   // Every weapon, piece of armour and jewellery (data/weapons.ts, armour.ts, jewellery.ts).
   ...GEAR_ITEMS,
 };
+/** Is it the id of something the player made (made.ts)? (Here, as ITEMS is read while made.ts may still be loading.) */
+export function isMade(id: string): boolean {
+  return id.startsWith("made:");
+}
+/** What the player makes is not listed: its id says what it is, and its definition is worked out from it (made.ts). Lists
+ *  of all items never see these. */
+Object.setPrototypeOf(ITEMS, new Proxy({}, {
+  get: (_, id) => (typeof id === "string" && isMade(id) ? madeDef(id) : undefined),
+  has: (_, id) => typeof id === "string" && isMade(id) && !!madeDef(id),
+}));
 
 /** The player's bag has no limit: it shows at least this many squares, and always a row of
  *  empty ones at its end (Hero.tidy), growing a row as the last is taken. */
@@ -277,7 +307,7 @@ export interface Stack {
 export type SkillId =
   | "sword" | "greatsword" | "axe" | "dagger" | "staff" | "bow" | "brawling"
   | "shield" | "toughness" | "stealth" | "riding"
-  | "fishing" | "woodcutting" | "butchery" | "skinning" | "foraging"
+  | "fishing" | "woodcutting" | "mining" | "smelting" | "gemcutting" | "smithing" | "bowyery" | "enchanting" | "butchery" | "skinning" | "foraging"
   | "cooking" | "brewing" | "trading";
 
 export interface SkillDef {
@@ -303,6 +333,11 @@ const pct1 = (n: number) => `${Math.round(n * 1000) / 10}%`;
 export function gain(g: Gain, level: number): number {
   return Math.min(g.most, g.per * level);
 }
+/** Chances with a few of a craft's forms, easy to hard: of a metal, or as they come. */
+const makingEffect = (forms: string[], metal: string | null, l: number) => {
+  const plans = forms.map((form) => ({ form, stuff: metal ?? formOf(form)!.stuffs[0], gems: [] }));
+  return `${plans.map((p) => `${formOf(p.form)!.name} ${pct1(makeChance(p, l))}`).join(", ")}${metal ? ` in ${metal}` : ""}; the first in ${makeSecs(plans[0], l).toFixed(0)}s`;
+};
 const craftEffect = (more: string, better: string) => (l: number) =>
   `${more} ${pct1(gain(CRAFT.extra, l))}, an ingredient left over ${pct1(gain(CRAFT.saved, l))}, ${better} ${pct1(gain(CRAFT.better, l))}`;
 const weaponSkill = (name: string): SkillDef => ({
@@ -344,6 +379,41 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     lessons: "Hubert, in Aldermouth",
     effect: (l) => `A load in ${(CHOP_TIME * workScale("woodcutting", l)).toFixed(1)}s, timber ${pct(timberChance(l))}${l >= YEW_MIN ? `, yew staves ${pct(yewChance(l))}` : `; yew staves from level ${YEW_MIN}`}`,
   },
+  mining: {
+    name: "Mining", group: "trades", train: "Mine boulders (click one with a pickaxe)", taughtBy: "Brand, the Ashford mason; Gamel, a Hillcrest hedger; Wace, the Aldermouth lamplighter",
+    lessons: "Brand, Gamel and Wace",
+    effect: (l) => `A strike in ${(MINING.secs * workScale("mining", l)).toFixed(1)}s, finds something in plain rock ${pct(mineFind(l))}; rarer things and bigger gems with practice`,
+  },
+  smelting: {
+    name: "Smelting", group: "trades", train: "Smelt ore, melt down metal or strike coin at a furnace of your own",
+    taughtBy: "Cynric, the charcoal burner in Greystone Pines; Juliana, the armourer's wife in Ashford; Hawise, the weaponsmith's wife in Hillcrest; Sibyl, the swordsmith's wife in Aldermouth",
+    lessons: "Juliana, Hawise and Sibyl",
+    effect: (l) => `${pct1(oreYield(l))} of the metal out of ore, ${pct1(scrapYield(l))} out of old metal, in ${pct1(workScale("smelting", l))} of the time`,
+  },
+  gemcutting: {
+    name: "Gem Cutting", group: "trades", train: "Cut rough gems at a table of your own",
+    taughtBy: "Ysolde, the net-maker in Gullhaven; Emma, the mayor's wife in Hillcrest; Simon, the banker's clerk in Aldermouth",
+    lessons: "Ysolde, Emma and Simon",
+    effect: (l) => `A stone in ${cutSecs(l).toFixed(1)}s; a small onyx cut ${pct1(cutChance({ gem: "onyx", carats: 1 }, l))}, a big diamond ${pct1(cutChance({ gem: "diamond", carats: 12 }, l))}; cut fine ${pct1(qualityOdds(l).fine)}`,
+  },
+  smithing: {
+    name: "Smithing", group: "trades", train: "Forge things at an anvil of your own, hammer in hand",
+    taughtBy: "Osric, the Millbrook smith; Ralf, the weaponsmith's journeyman in Ashford; Baldric, the weaponsmith in Hillcrest",
+    lessons: "Ralf, Baldric and Bartholomew, the armourer in Aldermouth",
+    effect: (l) => makingEffect(["dagger", "long_sword", "breastplate"], "iron", l),
+  },
+  bowyery: {
+    name: "Bowyery", group: "trades", train: "Make staves, bows and arrows at a bowyer's bench of your own, drawknife in hand",
+    taughtBy: "Hereward, the boatman in Ashford; Ailward, the bowyer in Hillcrest; Hamon, the bowyer in Aldermouth",
+    lessons: "Hereward, Ailward and Hamon",
+    effect: (l) => makingEffect(["walking_staff", "hunting_bow", "longbow"], null, l),
+  },
+  enchanting: {
+    name: "Enchanting", group: "trades", train: "Lay spells and buffs on things you have made, at a table of your own",
+    taughtBy: "Ebba, a wise old widow in Ashford; Matilda, the harbourmaster's wife in Gullhaven; Wido, the mage's apprentice in Aldermouth",
+    lessons: "Ebba, Matilda and Aelfgifu, the mage of Aldermouth",
+    effect: (l) => `+${pct1(ENCHANTING.chance.level * l)} on the chance of any enchantment; the rest is the school, the stones and what the thing is made of`,
+  },
   butchery: {
     name: "Butchery", group: "trades", train: "Butcher carcasses (click one with a knife)", taughtBy: "Ailith in Millbrook; the butchers Hamo (Ashford), Roger (Hillcrest) and Herbert (Aldermouth)",
     lessons: "Hamo, Roger and Herbert, the butchers",
@@ -376,11 +446,18 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   },
 };
 
+/** The chance a strike finds anything in plain rock on poor ground. */
+function mineFind(level: number): number {
+  return Math.min(MINING.find.most, MINING.find.base + MINING.find.per * level);
+}
+
 /** The skill each kind of weapon trains and draws on. */
 export const WEAPON_SKILL: Record<WeaponKind, SkillId> = {
   // A wand is held and thrust like a dagger (its skill only paces the thrust; its bolts are
   // magic and train nothing).
   sword: "sword", greatsword: "greatsword", axe: "axe", dagger: "dagger", staff: "staff", bow: "bow", wand: "dagger", fist: "brawling",
+  // Swung like an axe.
+  pick: "axe", hammer: "axe",
 };
 
 function freshSchools(): Record<School, { level: number; xp: number }> {
@@ -683,7 +760,7 @@ const BASE_CRIT = 0.12;
 /** Saves from another version are discarded unless a migration converts them: bump this when
  *  items, slots, or skills change shape. Migrations are written only when a new version of the
  *  game is released (docs/architecture.md, Releases and save migrations). */
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 34;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -750,7 +827,7 @@ function recipeItems(): Record<string, ItemDef> {
  *  drink, bait for the hook, a wand of travel). */
 export function hotbarItem(id: string): boolean {
   const d = ITEMS[id];
-  return !!(d?.heal || d?.draught || d?.cures || d?.bait || d?.travels);
+  return !!(d?.heal || d?.draught || d?.cures || d?.bait || d?.travels || d?.casts);
 }
 
 export class Hero {
@@ -978,7 +1055,7 @@ export class Hero {
     const ids = tool === "rod" ? [this.worn.main] : [...this.bag.map((s) => s?.id), ...this.ready.map((s) => s?.id), ...Object.values(this.worn)];
     return ids.some((id) => {
       const d = ITEMS[id ?? ""];
-      return !!d && (d.tool === tool || (tool === "knife" && d.weapon === "dagger") || (tool === "axe" && d.weapon === "axe"));
+      return !!d && (d.tool === tool || (tool === "knife" && d.weapon === "dagger" && !d.tool) || (tool === "axe" && d.weapon === "axe") || (tool === "pick" && d.weapon === "pick"));
     });
   }
 
@@ -1221,6 +1298,19 @@ export class Hero {
     return true;
   }
 
+  /** The item is worn, and has a spell to cast from the hotbar (ItemDef.casts). */
+  castsWorn(id: string): boolean {
+    return !!ITEMS[id]?.casts && Object.values(this.gear).includes(id);
+  }
+
+  /** Spends a charge of a worn thing that casts. Returns false if it had none. */
+  spendCast(id: string): boolean {
+    const c = ITEMS[id]?.casts;
+    if (!c || !this.castsWorn(id) || this.chargesLeft(id) < 1) return false;
+    this.charges[id] = { left: (this.charges[id]?.left ?? c.charges) - 1, idle: 0 };
+    return true;
+  }
+
   /** Spends a charge of a wand of travel carried. Returns false if it had none. */
   spendTravel(id: string): boolean {
     const c = ITEMS[id]?.travels;
@@ -1257,8 +1347,13 @@ export class Hero {
    *  Returns a note for each school that went up a level. */
   practiseSchools(id: SpellId): Note[] {
     const def = SPELLS[id];
+    return this.practiseIn([[def.major, def.cost], [def.minor, def.cost * MINOR_SHARE]]);
+  }
+
+  /** Practice in schools of magic, so much in each. */
+  practiseIn(list: [School | undefined, number][]): Note[] {
     const notes: Note[] = [];
-    for (const [school, amount] of [[def.major, def.cost], [def.minor, def.cost * MINOR_SHARE]] as [School | undefined, number][]) {
+    for (const [school, amount] of list) {
       if (!school) continue;
       const s = this.schools[school];
       if (s.level >= MAX_SCHOOL) continue;
@@ -1917,14 +2012,23 @@ export interface Moved {
   yaw: number;
 }
 
-/** What is kept on the maps: each chest's contents, the piles set down on each map, and the
- *  chests moved. Saved apart from the character. */
+/** Something to work at that the player has set up in a building of theirs: its item, where it stands (world
+ *  metres) and its turn. */
+export interface Fixture extends Moved {
+  id: string;
+  item: string;
+}
+
+/** What is kept on the maps: each chest's contents, the piles set down on each map, the
+ *  chests moved, and the fixtures set up. Saved apart from the character. */
 export class Chests {
   private all: Record<string, (Stack | null)[]> = {};
   /** Piles on the ground, by map. */
   private piles: Record<string, Pile[]> = {};
   /** Chests moved, by "<map>/<place id>". */
   private moved: Record<string, Moved> = {};
+  /** Fixtures set up, by map. */
+  private fixtures: Record<string, Fixture[]> = {};
 
   static load(): Chests {
     try {
@@ -1943,6 +2047,7 @@ export class Chests {
       for (const items of Object.values(c.all)) while (items.length < CHEST_SIZE) items.push(null);
       c.piles = saved.piles ?? {};
       c.moved = saved.moved ?? {};
+      c.fixtures = saved.fixtures ?? {};
     }
     return c;
   }
@@ -1951,6 +2056,7 @@ export class Chests {
     return {
       version: SAVE_VERSION, chests: this.all,
       piles: this.piles as Record<string, Pile[]> | undefined, moved: this.moved as Record<string, Moved> | undefined,
+      fixtures: this.fixtures as Record<string, Fixture[]> | undefined,
     };
   }
 
@@ -1984,6 +2090,29 @@ export class Chests {
     this.moved[`${map}/${place}`] = to;
   }
 
+  /** The fixtures on a map that the game still has. */
+  fixturesOn(map: string): Fixture[] {
+    return (this.fixtures[map] ?? []).filter((f) => ITEMS[f.item]?.fixture);
+  }
+
+  /** Sets a fixture up on a map; its id is its own on the whole island. */
+  setUp(map: string, item: string, at: Moved): Fixture {
+    const list = (this.fixtures[map] ??= []);
+    let n = 1;
+    while (list.some((f) => f.id === `${map}/${item}_${n}`)) n++;
+    const f = { id: `${map}/${item}_${n}`, item, ...at };
+    list.push(f);
+    return f;
+  }
+
+  moveFixture(map: string, id: string, to: Moved): void {
+    Object.assign(this.fixtures[map]?.find((f) => f.id === id) ?? {}, to);
+  }
+
+  takeDown(map: string, id: string): void {
+    this.fixtures[map] = (this.fixtures[map] ?? []).filter((f) => f.id !== id);
+  }
+
   /** The squares of every chest on some maps that has ever been opened, also of chests that stand there no more. */
   on(maps: string[]): (Stack | null)[][] {
     return Object.entries(this.all).filter(([key]) => maps.includes(key.split("/")[0])).map(([, items]) => items);
@@ -2012,4 +2141,10 @@ export class Chests {
   save(): void {
     void writeRecords({ [AUTOSAVE.chests]: this });
   }
+}
+
+/** Some of an item, as a note says it: "Nettle Fibre", "2 Nettle Fibre", "2 Pounds of Copper Ore", "2 Iron Ingots". */
+export function counted(id: string, n: number): string {
+  const name = ITEMS[id]?.name ?? id;
+  return n > 1 ? `${n} ${name.replace(/^(Pound|Ounce|Grain) of /, "$1s of ").replace(/ Ingot$/, " Ingots")}` : name;
 }

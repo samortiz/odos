@@ -106,7 +106,9 @@ and `outline_depth_m` to change the depth step that draws interior lines.
 
 **Generators** (`scripts/kit/landscape/`): `grass_tuft` (role `blade`), `rock` (`stone`,
 `moss`; fieldstones to boulders, with moss, lichen or a crust of salt on upward faces; `seam_width` puts a band of
-another mineral, role `seam`, through the rock, as coal), `broadleaf_tree` (`bark`,
+another mineral, role `seam`, through the rock, as coal), `ore_rock` (the rocks a pickaxe works, `prp_264` plain,
+`prp_265` streaked, `prp_266` studded: `stone`, `moss`, `scar`, and `vein`/`vein_b` or `crystal`/`_b`/`_c`; states `fresh`
+and `mined`; the game paints the 20 kinds over them, `ROCKS` in its `src/data/rocks.ts`), `broadleaf_tree` (`bark`,
 `leaves`), `conifer` (`bark`, `needles`; option `form`: `tiers`, the default, stacks drooping
 tiers for spruce, fir and larch, with `fringe` hanging branchlets from each tier's edge,
 `spikes_per_m` for how many boughs to a tier and `sway` to set the tiers a little off the
@@ -178,9 +180,10 @@ bones; animal bones only).
 
 The forge kit (`forge.py`, its docstring lists roles and parameters): `furnace` (a smith's hooded
 hearth of live coals with a bellows; a structure, `str_041`, so it smokes from its flue and faces
-like a building) and `anvil` (on an iron-banded stump, `prp_175`). What gives light at night is
+like a building), `house_furnace` (a round brick shaft small enough for a room, with a hand bellows, `prp_269`) and
+`anvil` (on an iron-banded stump, `prp_175`). What gives light at night is
 `FIRES` in the game's `src/game.ts`, by kind of furniture (`hearth`, `candles`) or asset name; the furnace's states, `lit` and `banked`, are
-swapped by `tendFires` there as smiths come to work and leave.
+swapped by `tendFires` there as smiths come to work and leave, or while the player's own has something in it.
 
 Structure and interior generators (`structures.py`): `building` (roles `wall`, `frame`,
 `stone`, `roof`, `door`, `window`, `wood`, `mortar`, `masonry`, `chimney`; options `kit`
@@ -235,8 +238,8 @@ per square metre.
 bands (or one colour to expand), with its grain. Ground materials have no grain, because grain
 noise does not repeat and would show seams.
 
-**Furniture** goes in the `interior` or `furnishings` atlas, whose pieces maps may recolour
-(`PAINTED_ATLASES` in `scripts/landscape_data.py`; `paint` in the game's `docs/maps.md`): the
+**Furniture** goes in the `interior` or `furnishings` atlas, whose pieces maps may recolour (as the game does
+the `rocks` atlas: `PAINTED_ATLASES` in `scripts/landscape_data.py`; `paint` in the game's `docs/maps.md`): the
 build exports each one's roles and materials, and the game swaps one palette ramp for another.
 So give each part that might be recoloured a role of its own, and no two roles of a piece the same
 material. A design's `furniture` says what kind of thing it is (`FURNITURE` there: table, chair,

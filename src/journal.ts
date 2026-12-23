@@ -9,6 +9,7 @@
 // keeps the kitchen's book: every mix tried in the pot (recipes.ts), what it made or why it
 // failed, and the hints about brewing people have told (potions.ts, HINTS).
 
+import { kindId } from "./made";
 import type { Ailment, DamageKind, SheetKey } from "./defs";
 import { ITEMS, type SkillId, type Waters } from "./rpg";
 import type { Shop } from "./shop";
@@ -156,6 +157,8 @@ export class Journal {
   creatures: Partial<Record<SheetKey, CreatureEntry>> = {};
   /** Plants that can be foraged, by name (data/plants.ts, PLANTS), once seen close to. */
   plants: Record<string, PlantEntry> = {};
+  /** Kinds of rock (data/rocks.ts, ROCKS), once seen close to. */
+  rocks: Record<string, PlantEntry> = {};
   /** Waters fished, by "<map>/<name>". */
   waters: Record<string, WaterEntry> = {};
   items: Record<string, ItemEntry> = {};
@@ -190,6 +193,7 @@ export class Journal {
     j.people = saved.people ?? {};
     j.creatures = saved.creatures ?? {};
     j.plants = saved.plants ?? {};
+    j.rocks = saved.rocks ?? {};
     j.waters = saved.waters ?? {};
     j.items = saved.items ?? {};
     j.offers = saved.offers ?? {};
@@ -210,6 +214,7 @@ export class Journal {
   toJSON(passing: (id: string) => boolean = () => false) {
     return {
       clock: this.clock, people: Object.fromEntries(Object.entries(this.people).filter(([id]) => !passing(id))) as Record<string, PersonEntry>, creatures: this.creatures, plants: this.plants as Record<string, PlantEntry> | undefined,
+      rocks: this.rocks as Record<string, PlantEntry> | undefined,
       waters: this.waters, items: this.items,
       offers: this.offers, learned: this.learned, spells: this.spells, shops: this.shops,
       recipes: this.recipes as Record<string, RecipeEntry> | undefined,
@@ -259,9 +264,18 @@ export class Journal {
 
   /** A plant that can be foraged came near: known from now on. */
   seePlant(name: string, place: Place): void {
-    let p = this.plants[name];
+    this.seeKind(this.plants, name, place);
+  }
+
+  /** A rock came near: its kind is known from now on. */
+  seeRock(kind: string, place: Place): void {
+    this.seeKind(this.rocks, kind, place);
+  }
+
+  private seeKind(all: Record<string, PlantEntry>, name: string, place: Place): void {
+    let p = all[name];
     const fresh = !p || !p.places[place.map];
-    if (!p) p = this.plants[name] = { first: this.clock, seen: this.clock, places: {} };
+    if (!p) p = all[name] = { first: this.clock, seen: this.clock, places: {} };
     p.seen = this.clock;
     p.places[place.map] = { ...place, seen: this.clock };
     if (fresh) this.version++;
@@ -293,9 +307,10 @@ export class Journal {
 
   // ---------------------------------------------------------------- items
 
-  /** An item come across, and where from (none: just seen or carried). */
+  /** An item come across, and where from (none: just seen or carried). Things of the player's making are kept by kind (made.ts, kindId). */
   item(id: string, source?: string, qty = 1): void {
     if (!ITEMS[id]) return;
+    id = kindId(id);
     let e = this.items[id];
     if (!e) {
       e = this.items[id] = { first: this.clock, sources: {}, sells: {}, buys: {} };
@@ -309,7 +324,7 @@ export class Journal {
 
   private price(side: "sells" | "buys", item: string, person: string, each: number): void {
     this.item(item);
-    const e = this.items[item];
+    const e = this.items[kindId(item)];
     if (!e) return;
     const was = e[side][person];
     e[side][person] = { each, at: this.clock };
@@ -535,6 +550,13 @@ export class Journal {
   }
 }
 
+/** The way a step on the ground goes, by the screen (up is north): "north-east". */
+function wayOf(dx: number, dy: number): string {
+  const sectors = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+  const i = Math.round(Math.atan2(dx + dy, dx - dy) / (Math.PI / 4));
+  return sectors[((i % 8) + 8) % 8];
+}
+
 /** Whereabouts in a map, by where it shows on screen (up is north): "the north side", "the middle". */
 export function areaOf(x: number, y: number, size: number): string {
   // Screen right is +x −y, screen down is +x +y (iso.ts); the map's middle is the origin.
@@ -543,10 +565,7 @@ export function areaOf(x: number, y: number, size: number): string {
   const sx = (dx - dy) / size;
   const sy = (dx + dy) / size;
   if (Math.hypot(sx, sy) < 0.3) return "the middle";
-  const sectors = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
-  const a = Math.atan2(sy, sx);
-  const i = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
-  return `the ${sectors[i]} side`;
+  return `the ${wayOf(dx, dy)} side`;
 }
 
 /** A place in words: "the north side of Millbrook", or just the map indoors. */

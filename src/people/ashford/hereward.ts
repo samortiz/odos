@@ -1,7 +1,9 @@
 // Hereward, the boatman (int_ash_boatman): rows folk and goods across Wend Lake from the dock.
+// Shapes his own oars and poles, and made bows for the lake's fowlers as a lad: he teaches Bowyery.
 // His brother Ulf fishes out of Gullhaven. His son Edwy rows with him.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const hereward: PersonDef = {
   name: "Hereward",
@@ -27,8 +29,17 @@ export const hereward: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "boat" }, text: "Mind the bilge. What is it?" }, "Yes?"],
-        options: [{ text: "Tell me about Gullhaven.", goto: "gullhaven" }, { text: "What's Edwy like?", goto: "edwy" }, { text: "Farewell." }],
+        options: [{ text: "Tell me about Gullhaven.", goto: "gullhaven" }, { text: "What's Edwy like?", goto: "edwy" }, { text: "Did you make those oars?", goto: "oars" }, { text: "Farewell." }],
       },
+      oars: {
+        say: "Oars, poles, the thwarts, all of it. When I was a lad I made bows for the fowlers on the lake, for a duck apiece. It's the same thing, an oar and a bow. You take off everything that isn't one, and you stop in time.",
+        options: [{ text: "Could you teach me?", goto: "lessons" }, { text: "Something else.", goto: "hub" }],
+      },
+      ...lessons("lessons", "I could. It's quiet work. Edwy never had the patience, he always wanted to be done.", [
+        { skill: "bowyery", ask: "Teach me to work wood", price: 45, tool: { tool: "drawknife", item: "drawknife", with: 100, buy: "Buy a drawknife and learn to make bows" }, done: "Draw it toward you, long and slow, and go with the grain. When it chatters, you're going against it: turn the stave round. Make a staff first. Nobody ever drowned from a bad staff.",
+          fixture: { item: "bowyers_bench", ask: "I want a bench of my own", done: "My father's bench. I've the other one in the boat shed, and I can't sit at two. Bend a stave round those pegs and you'll see where it's stiff." } },
+        { skill: "bowyery", to: 6, from: 2, ask: "Show me how to make a better bow", price: 110, if: { opinion: 5 }, done: "Pull it, look at it, take a shaving off the stiff side, pull it again. That's tillering. You'll do it a hundred times and it's the hundred-and-first that breaks it. So stop at a hundred." },
+      ]),
       gullhaven: {
         say: "A fishing village in a cove, at the end of the Salt Road south-west of here. Ulf's got a boat three times mine and a wife who could row it alone. The merchants go round to Aldermouth by sea from there, now the Pass is shut.",
         options: [{ text: "Something else.", goto: "hub" }],

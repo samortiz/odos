@@ -264,7 +264,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 10,
     loot: {
       coins: [3, 14],
-      items: [["goblin_ear", 0.6], ["loaf_of_bread", 0.12], ["rusty_falchion", 0.06], ["bone_charm", 0.05], ["leather_gloves", 0.05], ["wooden_buckler", 0.04], ["kettle_hat", 0.02], ["leather_bracers", 0.04], ["leather_coif", 0.04], ["madder_hose", 0.04], ["pale_turnshoes", 0.04], ["belt_knife", 0.04], ["copper_band", 0.03]],
+      items: [["goblin_ear", 0.6], ["loaf_of_bread", 0.12], ["rusty_falchion", 0.06], ["bone_charm", 0.05], ["leather_gloves", 0.05], ["wooden_buckler", 0.04], ["kettle_hat", 0.02], ["leather_bracers", 0.04], ["leather_coif", 0.04], ["madder_hose", 0.04], ["pale_turnshoes", 0.04], ["belt_knife", 0.04], ["copper_band", 0.03], ["copper_ore", 0.12], ["rough_onyx_1", 0.03]],
     },
   },
   goblin_swordsman: {
@@ -283,7 +283,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 14,
     loot: {
       coins: [4, 18],
-      items: [["goblin_ear", 0.6], ["rusty_falchion", 0.18], ["wooden_buckler", 0.1], ["leather_helm", 0.05], ["leather_bracers", 0.06], ["loaf_of_bread", 0.1], ["bone_charm", 0.04], ["iron_falchion", 0.05], ["serrated_dirk", 0.03]],
+      items: [["goblin_ear", 0.6], ["rusty_falchion", 0.18], ["wooden_buckler", 0.1], ["leather_helm", 0.05], ["leather_bracers", 0.06], ["loaf_of_bread", 0.1], ["bone_charm", 0.04], ["iron_falchion", 0.05], ["serrated_dirk", 0.03], ["iron_ore", 0.12], ["rough_jasper_1", 0.03]],
     },
   },
   goblin_archer: {
@@ -323,7 +323,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 60,
     loot: {
       coins: [30, 90],
-      items: [["goblin_ear", 1], ["chieftains_torc", 0.5], ["bearded_axe", 0.3], ["kettle_hat", 0.15], ["rusted_hauberk", 0.1], ["healing_potion", 0.25], ["knotwork_ring", 0.12], ["steel_helm", 0.03], ["goblin_cleaver", 0.1], ["ring_of_might", 0.08], ["bear_claw_necklace", 0.05], ["recipe_potion_berserker_strong", 0.15]],
+      items: [["goblin_ear", 1], ["chieftains_torc", 0.5], ["bearded_axe", 0.3], ["kettle_hat", 0.15], ["rusted_hauberk", 0.1], ["healing_potion", 0.25], ["knotwork_ring", 0.12], ["steel_helm", 0.03], ["goblin_cleaver", 0.1], ["ring_of_might", 0.08], ["bear_claw_necklace", 0.05], ["iron_ingot", 0.4], ["rough_amethyst_5", 0.12], ["recipe_potion_berserker_strong", 0.15]],
     },
   },
   wolf: {
@@ -575,7 +575,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 6,
     runWhenChasing: false,
     xp: 160,
-    loot: { items: [["rune_stone", 1], ["granite_block", 1], ["granite_block", 0.6], ["ring_of_the_lodestone", 0.04], ["helm_of_the_mountain_king", 0.03], ["rune_axe", 0.03], ["dwarven_war_axe", 0.03]] },
+    loot: { items: [["rune_stone", 1], ["granite_block", 1], ["granite_block", 0.6], ["ring_of_the_lodestone", 0.04], ["helm_of_the_mountain_king", 0.03], ["rune_axe", 0.03], ["dwarven_war_axe", 0.03], ["silver_ingot", 0.2], ["rough_beryl_5", 0.12], ["rough_sapphire_5", 0.08], ["rough_diamond_3", 0.04]] },
   },
   // ------------------------------------------------------------ phase 3 foes (TODO-odos.md)
   // A stalker: creeps up at a walk, then springs from a few paces off. Fast for a few seconds,
@@ -1039,7 +1039,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 40,
     runWhenChasing: true,
     xp: 380,
-    loot: { coins: [200, 500], items: [["goblin_kings_crown", 1], ["goblin_ear", 1], ["great_healing_potion", 0.7], ["gold_chalice", 0.4], ["goblin_cleaver", 0.4], ["chieftains_torc", 0.6], ["ring_of_might", 0.2], ["recipe_potion_berserker_strong", 0.4]] },
+    loot: { coins: [200, 500], items: [["goblin_kings_crown", 1], ["goblin_ear", 1], ["great_healing_potion", 0.7], ["gold_chalice", 0.4], ["goblin_cleaver", 0.4], ["chieftains_torc", 0.6], ["ring_of_might", 0.2], ["gold_ingot", 0.25], ["rough_ruby_5", 0.3], ["recipe_potion_berserker_strong", 0.4]] },
   },
   warden_golem: {
     name: "The Warden of the Old Works",
@@ -1062,7 +1062,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 40,
     runWhenChasing: false,
     xp: 620,
-    loot: { coins: [400, 900], items: [["rune_stone", 1], ["rune_stone", 1], ["great_healing_potion", 1], ["great_healing_potion", 0.6], ["ring_of_the_lodestone", 0.3], ["helm_of_the_mountain_king", 0.25], ["rune_axe", 0.25], ["dwarven_war_axe", 0.25]] },
+    loot: { coins: [400, 900], items: [["rune_stone", 1], ["rune_stone", 1], ["great_healing_potion", 1], ["great_healing_potion", 0.6], ["ring_of_the_lodestone", 0.3], ["helm_of_the_mountain_king", 0.25], ["rune_axe", 0.25], ["dwarven_war_axe", 0.25], ["mithril_ingot", 0.15], ["rough_diamond_5", 0.4]] },
   },
   // ------------------------------------------------------------ phase 4 foes (TODO-odos.md)
   // Lies coiled in the long grass and strikes at whoever treads too near, then slips away.

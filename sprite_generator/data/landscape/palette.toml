@@ -1144,3 +1144,96 @@ ramp = ["#0d0d10", "#17181c", "#26282e", "#454952"]
 
 [materials.brimstone]             # yellow crusts about a vent
 ramp = ["#8a7812", "#b8a31c", "#dcc92e", "#f4e768"]
+
+# The rocks a pickaxe works (prp_264 to prp_266, repainted by the game: src/data/rocks.ts).
+[materials.fresh_stone]           # stone just broken: paler than its weathered face
+ramp = ["#6a6862", "#8b8980", "#aaa79b", "#c9c5b6"]
+
+[materials.ore_copper]            # copper: green where it has weathered
+ramp = ["#2f5a4a", "#4a8068", "#6fae8e", "#a0d4b0"]
+
+[materials.ore_iron]              # iron: rust
+ramp = ["#4a2014", "#74341c", "#a04e28", "#c87442"]
+
+[materials.ore_silver]            # silver
+ramp = ["#767c86", "#a2a9b2", "#ccd2d8", "#f2f6f8"]
+
+[materials.ore_gold]              # gold
+ramp = ["#7c5410", "#b07e1a", "#deb032", "#fce27a"]
+
+[materials.ore_mithril]           # mithril: blue-white, with a light of its own
+ramp = ["#4a7a9c", "#7ab0cc", "#aadcee", "#e6fcff"]
+
+[materials.gem_onyx]              # onyx
+ramp = ["#08080c", "#141419", "#25262d", "#6a6e7a"]
+
+[materials.gem_onyx_white]        # the white bands in onyx
+ramp = ["#a8a49c", "#c8c4ba", "#e2dfd6", "#fbf9f2"]
+
+[materials.gem_jasper]            # jasper: brick red
+ramp = ["#5c1c10", "#8a3018", "#b04a26", "#d0704a"]
+
+[materials.gem_amethyst]          # amethyst
+ramp = ["#3a1a5c", "#60309a", "#8e56c4", "#c89cf0"]
+
+[materials.gem_opal]              # opal: milky
+ramp = ["#7a8ca0", "#a8c0c4", "#d4e0d8", "#fdf0f4"]
+
+[materials.gem_beryl]             # beryl: pale sea green
+ramp = ["#4a8a78", "#78b8a0", "#a8dcc4", "#dcf8e8"]
+
+[materials.gem_sapphire]          # sapphire
+ramp = ["#0e1c5e", "#1c369c", "#3460d0", "#7ea6ff"]
+
+[materials.gem_diamond]           # diamond: clear
+ramp = ["#7e9ab0", "#b0ccdc", "#dcf0f8", "#ffffff"]
+
+[materials.rock_slate]            # dark slate, blue-black
+ramp = ["#20242c", "#2f3540", "#424a57", "#5b6573"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_sand]             # sandstone, buff
+ramp = ["#6e5a3c", "#94794f", "#b8996a", "#d8bd8c"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_dark]             # dark rock
+ramp = ["#201e22", "#302d32", "#454147", "#5f5a60"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_pale]             # pale grey rock
+ramp = ["#68686c", "#8c8c8e", "#b0afac", "#cfccc4"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_quartz]           # quartz: white
+ramp = ["#908a84", "#b6b0a8", "#d8d3ca", "#f3efe8"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_marble]           # marble: cold white
+ramp = ["#8e8c92", "#b8b6ba", "#dcdadc", "#f8f6f6"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_brown]            # brown ironstone
+ramp = ["#3a2a1e", "#57402d", "#775a40", "#987859"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_pink]             # pegmatite: pinkish
+ramp = ["#6a4c48", "#916a62", "#b68a7e", "#d6ac9c"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_green]            # green schist
+ramp = ["#1e2c26", "#2f4438", "#445e4c", "#5e7c64"]
+grain = 0.3
+grain_scale = 6
+
+[materials.rock_blue]             # dull blue ground
+ramp = ["#2c3844", "#415262", "#5a7084", "#7a92a6"]
+grain = 0.3
+grain_scale = 6

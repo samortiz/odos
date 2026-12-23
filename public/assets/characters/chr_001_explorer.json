@@ -187,7 +187,9 @@
     "helm": "chr_001_explorer__helm",
     "chausses": "chr_001_explorer__chausses",
     "greaves": "chr_001_explorer__greaves",
-    "cape": "chr_001_explorer__cape"
+    "cape": "chr_001_explorer__cape",
+    "pickaxe": "chr_001_explorer__pickaxe",
+    "hammer": "chr_001_explorer__hammer"
   },
   "animations": {
     "idle_s": {

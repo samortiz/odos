@@ -17,9 +17,10 @@
 // map's own coordinates, so the functions that change them take the region (`Ground`).
 
 import { HALF_W, type Vec2 } from "./iso";
-import { assetOf, type Landscape, type LandscapeAsset, type VariantMeta } from "./landscape";
+import { assetOf, baseVariants, type Landscape, type LandscapeAsset, type VariantMeta } from "./landscape";
 import type { Blocker, GameMap } from "./map";
 import type { CompiledMap } from "./mapdata";
+import type { Rock } from "./rocks";
 
 export interface Slice {
   /** Sprite columns, in pixels from the sprite's left edge. */
@@ -49,6 +50,10 @@ export interface Prop {
   loot?: string;
   slices?: Slice[];
   blockers?: Blocker[];
+  /** Something of the player's to work at (Chests.fixtures): its item. */
+  fixture?: string;
+  /** The rock standing in a boulder's place (rocks.ts). */
+  rock?: Rock;
 }
 
 /** Where props stand: a region's map and the world position of its (0, 0) (world.ts, Region). */
@@ -373,6 +378,31 @@ export function setState(ground: Ground, prop: Prop, state: string): void {
   prop.variant = variantFor(prop.asset, prop.variant, state);
   prop.slices = sliceStructure(prop.asset, prop.variant, prop.pos);
   block(ground, prop);
+}
+
+/** Draws a prop as another asset, in a state of it: the same place, number and yaw order, with what
+ *  the new one blocks. */
+export function dress(ground: Ground, prop: Prop, asset: LandscapeAsset, state: string): void {
+  for (const b of prop.blockers ?? []) ground.map.removeBlocker(b);
+  // Its seed and yaw are told by its number among the plain variants, whichever asset it was.
+  const was = baseVariants(prop.asset.meta);
+  const now = baseVariants(asset.meta);
+  const first = prop.asset.meta.variants.findIndex((v) => v.seed === prop.variant.seed && v.yaw === prop.variant.yaw);
+  prop.variant = variantFor(asset, asset.meta.variants[now[Math.max(0, was.indexOf(first)) % now.length]], state);
+  prop.asset = asset;
+  prop.state = state;
+  prop.slices = sliceStructure(asset, prop.variant, prop.pos);
+  block(ground, prop);
+}
+
+/** A prop the game puts down (a fixture of the player's), not yet solid: setDown makes it so. Null if there is
+ *  no such asset. */
+export function newProp(landscape: Landscape, assetId: string, pos: Vec2, yaw: number, region: string): Prop | null {
+  const asset = assetOf(landscape, assetId);
+  if (!asset) return null;
+  const state = asset.meta.default_state;
+  const all = asset.meta.variants.filter((v) => v.state === state);
+  return { asset, variant: all.find((v) => v.yaw === yaw) ?? all[0], pos: { ...pos }, alpha: 1, region, state };
 }
 
 /** Takes a prop's blockers off the map, while it is being moved (setDown puts them back). */

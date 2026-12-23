@@ -2,7 +2,7 @@
 # held in the hand as gear layers. The game draws someone from this sheet only while they work for
 # the player. See chr_075 for what these sheets share.
 extends = "chr_068"
-gear_of = { design = "chr_001", layers = ["buckler", "round_shield", "sword", "dagger", "axe", "staff", "greatsword", "bow", "rod"] }
+gear_of = { design = "chr_001", layers = ["buckler", "round_shield", "sword", "dagger", "axe", "pickaxe", "hammer", "staff", "greatsword", "bow", "rod"] }
 
 [[parts]]                       # built for the draw, sheathe and swing, and never drawn (see chr_001)
 type = "belt_sword"

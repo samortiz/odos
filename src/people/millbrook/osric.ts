@@ -9,7 +9,7 @@
 
 import type { PersonDef } from "../../talk";
 import { PAYS } from "../../data/market";
-import { buys } from "../trade";
+import { BASE_METALS, buys, lessons } from "../trade";
 
 export const osric: PersonDef = {
   name: "Osric",
@@ -43,6 +43,7 @@ export const osric: PersonDef = {
       { item: "quarterstaff" },
       { item: "rondel_dagger" },
       { item: "short_sword" },
+      { item: "smiths_hammer" },
       { item: "arrows" },
       { item: "broadhead_arrows", opinion: 10 },
       { item: "bearded_axe", opinion: 10 },
@@ -55,7 +56,7 @@ export const osric: PersonDef = {
       { item: "iron_greatsword", opinion: 15 }, { item: "bronze_helm", opinion: 15 }, { item: "iron_buckler", opinion: 20 },
     ],
     // Goblin blades are soft iron: they make nails.
-    buys: buys(["charcoal", "coal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal", ...BASE_METALS], PAYS.dealer),
     buysKinds: ["arms", "armour"],
     share: PAYS.dealer,
     likes: 2,
@@ -120,6 +121,8 @@ export const osric: PersonDef = {
           { text: "You look short of iron.", if: { noQuest: "fells_goblins" }, goto: "iron" },
           { text: "The goblins are out of the fells.", if: { quest: ["fells_goblins", "kill"], questReady: "fells_goblins" }, goto: "iron_done" },
           { text: "About those goblins...", if: { quest: ["fells_goblins", "kill"] }, goto: "iron_remind" },
+          { text: "Would you teach me to forge?", if: { at: "forge" }, goto: "lessons" },
+          { text: "What does iron look like in the rock?", if: { at: "forge" }, goto: "ore" },
           { text: "Who taught you the trade?", goto: "masters" },
           { text: "Farewell." },
         ],
@@ -131,6 +134,10 @@ export const osric: PersonDef = {
         ],
         options: [{ text: "I'll find their hole.", if: { level: 4 }, do: { quest: ["fells_goblins", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
+      ...lessons("lessons", [{ if: { knows: ["smithing", true] }, text: "You've had what I give beginners. For more, find someone younger, with patience." }, "Hm. My boy Kit's too small to swing and you're not. I'll show you how to hold it. What you make after that is your own fault."], [
+        { skill: "smithing", ask: "Teach me to forge", price: 60, tool: { tool: "hammer", item: "smiths_hammer", with: 145, buy: "Buy a hammer and learn to forge" }, done: "Hot, then hit. Not the other way about. Orange is ready, red is late, and black you put back in the fire. Start with a dagger. Then make nine more before you show me one.",
+          fixture: { item: "anvil", ask: "I want an anvil of my own", done: "That's an anvil. You'll want help getting it home, and a stump under it, and neighbours who sleep heavy." } },
+      ]),
       iron_remind: { say: "West side of the Greyfells, above the sea, south of the river mouth. They go in somewhere. If you can't see a door, walk round the back of the mountain and look again.", options: [{ text: "Something else.", goto: "hub" }] },
       iron_done: {
         say: "Ten? Hm. ...The diggers went up Tuesday and nobody threw anything at them. I did wonder. Here. The coif's my own work, and it's not a gift, it's wages. The gift's that I'm telling you it's good.",
@@ -141,6 +148,10 @@ export const osric: PersonDef = {
         say: "From Gilbert? About time. ... Steel from the north. Good, and he's not opened it, which is more than I'd say for most carriers. He's paid already; here's something for your legs. And tell the old thief it came whole.",
         do: { take: "pedlars_parcel", quest: ["parcel", "gilbert"], coins: 15, opinion: 6 },
         options: [{ text: "I'll tell him.", goto: "hub" }],
+      },
+      ore: {
+        say: "Like rust. Because it is. Brown bands through the stone. Green's copper, and don't bring me copper and call it iron; folk have tried. If there's nothing showing, there's still a bit in most rocks. A bit. The diggers never bothered with those.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       mail: {
         say: "A mail shirt is three weeks of my life. I don't sell one to someone who'll let it rust in a ditch the first week. Show me you're staying, and that you're worth it.",

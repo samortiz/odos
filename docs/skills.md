@@ -90,6 +90,97 @@ spruce, its base): a click on the crown passes through to whatever is behind, so
 can each be picked. The trunk is found in the sprite's pixels (`trunkBox`, `src/landscape.ts`);
 shrubs, stumps, logs and bare dead trees answer anywhere on their pixels.
 
+### Mining (a pickaxe in the main hand; Brand the mason in Ashford, Gamel in Hillcrest, Wace in Aldermouth)
+
+Not known at the start. Each teacher also sells a pickaxe with the lesson; Brand gives a lesson to 6 (from 2), Gamel to 10
+(from 5), Wace to 15 (from 8). A pickaxe is a poor weapon and trains Axe.
+
+- Any boulder can be mined, and nothing else: not crags, outcrops or a cave's walls. Click one to walk up and strike until it is
+  mined out (its look changes, and the label over it says so) or the player moves. Practice makes strikes quicker, finds likelier, bigger and rarer.
+- **What a rock is** (`ROCKS` in `src/data/rocks.ts`): 20 kinds, each with its own look, which tells what it mostly gives. Plain
+  rocks are most common and give a little of anything. The kind is not on the map: the game picks it (`src/rocks.ts`)
+  from the save's own seed (`People.rockSeed`), so two games have different veins.
+- **Where** (`GROUND`): ground is divided into uneven patches about 32 m across. A patch takes its main kind from the stretch of country
+  it is in, and is poor, fair or rich; some have a vein of a second kind through them. The Old Mine and the dwarf workings hold
+  more silver and moonvein the deeper they go.
+- **Found elsewhere**: chests hold some ingots and rough gems, and goblins and golems carry them (`src/data/chests.ts`, `src/data/creatures.ts`).
+- **What the colours mean** is told by Brand, Osric, Gamel, Wace and Gervase; Hick speaks of rich ground, and Leofwine and Brand of slides.
+- **Landslides** (`SLIDES`): each evening some patches slide, each about once a fortnight. All their rocks are new ones, whole again,
+  in the same places; nothing moves, nobody is hurt and nothing announces it, though people speak of the hills changing. A slide in sight raises dust. The rocks of a night are changed over some frames (`Trades.settle`).
+- What has been struck is `People.mined`, by map and prop index with the night the rock dates from, so a slide clears it.
+- **Ore and gems** (`src/data/minerals.ts`): copper and iron by the pound, silver by the ounce, gold and mithril by the
+  grain; gems rough, in fixed sizes. Smiths buy copper and iron; Gervase's bank the precious metals and gems; general stores any of it, for less.
+- `npm run minestats` shows what a strike is worth by level, country and rock.
+
+### Smelting (a furnace of the player's own; Cynric in Greystone Pines, Juliana in Ashford, Hawise in Hillcrest, Sibyl in Aldermouth)
+
+Not known at the start. Each teacher also sells the House Furnace; Juliana gives a lesson to 6 (from 2), Hawise to 10 (from 5),
+Sibyl to 15 (from 8). The furnace is set up in a building of the player's ([company.md](company.md), Things to work at) and
+clicked to open its window. Rules in `src/smelt.ts`, numbers in `src/data/smelting.ts`.
+
+- **Three kinds of work**: ore into ingots; old metal melted down (`MADE_OF`: what each weapon, piece of metal armour and jewel
+  holds) into ingots and its stones, whole; and ingots struck into coin. Metals can go in together. Anything
+  over is handed back: ore stays unspent, and gold and mithril short of an ingot come out as grains.
+- **Nothing is left to luck**: the window shows what comes out, how long it takes and what it burns before it is lit. Practice gets
+  more of the metal out, sooner; it is earned when the load is taken out, by its worth.
+- **Fuel** (`FUEL`): coal, then charcoal. It and the load come from the bag first, then the building's store.
+- **It works on by the game's clock** wherever the player is (`People.furnaces`). A chip under the health bar says how long is left and what
+  it makes; a message says it is done, at once or on coming back to it. Until it is emptied it can't be moved or taken down.
+- Magic in a thing is lost: the window warns and asks twice. What a quest needs can't go in; what is worn has to be taken off first.
+- **It must never pay to buy goods to melt or coin**: the metal in a thing is worth at most half of it (`npm run maps` checks), and
+  `npm run minestats` warns if any shop's goods at the best terms sell for more out of the furnace.
+
+### Gem cutting (a table of the player's own; Ysolde in Gullhaven, Emma in Hillcrest, Simon in Aldermouth)
+
+Not known at the start. Each teacher also sells the Gem-Cutting Table; Ysolde gives a lesson to 6 (from 2), Emma to 10 (from 5),
+Simon to 15 (from 8). The table is set up like the furnace ([company.md](company.md), Things to work at). Rules in `src/gemcut.ts`,
+numbers in `src/data/gemcutting.ts`.
+
+- One rough stone at a time under a bar, or all of a kind until stopped. A stone is used up only when its cut is done, so stopping
+  or closing the window loses nothing. Cut stones go in the bag, or the store when it is full.
+- **The chance** is even for a beginner with a small, common stone; bigger and rarer ones are harder, practice helps, and it is never certain.
+- **Cut**, a stone keeps its size or comes out one size smaller, and is poor, good or fine; practice helps with both. **Spoiled**, nothing is
+  left, or sometimes a poor stone two sizes smaller. Both teach, a cut much more.
+- The window shows all of this for the stone chosen, from the same list of outcomes (`cutOdds`) that the cut is drawn from.
+- `npm run minestats` shows what cutting pays by level and size, and warns unless it starts to pay at about level 5. The smallest stones pay from the start.
+
+### Smithing and bowyery (an anvil or a bowyer's bench of the player's own)
+
+Not known at the start. **Smithing**: Osric in Millbrook, Ralf in Ashford and Baldric in Hillcrest teach it, and sell a hammer with the lesson and
+then an Anvil; Ralf gives a lesson to 6 (from 2), Baldric to 10 (from 5), Bartholomew in Aldermouth to 15 (from 9).
+**Bowyery**: Hereward in Ashford, Ailward in Hillcrest and Hamon in Aldermouth, with a drawknife and a Bowyer's Bench; Hereward to 6
+(from 2), Ailward to 10 (from 5), Hamon to 15 (from 9). Both crafts share one set of rules (`src/making.ts`, numbers in `src/data/making.ts`);
+what can be made is `FORMS` (`src/data/smithing.ts`) and `BOWYER_FORMS` (`src/data/bowyery.ts`). What a made thing is: [player.md](player.md), Things made.
+
+- **In the window** the player picks a form, a metal (or a bow's string) and cut gems for its places, and sees the chance, time, stats and
+  worth of each quality. Weapons, armour and tools take iron or mithril, jewellery any metal.
+- **The work is done in the world** (`Trades`, kind `make`), with the hammer or drawknife in the main hand: the figure swings, sparks or shavings
+  fly, and a bar fills. Moving stops it and nothing is lost. Done, the window opens again with what came of it. "Keep at it" goes on until
+  something runs out.
+- **Difficulty** is the form's, the metal's and the gems' together, against the skill's level. A better chance also makes better quality
+  likelier. Failure loses part of the metal or wood and may break a gem, but keeps a bow's string; it still teaches something.
+- **Arrows** come in batches, and are the game's own, so they stack with bought ones. A failed batch still gives a few.
+- **Take apart**, at the bench, gives back a stave's or bow's gems, most of its metal and one piece of its wood. A smith's work is melted down in
+  the furnace instead, which asks twice before it takes anything the player made.
+- `npm run minestats` shows the best thing to make at each level by the hour, and warns if making from bought stuff ever beats cutting wood.
+
+### Enchanting (an enchanting table of the player's own)
+
+Not known at the start. Ebba in Ashford, Matilda in Gullhaven and Wido in Aldermouth teach it, and then sell an Enchanting Table; Ebba gives a lesson
+to 6 (from 2), Matilda to 10 (from 5), Aelfgifu in Aldermouth to 15 (from 9). It lays spells from the player's own book, and small
+buffs, on things the player has made: what each does on what is in [magic.md](magic.md), Enchanted things. The rules are in
+`src/enchanting.ts`, the numbers in `src/data/enchanting.ts`, the window's page in `src/enchantpage.ts`.
+
+- **One try for each thing**, whatever comes of it: afterwards its `enchantable` is off for good. It is otherwise as good as it was. Made anew from its
+  own metal and stones, it can be tried again.
+- **What can be laid**: a spell, a buff, two buffs, or a spell and a buff. Two are harder than one.
+- **The chance** is made up of the skill, the level of the magic's school (Stealth for onyx's buffs), how well the stones suit it by kind, size
+  and cut, what the thing is made of, and how hard the magic is by its rank. The window shows every part. Stones that suit nothing of it are worse than none.
+- **Success** by a wide margin makes the magic stronger, or adds a buff of a stone's. **Failure** may leave some other spell the stones
+  suit, or the same but fainter; about half the time it leaves nothing.
+- Every try is practice, and a little in the magic's school too.
+- `npm run minestats` shows the chances by level, and the best a master can make beside the best gear found, and warns where that is far better.
+
 ### Butchery and skinning (skinning knife or dagger; Ailith in Millbrook)
 
 Also taught by Hamo (Ashford's butcher, both), Roger (Hillcrest's butcher, butchery; lesson to 10

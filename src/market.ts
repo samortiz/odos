@@ -25,6 +25,7 @@
 // bundle moves the stock as one unit does, and no one pays as much for one arrow as it costs in the
 // biggest bundle.
 
+import { kindId } from "./made";
 import { ASKS, LOCAL, PAYS, SOURCES, SWING_BY_KIND } from "./data/market";
 import { BUNDLES, type SHOP_KINDS } from "./data/shops";
 import { ROUTES, TO_MAPS, WILD } from "./data/trade_routes";
@@ -226,10 +227,10 @@ export interface Dealing {
 export class Market {
   constructor(private readonly d: Dealing) {}
 
-  /** The stock of an item: units sold to them more than bought, lately (what
+  /** The stock of an item (things of the player's making go by kind, so one long sword gluts the next): units sold to them more than bought, lately (what
    *  STOCK_MENDS has not yet worn away). */
   stock(item: string): number {
-    const st = this.d.memory.stock?.[item];
+    const st = this.d.memory.stock?.[kindId(item)];
     if (!st) return 0;
     const worn = STOCK_MENDS * Math.max(0, this.d.clock - st.at);
     return Math.abs(st.n) <= worn ? 0 : st.n - Math.sign(st.n) * worn;
@@ -239,6 +240,7 @@ export class Market {
   shift(item: string, by: number): void {
     const m = this.d.memory;
     const n = this.stock(item) + by;
+    item = kindId(item);
     m.stock ??= {};
     if (Math.abs(n) < 0.01) delete m.stock[item];
     else m.stock[item] = { n, at: this.d.clock };

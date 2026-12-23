@@ -104,7 +104,7 @@ Four choices shape everything else.
 
 ### Phase 0: Before starting
 
-- [ ] **0.1** Commit or stash the present work: many files are changed and not committed, among them `src/rpg.ts`,
+- [x] **0.1** Commit or stash the present work: many files are changed and not committed, among them `src/rpg.ts`,
   `src/game.ts` and `src/data/items.ts`, which every phase edits.
 - [ ] **0.2** Raise `SAVE_VERSION` (`src/rpg.ts`) once in each phase that adds items, skills or saved fields. Write no
   migration: that waits for the next release (`docs/architecture.md`, Releases and save migrations).
@@ -115,7 +115,7 @@ Four choices shape everything else.
 
 #### 1.1 Data: ores, gems and rock types
 
-- [ ] New `src/data/minerals.ts`:
+- [x] New `src/data/minerals.ts`:
   - `METALS`: name, unit, units to an ingot, worth of an ingot, tint, and the toon bands gear is recoloured with (as `C` in
     `gear_makers.ts`).
 
@@ -133,12 +133,12 @@ Four choices shape everything else.
   - `CARATS = [1, 2, 3, 5, 8, 12]`; `CUTS`: poor ×0.5, good ×1, fine ×1.6. A rough gem is worth 30% of a good cut one.
   - `CARAT_ODDS`, how often a rough gem is of each size: 100, 50, 25, 10, 3, 1, smallest to biggest. So at first about one gem in
     180 is of 12 carats. Skill and rich ground lean it towards the bigger (step 1.4).
-- [ ] Make the items from these lists and merge them into `ITEMS`: `copper_ore`, `copper_ingot`, `rough_ruby_3`,
+- [x] Make the items from these lists and merge them into `ITEMS`: `copper_ore`, `copper_ingot`, `rough_ruby_3`,
   `ruby_3_fine` and so on. All stack. Keep the ids `ruby` and `emerald` as the good 2-carat stones, so quests, chests and
   shops that name them still work, and add one function `gemId(gem, carats, cut)` that returns them.
-- [ ] Give every one `sort: "pouch"`. They must not become ingredients: check that `isIngredient` (`src/recipes.ts`) is false
+- [x] Give every one `sort: "pouch"`. They must not become ingredients: check that `isIngredient` (`src/recipes.ts`) is false
   for all of them, and that `npm run potstats` prints the same as before.
-- [ ] New `src/data/rocks.ts`:
+- [x] New `src/data/rocks.ts`:
   - `RARITY`, the ordinary odds of each find: copper 100, iron 70, silver 30, onyx 22, jasper 18, amethyst 13, gold 12,
     opal 9, beryl 6.5, sapphire 4.5, emerald 3, ruby 2, mithril 1.5, diamond 1.
   - `ROCKS`: the 20 types. Each has a name, shape, paint, `rich` (added to the chance of finding anything), `main` (the
@@ -174,22 +174,22 @@ Four choices shape everything else.
 
 #### 1.2 Art: the rocks
 
-- [ ] In `sprite_generator/scripts/kit/landscape/rocks.py` add to the `rock` generator: a second seam role (`vein_b`);
+- [x] In `sprite_generator/scripts/kit/landscape/rocks.py` add to the `rock` generator: a second seam role (`vein_b`);
   `crystals` (role `crystal`: clusters of small prisms on the upper faces, drawn from `side_rng` so nothing else moves);
   and `scars` (role `scar`: pale pick marks and chips at the foot).
-- [ ] Add three entries to `data/landscape.toml` with designs, in the `rocks` atlas: `prp_264` Plain Rock, `prp_265` Streaked
+- [x] Add three entries to `data/landscape.toml` with designs, in the `rocks` atlas: `prp_264` Plain Rock, `prp_265` Streaked
   Rock, `prp_266` Studded Rock. Same `collision_radius` as the Boulder (0.55, so walls of rock stay closed), 7 seeds and yaws 0,
   120, 240. States `fresh` (default) and `mined` (seams thin, crystals gone, scars on; same outline).
-- [ ] The game must know their paintable roles: add `rocks` to `PAINTED_ATLASES` (`scripts/landscape_data.py`), with no two
+- [x] The game must know their paintable roles: add `rocks` to `PAINTED_ATLASES` (`scripts/landscape_data.py`), with no two
   roles of a rock sharing a material. Add the new stone, vein and crystal colours to `palette.toml`.
-- [ ] Build, copy to `public/assets/landscape/`, and look at a sheet of all 20 paints side by side, both states. Each
+- [x] Build, copy to `public/assets/landscape/`, and look at a sheet of all 20 paints side by side, both states. Each
   must be told apart at zoom 1, and none may look like another's mineral. Check that existing maps are unchanged.
-- [ ] Add a `pickaxe` and a `hammer` gear layer to the explorer (`data/designs/chr_001.toml`, new `worn_pickaxe` and
+- [x] Add a `pickaxe` and a `hammer` gear layer to the explorer (`data/designs/chr_001.toml`, new `worn_pickaxe` and
   `worn_hammer` parts beside `worn_axe`), swung with the `chop` state. Build only those layers, and copy them over.
 
 #### 1.3 Which rock stands where
 
-- [ ] New `src/rocks.ts`, plain functions with no screen or player in them:
+- [x] New `src/rocks.ts`, plain functions with no screen or player in them:
   - `patchAt(map, x, y)`: the patch a point is in. Patches are uneven cells in world metres, so they run on across map
     edges. Indoors they belong to the map.
   - `lastSlide(seed, patch, clock)`: the latest evening on which this patch slid, looking back night by night
@@ -197,60 +197,61 @@ Four choices shape everything else.
   - `rockAt(seed, map, index, x, y, clock)`: its type, richness and number of strikes (2 to 5). The patch and its last slide
     pick a ground type and a richness (poor, fair or rich); about one patch in three also has a vein, a wandering line in
     which rocks take a second, better type.
-- [ ] `People` (`src/talk.ts`): add `rockSeed` (random for a new game, and set on load if missing) and
+- [x] `People` (`src/talk.ts`): add `rockSeed` (random for a new game, and set on load if missing) and
   `mined: Record<map, Record<propIndex, [strikes left, night]>>`. An entry older than its patch's last slide counts for nothing
   and is dropped by `regrow`.
-- [ ] `src/props.ts`: add `dress(ground, prop, asset, state)`, which swaps a prop's asset, keeping position, index and blockers.
+- [x] `src/props.ts`: add `dress(ground, prop, asset, state)`, which swaps a prop's asset, keeping position, index and blockers.
   In `placeProps`, let the game pass a function that dresses each `prp_003` as its rock before the ground is
   painted, so shadows come out right first time. Use `baseVariants` of the new asset, with the old variant number modulo its length.
-- [ ] Check speed: placing `greyspine` (about 1,660 boulders) should take no noticeably longer than now, and painted
+- [x] Check speed: placing `greyspine` (about 1,660 boulders) should take no noticeably longer than now, and painted
   sheets must be made once each and kept.
 
 #### 1.4 Mining a rock
 
-- [ ] `src/rpg.ts`: add `mining` to `SkillId` and `SKILLS` (group trades, with `taughtBy`, `lessons` and `effect`), and to `PACE`.
+- [x] `src/rpg.ts`: add `mining` to `SkillId` and `SKILLS` (group trades, with `taughtBy`, `lessons` and `effect`), and to `PACE`.
   Add `"pick"` to `Tool`, and `"pick"` and `"hammer"` to `WeaponKind` (`src/defs.ts`), `WEAPONS`, `LAYER`, `ICON` and
   `WEAPON_SKILL` (both train Axe). Then `hasTool("axe")` and woodcutting stay as they are.
-- [ ] `src/data/items.ts`: `pickaxe` (main hand, about 120c, a poor weapon) with its own icon.
-- [ ] `src/work.ts`: `mineRock(rock, level, rng): Haul` and `mineSecs(level)` (6 s, less with practice).
-  - Chance of a find: 30% + 1% a level + the rock's `rich` + the patch's richness, at most 90%.
+- [x] `src/data/items.ts`: `pickaxe` (main hand, about 120c, a poor weapon) with its own icon.
+- [x] `src/work.ts`: `mineRock(rock, level, rng): Haul` and `mineSecs(level)` (6 s, less with practice).
+  - Chance of a find: 20% + 1.4% a level + the rock's `rich` + the patch's richness, at most 92% (`MINING.find`).
   - What: the rock's `main` shares first, else `RARITY`. Each level makes the rare ones a little likelier.
-  - How much: copper and iron 1 to 4 lb, silver 1 to 3 oz, gold 4 to 20 grains, mithril 3 to 12 grains; gems one at a time,
+  - How much: copper and iron 1 to 5 lb, silver 1 to 4 oz, gold 4 to 40 grains, mithril 3 to 30 grains; gems one at a time,
     their size by `CARAT_ODDS`. Level and richness shift each upward: for gems, each step's odds are multiplied by
     (1 + level / 50) once for every step above the smallest, so at level 50 about one in 14 is of 12 carats.
   - Practice: 2 for a strike with nothing, more for rarer finds.
-- [ ] `src/trades.ts`: a `mine` kind of `Work`, modelled on `chop`: in `jobAt` (with a pickaxe in hand, a click on a rock;
+- [x] `src/trades.ts`: a `mine` kind of `Work`, modelled on `chop`: in `jobAt` (with a pickaxe in hand, a click on a rock;
   without, "You need a pickaxe" or "Take the pickaxe in your hand"), `workStand`, `inReach`, `startWork`, `updateWork` (swinging at
   the rock) and a `mine` method. Untaught, a click does nothing. Strikes go on until the rock is spent or the player moves.
-- [ ] When spent: the `mined` state, a note ("Mined out"), an entry in `People.mined`, saved.
-- [ ] The label over a rock under the pointer gives its name, and "mined out" when it is.
-- [ ] Add a pick-on-stone effect (chips and dust) and the pickaxe to `CONTROLS` in `src/menu.ts`.
+- [x] When spent: the `mined` state, a note ("Mined out"), an entry in `People.mined`, saved.
+- [x] The label over a rock under the pointer gives its name, and "mined out" when it is.
+- [x] Add a pick-on-stone effect (chips and dust) and the pickaxe to `CONTROLS` in `src/menu.ts`.
 
 #### 1.5 Landslides
 
-- [ ] In `Trades.regrow` (every 2 s), notice when the clock has passed 20:00, or leapt past it in a sleep. For each placed
+- [x] In `Trades.regrow` (every 2 s; the rocks are then changed a few milliseconds a frame, `Trades.settle`), notice when the clock has passed 20:00, or leapt past it in a sleep. For each placed
   region find the patches that slid and dress their rocks anew. Call `terrain.refresh` where the shape changed.
-- [ ] Rocks on screen change under a burst of dust; the rest change at once. Never move a rock or hurt anyone.
-- [ ] If a mountain patch slid within about 150 m: "Stones slide somewhere to the north". Lowland patches change quietly.
+- [x] Rocks on screen change under a burst of dust; the rest change at once. Never move a rock or hurt anyone.
+- [x] They change quietly: no message (tried, and taken out).
 
 #### 1.6 Knowing and selling
 
-- [ ] Journal and almanac: a **Rocks** group beside Plants, each type listed once the player has come near it, with its picture,
+- [x] Journal and almanac: a **Rocks** group beside Plants, each type listed once the player has come near it, with its picture,
   what it has given and where it was seen. Do the same in `src/reveal.ts` (F9). Ores and gems get groups in Items.
-- [ ] Buyers: smiths buy copper and iron ore and ingots; Gervase's bank buys silver, gold, mithril and every gem (extend his
-  `buys` list from `GEMS`); general stores buy ore at the low share. Nobody sells them.
-- [ ] `tools/routes.ts`: do not count ore as a wild good with one fixed place, since rocks change.
-- [ ] Teachers of mining and sellers of pickaxes: see step 6.3; for testing, give Brand (Ashford) the first lesson now.
+- [x] Buyers: smiths buy copper and iron ore and ingots; Gervase's bank buys silver, gold, mithril and every gem (extend his
+  `buys` list from `GEMS`); general stores already buy any goods at the low share. Nobody sells them.
+- [x] `tools/routes.ts`: does not count ore as a wild good with one fixed place, since rocks change.
+- [x] Teachers of mining and sellers of pickaxes: see step 6.3; done early: Brand (Ashford), Gamel (Hillcrest) and Wace (Aldermouth) all teach it and sell the pickaxe.
 
 #### 1.7 Balance and checks
 
-- [ ] New `tools/minestats.mjs` and `.ts` (as `cavestats`), `npm run minestats`: for levels 1, 10, 25 and 50, by country and rock
+- [x] New `tools/minestats.mjs` and `.ts` (as `cavestats`), `npm run minestats`: for levels 1, 10, 25 and 50, by country and rock
   type: finds a strike, worth a strike, worth a game hour, how often each mineral turns up, and how the island's patches
   are shared among types over 100 nights. It warns when a patch's mean time between slides is not 12 to 16 days.
-- [ ] Aim for an average strike worth about 3c at level 1, 10c at level 10, 30c at 25 and 80c at 50, with a rich vein about three
-  times that. Compare with fishing and woodcutting at the same levels.
-- [ ] `npm run maps` checks: every rock's paint and shape exist, every find names a real item, shares in `main` add up to at most 1.
-- [ ] Play it: mine a rock out, leave the map and come back (still mined), reload (same), sleep three weeks (mostly new).
+- [x] Aim for an average strike worth about 5c at level 1, 11c at level 10, 24c at 25 and 60c at 50 (a load of firewood is 3c). A rich
+  patch's marked rocks are worth 3.5 times the usual at level 1, falling to 1.3 times at 50, when everything is found anyway. Compare with fishing and woodcutting at the same levels.
+- [x] `npm run maps` checks: every rock's paint and shape exist, every find names a real item, shares in `main` add up to at most 1.
+- [x] Boulders in the Old Mine: 10, 14, 16 and 18 on its four levels.
+- [x] Play it: mine a rock out, leave the map and come back (still mined), reload (same), sleep three weeks (mostly new).
 
 ---
 
@@ -258,49 +259,50 @@ Four choices shape everything else.
 
 #### 2.1 Things that stand in a house
 
-- [ ] `ItemDef.fixture`: the landscape asset an item becomes when set up. New `src/data/fixtures.ts`: furnace (`str_041`
+- [x] `ItemDef.fixture`: the landscape asset an item becomes when set up. New `src/data/fixtures.ts`: furnace (`str_041`
   Smith's Furnace, exists), anvil (`prp_175`, exists), bowyer's bench (`prp_182` Workbench, exists), gem-cutting
   table and enchanting table (new, below), with prices. Suggested: bowyer's bench 250c, anvil 400c, gem table 700c, furnace 900c, enchanting table 2,500c.
-- [ ] Saved in a new `fixtures: Record<map, { id, kind, x, y, yaw }[]>` on `Chests`, beside `moved`. When a room is
+  The furnace (its own small model, below) and the gem-cutting table are sold so far; each of the others comes with its craft.
+- [x] Saved in a new `fixtures: Record<map, { id, item, x, y, yaw }[]>` on `Chests`, beside `moved`. When a room is
   loaded they are added to its props with an `id`, and blockers from `src/props.ts`.
-- [ ] Extend `placing` (`src/game.ts`) with a `fixture` kind, reusing the chest's code: "Set it up" in the bag's menu, only in a
+- [x] Extend `placing` (`src/game.ts`) with a `fixture` kind, reusing the chest's code: "Set it up" in the bag's menu, only in a
   building the player owns (`company.at`), R to turn it, not in doorways, on spots people use, or cutting off a bed, the desk
   or the door. A click on one later opens it; its window has Move and Take down (back to the bag).
-- [ ] The furnace covers 2 × 3 m. Check that it fits in the smallest buildings (the cottage is 7 m square) with
-  all else still in reach. If not, build a smaller hearth furnace as a new asset.
-- [ ] Art: `prp_267` Gem-Cutting Table (a treadle wheel, small tools, a lamp) and `prp_268` Enchanting Table (dark wood, inlaid
+- [x] The furnace covers 2 × 3 m. Check that it fits in the smallest buildings (the cottage is 7 m square) with
+  all else still in reach. It did not fit, so `prp_269` House Furnace is 1.2 × 1.5 m.
+  The Net Loft was too full even so: a side table and a crate went, and the big table moved a little, to leave it a corner.
+- [x] Art: `prp_267` Gem-Cutting Table (a treadle wheel, small tools, a lamp) and `prp_268` Enchanting Table (dark wood, inlaid
   rings, candles), in the `furnishings` atlas, 4 yaws each.
-- [ ] The player's furnace burns only while something is in it: teach `tendFires` about it.
+- [x] The player's furnace burns only while something is in it: teach `tendFires` about it.
 
 #### 2.2 One window for all five crafts
 
-- [ ] New `src/workshop.ts` and `workshop.css`, opened by clicking a fixture, drawn like the cooking page: what you
+- [x] New `src/workshop.ts` and `workshop.css`, opened by clicking a fixture, drawn like the cooking page: what you
   have on the left (bag and the building's store), the work in the middle, the result with chance, time and what could be lost on
   the right. The game is paused while it is open. Each craft is a page of its own class.
-- [ ] Without the skill, the window says who teaches it.
+- [x] Without the skill, the window says who teaches it.
 
 #### 2.3 Smelting
 
-- [ ] `smelting` skill, taught, in `SKILLS` and `PACE`.
-- [ ] A furnace runs by the game clock while the player goes about: `People.furnaces: Record<fixture id, { made, returns, start, end }>`.
+- [x] `smelting` skill, taught, in `SKILLS` and `PACE`.
+- [x] A furnace runs by the game clock while the player goes about: `People.furnaces: Record<fixture id, { load, made, coins, xp, start, end }>`.
   What goes in leaves the bag at once; what comes out is worked out then, and waits in the furnace.
-- [ ] Time at level 1 for each ingot: copper 0.5 game hours, iron 0.75, silver 1, gold 2, mithril 4. It falls 1.5% a level,
+- [x] Time at level 1 for each ingot: copper 0.5 game hours, iron 0.75, silver 1, gold 2, mithril 4. It falls 1.5% a level,
   down to 30%. (A game hour is 25 s of play.) One load holds up to 20 ingots' worth.
-- [ ] Fuel: 1 charcoal or coal for each hour. Cynric and the smiths already deal in both.
-- [ ] Yield: 70% of the ore at level 1, up to 95%. Fractions carry over as ore handed back. Practice by the worth of what is made.
-- [ ] A note when a furnace in a placed room is done, and a chip on the HUD while one runs.
+- [x] Fuel: 1 charcoal for each hour; a coal lasts 1.5. Cynric and the smiths already deal in both.
+- [x] Yield: 70% of the ore at level 1, up to 95%. Fractions carry over as ore handed back. Practice by the worth of what is made.
+- [x] A note when a furnace in a placed room is done, and a chip on the HUD while one runs.
 
 #### 2.4 Melting things down
 
-- [ ] `ItemDef.metal: { kind, amount }` and `gems?`, for weapons, metal armour and jewellery. Set them in the makers
-  (`weapon`, `armour`, `jewel`) from the kind, slot and colours, and by hand where the text names a metal or stone. Leather, cloth
-  and wood have none and cannot go in.
-- [ ] Melting gives 75 to 95% of the metal by skill, and every gem whole. Whatever the item, the metal given
+- [x] What is in each weapon, piece of metal armour and jewel: `MADE_OF` in `src/data/smelting.ts`, written by hand from their texts.
+  Leather, cloth and wood have none and cannot go in. **Phases 4 and 5 must add what they make.**
+- [x] Melting gives 75 to 95% of the metal by skill, and every gem whole. Whatever the item, the metal given
   back is worth at most half of the item's value. Quest things (`keep`) are refused. Ask before melting anything worn, enchanted or made.
 
 #### 2.5 Coins
 
-- [ ] Striking coins at the furnace, with copper, silver and gold ingots:
+- [x] Striking coins at the furnace, with copper, silver and gold ingots:
 
   | Coin | Ingots needed | Their worth | Coin's worth |
   |---|---|---|---|
@@ -309,71 +311,80 @@ Four choices shape everything else.
   | 1 gold | 20 gold (2,400 grains) | 12,000c | 10,000c |
 
   So coin gives about 80 to 83%: a little more than the 80% most dealers pay a stranger, and no more than a friend would.
-- [ ] Add to `minestats` a check that no round trip makes money: for every item any shop sells, at its cheapest (best opinion, best
+- [x] Add to `minestats` a check that no round trip makes money: for every item any shop sells, at its cheapest (best opinion, best
   Trading, best local price), what melting and coining it gives must be less than its price. Fail if any does.
 
 ---
 
 ### Phase 3: Gem cutting
 
-- [ ] `gemcutting` skill, taught. Cutting is done at the table under a progress bar (8 s, less with practice), one stone at a time, or
+- [x] `gemcutting` skill, taught. Cutting is done at the table under a progress bar (8 s, less with practice), one stone at a time, or
   a stack until stopped.
-- [ ] Chance to cut it well: 50% at level 1, +1% a level, less 3% for each carat step past the first and up to 10% for the rarer
+- [x] Chance to cut it well: 50% at level 1, +1% a level, less 3% for each carat step past the first and up to 10% for the rarer
   gems, kept between 10% and 95%. The window shows it before the player starts.
-- [ ] Success: the cut stone is one carat step smaller (a 1-carat stone stays 1). Skill gives a growing chance to lose no
-  step. Quality is poor, good or fine by skill and luck.
-- [ ] Failure: the stone is ruined, or (one time in three) comes out as a poor one two steps smaller. Failing gives some practice,
+- [x] Success: the cut stone is one carat step smaller (a 1-carat stone stays 1), or keeps its size: 38% at level 1, up to 70%.
+  (Starting from nothing, cutting did not pay until about level 12.) Quality is poor, good or fine by skill and luck.
+- [x] Failure: the stone is ruined, or (one time in three) comes out as a poor one two steps smaller, if there is a size so small. Failing gives some practice,
   success more, both by worth.
-- [ ] Only cut gems can be set in anything. Check in `minestats` that cutting pays on average from about level 5, and
-  not by much at level 1.
+- [x] Only cut gems can be set in anything. Check in `minestats` that cutting pays on average from about level 5, and
+  not by much at level 1: 0.86 of the rough worth at level 1, even at 5, 1.2 times at 10, 1.9 at 25, 3.3 at 50. (Setting stones comes in phase 4.)
 
 ---
 
 ### Phase 4: Smithing and bowyery
 
+Done. As built, where it differs from the plan below:
+
+- A string or metal is the "material" of an id; the wood is part of the form. Ids look like `made:1.long_sword.iron.fine.ruby.e`; Phase 5
+  added the enchantment as one more part.
+- Quality goes by how far the roll beat what was needed: over 10%, good; 45%, fine; 75%, masterly. So masterly work needs a chance above 75%.
+- The hammer and drawknife are in `src/data/weapons.ts`, as they are held as weapons. A mithril hammer or pickaxe lends 3 levels of its skill.
+- The furnace takes a smith's work; only a bowyer's is taken apart at the bench.
+- Making from bought wood earns far less an hour than cutting it at every level. No shop sells ingots, so forging from bought metal can't be done.
+
 #### 4.1 Made items
 
-- [ ] New `src/made.ts`: `madeId(spec)` and `madeDef(id)`, for `{ form, material, quality, gems[], enchantable, enchant? }`,
+- [x] New `src/made.ts`: `madeId(spec)` and `madeDef(id)`, for `{ form, material, quality, gems[], enchantable, enchant? }`,
   where the material is a metal or a wood.
-- [ ] `enchantable` is written in the id, so it is saved wherever the item goes (bag, chest, store, kit), and is put on the def as
+- [x] `enchantable` is written in the id, so it is saved wherever the item goes (bag, chest, store, kit), and is put on the def as
   `ItemDef.enchantable`. Forging and bowyery set it true. Shop and found gear has no such field, which counts as false. The tooltip says
   "Can be enchanted" or "Cannot be enchanted again".
-- [ ] Give `ITEMS` a fallback for ids that start with `made:`: a prototype whose getter builds the def once and keeps it.
+- [x] Give `ITEMS` a fallback for ids that start with `made:`: a prototype whose getter builds the def once and keeps it.
   Ordinary items stay as quick to read, and lists made with `Object.keys(ITEMS)` (almanac, brewing, stats) never
   see made ones. An id that can't be read gives `undefined`, like any unknown item.
-- [ ] Go through what else goes by item id, and test each: worn gear on load (`Hero.wornFrom`), chests, stores, piles, companions' kits,
+- [x] Go through what else goes by item id, and test each: worn gear on load (`Hero.wornFrom`), chests, stores, piles, companions' kits,
   the hotbar, `charges`, shops' `buysKinds`, gifts, `idOf` in `src/itemtext.ts`, and the journal (group made things under
   one heading, and don't record hundreds).
-- [ ] Names: "Good Iron Long Sword", "Silver Ring with a Ruby". Later, enchanted: "Iron Long Sword of Embers".
+- [x] Names: "Good Iron Long Sword", "Silver Ring with a Ruby". Later, enchanted: "Iron Long Sword of Embers".
 
 #### 4.2 What can be forged
 
-- [ ] New `src/data/smithing.ts`, `FORMS`: name, slot or weapon kind, ingots, gem places, base difficulty, base attack or
+- [x] New `src/data/smithing.ts`, `FORMS`: name, slot or weapon kind, ingots, gem places, base difficulty, base attack or
   defence, layer and icon. Weapons: dagger, short sword, long sword, two-handed sword, axe, hatchet. Armour: the metal layers
   there are (kettle hat, helm, coif, hauberk, breastplate, bracers, chausses, greaves, buckler, round shield). Jewellery: ring,
   necklace. Tools: pickaxe, hammer.
-- [ ] Weapons, armour and tools take iron or mithril; jewellery takes any metal, iron too. Mithril: +25% attack or defence and a little
+- [x] Weapons, armour and tools take iron or mithril; jewellery takes any metal, iron too. Mithril: +25% attack or defence and a little
   quicker, in its own pale colours.
-- [ ] Gem places: ring 1, necklace 3, dagger 1, other weapons 2, helms and shields 1, body armour 3. A gem does nothing until the
+- [x] Gem places: ring 1, necklace 3, dagger 1, other weapons 2, helms and shields 1, body armour 3. A gem does nothing until the
   item is enchanted, beyond adding to its worth.
-- [ ] Quality: rough, good, fine, masterly (attack and defence ×0.9, 1, 1.08, 1.15), by how far the roll beat what was needed.
-- [ ] Worth: 1.25 × its materials + 4c for each point of difficulty, not the shop gear's formula. An iron long sword is about 42c of iron, and
+- [x] Quality: rough, good, fine, masterly (attack and defence ×0.9, 1, 1.08, 1.15), by how far the roll beat what was needed.
+- [x] Worth: 1.25 × its materials + 4c for each point of difficulty, not the shop gear's formula. An iron long sword is about 42c of iron, and
   at 540c forging would be the best trade on the island by far.
 
 #### 4.3 At the anvil
 
-- [ ] `smithing` skill, taught. It needs a hammer in the main hand, and the player standing at an anvil of their own.
-- [ ] Difficulty = the form's own + the metal's (copper 0, iron 3, silver 5, gold 8, mithril 20) + 3 for each gem and more for rarer
+- [x] `smithing` skill, taught. It needs a hammer in the main hand, and the player standing at an anvil of their own.
+- [x] Difficulty = the form's own + the metal's (copper 0, iron 3, silver 5, gold 8, mithril 20) + 3 for each gem and more for rarer
   ones. Chance: 55% + 2% for each level above the difficulty (or less for each below), from 5% to 97%. Time: 10 s + 0.8 s for each point
   of difficulty, less with practice.
-- [ ] The window shows the chance, time, stats and worth as pieces are chosen. Work is a progress bar with the hammer swinging
+- [x] The window shows the chance, time, stats and worth as pieces are chosen. Work is a progress bar with the hammer swinging
   (`chop` with the `hammer` layer) and sparks. Moving stops it, with nothing lost.
-- [ ] Failure: 15 to 40% of the metal is lost, and each gem has a 15% chance to break. The rest goes back in the bag.
-- [ ] Practice: full for success, about 40% for failure, both by difficulty, and little from things far too easy.
+- [x] Failure: 15 to 40% of the metal is lost, and each gem has a 15% chance to break. The rest goes back in the bag.
+- [x] Practice: full for success, about 40% for failure, both by difficulty, and little from things far too easy.
 
 #### 4.4 What a bowyer can make
 
-- [ ] New `src/data/bowyery.ts`, `BOWYER_FORMS`, of the same shape as smithing's `FORMS`, so that `made.ts` and the window treat both alike:
+- [x] New `src/data/bowyery.ts`, `BOWYER_FORMS`, of the same shape as smithing's `FORMS`, so that `made.ts` and the window treat both alike:
 
   | Form | Wood | Also needs | Attack | Difficulty |
   |---|---|---|---|---|
@@ -387,11 +398,11 @@ Four choices shape everything else.
   | Longbow | 2 Yew Staves | string | 11 | 16 |
   | Greatbow | 3 Yew Staves | string, 1 mithril ingot (tips) | 14 | 30 |
 
-- [ ] A string is 2 Nettle Fibre, or 1 Spider Silk for a slightly quicker draw. Wood comes from woodcutting as it does now (Yew Staves
+- [x] A string is 2 Nettle Fibre, or 1 Spider Silk for a slightly quicker draw. Wood comes from woodcutting as it does now (Yew Staves
   from level 12), so no new wood items are needed.
-- [ ] Gem places: 2 on a stave (its head), 2 on a bow (its tips). Like smithing's, they do nothing until it is enchanted. Quality and worth
+- [x] Gem places: 2 on a stave (its head), 2 on a bow (its tips). Like smithing's, they do nothing until it is enchanted. Quality and worth
   follow the rules of 4.2.
-- [ ] Arrows are made in batches, and are the arrows the game already has, so they stack with bought ones. They have no quality, take no
+- [x] Arrows are made in batches, and are the arrows the game already has, so they stack with bought ones. They have no quality, take no
   gems and can't be enchanted.
 
   | Batch | Needs | Difficulty |
@@ -402,30 +413,38 @@ Four choices shape everything else.
   | 20 Fire Arrows | 1 Sound Timber, 1 iron ingot, 2 Pine Resin, 1 Brimstone | 18 |
 
   Frost, bramble and thunderhead arrows stay with the bowyers who sell them.
-- [ ] Looks: the `staff` and `bow` layers exist, recoloured by wood as shop bows are, so there is no new art. The first gem tints a stave's head.
+- [x] Looks: the `staff` and `bow` layers exist, recoloured by wood as shop bows are, so there is no new art. The first gem tints a stave's head.
 
 #### 4.5 At the bowyer's bench
 
-- [ ] `bowyery` skill, taught, in `SkillId`, `SKILLS` and `PACE`. It needs a drawknife in the main hand and the player standing at a bowyer's
+- [x] `bowyery` skill, taught, in `SkillId`, `SKILLS` and `PACE`. It needs a drawknife in the main hand and the player standing at a bowyer's
   bench of their own.
-- [ ] `drawknife` in `src/data/items.ts` (about 60c, a poor weapon), and `"drawknife"` in `Tool`. It uses the `dagger` kind and layer, but
+- [x] `drawknife` in `src/data/items.ts` (about 60c, a poor weapon), and `"drawknife"` in `Tool`. It uses the `dagger` kind and layer, but
   must not count as a skinning knife.
-- [ ] Chance, time, practice and the progress bar come from the code smithing uses, not a copy: put them in one function that takes the skill and the
+- [x] Chance, time, practice and the progress bar come from the code smithing uses, not a copy: put them in one function that takes the skill and the
   form. Difficulty = the form's own + the gems', as in 4.3. The wood and metal are already counted in the table.
-- [ ] Failure: 25 to 50% of the wood is lost, at least one piece; the string is kept; metal and gems as in 4.3. A failed batch of arrows still
+- [x] Failure: 25 to 50% of the wood is lost, at least one piece; the string is kept; metal and gems as in 4.3. A failed batch of arrows still
   gives a quarter of them.
-- [ ] A bow or stave can't go in the furnace. **Take apart**, at the bench, gives back every gem, the metal less 10%, and one piece of wood. It works
+- [x] A bow or stave can't go in the furnace. **Take apart**, at the bench, gives back every gem, the metal less 10%, and one piece of wood. It works
   on made things only, enchanted or not, so a spoiled bow can be made anew.
-- [ ] Add bowyery to `minestats`: worth an hour at each level, beside smithing and woodcutting. Shops do sell Sound Timber, so check that making things
+- [x] Add bowyery to `minestats`: worth an hour at each level, beside smithing and woodcutting. Shops do sell Sound Timber, so check that making things
   from bought wood earns less an hour than cutting it.
 
 ---
 
 ### Phase 5: Enchanting
 
+Done. As built, where it differs from the plan below:
+
+- The magic is one more part of a made thing's id, so the format is still 1.
+- A stave shoots bolt spells only; blasts and areas are cast from the hotbar, as nothing but a bolt can be shot.
+- A buff spell leaves a quarter of itself, with a limit for each thing, and `sumCharms` caps the whole: at two fifths a full set was far too strong.
+- The easiest matched spell takes about 32% of the time at level 1; a great one, matched, on iron 35% at level 25 and 85% at 50, on mithril 95% at 50.
+- A master's best is a tenth to a third above the best found gear in most places. Gloves and leg armour stand out more, as little good is found for them.
+
 #### 5.1 What the stones do
 
-- [ ] In `src/data/enchanting.ts`, tie each gem to schools and buffs:
+- [x] In `src/data/enchanting.ts`, tie each gem to schools and buffs:
 
   | Gem | School | Buffs |
   |---|---|---|
@@ -439,11 +458,11 @@ Four choices shape everything else.
   | Ruby | Fire | fire harm, damage |
   | Diamond | Energy | speed, attack speed, spell power |
 
-- [ ] `BUFFS`: each a small `Charm` with a cost. All of them exist in `Charm` (`src/gear.ts`), so nothing new is needed in combat.
+- [x] `BUFFS`: each a small `Charm` with a cost. All of them exist in `Charm` (`src/gear.ts`), so nothing new is needed in combat.
 
 #### 5.2 What a spell does on an item
 
-- [ ] A table from the spell's effect kind (`SpellEffect`) and the item to what it gives. Say so in the window when a pair does nothing.
+- [x] A table from the spell's effect kind (`SpellEffect`) and the item to what it gives. Say so in the window when a pair does nothing.
 
   | Spell | On a weapon | On armour | On a ring or necklace |
   |---|---|---|---|
@@ -455,7 +474,7 @@ Four choices shape everything else.
   | light | light | light | light |
   | summon, blink, fetch, soothe, befriend, fear | nothing | nothing | charged |
 
-- [ ] Bows and staves differ from the "weapon" column:
+- [x] Bows and staves differ from the "weapon" column:
 
   | Spell | On a bow | On a stave |
   |---|---|---|
@@ -467,44 +486,52 @@ Four choices shape everything else.
 
   A stave's bolts use `charged` (`src/data/weapons.ts`), which the game has; its other spells use `casts`, below. So a stave holds nearly any spell,
   and a bow makes arrows magical whatever kind they are. Where an arrow has an effect of its own, both apply.
-- [ ] New `ItemDef.casts`: a spell with charges on a worn thing, coming back as a wand's do (extend `chargesOf`), used from the
+- [x] New `ItemDef.casts`: a spell with charges on a worn thing, coming back as a wand's do (extend `chargesOf`), used from the
   hotbar for no ME. Allow it in `hotbarItem` and `castSpell`, and only while worn.
 
 #### 5.3 Enchanting an item
 
-- [ ] `enchanting` skill, taught, at the enchanting table. Only items whose `enchantable` is true can be chosen, so shop and
+- [x] `enchanting` skill, taught, at the enchanting table. Only items whose `enchantable` is true can be chosen, so shop and
   found gear never can. The spell must be in the player's book.
-- [ ] One spell, or one or two buffs, or a spell and a buff. Each extra one adds to the difficulty.
-- [ ] Chance = 20% + 1.2% a level of Enchanting + 0.8% a level of the school (Stealth for onyx) + match + material − difficulty,
+- [x] One spell, or one or two buffs, or a spell and a buff. Each extra one adds to the difficulty.
+- [x] Chance = 20% + 1.2% a level of Enchanting + 0.8% a level of the school (Stealth for onyx) + match + material − difficulty,
   from 5% to 95%.
   - Match: up to +25% when the gems suit, by size and cut; 0 for no gem; −15% when they pull elsewhere.
   - Material: copper, iron and Sound Timber 0, silver and yew +5%, gold +8%, mithril +15%. A bow or stave with mithril in it gets +12%.
   - Difficulty: 10% for the weakest spells to 60% for the strongest, from `spellRank`.
-- [ ] The window shows the chance and each part of it, changing as things are chosen, so that combinations can be compared.
-- [ ] Outcome, from how far the roll beat or missed the chance. Success: the spell, and by a wide margin a stronger one (up
+- [x] The window shows the chance and each part of it, changing as things are chosen, so that combinations can be compared.
+- [x] Outcome, from how far the roll beat or missed the chance. Success: the spell, and by a wide margin a stronger one (up
   to +25%) or an added buff from the gems. Failure: one time in four another spell of a gem's school, one in four a weaker one (60%), else
   nothing.
-- [ ] Every try, whatever came of it, swaps the item for the same one with `enchantable` false. Its attack, defence, gems and
+- [x] Every try, whatever came of it, swaps the item for the same one with `enchantable` false. Its attack, defence, gems and
   worth stay as they were, and it can still be worn, sold or melted. The window warns of this before the player starts.
-- [ ] Melting it down gives back the metal and gems, to forge it anew, and the new item is enchantable
+- [x] Melting it down gives back the metal and gems, to forge it anew, and the new item is enchantable
   (step 2.4 covers the melting). For a bow or stave, take it apart at the bench instead (step 4.5).
-- [ ] Practice in Enchanting for every try, and a little in the school.
+- [x] Practice in Enchanting for every try, and a little in the school.
 
 #### 5.4 Checks
 
-- [ ] A small table in `minestats`: chances for weak, middling and strong spells at levels 1, 10, 25 and 50, matched and not. Aim for
+- [x] A small table in `minestats`: chances for weak, middling and strong spells at levels 1, 10, 25 and 50, matched and not. Aim for
   about 30% for the weakest matched spell at level 1, and 95% only near mastery.
-- [ ] Compare the strongest things a master can make with the best gear in `src/data/`: about as good, not far better. Cap what several
+- [x] Compare the strongest things a master can make with the best gear in `src/data/`: about as good, not far better. Cap what several
   worn pieces add up to where `sumCharms` doesn't already.
 
 ---
 
 ### Phase 6: The world, words and finish
 
-- [ ] **6.1 Gear is worn**: made gear shows on the explorer and companions in its metal's colours, and the gem's colour on a ring.
-- [ ] **6.2 Chests and creatures**: a few rough gems, ore and ingots in the cave tiers (`src/data/chests.ts`), and in what golems and
+Done. As built, where it differs from the plan below:
+
+- 6.1 and 6.3 were done in Phases 1 to 5; made gear carries its colours in its `look`, as all gear does.
+- 6.2: goblins and golems, their chiefs and the Warden carry ore, ingots or rough gems; hobgoblins don't. The worth of chests hardly changed.
+- 6.4: Osric (iron and copper), Gervase (gems), Hick (rich ground) and Leofwine (slides), besides what the mining teachers say.
+- 6.5: F2 shows the ground, Shift+F2 makes the patch the player is on slide. A forced slide is not saved.
+- 6.6: who teaches what is in `docs/people.md`, not `docs/world.md`.
+
+- [x] **6.1 Gear is worn**: made gear shows on the explorer and companions in its metal's colours, and the gem's colour on a ring.
+- [x] **6.2 Chests and creatures**: a few rough gems, ore and ingots in the cave tiers (`src/data/chests.ts`), and in what golems and
   goblins carry. Run `npm run cavestats` and clear its warnings.
-- [ ] **6.3 Teachers**, by the `lessons` helper (`src/people/trade.ts`). Everyone in the middle column teaches the skill from nothing.
+- [x] **6.3 Teachers**, by the `lessons` helper (`src/people/trade.ts`). Everyone in the middle column teaches the skill from nothing.
   People marked * have nothing for the player today but talk and gifts (`npm run peoplestats -- --bare`).
 
   | Skill | Teach it from nothing | Further lessons |
@@ -530,14 +557,14 @@ Four choices shape everything else.
   - Add a check to `npm run maps` (`tools/census.ts`): each of the six skills is taught from nothing by at least three people, in three
     different towns. Those in the country don't count towards the three.
 
-- [ ] **6.4 Lines**: people mention the slides, rich ground and what colours in a rock mean. No prices in lines.
-- [ ] **6.5 Debug**: the give window (F8) can make a forged, carved or enchanted thing; a key shows patches, types and richness over the ground,
+- [x] **6.4 Lines**: people mention the slides, rich ground and what colours in a rock mean. No prices in lines.
+- [x] **6.5 Debug**: the give window (F8) can make a forged, carved or enchanted thing; a key shows patches, types and richness over the ground,
   and one forces a landslide.
-- [ ] **6.6 Docs**, in the same change as each phase: `docs/skills.md` (the six trades), `docs/player.md` (made items, fixtures),
+- [x] **6.6 Docs**, in the same change as each phase: `docs/skills.md` (the six trades), `docs/player.md` (made items, fixtures),
   `docs/magic.md` (enchanting), `docs/company.md` (fixtures in buildings), `docs/world.md` (teachers), `docs/architecture.md` (new files,
   `minestats`), `maps/MAPMAKING.md` (a Boulder on a map is a place for a rock, whose type the game picks) and
   `sprite_generator/docs/landscape.md` (new roles and states).
-- [ ] **6.7 Last checks**: `npm run typecheck`, `npm run maps`, `potstats`, `productstats`, `cavestats`, `minestats` and
+- [x] **6.7 Last checks**: `npm run typecheck`, `npm run maps`, `potstats`, `productstats`, `cavestats`, `minestats` and
   `npm run build`. Then one play from the first pickaxe to an enchanted sword, saving and loading at each stage.
 
 ### Main risks

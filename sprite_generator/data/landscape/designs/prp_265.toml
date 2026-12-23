@@ -1,0 +1,29 @@
+# Streaked rock: a boulder with veins of one or two minerals. The game paints its kinds.
+generator = "ore_rock"
+collision_radius = 0.55   # the Boulder's, whose place it takes: a wall of rock stays closed
+default_state = "fresh"   # "mined" while worked out (the game swaps it in)
+
+[materials]
+stone = "stone"
+moss = "moss"
+vein = "ore_copper"
+vein_b = "ore_iron"
+scar = "fresh_stone"
+
+[params]
+size = [1.0, 1.5]
+squash = [0.6, 0.85]
+roughness = [0.2, 0.3]
+facets = 2
+relax = [0, 1]
+sink = 0.18
+moss = [0.0, 0.25]
+scars = 4
+streaks = [3, 4]
+streak = [0.05, 0.08]
+flecks = 0.36
+
+[states.fresh]
+
+[states.mined]
+mined = 1

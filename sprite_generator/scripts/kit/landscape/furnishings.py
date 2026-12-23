@@ -250,6 +250,74 @@ def workbench(model, p):
     model.box("shavings", (-0.1, 0.5, 0.26), (0.3, 0.5, 0.06))                   # boards on the shelf
 
 
+@piece
+def gem_table(model, p):
+    """A gem-cutter's table: a treadle wheel let into the top, a lamp, small tools in a rack and stones
+    on a cloth. roles: wood, trim, metal, wheel, cloth, paper, gem, gem_b, candle, fire."""
+    model.box("wood", (0, 0, 0.8), (0.7, 1.3, 0.07))
+    for x in (-0.28, 0.28):
+        for y in (-0.56, 0.56):
+            model.box("trim", (x, y, 0.38), (0.08, 0.08, 0.77))
+    model.box("trim", (-0.28, 0, 0.66), (0.05, 1.05, 0.2))
+    # The treadle and its big wheel under the top, and the lap it turns above.
+    model.box("trim", (0.12, 0.26, 0.07), (0.5, 0.26, 0.04))
+    model.segment("trim", (0.0, 0.235, 0.4), (0.0, 0.285, 0.4), 0.27, 0.27, sides=16, smooth=False)
+    model.segment("cloth", (0.0, 0.225, 0.4), (0.0, 0.295, 0.4), 0.19, 0.19, sides=16, smooth=False)
+    model.segment("metal", (0.0, 0.2, 0.4), (0.0, 0.32, 0.4), 0.03, 0.03, sides=6)
+    model.segment("metal", (0.04, 0.26, 0.83), (0.04, 0.26, 0.9), 0.05, 0.05, sides=8)
+    model.segment("wheel", (0.04, 0.26, 0.9), (0.04, 0.26, 0.945), 0.24, 0.24, sides=18, smooth=False)
+    model.segment("metal", (0.04, 0.26, 0.945), (0.04, 0.26, 0.98), 0.035, 0.02, sides=6)
+    model.segment("metal", (-0.24, 0.5, 0.83), (-0.24, 0.5, 1.22), 0.018, 0.018, sides=5)   # the arm that holds the stone
+    model.segment("metal", (-0.24, 0.5, 1.2), (-0.02, 0.34, 0.99), 0.016, 0.012, sides=5)
+    # A cloth with stones on it.
+    model.box("cloth", (0.1, -0.32, 0.84), (0.36, 0.4, 0.015))
+    for role, x, y, r in (("gem", 0.16, -0.4, 0.05), ("gem_b", 0.04, -0.26, 0.045), ("gem", 0.2, -0.22, 0.03),
+                          ("gem_b", 0.02, -0.42, 0.03)):
+        model.segment(role, (x, y, 0.85), (x, y, 0.85 + r * 0.8), r, r * 0.7, sides=6, smooth=False)
+    # A rack of small tools at the back, and the lamp.
+    model.box("trim", (-0.29, -0.2, 0.92), (0.05, 0.5, 0.05))
+    for k in range(5):
+        y = -0.4 + k * 0.1
+        model.segment("metal", (-0.26, y, 0.86), (-0.29, y, 1.06), 0.01, 0.014, sides=5)
+    candle(model, -0.2, 0.16, 0.835, tall=0.2)
+
+
+@piece
+def enchanting_table(model, p):
+    """A round table of dark wood with bright rings and signs let into its top, a stone in a claw at the
+    middle, candles about the rim and an open book. roles: wood, trim, inlay, glow, paper, ink, candle, metal, fire."""
+    model.segment("trim", (0, 0, 0), (0, 0, 0.07), 0.36, 0.3, sides=8, smooth=False)
+    model.segment("wood", (0, 0, 0.07), (0, 0, 0.74), 0.13, 0.17, sides=8, smooth=False)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        model.segment("trim", (0.14 * math.cos(a), 0.14 * math.sin(a), 0.5), (0.42 * math.cos(a), 0.42 * math.sin(a), 0.74), 0.045, 0.035, sides=6)
+    model.segment("wood", (0, 0, 0.74), (0, 0, 0.82), 0.62, 0.64, sides=20, smooth=False)
+    # Rings let into the top: bright, dark, bright.
+    for z, role, r in ((0.822, "inlay", 0.56), (0.826, "wood", 0.51), (0.83, "inlay", 0.33), (0.834, "wood", 0.29)):
+        model.segment(role, (0, 0, 0.8), (0, 0, z), r, r, sides=24, smooth=False)
+    for k in range(8):
+        a = math.tau * k / 8
+        at = (0.42 * math.cos(a), 0.42 * math.sin(a), 0.832)
+        ux, uy = (math.cos(a), math.sin(a), 0), (-math.sin(a), math.cos(a), 0)
+        model.box("glow", at, (0.1, 0.025, 0.012), ux=ux, uy=uy)
+        model.box("glow", (0.4 * math.cos(a), 0.4 * math.sin(a), 0.832), (0.022, 0.08, 0.012), ux=ux, uy=uy)
+    # The stone, held up in a claw.
+    model.segment("metal", (0, 0, 0.83), (0, 0, 0.9), 0.09, 0.05, sides=8)
+    for k in range(4):
+        a = math.tau * k / 4 + 0.4
+        model.segment("metal", (0.05 * math.cos(a), 0.05 * math.sin(a), 0.89), (0.085 * math.cos(a), 0.085 * math.sin(a), 1.02), 0.012, 0.008, sides=5)
+    model.segment("glow", (0, 0, 0.92), (0, 0, 1.03), 0.02, 0.075, sides=6, smooth=False)
+    model.segment("glow", (0, 0, 1.03), (0, 0, 1.18), 0.075, 0.004, sides=6, smooth=False)
+    for deg, tall in ((60, 0.2), (150, 0.14), (215, 0.24), (300, 0.12)):
+        a = math.radians(deg)
+        candle(model, 0.54 * math.cos(a), 0.54 * math.sin(a), 0.82, tall=tall, stick=False)
+    # An open book toward the front.
+    for s in (-1, 1):
+        model.box("paper", (0.43, s * 0.085, 0.86), (0.22, 0.16, 0.03), ux=(1, 0, 0), uy=(0, 0.98, s * 0.17))
+        for k in range(3):
+            model.box("ink", (0.37 + k * 0.05, s * 0.085, 0.879), (0.012, 0.11, 0.004), ux=(1, 0, 0), uy=(0, 0.98, s * 0.17))
+
+
 # ------------------------------------------------------------------------------------- chairs
 
 @piece

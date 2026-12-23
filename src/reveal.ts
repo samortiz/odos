@@ -12,6 +12,8 @@ import { DISHES } from "./data/dishes";
 import { POTION_RECIPES } from "./potions";
 import { HINTS } from "./data/potion_recipes";
 import { PLANTS } from "./data/plants";
+import { ROCKS } from "./data/rocks";
+import { METALS, type Gem, type Metal, oreId, roughId } from "./data/minerals";
 import type { Reaction } from "./gifts";
 import { type Journal, type Place, areaOf } from "./journal";
 import { PEOPLE } from "./people";
@@ -139,6 +141,12 @@ export function revealAll(j: Journal, maps: RevealMap[], places: Record<string, 
   for (const [name, plant] of Object.entries(PLANTS)) {
     j.plants[name] ??= { first: now, seen: now, places: {} };
     for (const part of plant.parts) source(j, part.item, `Foraging: ${name}`, now);
+  }
+
+  // ------------------------------------------------------------ rocks
+  for (const [kind, rock] of Object.entries(ROCKS)) {
+    j.rocks[kind] ??= { first: now, seen: now, places: {} };
+    for (const m of Object.keys(rock.main)) source(j, m in METALS ? oreId(m as Metal) : roughId(m as Gem, 1), `Mining: ${rock.name}`, now);
   }
 
   // ------------------------------------------------------------ every item (scrolls too)

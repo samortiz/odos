@@ -1,8 +1,10 @@
 // Ebba, an old widow on Ford Lane (int_ash_ebba): hedge-wise, gives cures away for a pot of honey
 // (to Elfric's irritation), and knows the old lore of what grows: tells two brewing hints.
+// Knows which stones hold a charm, and teaches Enchanting.
 // Raises her grandson Tobin.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const ebba: PersonDef = {
   name: "Ebba",
@@ -33,10 +35,20 @@ export const ebba: PersonDef = {
         options: [
           { text: "Do you know the old lore?", if: { opinion: 10 }, goto: "lore" },
           { text: "Do you know the old lore?", if: { below: 10 }, goto: "lore_ask" },
+          { text: "Can you put a charm on a thing?", goto: "charms" },
           { text: "What do you think of Elfric?", goto: "elfric" },
           { text: "Farewell." },
         ],
       },
+      charms: {
+        say: "I can. My mother put one on a cradle once and not a child in it ever coughed. It's the stones that do it, dear. A stone wants something. Red ones want fire, green ones want you well. You only have to ask one for what it already wants.",
+        options: [{ text: "Would you show me how?", goto: "lessons" }, { text: "Something else.", goto: "hub" }],
+      },
+      ...lessons("lessons", "It must be a thing you made yourself. A bought one's been asked already by somebody, and said no.", [
+        { skill: "enchanting", ask: "Teach me to lay a charm", price: 80, done: "Set the stone in while the thing's being made, not after. Then put it on the table and tell it, once, what you want. Only once. Things are like boys: ask twice and they stop hearing.",
+          fixture: { item: "enchanting_table", ask: "I want a table of my own for it", done: "It was my mother's. Keep the candles lit and the cat off it. I've done my asking, and Tobin only wants to eat his supper off it." } },
+        { skill: "enchanting", to: 6, from: 2, ask: "Show me how to do it better", price: 120, if: { opinion: 5 }, done: "Two stones of a sort pull together. Two that don't agree pull apart, and you in the middle. And a small charm that takes is worth ten great ones that don't. There. Put the kettle on." },
+      ]),
       lore_ask: {
         say: "Lore's not given to strangers. Sit with me a while, bring me something sweet, and we'll see.",
         options: [{ text: "Something else.", goto: "hub" }],

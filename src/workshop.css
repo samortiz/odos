@@ -1,0 +1,35 @@
+/* The window of a craft (workshop.ts, furnacepage.ts, gempage.ts), on the trade windows' look (shop.css). */
+
+.tradewin.workshop { z-index: 13; }
+.workshop .x { position: absolute; top: 6px; right: 10px; font-size: 18px; line-height: 1; }
+.workshop .tools { margin: 0 26px 0 auto; }
+.workshop .tools a { margin-left: 14px; cursor: pointer; color: var(--dim); }
+.workshop .tools a:hover { color: var(--gold); }
+.tradewin.workshop .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; }
+.workshop .result { padding: 0 4px; overflow-y: auto; }
+.workshop .result p, .workshop .busy p { margin: 7px 0; }
+.workshop .result .go { margin-top: 8px; }
+.workshop .row.still { cursor: default; }
+.workshop .row.still:hover { background: none; border-color: transparent; }
+.workshop .coin-made { color: var(--gold); font-size: 16px; }
+.workshop .warn { color: #ffb09a; }
+.workshop .untaught { flex: 1; padding: 24px; font-size: 15px; }
+.workshop .untaught li { margin: 5px 0; }
+.workshop .busy { flex: 1; min-height: 0; overflow-y: auto; width: min(420px, 100%); margin: 24px auto; }
+.workshop .bar { height: 10px; background: #120e0a; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.workshop .bar i { display: block; height: 100%; background: linear-gradient(#ffb04a, #c4501c); }
+.workshop .bar i.runs { width: 0; animation: workshop-bar linear forwards; }
+@keyframes workshop-bar { from { width: 0; } to { width: 100%; } }
+.workshop .chance b { font-size: 22px; color: var(--gold); }
+.workshop section > .btns { margin-bottom: 12px; }
+.workshop .part { display: flex; justify-content: space-between; }
+.workshop .result .part { margin: 2px 0; }
+.workshop .row.off:has(small) { opacity: 0.45; }
+.workshop .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 6px 8px; }
+.workshop .chips span { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.workshop .chips span:hover, .workshop .chips span.on { border-color: var(--gold); color: var(--gold); }
+.workshop .go.off { opacity: 0.45; cursor: default; }
+.workshop .btns { display: flex; gap: 8px; margin-top: 10px; }
+.workshop .btns .go { flex: 1; }
+.tradewin.workshop.narrow .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) auto; }
+.tradewin.workshop.narrow .result { grid-column: 1 / 3; }

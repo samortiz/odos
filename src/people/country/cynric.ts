@@ -2,7 +2,7 @@
 // clearing north of the Old Road, and sells charcoal to Osric's forge. Married to Leofrun.
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 import { PAYS } from "../../data/market";
 
 export const cynric: PersonDef = {
@@ -26,7 +26,10 @@ export const cynric: PersonDef = {
     nodes: {
       cold: { say: "Clear off before you start a fire." },
       first: { say: "Cynric. I burn charcoal. A clamp burns three days and three nights and wants watching every hour of it, so I sleep in the day. Charcoal for Osric's forge, and Sigeric's in Ashford.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "You've soot on you now. Everyone does, here.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
+      hub: { say: "You've soot on you now. Everyone does, here.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Can you smelt, as well as burn?", goto: "lessons" }, { text: "Farewell." }] },
+      ...lessons("lessons", [{ if: { knows: ["smelting", true] }, text: "Same as you can. It's all in the charcoal." }, "Fire's fire. My father smelted out here, before the smiths built their own. I've his way of it still, and the bricks of a furnace."], [
+        { skill: "smelting", ask: "Teach me to smelt", price: 50, fixture: { item: "house_furnace", ask: "Sell me a furnace for a house of my own", done: "Mind your fingers on the bands. Indoors, mind, in a place that's your own. Rain's no friend to it." }, done: "Good charcoal, dry ore, and don't let it flare. That's all my father ever told me. An hour's burning is a lump of charcoal, near enough. Coal goes longer, but it stinks." },
+      ]),
     },
   },
 };

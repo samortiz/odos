@@ -1,0 +1,21 @@
+# Enchanting Table: a round table of dark wood, rings and signs let into its top, a stone in a claw, candles and a book.
+generator = "furnishing"
+furniture = "desk"
+collision_box = [1.2, 1.2]
+outline_depth_m = 0.1
+
+[materials]
+wood = "wood_walnut"
+trim = "timber_frame"
+inlay = "gilt"
+glow = "arcane"
+paper = "parchment"
+ink = "paint_black"
+candle = "tallow"
+metal = "iron"
+fire = "fire"
+
+[options]
+kind = "enchanting_table"
+
+[params]

@@ -19,6 +19,11 @@ The code is `src/company/`, the lists `src/data/company.ts`.
   free row. What the chest held before, and any other that has stood in the
   building (`Chests.on`), joins the store when the chest or the desk is opened. The chest can
   be moved about ([player.md](player.md)).
+- **Things to work at** (`src/data/fixtures.ts`): an item with `fixture` can be set up in a building of the player's: "Set it up…" in the
+  bag's menu, then a click where it goes (R turns it). It must stand clear, off doorways and places people use, and leave a way
+  to the doors, beds, desk, chest and everything else set up (`Game.shutsOff`). A click opens its window (`src/workshop.ts`), which has Move
+  it and Take it down. Kept by map in `Chests.fixtures` and added after the map's own props when the room loads, so those keep their numbers.
+  Leave a clear corner of about 1.5 m for one in every building for sale.
 - **The till**: each building holds money too, put in and taken out at its desk.
 
 ## The people

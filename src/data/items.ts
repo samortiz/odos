@@ -1,7 +1,7 @@
 // The everyday items: arrows, bags, food and drink, quest things, trophies and goods, the trades'
 // tools, and wood. rpg.ts merges them into ITEMS with the rest: fish (fish.ts), meat and hides
 // (carcass.ts), foraged goods (forage.ts), dishes and potions (dishes.ts, potions.ts), gear
-// (weapons.ts, armour.ts, jewellery.ts), and the scrolls and recipes it makes from the spells
+// (weapons.ts, armour.ts, jewellery.ts), ore and gems (minerals.ts), and the scrolls and recipes it makes from the spells
 // and dishes. The fields of an item are ItemDef's (rpg.ts). Prices are in copper.
 
 import type { ItemDef } from "../rpg";
@@ -63,8 +63,6 @@ export const TROPHIES: Record<string, ItemDef> = {
   dragon_scale: { name: "Dragon Scale", stacks: true, value: 200, icon: "scale", sort: "hide", tint: "#7a2420", text: "A plate of oxblood scale as broad as a hand, still warm. No smith in the hundred knows how to work it." },
   dragons_heart: { name: "Dragon's Heart", value: 1000, icon: "heart", sort: "pouch", tint: "#ff7a20", text: "A dragon's heart, dried hard as amber, with an ember still glowing deep inside it. Alchemists speak of a potion of embers that never fades." },
   hoard_crown: { name: "Hoard Crown", value: 1500, icon: "crown", sort: "amulet", tint: "#e8c040", text: "A heavy gold crown from the dragon's hoard, set with garnets. Older than the hundred; the mayor would give a great deal to have it." },
-  ruby: { name: "Ruby", stacks: true, value: 150, icon: "gem", sort: "pouch", tint: "#c82a34", text: "A red stone the size of a thumbnail, from the hoard." },
-  emerald: { name: "Emerald", stacks: true, value: 120, icon: "gem", sort: "pouch", tint: "#22904e", text: "A green stone, cut long ago by careful hands, from the hoard." },
   gold_chalice: { name: "Gold Chalice", value: 300, icon: "chalice", sort: "horn", tint: "#e0b040", text: "A dwarf-made cup of beaten gold, scorched black on one side." },
   leech_bait: { name: "Leech Bait", stacks: true, value: 6, icon: "gobbet", sort: "meat", tint: "#5a3a34", bait: { level: 5, secs: 90 },
     text: "A gobbet of giant leech, dark and still faintly twitching. Threaded on the hook it bleeds into the water, and every fish for a furlong comes to see." },

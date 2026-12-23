@@ -127,6 +127,13 @@ export function clockText(clock: number): string {
   return `${dateText(clock)} · ${timeText(clock)}`;
 }
 
+/** A stretch of game time in a few words: "40 min", "3 h", "3 h 20 min". */
+export function hoursText(hours: number): string {
+  const min = Math.max(1, Math.ceil(hours * 60 - 1e-6));
+  const [h, m] = [Math.floor(min / 60), min % 60];
+  return [...(h ? [`${h} h`] : []), ...(m ? [`${m} min`] : [])].join(" ");
+}
+
 /** "Tue · 21:45": short, for the HUD. */
 export function hudClockText(clock: number): string {
   return `${weekdayOf(clock).short} · ${timeText(clock)}`;

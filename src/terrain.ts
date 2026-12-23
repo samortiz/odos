@@ -545,6 +545,17 @@ export abstract class ChunkedGround {
     for (const key of keys) this.repaintKey(key);
   }
 
+  /** Paints again the chunks of a prop that has been taken away. */
+  forget(p: Prop): void {
+    for (const [list, keys] of this.paintsInto(p, p.variant)) {
+      for (const key of keys) {
+        const b = this.buckets.get(key);
+        if (b) b[list] = b[list].filter((o) => o !== p);
+        this.repaintKey(key);
+      }
+    }
+  }
+
   /** Paints a chunk again soon, a few a frame (in draw). */
   protected queueRepaint(key: number): void {
     if (this.chunks.has(key)) this.toRepaint.add(key);

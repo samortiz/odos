@@ -2,7 +2,7 @@
 // buys yew; out of good staves (quest "bow_yew").
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 export const ailward: PersonDef = {
   name: "Ailward",
@@ -23,7 +23,7 @@ export const ailward: PersonDef = {
     say: ["Hunting bows, yew-backed. I'll buy staves, if they're straight."],
     sells: [{ item: "hunting_bow" }, { item: "quarterstaff" }, { item: "arrows" }, { item: "broadhead_arrows" }, { item: "frost_arrows", opinion: 10 }, { item: "bodkin_arrows", opinion: 20 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
-      { item: "short_bow" }, { item: "ash_flatbow" }, { item: "archers_bracer" }, { item: "poachers_bow", opinion: 10 },
+      { item: "drawknife" }, { item: "short_bow" }, { item: "ash_flatbow" }, { item: "archers_bracer" }, { item: "poachers_bow", opinion: 10 },
       { item: "deerstalkers_bow", opinion: 15 }, { item: "huntsmans_helm", opinion: 20 }],
     buys: buys(["yew_stave", "sound_timber"]),
   },
@@ -38,10 +38,16 @@ export const ailward: PersonDef = {
         options: [
           { text: "Show me your bows. (Trade)", shop: true },
           { text: "Business good?", if: { noQuest: "bow_yew" }, goto: "yew" },
+          { text: "Would you teach me to make bows?", goto: "lessons" },
           { text: "I've brought yew staves.", if: { quest: ["bow_yew", "bring"], has: ["yew_stave", 3] }, goto: "yew_done" },
           { text: "Farewell." },
         ],
       },
+      ...lessons("lessons", "Gladly. There's more work on the island than two bowyers can do, and the other one's my brother.", [
+        { skill: "bowyery", ask: "Teach me to make a bow", price: 50, tool: { tool: "drawknife", item: "drawknife", with: 105, buy: "Buy a drawknife and learn to make bows" }, done: "Find the back of the stave, the side that was under the bark, and never cut it. One ring, end to end. All the rest you can shape as you please, but nick that and it'll break in your face.",
+          fixture: { item: "bowyers_bench", ask: "I want a bench of my own", done: "A good solid bench. The vice is stiff, so grease it. And sweep up: there's no kindling like yew shavings, and I say that as a man who had to rebuild his roof." } },
+        { skill: "bowyery", to: 10, from: 5, ask: "Teach me to work yew", price: 180, if: { opinion: 10 }, done: "Pale wood on the back, red in the belly. The one stretches and the other squeezes, so it wants to be a bow already. All you have to do is not spoil it. Tell Hamon that, if you see him. No. Don't." },
+      ]),
       yew: { say: "Too good. Orders from Ashford, and no yew left worth splitting. A stave's cut from a yew with the sapwood on the back, by someone who knows the axe. Bring me three and I'll make you a bow from the best of them.", do: { tastes: { love: ["yew_stave"] } }, options: [{ text: "I'll bring you three.", do: { quest: ["bow_yew", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },
       yew_done: {
         say: "Three, and sound! Here: the bow I'd make for myself. Take it. And forty copper; the staves are worth more than you'd think.",

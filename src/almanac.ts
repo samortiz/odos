@@ -9,6 +9,8 @@
 // to their own entries (a shop's wares, who sells a thing, who teaches a skill), on whichever page
 // lists them, with Back to return.
 
+import { kindId } from "./made";
+import { isMade } from "./rpg";
 import "./almanac.css";
 import type { SpriteSheet } from "./assets";
 import { type DamageKind, type SheetKey } from "./defs";
@@ -38,6 +40,8 @@ import { POTION_BASES } from "./data/potions";
 import { type Habitat, firstLevel } from "./forage";
 import { FORAGE_ITEMS, HABITAT } from "./data/forage";
 import { PLANTS } from "./data/plants";
+import { MINERAL_ITEMS } from "./data/minerals";
+import { ROCKS } from "./data/rocks";
 import { KIND_NAMES, PLANT_KINDS, attributesOf } from "./attributes";
 import { dishNeeds, dishTakes, fills, isIngredient, keyText, needIsItem, needWord, patternText, potionRecipe, slotWord } from "./recipes";
 import { attrsHtml } from "./cooking";
@@ -81,7 +85,7 @@ export interface AlmanacHost {
   people: People;
   /** Sheets to draw someone or something from (null while they load). */
   picture(kind: SheetKey, variant: string, person?: string): SpriteSheet[] | null;
-  /** A plant's picture (data/plants.ts, PLANTS: a landscape prop's name), as it stands unpicked:
+  /** A plant's picture (data/plants.ts, PLANTS: a landscape prop's name), as it stands unpicked, or a rock's ("rock:<kind>"):
    *  its atlas and the rectangle in it, or null if there is none. */
   plant(name: string): { image: CanvasImageSource; x: number; y: number; w: number; h: number } | null;
   /** Is this person travelling with the player? */
@@ -112,14 +116,14 @@ export interface AlmanacHost {
 }
 
 type FoodTab = "foraged" | "fish" | "provisions" | "meat" | "potions" | "lore" | "recipes";
-type Tab = "people" | "quests" | "wildlife" | "plants" | "items" | "gear" | "skills" | "spells" | FoodTab;
+type Tab = "people" | "quests" | "wildlife" | "plants" | "rocks" | "items" | "gear" | "skills" | "spells" | FoodTab;
 export type AlmanacTab = Tab;
 /** The book's pages a thing is looked up from, for Back to return to: the Bag, or Cooking's Pot. */
 export type LookedFrom = "bag" | "pot";
 /** The Almanac page's own tabs, along its top. The rest are the book's sub-tabs (book.ts):
  *  Skills and Spells on the Person page, the food tabs on the Cooking page. */
 const TABS: [Tab, string][] = [
-  ["people", "People"], ["wildlife", "Wildlife"], ["plants", "Plants"], ["items", "Items"], ["gear", "Gear"],
+  ["people", "People"], ["wildlife", "Wildlife"], ["plants", "Plants"], ["rocks", "Rocks"], ["items", "Items"], ["gear", "Gear"],
 ];
 const FOOD_TABS: FoodTab[] = ["foraged", "fish", "provisions", "meat", "potions", "lore", "recipes"];
 const isFoodTab = (t: string): t is FoodTab => (FOOD_TABS as string[]).includes(t);
@@ -165,7 +169,7 @@ const GROUP_WORDS: Record<string, string> = {
   weapons: "weapons", clothes: "clothes", any: "anything", arms: "arms", armour: "armour", provisions: "provisions", goods: "goods",
 };
 const TOOL_FOR: Partial<Record<SkillId, string>> = {
-  fishing: "a fishing rod", woodcutting: "an axe", butchery: "a skinning knife or a dagger", skinning: "a skinning knife or a dagger",
+  fishing: "a fishing rod", woodcutting: "an axe", mining: "a pickaxe", smithing: "a smith's hammer", bowyery: "a drawknife", butchery: "a skinning knife or a dagger", skinning: "a skinning knife or a dagger",
 };
 
 const coins = (copper: number) => `<span class="cn">${coinText(copper)}</span>`;
@@ -342,7 +346,8 @@ export class Almanac {
 
   /** Turns the book to an item's entry, from the Bag or the Pot; Back returns there. */
   lookUp(item: string, from: LookedFrom): void {
-    // Anything in hand has an entry, however it was come by.
+    // Anything in hand has an entry, however it was come by (what the player made, by its kind).
+    item = kindId(item);
     if (!this.journal.items[item]) this.journal.item(item);
     this.open(itemTab(item), itemEntry(item), from);
   }
@@ -562,6 +567,18 @@ export class Almanac {
             find: `${name} ${got.map((i) => ITEMS[i].name).join(" ")} ${where.join(" ")}`.toLowerCase(),
           };
         }).sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.name.localeCompare(b.name));
+      }
+      case "rocks": {
+        return this.knownRocks().map((kind) => {
+          const where = Object.values(j.rocks[kind]?.places ?? {}).map((p) => p.mapName);
+          const got = this.rockGives(kind).map((i) => ITEMS[i].name);
+          return {
+            id: kind, group: ROCK_GROUPS[ROCKS[kind].shape], name: ROCKS[kind].name,
+            sub: got.length ? esc(got.join(", ")) : `<em class="dim">not mined yet</em>`,
+            icon: `<canvas class="mini" data-plant="rock:${kind}"></canvas>`,
+            find: `${ROCKS[kind].name} ${got.join(" ")} ${where.join(" ")}`.toLowerCase(),
+          };
+        }).sort((a, b) => ROCK_ORDER.indexOf(a.group) - ROCK_ORDER.indexOf(b.group) || a.name.localeCompare(b.name));
       }
       case "fish": {
         const out: Entry[] = [];
@@ -891,6 +908,7 @@ export class Almanac {
       case "quests": return this.questHtml(id);
       case "wildlife": return this.creatureHtml(id as SheetKey);
       case "plants": return this.plantHtml(id);
+      case "rocks": return this.rockHtml(id);
       case "fish": return id.startsWith("w:") ? this.waterHtml(id.slice(2))
         : id.startsWith("f:prime_") ? this.itemHtml(id.slice(2)) : this.fishHtml(id.slice(2));
       case "items": case "gear": return this.itemHtml(id);
@@ -1331,6 +1349,7 @@ export class Almanac {
       <p class="text">${esc(d.text)}</p>`);
     // A foraged thing: the plants it came from (or, before any, the plants it is had from).
     if (id in FORAGE_ITEMS) out.push(this.plantsHtml(id));
+    if (id in MINERAL_ITEMS) out.push(this.rocksHtml(id));
     // For the pot: what it is, and the recipes known it goes into.
     if (isIngredient(id)) {
       out.push(`<h3>For the pot</h3><p>${attrsHtml(id)}</p>`);
@@ -1369,6 +1388,43 @@ export class Almanac {
       return `<figure class="plant"${known ? ` data-go="plants:${esc(n)}" title="Its entry under Plants"` : ""}><canvas data-plant="${esc(n)}"></canvas><figcaption>${esc(n)}</figcaption></figure>`;
     }).join("");
     return `<h3>${gathered ? "Gathered from" : "Comes from"}</h3><div class="plants">${cards}</div>`;
+  }
+
+  /** The kinds of rock the player has mined a thing from: a picture and the name of each. */
+  private rocksHtml(id: string): string {
+    const from = Object.keys(ROCKS).filter((k) => this.journal.items[id]?.sources[`Mining: ${ROCKS[k].name}`]);
+    if (!from.length) return "";
+    return `<h3>Mined from</h3><div class="plants">${from.map((k) =>
+      `<figure class="plant" data-go="rocks:${k}" title="Its entry under Rocks"><canvas data-plant="rock:${k}"></canvas><figcaption>${esc(ROCKS[k].name)}</figcaption></figure>`).join("")}</div>`;
+  }
+
+  /** The kinds of rock the player knows: seen close to, or mined. */
+  private knownRocks(): string[] {
+    return Object.keys(ROCKS).filter((k) => this.journal.rocks[k] || this.rockGives(k).length);
+  }
+
+  /** What the player has mined from a kind of rock, by item id. */
+  private rockGives(kind: string): string[] {
+    const src = `Mining: ${ROCKS[kind].name}`;
+    return Object.keys(MINERAL_ITEMS).filter((i) => this.journal.items[i]?.sources[src]);
+  }
+
+  /** A kind of rock: its picture, what it has given, and where it has been seen. */
+  private rockHtml(kind: string): string {
+    const j = this.journal;
+    const rock = ROCKS[kind];
+    if (!rock) return "";
+    const e = j.rocks[kind];
+    const got = this.rockGives(kind);
+    const out = [`<div class="dhead"><canvas class="big plantpic" data-plant="rock:${kind}"></canvas><div class="title"><b>${esc(rock.name)}</b>
+      <small>${esc(ROCK_GROUPS[rock.shape])} · gives a few strikes, then is mined out until the ground slides</small>
+      <div class="dim">${e ? `First seen ${agoText(j.clock, e.first)}` : "Known from what it gave you"}</div></div></div>`];
+    if (got.length) {
+      out.push(`<h3>What you have mined from it</h3><ul>${got.map((i) =>
+        `<li class="it">${itemIcon(i)}${go("items", i, ITEMS[i].name)} <span class="dim">× ${j.items[i].sources[`Mining: ${rock.name}`]}</span></li>`).join("")}</ul>`);
+    } else out.push(`<p class="dim">${this.host.hero.knows("mining") ? "You have found nothing in it yet. Click it with a pickaxe in your hand." : "You don't know how to work it: a mason or a miner would."}</p>`);
+    if (e) out.push(this.seenHtml("Where you have seen it", Object.values(e.places), PLANT_REACH));
+    return out.join("");
   }
 
   /** The plants the player knows: seen close to, or gathered from. */
@@ -1711,12 +1767,16 @@ export class Almanac {
 
   /** A source line, with its creature or person linked. */
   private sourceHtml(s: string): string {
-    const m = /^(Loot|Butchery|Skinning|Given by|Fishing): (.*)$/.exec(s) ?? /^(Given by) (.*)$/.exec(s);
+    const m = /^(Loot|Butchery|Skinning|Given by|Fishing|Mining): (.*)$/.exec(s) ?? /^(Given by) (.*)$/.exec(s);
     if (!m) return esc(s);
     const [, how, what] = m;
     if (how === "Given by") {
       const pid = Object.keys(this.journal.people).find((id) => this.journal.people[id].name === what);
       return `Given by ${pid ? go("people", pid, what) : esc(what)}`;
+    }
+    if (how === "Mining") {
+      const kind = Object.keys(ROCKS).find((k) => ROCKS[k].name === what);
+      return `Mined from ${kind ? go("rocks", kind, what) : esc(what)}`;
     }
     if (how === "Fishing") {
       const key = Object.keys(this.journal.waters).find((k) => this.journal.waters[k].name === what);
@@ -1825,6 +1885,7 @@ const EMPTY: Record<Tab, string> = {
   people: "You haven't met anyone yet. Anyone you see is written down here.",
   wildlife: "No creatures seen yet.",
   plants: "No plants known yet. Walk close to one that can be foraged, and it is written down here.",
+  rocks: "No rocks known yet. Walk close to a boulder, and its kind is written down here.",
   items: "Nothing come across yet.",
   gear: "No arms or armour come across yet.",
   skills: "No skills yet.",
@@ -1843,23 +1904,28 @@ const PLANT_GROUPS: Record<Habitat, string> = {
   wayside: "Wayside", field: "Fields and meadows", water: "Water's edge and shore", hedge: "Shrubs", tree: "Trees", deadwood: "Dead wood", rock: "Mountain rock",
 };
 const GROUP_ORDER = Object.values(PLANT_GROUPS);
+/** The Rocks tab's groups, by what shows in the stone. */
+const ROCK_GROUPS = { plain: "Plain stone", streaked: "Streaked stone", studded: "Studded with crystals" };
+const ROCK_ORDER = Object.values(ROCK_GROUPS);
 const plantHabitat = (name: string): Habitat => HABITAT[PLANTS[name]?.parts[0]?.item] ?? "wayside";
 /** How far (m) a small map shows round where a plant was seen. */
 const PLANT_REACH = 30;
 
 /** The Gear tab's groups, in order, and the Items tab's (itemGroup). */
-const GEAR_GROUPS = ["Weapons", "Shields", "Tools", "Head", "Body", "Hands", "Legs", "Feet", "Rings", "Neck", "Other gear"];
-const ITEM_GROUPS = ["For quests", "Scrolls", "Tools and bait", "Treasure", "Animal parts", "Hides and pelts", "Trophies", "Wood and stone", "Other goods"];
+const GEAR_GROUPS = ["Of your own making", "Weapons", "Shields", "Tools", "Head", "Body", "Hands", "Legs", "Feet", "Rings", "Neck", "Other gear"];
+const ITEM_GROUPS = ["For quests", "Scrolls", "Tools and bait", "Treasure", "Ores and metals", "Gems", "Animal parts", "Hides and pelts", "Trophies", "Wood and stone", "Other goods"];
 /** The group an item is listed under in the Items or Gear tab. */
 function itemGroup(id: string): string {
   const d = ITEMS[id];
   if (isGear(id)) {
+    if (isMade(id)) return "Of your own making";
     if (d.tool) return "Tools";
     const bySlot: Record<string, string> = { main: "Weapons", off: "Shields", head: "Head", body: "Body", hands: "Hands", legs: "Legs", feet: "Feet", ring: "Rings", neck: "Neck" };
     return (d.slot && bySlot[d.slot]) || "Other gear";
   }
   if (d.keep) return "For quests";
   if (d.spell) return "Scrolls";
+  if (id in MINERAL_ITEMS) return d.icon === "ore" || d.icon === "ingot" ? "Ores and metals" : "Gems";
   if (d.tool || d.bait) return "Tools and bait";
   const sort = sortOf(d);
   if (attributesOf(id)?.kind === "parts") return "Animal parts";

@@ -3,6 +3,7 @@
 // Sells the masons' lodge on Ford Lane, where his crew slept while they rebuilt the bridge.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const brand: PersonDef = {
   name: "Brand",
@@ -31,11 +32,20 @@ export const brand: PersonDef = {
         say: [{ if: { at: "work" }, text: "The moot hall's north wall's leaning. Again. What is it?" }, "Yes?"],
         options: [
           { text: "Tell me about Aldermouth.", goto: "aldermouth" },
+          { text: "Where do you get your stone?", goto: "stone" },
           { text: "Whose is the empty house on Ford Lane?", if: { owns: ["ash_lodge", false] }, goto: "lodge" },
           { text: "About the masons' lodge...", if: { owns: ["ash_lodge", true] }, goto: "lodge_kept" },
           { text: "Farewell." },
         ],
       },
+      stone: {
+        say: "Out of the Greyfells, and I break it myself. There's more than building stone in those boulders, if you know how to hit one. Copper. Iron. I found a garnet once; it was glass. Folk walk past it all their lives.",
+        options: [{ text: "Could you teach me?", goto: "lessons" }, { text: "Something else.", goto: "hub" }],
+      },
+      ...lessons("lessons", [{ if: { knows: ["mining", true] }, text: "You've the way of it. I can straighten your swing, up to a point. Past that, you want a miner, and there's none left." }, "I can. It's a pick, a boulder and patience. I've a spare pick, and I've spare patience some days."], [
+        { skill: "mining", ask: "Teach me to mine", price: 30, tool: { tool: "pick", item: "pickaxe", with: 140, buy: "Buy a pickaxe and learn to mine" }, done: "Look at the stone before you hit it. Green streaks are copper, rust is iron, and anything that shines, go gently. Hit where it's cracked already. When it's done, leave it: the hills slide, every couple of weeks, and there's fresh stone lying where the old was." },
+        { skill: "mining", to: 6, from: 2, ask: "Show me how to do it better", price: 60, if: { opinion: 5 }, done: "Let the pick fall. You're not driving it, you're aiming it. There. Hear that? That's a rock that's going to open." },
+      ]),
       lodge: {
         say: "Mine. The masons' lodge, at the end of the lane. I built it for my crew when we did the bridge: beds above for {sleeps:ash_lodge} and the master, a desk for the drawings, and walls that'll see out your grandchildren. Bridge is done, crew's gone home. {price:ash_lodge}, and it's worth more.",
         options: [

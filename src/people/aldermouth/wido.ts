@@ -2,6 +2,7 @@
 // sets things on fire, occasionally on purpose.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const wido: PersonDef = {
   name: "Wido",
@@ -25,10 +26,15 @@ export const wido: PersonDef = {
         options: [
           { text: "You look tired.", if: { noQuest: "ghostlight" }, goto: "light" },
           { text: "I've brought ghostlight caps.", if: { quest: ["ghostlight", "bring"], has: ["ghostlight_cap", 3] }, goto: "light_done" },
+          { text: "Could you teach me to enchant things?", goto: "lessons" },
           { text: "Is there magic in the sewers?", goto: "sewers" },
           { text: "Farewell." },
         ],
       },
+      ...lessons("lessons", [{ if: { knows: ["enchanting", true] }, text: "You know as much as I do! Which is, um. Ask her. When she's in a good mood. She has them on Thursdays." }, "Me? Yes! I mean, she lets me do spoons. I'm very good at spoons."], [
+        { skill: "enchanting", ask: "Teach me to enchant things", price: 85, done: "So you need the spell in your book, and a thing you made, and you put one in the other. If the stones match, it goes in like butter. If they don't, stand back. That's what happened to the curtains.",
+          fixture: { item: "enchanting_table", ask: "I want a table of my own for it", done: "It's the old one from the cellar. She said get rid of it, and selling it to you is getting rid of it. Mind the corner. It hums if you lean on it." } },
+      ]),
       sewers: {
         say: [
           { if: { world: "old_works_read" }, text: "Aldwin wrote to me! Stones that walk because somebody told them to. Told them HOW? In what words? I've sent him a drawing. If I could make one brick do it, only one, she'd have to let me near the blue jar." },

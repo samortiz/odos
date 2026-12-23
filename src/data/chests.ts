@@ -59,6 +59,7 @@ const EARLY: LootItem[] = [
   ["rondel_dagger", 2], ["hunting_bow", 2], ["hazel_wand", 2], ["wand_of_sparks", 1], ["iron_falchion", 1],
   ["kettle_hat", 2], ["leather_helm", 3], ["foresters_tunic", 2], ["leather_bracers", 3], ["leather_leggings", 3], ["leather_buckler", 3], ["hobnailed_boots", 3],
   ["knotwork_ring", 4], ["hares_foot_charm", 4], ["pilgrims_token", 2], ["emerald", 1],
+  ["iron_ingot", 2, 4], ["copper_ingot", 2, 6], ["rough_onyx_3", 2], ["rough_jasper_3", 2],
 ];
 
 const MID: LootItem[] = [
@@ -68,6 +69,7 @@ const MID: LootItem[] = [
   ["steel_sword", 2], ["horn_bow", 2], ["icicle_dirk", 2], ["ember_knife", 2], ["staff_of_frost", 2], ["rowan_wand", 2], ["wand_of_frost", 2], ["wand_of_searing", 2],
   ["mail_coif", 2], ["spangenhelm", 2], ["miners_kettle_hat", 2], ["padded_gambeson", 2], ["brigandine", 1], ["mail_gauntlets", 2], ["mail_chausses", 2], ["mountain_boots", 2], ["iron_buckler", 2], ["painted_round_shield", 1],
   ["ring_of_warding", 2], ["ring_of_might", 2], ["ring_of_thorns", 2], ["glowstone_pendant", 2], ["steel_gorget", 2], ["amulet_of_health", 2], ["emerald", 4], ["ruby", 3],
+  ["iron_ingot", 2, 8], ["silver_ingot", 2, 3], ["rough_amethyst_8", 2], ["rough_beryl_5", 2], ["rough_sapphire_5", 1],
 ];
 
 const LATE: LootItem[] = [
@@ -77,6 +79,7 @@ const LATE: LootItem[] = [
   ["yew_longbow", 2], ["goblin_cleaver", 2], ["shadowfang", 1], ["long_blade_of_the_watch", 1], ["wyvernhorn_bow", 1], ["knights_sword", 1], ["staff_of_storms", 2], ["wand_of_lightning", 2], ["wand_of_ice", 2], ["wand_of_volleys", 2],
   ["steel_helm", 2], ["bascinet", 2], ["mail_shirt", 2], ["scale_hauberk", 1], ["blued_gauntlets", 2], ["plate_greaves", 2], ["steel_sabatons", 2], ["iron_rimmed_shield", 2],
   ["ring_of_mending", 2], ["ember_ring", 2], ["rime_ring", 2], ["salamander_ring", 2], ["stoneheart_amulet", 2], ["storm_amulet", 2], ["emerald", 3, 2], ["ruby", 3, 2], ["gold_chalice", 2],
+  ["silver_ingot", 2, 8], ["gold_ingot", 2], ["rough_emerald_8", 2], ["rough_ruby_8", 2], ["rough_diamond_5", 1],
 ];
 
 const HARDEST: LootItem[] = [
@@ -86,6 +89,7 @@ const HARDEST: LootItem[] = [
   ["emberbrand", 1], ["stormbow", 1], ["frostbrand", 1], ["dwarven_war_axe", 1], ["rune_axe", 1], ["giant_slayer", 1], ["staff_of_the_burning_sky", 1], ["wand_of_chains", 2], ["wand_of_fireballs", 2],
   ["great_helm", 2], ["helm_of_the_salamander", 1], ["breastplate", 2], ["blackened_breastplate", 1], ["stone_gauntlets", 2], ["greaves_of_the_stag", 1], ["seven_league_boots", 1], ["salamander_shield", 1], ["mirror_shield", 1],
   ["bloodstone_amulet", 2], ["wyvern_tooth_necklace", 2], ["ring_of_the_leech", 2], ["emerald", 3, 4], ["ruby", 3, 4], ["gold_chalice", 4],
+  ["gold_ingot", 2, 2], ["mithril_ingot", 1], ["rough_ruby_12", 1], ["rough_diamond_8", 2],
 ];
 
 // What keeps a run in the sewers going (`supplies` of the sewer tiers): enough to stretch one, not to live on.

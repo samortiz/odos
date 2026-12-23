@@ -181,7 +181,9 @@
     "helm": "chr_070_adventurer_woman__helm",
     "chausses": "chr_070_adventurer_woman__chausses",
     "greaves": "chr_070_adventurer_woman__greaves",
-    "cape": "chr_070_adventurer_woman__cape"
+    "cape": "chr_070_adventurer_woman__cape",
+    "pickaxe": "chr_070_adventurer_woman__pickaxe",
+    "hammer": "chr_070_adventurer_woman__hammer"
   },
   "animations": {
     "idle_s": {

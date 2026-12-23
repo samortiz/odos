@@ -139,6 +139,8 @@ and fights as a staff when spent. A wand is one-handed (`weapon: "wand"`: thrust
 drawn as one in wood and brass, Dagger skill), a poke when spent. The spell must be a bolt, the
 item a main-hand `weapon: "staff"` or `"wand"`.
 
+**Enchanted things** that cast are the player's own work: see below.
+
 **A wand of travel** (`travels: { charges, rest, recharge }`, the Wand of Wayfaring) is carried,
 not held: clicked in the bag it opens the map (`Game.travelBy`), and a place clicked there takes the
 player to it for a charge (`IslandMap.mapClick`, `Hero.spendTravel`). Its charges come back like a
@@ -167,3 +169,24 @@ the best to friends); the Staff of the Burning Sky and Wand of Fireballs only fr
 | Wand of Ice | one | Ice Lance | 3 | 20 s, 25 s |
 | Wand of Chains | one | Chain Lightning | 2 | 25 s, 40 s |
 | Wand of Fireballs | one | Fireball | 2 | 25 s, 40 s |
+
+## Enchanted things (`src/enchantment.ts`)
+
+What the player lays on made gear ([skills.md](skills.md), Enchanting) is a spell or a buff (`BUFFS`) at some strength. `givesOf` turns
+it into the fields all magic gear has, by the kind of effect and the sort of thing; the numbers are `SPELL_ON` in `src/data/enchanting.ts`.
+
+| Spell | Weapon or bow | Armour or shield | Stave | Ring or necklace |
+|---|---|---|---|---|
+| bolt | harm of its kind, with its chain, burst or ailment | resistance to its kind | shot from the stave (`charged`) | cast |
+| blast, area | a burst round whoever is struck | thorns | cast | cast |
+| buff, light | some of its charm, while held | the same, while worn | the same | the same |
+| heal | drain | HP comes back | cast | cast |
+| bind, curse | may leave its ailment | a ward against that ailment | cast | cast |
+| summon, blink, fetch, soothe, befriend, fear | nothing | nothing | cast | cast |
+
+- **Cast** (`ItemDef.casts`): put the thing on the hotbar (its right-click menu, or drag it from the bag or its slot) and use it as a spell. It works
+  only while worn, spends a charge and no ME, needs neither the book nor the school, teaches nothing, and is as strong as the thing.
+  Its charges come back as a staff's do. It shares the spell's own wait with casting it from the book.
+- A bow's magic goes on every arrow, beside the arrow's own.
+- `limits` keeps any one thing from giving too much of what adds up over many, and `SUM_CAPS` (`src/gear.ts`) caps the whole.
+

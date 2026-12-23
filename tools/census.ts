@@ -1,7 +1,7 @@
 // The census of the towns (src/data/towns.ts), run by the map compiler once every map is built: for
 // each town whose census is on, every house has an interior, every bed there has a sleeper
 // (or is let to travellers), every resident of an interior sleeps there, and the shops its
-// people keep cover what the town needs. Towns with the census off get a one-line report. The
+// people keep cover what the town needs. Every craft of the mines has teachers in three towns. Towns with the census off get a one-line report. The
 // buildings the player can buy (src/data/company.ts) are checked here too (checkBuildings): their
 // beds wait for the player and whoever they hire, so nobody need sleep in them.
 
@@ -14,9 +14,21 @@ import { type ShopKind } from "../src/market";
 import { SHOP_KINDS } from "../src/data/shops";
 import { TOWNS, TOWN_WARES } from "../src/data/towns";
 import { stopsOf } from "../src/schedule";
+import type { SkillId } from "../src/rpg";
+import type { PersonDef } from "../src/talk";
 
 /** Outbuildings nobody lives or trades in: they need no interior (barns). */
 const OUTBUILDINGS = new Set(["str_004"]);
+
+/** The crafts it must be easy to find a teacher for. */
+const CRAFTS: SkillId[] = ["mining", "smelting", "gemcutting", "smithing", "bowyery", "enchanting"];
+
+/** The trades someone teaches from nothing. */
+function taughtBy(p: PersonDef): Set<SkillId> {
+  const out = new Set<SkillId>();
+  for (const node of Object.values(p.talk?.nodes ?? {})) for (const o of node.options ?? []) if (o.do?.teach) out.add(o.do.teach);
+  return out;
+}
 
 interface MapLike {
   interior?: boolean;
@@ -51,6 +63,7 @@ function isHouse(landscape: Landscape, asset: string): boolean {
 export function census(maps: Record<string, MapLike>, landscape: Landscape): { errors: string[]; report: string[] } {
   const errors: string[] = [];
   const report: string[] = [];
+  const teachers: Record<string, { name: string; town: string }[]> = {};
   const sleepers = new Set<string>();
   const lets = new Set<string>();
   for (const p of Object.values(PEOPLE)) {
@@ -109,7 +122,16 @@ export function census(maps: Record<string, MapLike>, landscape: Landscape): { e
     const line = `${town.name}: ${houses.length} buildings (${shut.length} without interiors), ${beds} beds, ${residents.length} residents, shops ${[...kinds].sort().join(", ") || "none"}`;
     if (town.census) for (const e of problems) errors.push(`${where}: ${e}`);
     report.push(`${town.census ? "census" : "census off"} ${line}${town.census ? "" : ` (${problems.length} to do)`}`);
-    void id;
+    for (const [name, p] of Object.entries(PEOPLE)) {
+      if (!stopsOf(p).some((s) => s.sleep && here.has(s.at.split("/")[0]))) continue;
+      for (const skill of taughtBy(p)) (teachers[skill] ??= []).push({ name, town: id });
+    }
+  }
+  // The crafts of the mines are each taught from nothing by three people or more, in three towns or more.
+  for (const skill of CRAFTS) {
+    const who = teachers[skill] ?? [];
+    const towns = new Set(who.map((w) => w.town)).size;
+    if (who.length < 3 || towns < 3) errors.push(`census: ${skill} is taught from nothing by ${who.map((w) => `${w.name} (${w.town})`).join(", ") || "nobody"}: it wants three people in three towns`);
   }
   return { errors, report };
 }

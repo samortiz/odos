@@ -228,4 +228,4 @@ don't count), in one conversation or several; the count starts again at midnight
 
 - **Signposts** (`prp_156`) stand where roads part; clicking reads the place's `sign`.
 - **Trade teachers**: fishing in every town (who: [skills.md](skills.md)), Godric (woodcutting, Greystone Pines
-  clearing), Ailith (skinning and butchery, south edge of Millbrook). See [skills.md](skills.md).
+  clearing), Ailith (skinning and butchery, south edge of Millbrook), Brand, Gamel and Wace (mining), Cynric, Juliana, Hawise and Sibyl (smelting), Ysolde, Emma and Simon (gem cutting), Osric, Ralf, Baldric and Bartholomew (smithing), Hereward, Ailward and Hamon (bowyery), Ebba, Matilda, Wido and Aelfgifu (enchanting). `lessons` in `src/people/trade.ts` writes their answers; a lesson's `fixture` sells what the trade is worked at. See [skills.md](skills.md).

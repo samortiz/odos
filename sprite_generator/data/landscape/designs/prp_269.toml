@@ -1,0 +1,25 @@
+# House Furnace: a smelter's round brick shaft bound in iron, small enough for a room, a hand bellows at its side.
+generator = "house_furnace"
+collision_box = [1.2, 1.5]
+default_state = "banked"
+outline_depth_m = 0.1
+
+[materials]
+stone = "brick"
+trim = "dressed_stone"
+cave = "cave_dark"
+coal = "soot"
+fire = "fire"
+ember = "ember"
+metal = "iron"
+wood = "door_wood"
+leather = "hide_tan"
+
+[params]
+height = 1.35
+
+[states.lit]      # while something is in it: the game swaps it (FIRES in src/game.ts)
+fire = 1
+
+[states.banked]
+fire = 0

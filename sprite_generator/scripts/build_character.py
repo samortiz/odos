@@ -4,6 +4,7 @@
   .venv/bin/python scripts/build_character.py chr_001
   .venv/bin/python scripts/build_character.py --all
   .venv/bin/python scripts/build_character.py chr_001 --clips walk,swing --directions s,e
+  .venv/bin/python scripts/build_character.py chr_001 --add-layers pickaxe,hammer
 
 The sheet PNG and JSON go to output/characters/final/, and the GIFs for checking the
 build go to output/characters/review/<id>_<name>/ (the sheet's name, such as chr_014_skunk).
@@ -34,7 +35,7 @@ import time
 from pathlib import Path
 
 from character_data import PIPELINE_FILE, ROOT, errors_for, load, resolve, validate
-from export_rigged import make_pool, reduce_unit, write_outputs, write_previews
+from export_rigged import make_pool, reduce_unit, write_layer, write_outputs, write_previews
 from frame_cache import FrameCache, load_frames
 
 BLENDER = Path(os.environ.get("BLENDER", Path.home() / "bin/blender-5.2.3-linux-x64/blender"))
@@ -110,6 +111,56 @@ def choose(kind, given, known):
     if unknown:
         raise SystemExit(f"unknown {kind}: {', '.join(unknown)} (known: {', '.join(known)})")
     return [n for n in known if n in names]
+
+
+def add_layers(data, cid, pool_for, given):
+    """Render only these gear layers, in every clip and direction, and add them beside the sheets
+    already in final/ (their files, and their names in the base's JSON). The base and the other
+    layers are left as they are, though the code or data they were made from has moved on since:
+    for a new layer, when the poses have not changed."""
+    started = time.time()
+    config = resolve(data, cid)
+    stem = config["sprite"]["name"]
+    meta_path = FINAL / f"{stem}.json"
+    meta = json.loads(meta_path.read_text())
+    layers = choose("layers", given, [layer["name"] for layer in config["design"].get("layers", [])])
+    frame_counts = {c["name"]: c["frames"] for c in config["clips"]}
+    directions = config["sprite"]["directions"]
+    for clip, count in frame_counts.items():
+        shipped = meta["animations"].get(f"{clip}_{directions[0]}")
+        if not shipped or len(shipped["frames"]) != count:
+            raise SystemExit(f"{cid}: the clip {clip} is not in its sheet as it is now; build it whole")
+    fps = {clip: meta["animations"][f"{clip}_{directions[0]}"]["fps"] for clip in frame_counts}
+    cache = FrameCache(config, BLENDER)
+    wanted = [(u, c, d) for c in frame_counts for d in directions for u in layers]
+    missing = [w for w in wanted if cache.lookup(*w) is None]
+    print(f"ADD LAYERS {cid}: {', '.join(layers)} ({len(wanted) - len(missing)} of {len(wanted)} "
+          f"clip-direction units cached)", flush=True)
+    if missing:
+        plans, renders = plan_jobs(missing, frame_counts)
+        print(f"RENDER {renders} frames in {len(plans)} Blender processes", flush=True)
+        work = work_folder(CHARACTERS)
+        try:
+            config_path = work / "render_config.json"
+            config_path.write_text(json.dumps(config, indent=2))
+            passes = work / "passes"
+            render_passes(config_path, passes, plans)
+            cache.save_usage(json.loads((passes / "usage.json").read_text()))
+            tasks = [(str(passes), u, c, d, frame_counts[c], str(cache.target(u, c, d)), None)
+                     for u, c, d in missing]
+            for _ in pool_for(config).imap_unordered(reduce_unit, tasks, chunksize=2):
+                pass
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+    frames = {}
+    for unit, clip, direction in wanted:
+        images, depth, _ = load_frames(cache.lookup(unit, clip, direction))
+        frames[(unit, clip, direction)] = (images, depth)
+    common = {k: meta[k] for k in ("frame_size", "anchor", "projection", "pixels_per_world_unit")}
+    for name in layers:
+        meta.setdefault("layers", {})[name] = write_layer(config, fps, frames, name, FINAL, common)
+    meta_path.write_text(json.dumps(meta, indent=2))
+    print(f"DONE {stem}: {len(layers)} layers added ({time.time() - started:.0f}s)", flush=True)
 
 
 def build(data, cid, pool_for, out=None, preview=None, fresh=False):
@@ -226,6 +277,8 @@ def main():
     ap.add_argument("--clips", help="preview: only these clips, comma-separated")
     ap.add_argument("--directions", help="preview: only these directions, comma-separated")
     ap.add_argument("--layers", help='preview: only these gear layers, comma-separated, or "none"')
+    ap.add_argument("--add-layers", help="render only these gear layers, comma-separated, and add them "
+                    "beside the sheets already in final/, which stay as they are")
     ap.add_argument("--file", default=str(PIPELINE_FILE), help="the pipeline file to read")
     args = ap.parse_args()
     data = load(args.file)
@@ -246,10 +299,15 @@ def main():
         preview = {"clips": args.clips, "directions": args.directions, "layers": args.layers}
     if (args.out or preview) and len(ids) != 1:
         raise SystemExit("--out and the preview options work with one character")
+    if args.add_layers and (args.out or preview or args.fresh):
+        raise SystemExit("--add-layers goes with no other option")
     pools = Pools()
     try:
         for cid in ids:
-            build(data, cid, pools, args.out, preview, args.fresh)
+            if args.add_layers:
+                add_layers(data, cid, pools, args.add_layers)
+            else:
+                build(data, cid, pools, args.out, preview, args.fresh)
     finally:
         pools.close()
 

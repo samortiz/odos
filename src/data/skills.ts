@@ -39,6 +39,12 @@ export const TRADE = {
 export const PACE = {
   fishing: { per: 0.02, least: 0.35 },
   woodcutting: { per: 0.02, least: 0.35 },
+  mining: { per: 0.02, least: 0.35 },
+  smelting: { per: 0.015, least: 0.3 },
+  gemcutting: { per: 0.015, least: 0.35 },
+  smithing: { per: 0.015, least: 0.35 },
+  bowyery: { per: 0.015, least: 0.35 },
+  enchanting: { per: 0, least: 1 },
   butchery: { per: 0.025, least: 0.3 },
   skinning: { per: 0.025, least: 0.3 },
   foraging: { per: 0.02, least: 0.4 },

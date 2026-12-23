@@ -404,7 +404,7 @@ export const LAIR_ASSET = "prp_164";
 // `states` plays its own states in place of the sword's (Animator.alias), so "swing" becomes
 // "chop" with an axe and "guard" becomes "guard_staff" with a staff.
 
-export type WeaponKind = "sword" | "greatsword" | "axe" | "dagger" | "staff" | "bow" | "wand" | "fist";
+export type WeaponKind = "sword" | "greatsword" | "axe" | "pick" | "hammer" | "dagger" | "staff" | "bow" | "wand" | "fist";
 
 export interface WeaponDef {
   /** Sword state -> this weapon's state. */

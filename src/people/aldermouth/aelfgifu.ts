@@ -3,7 +3,7 @@
 // (quest "burnt_hall", the hardest in the game). Her apprentice Wido.
 
 import type { PersonDef } from "../../talk";
-import { buys } from "../trade";
+import { buys, lessons } from "../trade";
 
 export const aelfgifu: PersonDef = {
   name: "Aelfgifu",
@@ -61,12 +61,16 @@ export const aelfgifu: PersonDef = {
         say: [{ if: { world: "dragon_slain" }, text: "The dragon-slayer. The wards are quiet. I sleep." }, "What do you need?"],
         options: [
           { text: "Show me your scrolls. (Trade)", shop: true },
+          { text: "Would you teach me the deeper enchantments?", if: { knows: ["enchanting", true] }, goto: "lessons" },
           { text: "What's under the Greyspine?", if: { noQuest: "burnt_hall" }, goto: "dragon" },
           { text: "The dragon is dead.", if: { quest: ["burnt_hall", "kill"], questReady: "burnt_hall" }, goto: "dragon_done" },
           { text: "About the dragon...", if: { quest: ["burnt_hall", "kill"] }, goto: "dragon_remind" },
           { text: "Farewell." },
         ],
       },
+      ...lessons("lessons", "Hedge charms and spoons, I suppose. Come back when you can do those in your sleep, and when I know you better. I don't teach strangers to make weapons.", [
+        { skill: "enchanting", to: 15, from: 9, ask: "Teach me the deeper enchantments", price: 370, if: { opinion: 15 }, done: "A great spell does not want to live in a sword. You must know its school well enough that it trusts you, and give it a stone worth living in. Fail, and you have a sword. I have forty swords in the cellar. Go and make your forty." },
+      ]),
       dragon: {
         say: [
           { if: { level: 9 }, text: "A dragon, in the burnt hall of the Greyfell dwarves, under the Greyspine. It slept three hundred years; it is waking. Its gate is at the end of the dragon path, which runs west from the clearing at the top of the Pass, down a valley the mountains close round. There is no other way to it, and the gate is only the beginning: three levels of the deeps lie between it and the hall. Kill it before it wakes fully, and you'll have done what no one on this island has done in three centuries. Keep stone between you and its breath; water puts out fire." },

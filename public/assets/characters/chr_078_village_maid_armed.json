@@ -396,7 +396,9 @@
     "staff": "chr_078_village_maid_armed__staff",
     "greatsword": "chr_078_village_maid_armed__greatsword",
     "bow": "chr_078_village_maid_armed__bow",
-    "rod": "chr_078_village_maid_armed__rod"
+    "rod": "chr_078_village_maid_armed__rod",
+    "pickaxe": "chr_078_village_maid_armed__pickaxe",
+    "hammer": "chr_078_village_maid_armed__hammer"
   },
   "animations": {
     "idle_s": {

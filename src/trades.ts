@@ -2,15 +2,20 @@
 // gathered and when it grows back. What each try gives is worked out in work.ts, which the
 // company's people share. Game holds it as `trades`.
 
+import { type Plan, formOf } from "./made";
+import { makeSecs } from "./making";
 import { CORPSE_SECS, Character } from "./character";
 import { PIXELS_PER_METER, facingVector, worldToScreen, type Vec2 } from "./iso";
-import { treeHitAt } from "./landscape";
-import { type Prop, setState, yawOffset } from "./props";
+import { assetOf, opaqueAt, treeHitAt } from "./landscape";
+import { type Prop, dress, setState, yawOffset } from "./props";
+import { patchAt, Rocks, nightOf, rockAsset } from "./rocks";
+import { ROCKS, ROCK_SITE, ROCK_STATES } from "./data/rocks";
+import { Dust } from "./dust";
 import { Region } from "./world";
 import { type FishingSpot, HAUNT_WORD, LATE_LAND, strikeWindow, ITEMS, type SkillId, TREE_LOADS, castReach, fishLand, pickFish } from "./rpg";
 import { WOOD } from "./data/plants";
 import { type PlantDef, firstLevel, plantLoads } from "./forage";
-import { CHOP_REACH, FISH_DEPTH, FORAGE_REACH, type Haul, biteSecs, butcher, chopSecs, cutWood, dressSecs, gather, gatherSecs, landFish, regrowHours, skin } from "./work";
+import { CHOP_REACH, FISH_DEPTH, FORAGE_REACH, MINE_REACH, type Haul, biteSecs, butcher, chopSecs, cutWood, dressSecs, gather, gatherSecs, landFish, mineRock, mineSecs, regrowHours, skin } from "./work";
 import { PLANTS } from "./data/plants";
 import { hourOf } from "./daytime";
 import { type Fish, type Game, PICKED, SMOKE_UP } from "./game";
@@ -26,6 +31,8 @@ const DRESS_REACH = 1.0;
 /** A fish's shadow coming to the float: from how far (metres), how near its mouth hangs, and its
  *  opacity. Its kind's `ways` (rpg.ts) give its size, shape and how quickly it swims in. */
 const FISH_SHADOW = { far: 2.6, near: 0.2, alpha: 0.2 };
+/** How long of each frame goes to changing rocks after a slide, milliseconds. */
+const SETTLE_MS = 3;
 /** Seconds to take what a body gives by hand (a leech's bait: its def's `remains`). */
 const REMAINS_TIME = 1.2;
 const PULL_TIME = 0.8;
@@ -69,13 +76,17 @@ interface Cast {
 
 /** A trade the player is at, or walking to: fishing at a spot in the water, cutting a tree,
  *  or butchering or skinning a carcass. `t` counts up to `need` seconds. */
-type Work = ({ kind: "fish"; spot: Vec2; cast?: Cast; at?: FishingSpot } | { kind: "chop"; prop: Prop } | { kind: "dress"; body: Character; skill: "butchery" | "skinning" }
+export type Work = ({ kind: "fish"; spot: Vec2; cast?: Cast; at?: FishingSpot } | { kind: "chop"; prop: Prop } | { kind: "mine"; prop: Prop } | { kind: "dress"; body: Character; skill: "butchery" | "skinning" }
   | { kind: "remains"; body: Character }
   | { kind: "arrows"; body: Character }
   | { kind: "strip"; body: Character }
   | { kind: "loot"; body: Character }
+  | { kind: "make"; prop: Prop; plan: Plan; again: boolean }
   | { kind: "forage"; prop: Prop; plant: PlantDef; small: boolean })
   & { t: number; need: number; swing: number };
+/** What flies when the hammer comes down on hot metal, or the drawknife along a stave. */
+const CHIPS = { smithing: ["#fff2b0", "#ffc04a", "#ff8a2a"], bowyery: ["#d8b888", "#b08a58", "#e8d0a4"] };
+
 export class Trades {
   constructor(private readonly g: Game) {}
 
@@ -93,6 +104,14 @@ export class Trades {
   treeLoads = new Map<Prop, number>();
   /** Gatherings left in each shrub or tree foraged (until it is picked over). */
   plantLoads = new Map<Prop, number>();
+  /** Chips and dust in the air. */
+  readonly dust = new Dust();
+  private rockKinds: Rocks | null = null;
+  private readonly rocksIn = new WeakMap<Region, Prop[]>();
+  /** The last evening whose slides have been shown (regrow). */
+  private slideNight = NaN;
+  /** Rocks still to be changed after a slide, the last first (settle). */
+  private sliding: { region: Region; prop: Prop }[] = [];
   /** Carcasses: the trades already worked on each, and how long it has lain. */
   carcasses = new Map<Character, { done: SkillId[]; age: number }>();
   /** A region's foragable props by index (see forageCache). */
@@ -133,6 +152,10 @@ export class Trades {
       if (!skill) return null;
       return h.hasTool("knife") ? { kind: "dress", body, skill, ...fresh } : "You need a knife";
     }
+    // A rock: a pickaxe in hand works it.
+    const rock = this.level("mining") > 0 ? this.pickRock(cssX, cssY) : null;
+    const spent = !!rock && this.strikesLeft(rock) <= 0;
+    if (rock && h.weapon === "pick") return spent ? "Mined out" : { kind: "mine", prop: rock, ...fresh };
     // A tree, a shrub or a plant: an axe in hand cuts wood (the tree under the pointer, not
     // what grows at its foot); with no axe in hand, gather from it. Wood is never cut with an
     // axe left in the bag.
@@ -149,6 +172,8 @@ export class Trades {
       if (!WOOD[prop.asset.meta.name] || this.level("woodcutting") < 1) return null;
       return h.hasTool("axe") ? "Take the axe in your hand to cut wood" : "You need an axe";
     }
+    // (A spent one says nothing: a click there walks by it.)
+    if (rock && !spent) return h.hasTool("pick") ? "Take the pickaxe in your hand" : "You need a pickaxe";
     const w = this.g.mouseToWorld(cssX, cssY);
     if (h.knows("fishing") && this.g.waterDepth(w) >= FISH_DEPTH) {
       if (this.g.sewers.floor) return "Nothing fit to eat swims down here";
@@ -231,6 +256,7 @@ export class Trades {
   regrow(): void {
     const clock = this.g.ledger.settled(this.g.people.clock);
     this.g.people.fished.tidy(clock);
+    this.slides();
     for (const region of this.g.world.regions) {
       const picked = this.g.people.foraged[region.id];
       if (!picked) continue;
@@ -312,6 +338,129 @@ export class Trades {
       if (!best || prop.pos.x + prop.pos.y > best.pos.x + best.pos.y) best = prop;
     }
     return best;
+  }
+
+  // ---------------------------------------------------------------- rocks
+
+  /** The rocks of this game (its seed). */
+  get rocks(): Rocks {
+    const seed = this.g.people.rockSeed;
+    if (this.rockKinds?.seed !== seed) this.rockKinds = new Rocks(seed);
+    return this.rockKinds!;
+  }
+
+  /** Turns a boulder a map has placed into the rock that stands there now, mined out if it has been
+   *  since the last slide. (One with an id is part of the map's story, and stays as it is.) */
+  dressRock(region: Region, prop: Prop): void {
+    if (!prop.rock && (prop.asset.id !== ROCK_SITE || prop.id)) return;
+    const rock = this.rocks.at(region.id, prop.index!, prop.pos.x, prop.pos.y, this.g.people.clock);
+    const asset = assetOf(this.g.landscape, rockAsset(rock.kind, !!region.data.interior));
+    if (!asset) return;
+    const mined = this.g.people.mined[region.id];
+    if (mined?.[prop.index!] && mined[prop.index!][1] !== rock.night) delete mined[prop.index!];
+    prop.rock = rock;
+    dress(region, prop, asset, this.strikesLeft(prop) > 0 ? ROCK_STATES.fresh : ROCK_STATES.mined);
+  }
+
+  rocksOf(region: Region): Prop[] {
+    let list = this.rocksIn.get(region);
+    if (!list) this.rocksIn.set(region, (list = region.props.filter((p) => p.rock)));
+    return list;
+  }
+
+  strikesLeft(prop: Prop): number {
+    const m = this.g.people.mined[prop.region ?? this.g.region.id]?.[prop.index!];
+    return m ? m[0] : prop.rock!.strikes;
+  }
+
+  /** The rock under the pointer, the front-most. */
+  pickRock(cssX: number, cssY: number): Prop | null {
+    const { x: sx, y: sy } = this.g.cursorScreen(cssX, cssY);
+    let best: Prop | null = null;
+    for (const prop of this.g.screenProps()) {
+      if (!prop.rock) continue;
+      const at = worldToScreen(prop.pos.x, prop.pos.y);
+      if (!opaqueAt(prop.asset, prop.variant, sx - at.x, sy - at.y)) continue;
+      if (!best || prop.pos.x + prop.pos.y > best.pos.x + best.pos.y) best = prop;
+    }
+    return best;
+  }
+
+  /** The colours of a rock's broken stone, for its chips and dust. */
+  private stoneColours(prop: Prop): string[] {
+    const role = ROCKS[prop.rock!.kind].paint.scar ?? prop.asset.meta.materials?.scar ?? "";
+    const ramp = this.g.landscape.ground?.ramps[role];
+    return ramp ? ramp.slice(1).map(([r, g, b]) => `rgb(${r},${g},${b})`) : ["#b8b4a8", "#d6d2c6"];
+  }
+
+  /** The pick comes down on the rock (its swing's hit frame), or the hammer on the anvil: chips or sparks fly. */
+  struck(): void {
+    if (this.work?.kind === "mine") this.dust.chips(this.work.prop.pos, this.g.player.pos, this.stoneColours(this.work.prop));
+    if (this.work?.kind === "make") this.dust.chips(this.work.prop.pos, this.g.player.pos, CHIPS[formOf(this.work.plan.form)!.craft]);
+  }
+
+  /** One strike's worth from a rock. True while there is more in it, and room for it. */
+  private mine(prop: Prop): boolean {
+    const rock = prop.rock!;
+    const haul = mineRock(rock, this.level("mining"), this.g.rng);
+    let room = true;
+    if (haul.goods.length) {
+      const [[id]] = haul.goods;
+      const had = this.g.hero.count(id);
+      room = this.takeHaul(haul, `Mining: ${ROCKS[rock.kind].name}`);
+      // Nothing would go in the bag: the rock is left as it was.
+      if (this.g.hero.count(id) === had) return false;
+    } else this.g.floaters.push({ pos: { ...this.g.player.pos }, text: "Only stone", color: "#c9b994", t: 0, big: false });
+    this.learn("mining", haul.xp);
+    const left = this.strikesLeft(prop) - 1;
+    (this.g.people.mined[prop.region ?? this.g.region.id] ??= {})[prop.index!] = [left, rock.night];
+    if (left > 0) return room;
+    const before = prop.variant;
+    setState(this.g.regionOfProp(prop), prop, ROCK_STATES.mined);
+    this.g.terrain.refresh(prop, before);
+    this.g.note({ text: "Mined out", color: "#c9b994" });
+    return false;
+  }
+
+  /** The patch of ground the player is on slides now (development only: Shift+F2). */
+  forceSlide(): void {
+    const { pos } = this.g.player;
+    this.rocks.force(patchAt(this.g.region.id, pos.x, pos.y), this.g.people.clock);
+    this.slideNight = NaN;
+  }
+
+  /** The evening's landslides, once each: every rock in a patch that slid is to be changed (`settle`). */
+  private slides(): void {
+    const night = nightOf(this.g.people.clock);
+    if (night === this.slideNight) return;
+    this.slideNight = night;
+    this.sliding = [];
+    for (const region of this.g.world.regions) {
+      for (const prop of this.rocksOf(region)) {
+        const now = this.rocks.at(region.id, prop.index!, prop.pos.x, prop.pos.y, this.g.people.clock);
+        if (now.night !== prop.rock!.night) this.sliding.push({ region, prop });
+      }
+    }
+    // Those the player can see go first.
+    const seen = new Set(this.g.screenProps());
+    this.sliding.sort((a, b) => Number(seen.has(a.prop)) - Number(seen.has(b.prop)));
+  }
+
+  /** Changes the rocks of the patches that slid, for a moment of each frame until all are done: new
+   *  ones in the places of the old, in a cloud of dust where the player can see it. */
+  settle(): void {
+    if (!this.sliding.length) return;
+    const until = performance.now() + SETTLE_MS;
+    const seen = new Set(this.g.screenProps());
+    while (this.sliding.length && performance.now() < until) {
+      const { region, prop } = this.sliding.pop()!;
+      if (!this.g.world.regions.includes(region)) continue;
+      if (this.work?.kind === "mine" && this.work.prop === prop) this.stopWork();
+      const before = prop.variant;
+      this.dressRock(region, prop);
+      this.g.terrain.refresh(prop, before);
+      if (seen.has(prop)) this.dust.cloud(prop.pos, this.stoneColours(prop));
+    }
   }
 
   /** The trades the player could still work on a carcass, butchery first. */
@@ -397,7 +546,7 @@ export class Trades {
   workStand(job: Work): Vec2 {
     const r = this.g.player.radius;
     if (job.kind === "fish") return this.g.world.nearestClear(job.spot, r);
-    if (job.kind === "chop" || job.kind === "forage") return this.g.world.nearestClear(job.prop.pos, r);
+    if (job.kind === "chop" || job.kind === "mine" || job.kind === "forage" || job.kind === "make") return this.g.world.nearestClear(job.prop.pos, r);
     return { ...job.body.pos };
   }
 
@@ -405,6 +554,8 @@ export class Trades {
     const p = this.g.player.pos;
     const at = this.workAt(job);
     const reach = job.kind === "fish" ? castReach(this.g.hero.skill("fishing")) : job.kind === "chop" ? CHOP_REACH + (job.prop.asset.meta.collision_radius ?? 0)
+      : job.kind === "make" ? Infinity  // started from its window, which opens within reach
+      : job.kind === "mine" ? MINE_REACH + (job.prop.asset.meta.collision_radius ?? 0)
       : job.kind === "forage" ? FORAGE_REACH + (job.prop.asset.meta.collision_radius ?? 0) + 0.15 : DRESS_REACH;
     return Math.hypot(at.x - p.x, at.y - p.y) <= reach;
   }
@@ -421,8 +572,8 @@ export class Trades {
     const h = this.g.hero;
     const at = this.workAt(job);
     p.face({ x: at.x - p.pos.x, y: at.y - p.pos.y });
-    // A weapon is put away for the work, except an axe in hand for a tree.
-    if (p.armed && !(job.kind === "chop" && h.weapon === "axe")) p.toggleWeapon();
+    // A weapon is put away for the work, except an axe in hand for a tree, or a pickaxe for a rock.
+    if (p.armed && !(job.kind === "chop" && h.weapon === "axe") && job.kind !== "mine" && job.kind !== "make") p.toggleWeapon();
     if (job.kind === "fish") {
       // Say which water, and what the spot is like, when the player casts: what bites depends
       // on them. A line cast again by itself says nothing.
@@ -439,6 +590,8 @@ export class Trades {
         if (!again) this.g.note({ text: "Fished out here: nothing will bite", color: "#c9b994" });
       }
     } else if (job.kind === "chop") job.need = chopSecs(this.level("woodcutting"));
+    else if (job.kind === "mine") job.need = mineSecs(this.level("mining"));
+    else if (job.kind === "make") job.need = makeSecs(job.plan, h.skill(formOf(job.plan.form)!.craft));
     else if (job.kind === "forage") job.need = gatherSecs(job.small, this.level("foraging"));
     else if (job.kind === "remains" || job.kind === "strip") job.need = REMAINS_TIME;
     else if (job.kind === "arrows" || job.kind === "loot") job.need = PULL_TIME;
@@ -473,6 +626,20 @@ export class Trades {
         job.swing = 1.2;
       }
     }
+    if (job.kind === "mine") {
+      if (this.g.hero.weapon !== "pick" || !this.g.regionOfProp(job.prop).standing.includes(job.prop)) return this.stopWork();
+      if ((job.swing -= dt) <= 0 && !p.isAttacking) {
+        p.tryAttack({ x: job.prop.pos.x - p.pos.x, y: job.prop.pos.y - p.pos.y });
+        job.swing = 1.4;
+      }
+    }
+    if (job.kind === "make") {
+      if (!this.g.canMake(job)) return this.stopWork();
+      if ((job.swing -= dt) <= 0 && !p.isAttacking) {
+        p.tryAttack({ x: job.prop.pos.x - p.pos.x, y: job.prop.pos.y - p.pos.y });
+        job.swing = 1.2;
+      }
+    }
     if (("body" in job) && !this.g.characters.includes(job.body)) return this.stopWork();
     if (job.kind === "forage" && this.regrowing(job.prop)) return this.stopWork();
     if (job.kind === "fish") return this.updateCast(job, dt);
@@ -489,6 +656,20 @@ export class Trades {
       else {
         if (ok) this.g.note({ text: "Cut out for now", color: "#c9b994" });
         this.stopWork();
+      }
+    } else if (job.kind === "mine") {
+      // On to the next strike, keeping the swing's beat.
+      const swing = job.swing;
+      if (this.mine(job.prop)) {
+        this.startWork({ ...job });
+        this.work!.swing = swing;
+      } else this.stopWork();
+    } else if (job.kind === "make") {
+      // Made, or spoiled: on to the next, or back to the window with what came of it.
+      const swing = job.swing;
+      if (this.g.finishMaking(job)) {
+        this.startWork({ ...job });
+        this.work!.swing = swing;
       }
     } else if (job.kind === "loot") {
       // Searched: then on to the arrows in it, or its butchery or skinning, or its remains.
@@ -941,10 +1122,10 @@ export class Trades {
         ctx.globalAlpha = 1;
       }
     }
-    const doing = job.kind === "fish" ? (job.at?.haunts.length ? `Fishing · ${job.at.haunts.filter((x) => x !== "slack" || job.at!.haunts.length === 1).map((x) => HAUNT_WORD[x]).join(", ")}` : "Fishing") : job.kind === "chop" ? "Cutting wood" : job.kind === "forage" ? "Gathering"
+    const doing = job.kind === "fish" ? (job.at?.haunts.length ? `Fishing · ${job.at.haunts.filter((x) => x !== "slack" || job.at!.haunts.length === 1).map((x) => HAUNT_WORD[x]).join(", ")}` : "Fishing") : job.kind === "chop" ? "Cutting wood" : job.kind === "mine" ? "Mining" : job.kind === "make" ? formOf(job.plan.form)!.name : job.kind === "forage" ? "Gathering"
       : job.kind === "remains" ? "Taking" : job.kind === "loot" ? "Searching" : job.kind === "arrows" ? "Pulling arrows" : job.kind === "strip" ? "Taking their gear" : job.skill === "butchery" ? "Butchering" : "Skinning";
     // Whose skill it is, when one of the party lends a hand.
-    const trade = job.kind === "dress" ? job.skill : job.kind === "chop" ? "woodcutting" : job.kind === "forage" ? "foraging" : null;
+    const trade = job.kind === "dress" ? job.skill : job.kind === "chop" ? "woodcutting" : job.kind === "mine" ? "mining" : job.kind === "forage" ? "foraging" : null;
     const hand = trade && this.g.helper(trade)?.who?.def.name;
     const label = hand ? `${doing}, with ${hand}` : doing;
     const w = 52 * d;

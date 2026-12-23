@@ -26,7 +26,7 @@ import type { CharacterDef, DamageKind, SheetKey } from "./defs";
 import { BUILDINGS } from "./data/company";
 import { Fished, type FishedData } from "./fished";
 import { Company, type CompanyData } from "./company/company";
-import { ITEMS, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText, gain } from "./rpg";
+import { ITEMS, counted, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText, gain } from "./rpg";
 import { type SpellId } from "./magic";
 import { SPELLS } from "./data/spells";
 import { HINTS } from "./data/potion_recipes";
@@ -34,6 +34,7 @@ import { INNS } from "./data/hirelings";
 import { TRADE } from "./data/skills";
 import { teachRecipe, teachable, teachesKey } from "./recipes";
 import { FloorSeen, type SewerState, freshSewer } from "./sewermap";
+import type { Furnace } from "./smelt";
 import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
 // ------------------------------------------------------------------ the graph
@@ -437,6 +438,13 @@ export class People {
   /** Plants gathered (forage.ts), by map and the plant's prop index: the clock when it has
    *  grown back (a small plant) or bears again (a picked-over shrub or tree). */
   foraged: Record<string, Record<number, number>> = {};
+  /** What the rocks are drawn from (rocks.ts): each game's own. */
+  rockSeed = Math.floor(Math.random() * 2 ** 31);
+  /** Rocks mined, by map and prop index: the strikes left, and the night of the slide that left the
+   *  rock. One from before its patch's last slide counts for nothing. */
+  mined: Record<string, Record<number, [left: number, night: number]>> = {};
+  /** The player's furnaces with something in them (smelt.ts), by the fixture's id (Chests.fixtures). */
+  furnaces: Record<string, Furnace> = {};
   /** Water fished lately, by anyone: what is left in it (fished.ts). */
   fished = new Fished();
   /** Beds let to the player ("<map>/<place id>"): once paid for, theirs for good. */
@@ -491,6 +499,9 @@ export class People {
     p.journal = Journal.from(saved.journal);
     if (typeof saved.clock === "number" && Number.isFinite(saved.clock)) p.clock = saved.clock;
     p.foraged = saved.foraged ?? {};
+    p.rockSeed = saved.rockSeed ?? p.rockSeed;
+    p.mined = saved.mined ?? {};
+    p.furnaces = saved.furnaces ?? {};
     p.fished = Fished.from(saved.fished);
     // Older saves kept one bed for a night: a bed rented then is kept.
     p.lodgings = saved.lodgings ?? (saved.lodging ? [saved.lodging.bed] : []);
@@ -543,6 +554,9 @@ export class People {
       journal: this.journal.toJSON(passing) as JournalData | undefined,
       clock: this.clock as number | undefined,
       foraged: this.foraged as Record<string, Record<number, number>> | undefined,
+      rockSeed: this.rockSeed as number | undefined,
+      mined: this.mined as People["mined"] | undefined,
+      furnaces: this.furnaces as People["furnaces"] | undefined,
       fished: this.fished.toJSON() as FishedData | undefined,
       lodgings: this.lodgings as string[] | undefined,
       bed: this.bed as People["bed"],
@@ -1086,7 +1100,7 @@ export class Talk {
     if (e.take !== undefined) {
       const [id, qty] = itemQty(e.take);
       const n = takeItem(h, id, qty);
-      if (n) this.host.note({ text: `−${n > 1 ? `${n} ` : ""}${ITEMS[id]?.name ?? id}`, color: "#c9b994" });
+      if (n) this.host.note({ text: `−${counted(id, n)}`, color: "#c9b994" });
     }
     if (e.give !== undefined) this.give(...itemQty(e.give));
     if (e.coins) this.pay(e.coins);
@@ -1173,7 +1187,7 @@ export class Talk {
     const h = this.host.hero;
     const n = takeItem(h, s.item, count(h, s.item));
     if (!n) return;
-    this.host.note({ text: `−${n > 1 ? `${n} ` : ""}${ITEMS[s.item]?.name ?? s.item}`, color: "#c9b994" });
+    this.host.note({ text: `−${counted(s.item, n)}`, color: "#c9b994" });
     this.pay(n * sellPrice(s.each, this.memory.opinion, this.trading));
     const up = h.practise("trading", tradeXp(n * (ITEMS[s.item]?.value ?? 0)));
     if (up) this.host.note(up);

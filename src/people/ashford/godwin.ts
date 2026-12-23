@@ -4,7 +4,7 @@
 
 import type { PersonDef } from "../../talk";
 import { PAYS } from "../../data/market";
-import { buys } from "../trade";
+import { BASE_METALS, buys } from "../trade";
 
 export const godwin: PersonDef = {
   name: "Godwin",
@@ -35,7 +35,7 @@ export const godwin: PersonDef = {
     ],
     buysKinds: ["armour"],
     share: PAYS.dealer,
-    buys: buys(["charcoal", "coal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal", ...BASE_METALS], PAYS.dealer),
   },
   gifts: {
     love: ["chitin_plate", "troll_hide"],

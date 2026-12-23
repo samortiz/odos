@@ -32,6 +32,10 @@ import type { Effect } from "../src/talk";
 import { QUESTS } from "../src/data/quests";
 import { type WorldIndex, checkDays, checkInns, keepsDays } from "../src/schedule";
 import { census, checkBuildings } from "./census";
+import { checkRocks } from "./rocks";
+import { checkSmelting } from "../src/smelt";
+import { checkForms } from "../src/making";
+import { FIXTURE_ITEMS } from "../src/data/fixtures";
 import { checkQuestDeaths, checkQuestPlaces } from "../src/questmarks";
 import { type Vec2, worldToScreen } from "../src/iso";
 import { assetOf, baseVariants, type Paint, paintedId, loadLandscape, type Landscape } from "../src/landscape";
@@ -2103,6 +2107,9 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   for (const e of checkPeople()) errors.push(`people: ${e}`);
   // Foraging: every plant a real prop, every part a real item (src/forage.ts).
   for (const e of checkPlants(new Set(Object.values(landscape.assets).map((a) => a.meta.name)), new Set(Object.keys(ITEMS)))) errors.push(`forage: ${e}`);
+  errors.push(...checkRocks(landscape, Object.keys(input.maps)));
+  errors.push(...checkSmelting(), ...checkForms());
+  for (const [id, d] of Object.entries(FIXTURE_ITEMS)) if (!landscape.assets[d.fixture!.asset]) errors.push(`fixtures: ${id} stands as ${d.fixture!.asset}, which is not built`);
   for (const e of checkRecipes()) errors.push(e);
   for (const e of checkAttributes()) errors.push(e);
   for (const [id, src] of Object.entries(input.maps)) {

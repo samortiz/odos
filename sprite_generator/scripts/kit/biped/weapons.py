@@ -321,6 +321,54 @@ def part_worn_axe(kit, spec):
     mark(kit, start, True)
 
 
+@part("worn_pickaxe", materials=["head", "wrap"])
+def part_worn_pickaxe(kit, spec):
+    """A miner's pickaxe: carried like the axe, a long head of two curved points."""
+    b = kit.b
+    held, sheath = carried(kit)
+    wood, steel = spec.get("material", "wood"), spec.get("head", "iron")
+
+    def pick(parent, base):
+        b.cyl(parent, (0, 0, base + 0.24), (0.022, 0.022, 0.68), wood)
+        if spec.get("wrap"):
+            b.cyl(parent, (0, 0, base), (0.027, 0.027, 0.12), spec["wrap"])
+        top = base + 0.52
+        b.box(parent, (0, 0, top), (0.05, 0.08, 0.06), steel)
+        # Each arm in three lengths, drooping and thinning toward its point.
+        for side in (-1, 1):
+            for out, drop, thick, tall in ((0.07, 0.004, 0.044, 0.06), (0.135, 0.022, 0.038, 0.05), (0.2, 0.052, 0.028, 0.038)):
+                b.box(parent, (0, side * out, top - drop), (thick, 0.075, tall), steel)
+
+    start = len(b.meshes)
+    pick(sheath, -0.36)
+    mark(kit, start, False)
+    start = len(b.meshes)
+    pick(held, -0.1)
+    mark(kit, start, True)
+
+
+@part("worn_hammer", materials=["head", "wrap"])
+def part_worn_hammer(kit, spec):
+    """A smith's hammer: a short haft and a square iron head, through the belt or in the hand."""
+    b = kit.b
+    held, sheath = carried(kit)
+    wood, steel = spec.get("material", "wood"), spec.get("head", "iron")
+
+    def hammer(parent, base):
+        b.cyl(parent, (0, 0, base + 0.13), (0.02, 0.02, 0.42), wood)
+        if spec.get("wrap"):
+            b.cyl(parent, (0, 0, base), (0.025, 0.025, 0.11), spec["wrap"])
+        b.box(parent, (0, -0.02, base + 0.33), (0.075, 0.13, 0.08), steel)
+        b.box(parent, (0, 0.07, base + 0.33), (0.05, 0.06, 0.05), steel)   # the peen
+
+    start = len(b.meshes)
+    hammer(sheath, -0.2)
+    mark(kit, start, False)
+    start = len(b.meshes)
+    hammer(held, -0.04)
+    mark(kit, start, True)
+
+
 @part("worn_staff", materials=["wrap", "shoe"])
 def part_worn_staff(kit, spec):
     """A quarterstaff: slung on the back, and held near one end (`grip`, metres from the

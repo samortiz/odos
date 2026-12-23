@@ -187,7 +187,9 @@
     "helm": "chr_074_adventurer_matron__helm",
     "chausses": "chr_074_adventurer_matron__chausses",
     "greaves": "chr_074_adventurer_matron__greaves",
-    "cape": "chr_074_adventurer_matron__cape"
+    "cape": "chr_074_adventurer_matron__cape",
+    "pickaxe": "chr_074_adventurer_matron__pickaxe",
+    "hammer": "chr_074_adventurer_matron__hammer"
   },
   "animations": {
     "idle_s": {

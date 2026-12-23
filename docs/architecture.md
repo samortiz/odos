@@ -17,15 +17,21 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
     spawning, packs, ambushes, webs, horses left about, respawns, and people's days
     (`keepDays`, `steer`, `whereNow`). What is live is one `LiveState` (everyone about and the
     wild's state), set aside whole while the player is indoors (`suspend`, `resume`).
-  - `trades.ts` (`Game.trades`): the player's work: foraging, wood, butchery and skinning,
-    fishing, and regrowth. What each try gives is in `work.ts` (below).
+  - `trades.ts` (`Game.trades`): the player's work: foraging, wood, mining, butchery and skinning,
+    fishing, regrowth and landslides. What each try gives is in `work.ts` (below).
   - `islandmap.ts` (`Game.islandMap`): the map of the island, for the book and the desk's schedules, and travel from it (by a Wand of Wayfaring, or always in development).
   - `uproar.ts` (`Game.uproar`): a town up in arms against the player: cries for help, who joins, the
     band they fight in, and standing down ([people.md](people.md), When the town turns).
   - `sewerrun.ts` (`Game.sewers`): a run in the sewers, floor by floor ([below](#the-sewers)); `sewermap.ts`: the
     record kept of it, and the floor's own map; `sewers.ts`: the generator. `ask.ts`: a question with answers.
   - `explored.ts` (`Journal.explored`): the ground the player has been near, for the island map's fog.
-  - `debug.ts` (development only): the give window (F8), any item or coin into the bag; a company at work (F7). F10 goes to any level of the sewers ("12", or "12 345" for a seed).
+  - `debug.ts` (development only): the give window (F8), any item, coin or made thing into the bag; a company at work (F7); the ground the rocks go by (F2). F10 goes to any level of the sewers ("12", or "12 345" for a seed).
+- `workshop.ts`/`.css`: the window of whatever the player has set up to work at ([company.md](company.md), Things to work at): a frame
+  shared by every craft, which gives each craft's page (`CraftPage`) the goods in the bag and store. `furnacepage.ts`: the
+  furnace's page; `smelt.ts`: its rules ([skills.md](skills.md), Smelting). `gempage.ts` and `gemcut.ts`: the same for the gem-cutting table. `makepage.ts` and `making.ts`: for the anvil and the bowyer's bench; `enchantpage.ts` and `enchanting.ts`: for the enchanting table, and `enchantment.ts`: what the magic does ([magic.md](magic.md), Enchanted things);
+  `made.ts`: the items they make, by id ([player.md](player.md), Things made).
+- `rocks.ts`: which kind of rock each boulder is, and when its patch last slid, worked out from the save's seed alone
+  ([skills.md](skills.md), Mining). `dust.ts`: chips and dust.
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
 - `animator.ts`: plays each sheet's own `state_machine` (events → states, one-shots → `next`).
@@ -133,18 +139,18 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 **Tools** (`tools/`)
 - `maps.mjs`, `compile.html`, `compile.ts`: the map compiler (`npm run maps`), run in headless
   Chrome through Vite so it uses the game's own code; needs `google-chrome` (or `CHROME=...`)
-  and Python 3.11+. It runs the towns' census (`census.ts`) and writes the work data (`work.ts`).
+  and Python 3.11+. It runs the towns' census (`census.ts`), which also wants each mining craft taught in three towns, checks the rocks (`rocks.ts`) and the furnace's data (`checkSmelting`) and writes the work data (`work.ts`).
 - `world_plan.py`, `world_build.py`: the island plan and the original map scaffolding.
 - `town_layout.py`: town layouts. `creatures.py`: creatures from `maps/creatures.toml` into the maps. `plants.ts`: the pinned plants' files.
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
 - `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
   did not ([below](#releases-and-save-migrations)).
-- `potstats`, `companystats`, `peoplestats`, `productstats`, `cavestats` (`.mjs` to run, `.ts` for the report;
+- `potstats`, `companystats`, `peoplestats`, `productstats`, `cavestats`, `minestats` (`.mjs` to run, `.ts` for the report;
   `trades.ts`, who sells and buys what, is shared): reports for balancing, run through Vite on the game's own code ([Stats tools](#stats-tools)).
 
 ## Stats tools
 
-Six reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
+Seven reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
 terminal. Options go after `--`, so npm passes them on: `npm run peoplestats -- --bare`. Their output is long:
 send it to a file (`> out.txt`) or through `less`. Town ids are those of `TOWNS` (`src/data/towns.ts`):
 `millbrook`, `ashford`, `hillcrest`, `gullhaven`, `aldermouth`.
@@ -208,6 +214,11 @@ easier or poorer than the one above (unless it has a harder foe, or a bigger sin
 - `--only <text>`: only the levels whose map id, name or band contains it (`mine`, `late`); the warnings are for all.
 - `--brief`: the table and the warnings alone.
 
+**`npm run minestats`** (`tools/minestats.ts`): mining at levels 1, 10, 25 and 50 on the island's boulders as they lie: finds,
+worth, time and practice a strike; worth by country and by rock; how often each mineral turns up; strikes to an ingot;
+the commonest rocks of each country; how often a patch slides; what a furnace load takes; what cutting gems pays; and what making things pays an hour beside cutting wood. Ends with `WARNING` lines: a strike's worth far from what
+is wanted at its level, patches that slide too often or too seldom, cutting that pays too soon or too late, or a shop's goods that it would pay to buy and melt, smelt, coin or make things of. It reads the compiled maps.
+
 **`npm run sewers`** (`tools/sewers.ts`): makes levels 1 to 50 of the sewers with 20 seeds each, and a few at 60, 100 and
 200, each twice, by the game's own generator, and fails on any broken rule ([below](#the-sewers)), with the seed and level to repeat
 it. Then by level: themes and shapes drawn, size, walks to the way down and the well, foes and their strength and XP,
@@ -231,6 +242,8 @@ other `data/` files, so it loads before anything that reads it.
   colours and makers they are written with. `gear.ts`: all of it merged into `GEAR_ITEMS`.
 - `items.ts`: everyday items (arrows, bags, food and drink, quest things, trophies, tools, wood).
   `carcass.ts`: meat and hides. `fish.ts`: `FISH` (where and when each bites) and the fish items.
+  `minerals.ts`: metals and gems, and the ore, ingots and stones made from them. `rocks.ts`: the 20 kinds of rock, how each looks and what it gives.
+  `smelting.ts`: the furnace: yields, times, fuel, coin, and what metal and stones are in each thing (`MADE_OF`). `gemcutting.ts`: the chances in cutting a gem. `enchanting.ts`: what each gem suits, the buffs, the chances, and what spells do on things. `smithing.ts`, `bowyery.ts`: what can be made, and of what; `making.ts`: chances, times, quality and losses for both. `fixtures.ts`: what can be set up to work at.
   `rpg.ts` merges these, the gear, forage goods, dishes and potions into `ITEMS`, in that order.
 - `forage.ts`: the foraged goods and their `HABITAT`. `plants.ts`: `PLANTS` (what each plant
   gives) and `WOOD` (what can be cut). `plant_counts.ts`: written by `npm run maps`.
@@ -300,8 +313,8 @@ A kind's colour variants are recoloured once, in a worker, when its sheet is fir
 
 - Saves are kept in IndexedDB (`storage.ts`: database `odos`, store `saves`, JSON texts by key),
   which has no small fixed limit as `localStorage` has: `odos.hero` (the character), `odos.chests` (chest contents by map and id,
-  piles set down on each map, chests moved),
-  `odos.people` (what people remember: opinions, flags, clock, journal, the player's company, foraged plants, fished
+  piles set down on each map, chests moved, fixtures set up),
+  `odos.people` (what people remember: opinions, flags, clock, journal, the player's company, foraged plants, mined rocks, furnaces at work, fished
   water, the wild, horses), `odos.where` (the map and spot the player was last at, noted every few
   seconds and as the page closes, so Continue carries on there), prop states per map, and save slots `odos.save.<n>` (a snapshot of
   all of it plus map and position) with `odos.save.<n>.note` (what the menu lists of it, written in

@@ -19,6 +19,9 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
   sword: { states: {}, attack: DEFS.explorer.attack, twoHanded: false, kind: "cut" },
   // Heavier in the head than a sword: harder blows, a little slower (1.05 s a chop).
   axe: { states: { swing: "chop" }, attack: strike("chop", 6, 0.9, 110, 3.5), twoHanded: false, kind: "cut", pace: 0.94 },
+  // Tools first: heavy, slow, and poor in a fight. Swung as the axe is.
+  pick: { states: { swing: "chop" }, attack: strike("chop", 6, 0.9, 80, 2.5), twoHanded: false, kind: "pierce", pace: 0.8 },
+  hammer: { states: { swing: "chop" }, attack: strike("chop", 6, 0.75, 90, 3), twoHanded: false, kind: "crush", pace: 0.94 },
   // Quick little thrusts, about twice a sword's (0.62 s a stab).
   dagger: { states: { swing: "stab" }, attack: strike("stab", 4, 0.6, 50, 1), twoHanded: false, kind: "pierce", pace: 2 },
   // Both hands on a long grip: a slow, wide cut that reaches past a sword's.
@@ -52,10 +55,10 @@ export const WEAPONS: Record<WeaponKind, WeaponDef> = {
 };
 
 const LAYER: Record<WeaponKind, string | undefined> = {
-  sword: "sword", greatsword: "greatsword", axe: "axe", dagger: "dagger", staff: "staff", bow: "bow", wand: "dagger", fist: undefined,
+  sword: "sword", greatsword: "greatsword", axe: "axe", pick: "pickaxe", hammer: "hammer", dagger: "dagger", staff: "staff", bow: "bow", wand: "dagger", fist: undefined,
 };
 const ICON: Record<WeaponKind, Icon> = {
-  sword: "sword", greatsword: "greatsword", axe: "axe", dagger: "dagger", staff: "staff", bow: "bow", wand: "wand", fist: "sword",
+  sword: "sword", greatsword: "greatsword", axe: "axe", pick: "pick", hammer: "hammer", dagger: "dagger", staff: "staff", bow: "bow", wand: "wand", fist: "sword",
 };
 
 /** A weapon's worth from its attack (docs/player.md): one-handed 2.1 × attack² copper,
@@ -167,6 +170,13 @@ const AXES: ItemDef[] = [
     { crit: 0.06, edge: { hits: 2 }, mag: 1.8 }),
   weapon("axe", "Dwarven War Axe", 23, "#c9ccc8", haft(C.bright, C.bronze), "Made under the mountain to fight the stone things that woke in the deep halls. It splits stone as if it were wood.",
     { crit: 0.08, edge: { bane: { kin: "stone", mult: 2.5 } }, mag: 1.5 }),
+];
+
+/** Miners' and smiths' tools, held like an axe. */
+const TOOLS: ItemDef[] = [
+  weapon("hammer", "Smith's Hammer", 8, "#8c9396", undefined, "A cross-peened head on an ash haft. Made for the anvil, and it will crack a shell.", { value: 90, tool: "hammer" }),
+  weapon("dagger", "Drawknife", 3, "#c9ccc8", undefined, "A straight blade with a handle at each end, for shaving a stave. No good for skinning, and little for a fight.", { value: 60, icon: "drawknife", tool: "drawknife" }),
+  weapon("pick", "Pickaxe", 8, "#8c9396", undefined, "Two iron points on an ash haft. Made for rock, and slow at anything else.", { value: 120 }),
 ];
 
 const DAGGERS: ItemDef[] = [
@@ -299,4 +309,4 @@ const WANDS: ItemDef[] = [
 ];
 
 /** Every weapon, in the order the shops and the almanac list them. */
-export const WEAPON_ITEMS: ItemDef[] = [...SWORDS, ...GREATSWORDS, ...AXES, ...DAGGERS, ...STAFFS, ...BOWS, ...WANDS];
+export const WEAPON_ITEMS: ItemDef[] = [...SWORDS, ...GREATSWORDS, ...AXES, ...TOOLS, ...DAGGERS, ...STAFFS, ...BOWS, ...WANDS];

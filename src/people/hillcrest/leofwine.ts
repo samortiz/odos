@@ -26,8 +26,13 @@ export const leofwine: PersonDef = {
           { text: "What's taking them?", if: { noQuest: "downs_hobgoblins" }, goto: "hobs" },
           { text: "The hobgoblins are dead.", if: { quest: ["downs_hobgoblins", "kill"], questReady: "downs_hobgoblins" }, goto: "hobs_done" },
           { text: "About the hobgoblins...", if: { quest: ["downs_hobgoblins", "kill"] }, goto: "hobs_remind" },
+          { text: "Do you know the hills well?", goto: "hills" },
           { text: "Farewell." },
         ],
+      },
+      hills: {
+        say: "I did. They don't stay put. Some evenings a slope lets go, up in the stony ground, and by morning there's other rocks lying where the old ones were. I had a grey one I ate my dinner on for a year. Went up one day and it was striped with green. Good for a miner, I suppose. I miss the grey one.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       hobs: {
         say: "Hobgoblins. Out on the north downs, at night. They don't eat them, mostly; they kill them for sport. It's hard country, far out on the downs, and they wear mail. Kill three and maybe they'll keep to their hills.",

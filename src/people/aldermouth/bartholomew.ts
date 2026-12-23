@@ -5,7 +5,7 @@
 
 import type { PersonDef } from "../../talk";
 import { PAYS } from "../../data/market";
-import { buys } from "../trade";
+import { BASE_METALS, buys, lessons } from "../trade";
 
 export const bartholomew: PersonDef = {
   name: "Bartholomew",
@@ -31,7 +31,7 @@ export const bartholomew: PersonDef = {
       { item: "steel_gorget" }, { item: "great_helm", opinion: 20 }, { item: "gauntlets_of_precision", opinion: 25 },
       { item: "stone_gauntlets", opinion: 30 }, { item: "gilded_helm", opinion: 35 }, { item: "knights_plate", opinion: 40 },
       { item: "salamander_shield", opinion: 40 }],
-    buysKinds: ["armour"], share: PAYS.dealer, buys: buys(["charcoal", "coal"], PAYS.dealer),
+    buysKinds: ["armour"], share: PAYS.dealer, buys: buys(["charcoal", "coal", ...BASE_METALS], PAYS.dealer),
   },
   gifts: { love: ["dragon_scale", "chitin_plate"], like: ["@armour"], dislike: ["@flowers"], hint: "dragon scale, or strange plate to work." },
   talk: {
@@ -43,6 +43,7 @@ export const bartholomew: PersonDef = {
         say: "Well?",
         options: [
           { text: "Show me your armour. (Trade)", shop: true },
+          { text: "Would you teach me, Master?", if: { knows: ["smithing", true] }, goto: "lessons" },
           { text: "Anything you need?", if: { noQuest: "stone_guardian" }, goto: "golem" },
           { text: "The stone guardian is broken.", if: { quest: ["stone_guardian", "kill"], questReady: "stone_guardian" }, goto: "golem_done" },
           { text: "About the golem...", if: { quest: ["stone_guardian", "kill"] }, goto: "golem_remind" },
@@ -72,6 +73,9 @@ export const bartholomew: PersonDef = {
         ],
         options: [{ text: "I'll break it.", if: { level: 7 }, do: { quest: ["stone_guardian", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
+      ...lessons("lessons", "Osric swept my floor for a year before I let him touch a hammer. You I can't make sweep. Show me your hands. Hm. If you can already make a sword that's straight, I'll talk to you about plate.", [
+        { skill: "smithing", to: 15, from: 9, ask: "Teach me plate, Master", price: 350, if: { opinion: 10 }, done: "Plate isn't beaten, it's persuaded. A thousand light blows, from the middle outward, and it comes up round like bread. When you can wear it and tie your shoe, it's finished. That's all I know, and it took me fifty years." },
+      ]),
       golem_remind: { say: "On the Crowns, among the stony ground. Crushing blows. It doesn't heal; wear it down.", options: [{ text: "Something else.", goto: "hub" }] },
       golem_done: {
         say: "Broken! Here: the black breastplate, the best I've made in forty years. And three silver. And when you've a moment, tell me everything it was guarding.",

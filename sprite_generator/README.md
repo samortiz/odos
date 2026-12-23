@@ -309,6 +309,11 @@ assembles every sheet from the cache. So:
 `--fresh` ignores the cache and renders everything (the cache is filled again). The cache
 can be deleted at any time.
 
+**Only new layers.** Changing the kit's code makes every cached frame stale, so a whole build of the
+Explorer after adding a part takes hours. `--add-layers pickaxe,hammer` renders just those layers (every
+clip and direction) and adds their files beside the sheets in `final/`, whose own frames it leaves alone. Use it
+for a new layer when the clips and poses are as the sheet has them, and check one preview against the sheet first.
+
 **Previews.** For checking a change quickly, `--clips`, `--directions` and `--layers` (any of
 them) build only the review GIFs for those clips, directions and layers, into
 `output/characters/preview/<sheet name>/` (or `--out`), and leave the sheets alone:

@@ -156,6 +156,26 @@ def gif_tasks(cfg, frames, fps, gifs, clips, directions, layers, layer_clips=Non
     return tasks
 
 
+def write_layer(cfg, fps, frames, lname, sheets, common):
+    """One gear layer's sheet, depth image and JSON; gives its name. `common`: the base sheet's fields."""
+    size, stem = cfg["sprite"]["size"], cfg["sprite"]["name"]
+    layer_sheet, layer_animations, layer_depth = build_sheet(cfg, fps, frames, lname)
+    layer_stem = f"{stem}__{lname}"
+    packed, layer_animations, packed_depth = pack(layer_sheet, layer_animations, size,
+                                                  depth=layer_depth)
+    packed.save(sheets / f"{layer_stem}.png", optimize=True)
+    packed_depth.save(sheets / f"{layer_stem}_depth.png", optimize=True)
+    (sheets / f"{layer_stem}.json").write_text(json.dumps({
+        "character_id": cfg.get("character_id"), "layer_of": stem, "layer": lname,
+        "image": f"{layer_stem}.png",
+        # Closeness to the camera per pixel, laid out like the image (larger is nearer),
+        # for showing the nearest of several layers worn at once.
+        "depth_image": f"{layer_stem}_depth.png", **common, **sheet_colours(cfg["design"]),
+        "animations": layer_animations}, indent=2))
+    print(f"LAYER {layer_stem}: {packed.width}x{packed.height}", flush=True)
+    return layer_stem
+
+
 def write_outputs(cfg, frames, info, sheets, gifs, pool):
     """The base sheet and JSON, each layer's sheet, depth image and JSON, and the review GIFs."""
     sheets, gifs = Path(sheets), Path(gifs)
@@ -181,21 +201,7 @@ def write_outputs(cfg, frames, info, sheets, gifs, pool):
     # Layers: gear sheets drawn over this one in the game.
     layers = {}
     for lname in layer_names:
-        layer_sheet, layer_animations, layer_depth = build_sheet(cfg, fps, frames, lname)
-        layer_stem = f"{stem}__{lname}"
-        packed, layer_animations, packed_depth = pack(layer_sheet, layer_animations, size,
-                                                      depth=layer_depth)
-        packed.save(sheets / f"{layer_stem}.png", optimize=True)
-        packed_depth.save(sheets / f"{layer_stem}_depth.png", optimize=True)
-        (sheets / f"{layer_stem}.json").write_text(json.dumps({
-            "character_id": cfg.get("character_id"), "layer_of": stem, "layer": lname,
-            "image": f"{layer_stem}.png",
-            # Closeness to the camera per pixel, laid out like the image (larger is nearer),
-            # for showing the nearest of several layers worn at once.
-            "depth_image": f"{layer_stem}_depth.png", **common, **colours,
-            "animations": layer_animations}, indent=2))
-        layers[lname] = layer_stem
-        print(f"LAYER {layer_stem}: {packed.width}x{packed.height}", flush=True)
+        layers[lname] = write_layer(cfg, fps, frames, lname, sheets, common)
 
     sheet, animations, _ = build_sheet(cfg, fps, frames, "base")
     full = sheet.size

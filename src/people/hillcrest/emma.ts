@@ -2,6 +2,7 @@
 // husband never could.
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const emma: PersonDef = {
   name: "Emma",
@@ -22,7 +23,11 @@ export const emma: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Emma; the mayor's wife. He keeps the peace and I keep the rolls, and between us Hillcrest more or less knows who owns what.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: [{ if: { at: "visiting" }, text: "Elgiva's showing me the hives. Mind the bees." }, "Yes?"], options: [{ text: "Farewell." }] },
+      hub: { say: [{ if: { at: "visiting" }, text: "Elgiva's showing me the hives. Mind the bees." }, "Yes?"], options: [{ text: "Did you always keep the rolls?", goto: "lessons" }, { text: "Farewell." }] },
+      ...lessons("lessons", [{ if: { knows: ["gemcutting", true] }, text: "You're a cutter now, so you know. My grandfather would have liked you. He'd have said so by grumbling." }, "No. My grandfather cut stones for half the rings in Hillcrest, and I sat under his table and passed him his tools. I have his wheel still. It's a waste to let it stand. Shall I teach you?"], [
+        { skill: "gemcutting", ask: "Teach me to cut gems", price: 75, fixture: { item: "gem_table", ask: "Sell me a table to cut stones at", done: "There were two wheels. I'm keeping his. This was my mother's, and she'd want it used. Put it in a house of your own, out of the draught." }, done: "Every stone has a way it wants to break. Find it first, and work across it. Start on small, common ones, and don't weep over them. He never let me near a ruby until I was twenty." },
+        { skill: "gemcutting", to: 10, from: 5, ask: "Teach me your grandfather's way", price: 200, if: { opinion: 10 }, done: "Now the last faces. Lighter. Lighter than that. He used to breathe on the stone and count how long the mist stayed. There: that's a stone he'd have put his mark on." },
+      ]),
     },
   },
 };

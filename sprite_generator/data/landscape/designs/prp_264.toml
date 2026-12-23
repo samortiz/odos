@@ -1,0 +1,24 @@
+# Plain rock: a boulder with nothing showing in it. The game paints its kinds.
+generator = "ore_rock"
+collision_radius = 0.55   # the Boulder's, whose place it takes: a wall of rock stays closed
+default_state = "fresh"   # "mined" while worked out (the game swaps it in)
+
+[materials]
+stone = "stone"
+moss = "moss"
+scar = "fresh_stone"
+
+[params]
+size = [1.0, 1.5]
+squash = [0.6, 0.85]
+roughness = [0.2, 0.3]
+facets = 2
+relax = [0, 1]
+sink = 0.18
+moss = [0.25, 0.7]
+scars = 5
+
+[states.fresh]
+
+[states.mined]
+mined = 1

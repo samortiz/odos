@@ -586,6 +586,7 @@ metres at yaw 0; `variant` picks what is laid out on a table or pictured on a ta
 | tables | `prp_017` plank 1.6 × 0.85, `prp_176` round 1.1, `prp_177` trestle 1.8 × 0.85, `prp_178` small square 0.8, `prp_179` draped 1.65 × 0.95 |
 | desks | `prp_180` writing desk 0.65 × 1.3 (its sitter at +x), `prp_181` lectern, `prp_182` workbench 0.7 × 1.7 |
 | seats | `prp_018` bench, `prp_188` cushioned bench, `prp_025` stool, `prp_186` log stool, `prp_187` cushioned stool, `prp_183` ladder-back chair, `prp_184` armchair, `prp_185` settle 0.5 × 1.55 |
+| set up by the player, never placed by a map | `prp_267` gem-cutting table 0.72 × 1.3, `prp_268` enchanting table 1.2 round, `prp_269` house furnace 1.2 × 1.5 ([company.md](../docs/company.md), Things to work at) |
 | hearths | `prp_021` plain stone, `prp_189` brick, `prp_190` great hearth 1.2 × 2.5 (inns, halls), `prp_191` plaster hood, `prp_192` fieldstone, `prp_193` bread oven (bakers), `prp_194` tiled stove (the rich) |
 | beds | `prp_019` plain, `prp_195` cot (children, servants, the poor), `prp_196` posted (the rich), `prp_197` panelled |
 | chests | `prp_020` iron-bound, `prp_198` sea chest, `prp_199` painted coffer |
@@ -805,6 +806,11 @@ seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old c
   (give it a `sign`). Stand things against a room's far walls (toward −x or −y), away from the stub of wall beside
   a passage, which hides what is behind it.
 - **Flooded workings**: a `[[lake]]` with a `depth` of 0.4–0.45 is waded, not swum. Leave `foul` for the sewers.
+- **Boulders are mined** (`prp_003`): the game makes each one a kind of rock by the country its map belongs to (`GROUND`,
+  `src/data/rocks.ts`; docs/skills.md, Mining), so a map never says which. Add a new mountain map or cave to a `GROUND` entry, or
+  it counts as lowland. In a mine, stand them singly or in twos and threes against the far walls of rooms, where the miner can get at them and
+  nothing hides them, more on each level down (10 to 18 in the Old Mine), with a `variant` so neighbours differ. No moss is drawn on them underground.
+  Boulders added or taken away on a released map shift the prop indexes that saves use.
 - **Hiding a mouth**: `str_042` Cave Cleft is a low way in between boulders. Stand it facing `se` or
   `sw` with a mountain on its camera side: from the approach only the mountain shows, and it fades
   once the player is behind it. The mountain's middle goes this far from the cleft's middle toward both

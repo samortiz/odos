@@ -99,6 +99,9 @@ export interface Edge {
 /** The most a resistance, ward or veil can reach by adding up (a single piece may be proof). */
 const SHARE_CAP = 0.85;
 
+/** The most the rest can add up to, over everything worn, drunk and cast: more than any one thing gives, and more than found gear comes to. */
+const SUM_CAPS: Partial<Record<keyof Charm, number>> = { damage: 0.7, pace: 0.7, speed: 0.6, spellPower: 0.8, meRegen: 1.5, hpRegen: 5, drain: 0.35, block: 0.35, thorns: 25 };
+
 /** Adds charms up: numbers add, tables add by key, `wade` is any. Shares of protection that
  *  were not whole in any one piece stop at SHARE_CAP. */
 export function sumCharms(list: (Charm | undefined)[]): Charm {
@@ -124,6 +127,7 @@ export function sumCharms(list: (Charm | undefined)[]): Charm {
     if (!t) continue;
     for (const kk of Object.keys(t)) t[kk] = whole[k]?.has(kk) ? 1 : Math.min(SHARE_CAP, t[kk]);
   }
+  for (const [k, most] of Object.entries(SUM_CAPS)) if ((o[k] as number) > most) o[k] = most;
   if (out.veil) out.veil = Math.min(0.7, out.veil);
   if (out.freeze) out.freeze = Math.min(FREEZE_MAX, out.freeze);
   if (out.dodge) out.dodge = Math.min(0.5, out.dodge);

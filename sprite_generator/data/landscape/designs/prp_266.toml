@@ -1,0 +1,30 @@
+# Studded rock: a boulder with crystals standing out of it. The game paints its kinds.
+generator = "ore_rock"
+collision_radius = 0.55   # the Boulder's, whose place it takes: a wall of rock stays closed
+default_state = "fresh"   # "mined" while worked out (the game swaps it in)
+
+[materials]
+stone = "stone"
+moss = "moss"
+crystal = "gem_ruby"
+crystal_b = "gem_emerald"
+crystal_c = "gem_sapphire"
+scar = "fresh_stone"
+
+[params]
+size = [1.0, 1.5]
+squash = [0.6, 0.85]
+roughness = [0.2, 0.3]
+facets = 2
+relax = [0, 1]
+sink = 0.18
+moss = [0.0, 0.2]
+scars = 2
+crystals = [7, 9]
+points = 6
+crystal = [0.17, 0.22]
+
+[states.fresh]
+
+[states.mined]
+mined = 1

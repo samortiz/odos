@@ -50,7 +50,7 @@ left; hovering on a chip shows what it does (`Game.hudChips`). HUD, names, bars 
 ## Hotbar (`src/hotbar.ts`)
 
 Eight squares along the bottom, keys 1–8 or click. Holds what is used from the bag at a click
-(food, drink, potions, bait, a wand of travel: `hotbarItem` in `rpg.ts`) and spells
+(food, drink, potions, bait, a wand of travel, an enchanted thing that casts: `hotbarItem` in `rpg.ts`) and spells
 (`HotbarEntry`: `{ kind: "item" | "spell", id }`); anything else is refused. Fill a square by
 dragging from the bag, a chest or the book: a spell from In your book (top of the Person page's
 Spells tab), or any such item from its Almanac or Cooking entry (for each, its row, or the icon
@@ -151,6 +151,21 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   then its tier of treasure if the map gives it one (`loot`; `CHEST_LOOT`): coins, straight into the purse, and a
   few things drawn by weight (`src/treasure.ts`), seeded by map and id, so the same chest always holds the same.
   In a building of the player's the one chest opens its store instead, and the desk shows it in a window of its own ([company.md](company.md)).
+
+## Things made (`src/made.ts`)
+
+What the player forges or carves has no entry in any list. Its **id says all of it**: form, metal or string, quality, gems, and whether it can
+still be enchanted (`made:1.long_sword.iron.fine.ruby.e`; the 1 is the format's number), then any magic in it and how strong (`.x.spark~100+might~100`). `ITEMS[id]` falls back to `madeDef`, which works out the
+`ItemDef` once and keeps it. So bags, chests, stores, kits and saves hold made things like any other, and anything that goes through
+all of `ITEMS` never sees them. An id that can't be read is an unknown item.
+
+- **Changing** a form's key, a gem's, spell's or buff's id, or the format breaks the ids in released saves: that needs a migration.
+- `enchantable` is on made things alone; the tooltip says which it is. Nothing bought or found has it.
+- **Quality** (`QUALITIES`) scales attack and defence. **Worth** is a little over what went into it and the work, far less than shop gear of the
+  same stats, so forging for sale is no gold mine.
+- **By kind** (`kindId`): the almanac has one entry for each form and metal, under "Of your own making", and a shop tired of long swords is
+  tired of the next one too, whatever its gems and magic.
+- Gems do nothing of themselves: they help an enchantment take ([magic.md](magic.md), Enchanted things). But the first one colours a hilt, a staff's head or a ring.
 
 ## Looks, armour and weapons
 
@@ -254,7 +269,7 @@ whole date ("Tuesday, day 3"). The clock is `People.clock`, saved.
 Everything the player learns is recorded as it happens (`Journal`, saved with `People`) and shown
 in the almanac, so nothing has to be remembered. Each tab is a grouped, searchable list and an
 entry; ↑ and ↓ go up and down the list (as searched); names link to their entries (turning the
-book when the entry is on another page), Back returns. The tabs sit on several of the book's pages (`sectionOf`): People, Wildlife, Plants,
+book when the entry is on another page), Back returns. The tabs sit on several of the book's pages (`sectionOf`): People, Wildlife, Plants, Rocks,
 Items and Gear on the Almanac page; Quests on its own; Skills and Spells under Person; Recipes,
 Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
 
@@ -274,6 +289,8 @@ Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
   what it has given (and the hours, for a part that keeps them), a hint that there is more to it
   (with skill, or at another hour) without saying what, and where it was seen, with small maps.
   A foraged good's "Comes from" pictures lead here.
+- **Rocks**: every kind of rock once the player has come as near, grouped by how it looks: picture, what it has given and
+  where it was seen. An ore's or rough gem's "Mined from" pictures lead here.
 - **Fish**: where caught (each water fished is an entry), everything said about it, who buys
   and sells. Big fish (`prime_<fish>`) are a group of their own, once landed or seen.
 - **Meat**: raw meat, prime cuts, and meat cured or cooked that is not a dish (by `sort` or the
@@ -281,7 +298,7 @@ Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
 - **Items**: everything carried, seen in a shop or chest: stats, description, quests, where yours
   came from, who sells and buys at the last price; for ingredients, signs and mixes. Listed in
   groups (`itemGroup`): for quests, scrolls, tools and bait, treasure, hides and pelts, trophies
-  and parts, wood and stone, other goods. **Gear** likewise, by slot (weapons, shields, tools,
+  and parts, wood and stone, ores and metals, gems, other goods. **Gear** likewise, by slot (weapons, shields, tools,
   head... neck).
 - **Skills**: level, progress, next level, teacher; skills offered but not taken (who, price,
   where).
@@ -294,7 +311,8 @@ Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
 
 **Development tools** (only on the dev server, `import.meta.env.DEV`): F7 gives a company at work
 ([company.md](company.md)); F8 opens the give window
-(`src/debug.ts`: any item or gear by name or kind, in any number, and coins), the map travels
+(`src/debug.ts`: any item or gear by name or kind, in any number, coins, and "Something made": any forged, carved or enchanted thing); F2 shows the patches
+of ground the rocks go by, and Shift+F2 makes the one you stand on slide (not saved); the map travels
 without a wand; and F10 goes to any level of the sewers.
 
 **Revealing everything** (development only: F9 on the dev server, or `game.revealAlmanac()` in

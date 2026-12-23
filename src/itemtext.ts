@@ -1,6 +1,8 @@
 // How an item is described to the player: its kind, its stats, and what wearing it would
 // change. Shared by the panel's tooltips (panel.ts) and the shop window (shop.ts).
 
+import type { Inflict } from "./defs";
+import { madeIdOf } from "./made";
 import { AILMENTS, DAMAGE_KINDS } from "./data/combat";
 import { WEAPONS } from "./data/weapons";
 import { type Hero, type ItemDef, ITEMS, SKILLS, SLOT_NAMES, healText } from "./rpg";
@@ -27,7 +29,7 @@ export function itemKind(def: ItemDef): ItemKind {
 let ids: Map<ItemDef, string> | null = null;
 function idOf(def: ItemDef): string | undefined {
   ids ??= new Map(Object.entries(ITEMS).map(([id, d]) => [d, id]));
-  return ids.get(def);
+  return ids.get(def) ?? madeIdOf(def);
 }
 
 /** What an item is, under its name: its slot, or what sort of thing it is. */
@@ -63,7 +65,8 @@ export function statSummary(def: ItemDef): string {
     if (def.ammo.damage) parts.push(`+${def.ammo.damage} dmg`);
     if (def.ammo.inflicts) parts.push(AILMENTS[def.ammo.inflicts.ailment].name.toLowerCase());
   }
-  if (def.charm || def.edge) parts.push("magic");
+  // (What the player made owes what it does to its metal or its string, not to magic.)
+  if (def.enchanted || ((def.charm || def.edge) && def.enchantable === undefined)) parts.push("magic");
   if (!parts.length) parts.push(kindName(def).toLowerCase());
   return parts.join(" · ");
 }
@@ -115,6 +118,9 @@ export function statLines(def: ItemDef, hero?: Hero): string[] {
   return [...(id ? attributeLines(id) : []), ...useLines(def, hero)];
 }
 
+/** What a weapon may leave in whoever it strikes. */
+export const inflictLine = (f: Inflict) => `${Math.round(f.chance * 100)}% to leave it ${AILMENTS[f.ailment].name.toLowerCase()} for ${f.seconds}s`;
+
 /** What an item does, one `<div>` each: statLines without what is seen of an ingredient. */
 function useLines(def: ItemDef, hero?: Hero): string[] {
   const lines: string[] = [];
@@ -123,12 +129,18 @@ function useLines(def: ItemDef, hero?: Hero): string[] {
   if (def.maxHp) lines.push(`<div class="good">+${def.maxHp} max HP</div>`);
   if (def.draught) lines.push(`<div class="good">${esc(draughtText(def))}</div>`);
   else if (def.heal) lines.push(`<div class="good">Restores ${healText(def)}</div>`);
+  if (def.fixture) lines.push(`<div class="good">Set it up in a building of your own, to work at: ${SKILLS[def.fixture.craft].name}</div>`);
   if (def.bait) lines.push(`<div class="good">Use: Fishing +${def.bait.level} for ${def.bait.secs}s</div>`);
   if (def.fed) lines.push(`<div class="good">Well fed for ${Math.round(def.fed.secs / 60)} min: ${charmLines(def.fed, SKILLS).join(", ")}</div>`);
   if (def.charged) {
     const c = def.charged;
     lines.push(`<div class="good">Shoots ${SPELLS[c.spell].name}: ${c.charges} charges</div>`);
     lines.push(`<div class="dim">Regains a charge every ${c.recharge}s once left unused for ${c.rest}s${def.weapon === "staff" ? "; spent, it is a staff to fight with" : "; spent, it is only a stick"}</div>`);
+  }
+  if (def.casts) {
+    const c = def.casts;
+    lines.push(`<div class="good">Worn, casts ${SPELLS[c.spell].name} from the hotbar: ${c.charges} charge${c.charges > 1 ? "s" : ""}, no ME</div>`);
+    lines.push(`<div class="dim">Regains a charge every ${c.recharge}s once left unused for ${c.rest}s</div>`);
   }
   if (def.spell) {
     lines.push(`<div class="good">Teaches ${SPELLS[def.spell].name} (${schoolsText(def.spell)})</div>`);
@@ -142,16 +154,17 @@ function useLines(def: ItemDef, hero?: Hero): string[] {
     for (const l of useLines(m)) lines.push(l.replace(/^<div class="(\w+)">/, `<div class="$1 made">`));
   }
   if (def.weapon) {
-    const how = { sword: "Swings", greatsword: "Cuts wide and heavy, past a sword's reach", axe: "Chops overhead", dagger: "Stabs, short and quick", staff: "Sweeps from the end, at the longest reach",
+    const how = { sword: "Swings", greatsword: "Cuts wide and heavy, past a sword's reach", axe: "Chops overhead", pick: "Swung overhead, slowly", hammer: "Swung overhead", dagger: "Stabs, short and quick", staff: "Sweeps from the end, at the longest reach",
       bow: "Shoots arrows", wand: "Pointed and thrust", fist: "" }[def.weapon];
     lines.push(`<div class="dim">${WEAPONS[def.weapon].twoHanded ? "Two-handed" : "One-handed"} · ${how}</div>`);
     const shot = WEAPONS[def.weapon].shot;
     if (shot) lines.push(`<div class="good">Range ${shot.range} m</div>`);
   }
   if (def.crit) lines.push(`<div class="good">+${Math.round(def.crit * 100)}% critical hits</div>`);
-  if (def.inflicts) lines.push(`<div class="good">${Math.round(def.inflicts.chance * 100)}% to leave it ${AILMENTS[def.inflicts.ailment].name.toLowerCase()} for ${def.inflicts.seconds}s</div>`);
+  if (def.inflicts) lines.push(`<div class="good">${inflictLine(def.inflicts)}</div>`);
   for (const l of def.edge ? edgeLines(def.edge) : []) lines.push(`<div class="magic">${esc(l)}</div>`);
   for (const l of def.charm ? charmLines(def.charm, SKILLS) : []) lines.push(`<div class="magic">${esc(l)}</div>`);
+  if (def.enchantable !== undefined) lines.push(`<div class="dim">${def.enchantable ? "Can be enchanted" : "Cannot be enchanted again"}</div>`);
   if (def.ammo) {
     const a = def.ammo;
     if (a.damage) lines.push(`<div class="good">+${a.damage} damage a shot</div>`);
@@ -159,8 +172,9 @@ function useLines(def: ItemDef, hero?: Hero): string[] {
     if (a.inflicts) lines.push(`<div class="good">${Math.round(a.inflicts.chance * 100)}% to leave it ${AILMENTS[a.inflicts.ailment].name.toLowerCase()} for ${a.inflicts.seconds}s</div>`);
     lines.push(`<div class="dim">For a bow: one a shot, from your Arrows squares (under your gear)</div>`);
   }
-  const uses: Record<string, string> = { rod: "Fishing: hold it in hand and click deep water", knife: "Butchery and skinning: click a carcass", axe: "Woodcutting: hold it in hand and click a tree" };
-  const tool = def.tool ?? (def.weapon === "dagger" ? "knife" : def.weapon === "axe" ? "axe" : undefined);
+  const uses: Record<string, string> = { rod: "Fishing: hold it in hand and click deep water", knife: "Butchery and skinning: click a carcass", axe: "Woodcutting: hold it in hand and click a tree", pick: "Mining: hold it in hand and click a boulder",
+    hammer: "Smithing: hold it in hand at an anvil of your own", drawknife: "Bowyery: hold it in hand at a bowyer's bench of your own" };
+  const tool = def.tool ?? (def.weapon === "dagger" ? "knife" : def.weapon === "axe" ? "axe" : def.weapon === "pick" ? "pick" : undefined);
   if (tool) lines.push(`<div class="dim">Tool · ${uses[tool]}</div>`);
   return lines;
 }

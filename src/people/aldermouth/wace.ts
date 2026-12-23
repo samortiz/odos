@@ -3,6 +3,7 @@
 // (int_old_mine_1 to _4), shut fifty years, and was blamed for it: the quest "mine_ledger".
 
 import type { PersonDef } from "../../talk";
+import { lessons } from "../trade";
 
 export const wace: PersonDef = {
   name: "Wace",
@@ -30,9 +31,18 @@ export const wace: PersonDef = {
           { text: "How does a man come to light lamps?", if: { noQuest: "mine_ledger" }, goto: "father" },
           { text: "I have the mine's last ledger.", if: { quest: ["mine_ledger", "find"], has: ["mine_ledger", 1] }, goto: "ledger_done" },
           { text: "About your father's mine...", if: { quest: ["mine_ledger", "find"] }, goto: "ledger_remind" },
+          { text: "Did your father teach you to mine?", goto: "mining" },
           { text: "Farewell." },
         ],
       },
+      mining: {
+        say: "He taught me on the spoil heap, with half a pick, so I'd know it when I went down. I never went down. I still know it. It doesn't leave you, a thing like that.",
+        options: [{ text: "Would you teach me?", goto: "lessons" }, { text: "Something else.", goto: "hub" }],
+      },
+      ...lessons("lessons", [{ if: { knows: ["mining", true] }, text: "You've swung one, then. I can give you the rest of what he gave me. It's been no use to anybody up here." }, "I'd like that. Somebody should have it. You'll want a pick; there's a stack of the men's in my shed, and I'll not be needing them."], [
+        { skill: "mining", ask: "Teach me to mine", price: 35, tool: { tool: "pick", item: "pickaxe", with: 150, buy: "Buy a pickaxe and learn to mine" }, done: "Listen to it. Father said a rock tells you, before it tells your eyes. Dull is stone. If it rings, there's something in it, and then you go round it, not through it." },
+        { skill: "mining", to: 15, from: 8, ask: "Teach me what the captain knew", price: 200, if: { opinion: 10 }, done: "Dark stone with a blue-white thread in it: that's moonvein, and you don't find it above the second ladder. And a gem comes out whole or not at all, so you take the rock away from the gem, and never the gem from the rock. That's all of it. That's everything he had." },
+      ]),
       seen: { say: "Jocelyn under the Anchor's window. Gervase counting at midnight. And the mage on her tower steps, looking east at the Greyspine, every night, as if she's waiting for it to move.", options: [{ text: "Something else.", goto: "hub" }] },
       father: {
         say: "I was reared to lamps. Father was captain of the mine in the Greyspine, north of the Alder River, east of the bridge on the path down to the Pass. Coal and salt. I filled the men's lamps at the shaft head, and counted them back at night. I was eleven when it shut.",

@@ -326,6 +326,78 @@ asset = "prp_260"
 at = [66.75, 28.25]
 yaw = 90
 
+# Boulders fallen from the walls, to mine (the game says what kind each is: src/data/rocks.ts).
+
+[[place]]
+asset = "prp_003"
+at = [52, 65.5]
+variant = 5
+
+[[place]]
+asset = "prp_003"
+at = [50.75, 65.5]
+variant = 11
+
+[[place]]
+asset = "prp_003"
+at = [9, 24.75]
+variant = 15
+
+[[place]]
+asset = "prp_003"
+at = [63.75, 12]
+variant = 7
+
+[[place]]
+asset = "prp_003"
+at = [10.5, 67]
+variant = 12
+
+[[place]]
+asset = "prp_003"
+at = [38.75, 35]
+variant = 17
+
+[[place]]
+asset = "prp_003"
+at = [33, 68.75]
+variant = 3
+
+[[place]]
+asset = "prp_003"
+at = [33, 70.5]
+variant = 18
+
+[[place]]
+asset = "prp_003"
+at = [35, 51.25]
+variant = 7
+
+[[place]]
+asset = "prp_003"
+at = [24.75, 7]
+variant = 0
+
+[[place]]
+asset = "prp_003"
+at = [26, 7]
+variant = 6
+
+[[place]]
+asset = "prp_003"
+at = [65.25, 69]
+variant = 13
+
+[[place]]
+asset = "prp_003"
+at = [25.75, 52.5]
+variant = 8
+
+[[place]]
+asset = "prp_003"
+at = [40.5, 64]
+variant = 5
+
 # Foes: goblins, who moved in when the men moved out.
 
 

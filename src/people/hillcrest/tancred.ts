@@ -3,7 +3,7 @@
 
 import type { PersonDef } from "../../talk";
 import { PAYS } from "../../data/market";
-import { buys } from "../trade";
+import { BASE_METALS, buys } from "../trade";
 
 export const tancred: PersonDef = {
   name: "Tancred",
@@ -32,7 +32,7 @@ export const tancred: PersonDef = {
       { item: "wyvern_scale_shirt", opinion: 50 }],
     buysKinds: ["armour"],
     share: PAYS.dealer,
-    buys: buys(["charcoal", "coal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal", ...BASE_METALS], PAYS.dealer),
   },
   gifts: { love: ["chitin_plate", "blackened_breastplate"], like: ["@armour"], dislike: ["@flowers", "@drink"], hint: "fine armour, or strange plates to work. He doesn't drink." },
   talk: {

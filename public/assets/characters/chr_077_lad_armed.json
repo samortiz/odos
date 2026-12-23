@@ -336,7 +336,9 @@
     "staff": "chr_077_lad_armed__staff",
     "greatsword": "chr_077_lad_armed__greatsword",
     "bow": "chr_077_lad_armed__bow",
-    "rod": "chr_077_lad_armed__rod"
+    "rod": "chr_077_lad_armed__rod",
+    "pickaxe": "chr_077_lad_armed__pickaxe",
+    "hammer": "chr_077_lad_armed__hammer"
   },
   "animations": {
     "idle_s": {

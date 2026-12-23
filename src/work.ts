@@ -6,7 +6,9 @@
 //
 // How long each takes is here too (seconds). The chances themselves are in rpg.ts and forage.ts.
 
+import { GEMS, CARATS, CARAT_ODDS, type Gem, type Metal, type Mineral, oreId, roughId } from "./data/minerals";
 import { WOOD } from "./data/plants";
+import { MINING, RARITY, RICHNESS, ROCKS } from "./data/rocks";
 import { FORAGE_TIME, type Part, type PlantDef, SMALL_REGROW, forageDouble, forageSpoil, partXp, pickPart, plantRegrow } from "./forage";
 import { CHOP_TIME, DRESS_TIME, FISH_WAIT, type FishDef, type FishingSpot, ITEMS, bigChance, biteScale, hideChance, meatShare, primeChance, timberChance, workScale, yewChance } from "./rpg";
 
@@ -18,6 +20,7 @@ type Rng = () => number;
 export const FISH_DEPTH = 0.3;
 export const CHOP_REACH = 1.4;
 export const FORAGE_REACH = 1.1;
+export const MINE_REACH = 1.2;
 
 /** What a try gave: goods, each with how many (none: spoiled), and the practice it is worth. */
 export interface Haul {
@@ -82,6 +85,60 @@ export function cutWood(tree: string, level: number, rng: Rng): Haul {
 
 export function chopSecs(level: number): number {
   return CHOP_TIME * workScale("woodcutting", level);
+}
+
+// ---------------------------------------------------------------- rocks
+
+const COMMONEST = Math.max(...Object.values(RARITY));
+/** The odds of each mineral, by level, where the rock's own do not come up (kept, as strikes are many). */
+const oddsAt = new Map<number, [Mineral, number][]>();
+function plainOdds(level: number): [Mineral, number][] {
+  let odds = oddsAt.get(level);
+  if (!odds) {
+    const { per, from } = MINING.lean;
+    odds = (Object.entries(RARITY) as [Mineral, number][]).map(([m, w]) => [m, w * (COMMONEST / w) ** (per * (level - from))]);
+    oddsAt.set(level, odds);
+  }
+  return odds;
+}
+
+/** What a strike at a rock finds, if anything: one of the rock's own minerals, or any by RARITY. */
+function findIn(kind: string, level: number, rng: Rng): Mineral {
+  let r = rng();
+  for (const [m, share] of Object.entries(ROCKS[kind].main) as [Mineral, number][]) if ((r -= share) < 0) return m;
+  const odds = plainOdds(level);
+  let left = rng() * odds.reduce((s, [, w]) => s + w, 0);
+  for (const [m, w] of odds) if ((left -= w) < 0) return m;
+  return odds[0][0];
+}
+
+/** The chance a strike finds anything. */
+export function mineChance(kind: string, rich: number, level: number): number {
+  const f = MINING.find;
+  return Math.min(f.most, f.base + f.per * level + ROCKS[kind].rich + RICHNESS[rich].find);
+}
+
+/** One strike at a rock (rocks.ts): ore by the unit, one rough gem, or nothing. */
+export function mineRock(rock: { kind: string; rich: number }, level: number, rng: Rng): Haul {
+  const p = MINING.practice;
+  if (rng() >= mineChance(rock.kind, rock.rich, level)) return { goods: [], xp: p.none };
+  const m = findIn(rock.kind, level, rng);
+  const xp = p.find + Math.round(p.rare * Math.log2(COMMONEST / RARITY[m]));
+  // Practice and rich ground: 0 for a beginner on poor ground, 1 at level 50 there.
+  const more = level / 50 + RICHNESS[rock.rich].more;
+  if (!(m in GEMS)) {
+    const [lo, hi] = MINING.amount[m];
+    return { goods: [[oreId(m as Metal), lo + Math.floor(rng() * ((hi - lo) * more + 1))]], xp };
+  }
+  const step = 1 + (level + 50 * RICHNESS[rock.rich].more) / MINING.gems;
+  const odds = CARAT_ODDS.map((w, k) => w * step ** k);
+  let left = rng() * odds.reduce((s, w) => s + w, 0);
+  const k = Math.max(0, odds.findIndex((w) => (left -= w) < 0));
+  return { goods: [[roughId(m as Gem, CARATS[k]), 1]], xp };
+}
+
+export function mineSecs(level: number): number {
+  return MINING.secs * workScale("mining", level);
 }
 
 // ---------------------------------------------------------------- carcasses

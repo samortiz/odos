@@ -5,6 +5,9 @@
             blowing into it. Roles: stone, mortar, trim, cave, coal, fire, ember, soot,
             metal, wood, leather (optional stone_alt). It records its flue in model.meta["chimneys"],
             so the game draws its smoke.
+  house_furnace  a smelter's shaft furnace small enough for a room: a round, iron-bound brick shaft
+            narrowing upward, open at the top, its mouth and casting tray toward +x, a hand bellows at
+            its +y side. Roles: stone, trim, cave, coal, fire, ember, metal, wood, leather.
   anvil     an anvil on an iron-banded stump, its horn toward +x, a hammer lying on its
             face and tongs leaning on the stump. Roles: wood, metal, face, handle.
 """
@@ -117,6 +120,63 @@ def furnace(model, p):
     model.meta.setdefault("chimneys", []).append((sx, sy, h + 0.14))
 
     bellows(model, (-0.05, 0.62, 0.68))
+
+
+@generator("house_furnace")
+def house_furnace(model, p):
+    """Parameters: height (of the shaft), fire (1 burning; 0 out: a few dull embers)."""
+    rng = model.rng
+    h, low, high = p["height"], 0.5, 0.34
+    lit = p.get("fire", 1)
+
+    def radius(z):
+        return low + (high - low) * z / h
+
+    # A plinth of dressed stone, then courses of brick, each a hair in or out of true.
+    model.segment("trim", (0, 0, 0), (0, 0, 0.12), 0.57, 0.55, sides=12, smooth=False)
+    courses = 11
+    step = (h - 0.12) / courses
+    for k in range(courses):
+        z = 0.12 + k * step
+        r = radius(z) + rng.uniform(-0.012, 0.012)
+        model.segment("stone", (0, 0, z), (0, 0, z + step * 0.93), r, r - 0.012, sides=12, smooth=False)
+        model.segment("trim", (0, 0, z + step * 0.9), (0, 0, z + step), r - 0.03, r - 0.03, sides=12, smooth=False)
+    for z in (0.62, h - 0.2):
+        r = radius(z) + 0.02
+        model.segment("metal", (0, 0, z), (0, 0, z + 0.07), r, r, sides=12, smooth=False)
+    # The open top: a rim, and what burns below it.
+    model.segment("trim", (0, 0, h), (0, 0, h + 0.07), high + 0.05, high + 0.03, sides=12, smooth=False)
+    model.segment("cave", (0, 0, h + 0.05), (0, 0, h + 0.085), high - 0.06, high - 0.06, sides=12, smooth=False)
+    for _ in range(9):
+        a, d = rng.uniform(0, math.tau), rng.uniform(0, 0.2)
+        model.blob("coal", (d * math.cos(a), d * math.sin(a), h + 0.09), rng.uniform(0.05, 0.08), rough=0.3,
+                   subdivisions=1, smooth=False)
+    if lit:
+        for dx, dy, tall in ((0.05, -0.1, 0.24), (-0.05, 0.03, 0.36), (0.08, 0.11, 0.2)):
+            model.segment("fire", (dx, dy, h + 0.08), (dx * 0.4, dy * 0.6, h + 0.1 + tall), 0.1, 0.01, sides=6, smooth=False)
+    # The mouth low in the front, arched in stone, with the fire behind it.
+    front = radius(0.3)
+    model.box("trim", (front - 0.02, 0, 0.34), (0.16, 0.5, 0.46))
+    model.box("cave", (front + 0.055, 0, 0.32), (0.03, 0.32, 0.34))
+    for k in range(5):
+        y = -0.12 + k * 0.06
+        model.blob("coal", (front + 0.07, y, 0.19), 0.045, rough=0.3, subdivisions=1, smooth=False)
+    if lit:
+        for y, tall in ((-0.08, 0.16), (0.01, 0.25), (0.09, 0.14)):
+            model.segment("fire", (front + 0.075, y, 0.18), (front + 0.07, y * 0.6, 0.2 + tall), 0.05, 0.008, sides=5, smooth=False)
+    for y in ((-0.06, 0.05) if not lit else ()):
+        model.blob("ember", (front + 0.08, y, 0.215), 0.04, rough=0.3, subdivisions=1, smooth=False)
+    # The casting tray at its foot, with two moulds.
+    model.box("metal", (front + 0.24, 0, 0.07), (0.3, 0.5, 0.07))
+    for y in (-0.12, 0.12):
+        model.box("fire" if lit else "cave", (front + 0.24, y, 0.11), (0.2, 0.1, 0.015))
+    # A hand bellows on a block, blowing in at the side.
+    model.box("wood", (0.0, 0.66, 0.16), (0.3, 0.3, 0.32))
+    for role, r, z, t in (("wood", 0.2, 0.32, 0.035), ("leather", 0.18, 0.355, 0.07), ("leather", 0.15, 0.425, 0.03),
+                          ("leather", 0.18, 0.455, 0.05), ("wood", 0.2, 0.505, 0.035)):
+        model.segment(role, (0, 0.72, z), (0, 0.72, z + t), r, r, sides=10, smooth=False)
+    model.segment("metal", (0, 0.6, 0.4), (0, radius(0.4) - 0.02, 0.36), 0.05, 0.03, sides=7)
+    model.box("wood", (0, 0.95, 0.525), (0.05, 0.16, 0.03))
 
 
 @generator("anvil")

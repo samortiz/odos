@@ -203,6 +203,22 @@ blade = "iron"
 wrap = "leather"
 
 [[layers]]
+name = "pickaxe"
+[[layers.parts]]
+type = "worn_pickaxe"
+material = "wood"
+head = "iron"
+wrap = "leather"
+
+[[layers]]
+name = "hammer"
+[[layers.parts]]
+type = "worn_hammer"
+material = "wood"
+head = "iron"
+wrap = "leather"
+
+[[layers]]
 name = "staff"
 [[layers.parts]]
 type = "worn_staff"

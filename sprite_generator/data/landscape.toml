@@ -2825,3 +2825,54 @@ atlas = "dungeon"
 seeds = 2
 yaws = [0, 120]
 last_result = "Built assets/prp_263/; review/prp_263.png"
+
+[landscape.prp_264]
+name = "Plain Rock"
+state = "done"
+prompt = "A weathered boulder in broad facets, some moss on it. Worked out (state mined): pick scars of fresh stone, chips at its foot"
+atlas = "rocks"
+seeds = 7
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_264/; review/prp_264.png"
+
+[landscape.prp_265]
+name = "Streaked Rock"
+state = "done"
+prompt = "A boulder shot through with streaks of ore, flecks beside them. Worked out (state mined): the streaks dug back to threads, pick scars, chips at its foot"
+atlas = "rocks"
+seeds = 7
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_265/; review/prp_265.png"
+
+[landscape.prp_266]
+name = "Studded Rock"
+state = "done"
+prompt = "A boulder with clusters of pointed crystals standing out of it. Worked out (state mined): the crystals gone, sockets of fresh stone, chips at its foot"
+atlas = "rocks"
+seeds = 7
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_266/; review/prp_266.png"
+
+[landscape.prp_267]
+name = "Gem-Cutting Table"
+state = "done"
+prompt = "A gem-cutter's table: a copper lap wheel let into the top over a treadle, uncut stones on a cloth, a rack of small tools and a candle"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+
+[landscape.prp_268]
+name = "Enchanting Table"
+state = "done"
+prompt = "A round table of dark wood, gilt rings and glowing signs let into its top, a crystal in an iron claw, candles about the rim and an open book"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+
+[landscape.prp_269]
+name = "House Furnace"
+state = "done"
+prompt = "A small smelting furnace for a room: a round brick shaft bound in iron, coals and flames in its mouth and open top, a casting tray at its foot and a hand bellows at its side. Out (state banked): a few dull embers"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]

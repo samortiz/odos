@@ -382,7 +382,9 @@
     "staff": "chr_075_labourer_armed__staff",
     "greatsword": "chr_075_labourer_armed__greatsword",
     "bow": "chr_075_labourer_armed__bow",
-    "rod": "chr_075_labourer_armed__rod"
+    "rod": "chr_075_labourer_armed__rod",
+    "pickaxe": "chr_075_labourer_armed__pickaxe",
+    "hammer": "chr_075_labourer_armed__hammer"
   },
   "animations": {
     "idle_s": {

@@ -430,7 +430,9 @@
     "staff": "chr_076_farmer_armed__staff",
     "greatsword": "chr_076_farmer_armed__greatsword",
     "bow": "chr_076_farmer_armed__bow",
-    "rod": "chr_076_farmer_armed__rod"
+    "rod": "chr_076_farmer_armed__rod",
+    "pickaxe": "chr_076_farmer_armed__pickaxe",
+    "hammer": "chr_076_farmer_armed__hammer"
   },
   "animations": {
     "idle_s": {

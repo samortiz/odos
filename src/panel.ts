@@ -108,7 +108,7 @@ function squares(items: (Stack | null)[], kind: "bag" | "chest" | "ready" | "arr
     if (!st) return `<div class="sq" data-${kind}="${i}"></div>`;
     const def = ITEMS[st.id];
     // A charged staff or wand shows its charges left (the hero's).
-    const badge = st.qty > 1 ? `<span class="qty">${st.qty}</span>` : hero && (def.charged || def.travels) ? chargeBadge(hero, st.id) : "";
+    const badge = st.qty > 1 ? `<span class="qty">${st.qty}</span>` : hero && chargesOf(st.id) ? chargeBadge(hero, st.id) : "";
     // The arrows the bow looses next are marked.
     const mark = kind === "arrow" && hero?.nockable() === st.id ? `<span class="nocked" title="Your bow shoots these next">➶</span>` : "";
     return `<div class="sq full" data-${kind}="${i}" data-item="${st.id}" draggable="true">${iconSvg(def.icon, def.tint)}${badge}${mark}</div>`;
@@ -267,7 +267,7 @@ export class Panel {
     this.drawPortrait();
 
     this.section("slotsL", JSON.stringify(LEFT_SLOTS.map((s) => h.worn[s])), () => LEFT_SLOTS.map((s) => this.slotHtml(s)).join(""));
-    this.section("slotsR", JSON.stringify([RIGHT_SLOTS.map((s) => h.worn[s]), h.chargesLeft(h.worn.main ?? "")]), () => RIGHT_SLOTS.map((s) => this.slotHtml(s)).join(""));
+    this.section("slotsR", JSON.stringify([RIGHT_SLOTS.map((s) => [h.worn[s], h.chargesLeft(h.worn[s] ?? "")])]), () => RIGHT_SLOTS.map((s) => this.slotHtml(s)).join(""));
 
     this.section("ready", JSON.stringify([h.ready, h.readySpells]), () => readyHtml(h));
     this.section("arrows", JSON.stringify([h.arrows, h.quiver]), () => squares(h.arrows, "arrow", h));
@@ -343,7 +343,7 @@ export class Panel {
       const was = this.parts.bag.querySelector<HTMLElement>(".bag-grid");
       if (was && !this.turnedTo) this.bagScroll[this.bagTab] = was.scrollTop;
       this.turnedTo = false;
-      const key = JSON.stringify([this.bagTab, h.bag, h.bag.map((b) => (b && ITEMS[b.id].charged ? h.chargesLeft(b.id) : 0))]);
+      const key = JSON.stringify([this.bagTab, h.bag, h.bag.map((b) => (b && chargesOf(b.id) ? h.chargesLeft(b.id) : 0))]);
       this.section("bag", key, () => bagHtml(h, this.bagTab));
       const grid = this.parts.bag.querySelector<HTMLElement>(".bag-grid");
       const top = this.bagScroll[this.bagTab] ?? 0;
@@ -420,7 +420,7 @@ export class Panel {
     const id = this.host.hero.worn[slot];
     if (!id) return `<div class="sq slot empty" data-slot="${slot}" title="${SLOT_NAMES[slot]}">${iconSvg(SLOT_ICONS[slot], "#ffffff")}</div>`;
     const def = ITEMS[id];
-    return `<div class="sq slot full" data-slot="${slot}" data-item="${id}" draggable="true">${iconSvg(def.icon, def.tint)}${def.charged ? chargeBadge(this.host.hero, id) : ""}</div>`;
+    return `<div class="sq slot full" data-slot="${slot}" data-item="${id}" draggable="true">${iconSvg(def.icon, def.tint)}${chargesOf(id) ? chargeBadge(this.host.hero, id) : ""}</div>`;
   }
 
   private drawPortrait(): void {
@@ -619,7 +619,7 @@ export class Panel {
       else return;
       e.dataTransfer?.setData("text/plain", "item");
       // The bag's and a chest's items can be dropped on the hotbar (hotbar.ts) too.
-      if ((el.dataset.bag || el.dataset.chest) && el.dataset.item) e.dataTransfer?.setData(ITEM_DRAG, el.dataset.item);
+      if ((el.dataset.bag || el.dataset.chest || el.dataset.slot) && el.dataset.item) e.dataTransfer?.setData(ITEM_DRAG, el.dataset.item);
       this.tip.style.display = "none";
     });
     r.addEventListener("dragover", (e) => {
@@ -766,6 +766,13 @@ export class Panel {
     const tid = items ? null : this.host.trading;
     const out: Choice[] = [];
     const add = (text: string, run: () => void, apart = false) => out.push({ text, run, apart });
+    const toHotbar = () => {
+      if (!hotbarItem(id)) return;
+      const on = h.hotbar.findIndex((e) => e?.kind === "item" && e.id === id);
+      const empty = h.hotbar.findIndex((e) => !e);
+      if (on >= 0) add("Take off the hotbar", () => this.act(() => void (h.hotbar[on] = null)));
+      else if (empty >= 0) add("Put on the hotbar", () => this.act(() => void (h.hotbar[empty] = { kind: "item", id })));
+    };
     if (bag) {
       const i = +bag;
       const many = (h.bag[i]?.qty ?? 1) > 1;
@@ -783,13 +790,8 @@ export class Panel {
       if (use) add(use, () => this.useBag(i));
       const free = h.ready.indexOf(null);
       if (def.slot === "main" && free >= 0) add("Keep ready in Equip", () => this.act(() => h.toReady(i, free)));
-      if (hotbarItem(id)) {
-        const on = h.hotbar.findIndex((e) => e?.kind === "item" && e.id === id);
-        const empty = h.hotbar.findIndex((e) => !e);
-        if (on >= 0) add("Take off the hotbar", () => this.act(() => void (h.hotbar[on] = null)));
-        else if (empty >= 0) add("Put on the hotbar", () => this.act(() => void (h.hotbar[empty] = { kind: "item", id })));
-      }
-      add("Set it down…", () => this.act(() => this.host.placeItem(i)), true);
+      toHotbar();
+      add(def.fixture ? "Set it up…" : "Set it down…", () => this.act(() => this.host.placeItem(i)), true);
       add("Drop at your feet", () => this.act(() => this.host.dropItem(i)));
     } else if (chest && items) add("Take", () => this.act(() => (h.takeOut(items, +chest) ? null : { text: "Bag is full" })));
     else if (tid && kbag) {
@@ -810,7 +812,10 @@ export class Panel {
     } else if (tid && kslot) {
       if (!party.kit(tid).owns(kslot as Slot)) add("Take", () => this.fit((f) => f.take({ slot: kslot as Slot })));
     }
-    else if (slot) add("Take off", () => this.act(() => h.unequip(slot as Slot)));
+    else if (slot) {
+      add("Take off", () => this.act(() => h.unequip(slot as Slot)));
+      toHotbar();
+    }
     else if (ready) {
       add("Take up", () => this.act(() => h.hold(+ready)));
       add("Put in your bag", () => this.act(() => h.fromReady(+ready)));
@@ -859,7 +864,7 @@ export class Panel {
       : el.dataset.chest ? "Click to take · drag onto gear to wear"
       : el.dataset.ready ? "Click to take it up · the hotbar's hand and Q go round these · drag to your bag to put it back"
       : el.dataset.arrow ? `${this.host.hero.nockable() === id ? "Your bow shoots these next" : "Click to shoot these next"} · drag to your bag to put them back`
-      : worn ? "Click to take off"
+      : worn ? `Click to take off${def.casts ? " · drag to the hotbar to cast from it" : ""}`
       : open && el.dataset.bag ? "Click to put in the chest"
       : def.slot === "main" ? "Click to hold · drag onto Equip to keep it ready (Q)"
       : def.slot ? "Click to wear" : hotbarItem(id) ? "Click to use · drag to the hotbar"

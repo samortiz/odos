@@ -4,6 +4,7 @@
 import { DISHES } from "../data/dishes";
 import { ITEMS } from "../rpg";
 import { FISH } from "../data/fish";
+import { GEMS, MINERAL_ITEMS, type Metal, ingotId, oreId } from "../data/minerals";
 import type { ShopDef } from "../market";
 import type { SkillId, Tool } from "../rpg";
 import type { Cond, Line, Option, TalkNode } from "../talk";
@@ -22,6 +23,12 @@ export const DRAUGHTS: string[] = Object.keys(ITEMS).filter((id) => ITEMS[id].dr
 
 /** Every dish the pot makes, for those who buy cooked food (inns, bakers, general stores). */
 export const DISH_IDS: string[] = Object.keys(DISHES).filter((id) => !DISHES[id].good);
+
+const metal = (...of: Metal[]) => of.flatMap((m) => [oreId(m), ingotId(m)]);
+/** Copper and iron, as ore and as ingots, for the smiths. */
+export const BASE_METALS: string[] = metal("copper", "iron");
+/** Silver, gold and mithril, and every gem, rough or cut, for the bank. */
+export const PRECIOUS: string[] = [...metal("silver", "gold", "mithril"), ...Object.keys(MINERAL_ITEMS).filter((id) => Object.keys(GEMS).some((g) => id === g || id.startsWith(`${g}_`) || id.startsWith(`rough_${g}_`)))];
 
 /** Fish of the sea (mackerel, flounder, bass): cheap where the boats land them, in Gullhaven,
  *  and dear inland. */
@@ -43,6 +50,9 @@ export interface Lesson {
    *  lesson for `with` copper in all. A rod must be in hand to count as one (Hero.hasTool), so
    *  carrying one is enough here. */
   tool?: { tool: Tool; item: string; with: number; buy: string };
+  /** What the trade is worked at (data/fixtures.ts), sold at its own worth to whoever has the skill: what the player
+   *  asks, and what the teacher says as it is handed over. */
+  fixture?: { item: string; ask: string; done: string };
   /** Anything more the lesson needs (opinion, the teacher at work). */
   if?: Cond;
   /** What the teacher says once it is taught. */
@@ -57,7 +67,8 @@ export function lessons(id: string, say: Line | Line[], list: Lesson[], back = "
   const nodes: Record<string, TalkNode> = {};
   const options: Option[] = [];
   for (const l of list) {
-    const after = `${id}_${l.skill}`;
+    // A teacher may give the same skill twice, from nothing and further on: each has words of its own.
+    const after = `${id}_${l.skill}${l.to === undefined ? "" : `_${l.to}`}`;
     nodes[after] = { say: l.done, options: [{ text: "Something else.", goto: back }, { text: "Farewell." }] };
     if (l.to === undefined) {
       const t = l.tool;
@@ -69,6 +80,11 @@ export function lessons(id: string, say: Line | Line[], list: Lesson[], back = "
         });
       }
       options.push({ text: l.ask, if: { ...l.if, ...own, knows: [l.skill, false], coins: l.price }, do: { coins: -l.price, teach: l.skill, opinion: 2 }, goto: after });
+      const f = l.fixture;
+      if (f) {
+        nodes[`${after}_kit`] = { say: f.done, options: [{ text: "Something else.", goto: back }, { text: "Farewell." }] };
+        options.push({ text: f.ask, if: { knows: [l.skill, true], lacks: f.item }, buy: { item: f.item, price: ITEMS[f.item].value }, do: { opinion: 2 }, goto: `${after}_kit` });
+      }
     } else {
       options.push({
         text: l.ask,

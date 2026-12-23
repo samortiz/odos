@@ -324,6 +324,98 @@ asset = "prp_260"
 at = [70.75, 60.75]
 yaw = 90
 
+# Boulders fallen from the walls, to mine (the game says what kind each is: src/data/rocks.ts).
+
+[[place]]
+asset = "prp_003"
+at = [14, 15]
+variant = 6
+
+[[place]]
+asset = "prp_003"
+at = [68, 72]
+variant = 12
+
+[[place]]
+asset = "prp_003"
+at = [12.5, 70.75]
+variant = 9
+
+[[place]]
+asset = "prp_003"
+at = [12.5, 69.5]
+variant = 0
+
+[[place]]
+asset = "prp_003"
+at = [46.25, 39.5]
+variant = 11
+
+[[place]]
+asset = "prp_003"
+at = [42, 72.5]
+variant = 13
+
+[[place]]
+asset = "prp_003"
+at = [69.25, 39.5]
+variant = 5
+
+[[place]]
+asset = "prp_003"
+at = [29.25, 57]
+variant = 8
+
+[[place]]
+asset = "prp_003"
+at = [59.5, 55.25]
+variant = 2
+
+[[place]]
+asset = "prp_003"
+at = [11, 33]
+variant = 10
+
+[[place]]
+asset = "prp_003"
+at = [11, 31.75]
+variant = 19
+
+[[place]]
+asset = "prp_003"
+at = [11, 30]
+variant = 0
+
+[[place]]
+asset = "prp_003"
+at = [11, 28.75]
+variant = 19
+
+[[place]]
+asset = "prp_003"
+at = [41, 28.5]
+variant = 10
+
+[[place]]
+asset = "prp_003"
+at = [41, 29.75]
+variant = 2
+
+[[place]]
+asset = "prp_003"
+at = [42, 44]
+variant = 9
+
+[[place]]
+asset = "prp_003"
+at = [55, 59.5]
+variant = 15
+
+[[place]]
+asset = "prp_003"
+at = [72, 68.25]
+variant = 10
+
 # Foes: the stone men the miners woke, one to each of the dwarves' halls.
 
 

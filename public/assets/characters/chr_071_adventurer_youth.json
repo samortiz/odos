@@ -178,7 +178,9 @@
     "rod": "chr_071_adventurer_youth__rod",
     "helm": "chr_071_adventurer_youth__helm",
     "chausses": "chr_071_adventurer_youth__chausses",
-    "greaves": "chr_071_adventurer_youth__greaves"
+    "greaves": "chr_071_adventurer_youth__greaves",
+    "pickaxe": "chr_071_adventurer_youth__pickaxe",
+    "hammer": "chr_071_adventurer_youth__hammer"
   },
   "animations": {
     "idle_s": {

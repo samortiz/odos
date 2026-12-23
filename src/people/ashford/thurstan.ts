@@ -25,7 +25,7 @@ export const thurstan: PersonDef = {
     sells: [
       { item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" },
       { item: "wool_hose" }, { item: "leather_gloves" }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "riding_boots" },
-      { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "felling_axe", opinion: 10 }, { item: "firewood" },
+      { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "pickaxe" }, { item: "felling_axe", opinion: 10 }, { item: "firewood" },
       { item: "arrows" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "skinners_gloves" },

@@ -15,6 +15,7 @@
     "peoplestats": "node tools/peoplestats.mjs",
     "productstats": "node tools/productstats.mjs",
     "cavestats": "node tools/cavestats.mjs",
+    "minestats": "node tools/minestats.mjs",
     "sewers": "node tools/sewers.mjs"
   },
   "devDependencies": {

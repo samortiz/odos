@@ -30,8 +30,8 @@ GROUND_ATLAS = "ground"
 # a bed is slept in, a chest opens, stools, benches and chairs are sat on (chairs have a back).
 FURNITURE = ("table", "desk", "chair", "stool", "bench", "bed", "hearth", "chest", "shelf",
              "counter", "hanging", "candles", "wall")
-# Atlases a map may repaint piece by piece (`paint`): they tell the game their materials.
-PAINTED_ATLASES = ("interior", "furnishings")
+# Atlases a map (`paint`) or the game (the kinds of rock) may repaint piece by piece: they tell the game their materials.
+PAINTED_ATLASES = ("interior", "furnishings", "rocks")
 
 
 def kind_of(aid):

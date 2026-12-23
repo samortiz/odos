@@ -179,7 +179,9 @@
     "helm": "chr_073_adventurer_big__helm",
     "chausses": "chr_073_adventurer_big__chausses",
     "greaves": "chr_073_adventurer_big__greaves",
-    "cape": "chr_073_adventurer_big__cape"
+    "cape": "chr_073_adventurer_big__cape",
+    "pickaxe": "chr_073_adventurer_big__pickaxe",
+    "hammer": "chr_073_adventurer_big__hammer"
   },
   "animations": {
     "idle_s": {

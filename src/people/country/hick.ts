@@ -44,10 +44,15 @@ export const hick: PersonDef = {
           { text: "Show me your barrow. (Trade)", shop: true },
           { text: "Where are you going next?", goto: "round" },
           { text: "What news from the road?", goto: "news" },
+          { text: "Do you ever see miners?", goto: "miners" },
           { text: "Farewell." },
         ],
       },
       round: { say: "Millbrook, then Ashford, two days at Gullhaven, back to Ashford, a night at the Holly Bush, a day at Hillcrest, Ashford again, then Millbrook. Eight days round, and every inn keeps a bed for me.", options: [{ text: "Something else.", goto: "hub" }] },
+      miners: {
+        say: "Not since the old mine shut! But I pick up what I trip on. Some ground's poor and some's rich, and it goes by the patch: if one boulder's been good to you, try its neighbours, and if three have been mean, walk on a bit. And the Greyfells for copper and iron, the Greyspine for silver. Nobody goes up the Crowns for gold twice.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
       news: {
         say: [
           { if: { world: "pass_open" }, text: "The Pass is open, they're saying in Hillcrest! I might take the barrow to Aldermouth. They say Herlewin there sells southern pepper for its weight in silver, and I'd buy." },

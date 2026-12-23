@@ -71,39 +71,31 @@ paint = { wood = "wood_grey" }
 
 [[place]]
 asset = "prp_177"
-at = [4.3, 5.1]
+at = [3.9, 5.0]
 yaw = 0
 paint = { wood = "wood_grey" }
 
 [[place]]
 asset = "prp_186"
-at = [3.8, 5.8]
+at = [3.4, 5.7]
 
 [[place]]
 asset = "prp_186"
-at = [4.9, 5.85]
+at = [4.5, 5.75]
 
 [[place]]
 asset = "prp_186"
-at = [4.3, 4.4]
-
-[[place]]
-asset = "prp_178"
-at = [6.3, 6.3]
-yaw = 0
-paint = { wood = "wood_grey" }
+at = [3.9, 4.3]
 
 [[place]]
 asset = "prp_023"
-at = [4.2, 6.65]
+at = [0.5, 6.5]
 
-[[place]]
-asset = "prp_024"
-at = [6.4, 5.2]
+# The corner by the door (5.6-7, 4.6-7) is left clear, for something of the player's to work at.
 
 [[place]]
 asset = "prp_224"
-at = [3.4, 6.6]
+at = [1.2, 6.6]
 
 [[place]]
 asset = "prp_216"
@@ -142,18 +134,18 @@ label = "among the cots"
 
 [[spot]]
 name = "seat_1"
-at = [3.8, 5.8]
+at = [3.4, 5.7]
 face = "ne"
 label = "at the table"
 
 [[spot]]
 name = "seat_2"
-at = [4.9, 5.85]
+at = [4.5, 5.75]
 face = "ne"
 label = "at the table"
 
 [[spot]]
 name = "seat_3"
-at = [4.3, 4.4]
+at = [3.9, 4.3]
 face = "sw"
 label = "at the table"
