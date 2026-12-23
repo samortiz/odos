@@ -2582,3 +2582,246 @@ atlas = "furnishings"
 seeds = 2
 yaws = [0, 90]
 last_result = "Built assets/prp_237/; review/prp_237.png"
+
+[landscape.prp_238]
+name = "Rope Ladder Down"
+state = "done"
+prompt = "A ragged hole in a cave floor rimmed with stones, a rope ladder tied to two stakes going over the edge"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_238/; review/prp_238.png"
+
+[landscape.prp_239]
+name = "Rope Ladder Up"
+state = "done"
+prompt = "A rope ladder let down a pillar of rough rock from a dark cleft at the top, spare rope coiled at its foot"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_239/; review/prp_239.png"
+
+[landscape.prp_240]
+name = "Hatch Ladder"
+state = "done"
+prompt = "A timber ladder up through a square hatch in a boarded frame on posts"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_240/; review/prp_240.png"
+
+[landscape.prp_241]
+name = "Mine Shaft"
+state = "done"
+prompt = "A mine shaft head: a square timbered collar round the dark, a windlass on trestles over it, a kibble beside it"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_241/; review/prp_241.png"
+
+[landscape.prp_242]
+name = "Rock Stair Up"
+state = "done"
+prompt = "Rough steps cut in rock, climbing between shoulders of rock into a dark arch"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_242/; review/prp_242.png"
+
+[landscape.prp_243]
+name = "Rock Stair Down"
+state = "done"
+prompt = "Rough steps going down into a dark cleft in a cave floor, rimmed with stones"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_243/; review/prp_243.png"
+
+[landscape.prp_244]
+name = "Sewer Grate"
+state = "done"
+prompt = "An iron grate in a stone kerb, flush with the street"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_244/; review/prp_244.png"
+
+[landscape.prp_245]
+name = "Sewer Ladder"
+state = "done"
+prompt = "Iron rungs up a brick shaft to a grate with daylight above it"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_245/; review/prp_245.png"
+
+[landscape.prp_246]
+name = "Dungeon Door"
+state = "done"
+prompt = "An iron-bound plank door in a dressed stone frame, shut or swung open"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_246/; review/prp_246.png"
+
+[landscape.prp_247]
+name = "Iron Grate Door"
+state = "done"
+prompt = "A door of iron bars in a dressed stone frame, shut or swung open"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 90]
+last_result = "Built assets/prp_247/; review/prp_247.png"
+
+[landscape.str_042]
+name = "Cave Cleft"
+state = "done"
+prompt = "A low dark way into a cave between great leaning boulders, a slab across the gap, scree about it"
+atlas = "dungeon"
+seeds = 2
+yaws = [0, 270]
+last_result = "Built assets/str_042/; review/str_042.png"
+
+[landscape.prp_248]
+name = "Mossy Boulder"
+state = "done"
+prompt = "A mountain boulder a metre or so across, capped thick with deep green moss. Picked over (state picked, while foraged): the moss scraped off all but a patch"
+atlas = "rocks"
+seeds = 4
+yaws = [0, 120]
+last_result = "Built assets/prp_248/; review/prp_248.png"
+
+[landscape.prp_249]
+name = "Lichened Stones"
+state = "done"
+prompt = "Two or three grey mountain stones crusted with crottle, the dyer's lichen, warm brown"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_249/; review/prp_249.png"
+
+[landscape.prp_250]
+name = "Mountain Avens"
+state = "done"
+prompt = "Mountain avens on high scree: a low dark mat of little oak-shaped leaves with big eight-petalled white flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_250/; review/prp_250.png"
+
+[landscape.prp_251]
+name = "Purple Saxifrage"
+state = "done"
+prompt = "Purple saxifrage on bare rock: a tight mat of tiny grey-green leaves covered in starry purple flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_251/; review/prp_251.png"
+
+[landscape.prp_252]
+name = "Moss Campion"
+state = "done"
+prompt = "Moss campion on the high stones: a domed bright green cushion, dense as moss, studded with small pink flowers"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_252/; review/prp_252.png"
+
+[landscape.prp_253]
+name = "Alpine Lady's Mantle"
+state = "done"
+prompt = "Alpine lady's mantle: a small rosette of round pleated leaves edged with silver, a few yellow-green flower heads"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_253/; review/prp_253.png"
+
+[landscape.prp_254]
+name = "Snow Gentian"
+state = "done"
+prompt = "Snow gentian, found only in the Crowns: a few small leaves and starry flowers of the deepest blue"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_254/; review/prp_254.png"
+
+[landscape.prp_255]
+name = "Iceland Moss"
+state = "done"
+prompt = "Iceland moss, a lichen found only on the Greyspine: a crisp tuft of curled olive-brown fronds, pale at the edges"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_255/; review/prp_255.png"
+
+[landscape.prp_256]
+name = "Mountain Pansy"
+state = "done"
+prompt = "Mountain pansies, found only on the Greyfells: clear yellow pansy flowers on short stalks over narrow leaves"
+atlas = "plants"
+seeds = 6
+yaws = [0, 180]
+last_result = "Built assets/prp_256/; review/prp_256.png"
+
+[landscape.prp_257]
+name = "Salt Crag"
+state = "done"
+prompt = "A crag of grey rock with bands and crusts of white rock salt. Picked over (state picked, while foraged): the salt chipped away to a thin line"
+atlas = "rocks"
+seeds = 4
+yaws = [0, 120]
+last_result = "Built assets/prp_257/; review/prp_257.png"
+
+[landscape.prp_258]
+name = "Coal Seam"
+state = "done"
+prompt = "An outcrop of grey rock with a thick black seam of coal through it. Picked over (state picked, while foraged): the seam dug back to a thin line"
+atlas = "rocks"
+seeds = 4
+yaws = [0, 120]
+last_result = "Built assets/prp_258/; review/prp_258.png"
+
+[landscape.prp_259]
+name = "Brimstone Crust"
+state = "done"
+prompt = "Scorched dark rocks about a vent, crusted with yellow brimstone. Picked over (state picked, while foraged): the crust scraped away"
+atlas = "rocks"
+seeds = 4
+yaws = [0, 120]
+last_result = "Built assets/prp_259/; review/prp_259.png"
+
+[landscape.prp_260]
+name = "Pit Props"
+state = "done"
+prompt = "A set of mine timbers across a drift: two rough posts, a cap across them, short boards lagging the roof"
+atlas = "dungeon"
+seeds = 3
+yaws = [0, 90]
+last_result = "Built assets/prp_260/; review/prp_260.png"
+
+[landscape.prp_261]
+name = "Spoil Heap"
+state = "done"
+prompt = "A low heap of broken waste rock tipped from a mine, bits of coal in it, a barrow plank up its side"
+atlas = "dungeon"
+seeds = 3
+yaws = [0, 120, 240]
+last_result = "Built assets/prp_261/; review/prp_261.png"
+
+[landscape.prp_262]
+name = "Miner's Locker"
+state = "done"
+prompt = "A miner's locker: a low chest of grey pit timber, iron straps and rope handles, shut or open"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]
+last_result = "Built assets/prp_262/; review/prp_262.png"
+
+[landscape.prp_263]
+name = "Cairn"
+state = "done"
+prompt = "A cairn of flat grey stones piled waist high to mark a way through the mountains"
+atlas = "dungeon"
+seeds = 2
+yaws = [0, 120]
+last_result = "Built assets/prp_263/; review/prp_263.png"

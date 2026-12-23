@@ -362,6 +362,8 @@ export interface CompiledMap {
   interior?: boolean;
   /** An interior's floor outline (the whole square if left out). */
   floor?: Pt[];
+  /** Pillars of rock in it (outlines): dark and blocked, as outside the floor. */
+  holes?: Pt[][];
   size: number;
   /** World position of the map's (0, 0), metres. */
   origin: Pt;
@@ -390,8 +392,8 @@ export interface CompiledMap {
   props: number[];
   /** Props with an id (they can change state, or doors refer to them): their index in the
    *  prop list, the id, and a starting state. */
-  /** Props with an id: their state, and for a signpost what it says. */
-  named: { prop: number; id: string; state?: string; sign?: string }[];
+  /** Props with an id: their state, for a signpost what it says, for a chest its tier of treasure. */
+  named: { prop: number; id: string; state?: string; sign?: string; loot?: string }[];
   /** Doors that lead somewhere: building doors, cave mouths, and an interior's way out. */
   doors: Door[];
   /** Named spots ([[spot]], and every placed prop with an id): where people's days put them
@@ -450,6 +452,8 @@ export interface Banked {
   fish?: Waters;
   /** Its name, shown when the player starts fishing it ("Millbrook Lake"). */
   name?: string;
+  /** Foul or stagnant: painted as a swamp's pools are. */
+  foul?: boolean;
 }
 
 export interface River extends Banked {
@@ -765,12 +769,20 @@ export function buildFields(m: CompiledMap): Fields {
     }
   }
 
-  // An interior: everything outside its floor is blocked.
+  // An interior: everything outside its floor is blocked, and so are the pillars of rock in it.
+  // Water stops there too (a sewer's channel runs into the wall): there is none in the dark.
   if (m.interior && m.floor) {
     const scan = new PolygonScan(m.floor);
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) if (!scan.inside(i / RES, j / RES)) blocked[j * n + i] = 1;
     }
+    for (const hole of m.holes ?? []) {
+      const rock = new PolygonScan(hole);
+      eachSample(n, bounds(hole, 0), (k, x, y) => {
+        if (rock.inside(x, y)) blocked[k] = 1;
+      });
+    }
+    for (let k = 0; k < count; k++) if (blocked[k]) w.depth[k] = 0;
   }
 
   // Impassable areas (mountain ranges): blocked behind the wall at their foot (rangeDepth),

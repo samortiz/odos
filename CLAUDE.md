@@ -13,6 +13,7 @@ npm run potstats   # how often random pots make a potion or a dish, against the 
 npm run companystats   # what the player's people make for their wages, by work, rank and town; --size measures the save
 npm run peoplestats    # everyone by town: tastes, quests, shops, teaching, recipes, work; --bare for those with nothing to offer
 npm run productstats   # every product bought or sold, by group: stats, where found, who sells and buys it at what base price, arbitrage
+npm run cavestats      # every cave by level: foes, chests and their worth, the way through; warns where deeper is easier or poorer
 # stats tools: options after --, e.g. npm run peoplestats -- --town ashford; all options in docs/architecture.md (Stats tools)
 ```
 

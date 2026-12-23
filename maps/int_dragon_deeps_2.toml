@@ -1,0 +1,395 @@
+# The dragon's deeps, the second level: the dwarves' works. Halls and workshops, galleries half
+# fallen in, and the stone men still on guard. Hardest band.
+interior = true
+name = "The Dwarf Works"
+size = 100
+seed = 7412
+floor = "flagstones"
+walls = "prp_015"
+start = [90, 50]
+
+# ---- cave_layout: written by tools/cave_layout.py; change [layout], not this ----
+outline = [[25.5, 11.5], [35, 11.5], [35, 15], [83, 15], [83, 13.5], [89.5, 13.5], [89.5, 19], [87.5, 19], [87.5, 47], [91, 47], [91, 53], [85, 53], [85, 19], [83, 19], [83, 17.5], [35, 17.5], [35, 21], [31.5, 21], [31.5, 25.5], [33.5, 25.5], [33.5, 27.5], [59, 27.5], [59, 38], [60, 38], [60, 52], [59, 52], [59, 54], [62, 54], [62, 57], [68.5, 57], [68.5, 55], [75, 55], [75, 57], [87.5, 57], [87.5, 87.5], [76.5, 87.5], [76.5, 90.5], [67, 90.5], [67, 87.5], [42.5, 87.5], [42.5, 71.5], [35, 71.5], [35, 75], [31.5, 75], [31.5, 87.5], [13.5, 87.5], [13.5, 45], [12, 45], [12, 39.5], [17.5, 39.5], [17.5, 45], [16, 45], [16, 69], [25.5, 69], [25.5, 65.5], [29, 65.5], [29, 61.5], [27.5, 61.5], [27.5, 55], [33, 55], [33, 61.5], [31.5, 61.5], [31.5, 65.5], [35, 65.5], [35, 69], [54.5, 69], [54.5, 67], [61, 67], [61, 69], [73, 69], [73, 82], [76.5, 82], [76.5, 85], [85, 85], [85, 59.5], [75, 59.5], [75, 61.5], [68.5, 61.5], [68.5, 59.5], [62, 59.5], [62, 62.5], [53.5, 62.5], [53.5, 54], [56.5, 54], [56.5, 52], [40, 52], [40, 38], [56.5, 38], [56.5, 30], [33.5, 30], [33.5, 32], [27, 32], [27, 25.5], [29, 25.5], [29, 21], [25.5, 21], [25.5, 17.5], [18, 17.5], [18, 19.5], [11.5, 19.5], [11.5, 13], [18, 13], [18, 15], [25.5, 15]]
+
+[[hole]]
+outline = [[45, 71.5], [45, 85], [67, 85], [67, 82], [70.5, 82], [70.5, 71.5], [61, 71.5], [61, 73.5], [54.5, 73.5], [54.5, 71.5]]
+
+[[hole]]
+outline = [[16, 71.5], [16, 85], [29, 85], [29, 75], [25.5, 75], [25.5, 71.5]]
+
+[[spot]]                        # 35 m to walk from the way in
+name = "room_1"
+at = [86.25, 16.25]
+
+[[spot]]                        # 89 m to walk from the way in
+name = "cavern_1"
+at = [30.25, 16.25]
+
+[[spot]]                        # 99 m to walk from the way in
+name = "room_2"
+at = [30.25, 28.75]
+
+[[spot]]                        # 105 m to walk from the way in
+name = "room_3"
+at = [14.75, 16.25]
+
+[[spot]]                        # 153 m to walk from the way in
+name = "cavern_2"
+at = [57.75, 58.25]
+
+[[spot]]                        # 164 m to walk from the way in
+name = "room_4"
+at = [71.75, 58.25]
+
+[[spot]]                        # 221 m to walk from the way in
+name = "cavern_3"
+at = [71.75, 86.25]
+
+[[spot]]                        # 248 m to walk from the way in
+name = "room_5"
+at = [57.75, 70.25]
+
+[[spot]]                        # 275 m to walk from the way in
+name = "cavern_4"
+at = [30.25, 70.25]
+
+[[spot]]                        # 284 m to walk from the way in
+name = "room_6"
+at = [30.25, 58.25]
+
+[[spot]]                        # 318 m to walk from the way in
+name = "way_down"
+at = [14.75, 42.25]
+# ---- end of cave_layout ----
+
+[layout]                        # tools/cave_layout.py writes the floor
+style = "mine"
+seed = 20
+rooms = 6
+caverns = 4
+way_in = [88, 50]
+way_down = true
+
+[[layout.chamber]]              # the great hall of the works, where the stone men stand guard
+outline = [[40, 38], [60, 38], [60, 52], [40, 52]]
+
+# ---- What stands and lives here ------------------------------------------------
+
+[[place]]                       # the stair back up to the dwarf road
+id = "deeps_stair_up_2"
+asset = "prp_242"
+at = [86.4, 50]
+yaw = 0
+door = { to = "int_dragon_deeps_1", place = "deeps_stair_1" }
+
+[[place]]                       # the stair down, out of the works into the rock below
+id = "deeps_stair_2"
+asset = "prp_243"
+at = [13.2, 42.3]
+yaw = 0
+door = { to = "int_dragon_deeps_3", place = "deeps_stair_up_3" }
+
+# The great hall, its pillars still holding.
+
+[[place]]
+asset = "prp_121"
+at = [45, 41.5]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [45, 48.5]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [50, 41.5]
+yaw = 0
+
+[[place]]
+asset = "prp_121"
+at = [50, 48.5]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [55, 41.5]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [55, 48.5]
+yaw = 0
+
+# The halls and workshops off it.
+
+[[place]]
+asset = "prp_121"
+at = [27.7, 13.7]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [32.9, 13.7]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [27.7, 18.9]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [32.9, 18.9]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [69.2, 83.7]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [74.4, 83.7]
+yaw = 0
+
+[[place]]
+asset = "prp_121"
+at = [69.2, 88.9]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [74.4, 88.9]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [27.7, 67.7]
+yaw = 0
+
+[[place]]
+asset = "prp_121"
+at = [32.9, 67.7]
+yaw = 0
+
+[[place]]
+asset = "prp_121"
+at = [27.7, 72.9]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [32.9, 72.9]
+yaw = 0
+
+[[place]]
+asset = "prp_175"
+at = [28.8, 27.4]
+yaw = 0
+
+[[place]]
+asset = "prp_177"
+at = [31.4, 27.2]
+yaw = 0
+
+[[place]]
+asset = "prp_175"
+at = [70.6, 56.8]
+yaw = 0
+
+[[place]]
+asset = "prp_024"
+at = [73.2, 56.8]
+yaw = 0
+
+[[place]]
+id = "deeps_2_locker"
+asset = "prp_262"
+at = [56.4, 68.7]
+yaw = 0
+loot = "late"
+
+[[place]]
+asset = "prp_155"
+at = [84.8, 14.8]
+yaw = 0
+
+# Where the galleries have come down.
+
+[[place]]
+asset = "prp_003"
+at = [87.8, 17.6]
+yaw = 0
+
+[[place]]
+asset = "prp_002"
+at = [88.7, 18.1]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [56, 60]
+yaw = 0
+
+[[place]]
+asset = "prp_002"
+at = [56.9, 60.5]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [73.6, 59.8]
+yaw = 0
+
+[[place]]
+asset = "prp_002"
+at = [74.5, 60.3]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [59.2, 71.6]
+yaw = 0
+
+[[place]]
+asset = "prp_002"
+at = [60.1, 72.1]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [16.2, 17.6]
+yaw = 0
+
+[[place]]
+asset = "prp_002"
+at = [17.1, 18.1]
+yaw = 0
+
+# Brimstone, come up through the cracked floor from the fires below.
+
+[[place]]
+asset = "prp_259"
+at = [28.6, 56.8]
+yaw = 0
+variant = 1
+
+[[place]]
+asset = "prp_259"
+at = [28.0, 68.0]
+yaw = 0
+variant = 3
+
+[[place]]
+asset = "prp_259"
+at = [16.2, 40.8]
+yaw = 0
+variant = 5
+
+# Chests.
+
+[[place]]
+id = "deeps_2_chest_1"
+asset = "prp_020"
+at = [14.8, 14.8]
+yaw = 0
+loot = "late_hardest"
+
+[[place]]                       # at the head of the great hall, between the stone men
+id = "deeps_2_chest_2"
+asset = "prp_020"
+at = [58.4, 39.4]
+yaw = 0
+loot = "late_hardest"
+
+[[place]]                       # in the last workshop
+id = "deeps_2_chest_3"
+asset = "prp_020"
+at = [31, 56.7]
+yaw = 0
+loot = "hardest"
+
+# Foes: the stone men, still on guard, and what has moved in round them.
+
+[[spawn]]                       # hobgoblins who came down this far and dare go no further
+kind = "hobgoblin"
+count = 3
+at = [86.3, 17.6]
+spread = 1.5
+pack = "works_lost"
+
+[[spawn]]
+kind = "goblin_shaman"
+at = [85.6, 18]
+spread = 1.5
+pack = "works_lost"
+
+[[spawn]]
+kind = "stone_golem"
+at = [30.3, 16.3]
+spread = 1.5
+
+[[spawn]]
+kind = "cave_spider"
+count = 4
+at = [30.3, 29.6]
+spread = 1.5
+
+[[spawn]]
+kind = "spider"
+count = 2
+at = [30.6, 29.8]
+spread = 1.5
+
+[[spawn]]                       # two in the great hall
+kind = "stone_golem"
+at = [47.5, 45]
+spread = 1.5
+
+[[spawn]]
+kind = "stone_golem"
+at = [56.8, 45]
+spread = 1.5
+
+[[spawn]]
+kind = "ogre"
+count = 2
+at = [57.8, 59]
+spread = 1.5
+
+[[spawn]]
+kind = "stone_golem"
+at = [71.8, 86.3]
+spread = 1.5
+
+[[spawn]]
+kind = "troll"
+at = [57.8, 71.6]
+spread = 1.5
+
+[[spawn]]                       # the last, before the stair
+kind = "stone_golem"
+at = [30.3, 70.3]
+spread = 1.5
+
+[[spawn]]
+kind = "ogre"
+at = [30.3, 59.6]
+spread = 1.5
+
+[[view]]
+name = "landing"
+at = [88, 50]
+
+[[view]]
+name = "great_hall"
+at = [50, 45]
+
+[[view]]
+name = "works"
+at = [30.3, 70.3]
+
+[[view]]
+name = "stair"
+at = [14.8, 43.4]

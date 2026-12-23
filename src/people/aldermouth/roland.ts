@@ -1,5 +1,6 @@
 // Roland, master swordsmith on the High Street (int_ald_weaponsmith): the finest blades on the
 // island. Ralf, Sigeric's journeyman in Ashford, dreams of working for him. Married to Sibyl.
+// Wants brimstone for a hilt (the quest "brimstone").
 
 import type { PersonDef } from "../../talk";
 import { lessons, buys } from "../trade";
@@ -8,6 +9,7 @@ import { PAYS } from "../../data/market";
 export const roland: PersonDef = {
   name: "Roland",
   title: "master swordsmith",
+  fights: { rank: "fighter" },
   ties: [{ who: "sibyl", is: "wife" }, { who: "ralf", is: "wants to apprentice to him (in Ashford)" }, { who: "sigeric", is: "knows his work (in Ashford)" }],
   looks: { kind: "blacksmith", variant: "grey_white" },
   day: [
@@ -33,7 +35,7 @@ export const roland: PersonDef = {
       { item: "emberbrand", opinion: 30 }, { item: "gilded_greatsword", opinion: 30 }, { item: "wolfsbane_sword", opinion: 35 },
       { item: "giant_slayer", opinion: 35 }, { item: "stormblade", opinion: 40 }, { item: "frostbrand", opinion: 40 },
       { item: "earls_shield", opinion: 45 }, { item: "stormcaller", opinion: 55 }],
-    buysKinds: ["arms"], share: PAYS.dealer, buys: buys(["charcoal"], PAYS.dealer),
+    buysKinds: ["arms"], share: PAYS.dealer, buys: buys(["charcoal", "coal"], PAYS.dealer),
   },
   gifts: { love: ["dragon_scale", "rune_stone"], like: ["@weapons", "@drink"], dislike: ["@flowers"], hint: "old runes, or a dragon's scale for a hilt." },
   talk: {
@@ -47,7 +49,24 @@ export const roland: PersonDef = {
       ]),
       cold: { say: "No blade of mine goes in your hand." },
       first: { say: "Roland, swordsmith. My blades go to the earl's knights, and to anyone mad enough to go into the mountains. You look mad enough.", options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "There's a journeyman in Ashford who'd learn from you.", goto: "ralf" }] },
-      hub: { say: [{ if: { at: "inn" }, text: "Off duty. What is it?" }, "What do you need?"], options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "There's a journeyman in Ashford who'd learn from you.", goto: "ralf" }, { text: "Would you teach me to use a blade?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { at: "inn" }, text: "Off duty. What is it?" }, "What do you need?"], options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "There's a journeyman in Ashford who'd learn from you.", goto: "ralf" }, { text: "Would you teach me to use a blade?", if: { at: "shop" }, goto: "lessons" }, { text: "What are you working on?", if: { noQuest: "brimstone" }, goto: "niello" }, { text: "I've brought brimstone.", if: { quest: ["brimstone", "bring"], has: ["brimstone", 3] }, goto: "niello_done" }, { text: "Farewell." }] },
+      niello: {
+        say: [
+          { if: { level: 6 }, text: "A hilt, and it's stuck. It wants niello: silver, copper and lead, melted with brimstone and rubbed into the cuts, black as a raven. I've the silver. There's no brimstone. It crusts the rocks about the dragon's gate, in the valley west of the top of the Pass, and nobody I've asked has liked the sound of that. Three pieces." },
+          "A hilt, and it's stuck, for want of something that only lies up in the Greyspine, by a door I'd not send you to. You'd not get as far as the smell. Come back when you've carried a blade a good while longer.",
+        ],
+        options: [
+          { text: "I'll fetch it.", if: { level: 6, skill: ["foraging", 8] }, do: { quest: ["brimstone", "bring"] }, goto: "hub" },
+          { text: "I'll fetch it.", if: { level: 6, skillUnder: ["foraging", 8] }, goto: "niello_later" },
+          { text: "Not now.", goto: "hub" },
+        ],
+      },
+      niello_later: { say: "And bring me a bag of yellow gravel? It has to come off the rock clean. Come back when you've a gatherer's hands. The hilt will wait; the customer's a knight, so he'll have to.", options: [{ text: "Something else.", goto: "hub" }] },
+      niello_done: {
+        say: "It stinks. That's the stuff. From the dragon's own doorstep! Hold the lamp back, and look: in the cuts, so, and polish, and there's your raven. Here's what the knight would have paid for a sword with no story to it.",
+        do: { take: ["brimstone", 3], quest: ["brimstone", "done"], coins: 160, opinion: 20, xp: 70 },
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
       ralf: { say: [{ if: { world: "pass_open" }, text: "Sigeric's Ralf? Send him over the Pass, now it's open. If he can hold a hammer and keep off the dice, I'll take him." }, "Sigeric's journeyman? Nobody crosses the Pass, more's the pity. If it ever opens, send him."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },

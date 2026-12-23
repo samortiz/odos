@@ -16,7 +16,7 @@ sw = { border = "sea" }
 [[area]]                        # stony ground at the foot of the Greyfells
 outline = [[77.1, -9.6], [87.2, -7.7], [96.3, -8.7], [111.9, -16], [64.8, -16]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyfells_foot"
 
 [[lake]]                        # the sea
 name = "the sea"

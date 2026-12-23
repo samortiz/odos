@@ -255,6 +255,12 @@ export class World {
     return r.map.speedAt(wx - r.origin.x, wy - r.origin.y);
   }
 
+  /** The rock about a cave or a room's floor (GameMap.inRock). */
+  inRock(wx: number, wy: number): boolean {
+    const r = this.owner(wx, wy);
+    return r.map.inRock(wx - r.origin.x, wy - r.origin.y);
+  }
+
   isWalkable(wx: number, wy: number, band = true, swim = false): boolean {
     const r = this.owner(wx, wy);
     return r.map.isWalkable(wx - r.origin.x, wy - r.origin.y, band, swim);

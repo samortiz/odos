@@ -26,7 +26,26 @@ export const wenlock: PersonDef = {
       first: { say: "Wenlock. A palmer: I walk to Saint Brannoc's well on Gull Point, and home to Millbrook, and to the well again. Six days round. Don't ask me why. Everyone does.", options: [{ text: "Why?", goto: "why" }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
         say: [{ if: { at: "well" }, text: "Hush; listen to the spring. ...Yes?" }, "Peace on you."],
-        options: [{ text: "Why do you walk to the well?", if: { opinion: 20 }, goto: "why_told" }, { text: "Where will you be tomorrow?", goto: "round" }, { text: "Farewell." }],
+        options: [
+          { text: "Why do you walk to the well?", if: { opinion: 20 }, goto: "why_told" }, { text: "Where will you be tomorrow?", goto: "round" },
+          { text: "Is there anything you need for the well?", if: { noQuest: "dewmoss", opinion: 10 }, goto: "dew" },
+          { text: "I've brought dewmoss.", if: { quest: ["dewmoss", "bring"], has: ["dewmoss", 4] }, goto: "dew_done" },
+          { text: "Farewell." },
+        ],
+      },
+      dew: {
+        say: "The old palmers laid dewmoss on the well-stone: moss with the dawn still on it, from the cushions under the trees. It can be gathered only from first light to the middle of the morning, and only by someone who knows it from the common moss. I never learned. Four pieces, if you can.",
+        options: [
+          { text: "I'll gather you four.", if: { skill: ["foraging", 8] }, do: { quest: ["dewmoss", "bring"] }, goto: "hub" },
+          { text: "I'll gather you four.", if: { skillUnder: ["foraging", 8] }, goto: "dew_later" },
+          { text: "Not now.", goto: "hub" },
+        ],
+      },
+      dew_later: { say: "It looks like any moss, to anyone who isn't a forager born. Learn more of plants, and come back.", options: [{ text: "Something else.", goto: "hub" }] },
+      dew_done: {
+        say: "Dew on it still. Brother Cuthwin will be pleased, though he'll not say so. Take this: a pilgrim's draught, written down by a palmer who walked to Saint Brannoc's before me. I've carried it twenty years and never brewed it.",
+        do: { take: ["dewmoss", 4], quest: ["dewmoss", "done"], give: "recipe_potion_pilgrim_strong", opinion: 20, xp: 30 },
+        options: [{ text: "Thank you.", goto: "hub" }],
       },
       why: { say: "Ask me when we're friends.", options: [{ text: "Something else.", goto: "hub" }] },
       why_told: { say: "My daughter sailed from Gullhaven, twenty years ago, on a merchant ship for the south. It never came back, or anyone from it. The well is where the wives pray for the boats. I'm not a wife. I go anyway.", do: { opinion: 2 }, options: [{ text: "I'm sorry.", goto: "hub" }] },

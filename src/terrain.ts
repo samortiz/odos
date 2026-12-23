@@ -177,8 +177,8 @@ class WorldPalette {
     d.materials.forEach((name, i) => (material[i] = this.material(name)));
     const water = new Uint16Array(256).fill(WORLD_NO_WATER);
     const features = [
-      ...d.rivers.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: false, sea: false })),
-      ...d.lakes.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: false, sea: w.fish === "sea" })),
+      ...d.rivers.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: !!w.foul, sea: false })),
+      ...d.lakes.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: !!w.foul, sea: w.fish === "sea" })),
       ...d.swamps.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: true, sea: false })),
     ];
     features.forEach((f, i) => {

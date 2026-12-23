@@ -26,12 +26,13 @@ export const KIN: Record<Kin, { name: string; of: SheetKey[] }> = {
   wolves: { name: "wolves", of: ["wolf", "wolf_chief"] },
   beasts: { name: "wild beasts", of: ["wolf", "wolf_chief", "brown_bear", "cougar", "wild_boar", "red_deer_stag", "badger", "goat", "farm_dog"] },
   mire: { name: "creatures of the mire", of: ["mire_toad", "giant_leech", "bog_lurker", "wisp", "adder"] },
-  giants: { name: "giants", of: ["ogre", "troll"] },
+  giants: { name: "giants", of: ["ogre", "troll", "ettin", "ettin_elder"] },
   stone: { name: "things of stone", of: ["stone_golem"] },
   dragons: { name: "dragons and wyverns", of: ["dragon", "wyvern"] },
   outlaws: { name: "outlaws", of: ["brigand", "brigand_crossbow"] },
   vermin: { name: "vermin", of: ["giant_rat", "cave_bat", "giant_scorpion"] },
   serpents: { name: "serpents", of: ["adder", "wyvern"] },
+  deeps: { name: "things of the deep", of: ["kraken", "bog_lurker", "giant_leech"] },
 };
 
 export const AILMENTS: Record<Ailment, { name: string; tint: string; text: string }> = {

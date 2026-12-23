@@ -7,6 +7,7 @@ import { lessons } from "../trade";
 export const wymar: PersonDef = {
   name: "Wymar",
   title: "sergeant of the harbour watch",
+  fights: { rank: "fighter" },
   ties: [{ who: "peter", is: "watchman" }, { who: "aethelstan", is: "answers to him" }, { who: "edric", is: "old comrade (the captain of the watch, in Hillcrest)" }],
   looks: { kind: "blacksmith", variant: "woad_black" },
   day: [

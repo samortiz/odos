@@ -1105,3 +1105,42 @@ ramp = ["#363b40", "#4a5157", "#606970", "#78828a"]
 
 [materials.flagstone_brick]
 ramp = ["#54291f", "#703c2d", "#8b513e", "#a56953"]
+
+# ---- mountain plants and minerals ------------------------------------------------------------
+
+[materials.rock_moss]             # moss on a mountain boulder: thick, deep and bright
+ramp = ["#2a4318", "#3d5f22", "#54802c", "#739f3c"]
+grain = 0.5
+grain_scale = 12
+
+[materials.crottle]               # the dyer's lichen: a warm brown crust on grey stone
+ramp = ["#4a2d18", "#6e4524", "#956233", "#b98549"]
+grain = 0.6
+grain_scale = 14
+
+[materials.saxifrage]             # purple saxifrage's starry flowers
+ramp = ["#4a1f63", "#692f88", "#8b47ab", "#ae6fca"]
+
+[materials.campion]               # moss campion: a strong clear pink
+ramp = ["#86305c", "#ab4579", "#cc6297", "#e58db6"]
+
+[materials.ladys_mantle]          # pleated leaves, silver-edged
+ramp = ["#35543a", "#4c724d", "#699263", "#93b586"]
+
+[materials.gentian]               # snow gentian: the deepest blue on the island
+ramp = ["#16257c", "#2138a6", "#3552cc", "#5f7dea"]
+
+[materials.iceland_moss]          # a curled lichen, olive brown and pale at the edges
+ramp = ["#43351f", "#62502d", "#84703f", "#a89560"]
+
+[materials.pansy]                 # mountain pansy: clear yellow
+ramp = ["#94700f", "#c4981a", "#e8c22e", "#f9e26a"]
+
+[materials.salt_crust]            # rock salt: white, faintly rosy
+ramp = ["#9a8f92", "#bfb4b4", "#e0d8d4", "#f7f3ee"]
+
+[materials.coal]                  # coal: black, with a cold shine on its faces
+ramp = ["#0d0d10", "#17181c", "#26282e", "#454952"]
+
+[materials.brimstone]             # yellow crusts about a vent
+ramp = ["#8a7812", "#b8a31c", "#dcc92e", "#f4e768"]

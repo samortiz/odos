@@ -21,17 +21,17 @@ scatter = "parkland"
 [[area]]                        # stony ground at the foot of the Greyfells
 outline = [[152, 79.5], [152.1, 79.4], [152.3, 80.8], [152.6, 81.6], [153, 82.3], [153.8, 83.6], [155, 84.7], [155.6, 85.2], [157, 85.9], [157.8, 86.2], [161, 75], [163, 71.2], [163, 46.4], [161.8, 47.9], [160, 50.9], [160, 51.2], [149.6, 71.3], [143.7, 91.7], [142.2, 104.5], [142.3, 108], [161, 135], [156.7, 124.1], [154.5, 113.9], [155.4, 94.6], [157.4, 87.6], [156.2, 87.1], [154.9, 86.2], [153.8, 85.1], [153.3, 84.4], [152.9, 83.8], [152.3, 82.3], [152, 80.8]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyfells_foot"
 
 [[area]]                        # the Greyfells
 outline = [[163, 109.5], [163, 71.2], [161, 75], [160, 78.6], [160, 79], [157.7, 84.9], [154.2, 104.1], [154.5, 112.8]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyfells_fells"
 
 [[area]]                        # the Greyfells
 outline = [[161, 135], [163, 138.4], [163, 124.6], [157.7, 126.7]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyfells_fells"
 
 [[lake]]                        # the sea
 name = "the sea"
@@ -146,4 +146,16 @@ spread = 1
 [[spawn]]
 kind = "skunk"
 at = [138.7, 49.2]
+spread = 1
+
+[[spawn]]                       # wolves along the foot of the fells
+kind = "wolf"
+count = 3
+at = [143, 98]
+spread = 3
+pack = "wealds_fell_wolves"
+
+[[spawn]]                       # a cougar, down off the fells
+kind = "cougar"
+at = [148, 81]
 spread = 1

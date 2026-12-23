@@ -48,8 +48,8 @@ scripts/kit/
     features.py    trail
   lurker/
     body.py        a squat mound with a ring of skinned tentacles, the first two long arms
-    motions.py     idle, creep, lash, grab, lurk, flinch, collapse
-    features.py    lurker eyes, maw, warts, suckers
+    motions.py     idle, creep, lash, grab, lurk, flinch, collapse; afloat: swell, submerged, surface, sink, peck, fling, recoil, founder
+    features.py    lurker eyes, maw, warts, suckers, mantle, brows, beak
 ```
 
 A body in `bodies.toml` names its folder with `form = "..."`; a body without one is a
@@ -124,6 +124,7 @@ part's function in `scripts/kit/biped/`.
 | `face_scarf` | A cloth over the nose and mouth, its tail at the chin | |
 | `braid` | One plait from the nape down the back, swinging as they move | `tie`; `length` (head radii) |
 | `breastplate` | Plate cuirass with a fauld of lames over the belly, ridge, and rivets | `trim`, `rivet`; `lames`, `fit` |
+| `rock` | A rough rock held between both hands, drawn only in the `holds` share of a clip (a throw) | `size` |
 | `club` | Knobbly club (held) | `wrap`, `knob`; `length`, `radius` |
 | `staff` | Staff held at the middle (held) | `wrap`, `orb` (adds a glowing orb); `length`, `below` |
 | `spear` | Spear (held) | `tip`, `wrap`; `length`, `below` |
@@ -140,6 +141,11 @@ part's function in `scripts/kit/biped/`.
 A design with `style = "stone"` (the stone golem) builds its body of rough blocks: every ball of
 the torso, head, hands and feet becomes a block turned a little at random, and every limb a
 stack of them (`stone_shapes` in `kit/biped/body.py`). Parts are built as usual.
+
+**More than one head** (the ettin): `heads = 2` in the body, set `head_spread` metres either side of the
+middle on leaning necks. Every part in `head.py` is built on each head, or on one only with `head = 1`
+(the character's right) or `head = 2`. A clip's `looks` turns each on its own
+([animations.md](animations.md)).
 
 `side` is `"both"`, `"right"`, or `"left"`, from the character's point of view. A design may
 hold only one weapon. A part listed twice with different sides (two pouches, for example)

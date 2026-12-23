@@ -1,0 +1,29 @@
+# Salt crag: a rock crusted white with salt, chipped clean when foraged. Blocks movement.
+generator = "rock"
+collision_radius = 0.6
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stone = "mountain_rock"
+moss = "salt_crust"
+seam = "salt_crust"
+
+[params]
+size = [1.1, 1.5]
+squash = [0.75, 0.95]
+roughness = [0.2, 0.28]
+facets = 3
+relax = 0
+smooth_share = 0.15
+sink = 0.18
+moss = 0.5
+seam_at = 0.4
+seam_width = 0.26
+seam_dip = 0.25
+pieces = [2, 3]
+
+[states.grown]
+
+[states.picked]
+moss = 0.12
+seam_width = 0.06

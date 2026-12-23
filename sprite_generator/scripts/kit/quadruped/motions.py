@@ -24,9 +24,9 @@ humanoid library:
 A dragon's (bodies with dragon_wings and a whip_tail, kit/quadruped/dragon.py):
   breathe   rear the head back, then gape and sweep the jaws from side to side (the game
             draws the fire)
-  tail_sweep  pivot and swing the tail round through half a circle
+  spin      crouch and coil for half the clip, then turn full circle with the tail flung out
   slam      rear up on the hind legs with the wings half open, then slam the forepaws down
-  swipe     a raised forepaw raked across in front
+  swipe     lunge behind a raised forepaw, claws out ahead of the body, raking down and across
   take_off  crouch, open the wings, and beat up to fly_height (plays in place)
   fly       wing beats at fly_height with the legs drawn up; moves at fly_speed
   land      come down from fly_height with the wings braking, and fold them
@@ -893,25 +893,40 @@ class Animator:
             return pose
         return 2.4 * math.sqrt(k / 2.3), 0.0, make
 
-    def motion_tail_sweep(self):
-        """Brace, pivot the hindquarters, and swing the tail round through half a circle."""
+    def motion_spin(self):
+        """Crouch and coil for half the clip, the body wound back and the tail drawn round the
+        flank; then turn full circle on the spot with the tail flung out level behind the turn,
+        and settle. The feet step round with the body."""
         m, k = self.body, self.size
         n = max(1, len(self.tail_joints))
+        wound = -30                                      # degrees the body winds back
 
         def make(t):
             pose = Pose(m)
-            pose.paws = {leg: self.home(leg) for leg in LEGS}
-            wind = bump(t, 0.0, 0.22, 0.36)
-            lash = bump(t, 0.28, 0.55, 0.95)
-            pose.yaw = math.radians(10 * wind - 18 * lash)
-            pose.tail_swing = math.radians(-60 / n * wind + 170 / n * lash)
-            pose.tail_curl = math.radians(1.5 * lash)
-            pose.location.z -= 0.05 * k * (wind + lash)
-            pose.neck = Euler((math.radians(-8 * lash), 0, math.radians(18 * lash)))
-            pose.wing_open = 0.18 * lash
-            pose.flap = 30
+            coil = smooth(t / 0.3) * (1 - smooth((t - 0.5) / 0.14))
+            turn = smooth((t - 0.48) / 0.4)
+            fling = bump(t, 0.5, 0.64, 0.98)
+            feet = 360 * turn
+            pose.yaw = math.radians(feet + wound * coil)
+            round_ = Quaternion((0, 0, 1), math.radians(feet))
+            stepping = math.sin(math.pi * turn)
+            for i, leg in enumerate(LEGS):
+                pose.paws[leg] = round_ @ self.home(leg)
+                pose.paws[leg].z += 0.1 * k * stepping * max(0.0, math.sin(6 * math.pi * turn + math.pi * (i in (1, 2))))
+            # Trembling with the strain while it is wound up.
+            strain = coil * smooth((t - 0.22) / 0.1)
+            pose.location.z -= k * (0.15 * coil + 0.05 * fling + 0.006 * strain * math.sin(40 * math.pi * t))
+            pose.roll = math.radians(-7 * fling)
+            pose.neck = Euler((math.radians(16 * coil + 8 * fling), 0, math.radians(-34 * coil + 14 * fling)))
+            pose.head = Euler((math.radians(-10 * coil), 0, math.radians(-14 * coil)))
+            pose.jaw = math.radians(14 * coil + 26 * fling)
+            # Drawn round the flank, then trailing behind the turn, and out straight at the end.
+            pose.tail_swing = math.radians((-125 * coil - 38 * fling) / n)
+            pose.tail_curl = math.radians(0.6 * coil + 1.3 * fling)
+            pose.wing_open = 0.12 * coil + 0.3 * fling
+            pose.flap = 35 * fling
             return pose
-        return 1.3 * math.sqrt(k / 2.3), 0.0, make
+        return 2.1 * math.sqrt(k / 2.4), 0.0, make
 
     def motion_slam(self):
         """Rear up on the hind legs with the wings half spread, then slam the forepaws down."""
@@ -945,23 +960,37 @@ class Animator:
         return 1.5 * math.sqrt(k / 2.3), 0.0, make
 
     def motion_swipe(self):
-        """A forepaw raised and raked across in front, claws first."""
+        """A lunge behind a raised forepaw: sink back with the paw drawn up beside the head, then
+        throw the body forward and strike out ahead of it, claws first, raking down and across;
+        and step back to the start, since an attack plays in place."""
         k, m = self.size, self.body
+        reach = 0.3 * k                                  # how far the body is thrown forward
 
         def make(t):
             pose = Pose(m)
-            raise_ = bump(t, 0.0, 0.35, 0.55)
-            rake = bump(t, 0.35, 0.5, 0.85)
-            pose.paws = {leg: self.home(leg) for leg in LEGS}
+            raise_ = bump(t, 0.0, 0.3, 0.5)
+            strike = bump(t, 0.36, 0.54, 0.74)
+            rake = bump(t, 0.54, 0.7, 0.95)
+            lunge = smooth((t - 0.32) / 0.2) * (1 - smooth((t - 0.7) / 0.28))
+            pose.location += Vector((0, 0.1 * k * raise_ - reach * lunge, k * (-0.05 * raise_ - 0.05 * lunge)))
+            for leg in LEGS:
+                home = self.home(leg)
+                share = 1.0 if leg == "front_l" else 0.55
+                moving = math.sin(math.pi * min(1.0, max(0.0, (t - 0.34) / 0.16)))
+                pose.paws[leg] = home + Vector((0, -reach * share * lunge, 0.07 * k * moving))
             home = self.home("front_r")
-            lifted = home + Vector((0.25 * k, -0.15 * k, 0.55 * k))
-            raked = home + Vector((-0.5 * k, -0.45 * k, 0.08 * k))
-            pose.paws["front_r"] = home.lerp(lifted, raise_).lerp(raked, rake)
-            pose.curl["front_r"] = math.radians(40 * raise_ - 20 * rake)
-            pose.pitch += math.radians(-6 * raise_ + 5 * rake)
-            pose.yaw = math.radians(-6 * raise_ + 10 * rake)
-            pose.roll = math.radians(-4 * raise_)
-            pose.neck = Euler((math.radians(-6 * raise_ + 8 * rake), 0, math.radians(-10 * rake)))
-            pose.jaw = math.radians(18) * rake
+            lifted = home + Vector((0.2 * k, -0.2 * k, 0.62 * k))
+            struck = home + Vector((-0.02 * k, -0.95 * k, 0.48 * k))
+            raked = home + Vector((-0.42 * k, -0.72 * k, 0.06 * k))
+            paw = home.lerp(lifted, raise_).lerp(struck, strike).lerp(raked, rake)
+            pose.paws["front_r"] = paw
+            pose.curl["front_r"] = math.radians(45 * raise_ - 35 * strike - 10 * rake)
+            pose.pitch += math.radians(-9 * raise_ + 3 * strike + 6 * rake)
+            pose.yaw = math.radians(-8 * raise_ + 9 * strike + 13 * rake)
+            pose.roll = math.radians(-5 * raise_ + 4 * strike)
+            pose.neck = Euler((math.radians(-12 * raise_ - 6 * strike + 8 * rake), 0, math.radians(10 * raise_ - 12 * rake)))
+            pose.jaw = math.radians(24) * max(strike, rake)
+            pose.wing_open = 0.14 * strike
+            pose.tail_curl = math.radians(1.2 * lunge)
             return pose
         return 1.0 * math.sqrt(k / 2.3), 0.0, make

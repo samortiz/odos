@@ -73,7 +73,7 @@ export type DamageKind = "cut" | "pierce" | "crush" | "fire" | "frost" | "shock"
  * Families of creatures, for gear that is the bane of one (a spider-bane blade, gear.ts) or
  * proof against one (a ring that wolves cannot bite through). A creature may be in several.
  */
-export type Kin = "spiders" | "goblins" | "wolves" | "beasts" | "mire" | "giants" | "stone" | "dragons" | "outlaws" | "vermin" | "serpents";
+export type Kin = "spiders" | "goblins" | "wolves" | "beasts" | "mire" | "giants" | "stone" | "dragons" | "outlaws" | "vermin" | "serpents" | "deeps";
 
 /** Whether a creature is of a family. */
 export function ofKin(sheet: SheetKey, kin: Kin): boolean {
@@ -139,9 +139,19 @@ export interface AttackDef {
   pull?: number;
   /** What the game draws for a pull reaching out: a tongue (the default) or a tentacle. */
   reach?: "tongue" | "tentacle";
+  /** Long tentacles flung out (a kraken's; game.ts, Tentacle): `count` of them, `spread` degrees
+   *  apart, reaching `range` metres at `speed` m/s along its aim. Each strikes the first foe it
+   *  meets, drags them into the shallows on the way to it and holds them there for `seconds`:
+   *  until a blade cuts the tentacle, a cure for being held fast (`root`) frees them, or it has
+   *  taken `breaks` damage (the creature, or blunt blows on the tentacle). */
+  tentacles?: { count: number; spread: number; speed: number; seconds: number; breaks: number };
   /** Aims where its foe will be by the hit frame if they hold their course (a lurker's grab),
    *  not where they stand: running straight on does not escape it, turning aside does. */
   leads?: boolean;
+  /** Nothing turns or slips it (a dragon's spinning tail): no shield, roll or charm, only being
+   *  out of its reach when it lands. The game shows that reach on the ground from the moment it
+   *  begins until its hit frame, so its clip should wind up for a second or so first. */
+  unavoidable?: boolean;
   /** A breath (a dragon's fire, game.ts Breath): on the hit frame it sprays a cone along
    *  its aim, `length` metres long and `width` across at its end, swept `sweep` degrees to
    *  either side, for `seconds`; everyone in it takes `damage` (and `inflicts`) every half
@@ -161,9 +171,8 @@ export interface AttackDef {
 export interface AltAttack extends AttackDef {
   every: [number, number];
   /** crowded: only with two or more foes in reach. far: only at a foe out of reach of its
-   *  main attack (a troll's thrown boulder). behind: only at a foe beside or behind it, out
-   *  of its jaws' reach (a dragon's tail). */
-  when?: "crowded" | "far" | "behind";
+   *  main attack (a troll's thrown boulder). */
+  when?: "crowded" | "far";
 }
 
 /** A charge (a boar's, ai.ts): from `from` to `to` metres off it lowers its head and runs
@@ -232,6 +241,9 @@ export interface FlyerDef {
 export interface CharacterDef {
   name: string;
   sheet: SheetKey;
+  /** The colour variant of its sheet it always wears ("base": as drawn), where a spawn names no
+   *  other. Left out, each takes one at random. */
+  variant?: string;
   maxHp: number;
   /** Body radius in meters, for collision and reach. */
   radius: number;
@@ -254,7 +266,7 @@ export interface CharacterDef {
   resist?: Partial<Record<DamageKind, number>>;
   /** Its second attack, if it has one. */
   alt?: AltAttack;
-  /** More of them, each on its own timer (a dragon's claws, tail and breath). */
+  /** More of them, each on its own timer (a dragon's claws, spinning tail and breath). */
   alts?: AltAttack[];
   /** Below `below` of its health it is enraged: its second attacks come `faster` times as
    *  often (a dragon at bay). */
@@ -313,6 +325,14 @@ export interface CharacterDef {
    *  not hurt for this many seconds, it forgets being shot at and keeps to the water again,
    *  so a foe who stops shooting is let go once they are beyond its `shore` distance. */
   lurks?: { sink: number; state?: string; ring: number; ambush?: boolean; calm?: boolean; shore?: number; bored?: number };
+  /** Lives in deep water and never leaves it (a kraken; ai.ts, DeepBrain): it swims only where the
+   *  water is at least `depth` metres deep. Sunk, it plays its sheet's `lurk` state and shows
+   *  only as a ripple: nothing to click, no bar, and nothing can strike it. It sees a foe
+   *  `sight` metres off and swims after them at `swim` m/s, surfaces once they are in reach of
+   *  its `alt` (its tentacles), stays up for `up` seconds, drifting at `drift` m/s, and sinks
+   *  again for `under` seconds at least. Its sheet has the states lurk, surface and sink, and
+   *  is drawn cut off at the waterline, so the game does not sink or clip it. */
+  deep?: { depth: number; sight: number; swim: number; drift: number; up: [number, number]; under: [number, number] };
   /** Its pace in water and on land, as multipliers on its clips' speeds in place of the
    *  ground's (a giant leech: fast swimming, quicker than anyone wading or running, and
    *  hardly able to drag itself over dry ground). */

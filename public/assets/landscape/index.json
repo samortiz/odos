@@ -1,5 +1,6 @@
 {
  "atlases": [
+  "dungeon.json",
   "flora.json",
   "furnishings.json",
   "interior.json",

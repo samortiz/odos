@@ -1,0 +1,21 @@
+# Cave cleft: a low way into a cave between leaning boulders, easily missed. Stand a mountain
+# (str_005, str_008 to str_011) on its camera side to hide it.
+generator = "cleft"
+fade_behind = true
+
+[structure]
+footprint = [6, 6]
+inset = 1.0
+
+[materials]
+rock = "mountain_rock"
+scree = "stone"
+cave = "cave_dark"
+moss = "moss"
+
+[params]
+size = [1.25, 1.4]
+mouth = 1.15
+mouth_height = 1.35
+scree = 9
+moss = 3

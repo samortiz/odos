@@ -191,6 +191,7 @@ import { dudda } from "./country/dudda";
 import { hick } from "./country/hick";
 import { huna } from "./country/huna";
 import { leofrun } from "./country/leofrun";
+import { mildrith } from "./country/mildrith";
 import { tibbe } from "./country/tibbe";
 import { wenlock } from "./country/wenlock";
 import { wigmund } from "./country/wigmund";
@@ -208,7 +209,7 @@ export const TOWNSFOLK: Record<string, Record<string, PersonDef>> = {
 };
 
 /** Those in the country between, each on their own (a farm, a clearing, a barrow on the road). */
-export const COUNTRYFOLK: Record<string, PersonDef> = { aediva, cuthwin, cynric, dudda, hick, huna, leofrun, tibbe, wenlock, wigmund, wynflaed };
+export const COUNTRYFOLK: Record<string, PersonDef> = { aediva, cuthwin, cynric, dudda, hick, huna, leofrun, mildrith, tibbe, wenlock, wigmund, wynflaed };
 
 export const PEOPLE: Record<string, PersonDef> = offerWork({ ...Object.assign({}, ...Object.values(TOWNSFOLK)), ...COUNTRYFOLK });
 

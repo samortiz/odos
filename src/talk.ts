@@ -9,6 +9,7 @@
 // can see (news that gets around) and kill counts by kind. The people and their graphs are in
 // src/people/.
 
+import type { TownArm, TownRank } from "./data/uproar";
 import type { CompanionDef, MemberState, Terms, Wergild, WorkDef } from "./party";
 import { workerDef } from "./hiring";
 import type { GiftMatch, GiftTaste, Reaction } from "./gifts";
@@ -31,7 +32,7 @@ import { SPELLS } from "./data/spells";
 import { HINTS } from "./data/potion_recipes";
 import { INNS } from "./data/hirelings";
 import { TRADE } from "./data/skills";
-import { teachRecipe, teachable } from "./recipes";
+import { teachRecipe, teachable, teachesKey } from "./recipes";
 import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
 // ------------------------------------------------------------------ the graph
@@ -93,7 +94,8 @@ export interface Cond {
   /** This person is in the player's party (true) or not (false). */
   party?: boolean;
   /** The player knows a recipe that makes this (true) or not (false): "potion_embers",
-   *  "hunters_stew" (recipes.ts); any recipe for a potion, at any strength, counts. */
+   *  "hunters_stew" (recipes.ts); any recipe for a potion, at any strength, counts; a written
+   *  regular or strong one ("potion_embers_strong") only itself. */
   recipe?: [what: string, known: boolean];
   /** The player knows a skill (true) or not (false); trades start unknown until taught. */
   knows?: [skill: SkillId, known: boolean];
@@ -249,6 +251,10 @@ export interface PersonDef {
   companion?: CompanionDef;
   /** A townsperson who would work for the player's company, if asked (people/work.ts). */
   work?: WorkDef;
+  /** How they fight when their town turns on the player (uproar.ts, data/uproar.ts): their rank
+   *  (default: `child` for a child, else `folk`) and what they fight with (default: by TOWN_MIX,
+   *  a sword for a fighter). */
+  fights?: { rank?: TownRank; arm?: TownArm };
   /** What they sell and buy, in the shop window an answer with `shop: true` opens. */
   shop?: ShopDef;
   /** What gifts they like and dislike (gifts.ts); none: DEFAULT_TASTE. */
@@ -412,7 +418,7 @@ export class People {
    *  point in its own metres (game.ts, tendBodies). */
   bodies: Record<string, { map: string; at: [number, number]; coins?: number }> = {};
   /** Wages are paid by themselves as each day ends, when the purse runs to it (party.ts). */
-  autoPay = false;
+  autoPay = true;
   /** Companions' gear and bags, by person id, kept after they leave the party. */
   kits: Record<string, Hero> = {};
   /** People made up as they were needed (strangers.ts), by id: those about now, and those the
@@ -468,7 +474,7 @@ export class People {
     p.quests = Object.fromEntries(Object.entries(saved.quests ?? {}).filter(([id]) => QUESTS[id]));
     p.company = Company.from(saved.company, saved.world, saved.clock ?? 0);
     p.party = saved.party ?? [];
-    p.autoPay = saved.autoPay ?? false;
+    p.autoPay = saved.autoPay ?? true;
     p.wergilds = saved.wergilds ?? [];
     p.bodies = saved.bodies ?? {};
     for (const [id, k] of Object.entries(saved.kits ?? {})) {
@@ -1229,8 +1235,11 @@ function loreList(l: Effect["lore"]): string[] {
   return l === undefined ? [] : typeof l === "string" ? [l] : l;
 }
 
-/** The player knows a recipe that makes this: a dish, or a potion at any strength. */
+/** The player knows a recipe that makes this: a dish, a potion at any strength, or the very
+ *  regular or strong recipe a written one teaches (recipes.ts teachesKey). */
 export function knowsRecipe(p: People, what: string): boolean {
+  const key = teachesKey(what);
+  if (key) return !!p.journal.recipes[key]?.result;
   return Object.values(p.journal.recipes).some((r) => r.result && (r.result === what || r.result.startsWith(`${what}_`)));
 }
 

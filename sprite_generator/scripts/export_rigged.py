@@ -56,7 +56,8 @@ def reduce_unit(task):
     names = [f"{clip}_{i:02d}" for i in range(count)]
     if unit == "base":
         folder = Path(passes) / direction
-        # A design with layers has the mask material; its base may hold stand-ins in it.
+        # A design with layers has the mask material, as does a body with a waterline; the base
+        # may hold stand-ins in it.
         frame = ((lambda n: masked_frame(folder, n, palette, size, threshold, MASK))
                  if MASK in palette.names else
                  (lambda n: build_frame(folder, n, palette, size, threshold)))

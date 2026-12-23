@@ -7,7 +7,7 @@
 // the outing's day still (Outing.fight), and is told how it went. If the player goes off meanwhile, it
 // works the rest out.
 
-import { AnimalBrain, BADLY_HURT, Brain, CompanionBrain, WorkerBrain, type Errand, listens } from "../ai";
+import { AnimalBrain, BADLY_HURT, Brain, CompanionBrain, DeepBrain, WorkerBrain, type Errand, listens } from "../ai";
 import type { Character } from "../character";
 import { DEFS } from "../data/creatures";
 import { PLANTS, WOOD } from "../data/plants";
@@ -439,7 +439,7 @@ export class Live {
   /** Is a creature after somebody? */
   private after(n: Npc): boolean {
     const b = n.brain;
-    return b instanceof Brain ? b.mode === "chase" : b instanceof AnimalBrain && b.mode === "fight";
+    return b instanceof Brain ? b.mode === "chase" : b instanceof DeepBrain ? b.mode !== "wait" : b instanceof AnimalBrain && b.mode === "fight";
   }
 
   private tendFray(c: Outing, f: Fight, dt: number): void {
@@ -464,7 +464,7 @@ export class Live {
     for (const n of us) if (spent(n)) n.c.faction = "neutral";
     if (us.every(spent)) {
       for (const n of foes) {
-        if (n.brain instanceof Brain) n.brain.letBe();
+        if (n.brain instanceof Brain || n.brain instanceof DeepBrain) n.brain.letBe();
         else if (n.brain instanceof AnimalBrain) n.brain.soothe(SPENT);
       }
     }

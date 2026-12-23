@@ -1,0 +1,17 @@
+# Purple saxifrage: a tight low mat of purple stars.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "fescue"
+head = "saxifrage"
+
+[params]
+radius = [0.16, 0.26]
+bits = [30, 42]
+bit_size = 0.026
+height = 0.03
+flat = 0.6
+heads = [14, 22]
+head_size = 0.026
+head_lift = 0.02

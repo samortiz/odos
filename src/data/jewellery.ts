@@ -61,6 +61,7 @@ const NECKS: ItemDef[] = [
   jewel("neck", "Fen-Walker's Charm", 300, "#4a6b3e", { wade: true, ward: { poison: 0.3 } }, "A reed charm wound with green thread. Bog and shallows do not slow its wearer."),
   jewel("neck", "Fisher's Charm", 180, "#6a8a9a", { skills: { fishing: 3 }, wade: true }, "A carved fish-bone on a cord. Its wearer wades out to the best water without a thought."),
   jewel("neck", "Wyvern-Tooth Necklace", 480, "#a8b870", { kinWard: { dragons: 0.3 }, resist: { fire: 0.15 } }, "A wyvern's tooth on a gold chain. Its kin do less harm to the one who wears it."),
+  jewel("neck", "Tarn-Pearl Pendant", 620, "#5a5a86", { kinWard: { deeps: 0.5 }, schools: { frost: 2 }, maxMe: 15 }, "A black pearl in a claw of old silver, always wet and always cold. Somebody wore it into the tarn. What lives in deep water does half its harm to the wearer."),
   jewel("neck", "Stoneheart Amulet", 480, "#8a8680", { kinWard: { giants: 0.3 }, resist: { crush: 0.25 } }, "A grey stone heart, heavy for its size. Clubs and fists land soft on its wearer."),
 ];
 

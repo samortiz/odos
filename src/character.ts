@@ -176,6 +176,8 @@ export class Character {
    *  where its brain wants it. It rises quickly and sinks slowly. */
   lurk = 0;
   lurkWant = 0;
+  /** Where a creature of the deep is swimming, m/s (defs.ts, deep), whatever its clip. */
+  glide: Vec2 = { x: 0, y: 0 };
   /** Seconds it stays faded from sight after a blow (defs.ts, blinks): it can't be struck. */
   blink = 0;
   armed = false;
@@ -199,7 +201,7 @@ export class Character {
   private runTime = 0;
 
   constructor(
-    readonly def: CharacterDef,
+    public def: CharacterDef,
     sheet: SpriteSheet,
     public faction: Faction,
     public pos: Vec2,
@@ -212,6 +214,10 @@ export class Character {
     this.aimDir = facingVector(this.anim.facing);
     // A lurker starts out sunk where it lies in wait.
     if (def.lurks) this.lurk = this.lurkWant = 1;
+    if (def.deep) {
+      this.lurk = 1;
+      this.anim.set("lurk");
+    }
   }
 
   /** Gives it an ailment for `seconds` at `power`. Another of the same kind keeps whichever
@@ -564,6 +570,12 @@ export class Character {
         else if (this.lurkWant < 0.5 && this.anim.state === lurks.state) this.anim.send("stop");
       }
     }
+    // One of the deep is as far under as its clip has it (defs.ts, deep).
+    if (this.def.deep) {
+      const t = Math.min(1, this.anim.time / this.anim.duration());
+      const state = this.anim.state;
+      this.lurk = state === "lurk" ? 1 : state === "surface" ? 1 - t : state === "sink" ? t : 0;
+    }
     // Crouch or stand when asked, wherever the sheet allows it (not with the sword drawn).
     if (this.crouched && this.anim.accepts("crouch")) this.anim.send("crouch");
     else if (!this.crouched && this.anim.accepts("stand") && !this.anim.state.startsWith("sit")) this.anim.send("stand");
@@ -600,6 +612,11 @@ export class Character {
       m.horse.facing = m.rider.facing = this.anim.facing;
       m.horse.update(dt);
       m.rider.frame = m.horse.frame % m.rider.anim.frames.length;
+    } else if (this.def.deep) {
+      // Swimming, whatever it is doing (dead, it washes in: Game.washIn).
+      const still = this.alive && (this.rooted > 0 || this.stunned);
+      dx = still ? 0 : this.glide.x * this.pace * dt;
+      dy = still ? 0 : this.glide.y * this.pace * dt;
     } else if (this.alive && this.runAttacking) {
       // Shooting on the run: carried on along its aim at its running pace (the clip's legs
       // keep the stride).

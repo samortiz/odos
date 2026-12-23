@@ -45,8 +45,10 @@ export interface ScatterItem {
 }
 
 /** A rule may name a `base` rule: it grows everything the base does, then its own items (a
- *  named place that is the downs or a pine wood with a plant of its own). */
-export type ScatterRules = Record<string, { edge?: boolean; overlay?: boolean; base?: string; items: ScatterItem[] }>;
+ *  named place that is the downs or a pine wood with a plant of its own). `seed` names the rule
+ *  whose places its items fall in (its own if left out): a rule with its base's seed grows the
+ *  base's things exactly where the base would, so ground laid out already doesn't change. */
+export type ScatterRules = Record<string, { edge?: boolean; overlay?: boolean; base?: string; seed?: string; items: ScatterItem[] }>;
 
 /** The rules with every `base` folded in: base items first, then the rule's own. */
 export function resolveRules(rules: ScatterRules): { rules: ScatterRules; errors: string[] } {
@@ -61,7 +63,7 @@ export function resolveRules(rules: ScatterRules): { rules: ScatterRules; errors
       return (out[name] = { ...r, base: undefined });
     }
     const base = resolve(r.base, [...seen, name]);
-    return (out[name] = { edge: r.edge ?? base.edge, overlay: r.overlay ?? base.overlay, items: [...base.items, ...r.items] });
+    return (out[name] = { edge: r.edge ?? base.edge, overlay: r.overlay ?? base.overlay, seed: r.seed, items: [...base.items, ...r.items] });
   };
   for (const name of Object.keys(rules)) resolve(name, [name]);
   return { rules: out, errors };
@@ -169,7 +171,7 @@ export function scatter(
   for (const [name, rule] of Object.entries(rules)) {
     const at = rule.overlay ? (x: number, y: number) => overlayAt(x, y)?.rule ?? null : rule.edge ? edgeRuleAt : ruleAt;
     for (const item of rule.items) {
-      const key = itemKey(`${name}/${item.asset}`);
+      const key = itemKey(`${rule.seed ?? name}/${item.asset}`);
       const asset = landscape.assets[item.asset];
       if (!asset || item.per_100m2 <= 0) continue;
       const solid = isSolid(asset);

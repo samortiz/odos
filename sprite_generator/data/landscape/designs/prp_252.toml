@@ -1,0 +1,17 @@
+# Moss campion: a domed green cushion studded with pink.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "moss_cushion"
+head = "campion"
+
+[params]
+radius = [0.15, 0.22]
+bits = [45, 60]
+bit_size = 0.035
+height = 0.1
+flat = 0.7
+heads = [12, 18]
+head_size = 0.022
+head_lift = 0.015

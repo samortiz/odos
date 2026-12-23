@@ -10,7 +10,7 @@ known skill use the `boost` effect; teaching a trade uses `teach`. Conditions `k
 - **Weapons**: Sword, Two-Handed Sword, Axe, Dagger, Staff, Bow, Brawling. Each level gives that
   weapon +3% damage and +0.8% attack speed. Practice (`weaponPractice`): swinging at nothing
   teaches levels 1–3, hitting peaceful creatures up to 8, then only foes (more for harder foes,
-  by kill XP; little from much weaker ones). Crits count double.
+  by kill XP, growing only with its square root past 100; little from much weaker ones). Crits count double.
 - **Shield**: blocking with a shield worn: 5% +1%/level, up to 45%; a blocked blow does 40%.
 - **Toughness**: known from the start (level 1), trained by taking blows, +6 max HP a level.
   Lessons: Wystan (Millbrook Arms) to 5 once he likes you; Dunstan (Ashford) to 7; Captain Edric

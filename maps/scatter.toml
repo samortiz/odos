@@ -20,6 +20,8 @@
 # base = "<rule>" grows everything that rule does, then the rule's own items: a named place
 # (the Saltwood, Gullhaven Downs) is its biome plus a plant found nowhere else. Every foraged
 # plant should keep to its biome or place, so each has something only it gives.
+# seed = "<rule>" (its base) keeps the base's things where the base alone would put them, for
+# naming ground whose layout is settled (the mountains' heaps of rock and the ways between).
 #
 #   prp_001 grass tuft   prp_002 small rocks   prp_003 boulder   prp_004 oak   prp_005 pine
 #   prp_006 reeds        prp_007 cattails      prp_008 lily pads prp_009 sedge tussock
@@ -638,6 +640,10 @@ items = [
   { asset = "prp_076", per_100m2 = 0.8, spacing = 1.6 },
   { asset = "prp_002", per_100m2 = 12 },
   { asset = "prp_138", per_100m2 = 0.4, patch = 6 },             # roseroot, on the open scree at a range's foot
+  { asset = "prp_249", per_100m2 = 0.4, patch = 5 },             # lichened stones, and the flowers of the open scree
+  { asset = "prp_250", per_100m2 = 0.3, patch = 5 },
+  { asset = "prp_251", per_100m2 = 0.4, patch = 5 },
+  { asset = "prp_252", per_100m2 = 0.3, patch = 5 },
 ]
 
 # The blocked ground just behind a range's wall (the wall itself, a chain of boulders, is
@@ -689,6 +695,13 @@ items = [
   { asset = "prp_085", per_100m2 = 1.5, patch = 6 },
   { asset = "prp_138", per_100m2 = 0.4, patch = 6 },             # roseroot, on the open scree
   { asset = "prp_164", per_100m2 = 0.015, spacing = 12 },   # a rock den among the boulders (src/defs.ts, DENS)
+  # What grows on every range's stone (Rock and scree in docs/cooking.md)
+  { asset = "prp_248", per_100m2 = 0.9, spacing = 1.5 },          # mossy boulders
+  { asset = "prp_249", per_100m2 = 0.6, patch = 5 },            # lichened stones: crottle
+  { asset = "prp_250", per_100m2 = 0.5, patch = 5 },             # mountain avens
+  { asset = "prp_251", per_100m2 = 0.5, patch = 5 },            # purple saxifrage
+  { asset = "prp_252", per_100m2 = 0.5, patch = 5 },            # moss campion
+  { asset = "prp_253", per_100m2 = 0.4, patch = 5 },             # alpine lady's mantle
 ]
 
 [rules.rocky_foot]
@@ -703,10 +716,56 @@ items = [
   { asset = "prp_137", per_100m2 = 1, patch = 6 },               # harebells: the mountains' foot only
   { asset = "prp_138", per_100m2 = 0.3, patch = 6 },             # roseroot: the mountains' foot only
   { asset = "prp_164", per_100m2 = 0.015, spacing = 12 },   # a rock den among the boulders (src/defs.ts, DENS)
+  # What grows on every range's stone (Rock and scree in docs/cooking.md)
+  { asset = "prp_248", per_100m2 = 0.9, spacing = 1.5 },          # mossy boulders
+  { asset = "prp_249", per_100m2 = 0.6, patch = 5 },            # lichened stones: crottle
+  { asset = "prp_250", per_100m2 = 0.5, patch = 5 },             # mountain avens
+  { asset = "prp_251", per_100m2 = 0.5, patch = 5 },            # purple saxifrage
+  { asset = "prp_252", per_100m2 = 0.5, patch = 5 },            # moss campion
+  { asset = "prp_253", per_100m2 = 0.4, patch = 5 },             # alpine lady's mantle
 ]
 
 # ---- named places ----------------------------------------------------------------------------
 # Each is a biome rule (base) with a plant that grows nowhere else on the island.
+
+[rules.crowns_fells]        # the basin in the Crowns: snow gentian, a handful
+base = "fells"
+seed = "fells"
+items = [
+  { asset = "prp_254", per_100m2 = 4, patch = 5 },
+]
+
+[rules.greyspine_foot]      # the Greyspine's foot: Iceland moss and salt crags
+base = "rocky_foot"
+seed = "rocky_foot"
+items = [
+  { asset = "prp_257", per_100m2 = 0.6, spacing = 3 },
+  { asset = "prp_255", per_100m2 = 0.6, patch = 6 },
+]
+
+[rules.greyspine_fells]     # and its open fells
+base = "fells"
+seed = "fells"
+items = [
+  { asset = "prp_257", per_100m2 = 0.9, spacing = 1.6 },
+  { asset = "prp_255", per_100m2 = 0.6, patch = 6 },
+]
+
+[rules.greyfells_foot]      # the Greyfells' foot: mountain pansies, and coal in the outcrops
+base = "rocky_foot"
+seed = "rocky_foot"
+items = [
+  { asset = "prp_258", per_100m2 = 0.25, spacing = 3 },
+  { asset = "prp_256", per_100m2 = 0.6, patch = 6 },
+]
+
+[rules.greyfells_fells]     # and its open fells
+base = "fells"
+seed = "fells"
+items = [
+  { asset = "prp_258", per_100m2 = 0.5, spacing = 1.6 },
+  { asset = "prp_256", per_100m2 = 0.6, patch = 6 },
+]
 
 [rules.gullhaven_downs]     # the salt downs above Gullhaven: sea pinks
 base = "downs"

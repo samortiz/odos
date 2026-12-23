@@ -1,0 +1,17 @@
+# Alpine lady's mantle: a rosette of round pleated silvery leaves.
+generator = "rosette"
+decor = true
+
+[materials]
+leaf = "ladys_mantle"
+stem = "ladys_mantle"
+head = "samphire"
+
+[params]
+leaves = [9, 13]
+leaf_length = [0.1, 0.15]
+leaf_width = 0.1
+leaf_rise_deg = [10, 40]
+heads = [2, 4]
+head_height = [0.1, 0.16]
+head_size = 0.024

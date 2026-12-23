@@ -32,7 +32,7 @@ moderate = ["hunting_spider", "wolf", "goblin", "goblin_archer", "goblin_swordsm
             "brigand", "mire_toad", "wisp", "giant_leech"]
 hard = ["goblin_chief", "wolf_chief", "hobgoblin", "brown_bear", "giant_scorpion", "brigand_crossbow",
         "troll", "brood_mother", "bog_lurker"]
-hardest = ["ogre", "stone_golem", "wyvern", "dragon"]
+hardest = ["ogre", "ettin", "ettin_elder", "stone_golem", "wyvern", "dragon", "kraken"]
 
 # ================================================================ safe: the Millbrook vales
 
@@ -1049,18 +1049,18 @@ spawn = [
 
 [map.aldermouth_fields_east]    # the North Road comes down out of the Crowns to the fields
 tier = "moderate"
-zones = { "pines at the foot" = "hard", "the Wealds" = "hard" }
+zones = { "pines at the foot" = "hard", "the Wealds" = "hard", "foot of the Crowns" = "hard" }
 spawn = [
   { kind = "hen", count = 4, at = [55, 75], spread = 3, note = "the farm's hens" },
   { kind = "pig", count = 2, at = [44, 74], spread = 2 },
-  { kind = "sheep", count = 5, in = "a field", spread = 5 },
-  { kind = "brown_hare", count = 3, in = "Aldermouth fields", spread = 8 },
-  { kind = "skylark", count = 3, in = "Aldermouth fields", spread = 10 },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
+  { kind = "sheep", count = 5, in = "a field", at = [10.2, 8.2], spread = 5 },
+  { kind = "brown_hare", count = 3, in = "Aldermouth fields", at = [75.2, 26.3], spread = 8 },
+  { kind = "skylark", count = 3, in = "Aldermouth fields", at = [10.1, 107.8], spread = 10 },
+  { kind = "goat", count = 3, in = "stony ground", at = [151.7, 18.7], spread = 4 },
   { kind = "brown_bear", in = "pines at the foot", at = [97.5, 31.5], note = "the bear in the pines up behind Aylmer's farm, under the mountains (quest fields_bear)" },
-  { kind = "hobgoblin", count = 3, in = "pines at the foot", spread = 2, pack = "crowns_patrol", note = "hobgoblins down out of the Crowns, keeping to the pines" },
-  { kind = "pheasant", count = 3, in = "Aldermouth fields", spread = 6 },
-  { kind = "red_fox", in = "Aldermouth fields" },
+  { kind = "hobgoblin", count = 3, in = "pines at the foot", at = [95.6, 14.6], spread = 2, pack = "crowns_patrol", note = "hobgoblins down out of the Crowns, keeping to the pines" },
+  { kind = "pheasant", count = 3, in = "Aldermouth fields", at = [11.7, 52.5], spread = 6 },
+  { kind = "red_fox", in = "Aldermouth fields", at = [37.8, 26.9] },
   # filling the empty ground: more life about the map
   { kind = "pheasant", count = 3, at = [109.5, 109.5], spread = 6 },
   { kind = "badger", at = [57.5, 124.5], spread = 1 },
@@ -1076,6 +1076,10 @@ spawn = [
   { kind = "goblin", count = 2, at = [16.5, 80.5], spread = 3, pack = "aldermouth_fields_east_fill11" },
   { kind = "goblin_swordsman", at = [17.7, 81.3], spread = 2, pack = "aldermouth_fields_east_fill11" },
   { kind = "skylark", count = 3, at = [78.5, 53.5], spread = 10 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "wolf", count = 3, in = "stony ground at the foot of the Crowns", at = [115, 20], spread = 3, pack = "aldermouth_fields_east_fell_wolves", note = "wolves down out of the Crowns" },
+  { kind = "cougar", in = "stony ground at the foot of the Crowns", at = [138.5, 26], spread = 1, note = "a cougar, down off the Crowns" },
+  { kind = "adder", count = 2, in = "stony ground at the foot of the Crowns", at = [147.5, 26.5], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
 ]
 
 # ================================================================ hard: the Greyfells, the Wealds, the fens
@@ -1110,32 +1114,49 @@ tier = "hard"
 spawn = [
   { kind = "wolf_chief", at = [98, 31], pack = "wend_spring", note = "the wolf pack at the Wend spring (plan D5), and its leader" },
   { kind = "wolf", count = 4, at = [98, 31], spread = 3, pack = "wend_spring" },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "adder", count = 2, in = "stony ground", spread = 3 },
-  { kind = "red_deer_hind", count = 2, in = "Greystone Pines" },
-  { kind = "duck", count = 3, near = "water", note = "on Grey Lake" },
-  { kind = "giant_scorpion", count = 2, in = "stony ground", spread = 4 },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "red_deer_stag", in = "Greystone Pines" },
-  { kind = "river_otter", count = 2, near = "water", note = "on Grey Lake" },
-  { kind = "brown_hare", count = 2, spread = 8 },
+  { kind = "goat", count = 3, in = "stony ground", at = [111.8, 141.4], spread = 4 },
+  { kind = "adder", count = 2, in = "stony ground", at = [136.4, 82.7], spread = 3 },
+  { kind = "red_deer_hind", count = 2, in = "Greystone Pines", at = [151.7, 123.6] },
+  { kind = "duck", count = 3, near = "water", at = [149.4, 32.4], note = "on Grey Lake" },
+  { kind = "giant_scorpion", count = 2, in = "stony ground", at = [73.8, 8.1], spread = 4 },
+  { kind = "goat", count = 3, in = "stony ground", at = [117.2, 57.6], spread = 4 },
+  { kind = "red_deer_stag", in = "Greystone Pines", at = [134.9, 106.2] },
+  { kind = "river_otter", count = 2, near = "water", at = [123.3, 25.3], note = "on Grey Lake" },
+  { kind = "brown_hare", count = 2, at = [139.7, 150.7], spread = 8 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "goblin", count = 2, in = "the Greyfells", at = [40, 87], spread = 3, pack = "greyfells_east_fell_band", note = "a goblin band camped in a hollow of the fells, with a hobgoblin over them" },
+  { kind = "goblin_archer", in = "the Greyfells", at = [40, 87], spread = 2, pack = "greyfells_east_fell_band" },
+  { kind = "hobgoblin", in = "the Greyfells", at = [40, 87], spread = 2, pack = "greyfells_east_fell_band" },
+  { kind = "brown_bear", in = "the Greyspine", at = [18.5, 60.5], spread = 1, den = "bear_den", note = "a bear, by its den among the rocks" },
+  { kind = "cougar", in = "the Greyspine", at = [67.5, 80.5], spread = 1, note = "a cougar, lying up behind the crags above the Pass" },
+  { kind = "cougar", in = "the Greyfells", at = [17.5, 114], spread = 1 },
+  { kind = "adder", count = 2, in = "the Greyfells", at = [67.5, 123], spread = 3, den = "adder_den", note = "basking on the scree by their hole" },
 ]
 
 [map.greyfells]
 tier = "hard"
+zones = { "the Greyfells" = "hardest" }    # an ettin or two, in the pockets hardest to reach
 spawn = [
-  { kind = "goat", count = 4, in = "stony ground", spread = 4 },
-  { kind = "giant_scorpion", count = 3, in = "stony ground", spread = 4, note = "scorpions out on the scree at night" },
+  { kind = "goat", count = 4, in = "stony ground", at = [138.8, 89.2], spread = 4 },
+  { kind = "giant_scorpion", count = 3, in = "stony ground", at = [68.5, 136.5], spread = 4, note = "scorpions out on the scree at night" },
   { kind = "hobgoblin", count = 3, at = [125, 118], spread = 2, pack = "greyfells_patrol", note = "a hobgoblin patrol, on the stony foot of the fells west of the spider cave" },
-  { kind = "adder", count = 3, in = "stony ground", spread = 3 },
-  { kind = "cougar", in = "pines" },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "red_deer_hind", count = 2, in = "pines", spread = 4 },
-  { kind = "badger", in = "pines" },
-  { kind = "brown_hare", count = 2, spread = 8 },
+  { kind = "adder", count = 3, in = "stony ground", at = [109.4, 140.5], spread = 3 },
+  { kind = "cougar", in = "pines", at = [135.8, 122.8] },
+  { kind = "seagull", count = 3, near = "sea", at = [87.9, 151.4], spread = 6 },
+  { kind = "goat", count = 3, in = "stony ground", at = [118.2, 126.1], spread = 4 },
+  { kind = "red_deer_hind", count = 2, in = "pines", at = [149.4, 122.1], spread = 4 },
+  { kind = "badger", in = "pines", at = [140.4, 130.4] },
+  { kind = "brown_hare", count = 2, at = [34.1, 17.3], spread = 8 },
   # filling the empty ground: more life about the map
   { kind = "brown_bear", at = [14.5, 35.5], spread = 1 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "ettin", in = "the Greyfells", at = [28, 48.5], spread = 1, note = "an ettin, in a pocket of the fells south of the Grey River, above the sea" },
+  { kind = "ettin", in = "the Greyfells", at = [90, 44], spread = 1, note = "another, by the shore of Grey Lake, a long way in from the south" },
+  { kind = "brown_bear", count = 2, in = "the Greyfells", at = [55.5, 85.5], spread = 2, den = "bear_den", note = "a pair of bears, by their den among the rocks" },
+  { kind = "wolf", count = 3, in = "the Greyfells", at = [52, 47.5], spread = 3, pack = "greyfells_fell_wolves", note = "a wolf pack running the fells south of the Grey River" },
+  { kind = "cougar", in = "the Greyfells", at = [57, 27], spread = 1, note = "a cougar, lying up behind the crags" },
+  { kind = "cougar", in = "the Greyfells", at = [96.5, 98], spread = 1 },
+  { kind = "adder", count = 2, in = "the Greyfells", at = [83.5, 124.5], spread = 3, den = "adder_den", note = "basking on the scree by their hole" },
 ]
 
 [map.greyfells_coast]
@@ -1154,55 +1175,66 @@ spawn = [
 
 [map.grey_lake]
 tier = "hard"
+zones = { "the Greyfells" = "hardest" }    # an ettin or two, in the pockets hardest to reach
 spawn = [
   { kind = "duck", count = 4, at = [77.7, 142.6], spread = 4, note = "in the grassy cove at the west end of the lake: the rest of its shore is under the mountains" },
   { kind = "river_otter", count = 2, at = [82.7, 140.2], spread = 3 },
-  { kind = "brown_bear", in = "pines" },
-  { kind = "hobgoblin", count = 3, spread = 2, pack = "mere_patrol", note = "a hobgoblin patrol along the lake" },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "red_deer_hind", count = 2, in = "Wealds" },
+  { kind = "brown_bear", in = "pines", at = [64.7, 14.8] },
+  { kind = "hobgoblin", count = 3, at = [10.5, 85.8], spread = 2, pack = "mere_patrol", note = "a hobgoblin patrol along the lake" },
+  { kind = "goat", count = 3, in = "stony ground", at = [58.1, 66.9], spread = 4 },
+  { kind = "red_deer_hind", count = 2, in = "Wealds", at = [10.6, 18.8] },
   { kind = "duck", count = 3, at = [74, 146], spread = 3 },
-  { kind = "red_deer_stag", in = "Wealds" },
-  { kind = "wild_boar", count = 2, in = "Wealds" },
-  { kind = "goat", count = 2, in = "stony ground", spread = 4 },
-  { kind = "badger", in = "pines" },
+  { kind = "red_deer_stag", in = "Wealds", at = [26.8, 52.3] },
+  { kind = "wild_boar", count = 2, in = "Wealds", at = [38.9, 86.4] },
+  { kind = "goat", count = 2, in = "stony ground", at = [100.7, 16.8], spread = 4 },
+  { kind = "badger", in = "pines", at = [60.3, 32.2] },
   # filling the empty ground: more life about the map
   { kind = "giant_scorpion", at = [41.5, 91.5], spread = 1 },
   { kind = "adder", at = [20.5, 110.5], spread = 1 },
   { kind = "goat", count = 3, at = [71.5, 39.5], spread = 4 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "ettin", in = "the Greyfells", at = [138.5, 25], spread = 1, note = "an ettin, in the pocket where the rockfall to Glasswater ends against the high fells" },
+  { kind = "wolf", count = 4, in = "the Greyfells", at = [74, 122], spread = 3, pack = "grey_lake_fell_wolves", note = "a wolf pack running the fells north of the lake" },
+  { kind = "brown_bear", in = "the Greyfells", at = [44.5, 138], spread = 1, den = "bear_den", note = "a bear, by its den among the rocks" },
+  { kind = "cougar", in = "the Greyfells", at = [106, 57], spread = 1, note = "a cougar, lying up behind the crags" },
+  { kind = "adder", count = 2, in = "the Greyfells", at = [96.5, 87.5], spread = 3, den = "adder_den", note = "basking on the scree by their hole" },
 ]
 
 [map.wealds]
 tier = "hard"
 spawn = [
-  { kind = "goblin_chief", in = "Wealds", pack = "wealds_band", note = "a goblin war-band camped in the Wealds, with its chief" },
+  { kind = "goblin_chief", in = "Wealds", at = [135.2, 30.3], pack = "wealds_band", note = "a goblin war-band camped in the Wealds, with its chief" },
   { kind = "goblin", count = 3, in = "Wealds", spread = 3, pack = "wealds_band" },
   { kind = "goblin_archer", count = 2, in = "Wealds", spread = 3, pack = "wealds_band" },
   { kind = "goblin_swordsman", count = 2, in = "Wealds", spread = 3, pack = "wealds_band" },
   { kind = "goblin_shaman", in = "Wealds", pack = "wealds_band" },
-  { kind = "red_deer_hind", count = 4, in = "Wealds", spread = 4 },
-  { kind = "red_deer_stag", in = "Wealds" },
-  { kind = "wild_boar", count = 4, in = "Wealds" },
-  { kind = "brown_bear", in = "pines" },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "pheasant", count = 3, in = "Wealds", spread = 6 },
-  { kind = "badger", in = "Wealds" },
-  { kind = "red_fox", in = "Wealds" },
-  { kind = "skunk", in = "Wealds" },
+  { kind = "red_deer_hind", count = 4, in = "Wealds", at = [92.4, 14.5], spread = 4 },
+  { kind = "red_deer_stag", in = "Wealds", at = [129.3, 67.5] },
+  { kind = "wild_boar", count = 4, in = "Wealds", at = [107.4, 40.2] },
+  { kind = "brown_bear", in = "pines", at = [151.2, 35.6] },
+  { kind = "seagull", count = 3, near = "sea", at = [149.5, 108.9], spread = 6 },
+  { kind = "pheasant", count = 3, in = "Wealds", at = [115.6, 9.4], spread = 6 },
+  { kind = "badger", in = "Wealds", at = [147.4, 10.3] },
+  { kind = "red_fox", in = "Wealds", at = [150.8, 63.6] },
+  { kind = "skunk", in = "Wealds", at = [138.7, 49.2] },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "wolf", count = 3, in = "stony ground", at = [143, 98], spread = 3, pack = "wealds_fell_wolves", note = "wolves along the foot of the fells" },
+  { kind = "cougar", in = "stony ground", at = [148, 81], spread = 1, note = "a cougar, down off the fells" },
 ]
 
 [map.rushmere_fen_west]         # the Pass crosses the fen under the Greyspine
 tier = "hard"
+zones = { "Cold Tarn" = "hardest" }
 spawn = [
-  { kind = "wisp", count = 3, in = "Rushmere Fen", spread = 8 },
-  { kind = "wisp", in = "Rushmere Fen", variant = "green", note = "a marsh-light deep in the fen" },
-  { kind = "mire_toad", count = 4, in = "Rushmere Fen", spread = 6 },
-  { kind = "duck", count = 3, in = "Rushmere Fen" },
-  { kind = "cave_bat", count = 8, in = "Rushmere Fen", spread = 6 },
-  { kind = "brigand", count = 2, near = "road", pack = "pass_brigands", note = "brigands waylaying the Pass" },
+  { kind = "wisp", count = 3, in = "Rushmere Fen", at = [108.6, 43.4], spread = 8 },
+  { kind = "wisp", in = "Rushmere Fen", at = [151.6, 133.2], variant = "green", note = "a marsh-light deep in the fen" },
+  { kind = "mire_toad", count = 4, in = "Rushmere Fen", at = [39.5, 16.8], spread = 6 },
+  { kind = "duck", count = 3, in = "Rushmere Fen", at = [142.8, 81.4] },
+  { kind = "cave_bat", count = 8, in = "Rushmere Fen", at = [151.3, 20.9], spread = 6 },
+  { kind = "brigand", count = 2, near = "road", at = [30.5, 139.3], pack = "pass_brigands", note = "brigands waylaying the Pass" },
   { kind = "brigand_crossbow", count = 2, near = "road", pack = "pass_brigands" },
-  { kind = "river_otter", count = 2, in = "Rushmere Fen" },
-  { kind = "duck", count = 3, in = "Rushmere Fen" },
+  { kind = "river_otter", count = 2, in = "Rushmere Fen", at = [71.2, 56.4] },
+  { kind = "duck", count = 3, in = "Rushmere Fen", at = [82.9, 8.3] },
   # filling the empty ground: more life about the map
   { kind = "goblin", count = 2, at = [74, 76], spread = 3, pack = "rushmere_fen_west_fill0", note = "goblins camped outside the way into Cold Tarn" },
   { kind = "goblin_swordsman", at = [75, 77], spread = 2, pack = "rushmere_fen_west_fill0" },
@@ -1219,7 +1251,7 @@ spawn = [
   { kind = "badger", at = [88.5, 101.5], spread = 1 },
   { kind = "mire_toad", count = 2, at = [120.5, 69.5], spread = 6, pack = "rushmere_fen_west_fill12" },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", count = 2, in = "Rushmere Fen", spread = 12 },
+  { kind = "heron", count = 2, in = "Rushmere Fen", at = [125.1, 10.7], spread = 12 },
   # bog lurkers, one to each of the fen's biggest pools, at its deepest (three here, three in rushmere_fen_east)
   { kind = "bog_lurker", at = [78.5, 24.6], note = "bog lurkers in the deep fen under the Greyspine" },
   { kind = "bog_lurker", at = [140.7, 62.3] },
@@ -1255,26 +1287,32 @@ spawn = [
   { kind = "giant_leech", count = 2, at = [42.6, 18.8], spread = 1 },
   { kind = "giant_leech", count = 2, at = [131.2, 89.7], spread = 1 },
   # packs of giant rats on the mud between the pools
-  { kind = "giant_rat", count = 6, in = "Rushmere Fen", spread = 3 },
-  { kind = "giant_rat", count = 5, in = "Rushmere Fen", spread = 3 },
-  { kind = "giant_rat", count = 5, in = "Rushmere Fen", spread = 3 },
-  { kind = "giant_rat", count = 6, in = "Rushmere Fen", spread = 3 },
+  { kind = "giant_rat", count = 6, in = "Rushmere Fen", at = [66.7, 14.3], spread = 3 },
+  { kind = "giant_rat", count = 5, in = "Rushmere Fen", at = [121.1, 106.1], spread = 3 },
+  { kind = "giant_rat", count = 5, in = "Rushmere Fen", at = [113.7, 27.2], spread = 3 },
+  { kind = "giant_rat", count = 6, in = "Rushmere Fen", at = [88.4, 37.7], spread = 3 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "wolf", count = 3, in = "stony ground at the foot of the Greyspine", at = [10.5, 36], spread = 3, pack = "rushmere_fen_west_fell_wolves", note = "a wolf pack on the Greyspine's foot, by the river out of Cold Tarn" },
+  { kind = "brown_bear", in = "the stony basin round Cold Tarn", at = [35.5, 61.5], spread = 1, den = "bear_den", note = "a bear that comes down to Cold Tarn, by its den" },
+  { kind = "cougar", in = "the stony basin round Cold Tarn", at = [50.5, 72], spread = 1, note = "a cougar, lying up behind the crags above Cold Tarn" },
+  { kind = "kraken", in = "the stony basin round Cold Tarn", at = [36, 73.5], spread = 0, note = "the kraken, in the deepest of Cold Tarn: it never leaves the deep water" },
+  { kind = "adder", count = 2, in = "stony ground", at = [55.5, 128], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
 ]
 
 [map.greyspine]                 # the Pass and the dragon path in the mountains
 tier = "hardest"
 spawn = [
-  { kind = "ogre", in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders", note = "an ogre, and the goblins that follow it, out of fear more than love" },
+  { kind = "ogre", in = "stony ground at the foot of the Greyspin", at = [27.3, 33.6], pack = "ogre_raiders", note = "an ogre, and the goblins that follow it, out of fear more than love" },
   { kind = "goblin", count = 2, in = "stony ground at the foot of the Greyspin", spread = 2.5, pack = "ogre_raiders" },
   { kind = "goblin_swordsman", in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders" },
   { kind = "goblin_archer", in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders" },
-  { kind = "giant_scorpion", count = 3, in = "stony ground at the foot of the Greyfell", spread = 4 },
-  { kind = "goat", count = 4, in = "stony ground", spread = 4 },
-  { kind = "adder", count = 2, in = "stony ground", spread = 3 },
-  { kind = "duck", count = 3, near = "water", in = "Wealds", note = "on Glasswater" },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "river_otter", count = 2, near = "water", in = "Wealds", note = "on Glasswater" },
-  { kind = "red_deer_hind", count = 2, in = "Wealds", spread = 4 },
+  { kind = "giant_scorpion", count = 3, in = "stony ground at the foot of the Greyfell", at = [107.4, 151.2], spread = 4 },
+  { kind = "goat", count = 4, in = "stony ground", at = [70.8, 111.4], spread = 4 },
+  { kind = "adder", count = 2, in = "stony ground", at = [44.6, 73.8], spread = 3 },
+  { kind = "duck", count = 3, near = "water", in = "Wealds", at = [9.8, 124.7], note = "on Glasswater" },
+  { kind = "goat", count = 3, in = "stony ground", at = [21.2, 9.2], spread = 4 },
+  { kind = "river_otter", count = 2, near = "water", in = "Wealds", at = [37.8, 110.6], note = "on Glasswater" },
+  { kind = "red_deer_hind", count = 2, in = "Wealds", at = [65.3, 151.2], spread = 4 },
   # filling the empty ground: more life about the map
   { kind = "adder", at = [92.5, 43.5], spread = 1 },
   { kind = "red_deer_hind", count = 3, at = [46, 34], spread = 4 },
@@ -1283,6 +1321,13 @@ spawn = [
   { kind = "brigand", count = 2, at = [30.5, 144.5], spread = 2.5, pack = "greyspine_fill4" },
   { kind = "red_fox", at = [84.5, 140.5], spread = 1 },
   { kind = "pheasant", count = 3, at = [12.5, 64.5], spread = 6 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "ettin", in = "the Greyfells", at = [136.5, 128.5], spread = 1, note = "an ettin, in a pocket of the fells south of the Pass, a long way from any road" },
+  { kind = "wolf", count = 4, in = "the Greyspine", at = [120.5, 87.5], spread = 3, pack = "greyspine_fell_wolves", note = "a wolf pack in the high fells, below the rockfall" },
+  { kind = "brown_bear", in = "the Greyfells", at = [150.5, 144], spread = 1, den = "bear_den", note = "a bear, by its den among the rocks" },
+  { kind = "cougar", in = "the Greyspine", at = [145.5, 85], spread = 1, note = "a cougar, lying up behind the crags" },
+  { kind = "hobgoblin", count = 2, in = "the Greyfell", at = [112, 144.5], spread = 2, pack = "greyspine_fell_hobs", note = "hobgoblins camped under the rockfall" },
+  { kind = "adder", count = 2, in = "stony ground at the foot of the Greyspin", at = [36, 53.5], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
 ]
 
 [map.greyspine_north]           # the top of the Pass, where it meets the North Road
@@ -1290,7 +1335,7 @@ tier = "hardest"
 spawn = [
   { kind = "brigand", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits", note = "the Crown bandits at their toll gate (plan D1)" },
   { kind = "brigand_crossbow", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits" },
-  { kind = "goblin_chief", near = "road", in = "Greyspine", pack = "pass_warren", note = "the goblin warren that waylays the Pass (plan D2)" },
+  { kind = "goblin_chief", near = "road", in = "Greyspine", at = [49.6, 112.6], pack = "pass_warren", note = "the goblin warren that waylays the Pass (plan D2)" },
   { kind = "goblin", count = 3, spread = 3, pack = "pass_warren" },
   { kind = "goblin_swordsman", count = 2, spread = 3, pack = "pass_warren" },
   { kind = "goblin_archer", count = 2, spread = 3, pack = "pass_warren" },
@@ -1303,10 +1348,10 @@ spawn = [
   { kind = "hobgoblin", at = [110.5, 134.5], spread = 2, pack = "bridge_south", note = "and from the south bank, on the path down to the Pass's north mouth" },
   { kind = "goblin", at = [110.5, 134.5], spread = 3, pack = "bridge_south" },
   { kind = "goblin_archer", count = 2, at = [110.5, 134.5], spread = 3, pack = "bridge_south" },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "goat", count = 4, in = "stony ground", spread = 4 },
-  { kind = "adder", count = 2, in = "stony ground", spread = 3 },
-  { kind = "river_otter", count = 2, near = "water", note = "on the Alder River below the Pass" },
+  { kind = "goat", count = 3, in = "stony ground", at = [149.6, 85.8], spread = 4 },
+  { kind = "goat", count = 4, in = "stony ground", at = [22.5, 60.7], spread = 4 },
+  { kind = "adder", count = 2, in = "stony ground", at = [97.8, 65.6], spread = 3 },
+  { kind = "river_otter", count = 2, near = "water", at = [131.1, 120.6], note = "on the Alder River below the Pass" },
   # filling the empty ground: more life about the map
   { kind = "red_fox", at = [73.5, 64.5], spread = 1 },
   { kind = "goblin", count = 2, at = [101.5, 27.5], spread = 3, pack = "greyspine_north_fill1" },
@@ -1322,36 +1367,59 @@ spawn = [
   { kind = "adder", at = [78.5, 90.5], spread = 1 },
   { kind = "badger", at = [77.5, 38.5], spread = 1 },
   { kind = "wolf", count = 3, at = [39.5, 125.5], spread = 3, pack = "greyspine_north_fill12" },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "brown_bear", in = "stony ground at the foot of the Crowns", at = [32.5, 48], spread = 1, den = "bear_den", note = "a bear at the foot of the Crowns, by its den" },
+  { kind = "cougar", in = "stony ground at the foot of the Crowns", at = [9, 75.5], spread = 1, note = "a cougar, down off the Crowns" },
+  { kind = "hobgoblin", count = 3, in = "stony ground at the foot of the Crowns", at = [43.5, 33], spread = 2, pack = "greyspine_north_fell_hobs", note = "hobgoblins camped under the Crowns, over against the toll gate" },
+  { kind = "wolf", count = 4, in = "stony ground at the foot of the Greyspine", at = [148.5, 98], spread = 3, pack = "greyspine_north_fell_wolves", note = "a wolf pack on the Greyspine's foot, above Rushmere Fen" },
+  { kind = "adder", count = 2, in = "stony ground at the foot of the Greyspine", at = [131, 76], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
+  # the two pockets above the Alder: the old mine's head, and the wolves' cave
+  { kind = "goblin", count = 2, in = "the mine's valley", at = [120, 113], spread = 2, pack = "mine_head_goblins", note = "goblins from the mine's second level, up for the air" },
+  { kind = "goblin_archer", in = "the mine's valley", at = [120, 113], spread = 2, pack = "mine_head_goblins" },
+  { kind = "wolf", count = 2, in = "the wolves' valley", at = [150.5, 128.5], spread = 2, pack = "wolf_valley", note = "two of the pack, lying up before the wolves' cave" },
+  { kind = "ettin", in = "the basin in the Crowns", at = [16, 11], spread = 1, note = "an ettin, at the far end of the basin in the Crowns" },
+  { kind = "cougar", in = "the basin in the Crowns", at = [8, 24], spread = 1, note = "a cougar among the crags of the basin" },
 ]
 
 [map.crowns]
 tier = "hardest"
 spawn = [
-  { kind = "stone_golem", in = "stony ground", note = "a stone golem standing guard on the Crowns, as it has since before Aldermouth was built" },
-  { kind = "ogre", in = "pines at the foot" },
-  { kind = "hobgoblin", count = 3, in = "stony ground", spread = 2, pack = "crowns_hobs" },
-  { kind = "goat", count = 4, in = "stony ground", spread = 4 },
-  { kind = "brown_bear", in = "pines at the foot" },
-  { kind = "sheep", count = 4, in = "Aldermouth fields", spread = 5 },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "goat", count = 2, in = "stony ground", spread = 4 },
-  { kind = "red_deer_hind", count = 2, in = "pines at the foot", spread = 4 },
-  { kind = "brown_hare", count = 2, in = "Aldermouth fields", spread = 8 },
+  { kind = "stone_golem", in = "stony ground", at = [79.5, 135.7], note = "a stone golem standing guard on the Crowns, as it has since before Aldermouth was built" },
+  { kind = "ogre", in = "pines at the foot", at = [50.4, 123.7] },
+  { kind = "hobgoblin", count = 3, in = "stony ground", at = [76.3, 126.2], spread = 2, pack = "crowns_hobs" },
+  { kind = "goat", count = 4, in = "stony ground", at = [67.3, 111.6], spread = 4 },
+  { kind = "brown_bear", in = "pines at the foot", at = [61.8, 135.4] },
+  { kind = "sheep", count = 4, in = "Aldermouth fields", at = [8.4, 146.5], spread = 5 },
+  { kind = "seagull", count = 3, near = "sea", at = [14.8, 102.5], spread = 6 },
+  { kind = "goat", count = 2, in = "stony ground", at = [73.4, 117.5], spread = 4 },
+  { kind = "red_deer_hind", count = 2, in = "pines at the foot", at = [58.3, 126.4], spread = 4 },
+  { kind = "brown_hare", count = 2, in = "Aldermouth fields", at = [38.2, 151.4], spread = 8 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "wolf", count = 3, in = "stony ground", at = [95.5, 150.5], spread = 3, pack = "crowns_fell_wolves", note = "a wolf pack at the foot of the Crowns" },
+  { kind = "cougar", in = "stony ground", at = [86.5, 144], spread = 1, note = "a cougar, down off the Crowns" },
+  { kind = "adder", count = 2, in = "stony ground", at = [76, 107], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
+  # the basin inside the range, through the gap on the shore, and the way to Orm's Hold
+  { kind = "brigand", count = 2, in = "the basin in the Crowns", at = [109, 109], spread = 2, pack = "crowns_lookout", note = "Crown bandits, watching the inner end of the gorge" },
+  { kind = "brigand_crossbow", in = "the basin in the Crowns", at = [111, 111], spread = 1, pack = "crowns_lookout" },
+  { kind = "goat", count = 2, in = "the basin in the Crowns", at = [130, 106], spread = 3 },
+  { kind = "brown_bear", in = "the basin in the Crowns", at = [141, 99], spread = 1, den = "basin_den", note = "a bear in the basin, by its den" },
+  { kind = "cougar", in = "the basin in the Crowns", at = [150, 89], spread = 1, note = "a cougar among the crags of the basin" },
+  { kind = "hobgoblin", count = 3, in = "the basin in the Crowns", at = [144, 122], spread = 2, pack = "crowns_basin_hobs", note = "hobgoblins out of Orm's Hold, camped on the way to its door" },
 ]
 
 [map.crowns_east]
 tier = "hardest"
 spawn = [
-  { kind = "wyvern", in = "stony ground at the foot of the Crowns", note = "the wyvern, nesting on the crags under the Crowns" },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "brown_bear", in = "pines at the foot" },
-  { kind = "red_deer_hind", count = 2, in = "Hollin Wood" },
-  { kind = "hobgoblin", count = 2, in = "Hillcrest Downs", spread = 2, pack = "downs_hobs" },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "goat", count = 3, in = "stony ground", spread = 4 },
-  { kind = "red_deer_stag", in = "Hollin Wood" },
-  { kind = "brown_hare", count = 3, in = "Hillcrest Downs", spread = 8 },
-  { kind = "skylark", count = 3, in = "Hillcrest Downs", spread = 10 },
+  { kind = "wyvern", in = "stony ground at the foot of the Crowns", at = [28.5, 124.5], note = "the wyvern, nesting on the crags under the Crowns" },
+  { kind = "goat", count = 3, in = "stony ground", at = [50.5, 141.9], spread = 4 },
+  { kind = "brown_bear", in = "pines at the foot", at = [12.2, 96.7] },
+  { kind = "red_deer_hind", count = 2, in = "Hollin Wood", at = [150.9, 111.5] },
+  { kind = "hobgoblin", count = 2, in = "Hillcrest Downs", at = [90.9, 10.4], spread = 2, pack = "downs_hobs" },
+  { kind = "seagull", count = 3, near = "sea", at = [10.6, 113.2], spread = 6 },
+  { kind = "goat", count = 3, in = "stony ground", at = [36.2, 136.6], spread = 4 },
+  { kind = "red_deer_stag", in = "Hollin Wood", at = [125.4, 149.3] },
+  { kind = "brown_hare", count = 3, in = "Hillcrest Downs", at = [151.2, 18.6], spread = 8 },
+  { kind = "skylark", count = 3, in = "Hillcrest Downs", at = [117.2, 42.9], spread = 10 },
   # filling the empty ground: more life about the map
   { kind = "skunk", at = [70.5, 79.5], spread = 1 },
   { kind = "skylark", count = 3, at = [40.5, 37.5], spread = 10 },
@@ -1372,6 +1440,10 @@ spawn = [
   { kind = "wolf", count = 3, at = [146.5, 36.5], spread = 3, pack = "crowns_east_fill15" },
   { kind = "red_deer_stag", at = [91.5, 95.5], spread = 1 },
   { kind = "brown_hare", count = 3, at = [104.5, 147.5], spread = 8 },
+  # the mountains: what makes them dangerous (placed by hand in clear ground among the rocks)
+  { kind = "wolf", count = 4, in = "stony ground", at = [20.5, 118], spread = 3, pack = "crowns_east_fell_wolves", note = "a wolf pack at the foot of the Crowns" },
+  { kind = "cougar", in = "stony ground", at = [17, 126], spread = 1, note = "a cougar, down off the Crowns" },
+  { kind = "adder", count = 2, in = "stony ground", at = [43.5, 146], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
 ]
 
 [map.north_coast]

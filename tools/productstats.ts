@@ -4,26 +4,25 @@
 // no Trading, the stock as it usually is: what the shop window shows a stranger). `npm run productstats`
 // prints it (tools/productstats.mjs). Everything is read from src/data/, the people and the compiled maps.
 
-import { CHEST_CONTENTS } from "../src/data/chests";
+import { CHEST_CONTENTS, CHEST_LOOT } from "../src/data/chests";
 import { DEFS } from "../src/data/creatures";
 import { FISH } from "../src/data/fish";
 import { BAGS, TROPHIES, WOOD_ITEMS } from "../src/data/items";
 import { PLANTS, WOOD } from "../src/data/plants";
-import { TOWNS } from "../src/data/towns";
 import { itemKind, kindName, statLines } from "../src/itemtext";
-import { Market } from "../src/market";
-import { COUNTRYFOLK, PEOPLE, TOWNSFOLK } from "../src/people/index";
+import { PEOPLE } from "../src/people/index";
 import { ITEMS, type ItemDef, whenText } from "../src/rpg";
-import type { Effect, Option, PersonDef } from "../src/talk";
+import type { Effect, Option } from "../src/talk";
+import { type Deal, placeName, townOf, trades } from "./trades";
 
 // ------------------------------------------------------------------ the maps
 
-interface MapInfo { id: string; name: string; props: Map<string, number>; spawns: Map<string, number>; waters: Map<string, Set<string>> }
+interface MapInfo { id: string; name: string; props: Map<string, number>; spawns: Map<string, number>; waters: Map<string, Set<string>>; loot: string[] }
 
-/** The compiled outdoor maps and the landscape sheets' JSON, as tools/productstats.mjs reads them from public/assets. */
+/** The compiled maps and the landscape sheets' JSON, as tools/productstats.mjs reads them from public/assets. */
 export interface Files { maps: any[]; landscape: any[] }
 
-/** Every outdoor map: how many of each prop (by name) it places, the creatures it spawns, its named waters by fish kind. */
+/** Every map: how many of each prop (by name) it places, the creatures it spawns, its named waters by fish kind, its chests' tiers. */
 function readMaps(files: Files): MapInfo[] {
   const names = new Map<string, string>();
   for (const j of files.landscape) {
@@ -32,7 +31,7 @@ function readMaps(files: Files): MapInfo[] {
   const out: MapInfo[] = [];
   for (const d of files.maps) {
     if (!d?.id || !Array.isArray(d.props)) continue;
-    const m: MapInfo = { id: d.id, name: d.name ?? d.id, props: new Map(), spawns: new Map(), waters: new Map() };
+    const m: MapInfo = { id: d.id, name: d.name ?? d.id, props: new Map(), spawns: new Map(), waters: new Map(), loot: (d.named ?? []).flatMap((n: { loot?: string }) => n.loot ?? []) };
     for (let i = 0; i < d.props.length; i += 4) {
       const asset: string = d.propAssets[d.props[i]] ?? "";
       const name = names.get(asset.split("?")[0]);
@@ -120,6 +119,12 @@ function sources(maps: MapInfo[]): Map<string, string[]> {
   }
 
   for (const [chest, items] of Object.entries(CHEST_CONTENTS)) for (const [id] of items) add(id, `in the chest ${chest}`);
+  const tiers = new Map<string, number>();
+  for (const m of maps) for (const t of m.loot) if (CHEST_LOOT[t]) tiers.set(t, (tiers.get(t) ?? 0) + 1);
+  for (const [tier, n] of tiers) {
+    const all = CHEST_LOOT[tier].items.reduce((sum, [, weight]) => sum + weight, 0);
+    for (const [id, weight] of CHEST_LOOT[tier].items) add(id, `in ${n > 1 ? `${n} chests` : "a chest"} of the ${tier} tier (${pct(weight / all)} of each draw)`);
+  }
 
   // People who give it in conversation (quest rewards and gifts).
   for (const [id, p] of Object.entries(PEOPLE)) {
@@ -139,53 +144,6 @@ function sources(maps: MapInfo[]): Map<string, string[]> {
   return src;
 }
 
-// ------------------------------------------------------------------ trade
-
-const townOf = new Map<string, string>();
-for (const [town, folk] of Object.entries(TOWNSFOLK)) for (const id of Object.keys(folk)) townOf.set(id, town);
-for (const id of Object.keys(COUNTRYFOLK)) townOf.set(id, "country");
-const placeName = (t: string | undefined) => (t === "country" ? "the country" : (t && TOWNS[t]?.name) || t || "?");
-
-interface Deal { place: string; who: string; price: number; note: string; unit: number; gated?: boolean }
-
-/** Everyone who sells each item to the player, and everyone who buys it, at the base price. */
-function trades(opinion = 0, trading = 0): { sells: Map<string, Deal[]>; buys: Map<string, Deal[]> } {
-  const sells = new Map<string, Deal[]>(), buys = new Map<string, Deal[]>();
-  const push = (m: Map<string, Deal[]>, item: string, d: Deal) => {
-    if (!m.has(item)) m.set(item, []);
-    m.get(item)!.push(d);
-  };
-  for (const [id, p] of Object.entries(PEOPLE) as [string, PersonDef][]) {
-    const place = placeName(townOf.get(id));
-    if (p.shop) {
-      const def = p.shop;
-      const market = new Market({ def, memory: {}, opinion, trading, clock: 0 });
-      const who = `${p.name} (${def.name})`;
-      for (const w of def.sells) {
-        if (!ITEMS[w.item]) continue;
-        const note = [w.if ? "only at times" : "", w.opinion ? `kept for friends: opinion ${w.opinion}` : ""].filter(Boolean).join("; ");
-        const price = market.askAt(w, 0);
-        push(sells, w.item, { place, who, price, note, unit: price, gated: !!w.opinion });
-      }
-      for (const item of Object.keys(ITEMS)) {
-        const each = market.offerAt(item, 0);
-        if (each !== null) push(buys, item, { place, who, price: each, unit: each, note: def.buys?.some((b) => b.item === item) ? "" : "by kind" });
-      }
-    }
-    // Trades in conversation, outside the shop window.
-    for (const n of Object.values(p.talk.nodes)) {
-      for (const o of (n.options ?? []) as Option[]) {
-        if (o.buy && !o.do?.teach && ITEMS[o.buy.item]) {
-          const qty = o.buy.qty ?? 1;
-          push(sells, o.buy.item, { place, who: `${p.name} (in talk)`, price: o.buy.price, unit: o.buy.price / qty, note: qty > 1 ? `for ${qty}` : "" });
-        }
-        if (o.sell && ITEMS[o.sell.item]) push(buys, o.sell.item, { place, who: `${p.name} (in talk)`, price: o.sell.each, unit: o.sell.each, note: "" });
-      }
-    }
-  }
-  return { sells, buys };
-}
-
 // ------------------------------------------------------------------ grouping
 
 const FISH_IDS = new Set(FISH.flatMap((f) => [f.id, `prime_${f.id}`]));
@@ -195,7 +153,7 @@ function groupOf(id: string, d: ItemDef): string {
   if (d.tool || d.travels) return "Tools";
   if (d.slot === "main" || (d.slot === "off" && d.weapon)) return `Weapons: ${d.weapon ?? "other"}`;
   if (d.slot === "off") return "Shields";
-  if (d.slot === "ring" || d.slot === "neck") return "Jewellery";
+  if (d.slot === "ring" || d.slot === "neck") return `Jewellery: ${d.slot}`;
   if (d.slot) return `Armour: ${d.slot}`;
   if (d.spell) return "Scrolls";
   if (d.recipe) return "Recipes";
@@ -260,7 +218,7 @@ const route = (a: Arbitrage) =>
   `buy ${coins(a.buy.unit)} from ${a.buy.who}, ${a.buy.place}; sell ${coins(a.sell.unit)} to ${a.sell.who}, ${a.sell.place}`;
 
 export interface ProductOptions {
-  only?: string; all?: boolean; brief?: boolean; top?: number;
+  only?: string; traded?: boolean; brief?: boolean; top?: number;
   /** Price as for someone the shopkeepers think this well of, with this level of Trading (default 0 and 0). */
   opinion?: number; trading?: number;
 }
@@ -275,10 +233,10 @@ export function productStats(files: Files, opt: ProductOptions = {}): string[] {
   let untraded = 0;
   for (const [id, d] of Object.entries(ITEMS)) {
     const traded = sells.has(id) || buys.has(id);
-    if (!traded) untraded++;
-    if (!traded && !opt.all) continue;
     const g = groupOf(id, d);
     if (only && !g.toLowerCase().includes(only) && !id.includes(only) && !d.name.toLowerCase().includes(only)) continue;
+    if (!traded) untraded++;
+    if (!traded && opt.traded) continue;
     groups.set(g, [...(groups.get(g) ?? []), id]);
   }
 
@@ -337,7 +295,7 @@ export function productStats(files: Files, opt: ProductOptions = {}): string[] {
   }
   const shown = sorted.reduce((n, [, ids]) => n + ids.length, 0);
   lines.push("", "====== Summary ======");
-  lines.push(`${shown} products listed in ${sorted.length} groups; ${untraded} items no one sells or buys${opt.all ? " (listed too)" : " (--all to list them)"}.`);
+  lines.push(`${shown} products listed in ${sorted.length} groups; ${untraded} items no one sells or buys${opt.traded ? " (not listed: --traded)" : " (listed too)"}.`);
   lines.push(opt.opinion || opt.trading
     ? `Prices for a player every shopkeeper thinks ${opt.opinion ?? 0} of, with Trading ${opt.trading ?? 0}, usual stock (the first unit). Trades in conversation keep their own prices.`
     : "Prices are base: a shopkeeper with no opinion of the player, no Trading, usual stock (the first unit, as the shop window shows a stranger).");

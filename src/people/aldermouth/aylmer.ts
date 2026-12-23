@@ -28,9 +28,11 @@ export const aylmer: PersonDef = {
           { text: "Tell me about the bear.", if: { noQuest: "fields_bear" }, goto: "bear" },
           { text: "The bear in the pines is dead.", if: { quest: ["fields_bear", "kill"], questReady: "fields_bear" }, goto: "bear_done" },
           { text: "About the bear...", if: { quest: ["fields_bear", "kill"] }, goto: "bear_remind" },
+          { text: "What else comes down off the Crowns?", goto: "crowns" },
           { text: "Farewell." },
         ],
       },
+      crowns: { say: "Wolves, by night, three of them, and a big cat Edda's seen sitting on the rocks, watching the hens. Hobgoblins in the pines. It gets worse every year. Keep to the road, and off the stony ground under the mountains after dark.", options: [{ text: "Something else.", goto: "hub" }] },
       bear: {
         say: "A brown bear, in the pines at the foot of the mountains, up behind the farm to the east. It's had two pigs, and it was at the door last week with Edda inside. Kill it, and I'll pay what I can.",
         options: [{ text: "I'll kill it.", do: { quest: ["fields_bear", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],

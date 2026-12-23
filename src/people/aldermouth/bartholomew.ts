@@ -1,6 +1,7 @@
 // Master Bartholomew, armourer on the High Street (int_ald_armourer): the old master who taught
 // Osric of Millbrook, who taught Godwin and Tancred. Wants the stone guardian of the Crowns broken
-// (quest "stone_guardian"), to see what it guards.
+// (quest "stone_guardian"), to see what it guards; then his own master's pattern book, out of Orm's
+// Hold (quest "pattern_book").
 
 import type { PersonDef } from "../../talk";
 import { PAYS } from "../../data/market";
@@ -30,7 +31,7 @@ export const bartholomew: PersonDef = {
       { item: "steel_gorget" }, { item: "great_helm", opinion: 20 }, { item: "gauntlets_of_precision", opinion: 25 },
       { item: "stone_gauntlets", opinion: 30 }, { item: "gilded_helm", opinion: 35 }, { item: "knights_plate", opinion: 40 },
       { item: "salamander_shield", opinion: 40 }],
-    buysKinds: ["armour"], share: PAYS.dealer, buys: buys(["charcoal"], PAYS.dealer),
+    buysKinds: ["armour"], share: PAYS.dealer, buys: buys(["charcoal", "coal"], PAYS.dealer),
   },
   gifts: { love: ["dragon_scale", "chitin_plate"], like: ["@armour"], dislike: ["@flowers"], hint: "dragon scale, or strange plate to work." },
   talk: {
@@ -45,8 +46,24 @@ export const bartholomew: PersonDef = {
           { text: "Anything you need?", if: { noQuest: "stone_guardian" }, goto: "golem" },
           { text: "The stone guardian is broken.", if: { quest: ["stone_guardian", "kill"], questReady: "stone_guardian" }, goto: "golem_done" },
           { text: "About the golem...", if: { quest: ["stone_guardian", "kill"] }, goto: "golem_remind" },
+          { text: "What was the stone guardian guarding?", if: { quest: ["stone_guardian", "done"], noQuest: "pattern_book" }, goto: "book" },
+          { text: "I have your master's pattern book.", if: { quest: ["pattern_book", "find"], has: ["pattern_book", 1] }, goto: "book_done" },
+          { text: "About the pattern book...", if: { quest: ["pattern_book", "find"] }, goto: "book_remind" },
           { text: "Farewell." },
         ],
+      },
+      book: {
+        say: [
+          { if: { level: 8 }, text: "A door, I think, and that somebody found another way in. When I was a prentice, Black Orm's outlaws had the earl's waggon off the North Road, and my master's pattern book was on it. Everything he knew. They'd a hold in the heart of the Crowns. The fishermen talk of a gap on the shore, where the mountains meet the sea, at their north-west end. The best of it would be in Orm's own strongbox, at the very back, and there'll be more stone men between you and it. Bring me that book, and I'll make you what's on the first page." },
+          "Something worth more than you'd come back with, yet. Ask me again when you've another year's dents in you.",
+        ],
+        options: [{ text: "I'll bring you the book.", if: { level: 8 }, do: { quest: ["pattern_book", "find"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
+      },
+      book_remind: { say: "By the gap on the shore, at the north-west end of the Crowns. A cave, and down a stair in it, and right to the back. And a hammer, for the stone men. You'll remember about the hammer.", options: [{ text: "Something else.", goto: "hub" }] },
+      book_done: {
+        say: "...Don't touch the pages. Look at that. Look at the line of it. He drew that the winter I burned my hand. I've been making it wrong for fifty years. Sit. Sit down. You'll have the first page, and I'll have it right this time. There. Now it's yours, and go away, I'm reading.",
+        do: { take: "pattern_book", quest: ["pattern_book", "done"], give: "gilded_helm", coins: 400, opinion: 30, xp: 320 },
+        options: [{ text: "Thank you, Master.", goto: "hub" }],
       },
       golem: {
         say: [

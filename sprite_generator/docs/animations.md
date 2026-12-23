@@ -30,6 +30,11 @@ on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
   the cell otherwise.
 - `span = [from, to]` loops only that share of a locomotion clip, such as the kneeling middle
   of `Fixing_Kneeling` (which starts and ends standing).
+- `stride = 0.6` shortens the limbs' swing in a locomotion clip, and so its step and speed: a heavy lope
+  instead of a sprint.
+- `looks = [[phase, [yaw, pitch, roll], [yaw, pitch, roll]], ...]` turns each head of a many-headed body
+  on its own (degrees, the right head first); a loop's last key repeats its first.
+- `holds = [from, to]` is the share of the clip a `rock` part is in the hands.
 - `weapon = "sheathed"` keeps a scabbarded weapon (`belt_sword`) out of the hand during a
   combat clip; the default is `"held"`.
 
@@ -38,7 +43,7 @@ on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
 | `locomotion` | Default. Library clip with foot locking. |
 | `armed` | Locomotion with the weapon arm taken from `pose`. |
 | `combat` | Library clip with the feet fitted to the body, such as attacks, hits, and death. |
-| `strike` | A weapon's own attack or stance: the body comes from the clip in `action` (feet fitted), and the arms are moved by IK through keys in arm lengths from each shoulder, facing -Y with the weapon side at -X. `keys = [[phase, hand, weapon direction], ...]` for the weapon hand, `off_keys = [[phase, hand], ...]` for the off hand; they ease in from and back out to the clip's own arms unless `hold = true`. `two_hands = d` puts the off hand on the weapon d metres below the grip (negative: above it), as on a staff. `duration` overrides the clip's length. The explorer's chop, stab, staff, two-handed sword and bow states use it (`Combat.strike` in `scripts/sword.py`). |
+| `strike` | A weapon's own attack or stance: the body comes from the clip in `action` (feet fitted), and the arms are moved by IK through keys in arm lengths from each shoulder, facing -Y with the weapon side at -X. `keys = [[phase, hand, weapon direction], ...]` for the weapon hand, `off_keys = [[phase, hand], ...]` for the off hand; they ease in from and back out to the clip's own arms unless `hold = true`. `together = true` measures both hands from midway between the shoulders, for a two-fisted blow. `two_hands = d` puts the off hand on the weapon d metres below the grip (negative: above it), as on a staff. `duration` overrides the clip's length. The explorer's chop, stab, staff, two-handed sword and bow states use it (`Combat.strike` in `scripts/sword.py`). |
 | `smash` | An overhead blow: the body comes from the clip in `action` (feet fitted as for `combat`), and the weapon arm is generated to raise the weapon up and back over the head, slam it down in front, and follow through low. The goblin uses it with `Punch_Cross`. |
 | `draw`, `sheathe` | Built sword draw and its reverse. Needs a `belt_sword`. |
 | `ride` | Seated on a horse (see the `rider` set below). |
@@ -80,14 +85,16 @@ Hit and death come in two versions so the sword stays where it was: the same `hu
 
 | State | Plays | Accepted events |
 |---|---|---|
-| `idle` | Loop | `walk`, `run`, `talk`, `work`, `sit`, `sleep`, `hurt`, `die` |
-| `walk` | Loop | `stop`, `run`, `hurt`, `die` |
-| `run` | Loop (`Jog_Fwd_Loop`), for fleeing | `stop`, `walk`, `hurt`, `die` |
+| `idle` | Loop | `walk`, `run`, `talk`, `work`, `sit`, `sleep`, `attack`, `cast`, `hurt`, `die` |
+| `walk` | Loop | `stop`, `run`, `attack`, `cast`, `hurt`, `die` |
+| `run` | Loop (`Jog_Fwd_Loop`), for fleeing and for running at the player when the town is up | `stop`, `walk`, `attack`, `cast`, `hurt`, `die` |
 | `talk` | Loop (`Idle_Talking_Loop`): chatting with gestures | `stop`, `walk`, `run`, `hurt`, `die` |
 | `work` | Loop (`Fixing_Kneeling`, its kneeling middle): kneeling to some task | `stop`, `walk`, `run`, `hurt`, `die` |
 | `sit` | Loop (`Sitting_Idle_Loop`): seated; the seat is the game's stool or bench | `stand` (to `idle`), `talk` (to `sit_talk`), `walk`, `run`, `hurt`, `die` |
 | `sit_talk` | Loop (`Sitting_Talking_Loop`): seated, talking with gestures | `stop` (to `sit`), `stand`, `walk`, `run`, `hurt`, `die` |
 | `sleep` | One still frame (`lie` mode): flat on the back in bed, the head 0.7 m behind the ground point, so the game puts that point at the bed's middle | `wake` (to `idle`), `die` |
+| `attack` | Once (`Punch_Cross`), then `idle`: a bare-handed blow, when the town turns on the player (no weapon is drawn) | None |
+| `cast` | Once (`Spell_Simple_Shoot`), then `idle`: a spell thrown | None |
 | `hurt` | Once, then `idle` | None |
 | `death` | Once, then stays | None |
 
@@ -149,6 +156,7 @@ Phase 3 foes (chr_041 to chr_055) add these:
 | `troll` | the troll | attack (`smash`), `throw` (strike mode: the off hand swings up behind the head and heaves forward, the club kept low) |
 | `shaman` | the goblin shaman | attack (`smash` with the staff), `cast` (strike mode: the staff raised, then its orb thrust at the foe) |
 | `toad` | the mire toad | walk (`hop`), attack (bite), `tongue` |
+| `ettin` | the ettin (chr_079) | run, attack (both fists, strike mode), `throw` (a rock in both hands), `stomp`; `looks` on every clip |
 
 Phase 4 foes (chr_040 and chr_056) bring their own forms and sets:
 
@@ -172,12 +180,13 @@ The fen creatures (chr_061 to chr_064):
 | `swimmer` | the beaver | as the otter |
 | `serpent` | the giant leech | as the adder |
 | `lurker` | the bog lurker | idle, `lurk` (sunk in wait), walk (`creep`), attack (`lash`), `grab`, hurt, death |
+| `kraken` | the kraken (chr_080; only what is above the water is drawn) | idle, `lurk` (sunk), `surface`, `sink`, `bite`, `lash` (its tentacles flung out), hurt, death |
 
 The dragon (chr_050) is a quadruped:
 
 | Set | For | States |
 |---|---|---|
-| `dragon` | the dragon | idle, walk, attack (`bite`), `claw` (`swipe`), `breath` (`breathe`), `tail` (`tail_sweep`), `slam`, take_off, fly, `strafe` (from fly), land, hurt, death, death_flying (`fall`) |
+| `dragon` | the dragon | idle, walk, attack (`bite`), `claw` (`swipe`), `breath` (`breathe`), `spin`, `slam`, take_off, fly, `strafe` (from fly), land, hurt, death, death_flying (`fall`) |
 
 `goblin_sword` and `goblin_bow` (the swordsman and archer, chr_034 and chr_035) have the same
 states and events as `goblin_club`; the sword's attack is `Sword_Attack`, and the archer's is

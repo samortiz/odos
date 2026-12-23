@@ -1,0 +1,26 @@
+# Dungeon door: iron-bound boards in a stone frame, across a passage 2 m wide. Clicking it opens it.
+generator = "doorway"
+collision_box = [2.0, 0.34]
+fade_behind = true
+default_state = "shut"
+
+[materials]
+stone = "dressed_stone"
+leaf = "door_wood"
+metal = "iron"
+cave = "cave_dark"
+
+[options]
+kind = "boards"
+
+[params]
+width = 1.56
+height = 2.15
+jamb = 0.24
+
+[states.shut]
+open_deg = 0
+
+[states.open]
+open_deg = 96
+blocks_movement = false

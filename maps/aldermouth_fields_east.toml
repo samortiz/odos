@@ -72,7 +72,7 @@ impassable = true
 [[lake]]                        # the sea
 name = "the sea"
 fish = "sea"
-outline = [[11.8, 176], [-9.2, 153.4], [-16, 146.5], [-16, 176]]
+outline = [[23.3, 191.8], [2, 165.2], [0, 163.3], [-40, 120.6], [-40, 191.8]]
 depth = 4
 bank_width = 2.2
 scatter = "shore"
@@ -178,8 +178,14 @@ name = "barn"
 at = [47, 71]
 label = "Aylmer's barn"
 
+[[place]]                       # the adders' hole, under the rocks
+id = "adder_den"
+asset = "prp_164"
+at = [143.5, 23.5]
+yaw = 315
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
-# What lives here, by danger (tier moderate; hard in pines at the foot; hard in the Wealds). Change maps/creatures.toml, not this.
+# What lives here, by danger (tier moderate; hard in pines at the foot; hard in the Wealds; hard in foot of the Crowns). Change maps/creatures.toml, not this.
 
 [[spawn]]                       # the farm's hens
 kind = "hen"
@@ -320,3 +326,22 @@ kind = "skylark"
 count = 3
 at = [78.5, 53.5]
 spread = 10
+
+[[spawn]]                       # wolves down out of the Crowns
+kind = "wolf"
+count = 3
+at = [115, 20]
+spread = 3
+pack = "aldermouth_fields_east_fell_wolves"
+
+[[spawn]]                       # a cougar, down off the Crowns
+kind = "cougar"
+at = [138.5, 26]
+spread = 1
+
+[[spawn]]                       # basking on the stony ground by their hole
+kind = "adder"
+count = 2
+at = [147.5, 26.5]
+spread = 3
+den = "adder_den"

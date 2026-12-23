@@ -26,7 +26,7 @@ scatter = "oak_wood"
 [[area]]                        # stony ground at the foot of the Greyspine
 outline = [[-0.5, 176], [-16, 158.6], [-16, 176]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyspine_foot"
 
 [[swamp]]
 name = "Rushmere Fen"

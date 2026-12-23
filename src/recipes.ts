@@ -23,7 +23,7 @@
 import { DISH_GROUPS, type DishDef, FED_KEYS, NEEDS, NEED_KINDS, type NeedClass } from "./dishes";
 import { DISHES, DISH_WORTH } from "./data/dishes";
 import { COLOURS, HABITATS, HABITAT_NAMES, KIND_NAMES, PLANT_KINDS, SCARCITY_NAMES, type Kind, type Scarcity, attributesOf, hueOf, isEdible, isPoison } from "./attributes";
-import { POTION_RECIPES, type PotionRecipe, STRONGER, type Variant, effectCount, plainVariant, potionId, potionOf, variantsOf } from "./potions";
+import { POTION_RECIPES, type PotionRecipe, STRONGER, WRITTEN_RECIPES, type Variant, effectCount, plainVariant, potionId, potionOf, variantsOf } from "./potions";
 import { HINTS } from "./data/potion_recipes";
 import { POTION_BASES } from "./data/potions";
 import { PLANTS } from "./data/plants";
@@ -464,10 +464,18 @@ export function potFor(key: string, have: Map<string, number>, prefer: string[] 
 
 // ------------------------------------------------------------------ teaching
 
-/** What can be taught: a potion ("potion_embers": its simplest recipe), or a dish
+/** What can be taught: a potion ("potion_embers": its simplest recipe), one regular or strong
+ *  recipe ("potion_embers_strong", "potion_embers_regular_2": WRITTEN_RECIPES), or a dish
  *  ("hunters_stew"). */
 export function teachable(what: string): boolean {
-  return what.startsWith("potion_") ? !!POTION_BASES[what.slice(7)] : !!DISHES[what];
+  return what.startsWith("potion_") ? !!POTION_BASES[what.slice(7)] || !!WRITTEN_RECIPES[what] : !!DISHES[what];
+}
+
+/** The journal key of the one recipe something teaches (a written regular or strong one), or
+ *  null where any recipe for it will do (a base, a dish). */
+export function teachesKey(what: string): string | null {
+  const r = WRITTEN_RECIPES[what];
+  return r ? potionKey(r.id) : null;
 }
 
 /** The lowest Foraging level a good is found at (1 for anything not foraged). */
@@ -489,6 +497,13 @@ function common(id: string): boolean {
  *  for a potion, its simplest recipe that common things fill; for a dish, the dish. Null if
  *  there is none (the check catches it). */
 export function teachRecipe(what: string): { mode: Mode; key: string; items: string[]; result: string } | null {
+  const written = WRITTEN_RECIPES[what];
+  if (written) {
+    const all = brewable().sort();
+    const key = potionKey(written.id);
+    const items = sample(key, all.filter(common)) ?? sample(key, all);
+    return items ? { mode: "brew", key, items, result: potionId(written.makes, written.variant) } : null;
+  }
   if (what.startsWith("potion_")) {
     const base = what.slice(7);
     const mine = POTION_RECIPES.filter((r) => r.makes === base).sort((a, b) => a.needs.length - b.needs.length);
@@ -539,7 +554,7 @@ function sample(key: string, pool: string[]): string[] | null {
 export function checkRecipes(): string[] {
   const errs: string[] = [];
   errs.push(...checkPotions(), ...checkDishes());
-  for (const what of [...Object.keys(POTION_BASES).map((b) => `potion_${b}`), ...Object.keys(DISHES)]) {
+  for (const what of [...Object.keys(POTION_BASES).map((b) => `potion_${b}`), ...Object.keys(WRITTEN_RECIPES), ...Object.keys(DISHES)]) {
     if (!teachRecipe(what)) errs.push(`recipes: nothing makes ${what}, so it cannot be taught`);
   }
   return errs;

@@ -28,7 +28,10 @@ The starting village, safe country (`maps/vale_03.toml`). Its 15 people are in `
   Pines, half-way up to the Greyspine), "Spiders in the Cave" (four cave spiders and a hunting
   spider; pays a Short Sword too) then "A Wolf at the Flock"; Hedda's boundary stone (talk Bram
   round); Annot's dead father's horn (in the old camp's chest in the cave); Bram's "Rats at the
-  Midden"; Maud's "Nettles for the Pot";
+  Midden"; Maud's "Nettles for the Pot"; Osric's iron diggings (`fells_goblins`: ten of the goblins of the Sea
+  Burrows, in the west of the Greyfells; not a starter: 4; a mail coif; sets `fells_goblins_killed`);
+  Ailith's wolves of the Wolves' Cave above the Alder (`alder_wolves`: five; not a starter: 5; the wolfbane ring; sets
+  `alder_wolves_thinned`);
   Wystan's torn-eared grey and its pack in Greystone Pines; Gilbert's parcel for Osric. Standing
   offers: Hedda buys spider silk, Bram wolf pelts. Early recipes: the starters teach one each
   (the stone, the horn, the rats, the nettles; who teaches what is in [cooking.md](cooking.md#lore-in-conversations)).
@@ -55,7 +58,8 @@ The market town at the Wend ford, north-east along the Old Road (`maps/ashford.t
   boatman, and families.
 - **Quests**: Wulfstan's brigands on the Old Road, Cola's wolves at the fold, Elfric's wisp-light,
   Gytha's toads in the Sallows, Hilda's letter to Hedda, Ealdred's pack at the Wend spring (hard
-  Greyfells, from level 4).
+  Greyfells, from level 4), Ordric's valerian from the Sallows, Sabine's woodbine (picked at dusk),
+  Wynn's elderberries.
 - **Standing empty**: the masons' lodge at the end of Ford Lane, Brand's, built for the crew who
   rebuilt the bridge ([company.md](company.md)).
 
@@ -75,7 +79,10 @@ The wool town on the downs at the end of the Hill Road, north of Ashford (`maps/
   old Tilda, Gamel the hedger, and families.
 - **Quests**: Rowena's brigands on the Hill Road, Wybert's wolves of Hollin Wood, Ailward's yew, and
   into hard country: Leofwine's hobgoblins on the north downs, Gisela's brood mother's eye (deep
-  Eastwold), Edric's Crown bandits on the North Road under the Crowns (from level 5).
+  Eastwold), Edric's Crown bandits on the North Road under the Crowns (from level 5). Plants:
+  Elgiva's pasqueflowers from Hillcrest Downs, Tilda's winter-berry root (Hollin Wood holly), Jory's
+  flame-maple sap, Gunhild's elder-mother's bark, Joan's elderflowers, Avice's chicken-of-the-woods,
+  Nell's four-leaf clover, Lambert's poppy milk, Oswin's Iceland moss from the Greyspine's foot.
 - **Standing empty**: the wool house at the top of Back Lane, the town's, sold by Ranulf
   ([company.md](company.md)).
 
@@ -99,12 +106,24 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
   Bartholomew the armourer (Osric's old master).
 - **Back Lane and Mill Lane**: Herbert the butcher, Drogo the tanner, Ermengarde the
   barber-surgeon, Hamon the bowyer (Ailward's brother; the war bow), Godgifu the herbalist (Mother
-  Gode's granddaughter; her grandmother's brewing hints), Wace the lamplighter, Margery the washerwoman, Hubert the
+  Gode's granddaughter; her grandmother's brewing hints), Wace the lamplighter (son of the old mine's last captain), Margery the washerwoman, Hubert the
   carpenter, Ansel the miller, Warin the rope-maker, Muriel the seamstress.
 - **Quests** (the hardest): Aethelstan's "Open the Pass" (the troll on the Pass's bridge, then
   the goblin warren's chief; level 6; sets `pass_open`), Wymar's wyvern on the Crowns (5),
-  Bartholomew's stone guardian (7; the black breastplate), Sweyn's ogre on the north coast (6),
-  Godgifu's scorpion venom (5), Aylmer's bear by his farm, Aelfgifu's dragon in the Burnt Hall (9).
+  Bartholomew's stone guardian (7; the black breastplate) and after it his master's pattern book, in the
+  strongbox at the back of Orm's Hold (8; the gilded helm), Sweyn's ogre on the north coast (6) and his
+  father's boat's bell (`crowns_gap`: find the gap in the Crowns and Orm's Hold; 7; the storm amulet; sets
+  `orms_hold_found`), Aethelstan's ettin elder at the bottom of the Giant's Larder, by Grey Lake (`old_ettin`: 9; the
+  Giant-Slayer; sets `old_ettin_slain`), Tostig's kraken in Cold Tarn, that took his brother (`cold_tarn`: 9; his
+  brother's Ring of the Eel; sets `kraken_slain`; Ermengarde tells how two men got loose of it, Sweyn and Leof why
+  nobody fishes there), Wace's father's last ledger, from the bottom of the Old Mine (`mine_ledger`:
+  7; the glowstone pendant; sets `mine_ledger_read`),
+  Godgifu's scorpion venom (5), Aylmer's bear by his farm, Aelfgifu's dragon in the Burnt Hall, below the dragon's deeps (9; she tells what is in the deeps and how it fights).
+  Plants: Ermengarde's dwale berries (the Eastwold), then the root, Rohese's orchid tubers (Rushmere
+  Fen), Wido's ghostlight caps and Aldwin's fern seed (both by night), Robin's yew berries, Mariot's
+  witchwood twig, Cecilia's slippery elm bark, Tostig's shore crabs, Wulfwynn's fat-hen seed, Ansel's
+  corncockle seed, Benedict's cherry gum, Agnes's chequers, Aelred's snow gentians from the basin in the Crowns (7, and a
+  master forager), Roland's brimstone from the dragon's gate, or the deeps below it (6, and a practised forager).
 - **Standing empty**: Heron House at the end of the High Street, the counting-house of Dame Isabel's
   late husband Captain Geoffrey, named for his ship; she sells it ([company.md](company.md)).
 
@@ -122,7 +141,8 @@ stands east of the Gull, its door to the harbour.
 - **Folk**: Ulf the fisherman (Hereward's brother) and his boy Ketil, old Aelfwine, Hugh the salter,
   Bryce the harbourmaster and Matilda, Wilfred the shepherd and his daughter Rose.
 - **Quests**: Bryce's goblins on the Saltwood coast, Thora's sea pinks (thrift grows only on the
-  downs above), Ulf's spiders in the deep Saltwood, Wilfred's wolf pair, Osmund's keel timber.
+  downs above), Ulf's spiders in the deep Saltwood, Wilfred's wolf pair, Osmund's keel timber,
+  Lettice's moonwort (on the downs, by night).
 - **Standing empty**: the net loft by Hugh's shack, his drowned brother's; Hugh sells it
   ([company.md](company.md)).
 
@@ -139,11 +159,19 @@ stands east of the Gull, its door to the harbour.
   Aediva the cook (who minds it in the morning), their boy Tibbe.
 - **The hermitage** on Gull Point: Brother Cuthwin keeps Saint Brannoc's well; blesses travellers
   (a full mend) and tells a friend the signs of warding and vigour.
-- **The swineherd** in the Saltwood: Huna (sells pork) and his mother Wynflaed.
+- **The swineherd** in the Saltwood: Huna (sells pork) and his mother Wynflaed (wants saltcaps).
+- **The herb-gatherer's hut** on the grass under the Greyfells, above Millbrook (`greyfells`, `int_herb_hut`): Mildrith
+  gathers moss, lichen and salt off the mountains; sells them and her recipes, buys herbs, tells what stone
+  is good for in the pot and where each range's own plant grows.
 - **Travellers** on rounds: Hick the tinker (eight days: Millbrook, Ashford, Gullhaven twice,
   Ashford, the Holly Bush, Hillcrest, Ashford; buys anything cheaply), Dudda the wool-carter (four
   days, Hillcrest–Ashford by the Holly Bush), Wenlock the palmer (six days, Millbrook to Gull Point
   and back).
+- **Quests** in the country, each for a plant found in one place, or only at some hours: Leofrun's
+  cloudberries from Pine Marsh, Wynflaed's saltcaps, Dudda's truelove berry from Hollin Wood (for
+  Merewyn of Hillcrest), Wenlock's dewmoss (picked at dawn),
+  Mildrith's mountain pansies from the Greyfells. And her herbal, that the goblins of the Sea Burrows had with her
+  basket (`herbal`; 5; a strong mending recipe).
 - **Visits**: Elgiva rides with Dudda to her daughter Sabine in Ashford three days in eight; Ulf
   spends one day in seven with Hereward in Ashford.
 

@@ -1,0 +1,377 @@
+# The abandoned mine, the third level: flooded since the pumps stopped, and full of spiders, with a brood mother
+# across the way to the last shaft. Late band.
+interior = true
+name = "The Old Mine, the third level"
+size = 80
+seed = 7333
+floor = "cave_floor"
+walls = "prp_016"
+start = [14.2, 64.6]
+
+# ---- cave_layout: written by tools/cave_layout.py; change [layout], not this ----
+outline = [[8, 8], [13.5, 8], [13.5, 13.5], [12, 13.5], [12, 24], [22.5, 24], [22.5, 22], [30, 22], [30, 24], [37.5, 24], [37.5, 9.5], [54.5, 9.5], [54.5, 20.5], [57.5, 20.5], [57.5, 24], [68.5, 24], [68.5, 41], [54.5, 41], [54.5, 50.5], [56, 50.5], [56, 52], [68.5, 52], [68.5, 64.5], [70, 64.5], [70, 70], [64.5, 70], [64.5, 68.5], [37.5, 68.5], [37.5, 56], [35.5, 56], [35.5, 50.5], [37.5, 50.5], [37.5, 41], [27.5, 41], [27.5, 48.5], [31, 48.5], [31, 58], [27.5, 58], [27.5, 64], [29.5, 64], [29.5, 70.5], [23, 70.5], [23, 64], [25, 64], [25, 58], [21.5, 58], [21.5, 54.5], [12, 54.5], [12, 61], [17, 61], [17, 67], [11, 67], [11, 65.5], [9.5, 65.5], [9.5, 38.5], [40, 38.5], [40, 50.5], [42, 50.5], [42, 56], [40, 56], [40, 66], [64.5, 66], [64.5, 64.5], [66, 64.5], [66, 54.5], [56, 54.5], [56, 56], [50.5, 56], [50.5, 50.5], [52, 50.5], [52, 30], [49, 30], [49, 20.5], [52, 20.5], [52, 12], [40, 12], [40, 26.5], [30, 26.5], [30, 28.5], [22.5, 28.5], [22.5, 26.5], [9.5, 26.5], [9.5, 13.5], [8, 13.5]]
+
+[[hole]]
+outline = [[12, 41], [12, 52], [21.5, 52], [21.5, 48.5], [25, 48.5], [25, 41]]
+
+[[hole]]
+outline = [[57.5, 26.5], [57.5, 30], [54.5, 30], [54.5, 38.5], [66, 38.5], [66, 26.5]]
+
+[[spot]]                        # 27 m to walk from the way in
+name = "cavern_1"
+at = [26.25, 53.25]
+
+[[spot]]                        # 38 m to walk from the way in
+name = "room_1"
+at = [26.25, 67.25]
+
+[[spot]]                        # 62 m to walk from the way in
+name = "room_2"
+at = [38.75, 53.25]
+
+[[spot]]                        # 104 m to walk from the way in
+name = "room_3"
+at = [67.25, 67.25]
+
+[[spot]]                        # 130 m to walk from the way in
+name = "room_4"
+at = [53.25, 53.25]
+
+[[spot]]                        # 157 m to walk from the way in
+name = "cavern_2"
+at = [53.25, 25.25]
+
+[[spot]]                        # 211 m to walk from the way in
+name = "room_5"
+at = [26.25, 25.25]
+
+[[spot]]                        # 240 m to walk from the way in
+name = "way_down"
+at = [10.75, 10.75]
+# ---- end of cave_layout ----
+
+[layout]                        # tools/cave_layout.py writes the floor
+style = "mine"
+seed = 5
+rooms = 5
+caverns = 2
+way_in = [14, 64]
+way_down = true
+
+# ---- What stands and lives here ------------------------------------------------
+
+[[place]]                       # the ladder up
+id = "mine_ladder"
+asset = "prp_239"
+at = [12.2, 63.4]
+yaw = 0
+door = { to = "int_old_mine_2", place = "mine_shaft" }
+
+[[place]]                       # the shaft down to the next level
+id = "mine_shaft"
+asset = "prp_241"
+at = [9.2, 10.2]
+yaw = 0
+door = { to = "int_old_mine_4", place = "mine_ladder" }
+
+[[lake]]                        # the pumps stopped, and the water came up: it can be waded
+name = "the flooded workings"
+outline = [[29.9, 53.9], [29.5, 55.8], [27.3, 56.6], [25.2, 56.6], [23.0, 55.8], [22.6, 53.9], [23.7, 51.9], [25.1, 51.1], [27.4, 51.1], [28.8, 51.9]]
+depth = 0.45
+edge_jitter = 0.4
+bank = "none"
+scatter = "none"
+
+[[lake]]                        # and along a drift
+name = "the flooded workings"
+outline = [[46.5, 67.2], [45.8, 67.7], [41.5, 68.0], [37.5, 68.0], [33.2, 67.7], [32.5, 67.2], [34.5, 66.7], [37.2, 66.4], [41.8, 66.4], [44.5, 66.7]]
+depth = 0.4
+edge_jitter = 0.4
+bank = "none"
+scatter = "none"
+
+[[place]]
+asset = "prp_023"
+at = [22.6, 52]
+yaw = 0
+
+[[place]]
+asset = "prp_024"
+at = [36.5, 53.8]
+yaw = 0
+
+[[place]]
+asset = "prp_223"
+at = [26.1, 22.9]
+yaw = 0
+
+# Coal and rock salt in the walls, to forage.
+
+
+[[place]]
+asset = "prp_258"
+at = [51.5, 53.5]
+yaw = 0
+
+[[place]]
+asset = "prp_257"
+at = [50.1, 25.1]
+yaw = 0
+
+[[place]]
+asset = "prp_258"
+at = [69.2, 69.2]
+yaw = 0
+
+[[place]]
+asset = "prp_257"
+at = [28.1, 23.1]
+yaw = 0
+
+# The miners' lockers.
+
+
+[[place]]
+id = "mine_3_locker_1"
+asset = "prp_262"
+at = [23.9, 65]
+yaw = 0
+loot = "mid_late"
+
+[[place]]
+id = "mine_3_locker_2"
+asset = "prp_262"
+at = [65.5, 65.5]
+yaw = 0
+loot = "mid_late"
+
+[[place]]                       # behind the brood mother
+id = "mine_3_chest"
+asset = "prp_020"
+at = [49.9, 21.9]
+yaw = 0
+loot = "late"
+
+# Pit props along the drifts: the posts stand by the walls, and bodies pass under.
+
+[[place]]
+asset = "prp_260"
+at = [14.25, 25.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [14.25, 39.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [14.25, 53.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [20.25, 25.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [20.25, 39.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [29.75, 39.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [32.25, 25.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [42.25, 10.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [42.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [48.25, 10.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [48.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [54.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [56.75, 39.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [58.25, 53.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [59.75, 25.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [60.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [62.75, 39.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 15.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 44.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 58.25]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [26.25, 44.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [26.25, 60.25]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [38.75, 15.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [38.75, 21.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [38.75, 43.25]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [38.75, 58.25]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [53.25, 14.25]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [53.25, 32.25]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [53.25, 44.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [67.25, 28.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [67.25, 34.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [67.25, 56.75]
+yaw = 90
+
+# Foes: spiders, and the mother of them across the way to the shaft.
+
+
+[[spawn]]
+kind = "cave_spider"
+count = 4
+at = [24.2, 50.2]
+spread = 1.5
+
+[[spawn]]
+kind = "hunting_spider"
+count = 2
+at = [26.25, 67.25]
+spread = 1.5
+
+[[spawn]]
+kind = "cave_spider"
+count = 4
+at = [38.75, 53.25]
+spread = 1.5
+
+[[spawn]]
+kind = "spider"
+count = 3
+at = [67.25, 67.25]
+spread = 1.5
+
+[[spawn]]
+kind = "hunting_spider"
+count = 2
+at = [53.25, 53.25]
+spread = 1.5
+
+[[spawn]]                       # the brood mother, in the widest place there is
+kind = "brood_mother"
+at = [53.25, 25.25]
+spread = 1.5
+
+[[spawn]]
+kind = "cave_spider"
+count = 3
+at = [54.8, 27.2]
+spread = 2
+
+[[spawn]]
+kind = "spider"
+count = 3
+at = [26.25, 25.25]
+spread = 1.5
+
+[[view]]
+name = "flood"
+at = [26.25, 53.25]
+
+[[view]]
+name = "brood"
+at = [53.25, 25.25]
+
+[[view]]
+name = "shaft"
+at = [10.75, 10.75]

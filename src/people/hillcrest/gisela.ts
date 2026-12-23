@@ -10,6 +10,7 @@ import { ASKS } from "../../data/market";
 export const gisela: PersonDef = {
   name: "Gisela",
   title: "apothecary",
+  fights: { arm: "magic" },
   ties: [{ who: "oswin", is: "father (taught her)" }, { who: "elfric", is: "her father's old fellow-pupil (the apothecary, in Ashford)" }],
   looks: { kind: "village_maid", variant: "weld_black" },
   day: [
@@ -31,10 +32,18 @@ export const gisela: PersonDef = {
       { item: "potion_ox_regular", opinion: 20 }, { item: "potion_winters_cloak_regular", opinion: 20 }, { item: "potion_giant_ward_regular", opinion: 30 },
       { item: "recipe_potion_embers" }, { item: "recipe_potion_winters_cloak" }, { item: "recipe_potion_rime", opinion: 10 },
       { item: "recipe_potion_ox", opinion: 20 }, { item: "recipe_potion_wolf_ward", opinion: 10 }, { item: "recipe_potion_frostwise", opinion: 25 },
+      // Full-strength and strong recipes, one each (potions.ts WRITTEN_RECIPES), the best for friends.
+      { item: "recipe_potion_embers_regular" }, { item: "recipe_potion_winters_cloak_regular" }, { item: "recipe_potion_rime_regular" },
+      { item: "recipe_potion_hoarfrost_regular", opinion: 10 }, { item: "recipe_potion_ox_regular", opinion: 10 }, { item: "recipe_potion_wolf_ward_regular", opinion: 10 },
+      { item: "recipe_potion_anvil_regular", opinion: 15 }, { item: "recipe_potion_mail_skin_regular", opinion: 15 }, { item: "recipe_potion_turned_point_regular", opinion: 15 },
+      { item: "recipe_potion_keen_edges_regular", opinion: 15 }, { item: "recipe_potion_stormward_regular", opinion: 15 }, { item: "recipe_potion_thunder_regular", opinion: 20 },
+      { item: "recipe_potion_ox_regular_2", opinion: 20 }, { item: "recipe_potion_ox_strong", opinion: 25 }, { item: "recipe_potion_embers_strong", opinion: 30 },
+      { item: "recipe_potion_white_wolf_strong", opinion: 30 }, { item: "recipe_potion_rimewright_strong", opinion: 35 }, { item: "recipe_potion_storm_rider_strong", opinion: 35 },
+      { item: "recipe_potion_giant_ward_regular", opinion: 15 }, { item: "recipe_iceland_moss_jelly", opinion: 10 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour", opinion: 10 },
       { item: "scroll_purity", opinion: 20 }, { item: "ring_of_the_adder", opinion: 15 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "scorpion_venom", "brood_mothers_eye"]), ...buys(DRAUGHTS)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "kraken_ink", "scorpion_venom", "brood_mothers_eye"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["brood_mothers_eye"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare things for her craft; she doesn't drink." },
   talk: {

@@ -54,7 +54,7 @@ export interface PaintSetup {
 }
 
 /** A water feature in the world palette: its bank material (a world material, -1 for none),
- *  how far the bank reaches, and whether its water is murky (swamps). */
+ *  how far the bank reaches, and whether its water is murky (swamps, foul water). */
 export interface PaintBank {
   material: number;
   width: number;
@@ -119,6 +119,8 @@ export const HILL_SHADE = 7;
  *  slower noise (PATCH_WARP), so neighbouring grounds bulge into each other and break into
  *  patches and islands near the boundary instead of meeting along one line. */
 const AREA_WARP = 0.9;
+/** The same for the edge of an interior's floor against the dark. */
+const VOID_WARP = 0.7;
 const PATCH_WARP = [5, 2.2] as const;
 /** Ground chunks: the area lookup is split into small ragged cells, each of which may take
  *  its ground from up to CHUNK_JUMP metres away, scattering chunks of one ground into the
@@ -213,6 +215,13 @@ export class Painter {
     // Outside the map: nothing. The map's own edges (water, mountains, rocks, thicket)
     // show where the world stops.
     if (s.world ? !inRects(win.rects!, x, y) : Math.max(-x, -y, x - s.size, y - s.size) > 0) return s.interior ? VOID : BEYOND;
+    // A room or a cave ends with its floor, water and banks too: a rough edge, but close to
+    // the true one, so a narrow passage's floor is whole and shows where one can walk.
+    if (s.interior && this.palette.voidIndex >= 0) {
+      const X = x + s.origin[0], Y = y + s.origin[1];
+      const wx = (valueNoise(X * 1.7, Y * 1.7, WORLD_SEED + 10) - 0.5) * VOID_WARP, wy = (valueNoise(X * 1.7, Y * 1.7, WORLD_SEED + 11) - 0.5) * VOID_WARP;
+      if (nearestW(win.ground, win, x + wx, y + wy) === this.palette.voidIndex) return VOID;
+    }
     const water = sampleW(win.water, win, x, y);
     // The pixel on the world's screen: what the dither and the swatches tile on.
     const gx = Math.floor(sx + this.shiftX);
@@ -317,6 +326,8 @@ export class Painter {
         const jy = pick < 0.35 ? (hash2(cx, cy, seed + 33) - 0.5) * 2 * CHUNK_JUMP : 0;
         index = nearestW(win.ground, win, x + nx * AREA_WARP + px1 + jx, y + ny * AREA_WARP + py1 + jy);
       }
+      // Indoors the dark was settled in colourAt: what is left is the floor's own ground.
+      if (index === pal.voidIndex) index = nearestW(win.ground, win, x, y);
       if (index === pal.voidIndex) return VOID;
       paint = pal.materials[index] ?? null;
     }

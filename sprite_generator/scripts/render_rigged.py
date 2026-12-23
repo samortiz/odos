@@ -31,7 +31,7 @@ from character_data import MASK, load_render_config  # noqa: E402
 import foot_lock  # noqa: E402
 from foot_lock import sample_clip  # noqa: E402
 import kit  # noqa: E402
-from kit.biped.body import sole_points  # noqa: E402
+from kit.biped.body import sole_points, turn_heads  # noqa: E402
 from render_guides import FACING, pass_writer, setup_scene  # noqa: E402
 from render_toon import pass_material  # noqa: E402
 from sword import Combat  # noqa: E402
@@ -243,7 +243,8 @@ def main():
         else:
             action = bpy.data.actions[clip["action"]]
         if mode in ("locomotion", "armed"):
-            data = sample_clip(retarget, joints, action, clip["frames"], SOURCE_FPS, clip.get("span", (0.0, 1.0)))
+            data = sample_clip(retarget, joints, action, clip["frames"], SOURCE_FPS, clip.get("span", (0.0, 1.0)),
+                               clip.get("stride", 1.0))
             if clip["name"] == "idle":
                 idle_base = data
         if mode not in ("locomotion", "procedural") and combat is None:
@@ -282,6 +283,7 @@ def main():
         }
         print(f"CLIP {clip['name']} {info[clip['name']]}", flush=True)
 
+    options = {clip["name"]: clip for clip in cfg["clips"]}
     for direction, wanted in plan.items():
         joints["root"].rotation_euler.z = math.radians(FACING[direction])
         folder = out / direction
@@ -295,8 +297,18 @@ def main():
             layer_names = [u for u in units if u != "base"]
             joints["root"].location = (0, 0, data["ground"])
             pack, tail = follow_angles(cfg, data["chest"])
+            steps = max(1, len(data["poses"]) - (0 if options[name].get("loop", True) else 1))
+            holds = options[name].get("holds")
             for frame, (local, hip) in enumerate(data["poses"]):
                 retarget.apply(local, hip)
+                if props.get("heads", 1) > 1:
+                    turn_heads(joints, props["heads"], local["head"], options[name].get("looks"), frame / steps)
+                if props.get("thrown"):  # a rock, in both hands for part of a throw
+                    shown = bool(holds) and holds[0] <= frame / steps <= holds[1]
+                    for obj in props["thrown"]:
+                        obj.hide_render = not shown
+                    hands = [joints[f"elbow_{k}"].matrix_world @ Vector((0, 0, -props["forearm"])) for k in "lr"]
+                    joints["rock"].location = joints["root"].matrix_world.inverted() @ ((hands[0] + hands[1]) / 2)
                 joints["pack"].rotation_euler.x = pack[frame]
                 joints["tail"].rotation_euler.x = tail[frame]
                 if "sway" in joints:

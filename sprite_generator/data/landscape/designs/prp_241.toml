@@ -1,0 +1,18 @@
+# Mine shaft head: a timbered collar round the dark, a windlass on trestles over it, a kibble.
+# A way down; a rope ladder (prp_239) is its foot.
+generator = "shaft_head"
+collision_box = [2.1, 2.5]
+fade_behind = true
+
+[materials]
+wood = "weathered_timber"
+wood_alt = "door_wood"
+rope = "burlap"
+metal = "iron"
+stone = "mountain_rock"
+cave = "cave_dark"
+
+[params]
+width = 1.5
+height = 1.45
+spoil = 7

@@ -259,7 +259,8 @@ class Combat:
         facing -Y with its weapon side at -X. A key is [phase, hand offset, weapon direction]
         for the weapon hand and [phase, hand offset] for the off hand. hold = true keeps
         them for the whole clip; otherwise they ease in from and back out to the clip's own
-        arms. two_hands = d puts the off hand on the weapon d metres below the grip (a staff).
+        arms. together = true measures both hands from midway between the shoulders, so they
+        stay side by side however the body twists (a two-fisted blow). two_hands = d puts the off hand on the weapon d metres below the grip (a staff).
         """
         self.retarget.set_action(action)
         start, end = action.frame_range
@@ -277,10 +278,13 @@ class Combat:
         for index in range(count):
             t = index / steps
             local, hip = self.pose(start + length * t)
+            origin = {k: self.joints[f"shoulder_{k}"].matrix_world.translation.copy() for k in "lr"}
+            if clip.get("together"):
+                origin["l"] = origin["r"] = (origin["l"] + origin["r"]) / 2
             if keys:
                 weight = fade(keys, t, hold)
                 offset, aim_dir = keyed(keys, t)
-                target = self.joints["shoulder_l"].matrix_world.translation + offset * reach
+                target = origin["l"] + offset * reach
                 reference = self.joints["chest"].matrix_world.to_quaternion()
                 rotation = (reference @ held_axis).rotation_difference(aim_dir.normalized()) @ reference
                 solved = dict(local)
@@ -291,7 +295,7 @@ class Combat:
             if off:
                 weight = fade(off, t, hold)
                 (offset,) = keyed(off, t)
-                target = self.joints["shoulder_r"].matrix_world.translation + offset * reach
+                target = origin["r"] + offset * reach
                 solved = dict(local)
                 worst = max(worst, solve_off_arm(self.joints, target, solved, *self.arm_lengths) * weight)
                 for name in ("shoulder_r", "elbow_r"):

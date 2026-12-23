@@ -1,0 +1,45 @@
+# Kraken: a head as big as a cart riding the water, a bulbous mantle leaning back behind a
+# scowling face with two great yellow eyes, a black hooked parrot's beak, and nine thick
+# tentacles reared and looping out of the water round it, pale with suckers beneath.
+body = "kraken"
+
+[materials]
+skin = "#7c4048"        # dull plum red, to stand out on the dark water
+mantle = "#6a3444"
+blotch = "#a4646a"
+sucker = "#d6b49c"
+eye = "#f0c83a"
+beak = "#544636"
+gullet = "#1c0a10"
+
+[[parts]]
+type = "mantle"
+material = "mantle"
+blotch = "blotch"
+seed = 5
+
+[[parts]]
+type = "warts"
+material = "blotch"
+count = 16
+seed = 11
+
+[[parts]]
+type = "lurker_eyes"
+eye = "eye"
+count = 2
+size = 1.7
+spread = 0.5
+
+[[parts]]
+type = "brows"
+material = "mantle"
+
+[[parts]]
+type = "beak"
+material = "beak"
+gape = "gullet"
+
+[[parts]]
+type = "suckers"
+material = "sucker"

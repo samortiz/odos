@@ -12,6 +12,7 @@ const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 export const roger: PersonDef = {
   name: "Roger",
   title: "butcher",
+  fights: { arm: "dagger" },
   ties: [{ who: "avice", is: "wife" }, { who: "hal", is: "son" }, { who: "cuthred", is: "buys his beasts" }],
   looks: { kind: "blacksmith", variant: "sable_red" },
   day: [

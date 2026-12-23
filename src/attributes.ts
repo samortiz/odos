@@ -21,14 +21,15 @@ export type Colour = "red" | "orange" | "yellow" | "green" | "blue" | "purple" |
 export const COLOURS: Colour[] = ["red", "orange", "yellow", "green", "blue", "purple", "white", "brown", "dark"];
 
 export type Kind =
-  | "leaves" | "herb" | "blossoms" | "petals" | "fruit" | "berry" | "root" | "fungus" | "sap" | "nut" | "bark"
+  | "leaves" | "herb" | "blossoms" | "petals" | "fruit" | "berry" | "root" | "fungus" | "sap" | "nut" | "bark" | "mineral"
   | "seafood" | "fish" | "meat" | "parts";
-export const KINDS: Kind[] = ["leaves", "herb", "blossoms", "petals", "fruit", "berry", "root", "fungus", "sap", "nut", "bark", "seafood", "fish", "meat", "parts"];
-/** The kinds that grow (the rest are caught, butchered or taken from a carcass). */
-export const PLANT_KINDS: Kind[] = ["leaves", "herb", "blossoms", "petals", "fruit", "berry", "root", "fungus", "sap", "nut", "bark"];
+export const KINDS: Kind[] = ["leaves", "herb", "blossoms", "petals", "fruit", "berry", "root", "fungus", "sap", "nut", "bark", "mineral", "seafood", "fish", "meat", "parts"];
+/** The kinds foraged from the ground: what grows, and minerals (the rest are caught, butchered or
+ *  taken from a carcass). */
+export const PLANT_KINDS: Kind[] = ["leaves", "herb", "blossoms", "petals", "fruit", "berry", "root", "fungus", "sap", "nut", "bark", "mineral"];
 
 export type { Habitat };
-export const HABITATS: Habitat[] = ["wayside", "field", "water", "hedge", "tree", "deadwood"];
+export const HABITATS: Habitat[] = ["wayside", "field", "water", "hedge", "tree", "deadwood", "rock"];
 
 /** 1 common, 2 uncommon, 3 scarce, 4 rare. */
 export type Scarcity = 1 | 2 | 3 | 4;
@@ -62,11 +63,12 @@ export const KIND_NAMES: Record<Kind, { one: string; many: string }> = {
   petals: { one: "petals", many: "Petals" }, fruit: { one: "a fruit", many: "Fruit" }, berry: { one: "a berry", many: "Berries" },
   root: { one: "a root", many: "Roots" }, fungus: { one: "a fungus", many: "Fungi" }, sap: { one: "a sap", many: "Saps and resins" },
   nut: { one: "a nut or seed", many: "Nuts and seeds" }, bark: { one: "a bark", many: "Bark and wood" },
+  mineral: { one: "a mineral", many: "Minerals" },
   seafood: { one: "seafood", many: "Seafood" }, fish: { one: "a fish", many: "Fish" }, meat: { one: "meat", many: "Meat" },
   parts: { one: "a part", many: "Parts" },
 };
 export const HABITAT_NAMES: Record<Habitat, string> = {
-  wayside: "by the wayside", field: "in the fields", water: "by water", hedge: "in the hedges", tree: "from the trees", deadwood: "on dead wood",
+  wayside: "by the wayside", field: "in the fields", water: "by water", hedge: "in the hedges", tree: "from the trees", deadwood: "on dead wood", rock: "on mountain rock",
 };
 export const SCARCITY_NAMES: Record<Scarcity, string> = { 1: "Common", 2: "Uncommon", 3: "Scarce", 4: "Rare" };
 export const SCARCITY_TINTS: Record<Scarcity, string> = { 1: "#b8b0a0", 2: "#8ac878", 3: "#6aa8e8", 4: "#d890f0" };

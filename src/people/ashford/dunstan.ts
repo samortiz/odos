@@ -8,6 +8,7 @@ import { lessons } from "../trade";
 export const dunstan: PersonDef = {
   name: "Dunstan",
   title: "old soldier",
+  fights: { rank: "fighter" },
   ties: [{ who: "sigeric", is: "friend (his sword)" }, { who: "godwin", is: "friend (his mail)" }, { who: "wystan", is: "fought beside him once (the old soldier in Millbrook)" }, { who: "piers", is: "tells him stories" }],
   looks: { kind: "village_elder", variant: "russet_grey" },
   day: [

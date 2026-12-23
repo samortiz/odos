@@ -1332,6 +1332,35 @@ foot_half_width = 0.11
 camera_target_z = 1.15
 frame_size = 192
 
+# Ettin: a two-headed giant, about 3 m: taller and leaner than the troll, long in the leg and
+# made to run. `heads` stand head_spread metres either side of the middle on leaning necks.
+[bodies.ettin]
+hip_height = 1.34
+pelvis_drop = 0.04
+hip_half = 0.16
+thigh = 0.62
+shin = 0.59
+ankle = 0.13
+waist_up = 0.09
+chest_up = 0.32
+shoulder_up = 0.44
+shoulder_half = 0.48
+neck_up = 0.7
+heads = 2
+head_spread = 0.23
+head_radius = 0.185
+torso_half_width = 0.36
+torso_half_depth = 0.24
+upper_arm = 0.6
+forearm = 0.6
+arm_radius = 0.11
+thigh_radius = 0.135
+shin_radius = 0.105
+foot_length = 0.42
+foot_half_width = 0.11
+camera_target_z = 1.35
+frame_size = 256
+
 # Mire toad: the size of a big dog, squat and wide, sitting with its front raised; short thick
 # forelegs, long hind legs folded under, and a broad, flat head (head_width, head_depth).
 [bodies.mire_toad]
@@ -1418,6 +1447,25 @@ segments = 10
 taper = 0.14
 camera_target_z = 0.3
 frame_size = 256
+
+# The kraken: a head as big as a cart, riding deep water. Height 0 is the water's surface and what
+# is under it is cut away (waterline), so the game draws it uncut. Its long reach is the game's.
+[bodies.kraken]
+form = "lurker"
+waterline = true
+dome_radius = 0.95
+dome_height = 1.3
+jaw_height = 0.56
+tentacles = 9
+arm_deg = 48
+arm_length = 2.7
+tentacle_length = 2.3
+tentacle_radius = 0.24
+segments = 14
+taper = 0.2
+motion_scale = 1.0
+camera_target_z = 0.75
+frame_size = 384
 
 # ---------------------------------------------------------------------------------------
 # FLOATERS: form = "floater" builds a body-less light: a glowing core held float_height

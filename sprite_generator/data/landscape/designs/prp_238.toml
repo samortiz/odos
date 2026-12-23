@@ -1,0 +1,13 @@
+# Rope ladder down a shaft: a ragged hole in a cave floor, the ladder going over its near edge.
+# A way down: its door point is before the stakes (+x).
+generator = "rope_shaft"
+collision_radius = 0.85
+
+[materials]
+stone = "mountain_rock"
+cave = "cave_dark"
+rope = "burlap"
+wood = "timber_frame"
+
+[params]
+radius = 0.75

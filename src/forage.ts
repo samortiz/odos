@@ -96,7 +96,7 @@ export function firstLevel(p: PlantDef): number {
 
 /** Where a good is found (recipes.ts reads it as one of the good's signs); every good's is in
  *  data/forage.ts (HABITAT). */
-export type Habitat = "wayside" | "field" | "water" | "hedge" | "tree" | "deadwood";
+export type Habitat = "wayside" | "field" | "water" | "hedge" | "tree" | "deadwood" | "rock";
 
 /** For the map compiler: every plant names a real landscape prop (by name) and real goods
  *  (`items`: the item ids there are). */

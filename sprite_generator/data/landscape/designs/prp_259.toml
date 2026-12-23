@@ -1,0 +1,24 @@
+# Brimstone: a scorched rock crusted yellow, scraped when foraged. Blocks movement.
+generator = "rock"
+collision_radius = 0.5
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stone = "iron"
+moss = "brimstone"
+
+[params]
+size = [0.9, 1.3]
+squash = [0.5, 0.7]
+roughness = [0.2, 0.28]
+facets = 3
+relax = 0
+smooth_share = 0.2
+sink = 0.2
+moss = [0.7, 0.8]
+pieces = [2, 3]
+
+[states.grown]
+
+[states.picked]
+moss = 0.2

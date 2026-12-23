@@ -86,6 +86,7 @@ interface Blow {
   heavy?: boolean;
   inflicts?: Inflict;
   magic?: boolean;
+  unavoidable?: boolean;
 }
 
 interface One {
@@ -183,8 +184,8 @@ function workOut(fighters: Fighter[], foes: Foe[], run: boolean, ground: Ground,
     const def = to.kind && DEFS[to.kind];
     const { kit } = from;
     const worn = to.kit;
-    if (def?.dodge && rng() < 0.5 && rng() < def.dodge) return;
-    if (worn && !b.magic && rng() < (worn.charm.dodge ?? 0)) return;
+    if (def?.dodge && !b.unavoidable && rng() < 0.5 && rng() < def.dodge) return;
+    if (worn && !b.magic && !b.unavoidable && rng() < (worn.charm.dodge ?? 0)) return;
     const edge = kit && !b.magic ? kit.edge : undefined;
     let harm = b.damage[0] + Math.floor(rng() * (b.damage[1] - b.damage[0] + 1));
     if (kit && rng() < (b.magic ? SPELL_CRIT : kit.critChance)) harm = Math.round(harm * CRIT_HARM);
@@ -207,7 +208,7 @@ function workOut(fighters: Fighter[], foes: Foe[], run: boolean, ground: Ground,
     if (def?.regen?.stoppedBy === "fire" && burns) to.unmended = now + def.regen.pause;
     if (harm <= 0) return;
     const raw = harm;
-    const blocked = !!worn && rng() < worn.blockChance;
+    const blocked = !!worn && !b.unavoidable && rng() < worn.blockChance;
     if (blocked) harm = Math.max(1, Math.round(harm * (1 - (b.heavy ? BLOCK_STOPS_HEAVY : BLOCK_STOPS))));
     if (worn) harm = worn.damageTaken(harm);
     hurt(to, harm);

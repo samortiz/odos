@@ -56,10 +56,26 @@ export const elgiva: PersonDef = {
         options: [
           { text: "Is Sabine of Ashford your daughter?", goto: "sabine" },
           { text: "Do the bees teach you anything?", if: { opinion: 10 }, goto: "lore" },
+          { text: "Are the bees well?", if: { noQuest: "pasqueflowers" }, goto: "pasque" },
+          { text: "I've brought pasqueflowers.", if: { quest: ["pasqueflowers", "bring"], has: ["pasqueflower", 5] }, goto: "pasque_done" },
           { text: "Farewell." },
         ],
       },
       sabine: { say: "My girl! She married a mason and went down to the mud. She took a skep with her. Is it thriving? Tell her to keep it out of the wind, and tell Elinor her grandmother has a hive with her name on it, when she comes.", options: [{ text: "Something else.", goto: "hub" }] },
+      pasque: {
+        say: "Sulking, love. They want their pasqueflowers: the purple ones with the silk on, the first good flower of the year. They grow on Hillcrest Downs round the town, and nowhere else on the island, Mother said; more out north-west, but there's worse than sheep out that way. My knees won't do the downs any more. Five, set by the hives, and they'd cheer up. You'll need to know your flowers, mind: there's a deal of purple on the downs.",
+        options: [
+          { text: "I'll pick you five.", if: { skill: ["foraging", 4] }, do: { quest: ["pasqueflowers", "bring"] }, goto: "hub" },
+          { text: "I'll pick you five.", if: { skillUnder: ["foraging", 4] }, goto: "pasque_later" },
+          { text: "Not now.", goto: "hub" },
+        ],
+      },
+      pasque_later: { say: "Bless you. But you'd bring me knapweed and heather, and the bees would know. Learn your flowers a little, love, and come back.", options: [{ text: "Something else.", goto: "hub" }] },
+      pasque_done: {
+        say: "There, my dears, there. Hear that? That's a happy hive. Now, something for you. White blossoms are for the frost-wise, they say: the bees go quiet on them in the cold. Here's how Mother brewed it, full strength. And twenty copper.",
+        do: { take: ["pasqueflower", 5], quest: ["pasqueflowers", "done"], recipe: "potion_frostwise_regular", lore: "white_blossoms", coins: 20, opinion: 20, xp: 20 },
+        options: [{ text: "Thank you, Elgiva.", goto: "hub" }],
+      },
       lore: {
         say: "Bees know which flowers carry what. White blossoms are for the frost-wise, they say: the bees go quiet on them in the cold. And the hedge bites back, like a bee: its leaves make a briar of you. That's what my mother said, and her bees.",
         do: { lore: ["white_blossoms", "hedge_bites"] },

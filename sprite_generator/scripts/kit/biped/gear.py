@@ -1,5 +1,5 @@
-"""Biped gear: pouch, backpack, quiver, pauldron, bracer, shield, belly, rune, moss, and an
-off-hand knife."""
+"""Biped gear: pouch, backpack, quiver, pauldron, bracer, shield, belly, rune, moss, an
+off-hand knife, and a rock to throw."""
 import random
 import math
 
@@ -221,3 +221,17 @@ def part_necklace(kit, spec):
         b.ball(chest, (x, y, z), (0.012, 0.012, 0.012), cord)
         if 0 < i < count - 1:
             cone(b, chest, (x, y - 0.006, z - 0.02 * size), 0.014 * size, 0.002, 0.04 * size, material, (math.pi, 0, 0))
+
+
+@part("rock")
+def part_rock(kit, spec):
+    """A rough rock held up between both hands, for a throw: drawn only in the share of a clip
+    given by its `holds` (render_rigged.py), which also keeps it midway between the hands."""
+    b, r = kit.b, spec.get("size", 0.24)
+    rock, material = b.pivot("rock", kit.joints["root"], (0, 0, 0)), spec.get("material", "stone")
+    start = len(b.meshes)
+    b.box(rock, (0, 0, 0), (r * 1.7, r * 1.5, r * 1.45), material, (0.3, 0.2, 0.4))
+    b.box(rock, (r * 0.2, -r * 0.1, r * 0.25), (r * 1.25, r * 1.45, r * 1.2), material, (-0.4, 0.5, -0.3))
+    b.box(rock, (-r * 0.3, r * 0.1, -r * 0.2), (r * 1.2, r * 1.2, r * 1.3), material, (0.6, -0.4, 0.2))
+    kit.thrown += [obj for obj, _ in b.meshes[start:]]
+    kit.joints["rock"] = rock

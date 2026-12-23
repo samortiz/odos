@@ -301,8 +301,8 @@ export class Tactics {
     for (let i = 0; i < alts.length; i++) {
       if (this.altsWait[i] > 0) continue;
       const a = alts[i];
-      if (!this.fits(a, t, to, d, melee, world, crowd)) continue;
-      if (me.tryAlt(a, to, 0)) {
+      if (!this.fits(a, t, d, melee, world, crowd)) continue;
+      if (me.tryAlt(a, to, a.leap ? gap - a.range * 0.5 : 0)) {
         this.altsWait[i] = this.again(a);
         return true;
       }
@@ -341,15 +341,14 @@ export class Tactics {
   }
 
   /** Whether the foe is placed for one of its further attacks (alts). */
-  private fits(a: AltAttack, t: Character, to: Vec2, d: number, melee: number, world: World, crowd: (r: number) => number): boolean {
+  private fits(a: AltAttack, t: Character, d: number, melee: number, world: World, crowd: (r: number) => number): boolean {
     const me = this.me;
     const reach = a.range + me.radius + t.radius;
-    if (d > reach) return false;
-    if (a.when === "behind") {
-      // Beside or behind it: outside the cone its jaws cover.
-      const ahead = d > 0.01 ? (to.x * me.aimDir.x + to.y * me.aimDir.y) / d : 1;
-      return ahead < Math.cos(Math.PI / 3);
+    if (a.leap) {
+      const gap = d - me.radius - t.radius;
+      return gap >= a.leap.from && gap <= a.leap.to && world.lineClear(me.pos, t.pos, me.radius);
     }
+    if (d > reach) return false;
     if (a.when === "far") return d > melee + 1 && world.lineClear(me.pos, t.pos, 0.05);
     if (a.when === "crowded") return crowd(a.range + me.radius) >= 2;
     if (a.breath) return world.lineClear(me.pos, t.pos, 0.05);
@@ -2590,4 +2589,130 @@ export class WorkerBrain implements NpcBrain, Listener {
     }
     this.path = null;
   }
+}
+
+// ------------------------------------------------------------------ the deep
+
+/** Seconds one of the deep remembers who struck it, however far off they are. */
+const DEEP_GRUDGE = 12;
+/** Seconds without a foe before it begins to mend, and the share of its HP it mends a second. */
+const DEEP_CALM = 6;
+const DEEP_MENDS = 0.05;
+
+/** A creature that never leaves deep water (defs.ts, deep: the kraken). Sunk, it swims as near a
+ *  foe as the depth lets it; once they are in reach of its tentacles it surfaces, flings them
+ *  (its `alt`), drifts up to whoever they hold and bites; after a while it sinks and begins
+ *  again. The game moves the tentacles and says whom they hold (Game.updateTentacles). */
+export class DeepBrain implements NpcBrain {
+  mode: "wait" | "stalk" | "up" = "wait";
+  wild: Wild | null = null;
+  /** Whom its tentacles hold just now. */
+  held: Character[] = [];
+  /** Seconds it still stays up, or under. */
+  private clock = 0;
+  private lashIn = 0;
+  private grudge = 0;
+  private letGo = 0;
+  private quiet = 0;
+
+  constructor(private self: Character, public home: Vec2, private rng: () => number) {}
+
+  provoke(by?: Character): void {
+    if (by && by.faction !== "player") return;
+    this.grudge = DEEP_GRUDGE;
+    this.letGo = 0;
+  }
+
+  /** Leaves off whoever it is after. */
+  letBe(): void {
+    this.letGo = GIVE_UP_COOL;
+    this.grudge = 0;
+  }
+
+  private between([lo, hi]: [number, number]): number {
+    return lo + this.rng() * (hi - lo);
+  }
+
+  /** Swims toward a point, stopping `short` metres off it. */
+  private swim(to: Vec2, speed: number, short: number): void {
+    const me = this.self;
+    const d = gap(me.pos, to);
+    if (d <= short) return;
+    me.glide = { x: ((to.x - me.pos.x) / d) * speed, y: ((to.y - me.pos.y) / d) * speed };
+  }
+
+  update(dt: number, foe: Character, world: World): void {
+    const me = this.self;
+    if (!me.alive) return;
+    me.glide = { x: 0, y: 0 };
+    const deep = me.def.deep!;
+    this.clock -= dt;
+    this.lashIn -= dt;
+    this.grudge -= dt;
+    this.letGo -= dt;
+    if (me.stunned) return;
+    const d = gap(me.pos, foe.pos);
+    const sees = foe.alive && !foe.hidden && this.letGo <= 0
+      && d <= deep.sight * (this.grudge > 0 ? 1.5 : Math.min(1, noticeScale(foe)));
+    this.quiet = sees ? 0 : this.quiet + dt;
+    if (this.quiet > DEEP_CALM && me.hp < me.maxHp) me.hp = Math.min(me.maxHp, me.hp + me.maxHp * DEEP_MENDS * dt);
+    const lash = me.def.alt!;
+    const reach = lash.range + me.radius;
+
+    if (me.anim.state === "lurk") {
+      if (!sees) {
+        this.mode = "wait";
+        this.swim(this.home, deep.swim * 0.5, 0.5);
+      } else {
+        this.mode = "stalk";
+        this.swim(foe.pos, deep.swim, me.radius + 1.5);
+        if (this.clock <= 0 && d <= reach * 0.92 && clearShot(world, me.pos, foe.pos)) {
+          me.face({ x: foe.pos.x - me.pos.x, y: foe.pos.y - me.pos.y });
+          me.anim.send("surface");
+          this.mode = "up";
+          this.clock = this.between(deep.up);
+          this.lashIn = 0;
+        }
+      }
+      if (me.glide.x || me.glide.y) me.face(me.glide);
+      return;
+    }
+    if (me.isAttacking || me.lurk > 0) return;
+
+    this.held = this.held.filter((c) => c.alive);
+    const mark = this.held[0] ?? foe;
+    const to = { x: mark.pos.x - me.pos.x, y: mark.pos.y - me.pos.y };
+    const near = Math.hypot(to.x, to.y) - me.radius - mark.radius;
+    if (sees || this.held.length) {
+      me.face(to);
+      if (me.cooldown <= 0 && near <= me.def.attack.range * 0.9 && me.tryAttack(to)) return;
+      if (!this.held.length && me.cooldown <= 0 && this.lashIn <= 0 && near > me.def.attack.range) {
+        // Aimed where they will be when it lands (AttackDef.leads).
+        const secs = me.anim.timeTo(lash.hitFrame, lash.state) + near / (lash.tentacles?.speed ?? 20);
+        const v = mark.velocity;
+        const at = { x: mark.pos.x + v.x * secs, y: mark.pos.y + v.y * secs };
+        if (gap(me.pos, at) <= reach && clearShot(world, me.pos, at) && me.tryAlt(lash, { x: at.x - me.pos.x, y: at.y - me.pos.y })) {
+          this.lashIn = this.between(lash.every);
+          return;
+        }
+      }
+    }
+    if (!this.held.length && (this.clock <= 0 || !sees)) {
+      if (me.anim.accepts("sink")) {
+        me.anim.send("sink");
+        this.clock = this.between(deep.under);
+      }
+      return;
+    }
+    this.swim(mark.pos, deep.drift, me.radius + mark.radius + me.def.attack.range * 0.5);
+  }
+}
+
+/** Whether nothing that would stop an arrow stands between two points (water does not). */
+function clearShot(world: World, a: Vec2, b: Vec2): boolean {
+  const d = gap(a, b);
+  for (let k = 0.4; k < d; k += 0.4) {
+    if (world.blocksArrow(a.x + ((b.x - a.x) * k) / d, a.y + ((b.y - a.y) * k) / d)) return false;
+  }
+  return true;
 }

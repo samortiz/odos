@@ -4,7 +4,8 @@
 // armour at the forge only;
 // the better stock (axe, mail) only to those he has come to like. Buys arms and armour for a
 // third of their worth, goblin blades for scrap. Takes delivery of Gilbert the pedlar's
-// parcel (the quest "parcel").
+// parcel (the quest "parcel"). Goblins out of the west of the Greyfells have shut the diggings his iron
+// comes from (the quest "fells_goblins").
 
 import type { PersonDef } from "../../talk";
 import { PAYS } from "../../data/market";
@@ -13,6 +14,7 @@ import { buys } from "../trade";
 export const osric: PersonDef = {
   name: "Osric",
   title: "the smith",
+  fights: { rank: "fighter", arm: "staff" },
   opinion: -5,
   ties: [{ who: "kit", is: "son" }, { who: "godric", is: "brother" }, { who: "Elinor, his late wife", is: "wife (dead)" }, { who: "rafe", is: "customer" }, { who: "godwin", is: "his old apprentice (in Ashford)" }, { who: "bartholomew", is: "his old master (in Aldermouth)" }, { who: "cynric", is: "buys his charcoal (the charcoal burners)" }],
   looks: { kind: "blacksmith", variant: "red" },
@@ -53,7 +55,7 @@ export const osric: PersonDef = {
       { item: "iron_greatsword", opinion: 15 }, { item: "bronze_helm", opinion: 15 }, { item: "iron_buckler", opinion: 20 },
     ],
     // Goblin blades are soft iron: they make nails.
-    buys: buys(["charcoal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal"], PAYS.dealer),
     buysKinds: ["arms", "armour"],
     share: PAYS.dealer,
     likes: 2,
@@ -115,9 +117,25 @@ export const osric: PersonDef = {
           { text: "Show me what you have. (Trade)", shop: true },
           { text: "Why won't you sell me mail?", if: { below: 40 }, goto: "mail" },
           { text: "A parcel for you, from Gilbert the pedlar.", if: { quest: ["parcel", "osric"], has: "pedlars_parcel" }, goto: "parcel" },
+          { text: "You look short of iron.", if: { noQuest: "fells_goblins" }, goto: "iron" },
+          { text: "The goblins are out of the fells.", if: { quest: ["fells_goblins", "kill"], questReady: "fells_goblins" }, goto: "iron_done" },
+          { text: "About those goblins...", if: { quest: ["fells_goblins", "kill"] }, goto: "iron_remind" },
           { text: "Who taught you the trade?", goto: "masters" },
           { text: "Farewell." },
         ],
+      },
+      iron: {
+        say: [
+          { if: { level: 4 }, text: "Half a bar left. The bog iron comes from the diggings under the Greyfells, and the diggers won't go: goblins. Not the Pines lot. These come down out of the west, by the sea, south of the Grey River's mouth, hit you and go back up, and nobody's seen where to. There's hobgoblins giving the orders. Kill ten and the rest'll remember an appointment. I'd pay well. I'd pay in mail." },
+          "I am. And it's goblins, up in the Greyfells, and no, you can't help. Not yet. Get some weight on you. Come back when you've stopped flinching at the sparks.",
+        ],
+        options: [{ text: "I'll find their hole.", if: { level: 4 }, do: { quest: ["fells_goblins", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
+      },
+      iron_remind: { say: "West side of the Greyfells, above the sea, south of the river mouth. They go in somewhere. If you can't see a door, walk round the back of the mountain and look again.", options: [{ text: "Something else.", goto: "hub" }] },
+      iron_done: {
+        say: "Ten? Hm. ...The diggers went up Tuesday and nobody threw anything at them. I did wonder. Here. The coif's my own work, and it's not a gift, it's wages. The gift's that I'm telling you it's good.",
+        do: { quest: ["fells_goblins", "done"], world: "fells_goblins_killed", give: "mail_coif", coins: 100, opinion: 25, xp: 100 },
+        options: [{ text: "It's good.", goto: "hub" }],
       },
       parcel: {
         say: "From Gilbert? About time. ... Steel from the north. Good, and he's not opened it, which is more than I'd say for most carriers. He's paid already; here's something for your legs. And tell the old thief it came whole.",

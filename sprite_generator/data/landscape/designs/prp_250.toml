@@ -1,0 +1,17 @@
+# Mountain avens: a dark mat with big white flowers.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "weed_leaf"
+head = "flower_white"
+
+[params]
+radius = [0.18, 0.28]
+bits = [32, 45]
+bit_size = 0.03
+height = 0.03
+flat = 0.5
+heads = [6, 10]
+head_size = 0.034
+head_lift = 0.05

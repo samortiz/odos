@@ -5,7 +5,8 @@
 // knife if you lack one) and stalking (Stealth); at the racks or at home she also sells a knife
 // and buys hides and meat. She also gives a first lesson in woodland plants (Foraging up to level 5), knows a
 // hunter's brews (hints: green herbs, dark berries, a beast's part), and to a friend teaches her
-// stalking potion (a Potion of Shadows, recipes.ts).
+// stalking potion (a Potion of Shadows, recipes.ts). Has tracked a wolf pack home to a cave in the
+// Greyspine (int_greyspine_cave): the quest "alder_wolves".
 
 import type { PersonDef } from "../../talk";
 import { buys } from "../trade";
@@ -19,6 +20,7 @@ const graded = (ids: string[]) => ids.flatMap((id) => [id, `prime_${id}`]);
 export const ailith: PersonDef = {
   name: "Ailith",
   title: "huntress",
+  fights: { rank: "fighter", arm: "dagger" },
   ties: [{ who: "wystan", is: "father" }, { who: "hamo", is: "sells him venison (in Ashford)" }],
   looks: { kind: "village_maid", variant: "dark" },
   day: [
@@ -119,10 +121,27 @@ export const ailith: PersonDef = {
           { text: "Any advice?", if: { any: [{ knows: ["skinning", true] }, { knows: ["butchery", true] }] }, goto: "tips" },
           { text: "Let's trade. (Hides, meat and knives)", shop: true },
           { text: "Do you fish?", goto: "fishing" },
+          { text: "What's the furthest you've tracked anything?", if: { noQuest: "alder_wolves" }, goto: "pack" },
+          { text: "Five of the pack are dead.", if: { quest: ["alder_wolves", "kill"], questReady: "alder_wolves" }, goto: "pack_done" },
+          { text: "About the wolves above the Alder...", if: { quest: ["alder_wolves", "kill"] }, goto: "pack_remind" },
           { text: "Do hunters brew anything?", if: { opinion: 10 }, goto: "brews" },
           { text: "What do you eat after a big kill?", if: { opinion: 20 }, goto: "feast" },
           { text: "Farewell." },
         ],
+      },
+      pack: {
+        say: [
+          { if: { level: 5 }, text: "Four days, last winter. A pack that had learned to follow carts. They'd let the driver see one, and the rest would be behind him. I went after them through the Pass country to Cold Tarn, and down the Alder River from there, on the south bank, and a little way along there's a pocket in the Greyspine, and a cave, and that's where they sleep. Seven, that I counted. I'd nine arrows. I came home. It's sat badly with me since." },
+          "Further than you should go. It ended at a cave full of wolves, up in the Greyspine, and I turned round. When you've a few more scars, ask me where.",
+        ],
+        options: [{ text: "I'll go in after them.", if: { level: 5 }, do: { quest: ["alder_wolves", "kill"] }, goto: "pack_way" }, { text: "Something else.", goto: "hub" }],
+      },
+      pack_way: { say: "Five, then. Leave the rest: a pack that size again won't try for carts. They den near the mouth, both sides of the passage, so don't let the one you can see keep you busy. And don't go on past them. There was smoke coming from further in, and wolves don't cook.", options: [{ text: "Something else.", goto: "hub" }] },
+      pack_remind: { say: "Cold Tarn, in the Greyspine, above Rushmere Fen. Follow the Alder down out of it, north-west, and keep to the south bank. It isn't far. There's bears on that stretch too, so go quietly, or go loudly, but make up your mind.", options: [{ text: "Something else.", goto: "hub" }] },
+      pack_done: {
+        say: "Five. ...You're not even limping. Here. Mother hunted in it for thirty years, and nothing with a grey coat ever got its teeth into her. I should have had it on that day, and I'd left it in the drawer because it's too fine for work. It wants wearing. Don't tell Father I cried.",
+        do: { quest: ["alder_wolves", "done"], world: "alder_wolves_thinned", give: "wolfbane_ring", coins: 60, opinion: 25, xp: 130 },
+        options: [{ text: "I'll wear it.", goto: "hub" }],
       },
       fishing: {
         say: "When the hunting's poor. Pine Marsh, up where the creek spreads out: thick with eels, I used to set traps there. Tench too, fat as piglets. Nobody goes, for the midges and the goblins. Suits me.",

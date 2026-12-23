@@ -44,10 +44,34 @@ ground = "dirt"
 scatter = "rocky_foot"
 
 [[area]]                        # the Crowns
-outline = [[157.3, 163], [160, 160.1], [160, 160.2], [163, 156.9], [163, 42.4], [162, 42], [154.7, 40.4], [147.8, 40.4], [135, 44.5], [122, 52], [106.6, 63.4], [91.1, 78.2], [81, 93], [79, 99.8], [79.2, 113.1], [84.2, 126.8], [93.3, 142.2], [107.3, 160], [108.1, 160], [110.6, 163]]
+outline = [[81, 93], [79, 99.8], [78.5, 99.7], [82.5, 99.3], [88.1, 99], [93.3, 101.6], [97.3, 106.1], [103.1, 107.3], [110.2, 110], [109.5, 107.5], [114, 104.5], [120, 102], [127, 97.5], [134, 92.5], [141, 86.5], [148, 80.5], [154, 77.5], [161, 77.5], [163, 77.6], [163, 110.2], [159, 112.5], [155, 118.5], [148.5, 124], [145.5, 130], [142, 135.5], [136.5, 137], [130, 136], [124, 132], [117.5, 126], [113, 120], [110, 114], [109.8, 111], [102.9, 108.3], [96.7, 106.9], [92.7, 102.4], [87.9, 100], [82.5, 100.3], [78.7, 100.7], [79.2, 113.1], [84.2, 126.8], [93.3, 142.2], [107.3, 160], [110.1, 163], [157.3, 163], [160, 160.1], [163, 156.8], [163, 42.4], [162, 42], [154.7, 40.4], [147.8, 40.4], [135, 44.5], [122, 52], [106.6, 63.4], [91.1, 78.2]]
 ground = "scree"
 scatter = "mountains"
 impassable = true
+
+[[area]]                        # the basin in the Crowns: open fells inside the range, reached by the gorge
+outline = [[109.5, 107.5], [114, 104.5], [120, 102], [127, 97.5], [134, 92.5], [141, 86.5], [148, 80.5], [154, 77.5], [161, 77.5], [163, 77.6], [163, 110.2], [159, 112.5], [155, 118.5], [148.5, 124], [145.5, 130], [142, 135.5], [136.5, 137], [130, 136], [124, 132], [117.5, 126], [113, 120], [110, 114]]
+ground = "scree"
+scatter = "crowns_fells"
+
+[[area]]                        # a run of open scree across the basin in the Crowns, where the maps meet
+outline = [[154, 75], [163, 75.3], [163, 110.5], [160, 113], [152.5, 115], [154, 104], [151, 96], [154.5, 88], [152, 81]]
+ground = "scree"
+scatter = "rocky_foot"
+
+[[road]]                        # the gorge: the only way into the basin, trodden scree, from the shore
+points = [[76, 100.4], [82.5, 99.8], [88, 99.5], [93, 102], [97, 106.5], [103, 107.8], [110, 110.5]]
+width = 2.5
+ground = "scree"
+ruts = false
+
+[[rockfall]]                    # the gorge's north side, heaped down to the way through, and into the sea
+points = [[82, 90.8], [89.8, 90.7], [98.5, 94.9], [101.5, 98.7], [105.6, 99.2]]
+width = 9
+
+[[rockfall]]                    # and its south side
+points = [[83, 108.8], [86.2, 108.3], [87.5, 109.1], [92.5, 114.3], [100.4, 116.4]]
+width = 9
 
 [[lake]]                        # the sea
 name = "the sea"
@@ -97,6 +121,14 @@ height = 10.4
 name = "start"
 at = [73.1, 96.6]
 
+[[view]]
+name = "gorge"
+at = [92, 101]
+
+[[view]]
+name = "basin"
+at = [142, 104]
+
 # Small woods breaking up the open ground.
 
 [[area]]                        # pines at the foot of the mountains
@@ -108,6 +140,34 @@ scatter = "pine_wood"
 outline = [[174, 14.8], [170.5, 16.6], [172.8, 20.6], [173.7, 23.9], [176, 24.8], [176, 14.3]]
 ground = "forest_floor"
 scatter = "pine_wood"
+
+[[spot]]                        # where the gorge opens on the shore
+name = "gorge_mouth"
+at = [82.5, 99.8]
+label = "the gap in the Crowns"
+
+[[place]]                       # the bear's den in the basin
+id = "basin_den"
+asset = "prp_164"
+at = [143.5, 96.5]
+yaw = 315
+
+[[place]]                       # the way into Orm's Hold: a cleft at the basin's south end, its mouth
+id = "crowns_cleft"             # turned away from the gorge and hidden by the mountain before it
+asset = "str_042"
+at = [124, 125]
+facing = "se"
+door = { to = "int_crowns_cave_1" }
+
+[[place]]                       # the mountain that hides it
+asset = "str_008"
+at = [130.5, 131.5]
+
+[[place]]                       # the adders' hole, under the rocks
+id = "adder_den"
+asset = "prp_164"
+at = [77.9, 102.4]
+yaw = 315
 
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
@@ -169,3 +229,59 @@ kind = "brown_hare"
 count = 2
 at = [38.2, 151.4]
 spread = 8
+
+[[spawn]]                       # a wolf pack at the foot of the Crowns
+kind = "wolf"
+count = 3
+at = [95.5, 150.5]
+spread = 3
+pack = "crowns_fell_wolves"
+
+[[spawn]]                       # a cougar, down off the Crowns
+kind = "cougar"
+at = [86.5, 144]
+spread = 1
+
+[[spawn]]                       # basking on the stony ground by their hole
+kind = "adder"
+count = 2
+at = [76, 107]
+spread = 3
+den = "adder_den"
+
+[[spawn]]                       # Crown bandits, watching the inner end of the gorge
+kind = "brigand"
+count = 2
+at = [109, 109]
+spread = 2
+pack = "crowns_lookout"
+
+[[spawn]]
+kind = "brigand_crossbow"
+at = [111, 111]
+spread = 1
+pack = "crowns_lookout"
+
+[[spawn]]
+kind = "goat"
+count = 2
+at = [130, 106]
+spread = 3
+
+[[spawn]]                       # a bear in the basin, by its den
+kind = "brown_bear"
+at = [141, 99]
+spread = 1
+den = "basin_den"
+
+[[spawn]]                       # a cougar among the crags of the basin
+kind = "cougar"
+at = [150, 89]
+spread = 1
+
+[[spawn]]                       # hobgoblins out of Orm's Hold, camped on the way to its door
+kind = "hobgoblin"
+count = 3
+at = [144, 122]
+spread = 2
+pack = "crowns_basin_hobs"

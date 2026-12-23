@@ -239,6 +239,11 @@ export class GameMap {
     return this.groundSpeed[nearest(f.ground, f.n, x, y)] ?? 1;
   }
 
+  /** The rock a cave is cut in, or the dark round a room: nothing flies over it (the ground outdoors is all open sky). */
+  inRock(x: number, y: number): boolean {
+    return !!this.data.interior && this.bandAt(x, y);
+  }
+
   private bandAt(x: number, y: number): boolean {
     return nearest(this.fields.blocked, this.fields.n, x, y) > 0;
   }

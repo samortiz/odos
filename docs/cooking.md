@@ -18,11 +18,11 @@ and used to group the almanac's Foraged tab:
 - **Colour**: red, orange, yellow, green, blue, purple, white, brown, dark; from the tint
   (`hueOf`) unless `COLOUR` says otherwise.
 - **Kind**: leaves, herb, blossoms, petals, fruit, berry, root, fungus, sap, nut (and seed), bark,
-  seafood (shellfish and crabs), fish, meat, parts (from a carcass or a creature: `PARTS`). A
+  mineral (salt, coal, brimstone: chipped off rock, and foraged like a plant), seafood (shellfish and crabs), fish, meat, parts (from a carcass or a creature: `PARTS`). A
   foraged good's kind follows its sort (`forage.ts`) except as `LEAVES` (a leaf picked as a leaf;
   a herb is a sweet or physic plant), `PETALS` (picked off the head; blossoms are whole heads),
   `FRUIT` (a tree's or big shrub's; berries are small and soft) and `KIND` say.
-- **Habitat**: wayside, field, water, hedge, tree, deadwood (`HABITAT` in `forage.ts`); fish and
+- **Habitat**: wayside, field, water, hedge, tree, deadwood, rock (`HABITAT` in `forage.ts`); fish and
   seafood by water.
 - **Hours**: the parts of the day (dawn, day, dusk, night) a plant part's `hours` cover for two
   hours or more, or a fish's `when`; none is any hour.
@@ -31,7 +31,8 @@ and used to group the almanac's Foraged tab:
   hours, and the Foraging level it waits for (`plantScore`); a fish by its waters, hours and bite
   level (`fishScore`); a part by its worth; meat, bread and cheese by `SCARCITY`. A prime grade
   is one step scarcer.
-- **Edible**: edible, inedible (`INEDIBLE`, and every part) or poison (`POISON`). Only edible
+- **Edible**: edible, inedible (`INEDIBLE`, and every part) or poison (`POISON`). Rock salt is edible, and the dishes that want it
+  name it, so there is no kitchen need for salt. Only edible
   things go in a dish.
 - **Tags**: fish small fry, salt-water or fresh-water (by its waters), prime; meat game, fowl,
   farm (`MEAT_TAGS`), prime.
@@ -86,7 +87,7 @@ priced when `recipes.ts` loads, once `ITEMS` holds every ingredient's worth.
 
 ## Brewing (the same in every game)
 
-**Potions** (`POTION_BASES` in `src/data/potions.ts`, 76 of them) come in families: Blows (Embers, Hoarfrost, Thunder,
+**Potions** (`POTION_BASES` in `src/data/potions.ts`, 77 of them) come in families: Blows (Embers, Hoarfrost, Thunder,
 Keen Edges, Rime, the Ox, the Hawk, the Wasp), Defence (Mail-Skin, Oak-Skin, the Hare, wards by
 damage kind, Spellward, Briar, Leech...), Wards (against a family of creatures: spiders, goblins,
 wolves... `<family>_ward`), Life (Vigour, Mending, the Bear, Clear Mind, Deep Well, Wide Mind),
@@ -162,6 +163,14 @@ leg animation (`Game.dress`), veil in `Character.veil`. HUD chips show each one 
   `recipe` condition (`["hunters_stew", false]`) tests for one. `recipe_<dish>` and
   `recipe_potion_<base>` items (`recipeItems` in `rpg.ts`) teach the same when read, and the
   journal notes "from a written recipe".
+- **Regular and strong recipes** are taught one by one (`WRITTEN_RECIPES` in `potions.ts`):
+  `"potion_<base>_<variant>"` is the first recipe of that base and variant as written in
+  `MORE`, `_2` the next (`potion_embers_regular_2`, the flame-maple one). The `recipe` effect and
+  condition take these ids, and each has an item, `recipe_potion_<base>_<variant>` ("Recipe:
+  Potion of Embers (strong)"), worth 2.5 times what it makes. The condition is true only for that
+  very recipe. `npm run maps` (`checkWritten`) checks every one can be had: taught, sold, given,
+  dropped by a creature that spawns, or in a chest.
+- **Cave recipes.** Some written recipes lie only in a cave's chest (`CHEST_CONTENTS`); `npm run cavestats` lists them.
 - **Early recipes.** A new player finds three recipes in the chest by the bed at home (Fish in
   Leaves, Dandelion Pottage, Purging), and Millbrook's starter quests each teach one: Maud's
   nettles (Nettle Soup), Hedda's stone (Goblin-Ward), Annot's horn (Herb-Roast Meat) and Bram's rats
@@ -178,21 +187,42 @@ leg animation (`Game.dress`), veil in `Character.veil`. HUD chips show each one 
   Agatha (blossoms for the mind, water cools), Cuthwin (wayside cures, dawn cleanses, herbs and
   blossoms heal), Godgifu (red for fire, orange kindles), Ebba (water quenches fire, dead wood
   drinks), Elgiva (white blossoms for the frost-wise, the hedge bites), Elfric (the scarcer, the
-  stronger). Dishes taught further afield: Dunstan (Woundwort Pottage, Beef Brewis), Leof (Smoked
+  stronger), Mildrith (what grows on stone stands against harm, a flower off the rock for sure feet; to a
+  friend, salt wards, coal and brimstone burn; the Goat, Easter-Ledge Pudding, Salt Meat). Dishes taught further afield: Dunstan (Woundwort Pottage, Beef Brewis), Leof (Smoked
   Eel on Toast, Eel with Wood-Ears), Gytha (Perch and Arrowhead, Tench in Saltcap; Toad Legs in
   Ramsons for the Sallows toads), Hamo (Pork Sausages, Flame-Glazed Meat), Roger (Seed-Crusted
   Hare), Herbert (Boar and Beechmast, Bear Steak with Rowan), Wybert (Venison with Bilberry Sauce;
   Yule Venison for the Hollin wolves), Bertrade (Mackerel with Ash Keys, Flounder with Sea Kale),
   Godgifu (Elderberry Rob, Salep; Elm Gruel for the scorpion venom), Agatha (Shore Broth, Candied
-  Eryngo), Wilfred (Salt-Marsh Mutton for the downs wolves).
+  Eryngo), Wilfred (Salt-Marsh Mutton for the downs wolves), and for rare plants brought them:
+  Sabine (Woodbine Cordial), Tostig (Dressed Crab), Wulfwynn (Goosefoot Porridge), Joan (Elderflower
+  Fritters), Wynn (Elderberry Rob), Avice (Mock Fowl), Agnes (Chequer Pottage), Mildrith (Candied Pansies).
 - Written potion recipes are sold by the apothecaries: Aelred (Aldermouth: the mind and magic,
   Embers, Rime, the Wizard and Salamander to friends), Elfric (Ashford: Vigour, Mending,
   Stanching, Oak-Skin, the Hare, Mire Ward), Gisela (Hillcrest: Embers, Winter's Cloak, Rime, the
-  Ox, Wolf Ward, Frostwise) and Ermengarde (Aldermouth: Cooling, Healer's Hand).
+  Ox, Wolf Ward, Frostwise) Ermengarde (Aldermouth: Cooling, Healer's Hand) and by Mildrith under the Greyfells (the Goat).
+- Where the regular and strong recipes are found, strong ones mostly to friends:
+  - **Sold**: Elfric (healing and cures, the Hare, Oak-Skin, Mire Ward; strong Vigour, Mending,
+    Oak-Skin), Gisela (fire, frost, lightning, strength and defence; strong Ox, Embers, White Wolf,
+    Rimewright, Storm-Rider; Giant Ward), Aelred (the mind and the schools, Cleansing, a brimstone Wildfire; strong Wide Mind,
+    Wizard, Sun-Wine, two Pyromancers, Tempest), Mildrith (Stone Ward, a moss Mending), Ermengarde (Cooling, Loosing, Healer's Hand; strong
+    Soldier, Cleansing), Agatha (the hedge and wards: Briar, Beast, Vermin and Spider Ward, the
+    Leech, Hawk, Wasp; strong Hedgehog, Huntsman) and Godgifu (Goblin Ward; strong Road-Warden,
+    Fen-Walker).
+  - **Quests** for rare plants: Wynflaed (Spellward), Elgiva (Frostwise), Ermengarde (Soothing),
+    Lettice (Hearth-Ward), Rohese (the Bear), Wido (strong Clear Mind), Aldwin (strong Calling),
+    Wenlock (strong Pilgrim), Mildrith (the Goat), Oswin (Cooling with Iceland moss), Aelred (strong
+    Rimewright with snow gentian).
+  - **Dropped** by what owns the part a recipe names: the brood mother (strong Spider Ward, Hawk),
+    the troll (strong Giant Ward, Knight, Giant-Killer), ettins (strong Giant Ward,
+    Giant-Killer), the ettin elder (Old Kings, always), the ogre and goblin chief (strong
+    Berserker), the wyvern (strong Beastmaster), the dragon (strong Dragon Ward, Salamander), the
+    bog lurker and the kraken (strong Lamprey, Fen-Walker), goblin shamans (Kindler, Thunderclap) and, rarely,
+    brigands (strong Road-Warden).
 - Written dish recipes are sold by the town cooks: Edith (Ashford: the basics, Fowl Broth, Trout
   with Hazelnuts, Acorn-Fed Pork, Jugged Hare), Petronel (Aldermouth: the basics, Eel Pie, Stuffed
-  Pike, Birch-Sap Salmon, Beef Collops, Roast Pheasant, Sea Bass with Sea Beet, Huntsman's Pie),
-  Elfleda (Hillcrest: Mutton Broth, Peppered Goat, Goat with Heather, Cloudberry Curd) and Aediva
+  Pike, Birch-Sap Salmon, Beef Collops, Roast Pheasant, Sea Bass with Sea Beet, Huntsman's Pie, Salt-Baked Fish),
+  Elfleda (Hillcrest: Mutton Broth, Peppered Goat, Goat with Heather, Cloudberry Curd, Salt Meat), Gisela (Iceland-Moss Jelly) and Aediva
   (the Holly Bush: Venison Pasty, Boar with Crab Apples). About a quarter of the dishes are sold,
   a quarter taught, the best of them (a thing by name, a strong good); the rest are left to find.
 - `npm run maps` checks the recipes (`checkRecipes`), that every potion and dish can be taught,

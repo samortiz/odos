@@ -180,16 +180,35 @@ def reach_drops(retarget, joints, plans, poses):
     return drops
 
 
-def sample_clip(retarget, joints, action, count, source_fps, span=(0.0, 1.0)):
+LIMBS = tuple(f"{part}_{key}" for part in ("hip", "knee", "ankle", "shoulder", "elbow") for key in "lr")
+
+
+def shorten(poses, share):
+    """A function that draws a pose's limbs in toward their mean over the cycle, to this share
+    of their swing."""
+    mean = {}
+    for name in LIMBS:
+        total = Quaternion((0, 0, 0, 0))
+        for local, _ in poses:
+            q = local[name]
+            total += q if q.dot(poses[0][0][name]) >= 0 else -q
+        mean[name] = total.normalized()
+    return lambda local: {n: mean[n].slerp(q, share) if n in mean else q for n, q in local.items()}
+
+
+def sample_clip(retarget, joints, action, count, source_fps, span=(0.0, 1.0), stride=1.0):
     """Sample a looping clip with locked feet; returns poses and quality measurements.
     `span` is the share of the library clip to loop, as [from, to] (all of it by default):
-    the kneeling middle of Fixing_Kneeling, without its getting down and up again."""
+    the kneeling middle of Fixing_Kneeling, without its getting down and up again.
+    `stride` below 1 shortens the limbs' swing, and with it the step and the speed."""
     retarget.set_action(action)
     first, last = action.frame_range
     start = first + (last - first) * span[0]
     length = (last - first) * (span[1] - span[0])
     period = length / source_fps
     raw = [retarget.read(start + length * i / FINE) for i in range(FINE)]
+    ease = shorten(raw, stride) if stride != 1.0 else lambda local: local
+    raw = [(ease(local), hip) for local, hip in raw]
     centre = Vector((sum(h.x for _, h in raw) / FINE, sum(h.y for _, h in raw) / FINE, 0))
     fine = [(local, hip - centre) for local, hip in raw]
     joints["root"].rotation_euler.z = 0
@@ -209,7 +228,7 @@ def sample_clip(retarget, joints, action, count, source_fps, span=(0.0, 1.0)):
     for i in range(count):
         phase = i / count
         local, hip = retarget.read(start + length * phase)
-        solved, lowered = solve(retarget, joints, plans, local, hip - centre, phase,
+        solved, lowered = solve(retarget, joints, plans, ease(local), hip - centre, phase,
                                 drops[round(phase * FINE) % FINE])
         poses.append((solved, lowered))
         chest.append(joints["chest"].matrix_world.translation.z)

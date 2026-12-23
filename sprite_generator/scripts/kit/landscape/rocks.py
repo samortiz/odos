@@ -4,7 +4,9 @@ Edges are softened in two ways: relax passes round the shape (each vertex moves 
 average of its neighbours), and smooth_share of the faces, in patches, are shaded smooth.
 The rest stay flat, so some sharp edges remain, as on weathered stone.
 
-Roles: stone, moss.
+Roles: stone, moss (what lies on the upward faces: moss, lichen, a crust of salt or brimstone).
+Role seam (seam_width > 0): a band of another mineral through the rock (a coal seam), `seam_width`
+of its height thick and centred `seam_at` of the way up, dipping `seam_dip` across its width.
 """
 import math
 
@@ -31,17 +33,26 @@ def stone(model, center_xy, size, p):
     moss = []
     smooth = []
     share = p.get("smooth_share", 0.0)
+    tall = max(v.z for v in verts)
+    band = p.get("seam_width", 0.0)
     for face in faces:
         a, b, c = (verts[i] for i in face[:3])
         normal = (b - a).cross(c - a).normalized()
         centre = sum((verts[i] for i in face), Vector()) / len(face)
         # Moss grows on faces that look up, in patches.
         patch = (model.noise(centre, 2.2 / radius) + 1) / 2
-        moss.append(1 if normal.z > 0.55 and patch < p["moss"] else 0)
+        slot = 1 if normal.z > 0.55 and patch < p["moss"] else 0
+        if band > 0:
+            up = centre.z / tall + p.get("seam_dip", 0.0) * (centre.x - center_xy[0]) / size
+            wave = 0.06 * model.noise(centre, 2.0 / radius)
+            if abs(up + wave - p["seam_at"]) < band / 2:
+                slot = 2
+        moss.append(slot)
         # Smooth in patches, so worn faces and crisp ones sit side by side.
         worn = (model.noise(centre + Vector((7.1, 3.3, 1.7)), 1.6 / radius) + 1) / 2
         smooth.append(worn < share)
-    model.add("stone", verts, faces, smooth=smooth, material=moss, slots=["stone", "moss"])
+    model.add("stone", verts, faces, smooth=smooth, material=moss,
+              slots=["stone", "moss", "seam"] if band > 0 else ["stone", "moss"])
 
 
 def relax(verts, faces, passes):

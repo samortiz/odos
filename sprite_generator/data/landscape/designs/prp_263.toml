@@ -1,0 +1,12 @@
+# Cairn: a waymark of flat stones, waist high. Blocks movement; a map gives it a `sign`.
+generator = "cairn"
+collision_radius = 0.45
+
+[materials]
+stone = "mountain_rock"
+moss = "moss"
+
+[params]
+radius = [0.5, 0.58]
+height = [0.95, 1.15]
+courses = 6

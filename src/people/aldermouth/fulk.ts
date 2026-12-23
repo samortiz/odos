@@ -64,7 +64,7 @@ export const fulk: PersonDef = {
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },
-      work: { say: "Aethelstan the mayor wants the Pass opened. Wymar at the harbour watch wants the wyvern dead. Bartholomew the armourer is mad about the stone thing on the Crowns. And Aelfgifu at the tower has a job nobody's taken.", options: [{ text: "Something else.", goto: "hub" }] },
+      work: { say: "Aethelstan the mayor wants the Pass opened. Wymar at the harbour watch wants the wyvern dead. Bartholomew the armourer is mad about the stone thing on the Crowns. Buy Sweyn a mead and he'll tell you what he's seen of them from the water. And Aelfgifu at the tower has a job nobody's taken.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

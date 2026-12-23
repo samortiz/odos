@@ -11,6 +11,7 @@ import type { PersonDef } from "../../talk";
 export const wystan: PersonDef = {
   name: "Wystan",
   title: "old soldier",
+  fights: { rank: "fighter" },
   opinion: -5,
   ties: [{ who: "ailith", is: "daughter" }, { who: "rafe", is: "drinks with" }, { who: "dunstan", is: "fought beside him once (in Ashford)" }],
   looks: { kind: "village_elder", variant: "madder" },

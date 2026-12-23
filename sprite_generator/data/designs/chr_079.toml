@@ -1,0 +1,83 @@
+# Ettin: a two-headed giant, three metres, rawboned and long in the leg, weathered clay-red hide,
+# in ragged hides tied with rope. It carries nothing: it fights with its fists and heaves rocks.
+# The right head is shaggy, long-nosed and bearded; the left bald and jug-eared.
+body = "ettin"
+
+[materials]
+skin = "#a0684c"        # weathered clay
+skin_dark = "#5e3a30"
+ear_inner = "#c08a72"
+eye = "#e8d890"         # pale, small
+bone = "#dccfae"        # tusks
+hair = "#2c221e"
+hide = "#6e604e"
+fur = "#4a3e36"
+rope = "#b89a62"
+stone = "#8c8880"
+
+[[parts]]
+type = "ears"
+length = 0.13
+height = 0.075
+lift_deg = 5
+inner = "ear_inner"
+
+[[parts]]
+type = "face"
+head = 1
+eye = "eye"
+brow = "hair"
+fang = "bone"
+nose = 1.8
+
+[[parts]]
+type = "short_hair"
+head = 1
+material = "hair"
+
+[[parts]]
+type = "beard"
+head = 1
+material = "hair"
+length = 1.0
+
+[[parts]]
+type = "face"
+head = 2
+eye = "eye"
+brow = "skin_dark"
+fang = "bone"
+nose = 1.2
+
+[[parts]]
+type = "vest"
+material = "hide"
+
+[[parts]]
+type = "loincloth"
+material = "fur"
+length = 0.5
+width = 1.0
+
+[[parts]]
+type = "belt"
+material = "rope"
+buckle = "rope"
+z = 0.05
+
+[[parts]]
+type = "wraps"
+material = "fur"
+
+[[parts]]
+type = "rock"
+material = "stone"
+size = 0.3
+
+# The old one of the caves under the Greyfells (ettin_elder): hide gone grey as its rocks, and white hair.
+[variants.elder]
+skin = "#7e8794"
+skin_dark = "#434a58"
+hair = "#d2cec2"
+hide = "#5a2e2a"
+fur = "#33302f"

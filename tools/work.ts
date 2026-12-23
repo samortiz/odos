@@ -204,7 +204,9 @@ export function checkWork(json: string, data: CompiledMap, props: Prop[], links:
   for (const s of work.spawns) if (data.spawns[s.group]?.kind !== s.kind) errors.push(`${where}: spawn group ${s.group} is not the ${s.kind}`);
   for (const [name, at] of Object.entries(spots)) {
     const there = links.some((l) => {
-      const end = work.way({ x: l.at[0], y: l.at[1] }, { x: at[0], y: at[1] })?.points.at(-1);
+      // (A room's way out is in the map's very edge: from the clear ground before it.)
+      const [x, y] = work.nearest(l.at);
+      const end = work.way({ x, y }, { x: at[0], y: at[1] })?.points.at(-1);
       return end && Math.hypot(end.x - at[0], end.y - at[1]) < 2.5;
     });
     if (!there) warnings.push(`${where}: no way from any way out to ${name} at [${at}]`);

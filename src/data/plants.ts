@@ -82,6 +82,21 @@ export const PLANTS: Record<string, PlantDef> = {
   "Marsh Orchid": { parts: [{ item: "marsh_orchid", w: 5 }, { item: "orchid_tuber", w: 1.5, min: 7 }] },
   "Cloudberry": { parts: [{ item: "cloudberries", w: 1, min: 3 }] },
   "Valerian": { parts: [{ item: "valerian_flowers", w: 3 }, { item: "valerian_root", w: 3, min: 4 }], loads: 2, regrow: 48 },
+  // The mountains: on every range's stone (rocky_foot, fells, mountains)
+  "Mossy Boulder": { parts: [{ item: "rock_moss", w: 1 }], loads: 2, regrow: 48 },
+  "Lichened Stones": { parts: [{ item: "crottle", w: 1 }] },
+  "Mountain Avens": { parts: [{ item: "mountain_avens", w: 1 }] },
+  "Purple Saxifrage": { parts: [{ item: "purple_saxifrage", w: 1 }] },
+  "Moss Campion": { parts: [{ item: "moss_campion", w: 1 }] },
+  "Alpine Lady's Mantle": { parts: [{ item: "ladys_mantle_leaf", w: 1 }] },
+  // One range's own
+  "Snow Gentian": { parts: [{ item: "snow_gentian", w: 1, min: 12 }] },
+  "Iceland Moss": { parts: [{ item: "iceland_moss", w: 1, min: 4 }] },
+  "Mountain Pansy": { parts: [{ item: "mountain_pansy", w: 1, min: 4 }] },
+  // Minerals, chipped off the rock
+  "Salt Crag": { parts: [{ item: "rock_salt", w: 1 }], loads: 3, regrow: 96 },
+  "Coal Seam": { parts: [{ item: "coal", w: 1 }], loads: 3, regrow: 96 },
+  "Brimstone Crust": { parts: [{ item: "brimstone", w: 1, min: 8 }], loads: 2, regrow: 96 },
   // Shrubs
   "Bramble": { parts: [{ item: "blackberries", w: 6 }, { item: "bramble_leaf", w: 2, min: 2 }] },
   "Gorse": { parts: [{ item: "gorse_flowers", w: 1 }], loads: 2 },

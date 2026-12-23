@@ -25,6 +25,8 @@ export const SHEETS = {
   cougar: "chr_041_cougar",
   wild_boar: "chr_043_wild_boar",
   troll: "chr_048_troll",
+  ettin: "chr_079_ettin",
+  ettin_elder: "chr_079_ettin",  // the same sheet, in its "elder" colours (DEFS.variant)
   goblin_shaman: "chr_055_goblin_shaman",
   mire_toad: "chr_047_mire_toad",
   adder: "chr_040_adder",
@@ -57,6 +59,7 @@ export const SHEETS = {
   heron: "chr_061_grey_heron",
   giant_leech: "chr_063_giant_leech",
   bog_lurker: "chr_064_bog_lurker",
+  kraken: "chr_080_kraken",
   riding_horse: "chr_025_riding_horse",
   red_deer_stag: "chr_026_red_deer_stag",
   farmer: "chr_027_farmer",
@@ -182,6 +185,38 @@ function companion(name: string, sheet: SheetKey): CharacterDef {
   };
 }
 
+/** An ettin, young or old: a two-headed giant that throws from afar, runs its foe down, and
+ *  stamps when it is crowded. */
+function ettin(sheet: SheetKey, o: { name: string; hp: number; xp: number; smash: [number, number]; rock: [number, number]; loot: CharacterDef["loot"] }): CharacterDef {
+  return {
+    name: o.name,
+    great: true,
+    sheet,
+    variant: "base",
+    maxHp: o.hp,
+    radius: 0.55,
+    animSpeed: { walk: 1.2, run: 0.75, attack: 0.85, throw: 0.95, stomp: 1.0 },
+    // Both fists together.
+    attack: { state: "attack", hitFrame: 6, range: 1.2, arc: 120, damage: o.smash, cooldown: 2.0, knockback: 5, kind: "crush", heavy: true,
+      inflicts: { ailment: "stun", chance: 0.4, seconds: 1 } },
+    // A rock at anyone out of reach, near or far, and often.
+    alt: { state: "throw", hitFrame: 7, range: 16, arc: 60, damage: o.rock, cooldown: 0.8, knockback: 3, kind: "crush",
+      shot: { speed: 11, range: 18 }, missile: "boulder", every: [3, 5], when: "far" },
+    alts: [
+      { state: "stomp", hitFrame: 4, range: 2.5, arc: 360, damage: [8, 12], cooldown: 1.0, knockback: 5, kind: "crush",
+        inflicts: { ailment: "stun", chance: 1, seconds: 0.8 }, every: [6, 9], when: "crowded" },
+    ],
+    resist: { crush: 0.7, magic: 1.5 },
+    pickBox: [44, 150],
+    aggroRadius: 11,
+    leashRadius: 24,
+    runWhenChasing: true,
+    mends: 0.012,
+    xp: o.xp,
+    loot: o.loot,
+  };
+}
+
 export const DEFS: Record<SheetKey, CharacterDef> = {
   explorer: {
     name: "Explorer",
@@ -272,7 +307,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 60,
     loot: {
       coins: [30, 90],
-      items: [["goblin_ear", 1], ["chieftains_torc", 0.5], ["bearded_axe", 0.3], ["kettle_hat", 0.15], ["rusted_hauberk", 0.1], ["healing_potion", 0.25], ["knotwork_ring", 0.12], ["steel_helm", 0.03], ["goblin_cleaver", 0.1], ["ring_of_might", 0.08], ["bear_claw_necklace", 0.05]],
+      items: [["goblin_ear", 1], ["chieftains_torc", 0.5], ["bearded_axe", 0.3], ["kettle_hat", 0.15], ["rusted_hauberk", 0.1], ["healing_potion", 0.25], ["knotwork_ring", 0.12], ["steel_helm", 0.03], ["goblin_cleaver", 0.1], ["ring_of_might", 0.08], ["bear_claw_necklace", 0.05], ["recipe_potion_berserker_strong", 0.15]],
     },
   },
   wolf: {
@@ -386,7 +421,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 90,
     loot: {
       coins: [20, 80],
-      items: [["spider_silk", 1], ["spider_silk", 0.8], ["brood_mothers_eye", 0.7], ["antidote", 0.4], ["healing_potion", 0.3], ["mail_coif", 0.08], ["mail_shirt", 0.06], ["long_sword", 0.05], ["breastplate", 0.02], ["knotwork_ring", 0.15], ["spiderward_ring", 0.25], ["spider_bane", 0.1]],
+      items: [["spider_silk", 1], ["spider_silk", 0.8], ["brood_mothers_eye", 0.7], ["antidote", 0.4], ["healing_potion", 0.3], ["mail_coif", 0.08], ["mail_shirt", 0.06], ["long_sword", 0.05], ["breastplate", 0.02], ["knotwork_ring", 0.15], ["spiderward_ring", 0.25], ["spider_bane", 0.1], ["recipe_potion_spider_ward_strong", 0.35], ["recipe_potion_hawk_strong", 0.25]],
     },
   },
   // ------------------------------------------------------------ phase 2 foes (TODO-odos.md)
@@ -424,7 +459,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     flees: 0.25,
     loot: {
       coins: [10, 40],
-      items: [["loaf_of_bread", 0.2], ["wedge_of_cheese", 0.2], ["linen_bandage", 0.3], ["knotwork_ring", 0.06], ["bone_charm", 0.06], ["rondel_dagger", 0.04], ["leather_jerkin", 0.03], ["poniard", 0.06], ["misericorde", 0.03], ["poachers_boots", 0.04], ["thiefs_stiletto", 0.03], ["thiefs_locket", 0.02], ["misers_ring", 0.02], ["shadow_ring", 0.01], ["shadowfang", 0.01]],
+      items: [["loaf_of_bread", 0.2], ["wedge_of_cheese", 0.2], ["linen_bandage", 0.3], ["knotwork_ring", 0.06], ["bone_charm", 0.06], ["rondel_dagger", 0.04], ["leather_jerkin", 0.03], ["poniard", 0.06], ["misericorde", 0.03], ["poachers_boots", 0.04], ["thiefs_stiletto", 0.03], ["thiefs_locket", 0.02], ["misers_ring", 0.02], ["shadow_ring", 0.01], ["shadowfang", 0.01], ["recipe_potion_road_warden_strong", 0.02]],
     },
   },
   brigand_crossbow: {
@@ -501,7 +536,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     // Big and slow to mend: it takes over a minute going home to heal from near death.
     mends: 0.012,
     xp: 90,
-    loot: { coins: [30, 100], items: [["mutton_pie", 0.5], ["iron_shackle", 0.8], ["healing_potion", 0.2], ["strong_healing_potion", 0.25], ["bearded_axe", 0.05], ["mail_shirt", 0.03], ["broad_axe", 0.05], ["stone_gauntlets", 0.04], ["collar_of_iron", 0.04], ["stoneheart_amulet", 0.03], ["earthshaker", 0.02], ["thirsting_blade", 0.015]] },
+    loot: { coins: [30, 100], items: [["mutton_pie", 0.5], ["iron_shackle", 0.8], ["healing_potion", 0.2], ["strong_healing_potion", 0.25], ["bearded_axe", 0.05], ["mail_shirt", 0.03], ["broad_axe", 0.05], ["stone_gauntlets", 0.04], ["collar_of_iron", 0.04], ["stoneheart_amulet", 0.03], ["earthshaker", 0.02], ["thirsting_blade", 0.015], ["recipe_potion_berserker_strong", 0.2]] },
   },
   stone_golem: {
     name: "Stone Golem",
@@ -585,8 +620,16 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     runWhenChasing: false,
     xp: 110,
     active: "night",
-    loot: { coins: [40, 120], items: [["troll_hide", 1], ["troll_tooth", 0.6], ["healing_potion", 0.2], ["strong_healing_potion", 0.25], ["troll_hide_jerkin", 0.05], ["troll_hide_shield", 0.04], ["ring_of_mending", 0.04], ["bloodstone_amulet", 0.02], ["troll_hewer", 0.02]] },
+    loot: { coins: [40, 120], items: [["troll_hide", 1], ["troll_tooth", 0.6], ["healing_potion", 0.2], ["strong_healing_potion", 0.25], ["troll_hide_jerkin", 0.05], ["troll_hide_shield", 0.04], ["ring_of_mending", 0.04], ["bloodstone_amulet", 0.02], ["troll_hewer", 0.02], ["recipe_potion_giant_ward_strong", 0.25], ["recipe_potion_knight_strong", 0.15], ["recipe_potion_giant_killer_strong", 0.15]] },
   },
+  // Two heads, so little gets past it. It throws from far off and comes on at a run: it can be
+  // outrun, but not walked away from. No regeneration, and spells find the gap between its two minds.
+  ettin: ettin("ettin", { name: "Ettin", hp: 220, xp: 170, smash: [20, 30], rock: [12, 18],
+    loot: { coins: [60, 180], items: [["mutton_pie", 0.6], ["granite_block", 0.5], ["strong_healing_potion", 0.4], ["great_healing_potion", 0.1], ["stone_gauntlets", 0.05], ["collar_of_iron", 0.05], ["stoneheart_amulet", 0.04], ["earthshaker", 0.03], ["two_headed_club", 0.05], ["ettin_hide_cloak", 0.06], ["recipe_potion_giant_ward_strong", 0.25], ["recipe_potion_giant_killer_strong", 0.2]] } }),
+  // The old one at the back of the caves under the Greyfells: badly hurt, it hurls twice as often.
+  ettin_elder: { ...ettin("ettin_elder", { name: "Ettin Elder", hp: 360, xp: 380, smash: [24, 34], rock: [14, 21],
+    loot: { coins: [250, 700], items: [["great_healing_potion", 1], ["recipe_potion_old_kings", 1], ["twinbite", 0.35], ["ettin_hide_cloak", 0.25], ["two_headed_club", 0.2], ["earthshaker", 0.08], ["stoneheart_amulet", 0.15], ["giant_slayer", 0.05], ["ruby", 0.6], ["emerald", 0.6], ["recipe_potion_giant_killer_strong", 0.5]] } }),
+    variant: "elder", enrage: { below: 0.3, faster: 2 } },
   // Hangs back behind its band, throwing bolts and mending whoever is worst hurt.
   goblin_shaman: {
     name: "Goblin Shaman",
@@ -608,7 +651,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 30,
     loot: {
       coins: [5, 25],
-      items: [["goblin_ear", 0.6], ["bone_charm", 0.2], ["scroll_spark", 0.06], ["scroll_magic_missile", 0.04], ["soldiers_woundwort", 0.3], ["wand_of_missiles", 0.03], ["scroll_chill", 0.08], ["scroll_searing_dart", 0.06], ["scroll_adders_bite", 0.06], ["wand_of_sparks", 0.05], ["hedge_witchs_staff", 0.03], ["witchs_eye", 0.02]],
+      items: [["goblin_ear", 0.6], ["bone_charm", 0.2], ["scroll_spark", 0.06], ["scroll_magic_missile", 0.04], ["soldiers_woundwort", 0.3], ["wand_of_missiles", 0.03], ["scroll_chill", 0.08], ["scroll_searing_dart", 0.06], ["scroll_adders_bite", 0.06], ["wand_of_sparks", 0.05], ["hedge_witchs_staff", 0.03], ["witchs_eye", 0.02], ["recipe_potion_kindler_regular", 0.04], ["recipe_potion_thunderclap_regular", 0.03]],
     },
   },
   // Squats in the reeds; its tongue snatches you in from three paces, and its skin is venom.
@@ -682,7 +725,31 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leashRadius: 9,
     runWhenChasing: false,
     xp: 110,
-    loot: { items: [["lurkers_eye", 0.8], ["mire_toad_skin", 0.3], ["marsh_boots", 0.06], ["waders_leggings", 0.04], ["fen_wardens_blade", 0.04], ["fen_striders_boots", 0.04]] },
+    loot: { items: [["lurkers_eye", 0.8], ["mire_toad_skin", 0.3], ["marsh_boots", 0.06], ["waders_leggings", 0.04], ["fen_wardens_blade", 0.04], ["fen_striders_boots", 0.04], ["recipe_potion_lamprey_strong", 0.08], ["recipe_potion_fen_walker_strong", 0.05]] },
+  },
+  // Lies in the deep of Cold Tarn and never leaves it. Sunk, it is a ripple coming across the
+  // water; then it rises, flings three tentacles as far as a bow shoots, drags whoever they catch
+  // into the shallows and bites. It can be hurt only while it is up: by arrows and spells, or by
+  // a blade from the shallows. Blunt blows sink into it; lightning, in the water, does not.
+  kraken: {
+    name: "Kraken",
+    great: true,
+    sheet: "kraken",
+    maxHp: 420,
+    radius: 1.0,
+    animSpeed: { bite: 1.0, lash: 1.0, surface: 1.0, sink: 1.0 },
+    attack: { state: "bite", hitFrame: 5, range: 1.8, arc: 80, damage: [24, 34], cooldown: 2.0, knockback: 0, kind: "pierce", heavy: true },
+    alt: { state: "lash", hitFrame: 5, range: 14, arc: 30, damage: [12, 18], cooldown: 1.0, knockback: 0, kind: "crush", leads: true,
+      tentacles: { count: 3, spread: 12, speed: 20, seconds: 6.5, breaks: 45 }, every: [3.5, 5.5], when: "far" },
+    deep: { depth: 1.0, sight: 35, swim: 4.5, drift: 1.6, up: [8, 11], under: [3, 5] },
+    resist: { crush: 0.6, frost: 0.6, fire: 0.8, shock: 1.5 },
+    pickBox: [62, 100],
+    aggroRadius: 14,
+    leashRadius: 40,
+    runWhenChasing: false,
+    xp: 480,
+    loot: { items: [["kraken_beak", 1], ["kraken_ink", 1], ["kraken_ink", 1], ["kraken_ink", 0.5], ["black_pearl", 0.6], ["tarn_pearl_pendant", 0.35], ["great_healing_potion", 0.6], ["fishers_charm", 0.3], ["waders_leggings", 0.2],
+      ["recipe_potion_lamprey_strong", 0.4], ["recipe_potion_fen_walker_strong", 0.4]] },
   },
   // ------------------------------------------------------------ phase 4 foes (TODO-odos.md)
   // Lies coiled in the long grass and strikes at whoever treads too near, then slips away.
@@ -777,13 +844,14 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     loot: {
       coins: [200, 600],
       items: [["strong_healing_potion", 0.5], ["wyvern_scale", 1], ["wyvern_scale", 1], ["wyvern_scale", 1], ["wyvern_scale", 0.7], ["wyvern_scale", 0.5], ["wyvern_scale", 0.3],
-        ["wyvern_venom", 1], ["wyvern_sting", 1], ["wyvern_tooth_necklace", 0.1], ["wyvern_scale_shirt", 0.05], ["wyvernhorn_bow", 0.05], ["vipers_fang", 0.05], ["bloodstone_amulet", 0.03]],
+        ["wyvern_venom", 1], ["wyvern_sting", 1], ["wyvern_tooth_necklace", 0.1], ["wyvern_scale_shirt", 0.05], ["wyvernhorn_bow", 0.05], ["vipers_fang", 0.05], ["bloodstone_amulet", 0.03], ["recipe_potion_beastmaster_strong", 0.5]],
     },
   },
   // ------------------------------------------------------------ phase 6: the last boss
-  // The dragon in its lair under the Greyspine. On the ground: jaws, claws, a tail that
-  // punishes standing at its flank, and fire every ten seconds or so (its throat glows
-  // first). Below 60% it takes to the air and burns the floor in passes (keep behind the
+  // The dragon in its lair under the Greyspine. On the ground: jaws, a claw it lunges behind,
+  // a full turn with the tail that only standing clear of escapes (it coils first, and a ring
+  // shows its reach), and a jet of fire the length of its hall every ten seconds or so (its
+  // throat glows first). Below 60% it takes to the air and burns the floor in passes (keep behind the
   // pillars; only arrows and spells reach it up there), landing with a slam. Below 30% it
   // stays down, enraged, and breathes twice as often.
   dragon: {
@@ -792,15 +860,16 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "dragon",
     maxHp: 450,
     radius: 1.3,
-    animSpeed: { walk: 2.0, attack: 1.0, claw: 1.0, breath: 1.0, tail: 1.0, slam: 1.0, take_off: 0.85, land: 0.85, strafe: 1.0 },
+    animSpeed: { walk: 2.0, attack: 1.0, claw: 1.0, breath: 1.0, spin: 1.0, slam: 1.0, take_off: 0.85, land: 0.85, strafe: 1.0 },
     attack: { state: "attack", hitFrame: 4, range: 1.9, arc: 80, damage: [22, 32], cooldown: 1.6, knockback: 4, kind: "pierce", heavy: true },
     alts: [
-      { state: "claw", hitFrame: 4, range: 1.6, arc: 120, damage: [16, 24], cooldown: 0.8, knockback: 3, kind: "cut", heavy: true,
-        inflicts: { ailment: "bleed", chance: 0.5, seconds: 6, power: 3 }, every: [3, 5] },
-      { state: "tail", hitFrame: 5, range: 4, arc: 360, damage: [14, 20], cooldown: 0.8, knockback: 7, kind: "crush", heavy: true,
-        inflicts: { ailment: "stun", chance: 0.6, seconds: 0.8 }, every: [4, 6], when: "behind" },
-      { state: "breath", hitFrame: 4, range: 7, arc: 60, damage: [6, 6], cooldown: 1.0, knockback: 0.5, kind: "fire",
-        inflicts: { ailment: "burn", chance: 1, seconds: 4, power: 3 }, breath: { length: 7, width: 4.5, seconds: 2, sweep: 22 },
+      { state: "claw", hitFrame: 5, range: 2.2, arc: 100, damage: [16, 24], cooldown: 0.8, knockback: 3, kind: "cut", heavy: true,
+        inflicts: { ailment: "bleed", chance: 0.5, seconds: 6, power: 3 },
+        leap: { from: 0, to: 3.6, air: [0.3, 0.5] }, every: [3, 5] },
+      { state: "spin", hitFrame: 11, range: 3.2, arc: 360, damage: [32, 44], cooldown: 1.0, knockback: 9, kind: "crush", heavy: true,
+        unavoidable: true, hits: 99, inflicts: { ailment: "stun", chance: 1, seconds: 0.8 }, every: [8, 11] },
+      { state: "breath", hitFrame: 4, range: 34, arc: 60, damage: [6, 6], cooldown: 1.0, knockback: 0.5, kind: "fire",
+        inflicts: { ailment: "burn", chance: 1, seconds: 4, power: 3 }, breath: { length: 34, width: 4, seconds: 2, sweep: 4 },
         every: [10, 14] },
     ],
     enrage: { below: 0.3, faster: 2 },
@@ -812,7 +881,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
         inflicts: { ailment: "burn", chance: 1, seconds: 4, power: 3 }, breath: { length: 5, width: 3, seconds: 2, sweep: 10 },
         leap: { from: 3, to: 12, air: [0.05, 0.95] }, every: [3.5, 5] },
       // Down with a slam: a ring that knocks everyone off their feet.
-      landing: { state: "slam", hitFrame: 6, range: 4, arc: 360, damage: [10, 16], cooldown: 0.8, knockback: 6, kind: "crush", heavy: true,
+      landing: { state: "slam", hitFrame: 6, range: 4, arc: 360, damage: [10, 16], cooldown: 0.8, knockback: 6, kind: "crush", heavy: true, hits: 99,
         inflicts: { ailment: "stun", chance: 1, seconds: 1.2 }, every: [0, 0] },
     },
     resist: { fire: 0, pierce: 0.5, cut: 0.7, frost: 1.5 },
@@ -826,7 +895,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
       items: [["great_healing_potion", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1], ["dragon_scale", 1],
         ["dragon_scale", 0.75], ["dragon_scale", 0.5], ["dragon_scale", 0.5], ["dragon_scale", 0.25],
         ["dragons_heart", 1], ["dragonbone_greatsword", 1], ["hoard_crown", 1], ["ruby", 1], ["ruby", 0.5], ["emerald", 1], ["emerald", 0.5],
-        ["gold_chalice", 0.8], ["salamander_ring", 0.4], ["dragonscale_cuirass", 0.35], ["dragonscale_shield", 0.3], ["dragonscale_greaves", 0.3], ["helm_of_the_salamander", 0.3], ["wyrmslayer", 0.2], ["sunsteel_blade", 0.2], ["staff_of_the_burning_sky", 0.2], ["wand_of_fireballs", 0.2], ["scroll_meteor", 0.3]],
+        ["gold_chalice", 0.8], ["salamander_ring", 0.4], ["dragonscale_cuirass", 0.35], ["dragonscale_shield", 0.3], ["dragonscale_greaves", 0.3], ["helm_of_the_salamander", 0.3], ["wyrmslayer", 0.2], ["sunsteel_blade", 0.2], ["staff_of_the_burning_sky", 0.2], ["wand_of_fireballs", 0.2], ["scroll_meteor", 0.3], ["recipe_potion_dragon_ward_strong", 1], ["recipe_potion_salamander_strong", 1]],
     },
   },
   // ------------------------------------------------------------ neutral animals

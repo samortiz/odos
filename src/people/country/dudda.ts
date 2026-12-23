@@ -25,8 +25,29 @@ export const dudda: PersonDef = {
       first: { say: "Dudda. Wool. Hillcrest fleece down the Hill Road to Thurstan in Ashford, and Ashford goods back up. Four days there and back, a night at the Holly Bush each way, if Wigmund's ale holds out.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
         say: [{ if: { at: "road" }, text: "Walk on, walk on. You going my way?" }, "Eh?"],
-        options: [{ text: "Is the Hill Road safe?", goto: "road" }, { text: "Where will you be tomorrow?", goto: "round" }, { text: "Farewell." }],
+        options: [
+          { text: "Is the Hill Road safe?", goto: "road" }, { text: "Where will you be tomorrow?", goto: "round" },
+          { text: "You're quiet today.", if: { noQuest: "truelove", opinion: 5 }, goto: "truelove" },
+          { text: "I've found a truelove berry.", if: { quest: ["truelove", "bring"], has: "truelove_berry" }, goto: "truelove_done" },
+          { text: "Did Merewyn say yes?", if: { quest: ["truelove", "done"] }, goto: "truelove_after" },
+          { text: "Farewell." },
+        ],
       },
+      truelove: {
+        say: "Merewyn. The dairywoman, in Hillcrest. Nine years I've bought her cheese and said nothing. I mean to ask her. But you don't ask a woman like that empty-handed, and the old way is a truelove: the one black berry of Herb Paris, in its ring of four leaves. It grows in Hollin Wood, under the pines along the Hill Road, and hardly anywhere else. I've looked from the cart for nine years and never seen one. You'd need a forager's eye.",
+        options: [
+          { text: "I'll find you one.", if: { skill: ["foraging", 6] }, do: { quest: ["truelove", "bring"] }, goto: "hub" },
+          { text: "I'll find you one.", if: { skillUnder: ["foraging", 6] }, goto: "truelove_later" },
+          { text: "Not now.", goto: "hub" },
+        ],
+      },
+      truelove_later: { say: "Kind of you. But if I can't see one in nine years, you'll not in a week, unless you know plants better than me. Come back when you do.", options: [{ text: "Something else.", goto: "hub" }] },
+      truelove_done: {
+        say: "That's it. That's the one. Look at it. Right. Right. I'll ask her the next time I'm up the hill. Here, forty copper, and I'll bring you a cheese of hers, if she'll still sell to me after.",
+        do: { take: ["truelove_berry", 1], quest: ["truelove", "done"], coins: 40, give: ["wedge_of_cheese", 2], opinion: 20, xp: 25 },
+        options: [{ text: "Good luck.", goto: "hub" }],
+      },
+      truelove_after: { say: "Before I'd finished. Before I'd got the berry out of my pocket. Nine years! Wigmund laughed till he cried. We're to wed at Michaelmas.", options: [{ text: "Something else.", goto: "hub" }] },
       road: { say: [{ if: { quest: ["hill_road_brigands", "done"] }, text: "Safer, since you dealt with Rowena's brigands. I've not lost a fleece since." }, "Brigands. They've had two of Rowena's carts. They leave me be; wool's heavy and cheap. But I keep a cudgel under the seat."], options: [{ text: "Something else.", goto: "hub" }] },
       round: { say: "A day loading in Hillcrest. A day on the road down to the Holly Bush. A day in Ashford. And the long pull home in one, up the hill. Then again.", options: [{ text: "Something else.", goto: "hub" }] },
     },

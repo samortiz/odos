@@ -61,7 +61,11 @@ const TRICKS: Record<string, string> = {
   blink: "Blinks out of sight when struck, and can't be hit again until it shows.",
   swoop: "Takes to the air when badly hurt and dives on you out of the sky, talons first. Up there only arrows and spells can reach it.",
   scatter: "Scatters from fire, and comes back once it has passed.",
-  breath: "Breathes fire in a broad cone, sweeping it side to side: its throat glows first. Get behind stone, or into water if you are burning.",
+  breath: "Breathes a jet of fire the length of a hall, swinging it a little to each side: its throat glows first. Get behind stone, or into water if you are burning.",
+  lunge: "Throws itself forward behind a raised claw, from further off than you would think. Step aside as the paw goes up.",
+  spin: "Crouches and coils its tail, then spins full circle with it. No shield or quick step helps: get outside its reach before it turns.",
+  deep: "Swims sunk, no more to be seen than a ripple, and nothing touches it there. It comes up to strike: hurt it then, before it sinks.",
+  grip: "Flings its tentacles as far as a bow shoots, and drags you into the shallows to be bitten. Cut the tentacle that holds you, drink a Potion of Loosing, or hurt it badly enough to make it let go.",
   slam: "Comes down out of the air with a slam that knocks everyone near off their feet.",
 };
 import { type MapPlaces, type WorldIndex, daysOf, hourText, keepsDays, type Stop, outdoorMap, placeOf, roundDay, stopNow, stopText } from "./schedule";
@@ -85,7 +89,12 @@ export interface AlmanacHost {
   places: Record<string, MapPlaces>;
   /** The island map (M) and where each outdoor map lies, for showing where a place is; null
    *  while its picture loads. */
-  island(): { image: HTMLImageElement; view: WorldIndex["overworld"]; maps: WorldIndex["maps"] } | null;
+  /** The island picture, with the dark over what is not explored (`fog`, on a pen drawing in the
+   *  picture's pixels) and whether a world point is explored (`known`). */
+  island(): {
+    image: HTMLImageElement; view: WorldIndex["overworld"]; maps: WorldIndex["maps"];
+    fog(ctx: CanvasRenderingContext2D): void; known(x: number, y: number): boolean;
+  } | null;
   /** A link went to a tab on another of the book's pages (the quests, the Almanac, Person or
    *  Cooking): the book turns to it. */
   section(s: AlmanacSection, tab: AlmanacTab): void;
@@ -217,7 +226,7 @@ const NEED_ICON: Record<string, Parameters<typeof iconSvg>[0]> = {
   meat: "meat", game: "meat", fowl: "meat", farm: "meat", fish: "fish", small_fry: "fish", salt_fish: "fish", fresh_fish: "fish",
   seafood: "shell", root: "root", leaves: "herb", herb: "herb", blossoms: "herb", petals: "herb", fruit: "berry", berry: "berry",
   nut: "nut", grain: "grain", fungus: "mushroom", sweet: "sap", bread: "bread", cheese: "cheese", eels: "eel", sea_greens: "weed",
-  sap: "sap", bark: "nut",
+  sap: "sap", bark: "nut", mineral: "stone",
 };
 const needIcon = (need: string) => (needIsItem(need) ? itemIcon(need) : iconSvg(NEED_ICON[need] ?? "pouch", "#b8a07a"));
 /** What a known recipe takes, in words for a list: its pattern. */
@@ -1430,7 +1439,7 @@ export class Almanac {
   private placeKey(p: Place, reach: number, caption = placeText(p)): string | null {
     const island = this.host.island();
     if (!island) return null;
-    const at = p.at ? worldPoint(p.map, p.at, this.host.places, this.origins(), 0) : null;
+    const at = p.at ? worldPoint(p.map, p.at, this.host.places, this.origins()) : null;
     if (at) return `@${Math.round(at[0])},${Math.round(at[1])},${this.host.places[p.map]?.interior ? SPOT_REACH : reach},${caption}`;
     const m = island.maps[p.map];
     if (m) return `@${m.origin[0] + m.size / 2},${m.origin[1] + m.size / 2},${MAP_REACH},${caption}`;
@@ -1641,7 +1650,7 @@ export class Almanac {
       }
       for (const [name, list] of spots) {
         if (list.length !== 1) continue;
-        const at = worldPoint(list[0].map, list[0].at, this.host.places, origins, 0);
+        const at = worldPoint(list[0].map, list[0].at, this.host.places, origins);
         if (at) where(name, `@${Math.round(at[0])},${Math.round(at[1])},${SPOT_REACH},${name}`);
       }
     }
@@ -1660,7 +1669,7 @@ export class Almanac {
     for (const [id, pl] of Object.entries(this.host.places)) {
       const link = pl.links.find((l) => l.to === map);
       if (link) {
-        const at = worldPoint(id, link.at, this.host.places, origins, 0);
+        const at = worldPoint(id, link.at, this.host.places, origins);
         if (at) return at;
       }
     }
@@ -1807,7 +1816,7 @@ const EMPTY: Record<Tab, string> = {
 
 /** The Plants tab's groups, by where a plant's goods are found (forage.ts, HABITAT). */
 const PLANT_GROUPS: Record<Habitat, string> = {
-  wayside: "Wayside", field: "Fields and meadows", water: "Water's edge and shore", hedge: "Shrubs", tree: "Trees", deadwood: "Dead wood",
+  wayside: "Wayside", field: "Fields and meadows", water: "Water's edge and shore", hedge: "Shrubs", tree: "Trees", deadwood: "Dead wood", rock: "Mountain rock",
 };
 const GROUP_ORDER = Object.values(PLANT_GROUPS);
 const plantHabitat = (name: string): Habitat => HABITAT[PLANTS[name]?.parts[0]?.item] ?? "wayside";
@@ -1988,7 +1997,11 @@ const FEATURE_REACH = 70;
 const MAP_REACH = 95;
 
 /** A piece of the island map round a world point (metres), with a pin at the point. */
-function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement; view: WorldIndex["overworld"] }, at: [number, number], reach: number): void {
+function drawWhere(
+  canvas: HTMLCanvasElement,
+  island: { image: HTMLImageElement; view: WorldIndex["overworld"]; fog(ctx: CanvasRenderingContext2D): void; known(x: number, y: number): boolean },
+  at: [number, number], reach: number,
+): void {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round((canvas.clientWidth || 360) * dpr);
   canvas.height = Math.round((canvas.clientHeight || 220) * dpr);
@@ -2002,16 +2015,18 @@ function drawWhere(canvas: HTMLCanvasElement, island: { image: HTMLImageElement;
   const c = px(at[0], at[1]);
   const span = px(at[0] + reach, at[1] - reach).x - px(at[0] - reach, at[1] + reach).x;
   const k = canvas.width / span;
-  ctx.fillStyle = "#0c1218";
+  ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = true;
   ctx.setTransform(k, 0, 0, k, canvas.width / 2 - c.x * k, canvas.height / 2 - c.y * k);
   ctx.drawImage(image, 0, 0);
+  island.fog(ctx);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // The names on the island map that fall in this piece of it.
+  // The names on the island map that fall in this piece of it, where explored.
   ctx.textAlign = "center";
   ctx.lineJoin = "round";
   for (const l of view.labels ?? []) {
+    if (!island.known(l.at[0], l.at[1])) continue;
     const p = px(l.at[0], l.at[1]);
     const x = canvas.width / 2 + (p.x - c.x) * k;
     const y = canvas.height / 2 + (p.y - c.y) * k;

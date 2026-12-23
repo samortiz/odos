@@ -11,8 +11,8 @@ import { FORAGE_TIME, forageDouble, forageSpoil } from "./forage";
 import { FORAGE_ITEMS } from "./data/forage";
 import { ANIMAL_NEEDS, DISH_GROUPS, type FedDef, MADE_ITEMS, primeDish } from "./dishes";
 import { DISHES } from "./data/dishes";
-import { type Draught, effectCount } from "./potions";
-import { POTION_BASES } from "./data/potions";
+import { type Draught, WRITTEN_RECIPES, effectCount, writtenName } from "./potions";
+import { POTION_BASES, VARIANT_VALUE } from "./data/potions";
 import { type Charm, charmLines, charmScore, type Edge, sumCharms } from "./gear";
 import { GEAR_ITEMS } from "./data/gear";
 import { DAY_PARTS, type DayPart, dayPart } from "./daytime";
@@ -20,6 +20,7 @@ import { ARROWS, BAGS, PROVISIONS, TOOLS, TROPHIES, WOOD_ITEMS } from "./data/it
 import { FISH, FISH_ITEMS } from "./data/fish";
 import { PRIME_VALUE, carcassGoods } from "./data/carcass";
 import { CHEST_CONTENTS } from "./data/chests";
+import { treasureOf } from "./treasure";
 import { CRAFT, type Gain, PACE, TRADE } from "./data/skills";
 import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
@@ -76,7 +77,7 @@ export type Icon =
   | "shackle" | "stone" | "rune" | "skein" | "jaws" | "bandage" | "vial" | "sac" | "crown" | "chalice"
   | "flask" | "charcoal" | "stave" | "timber" | "pelt" | "fleece" | "fowl" | "toad_legs" | "eel" | "flatfish" | "jerky"
   | "fish_slim" | "fish_deep" | "fish_spiny" | "fish_whiskered" | "fish_pike" | "fish_spotted" | "fish_sail" | "fish_barred" | "fish_plated"
-  | "pie" | "letter" | "recipe" | "gobbet";
+  | "pie" | "letter" | "recipe" | "gobbet" | "bell" | "book";
 
 /** Material recolours, each material's four toon bands dark to light (see recolourWith). */
 export type Look = Record<string, string[]>;
@@ -439,12 +440,13 @@ function blockChance(level: number): number {
  * Practice for one swing or shot with a weapon skill at `level`. Swinging at nothing teaches
  * the first few levels; then hitting peaceful creatures a few more; past that only foes,
  * the harder the better (their kill XP is their `challenge`), and a foe much weaker than the
- * skill teaches little.
+ * skill teaches little. Past a challenge of 100 it grows with the square root, so the
+ * mightiest foes (wyvern, dragon) do not give a level a blow.
  */
 export function weaponPractice(level: number, what: "air" | "tame" | "foe", challenge = 0): number {
   if (what === "air") return level < 4 ? 3 : 0.05;
   if (what === "tame") return level < 8 ? 6 : 0.4;
-  const full = 4 + 0.8 * challenge;
+  const full = 4 + (challenge <= 100 ? 0.8 * challenge : 8 * Math.sqrt(challenge));
   return level > challenge ? full * Math.max(0.15, challenge / level) : full;
 }
 
@@ -681,7 +683,7 @@ const BASE_CRIT = 0.12;
 /** Saves from another version are discarded unless a migration converts them: bump this when
  *  items, slots, or skills change shape. Migrations are written only when a new version of the
  *  game is released (docs/architecture.md, Releases and save migrations). */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 28;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -730,6 +732,15 @@ function recipeItems(): Record<string, ItemDef> {
       name: `Recipe: ${b.name}`, value: Math.max(30, Math.round(b.value * (effectCount(b) > 1 ? 1.2 : 1.5))), stacks: true, icon: "recipe", tint: b.tint,
       recipe: `potion_${id}`,
       text: `A brewer's recipe in a crabbed hand, with notes in the margin. Read it to learn a way to brew ${b.name}.`,
+    };
+  }
+  // One regular or strong recipe each, dearer by what it makes.
+  for (const [id, r] of Object.entries(WRITTEN_RECIPES)) {
+    const b = POTION_BASES[r.makes];
+    out[`recipe_${id}`] = {
+      name: `Recipe: ${writtenName(id)}`, value: Math.max(40, Math.round(b.value * VARIANT_VALUE[r.variant] * 2.5)), stacks: true, icon: "recipe", tint: b.tint,
+      recipe: id,
+      text: `A brewer's recipe, carefully set out, with the measures underlined. Read it to learn to brew ${r.variant === "strong" ? "a strong" : "a full-strength"} ${b.name}.`,
     };
   }
   return out;
@@ -1971,16 +1982,22 @@ export class Chests {
 
   /** A chest's squares, filled from CHEST_CONTENTS the first time. */
   get(map: string, place: string): (Stack | null)[] {
+    return this.open(map, place).items;
+  }
+
+  /** Opens a chest: its squares, filled the first time from CHEST_CONTENTS and then its tier of
+   *  treasure (`loot`), and the coins found in it then (copper; none after that). */
+  open(map: string, place: string, loot?: string): { items: (Stack | null)[]; coins: number } {
     const key = `${map}/${place}`;
-    let items = this.all[key];
-    if (!items) {
-      items = new Array(CHEST_SIZE).fill(null);
-      (CHEST_CONTENTS[place] ?? []).forEach(([id, qty], i) => {
-        if (ITEMS[id] && i < CHEST_SIZE) items![i] = { id, qty: qty ?? 1 };
-      });
-      this.all[key] = items;
-    }
-    return items;
+    const had = this.all[key];
+    if (had) return { items: had, coins: 0 };
+    const items: (Stack | null)[] = new Array(CHEST_SIZE).fill(null);
+    const found = loot ? treasureOf(loot, key) : { coins: 0, items: [] };
+    [...(CHEST_CONTENTS[place] ?? []), ...found.items].forEach(([id, qty], i) => {
+      if (ITEMS[id] && i < CHEST_SIZE) items[i] = { id, qty: qty ?? 1 };
+    });
+    this.all[key] = items;
+    return { items, coins: found.coins };
   }
 
   save(): void {

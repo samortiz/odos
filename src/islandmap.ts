@@ -2,13 +2,42 @@
 // shows it with quest marks, and travel by clicking a place; the desk with a schedule's route
 // (company/planpages.ts). Game holds it as `islandMap`.
 
-import { screenToWorld, worldToScreen, type Vec2 } from "./iso";
+import { HALF_H, HALF_W, screenToWorld, worldToScreen, type Vec2 } from "./iso";
 import { names } from "./company/ledger";
-import { questMarks } from "./questmarks";
+import { CELL, SIGHT, type Explored } from "./explored";
+import { questMarks, type QuestMark } from "./questmarks";
 import type { Game } from "./game";
 
 /** How far the book's map zooms in, from the whole island. */
 const MAP_ZOOM_MAX = 8;
+/** Metres a pixel of the fog's mask (IslandMap.fogMask) covers. */
+const FOG_STEP = 2;
+/** How far the fog's soft edge reaches past an explored cell's middle, in metres: it is clear
+ *  out to a third of that, and fades to black over the rest. */
+const FOG_FADE = 20;
+/** How far past the ground explored the map may be looked at, in metres (the fog's fade). */
+const VIEW_MARGIN = SIGHT;
+/** Room round a quest mark or a place asked for, in the island picture's pixels, that the map may
+ *  be looked at even in the dark, so the mark is not at the very edge. */
+const MARK_ROOM = 120;
+
+/** A rectangle of the island picture, in its pixels. */
+interface Bounds {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** The fog's mask: a canvas of the world (FOG_STEP metres a pixel, from world point wx0, wy0),
+ *  black where not explored; `painted`: how much of the explored log is cleared on it. */
+interface Fog {
+  canvas: HTMLCanvasElement;
+  explored: Explored;
+  painted: number;
+  wx0: number;
+  wy0: number;
+}
 /** A name on the book's map, and the zoom from which it shows (IslandMap.mapNames). */
 interface MapName {
   name: string;
@@ -94,31 +123,146 @@ export class IslandMap {
   /** The book map's names, made once (mapNames). */
   private mapNameList: MapName[] | null = null;
   overworld: HTMLImageElement | null = null;
-  /** Where the overworld image is drawn on a canvas, for a view of it (kept within the island). */
-  private overworldLayout(c: HTMLCanvasElement, v: MapView): Layout | null {
+  /** The quest marks the book's map shows (drawMap), kept for how far it may be looked about. */
+  private marks: QuestMark[] = [];
+  private fog: Fog | null = null;
+  /** The explored ground's bounds on the island picture, for the explored log at a length. */
+  private exploredBox: { explored: Explored; length: number; box: Bounds | null } | null = null;
+
+  /** A world point (metres) on the island picture, in its pixels. */
+  private toImage(x: number, y: number): Vec2 {
+    const ow = this.g.world.index.overworld;
+    const s = worldToScreen(x, y);
+    return { x: s.x / ow.step + ow.originX, y: s.y / ow.step + ow.originY };
+  }
+
+  /** Whether a world point has been explored, so the map shows it. */
+  known(x: number, y: number): boolean {
+    return this.g.people.journal.explored.has(x, y);
+  }
+
+  /** What part of the island picture a view may show: the ground explored, with the fade round
+   *  it, and on the book's map the quest marks and a place asked for (in the dark or not). */
+  private viewBounds(v: MapView): Bounds | null {
+    const ex = this.g.people.journal.explored;
+    if (this.exploredBox?.explored !== ex || this.exploredBox.length !== ex.log.length) {
+      let box: Bounds | null = null;
+      for (let i = 0; i < ex.log.length; i += 2) box = grow(box, this.toImage((ex.log[i] + 0.5) * CELL, (ex.log[i + 1] + 0.5) * CELL));
+      if (box) {
+        const ow = this.g.world.index.overworld;
+        const [px, py] = [(VIEW_MARGIN * 2 * HALF_W) / ow.step, (VIEW_MARGIN * 2 * HALF_H) / ow.step];
+        box = { x0: box.x0 - px, y0: box.y0 - py, x1: box.x1 + px, y1: box.y1 + py };
+      }
+      this.exploredBox = { explored: ex, length: ex.log.length, box };
+    }
+    let box = this.exploredBox.box;
+    if (v === this.mapView) {
+      for (const m of this.marks) box = grow(box, this.toImage(m.x, m.y), MARK_ROOM);
+      if (this.mapFocus) box = grow(box, this.toImage(this.mapFocus.at[0], this.mapFocus.at[1]), MARK_ROOM);
+    }
+    return box;
+  }
+
+  /** How a view fits on a canvas: the scale that shows the whole island picture (zoom 1), the
+   *  part it may show, and the least zoom (that part filling the canvas). */
+  private limits(c: HTMLCanvasElement, v: MapView): { whole: number; box: Bounds; least: number } | null {
     const img = this.overworld;
     if (!img) return null;
-    const fit = Math.min((c.width * 0.97) / img.width, (c.height * 0.97) / img.height) * v.zoom;
-    // The middle kept where the island still fills the view (or centred, where it doesn't).
-    const keep = (at: number, size: number, view: number) => {
+    const whole = Math.min((c.width * 0.97) / img.width, (c.height * 0.97) / img.height);
+    const found = this.viewBounds(v);
+    const box = found
+      ? { x0: Math.max(0, found.x0), y0: Math.max(0, found.y0), x1: Math.min(img.width, found.x1), y1: Math.min(img.height, found.y1) }
+      : { x0: img.width / 2, y0: img.height / 2, x1: img.width / 2, y1: img.height / 2 };
+    const fits = Math.min((c.width * 0.97) / Math.max(1, box.x1 - box.x0), (c.height * 0.97) / Math.max(1, box.y1 - box.y0));
+    return { whole, box, least: Math.max(1, Math.min(MAP_ZOOM_MAX, fits / whole)) };
+  }
+
+  /** Where the overworld image is drawn on a canvas, for a view of it: zoomed out no further, and
+   *  moved no further, than the ground explored allows (viewBounds). */
+  private overworldLayout(c: HTMLCanvasElement, v: MapView): Layout | null {
+    const lim = this.limits(c, v);
+    if (!lim) return null;
+    const { box } = lim;
+    v.zoom = Math.max(lim.least, Math.min(MAP_ZOOM_MAX, v.zoom));
+    const fit = lim.whole * v.zoom;
+    // The middle kept where what may be shown still fills the view (or centred, where it doesn't);
+    // on the book's map it may always be the player, so the map can open on them (lookAtPlayer).
+    const me = v === this.mapView ? this.playerAt() : null;
+    const mine = me ? this.toImage(me.x, me.y) : null;
+    const keep = (at: number, lo: number, hi: number, view: number, own?: number) => {
       const half = view / 2 / fit;
-      return size <= 2 * half ? size / 2 : Math.max(half, Math.min(size - half, at));
+      let [a, b] = hi - lo <= 2 * half ? [(lo + hi) / 2, (lo + hi) / 2] : [lo + half, hi - half];
+      if (own !== undefined) [a, b] = [Math.min(a, own), Math.max(b, own)];
+      return Math.max(a, Math.min(b, at));
     };
     if (!v.cx && !v.cy) {
-      v.cx = img.width / 2;
-      v.cy = img.height / 2;
+      v.cx = (box.x0 + box.x1) / 2;
+      v.cy = (box.y0 + box.y1) / 2;
     }
-    v.cx = keep(v.cx, img.width, c.width);
-    v.cy = keep(v.cy, img.height, c.height);
+    v.cx = keep(v.cx, box.x0, box.x1, c.width, mine?.x);
+    v.cy = keep(v.cy, box.y0, box.y1, c.height, mine?.y);
     return { x0: c.width / 2 - v.cx * fit, y0: c.height / 2 - v.cy * fit, fit };
+  }
+
+  /** The fog's mask, brought up to date with the ground explored: each explored cell clears a
+   *  soft round patch, so the edge of the dark is smooth and fades in. */
+  private fogMask(): Fog | null {
+    const img = this.overworld;
+    if (!img) return null;
+    const ex = this.g.people.journal.explored;
+    let f = this.fog;
+    if (!f || f.explored !== ex) {
+      // The world square that holds the whole island picture.
+      const ow = this.g.world.index.overworld;
+      const corners = [[0, 0], [img.width, 0], [0, img.height], [img.width, img.height]]
+        .map(([ix, iy]) => screenToWorld((ix - ow.originX) * ow.step, (iy - ow.originY) * ow.step));
+      const [wx0, wx1] = [Math.min(...corners.map((p) => p.x)) - FOG_FADE, Math.max(...corners.map((p) => p.x)) + FOG_FADE];
+      const [wy0, wy1] = [Math.min(...corners.map((p) => p.y)) - FOG_FADE, Math.max(...corners.map((p) => p.y)) + FOG_FADE];
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil((wx1 - wx0) / FOG_STEP);
+      canvas.height = Math.ceil((wy1 - wy0) / FOG_STEP);
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      f = this.fog = { canvas, explored: ex, painted: 0, wx0, wy0 };
+    }
+    if (f.painted < ex.log.length) {
+      const ctx = f.canvas.getContext("2d")!;
+      const dot = fogDot();
+      const r = dot.width / 2;
+      ctx.globalCompositeOperation = "destination-out";
+      for (let i = f.painted; i < ex.log.length; i += 2) {
+        const x = ((ex.log[i] + 0.5) * CELL - f.wx0) / FOG_STEP;
+        const y = ((ex.log[i + 1] + 0.5) * CELL - f.wy0) / FOG_STEP;
+        ctx.drawImage(dot, x - r, y - r);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      f.painted = ex.log.length;
+    }
+    return f;
+  }
+
+  /** The dark over what is not explored, on a pen set to draw in the island picture's pixels. */
+  drawFog(ctx: CanvasRenderingContext2D): void {
+    const f = this.fogMask();
+    if (!f) return;
+    const ow = this.g.world.index.overworld;
+    const [a, b] = [(FOG_STEP * HALF_W) / ow.step, (FOG_STEP * HALF_H) / ow.step];
+    ctx.save();
+    // A pixel of the mask is FOG_STEP metres of the world, laid on the picture as the iso view lays it.
+    ctx.transform(a, b, -a, b, ((f.wx0 - f.wy0) * HALF_W) / ow.step + ow.originX, ((f.wx0 + f.wy0) * HALF_H) / ow.step + ow.originY);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(f.canvas, 0, 0);
+    ctx.restore();
   }
 
   /** Zooms a map (the book's, unless another is given) by a factor, keeping the island point under
    *  the pointer (CSS pixels on its canvas; null: the middle) where it is. */
   mapZoom(by: number, at: { x: number; y: number } | null, c = this.g.book.mapCanvas, v = this.mapView): void {
     const before = this.overworldLayout(c, v);
-    if (!before) return;
-    const zoom = Math.max(1, Math.min(MAP_ZOOM_MAX, v.zoom * by));
+    const lim = this.limits(c, v);
+    if (!before || !lim) return;
+    const zoom = Math.max(lim.least, Math.min(MAP_ZOOM_MAX, v.zoom * by));
     if (zoom === v.zoom) return;
     const px = at ? at.x * this.g.dpr : c.width / 2;
     const py = at ? at.y * this.g.dpr : c.height / 2;
@@ -146,6 +290,18 @@ export class IslandMap {
     v.zoom = Math.max(1, Math.min(MAP_ZOOM_MAX, zoom));
     v.cx = s.x / ow.step + ow.originX;
     v.cy = s.y / ow.step + ow.originY;
+  }
+
+  /** Where the player is on the island, in world metres: indoors, at the way they came in. */
+  playerAt(): Vec2 | null {
+    const here = this.g.world.index.maps[this.g.region.data.id];
+    return here && !this.g.region.data.interior ? this.g.player?.pos ?? null : this.g.outside;
+  }
+
+  /** The book's map looking at the player, as zoomed as it was. */
+  lookAtPlayer(): void {
+    const at = this.playerAt();
+    if (at) this.mapLookAt([at.x, at.y], this.mapView.zoom);
   }
 
   /** A map looking at all of some world points, as close as that can be. */
@@ -198,7 +354,8 @@ export class IslandMap {
     const ow = this.g.world.index.overworld;
     const sx = ((cssX * this.g.dpr - lay.x0) / lay.fit - ow.originX) * ow.step;
     const sy = ((cssY * this.g.dpr - lay.y0) / lay.fit - ow.originY) * ow.step;
-    return this.placeAt(screenToWorld(sx, sy));
+    const w = screenToWorld(sx, sy);
+    return this.known(w.x, w.y) ? this.placeAt(w) : null;
   }
 
   /** The outdoor map a world point is on, and the point in its own metres; null off the island. */
@@ -228,8 +385,14 @@ export class IslandMap {
     if (!img || !lay) return null;
     const ow = this.g.world.index.overworld;
     const { x0, y0, fit } = lay;
+    // Black all round, the island over it, and the dark over what is not explored.
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, c.width, c.height);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(img, x0, y0, img.width * fit, img.height * fit);
+    ctx.setTransform(fit, 0, 0, fit, x0, y0);
+    this.drawFog(ctx);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     const toCanvas = (wx: number, wy: number) => {
       const s = worldToScreen(wx, wy);
@@ -251,6 +414,8 @@ export class IslandMap {
    *  lead, a place asked for (mapFocus), and where a click would take the player. */
   drawMap(): void {
     const c = this.g.book.mapCanvas;
+    const origins = Object.fromEntries(Object.entries(this.g.world.index.maps).map(([id, m]) => [id, m.origin])) as Record<string, [number, number]>;
+    this.marks = questMarks(this.g.people, this.g.hero, this.g.world.index.places ?? {}, origins, (id) => this.g.party.has(id));
     const land = this.drawLand(c, this.mapView);
     if (!land) return;
     const { ctx, lay, toCanvas } = land;
@@ -291,8 +456,7 @@ export class IslandMap {
     this.drawNames(ctx, this.mapView.zoom, toCanvas);
     // The player, at their world position (indoors, at the way they came in): drawn over the
     // names, so a town's name never hides them, with a dark ring to stand out from the land.
-    const here = this.g.world.index.maps[this.g.region.data.id];
-    const at = here && !this.g.region.data.interior ? this.g.player.pos : this.g.outside;
+    const at = this.playerAt();
     if (at) {
       const { x: px, y: py } = toCanvas(at.x, at.y);
       const d = this.g.dpr;
@@ -330,7 +494,7 @@ export class IslandMap {
       house: [`${10 * d}px serif`, "#f0e2b8"],
     };
     for (const l of this.mapNames()) {
-      if (zoom < l.from) continue;
+      if (zoom < l.from || !this.known(l.at[0], l.at[1])) continue;
       const { x, y } = toCanvas(l.at[0], l.at[1]);
       const [font, color] = STYLE[l.kind];
       ctx.font = font;
@@ -397,12 +561,12 @@ export class IslandMap {
     near.forEach((t, i) => this.g.outlinedText(t, by.x, by.y - 14 * d - (near.length - 1 - i) * 15 * d, "#bfe0ff", ctx));
   }
 
-  /** Where the quests under way want the player next (questmarks.ts): a gold mark at each,
-   *  with what is wanted there and the quest's name when the pointer is near. */
+  /** Where the quests under way want the player next (questmarks.ts, found by drawMap): a gold
+   *  mark at each, explored or not, with what is wanted there and the quest's name when the
+   *  pointer is near. */
   private drawQuestMarks(ctx: CanvasRenderingContext2D, lay: Layout, mx: number, my: number): void {
     const ow = this.g.world.index.overworld;
-    const origins = Object.fromEntries(Object.entries(this.g.world.index.maps).map(([id, m]) => [id, m.origin])) as Record<string, [number, number]>;
-    const marks = questMarks(this.g.people, this.g.hero, this.g.world.index.places ?? {}, origins, (id) => this.g.party.has(id));
+    const marks = this.marks;
     const d = this.g.dpr;
     const bob = Math.sin(this.g.time * 3) * 2 * d;
     let near: { x: number; y: number; text: string[] } | null = null;
@@ -465,4 +629,31 @@ export class IslandMap {
     this.g.mouseHeld = false;
     this.g.changeMap(to.map, to.at);
   }
+}
+
+/** A rectangle grown to hold a point, and `pad` around it. */
+function grow(box: Bounds | null, p: Vec2, pad = 0): Bounds {
+  const [x0, y0, x1, y1] = [p.x - pad, p.y - pad, p.x + pad, p.y + pad];
+  return box ? { x0: Math.min(box.x0, x0), y0: Math.min(box.y0, y0), x1: Math.max(box.x1, x1), y1: Math.max(box.y1, y1) } : { x0, y0, x1, y1 };
+}
+
+let dotCanvas: HTMLCanvasElement | null = null;
+/** The patch an explored cell clears from the fog (FOG_FADE metres round, in mask pixels): clear
+ *  in the middle, fading out smoothly to its rim. */
+function fogDot(): HTMLCanvasElement {
+  if (dotCanvas) return dotCanvas;
+  const r = Math.ceil(FOG_FADE / FOG_STEP);
+  const c = document.createElement("canvas");
+  c.width = c.height = 2 * r;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    // Fully clear to a third of the way out, then an ease to nothing at the rim.
+    const k = t <= 1 / 3 ? 1 : 1 - (t - 1 / 3) / (2 / 3);
+    g.addColorStop(t, `rgba(0,0,0,${(k * k * (3 - 2 * k)).toFixed(3)})`);
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 2 * r, 2 * r);
+  return (dotCanvas = c);
 }

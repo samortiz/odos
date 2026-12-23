@@ -13,7 +13,8 @@
     "potstats": "node tools/potstats.mjs",
     "companystats": "node tools/companystats.mjs",
     "peoplestats": "node tools/peoplestats.mjs",
-    "productstats": "node tools/productstats.mjs"
+    "productstats": "node tools/productstats.mjs",
+    "cavestats": "node tools/cavestats.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

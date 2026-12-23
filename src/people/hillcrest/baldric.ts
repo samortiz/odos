@@ -8,6 +8,7 @@ import { buys } from "../trade";
 export const baldric: PersonDef = {
   name: "Baldric",
   title: "weaponsmith",
+  fights: { rank: "fighter" },
   ties: [{ who: "hawise", is: "wife" }, { who: "tancred", is: "works beside him (the armourer)" }, { who: "edric", is: "arms the watch" }, { who: "sigeric", is: "knows his work (the weaponsmith, in Ashford)" }],
   looks: { kind: "blacksmith", variant: "red" },
   day: [
@@ -33,7 +34,7 @@ export const baldric: PersonDef = {
       { item: "dwarven_war_axe", opinion: 55 }],
     buysKinds: ["arms"],
     share: PAYS.dealer,
-    buys: buys(["charcoal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal"], PAYS.dealer),
   },
   gifts: { love: ["rune_stone"], like: ["@weapons", "@drink"], dislike: ["@flowers"], hint: "old things with runes on them." },
   talk: {
@@ -45,7 +46,7 @@ export const baldric: PersonDef = {
         say: [{ if: { at: "inn" }, text: "Sit, sit. What is it?" }, "What do you need?"],
         options: [{ text: "Show me your blades. (Trade)", shop: true }, { text: "What's north?", goto: "north" }, { text: "Farewell." }],
       },
-      north: { say: "North, the downs, and the hobgoblins out on them. South-west, Hollin Wood, and the North Road west past Crownwood to the Crowns, where the Crown bandits sit. Take an axe for hobgoblins: they wear mail.", options: [{ text: "Something else.", goto: "hub" }] },
+      north: { say: "North, the downs, and the hobgoblins out on them. South-west, Hollin Wood, and the North Road west past Crownwood to the Crowns, where the Crown bandits sit. And the bandits aren't the half of it now: there are wolves all along the foot of the Crowns, and a bear, and hobgoblins camped across from the toll gate. Take an axe for hobgoblins: they wear mail.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

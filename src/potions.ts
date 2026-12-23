@@ -195,6 +195,38 @@ function parse(row: Row): PotionRecipe {
 /** Every potion recipe, in the order written (recipes.ts orders them by how narrow they are). */
 export const POTION_RECIPES: PotionRecipe[] = [...PAIRS, ...PARTS, ...MORE].map(parse);
 
+/** The variants whose recipes are written out one by one (WRITTEN_RECIPES). */
+const WRITTEN_VARIANTS: Variant[] = ["regular", "strong"];
+
+/**
+ * Every regular and strong recipe, by what teaches it: `potion_<base>_<variant>` for the first
+ * of its base and variant as written, `potion_<base>_<variant>_2` and on for any more. The
+ * `recipe` effect and the `recipe_<id>` items take these as well as a bare base
+ * (`potion_embers`: its simplest recipe); docs/cooking.md has where each is found.
+ */
+function writtenRecipes(): Record<string, PotionRecipe> {
+  const out: Record<string, PotionRecipe> = {};
+  for (const r of POTION_RECIPES) {
+    if (!WRITTEN_VARIANTS.includes(r.variant)) continue;
+    const id = `potion_${r.makes}_${r.variant}`;
+    let n = 1;
+    while (out[n === 1 ? id : `${id}_${n}`]) n++;
+    out[n === 1 ? id : `${id}_${n}`] = r;
+  }
+  return out;
+}
+
+export const WRITTEN_RECIPES: Record<string, PotionRecipe> = writtenRecipes();
+
+/** A written recipe's name, as its item shows it: "Strong Embers", "Embers (regular)", with
+ *  "another way" for a second of the same. */
+export function writtenName(id: string): string {
+  const r = WRITTEN_RECIPES[id];
+  const b = POTION_BASES[r.makes];
+  const more = /_\d+$/.test(id);
+  return `${b.name} (${r.variant}${more ? ", another way" : ""})`;
+}
+
 // ------------------------------------------------------------------ hints
 
 /** What folk say of brewing, true in every game. `about`: the potions it points toward. Told

@@ -15,14 +15,14 @@ The almanac shows a creature's strengths and weaknesses under it once the player
 with that kind of harm (`Journal.resisted`), or once someone has told them (a line's `foe`
 effect, `Journal.heardFoe`; who tells what is in [people.md](people.md)). Told so far: the troll
 (arrows hardly hurt it, fire does more), mire toads (fire half, shock double), spiders (fire),
-giant scorpions (cut and pierce half, frost more).
+giant scorpions (cut and pierce half, frost more), ettins (crushing less, spells more), the kraken (crushing less, shock more).
 The player's worn gear, spells, potions and meal in force add resistances, wards against ailments
 and against families of creatures, dodging, thorns, and for blows `harm` (burning, frost, shock
 added) and `freeze`; potions also give `spellHarm` for a school ([player.md](player.md#magic-in-gear),
 potions and meals in [cooking.md](cooking.md)).
 
 **Families** (`KIN` in `data/combat.ts`, `ofKin` in `defs.ts`): spiders, goblins, wolves, beasts, mire (the fen's
-creatures), giants, stone, dragons, outlaws, vermin, serpents: what weapon banes and gear wards
+creatures), giants, stone, dragons, outlaws, vermin, serpents, deeps (of deep water and pools): what weapon banes and gear wards
 name. A new creature goes in the families it belongs to.
 
 ## Ailments (`Ailment` in `defs.ts`, `AILMENTS` in `data/combat.ts`; `Character.afflict`)
@@ -50,15 +50,19 @@ in `Tactics`. The almanac records each trick once seen.
 
 | Field | What it does (example) |
 |---|---|
-| `alt` | A second attack used whenever ready (`every`) and in range; `arc: 360` hits all round, `when: "crowded"` waits for two foes in reach, `when: "far"` only beyond main reach. Its sheet state has an event of the same name (`Character.tryAlt`). (scorpion sting, ogre stomp, golem slam, troll's rock, toad's tongue) |
-| `alts`, `enrage` | More second attacks on own timers; `when: "behind"` for foes beside or behind. Below `below` health they come `faster` times as often. |
-| `leap` | A pounce from `from`–`to` m; the body is carried along its aim during the `air` share of the clip; sidestep and it lands on nothing (cougar) |
+| `alt` | A second attack used whenever ready (`every`) and in range; `arc: 360` hits all round, `when: "crowded"` waits for two foes in reach, `when: "far"` only beyond main reach. Its sheet state has an event of the same name (`Character.tryAlt`). (scorpion sting, ogre stomp, golem slam, troll's and ettin's rock, toad's tongue) |
+| `alts`, `enrage` | More second attacks on own timers, with their own `leap` or `when`. Below `below` health they (and `alt`) come `faster` times as often (dragon, ettin elder). |
+| `leap` | A pounce from `from`–`to` m; the body is carried along its aim during the `air` share of the clip; sidestep and it lands on nothing (cougar; the dragon's claw, a short lunge from any nearer than `to`) |
+| `unavoidable` | No shield, roll or slipping charm helps, only being out of reach on the hit frame; `drawSpinReach` shows the reach as a ring that fills while the clip winds up. With `hits` it strikes everyone in it (dragon's `spin`) |
+| `breath` | Fire jet (`Breath`, `updateBreaths`): `length` m long, `width` at its end, swept `sweep`° each way for `seconds`, its front running out in half a second; everyone in it with a clear line takes damage and ailment every 0.5 s. Rock and pillars stop it, flames and all. Flames in `drawMagic`, scorches `drawScorches` (40 s), glowing throat (dragon) |
 | `charge` (`ChargeDef`) | From `from`–`to` m runs straight at run speed × `speed`, never turning (`Character.charging`, sheet `charge` loop); hits once (`Game.chargeContacts`); hitting a tree or rock dazes it `daze` s (boar) |
 | `regen` | Heals `perSecond` even in a fight; damage of kind `stoppedBy` pauses it `pause` s (troll: only fire, incl. potion of embers, finishes it) |
 | `spells` (`MonsterSpell`) | Cast with a sheet `cast` state (`Character.tryCast`, effect on the hit frame, `Game.monsterCast`): bolts (`launchBolt`) or heals the worst-hurt of its band below 75%. Casters stand off at about 80% of bolt range (goblin shaman) |
 | `pull` | The hit is dragged that many metres toward the attacker; tongue drawn by `drawTongues` (mire toad) |
 | `venomSkin` | Striking it barehanded may give that ailment (mire toad) |
 | `lurks` | Waits sunk in a pool (home moved to nearest water): still, `sink` m under, unclickable, no bar, until a foe enters aggro radius or hurts it; its `state` plays while sunk; `ring` dims its water rings. `shore`: follows onto land but gives up beyond that many metres and returns (wary a few s; a last grab first if one is ready), unless shot or spelled from afar since last home (giant leech 3 m, bog lurker 2.5 m); `bored`: on land and unhurt that many seconds, it forgets being shot at (bog lurker 6 s) |
+| `deep` | Lives in deep water and never leaves it (kraken; `DeepBrain`): swims only where the water is `depth` m deep, whatever its clip (`Character.glide`, `Game.moveBody`). Its sheet's `lurk`, `surface` and `sink` states say how far under it is; sunk (`Game.under`) it is a ripple (`drawRipple`): no click, no bar, not a foe to anyone's eyes, and nothing can strike it. It sees `sight` m, swims at `swim`, surfaces once a foe is within its `alt`'s range, stays up `up` s drifting at `drift`, sinks for `under` s. Its spawn is placed where `at` says, in water that deep (`npm run maps` checks). Dead, it washes in toward the player to be looted |
+| `tentacles` (on an attack) | `count` tentacles fanned `spread`° apart run out `range` m at `speed` (`Tentacle`, `updateTentacles`, drawn by `drawTentacles`). Each strikes the first foe it meets, drags them to the first water 0.35 m deep on the way to it and roots them `seconds` s. They get loose by a cut from a blade on the tentacle (their own or a friend's), anything that cures `root` (Loosing, which also wards off the next grab), or `breaks` damage since it took hold (to the creature, or blunt blows on the tentacle). A rider is pulled off the horse |
 | `paces` | Its own speeds in water and on land (leech 4.6 / under 0.3 m/s; lurker 3.7 / 1.65) |
 | `leads` (on an attack) | Aims where the foe will be by the hit frame if they hold their course (`Tactics.led`): running straight on doesn't escape it, turning aside does (bog lurker's grab) |
 | `sprint` / `stalks` | Full speed for `seconds`, then `tired` share until rested; creeps at a walk until that near, then runs (cougar) |
@@ -76,7 +80,6 @@ in `Tactics`. The almanac records each trick once seen.
 | `blinks` | Fades out for that many seconds after landing a blow; can't be struck meanwhile (`Character.blink`) |
 | `lures` | `Brain`'s `lure` mode: seen within `sight` m it keeps `ahead` m in front of the player drifting toward bad ground (deep water, bog, toads), then fights once they are in it, in aggro range, or after `patience` s (wisp) |
 | `flyer` (`FlyerDef`) | Run by `Brain.flyUpdate`. `air` states pass over everything (`Character.flying`); in `high` states only ranged attacks reach it (`Character.high`, `canHit`'s `ranged`). `always` flyers (cave bat) hover when still, dart in, bite, wheel `wheel` m off for `climb` s, jink (`erratic`), scatter from passing fire (`fearsFire`, `Brain.startle`) and avoid a lit player (`shunsLight`, `Wild.lit`). Ground fighters with `takeOffAt` (wyvern) take off at each health share, circle for `airTime` s diving with `swoop`, then land; `landing` attacks on touchdown; `groundBelow` grounds it for good. `death_flying` states fall |
-| `breath` | Fire cone (`Breath`, `updateBreaths`): `length` m long, `width` at its end, swept `sweep`° for `seconds`; everyone in it with a clear line takes damage and ailment every 0.5 s (pillars shelter). Flames in `drawMagic`, scorches `drawScorches` (40 s), glowing throat |
 
 Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
 
@@ -118,6 +121,8 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
 - **Farm dogs** (`guards`, metres): hurt a farm's stock (`kept` animals) within that of a dog
   and it goes for you (`AnimalBrain.defend`, "Grrr!") for `GUARD_TIME` (30 s), out to
   `GUARD_LEASH` (70 m) from home.
+- **Townsfolk** fight back as a town when struck twice or hard, or on sight when they think badly
+  enough of the player: [people.md](people.md), When the town turns.
 - **Hours** (`active`: day, night, twilight, always): out of hours, a creature with a `den` (a
   spot or placed prop, usually a den prop) goes to ground (`Character.hidden`); without one it
   stands about near home and notices from nearer. Adders and night animals den; cave bats are
@@ -154,7 +159,14 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
   `CORPSE_SECS` (150 s; longer while workable); a killed wild creature returns a game day later
   (`RESPAWN_HOURS`, `src/wilds.ts`), out of sight, or at once when a quest wants it ([quests.md](quests.md)). One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
   a troll's regen heals fully).
-- Animal colour variants: random per animal, or a spawn's `variant = "black"` for its group.
+- Colour variants: random per creature, or a spawn's `variant = "black"` for its group, or the kind's
+  own `variant` in `DEFS` (the ettin elder is the ettin's sheet in its `elder` colours).
+- **Ettins** (`ettin`, and the boss `ettin_elder`): two-headed giants, noticing from afar, throwing
+  rocks at anyone out of reach and running at them: slower than a running player, much
+  faster than a walking one. They don't regenerate.
+- **The kraken** (`kraken`, one, in Cold Tarn): the fight is waiting for it to come up. It must be in
+  reach to strike (bow range), so whoever it can seize can shoot it; its beak only reaches those it
+  holds or who wade out to it. Nobody in reach, it stays under and mends.
 
 ## Where creatures live
 
@@ -163,7 +175,16 @@ its tier and residents; `python3 tools/creatures.py write` places the spawns. Th
 and lairs are in `maps/MAPMAKING.md` §7. In short: Millbrook and Ashford Vale are safe; the roads
 east and south and Hillcrest's country moderate; the Greyfells, Wealds, Rushmere fens and deep
 Eastwold hard; the Greyspine, the Crowns, the north coast and the Pass hardest (Aldermouth's
-fields and city moderate again).
+fields and city moderate again). Bears, cougars, wolves and adders live along every range's foot and
+in the open fells, with four ettins in the Greyfells' remotest pockets and
+a fifth in the basin hidden in the Crowns, before Orm's Hold (`int_crowns_cave_1`, `_2`).
+The kraken lies in Cold Tarn, in `rushmere_fen_west`.
+The ettin elder lies at the bottom of the Giant's Larder (`int_greyfells_east_2`), and a goblin band holds the Sea
+Burrows (`int_greyfells_west`). Above the Alder River in the Greyspine, a wolf pack dens in the Wolves' Cave
+(`int_greyspine_cave`), and the Old Mine (`int_old_mine_1` to `_4`) grows worse level by level, from rats to stone golems.
 
-**The dragon** lies in the Burnt Hall (`int_dragon_lair`), a dwarf hall under the Greyspine
-reached by `dragon_gate` at the end of the dragon path; the hoard crown is in it.
+**The dragon** lies in the Burnt Hall (`int_dragon_lair`), a dwarf hall under the Greyspine, below the three levels
+of the dragon's deeps (`int_dragon_deeps_1` to `_3`), which `dragon_gate` at the end of the dragon path opens into; the
+hoard crown is in it. Its fire reaches the whole length of the hall, so the pillars are the only cover; its claw
+lunges; its `spin` coils for about a second, then strikes all round, and must be run from; below 60% it takes to
+the air, and below 30% it stays down, enraged.

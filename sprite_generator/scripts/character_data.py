@@ -296,6 +296,7 @@ def validate_animation_set(name, entry):
         errors.append(f"{where}: 'idle' must be the first animation")
     for state, animation in animations.items():
         label = f"{where}.{state}"
+        errors += look_errors(label, animation)
         if not isinstance(animation.get("action"), str):
             errors.append(f"{label}: needs a library action")
         least = 1 if animation.get("mode") == "lie" else 2  # lying still: one frame will do
@@ -370,6 +371,24 @@ def strike_errors(label, animation):
         errors.append(f"{label}: two_hands must be a distance in metres")
     if not (animation.get("keys") or animation.get("off_keys") or "two_hands" in animation):
         errors.append(f"{label}: a strike needs keys, off_keys, or two_hands")
+    return errors
+
+
+def look_errors(label, animation):
+    """looks (a many-headed body's heads, each turning on its own), holds (the share of a clip a
+    `rock` part is in the hands) and stride (a shorter step for a locomotion clip)."""
+    errors = []
+    looks, holds = animation.get("looks", []), animation.get("holds")
+    turn = lambda v: isinstance(v, list) and len(v) == 3 and all(is_number(x) for x in v)  # noqa: E731
+    if (not isinstance(looks, list) or any(not isinstance(k, list) or len(k) < 3 or not is_number(k[0])
+                                           or not all(turn(v) for v in k[1:]) for k in looks)):
+        errors.append(f"{label}: looks must be a list of [phase, [yaw, pitch, roll], ... one per head]")
+    elif looks and ([k[0] for k in looks] != sorted(k[0] for k in looks) or len({len(k) for k in looks}) > 1):
+        errors.append(f"{label}: looks phases must rise, with the same number of heads in each")
+    if "stride" in animation and not (is_number(animation["stride"]) and 0 < animation["stride"] <= 1):
+        errors.append(f"{label}: stride must be a share, over 0 and up to 1")
+    if holds is not None and not (isinstance(holds, list) and len(holds) == 2 and all(is_number(x) for x in holds)):
+        errors.append(f"{label}: holds must be [from, to], shares of the clip")
     return errors
 
 
@@ -480,7 +499,7 @@ def resolve(data, cid):
     design = read_design(cid)
     body = data["bodies"][design["body"]]
     ramps = design_ramps(design)
-    if design.get("layers"):
+    if design.get("layers") or body.get("waterline"):
         ramps[MASK] = MASK_RAMP
     config.update(design=design, body=body, ramps=ramps)
     if "camera_target_z" in body:

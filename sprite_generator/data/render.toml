@@ -479,19 +479,19 @@ initial = "idle"
 action = "Idle_Loop"
 frames = 6
 stance = "calm"
-on = { walk = "walk", run = "run", talk = "talk", work = "work", sit = "sit", sleep = "sleep", hurt = "hurt", die = "death" }
+on = { walk = "walk", run = "run", talk = "talk", work = "work", sit = "sit", sleep = "sleep", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
 
 [animation_sets.villager.animations.walk]
 action = "Walk_Loop"
 frames = 8
 stance = "calm"
-on = { stop = "idle", run = "run", hurt = "hurt", die = "death" }
+on = { stop = "idle", run = "run", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
 
 [animation_sets.villager.animations.run]
 action = "Jog_Fwd_Loop"
 frames = 8
 stance = "fleeing"
-on = { stop = "idle", walk = "walk", hurt = "hurt", die = "death" }
+on = { stop = "idle", walk = "walk", attack = "attack", cast = "cast", hurt = "hurt", die = "death" }
 
 [animation_sets.villager.animations.talk]   # chatting, with hand gestures
 action = "Idle_Talking_Loop"
@@ -526,6 +526,22 @@ head = 0.7          # the head lies this far behind the ground point (the game p
 height = 0.1        # the back's lowest joints this far above the floor (the game lifts it onto the mattress)
 stance = "asleep"
 on = { wake = "idle", die = "death" }
+
+[animation_sets.villager.animations.attack]   # a blow when the town turns on the player: bare-handed, no weapon drawn
+action = "Punch_Cross"
+frames = 8
+mode = "combat"
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.villager.animations.cast]     # a spell thrown at the player (the townsfolk who know some magic)
+action = "Spell_Simple_Shoot"
+frames = 10
+mode = "combat"
+loop = false
+stance = "attacking"
+next = "idle"
 
 [animation_sets.villager.animations.hurt]
 action = "Hit_Chest"
@@ -1974,6 +1990,118 @@ travel = 0.2
 fit = true
 stance = "dead"
 
+# The ettin: bare fists, and two heads. `looks` turns each head on its own ([phase, right head,
+# left head], each yaw, pitch and roll in degrees); `holds` is when the rock is in its hands.
+[animation_sets.ettin]
+initial = "idle"
+
+[animation_sets.ettin.animations.idle]     # one head searches while the other watches, in turn
+action = "Idle_Loop"
+frames = 12
+stance = "combat"
+on = { walk = "walk", run = "run", attack = "attack", throw = "throw", stomp = "stomp", hurt = "hurt", die = "death" }
+looks = [[0.0, [-10, 0, -8], [8, 0, 8]],
+         [0.2, [-48, 4, -8], [8, 2, 8]],
+         [0.4, [-48, 0, -8], [30, 0, 10]],
+         [0.6, [-5, 6, -4], [50, 2, 10]],
+         [0.8, [24, 6, -6], [-24, 6, 6]],
+         [1.0, [-10, 0, -8], [8, 0, 8]]]
+
+[animation_sets.ettin.animations.walk]
+action = "Walk_Loop"
+frames = 8
+stance = "combat"
+on = { stop = "idle", run = "run", attack = "attack", throw = "throw", stomp = "stomp", hurt = "hurt", die = "death" }
+looks = [[0.0, [-20, 2, -8], [4, 4, 8]],
+         [0.5, [2, 5, -6], [26, 0, 8]],
+         [1.0, [-20, 2, -8], [4, 4, 8]]]
+
+[animation_sets.ettin.animations.run]
+action = "Jog_Fwd_Loop"
+stride = 0.6                               # a heavy lope, not a sprint
+frames = 8
+stance = "combat"
+on = { stop = "idle", walk = "walk", attack = "attack", throw = "throw", stomp = "stomp", hurt = "hurt", die = "death" }
+looks = [[0.0, [3, -4, -8], [-3, 0, 6]],
+         [0.5, [3, 0, -6], [-3, -4, 8]],
+         [1.0, [3, -4, -8], [-3, 0, 6]]]
+
+[animation_sets.ettin.animations.attack]   # both fists up over the heads and down together
+action = "Punch_Cross"
+frames = 12
+mode = "strike"
+loop = false
+duration = 1.0
+stance = "attacking"
+next = "idle"
+together = true
+keys = [[0.28, [-0.1, 0.2, 0.85], [0, 0, 1]],
+        [0.42, [-0.1, 0.0, 0.92], [0, 0, 1]],
+        [0.55, [-0.09, -0.85, -0.05], [0, -1, 0]],
+        [0.7, [-0.09, -0.65, -0.55], [0, -0.6, -0.8]]]
+off_keys = [[0.28, [0.1, 0.2, 0.85]],
+            [0.42, [0.1, 0.0, 0.92]],
+            [0.55, [0.09, -0.85, -0.05]],
+            [0.7, [0.09, -0.65, -0.55]]]
+looks = [[0.0, [0, 0, -8], [0, 0, 8]],
+         [0.4, [6, -12, -10], [-6, -12, 10]],
+         [0.6, [6, 16, -8], [-6, 16, 8]],
+         [1.0, [0, 0, -8], [0, 0, 8]]]
+
+[animation_sets.ettin.animations.throw]    # a rock swung up in both hands and heaved forward
+action = "Punch_Cross"
+frames = 12
+mode = "strike"
+loop = false
+duration = 1.2
+stance = "attacking"
+next = "idle"
+holds = [0.1, 0.56]
+together = true
+keys = [[0.14, [-0.23, -0.45, -0.65], [0, -0.5, -1]],
+        [0.4, [-0.23, 0.2, 0.88], [0, 0, 1]],
+        [0.58, [-0.22, -0.75, 0.45], [0, -1, 0.3]],
+        [0.74, [-0.22, -0.65, -0.35], [0, -0.8, -0.6]]]
+off_keys = [[0.14, [0.23, -0.45, -0.65]],
+            [0.4, [0.23, 0.2, 0.88]],
+            [0.58, [0.22, -0.75, 0.45]],
+            [0.74, [0.22, -0.65, -0.35]]]
+looks = [[0.0, [0, 0, -8], [0, 0, 8]],
+         [0.14, [4, 24, -8], [-10, -2, 8]],
+         [0.4, [4, -8, -10], [-6, -4, 10]],
+         [0.65, [4, 8, -8], [-4, 8, 8]],
+         [1.0, [0, 0, -8], [0, 0, 8]]]
+
+[animation_sets.ettin.animations.stomp]
+action = "Jump_Land"
+frames = 10
+mode = "combat"
+loop = false
+travel = 0.05
+stance = "attacking"
+next = "idle"
+looks = [[0.0, [-12, 10, -8], [12, 10, 8]], [1.0, [0, 0, -8], [0, 0, 8]]]
+
+[animation_sets.ettin.animations.hurt]     # the heads snap apart
+action = "Hit_Chest"
+frames = 5
+mode = "combat"
+loop = false
+stance = "reacting"
+next = "idle"
+looks = [[0.0, [0, 0, -8], [0, 0, 8]], [0.4, [-26, -8, -14], [20, -12, 14]], [1.0, [0, 0, -8], [0, 0, 8]]]
+
+[animation_sets.ettin.animations.death]
+action = "Death01"
+frames = 12
+mode = "combat"
+loop = false
+terminal = true
+travel = 0.2
+fit = true
+stance = "dead"
+looks = [[0.0, [0, 0, -8], [0, 0, 8]], [0.6, [-25, 0, -14], [20, 0, 14]], [1.0, [-35, 0, -14], [25, 0, 14]]]
+
 
 # The goblin shaman: the goblin's set with a cast, the staff's orb thrust at the foe.
 [animation_sets.shaman]
@@ -2202,6 +2330,73 @@ loop = false
 terminal = true
 stance = "dead"
 
+# The kraken (form lurker, in deep water): sunk it plays `lurk`, comes up with `surface` to fight
+# (the beak's `bite`, and `lash`, whose long tentacles the game draws), and goes down with `sink`.
+[animation_sets.kraken]
+initial = "idle"
+
+[animation_sets.kraken.animations.idle]
+action = "swell"
+mode = "procedural"
+frames = 8
+stance = "surfaced"
+on = { attack = "bite", lash = "lash", sink = "sink", lurk = "lurk", hurt = "hurt", die = "death" }
+
+[animation_sets.kraken.animations.lurk]
+action = "submerged"
+mode = "procedural"
+frames = 6
+stance = "sunk"
+on = { surface = "surface", die = "death" }
+
+[animation_sets.kraken.animations.surface]
+action = "surface"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "surfacing"
+next = "idle"
+
+[animation_sets.kraken.animations.sink]
+action = "sink"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "sinking"
+next = "lurk"
+
+[animation_sets.kraken.animations.bite]
+action = "peck"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.kraken.animations.lash]
+action = "fling"
+mode = "procedural"
+frames = 14
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.kraken.animations.hurt]
+action = "recoil"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.kraken.animations.death]
+action = "founder"
+mode = "procedural"
+frames = 14
+loop = false
+terminal = true
+stance = "dead"
+
 [animation_sets.wisp]
 initial = "idle"
 
@@ -2384,7 +2579,7 @@ stance = "dead"
 terminal = true
 
 # The dragon (a quadruped with dragon wings and a jointed tail): bites and claws, breathes
-# fire, sweeps its tail, rears and slams, and takes to the air to burn the ground in passes.
+# fire, spins with its tail out, rears and slams, and takes to the air to burn the ground in passes.
 [animation_sets.dragon]
 initial = "idle"
 
@@ -2393,14 +2588,14 @@ action = "idle"
 mode = "procedural"
 frames = 6
 stance = "combat"
-on = { walk = "walk", attack = "attack", claw = "claw", breath = "breath", tail = "tail", slam = "slam", take_off = "take_off", hurt = "hurt", die = "death" }
+on = { walk = "walk", attack = "attack", claw = "claw", breath = "breath", spin = "spin", slam = "slam", take_off = "take_off", hurt = "hurt", die = "death" }
 
 [animation_sets.dragon.animations.walk]
 action = "walk"
 mode = "procedural"
 frames = 8
 stance = "combat"
-on = { stop = "idle", attack = "attack", claw = "claw", breath = "breath", tail = "tail", slam = "slam", take_off = "take_off", hurt = "hurt", die = "death" }
+on = { stop = "idle", attack = "attack", claw = "claw", breath = "breath", spin = "spin", slam = "slam", take_off = "take_off", hurt = "hurt", die = "death" }
 
 [animation_sets.dragon.animations.attack]
 action = "bite"
@@ -2413,7 +2608,7 @@ next = "idle"
 [animation_sets.dragon.animations.claw]
 action = "swipe"
 mode = "procedural"
-frames = 8
+frames = 10
 loop = false
 stance = "attacking"
 next = "idle"
@@ -2426,10 +2621,10 @@ loop = false
 stance = "attacking"
 next = "idle"
 
-[animation_sets.dragon.animations.tail]
-action = "tail_sweep"
+[animation_sets.dragon.animations.spin]
+action = "spin"
 mode = "procedural"
-frames = 10
+frames = 20
 loop = false
 stance = "attacking"
 next = "idle"

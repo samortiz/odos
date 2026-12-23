@@ -499,6 +499,10 @@ width = 7
 points = [[-70, -247], [-58, -251], [-45, -255], [-30, -257], [-15, -258]]
 width = 8
 
+[[rockfall]]                    # the Greyspine west of Cold Tarn: across the thin neck where the arm south of the tarn leaves the range, core to core, so the tarn's shore is no way round the Pass's north mouth into the clearing
+points = [[-5, -246], [4, -236], [12, -228], [21, -221], [33, -215]]
+width = 7
+
 [[rockfall]]                    # the Pass's south mouth: across the Pass where the range's arm south of Cold Tarn ends, from inside the arm out into the fells, so the way in from the fen is the road's own width, with fallen rock scattered either side down to it
 points = [[48, -218], [41, -203], [32, -189], [22, -178], [14, -170]]
 width = 8

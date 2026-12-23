@@ -1,0 +1,286 @@
+# The dragon's deeps, the first level: the dwarf road down from the gate to the works and the Burnt
+# Hall. Carved passages and guard rooms, long empty but for goblin scavengers and the
+# hobgoblins who rob them. Late to hardest band (maps/MAPMAKING.md, Caves and dungeons).
+interior = true
+name = "The Dwarf Road"
+size = 90
+seed = 7411
+floor = "flagstones"
+walls = "prp_015"
+start = [87.8, 45]
+
+# ---- cave_layout: written by tools/cave_layout.py; change [layout], not this ----
+outline = [[7.5, 5.5], [14, 5.5], [14, 12], [12, 12], [12, 22.5], [24.5, 22.5], [24.5, 50.5], [64, 50.5], [64, 42.5], [61, 42.5], [61, 39], [50.5, 39], [50.5, 25], [35.5, 25], [35.5, 7.5], [49, 7.5], [49, 6], [54.5, 6], [54.5, 11.5], [49, 11.5], [49, 10], [38, 10], [38, 22.5], [62.5, 22.5], [62.5, 21], [68, 21], [68, 22.5], [77, 22.5], [77, 20.5], [78.5, 20.5], [78.5, 12], [76.5, 12], [76.5, 5.5], [83, 5.5], [83, 12], [81, 12], [81, 20.5], [82.5, 20.5], [82.5, 27], [81, 27], [81, 34.5], [82.5, 34.5], [82.5, 41], [77, 41], [77, 39], [69.5, 39], [69.5, 42.5], [66.5, 42.5], [66.5, 53], [22, 53], [22, 25], [12, 25], [12, 78], [32, 78], [32, 75], [35.5, 75], [35.5, 68], [33.5, 68], [33.5, 62.5], [40, 62.5], [40, 68], [38, 68], [38, 75], [41.5, 75], [41.5, 78], [76.5, 78], [76.5, 76], [78.5, 76], [78.5, 44], [90, 44], [90, 46.5], [81, 46.5], [81, 76], [83, 76], [83, 82.5], [76.5, 82.5], [76.5, 80.5], [41.5, 80.5], [41.5, 83.5], [32, 83.5], [32, 80.5], [9.5, 80.5], [9.5, 12], [7.5, 12]]
+
+[[hole]]
+outline = [[68, 25], [68, 26.5], [66.5, 26.5], [66.5, 33], [69.5, 33], [69.5, 36.5], [77, 36.5], [77, 34.5], [78.5, 34.5], [78.5, 27], [77, 27], [77, 25]]
+
+[[hole]]
+outline = [[53, 25], [53, 36.5], [61, 36.5], [61, 33], [64, 33], [64, 26.5], [62.5, 26.5], [62.5, 25]]
+
+[[spot]]                        # 44 m to walk from the way in
+name = "room_1"
+at = [79.75, 79.25]
+
+[[spot]]                        # 85 m to walk from the way in
+name = "cavern_1"
+at = [36.75, 79.25]
+
+[[spot]]                        # 97 m to walk from the way in
+name = "room_2"
+at = [36.75, 65.25]
+
+[[spot]]                        # 181 m to walk from the way in
+name = "room_3"
+at = [10.75, 8.75]
+
+[[spot]]                        # 259 m to walk from the way in
+name = "cavern_2"
+at = [65.25, 37.75]
+
+[[spot]]                        # 271 m to walk from the way in
+name = "room_4"
+at = [79.75, 37.75]
+
+[[spot]]                        # 273 m to walk from the way in
+name = "room_5"
+at = [65.25, 23.75]
+
+[[spot]]                        # 284 m to walk from the way in
+name = "room_6"
+at = [79.75, 23.75]
+
+[[spot]]                        # 299 m to walk from the way in
+name = "room_7"
+at = [79.75, 8.75]
+
+[[spot]]                        # 327 m to walk from the way in
+name = "way_down"
+at = [51.75, 8.75]
+# ---- end of cave_layout ----
+
+[layout]                        # tools/cave_layout.py writes the floor
+style = "mine"
+seed = 16
+rooms = 7
+caverns = 2
+way_in = [90, 45]
+way_down = true
+
+# ---- What stands and lives here ------------------------------------------------
+
+[[door]]                        # out through the dragon's gate, onto the Greyspine
+at = [90, 45]
+to = "greyspine"
+place = "dragon_gate"
+
+[[place]]                       # the stair down to the dwarves' works
+id = "deeps_stair_1"
+asset = "prp_243"
+at = [52.4, 7.3]
+yaw = 270
+door = { to = "int_dragon_deeps_2", place = "deeps_stair_up_2" }
+
+# What is left of the dwarves' road: its pillars, and the guard rooms' gear.
+
+[[place]]
+asset = "prp_120"
+at = [34.2, 76.7]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [39.4, 76.7]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [34.2, 81.9]
+yaw = 0
+
+[[place]]
+asset = "prp_121"
+at = [39.4, 81.9]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [62.7, 35.2]
+yaw = 0
+
+[[place]]
+asset = "prp_121"
+at = [67.9, 35.2]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [62.7, 40.4]
+yaw = 0
+
+[[place]]
+asset = "prp_120"
+at = [67.9, 40.4]
+yaw = 0
+
+[[place]]
+asset = "prp_155"
+at = [35.2, 63.6]
+yaw = 0
+
+[[place]]
+asset = "prp_155"
+at = [9.2, 7.2]
+yaw = 0
+
+[[place]]
+asset = "prp_177"
+at = [64.4, 22.4]
+yaw = 0
+
+[[place]]
+asset = "prp_186"
+at = [66.2, 23]
+yaw = 0
+
+# And what the goblins have brought in.
+
+[[place]]
+asset = "prp_221"
+at = [78.2, 77.8]
+yaw = 0
+
+[[place]]
+asset = "prp_024"
+at = [81.2, 77.7]
+yaw = 0
+
+[[place]]
+asset = "prp_023"
+at = [39, 64]
+yaw = 0
+
+[[place]]
+asset = "prp_209"
+at = [79.6, 22.6]
+yaw = 0
+
+# Chests, in the rooms off the road.
+
+[[place]]
+id = "deeps_1_chest_1"
+asset = "prp_020"
+at = [36.8, 64]
+yaw = 0
+loot = "late"
+
+[[place]]
+id = "deeps_1_chest_2"
+asset = "prp_020"
+at = [11.6, 7.4]
+yaw = 0
+loot = "late"
+
+[[place]]                       # the hobgoblins' own hoard, that the troll sits on
+id = "deeps_1_chest_3"
+asset = "prp_020"
+at = [80, 7.4]
+yaw = 0
+loot = "late_hardest"
+
+# Foes, harder toward the stair.
+
+[[spawn]]                       # goblin scavengers, who never go far from the gate
+kind = "goblin"
+count = 3
+at = [79.8, 79.3]
+spread = 1.5
+pack = "road_scavengers"
+
+[[spawn]]
+kind = "goblin_archer"
+count = 2
+at = [80.8, 80.3]
+spread = 1.5
+pack = "road_scavengers"
+
+[[spawn]]                       # the hobgoblins who rob them of what they find
+kind = "hobgoblin"
+count = 3
+at = [36.8, 79.3]
+spread = 1.5
+pack = "road_guard"
+
+[[spawn]]
+kind = "goblin_shaman"
+at = [37.8, 80.3]
+spread = 1.5
+pack = "road_guard"
+
+[[spawn]]
+kind = "goblin_swordsman"
+count = 2
+at = [36.8, 66.3]
+spread = 1.5
+pack = "road_store"
+
+[[spawn]]
+kind = "goblin_chief"
+at = [10.8, 9.8]
+spread = 1.5
+pack = "road_north"
+
+[[spawn]]
+kind = "hobgoblin"
+count = 2
+at = [11.8, 10.8]
+spread = 1.5
+pack = "road_north"
+
+[[spawn]]                       # their camp, in the old guard hall
+kind = "hobgoblin"
+count = 3
+at = [65.3, 37.8]
+spread = 1.5
+pack = "road_hall"
+
+[[spawn]]
+kind = "goblin_archer"
+count = 2
+at = [66.3, 38.8]
+spread = 1.5
+pack = "road_hall"
+
+[[spawn]]                       # an ogre they feed, to keep the way behind them
+kind = "ogre"
+at = [79.8, 24.8]
+spread = 1.5
+
+[[spawn]]
+kind = "hobgoblin"
+count = 2
+at = [65.3, 24.6]
+spread = 1.5
+pack = "road_inner"
+
+[[spawn]]
+kind = "troll"
+at = [79.8, 10.2]
+spread = 1.5
+
+[[spawn]]                       # the first of the stone men, before the stair
+kind = "stone_golem"
+at = [37.8, 19.5]
+spread = 1.5
+
+[[view]]
+name = "gate"
+at = [84, 45]
+
+[[view]]
+name = "guard_hall"
+at = [65.3, 37.8]
+
+[[view]]
+name = "stair"
+at = [52, 9.5]

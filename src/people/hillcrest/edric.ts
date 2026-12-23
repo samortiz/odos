@@ -8,6 +8,7 @@ import { lessons } from "../trade";
 export const edric: PersonDef = {
   name: "Edric",
   title: "captain of the Hillcrest watch",
+  fights: { rank: "fighter" },
   ties: [{ who: "lambert", is: "his last watchman" }, { who: "ranulf", is: "answers to him" }, { who: "alric", is: "wants to join the watch" }, { who: "dunstan", is: "served under him once (the old soldier, in Ashford)" }],
   looks: { kind: "blacksmith", variant: "green_chestnut" },
   day: [

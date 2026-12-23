@@ -3,7 +3,7 @@
 // people's days walked map to map. Game holds it as `living`; what is live (LiveState) is set
 // aside whole while the player is indoors.
 
-import { AnimalBrain, Brain, CompanionBrain, type DenSpot, type NpcBrain, type Pack } from "./ai";
+import { AnimalBrain, Brain, CompanionBrain, DeepBrain, type DenSpot, type NpcBrain, type Pack } from "./ai";
 import { variantNames } from "./assets";
 import { Character } from "./character";
 import { backSince } from "./company/days";
@@ -16,6 +16,7 @@ import { type Prop, doorPoints, setState, yawOffset } from "./props";
 import { Region } from "./world";
 import { type HorseState, type PersonDef } from "./talk";
 import { folk, personFor, personOf } from "./people";
+import { townHp } from "./uproar";
 import { DAY_SECONDS } from "./daytime";
 import { RESPAWN_HOURS, isBack, mendedHp } from "./wilds";
 import {
@@ -286,7 +287,8 @@ export class Living {
       // names one (variant = "black").
       const names = variantNames(this.g.sheets[key]!);
       if (g.variant && !names.includes(g.variant)) console.warn(`${data.id}: ${key} has no variant ${g.variant}`);
-      const near = this.g.world.nearestClear({ x: g.at[0], y: g.at[1] }, 0.5);
+      // (One of the deep is put just where it says, out in the deep water: defs.ts, deep.)
+      const near = DEFS[key].deep ? { x: g.at[0], y: g.at[1] } : this.g.world.nearestClear({ x: g.at[0], y: g.at[1] }, 0.5);
       // A lurker lies in wait in the water: its home is the nearest pool (defs.ts, lurks).
       const lurks = !!DEFS[key].lurks;
       const centre = lurks ? this.g.poolNear(near) : near;
@@ -323,7 +325,8 @@ export class Living {
             break;
           }
         }
-        const variant = g.variant && names.includes(g.variant) ? g.variant : names[Math.floor(this.g.rng() * names.length)];
+        const own = g.variant ?? DEFS[key].variant;
+        const variant = own && names.includes(own) ? own : names[Math.floor(this.g.rng() * names.length)];
         // A wild one killed less than a day ago is not back yet; one left hurt is still hurt,
         // less what it has mended since.
         const slot = who ? undefined : `${gi}.${i}`;
@@ -507,7 +510,7 @@ export class Living {
       if (!at || !(def.sentry in DEFS)) continue;
       this.bring(data.id, at, () => {
         const pack: Pack = { goal: null, timer: 0, owner: null, prey: null, members: [], band: true };
-        const sentry = this.makeNpc(def.sentry as SheetKey, at, "base", null, data.id);
+        const sentry = this.makeNpc(def.sentry as SheetKey, at, undefined, null, data.id);
         sentry.c.pos = { ...at };
         sentry.pack = pack;
         this.wildHabits(sentry);
@@ -553,7 +556,7 @@ export class Living {
       for (let k = 0; k < f.count; k++, i++) {
         const mouth = mouths[i % mouths.length];
         const at = this.g.world.nearestClear({ x: mouth.x + (this.g.rng() - 0.5) * 1.2, y: mouth.y + (this.g.rng() - 0.5) * 1.2 }, DEFS[key].radius);
-        const npc = this.makeNpc(key, home, "base", null, run.region);
+        const npc = this.makeNpc(key, home, undefined, null, run.region);
         npc.c.pos = at;
         npc.pack = run.pack;
         this.wildHabits(npc);
@@ -695,14 +698,17 @@ export class Living {
     }
   }
 
-  makeNpc(key: SheetKey, home: Vec2, variant = "base", who: Npc["who"] = null, region = this.g.world.here?.id): Npc {
+  makeNpc(key: SheetKey, home: Vec2, variant = DEFS[key].variant ?? "base", who: Npc["who"] = null, region = this.g.world.here?.id): Npc {
     if (who?.def.companion && !this.g.sheets[key]) key = "adventurer";
     const def = DEFS[key];
     const c = new Character(def, this.g.sheetIn(key, variant), def.animal ? "neutral" : "monster", { ...home });
-    const brain: NpcBrain = def.animal ? new AnimalBrain(c, home, this.g.rng) : new Brain(c, home, this.g.rng);
+    const brain: NpcBrain = def.animal ? new AnimalBrain(c, home, this.g.rng)
+      : def.deep ? new DeepBrain(c, home, this.g.rng) : new Brain(c, home, this.g.rng);
     if (!who) brain.wild = this.g.wild;
     this.g.brains.set(c, brain);
     const npc: Npc = { c, brain, key, home, variant, who, region };
+    // A townsperson is as hardy as their rank in a fight (uproar.ts).
+    if (who && !who.def.companion && def.animal) c.hp = c.maxHp = townHp(who.def);
     // Someone who can join the party is drawn in their own gear (Game.dress).
     if (who?.def.companion) {
       npc.kit = this.g.party.kit(who.id);

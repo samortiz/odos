@@ -1,43 +1,59 @@
-# The dragon's lair: a burnt-out dwarf hall deep under the Greyspine, reached by its own gate
-# at the end of the dragon path (greyspine, place dragon_gate). Two rows of granite pillars,
-# some broken, give cover from the breath; the hoard is heaped at the back of the hall, and
-# the scorched bones of the livestock the dragon has carried off lie about the floor (animal
-# bones only). The dragon lies in the middle of the hall (src/defs.ts, dragon).
+# The dragon's lair: a burnt-out dwarf hall at the bottom of the dragon's deeps, three levels below
+# its gate on the Greyspine (int_dragon_deeps_1 to _3). A long hall between two rows of granite
+# pillars, some broken: cover from the breath, which reaches from one end to the other. The hoard
+# is heaped at the back, and the scorched bones of the livestock the dragon has carried off
+# lie about the floor (animal bones only). The dragon lies before its hoard (src/data/creatures.ts).
 interior = true
 name = "The Burnt Hall"
-size = 24
+size = 44
 seed = 5701
 floor = "flagstones"
 walls = "prp_015"
-outline = [[2, 2], [2, 22], [22, 22], [22, 13], [24, 12.5], [24, 11.5], [22, 11], [22, 2]]
-start = [22.5, 12]
+outline = [[2, 2], [2, 22], [42, 22], [42, 2]]
+start = [38.5, 6]
 
-[[door]]                        # out through the dragon's gate, onto the Greyspine
-at = [24, 12]
-to = "greyspine"
-place = "dragon_gate"
+[[place]]                       # the stair back up to the scorched deep, at the foot of the hall
+id = "hall_stair"
+asset = "prp_242"
+at = [38.5, 3.6]
+yaw = 270
+door = { to = "int_dragon_deeps_3", place = "deeps_stair_3" }
 
-# ---- the pillars: two rows down the hall, a broken one in each --------------------------------
+# ---- the pillars: two rows down the hall, broken ones among them ------------------------------
 [[place]]
 asset = "prp_120"
-at = [7, 7]
+at = [8, 7]
 [[place]]
 asset = "prp_120"
-at = [7, 17]
+at = [8, 17]
 variant = 1
 [[place]]
 asset = "prp_121"
-at = [12, 7]
-[[place]]
-asset = "prp_120"
-at = [12, 17]
-[[place]]
-asset = "prp_120"
-at = [17, 7]
+at = [14, 7]
 variant = 1
 [[place]]
+asset = "prp_120"
+at = [14, 17]
+[[place]]
+asset = "prp_120"
+at = [20, 7]
+[[place]]
 asset = "prp_121"
-at = [17, 17]
+at = [20, 17]
+variant = 1
+[[place]]
+asset = "prp_120"
+at = [26, 7]
+variant = 1
+[[place]]
+asset = "prp_120"
+at = [26, 17]
+[[place]]
+asset = "prp_120"
+at = [32, 7]
+[[place]]
+asset = "prp_121"
+at = [32, 17]
 variant = 1
 
 # ---- the hoard, heaped against the back wall ---------------------------------------------------
@@ -49,32 +65,53 @@ asset = "prp_122"
 at = [4.5, 5]
 variant = 1
 [[place]]
+asset = "prp_122"
+at = [5, 16]
+variant = 1
+[[place]]
 id = "chest"
 asset = "prp_020"               # a dwarf chest the dragon never opened
 at = [4, 19.5]
 yaw = 0
+loot = "hardest"
 
 # ---- bones of carried-off livestock --------------------------------------------------------------
 [[place]]
 asset = "prp_123"
-at = [15, 10]
+at = [17, 10]
 [[place]]
 asset = "prp_123"
-at = [19, 15]
+at = [23, 14.5]
 variant = 1
 [[place]]
 asset = "prp_123"
-at = [10, 4.5]
+at = [11, 4.5]
 variant = 2
 [[place]]
 asset = "prp_123"
-at = [14, 19.5]
+at = [16, 19.5]
+[[place]]
+asset = "prp_123"
+at = [29, 10.5]
+variant = 2
+[[place]]
+asset = "prp_123"
+at = [35, 18.5]
+variant = 1
+[[place]]
+asset = "prp_123"
+at = [27.5, 4.5]
+variant = 1
 
 [[spawn]]
 kind = "dragon"
-at = [10, 12]
+at = [11, 12]
 spread = 0
 
 [[view]]
 name = "hall"
-at = [12, 12]
+at = [14, 12]
+
+[[view]]
+name = "stair"
+at = [36, 8]

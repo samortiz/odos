@@ -18,16 +18,16 @@ export const COLOUR: Record<string, Colour> = {
 
 /** A foraged good's kind from its sort (forage.ts), where the tables below don't say. */
 export const SORT_KIND: Partial<Record<string, Kind>> = {
-  herb: "herb", flower: "blossoms", berry: "berry", root: "root", mushroom: "fungus", sap: "sap", nut: "nut", bark: "bark", fish: "seafood",
+  herb: "herb", flower: "blossoms", berry: "berry", root: "root", mushroom: "fungus", sap: "sap", nut: "nut", bark: "bark", fish: "seafood", stone: "mineral",
 };
 /** Leaves: a plant's leaf, picked as a leaf. (A herb is a sweet or physic plant gathered whole
  *  or in sprigs.) */
 export const LEAVES = new Set([
   "waybread_leaf", "dock_leaf", "foxglove_leaf", "mullein_leaf", "strawberry_leaf", "bramble_leaf", "holly_leaf", "box_leaves",
-  "bilberry_leaf", "sea_kale", "sea_beet", "fat_hen", "pine_needles", "sundew",
+  "bilberry_leaf", "sea_kale", "sea_beet", "fat_hen", "pine_needles", "sundew", "ladys_mantle_leaf",
 ]);
 /** Petals: picked from the flower head. (Blossoms are whole heads and sprays.) */
-export const PETALS = new Set(["buttercup_petals", "poppy_petals", "cornflower_petals", "corncockle_petals", "kingcup_petals", "wild_rose_petals", "pasqueflower"]);
+export const PETALS = new Set(["buttercup_petals", "poppy_petals", "cornflower_petals", "corncockle_petals", "kingcup_petals", "wild_rose_petals", "pasqueflower", "mountain_avens", "mountain_pansy"]);
 /** Fruit: the fruit of a tree or a big shrub. (Berries are small and soft.) */
 export const FRUIT = new Set(["crab_apples", "haws", "rose_hips", "sloes", "bullaces", "wild_cherries", "wild_pears", "medlars", "chequers"]);
 /** Kinds that are not what their sort says. */
@@ -38,7 +38,7 @@ export const KIND: Record<string, Kind> = {
 /** Taken from a beast's carcass, or from a creature that drops it: a part. */
 export const PARTS = new Set([
   "rat_tail", "boar_tusk", "bear_claw", "troll_tooth", "adder_venom_sac", "scorpion_venom", "wyvern_venom", "spider_silk", "chitin_plate",
-  "leech_jaws", "lurkers_eye", "brood_mothers_eye", "mire_toad_skin", "wisp_light", "dragons_heart",
+  "leech_jaws", "lurkers_eye", "kraken_ink", "brood_mothers_eye", "mire_toad_skin", "wisp_light", "dragons_heart",
 ]);
 
 // ------------------------------------------------------------------ eating
@@ -48,7 +48,7 @@ export const POISON = new Set([
   "hemlock_root", "foxglove_leaf", "fairy_thimble_bells", "yew_berries", "fly_agaric_cap", "holly_berries", "bluebell_bulb",
   "spindle_berries", "crowfoot_sap", "buttercup_petals", "box_leaves", "poppy_milk",
   "lily_of_the_valley_bells", "corncockle_petals", "corncockle_seed", "pasqueflower", "truelove_berry", "dwale_berries", "dwale_root",
-  "adder_venom_sac", "scorpion_venom", "wyvern_venom",
+  "adder_venom_sac", "scorpion_venom", "wyvern_venom", "brimstone",
 ]);
 /** Gathered with food, but no food: nobody eats it. (Every part is no food as well.) */
 export const INEDIBLE = new Set([
@@ -60,6 +60,7 @@ export const INEDIBLE = new Set([
   "fatwood", "sundew", "sea_pinks", "harebells", "valerian_root", "valerian_flowers",
   "marsh_orchid", "roseroot", "cowslip_root", "meadowsweet", "bladderwrack",
   "birch_bark", "alder_bark", "willow_bark", "cherry_gum", "moonwort",
+  "rock_moss", "crottle", "mountain_avens", "purple_saxifrage", "moss_campion", "snow_gentian", "coal",
 ]);
 
 // ------------------------------------------------------------------ scarcity

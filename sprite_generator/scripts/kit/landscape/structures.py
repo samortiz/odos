@@ -1401,6 +1401,7 @@ def stair(model, p):
     """A closed wooden flight against a wall: it rises along +x from its foot (at -x) to a
     landing at the top, the wall side at +y, a handrail on newel posts along the open side
     (-y), and boards closing the space under it. params: run, width, height, steps."""
+    model.meta["doors"] = [(-p.get("run", 3.4) / 2 - 0.45, 0.0, 1.0, 0.0)]
     run, width, height = p.get("run", 3.4), p.get("width", 1.0), p.get("height", 2.6)
     steps = int(p.get("steps", 12))
     landing = 0.8
@@ -1447,6 +1448,7 @@ def stairhead(model, p):
     (where the flight comes up), the top two treads showing, and a rail round its other three
     sides. params: run, width."""
     run, width = p.get("run", 2.4), p.get("width", 1.0)
+    model.meta["doors"] = [(-run / 2 + 0.35, 0.0, 1.0, 0.0)]
     model.box("cave", (0, 0, 0.005), (run, width, 0.01))
     for i in range(2):  # the top treads, at the open end, before the flight drops into the dark
         model.box("wood", (-run / 2 + 0.16 + i * 0.3, 0, 0.012), (0.24, width - 0.1, 0.01))

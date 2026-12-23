@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // npm run maps: compile maps/*.toml into public/assets/maps/, with previews in output/maps/.
+// npm run maps -- --only int_cave,greyfells: a quick draft of a few maps: their previews (and the
+//   compiler's word on each by itself) in output/maps/, nothing written for the game.
 //
 // The compiler itself (tools/compile.ts) runs in headless Chrome through a Vite dev server,
 // so it uses the game's own code and its previews look exactly like the game. This script
 // reads the TOML files (with Python's tomllib), drives the page over the DevTools protocol,
-// and writes what it returns. Set CHROME to use another browser binary.
+// and writes what it returns. The pictures are shared out between several browsers at once
+// (ODOS_PARTS, default by the machine's cores and memory). Set CHROME to use another browser binary.
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism, freemem } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -46,15 +50,11 @@ async function devtools(port) {
   throw new Error("Chrome did not start");
 }
 
-async function main() {
-  const input = readToml();
-  const server = await createServer({ root: ROOT, logLevel: "error", server: { watch: null, port: 5190, strictPort: false } });
-  await server.listen();
-  const url = server.resolvedUrls.local[0];
-  const port = 9300 + Math.floor(Math.random() * 500);
+/** One browser's share of the work (compile.ts, Share). */
+async function compileIn(url, input, share) {
+  const port = 9300 + Math.floor(Math.random() * 90) * 8 + share.part;
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${port}`,
-    `--user-data-dir=${join(ROOT, "output", ".chrome")}`, "about:blank"], { stdio: "ignore" });
-  let result;
+    `--user-data-dir=${join(ROOT, "output", `.chrome${share.part || ""}`)}`, "about:blank"], { stdio: "ignore" });
   try {
     const ws = new WebSocket(await devtools(port));
     await new Promise((r) => ws.addEventListener("open", r));
@@ -70,11 +70,14 @@ async function main() {
         console.error("page:", m.params.args.map((a) => a.value ?? a.description).join(" "));
       }
     });
-    const send = (method, params = {}) => new Promise((r) => {
+    // A browser that dies answers nothing: fail rather than wait for it.
+    const gone = new Promise((_, no) => ws.addEventListener("close", () => no(new Error(`browser ${share.part} closed before it was done`))));
+    gone.catch(() => {});
+    const send = (method, params = {}) => Promise.race([gone, new Promise((r) => {
       const n = ++id;
       waiting.set(n, r);
       ws.send(JSON.stringify({ id: n, method, params }));
-    });
+    })]);
     await send("Runtime.enable");
     await send("Page.navigate", { url: `${url}tools/compile.html` });
     for (let i = 0; ; i++) {
@@ -84,14 +87,36 @@ async function main() {
       await sleep(200);
     }
     const reply = await send("Runtime.evaluate", {
-      expression: `window.compileMaps(${JSON.stringify(input)})`, awaitPromise: true, returnByValue: true,
+      expression: `window.compileMaps(${JSON.stringify(input)}, ${JSON.stringify(share)})`, awaitPromise: true, returnByValue: true,
     });
     if (reply.result?.exceptionDetails) throw new Error(reply.result.exceptionDetails.exception?.description);
     if (!reply.result?.result) throw new Error(`the compiler page gave no result: ${JSON.stringify(reply).slice(0, 500)}`);
-    result = reply.result.result.value;
     ws.close();
+    return reply.result.result.value;
   } finally {
     chrome.kill();
+  }
+}
+
+async function main() {
+  const input = readToml();
+  const at = process.argv.indexOf("--only");
+  const only = at > 0 ? (process.argv[at + 1] ?? "").split(",").filter(Boolean) : null;
+  if (only && (!only.length || only.some((id) => !input.maps[id]))) {
+    console.error(`--only wants map ids, such as int_cave,greyfells (unknown: ${only.filter((id) => !input.maps[id]).join(", ") || "none given"})`);
+    process.exit(1);
+  }
+  // About two cores and 3 GB each, so the machine stays usable.
+  const room = Math.floor(Math.min(availableParallelism() / 2, freemem() / 3e9));
+  const of = only ? 1 : Math.max(1, Math.min(6, Number(process.env.ODOS_PARTS) || room));
+  const server = await createServer({ root: ROOT, logLevel: "error", server: { watch: null, port: 5190, strictPort: false } });
+  await server.listen();
+  const url = server.resolvedUrls.local[0];
+  let result;
+  try {
+    const parts = await Promise.all(Array.from({ length: of }, (_, part) => compileIn(url, input, { part, of, ...(only ? { only } : {}) })));
+    result = { ...parts[0], files: parts.flatMap((p) => p.files) };
+  } finally {
     await server.close();
   }
 
@@ -99,6 +124,12 @@ async function main() {
   for (const w of result.warnings) console.log(`WARNING ${w}`);
   for (const e of result.errors) console.log(`ERROR ${e}`);
   if (result.errors.length) process.exit(1);
+  if (only) {
+    mkdirSync(join(ROOT, "output/maps"), { recursive: true });
+    for (const f of result.files) writeFileSync(join(ROOT, f.path), Buffer.from(f.png, "base64"));
+    console.log(`Draft: ${result.files.map((f) => f.path).join(" ")}`);
+    return;
+  }
   // Replace the previous build's files so removed maps and views disappear.
   for (const folder of ["public/assets/maps", "public/assets/maps/work", "output/maps", "output/maps/seams"]) {
     const dir = join(ROOT, folder);

@@ -1,0 +1,15 @@
+# Hatch ladder: a timber ladder up through a hatch in a boarded frame (a cellar, a mine).
+generator = "way_up"
+collision_box = [1.5, 1.6]
+fade_behind = true
+
+[materials]
+wood = "weathered_timber"
+wood_alt = "door_wood"
+cave = "cave_dark"
+
+[options]
+kind = "hatch"
+
+[params]
+height = 2.5

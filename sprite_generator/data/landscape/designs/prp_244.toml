@@ -1,0 +1,12 @@
+# Sewer grate: iron bars in a stone kerb, flush with a street. Walked over; its door point is its middle.
+generator = "street_grate"
+decor = true
+
+[materials]
+stone = "dressed_stone"
+metal = "iron"
+cave = "cave_dark"
+
+[params]
+width = 0.95
+bars = 6

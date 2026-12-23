@@ -47,10 +47,35 @@ clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won'
 Per person: opinion (−100 to 100: Hostile, Wary, Neutral, Friendly, Warm), flags, times talked,
 once-only answers taken, dead or alive. For the world: flags anyone sees (`cave_cleared`,
 `stone_moved`) and kills by kind. Hitting someone costs 25 opinion with them and 8 with everyone
-within 15 m and sets `villager_hurt`; killing one turns the whole map, and the dead stay dead. The
+within 15 m and sets `villager_hurt`; killing one turns the whole map, and the dead stay dead (what the
+town does about it: When the town turns, below). The
 hover label shows a met person's name coloured by opinion. Grudges fade: from `GRUDGE_HOURS` after
 the last ill turn (`Memory.soured`), lowered opinion recovers 8 a day toward the start (never past
 0). Someone too cold to talk still accepts a gift, so no quest is stuck behind a grudge.
+
+## When the town turns (`src/uproar.ts`, numbers in `src/data/uproar.ts`)
+
+- **Struck once**, a townsperson runs from the player (their `AnimalBrain` bolts).
+- **Struck again** within `TOWN_WRATH.remember`, struck hard (`bigBlow`), or killed, they cry for help and
+  the town is up in arms: everyone of that town (`TOWNSFOLK`) on the live maps within `townReach` of the cry,
+  and anyone else in earshot (`hearing`; `fighterHearing` for fighters), countryfolk and travellers too. A
+  sleeper wakes to it only near (`wakes`). Each who takes up arms thinks `joinOpinion` less of the player.
+- **Thought badly enough of** (opinion at or below `onSight`), someone who sees the player attacks and calls
+  the town, and those at or below `joins` come with them. As grudges fade, this stops.
+- **Fighting**, they are a monster `Brain` in one `Pack` with `band` (one fights, all fight; none gives up
+  while another fights near), faction `monster`, so the party and auto-aim go for them. Each has a rank and
+  an arm (`fights` in their file: `{ rank, arm }`; children are `child`, the watch, old soldiers, smiths, the
+  huntress, the forester and the mage `fighter`; herbalists, apothecaries and the wise `magic`; the rest
+  by `TOWN_MIX`). They draw no weapon: the villager sheets' `attack` (bare-handed) and `cast` clips.
+  People for hire who are not in the party (Tom, Rafe, those at the inns) join too, as fighters: they take
+  up a blade or bow from their Equip squares as in the party (`Game.takeArms`, kept for the fight) and fight
+  with their own kit (weapon, harm, armour, health). Those who fight by magic don't cast here: they use what
+  is in hand.
+  Their health is their rank's at all times (`Living.makeNpc`). A blow on one in the fight costs only
+  `armedHit` with them, and nobody else minds; the party's blows count as the player's; a death is for good.
+- **Standing down**: once none of them has fought for `calm` seconds (the player got away, or fell), they go
+  back to their days, hurt as they are. Sleeping ends it at once. While it lasts, those of the town the player
+  meets elsewhere (indoors, the next map) join in on sight. It is not saved.
 
 ## Days (`day`, `src/schedule.ts`; carried out by `Living.keepDays`)
 

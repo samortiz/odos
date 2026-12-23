@@ -7,7 +7,9 @@
 //     disagreement are reported as one stretch;
 //   - hills that reach the edge on one side only;
 //   - solid props whose blockers cross the edge (a body would meet half a tree);
-//   - prop density in a band SEAM_BAND wide either side, by stretch of DENSITY_SPAN metres;
+//   - prop density in a band SEAM_BAND wide either side, by stretch of DENSITY_SPAN metres, like
+//     ground against like (coverAt): a shore or a field's edge running aslant over the seam, or a
+//     mountain standing by it, is no disagreement;
 //   - doors and spots within DOOR_GAP of the edge (a door on a seam is ambiguous).
 // It also paints the seam previews: close-ups at game scale along each shared stretch, both
 // maps' ground and props drawn in place, in output/maps/seams/.
@@ -15,7 +17,7 @@
 import { worldToScreen } from "../src/iso";
 import type { GameMap } from "../src/map";
 import { type CompiledMap, type Edge, NO_ROAD, NO_WATER, type Pt, edgeCoords, fromEdge, nearest } from "../src/mapdata";
-import type { Prop } from "../src/props";
+import { type Prop, type WorldBox, footprintBox } from "../src/props";
 import type { Terrain } from "../src/terrain";
 
 /** How far apart the fields are sampled along a seam, metres, and how far in from it: on the
@@ -35,8 +37,13 @@ const DENSITY_SPAN = 20;
  *  DENSITY_GAP more. */
 const DENSITY_RATIO = 2.5;
 const DENSITY_GAP = 8;
-/** Two solid props crossing an edge from either side this close along it are one wall
- *  continuing across, metres. */
+/** A kind of ground is compared where each side of a stretch has at least this much, m². */
+const COVER_LEAST = 4;
+/** Where what grows by the water changes, metres from the waterline (negative in the water):
+ *  open water, lily pads, reeds, the bank, the reach of an edge rule (EDGE_REACH), dry land. */
+const WATER_BELTS = [-8, -1.5, 0, 2.5, 6];
+/** Solid props crossing an edge this close along it are stones of one wall, metres: it goes on
+ *  across if any of them is met by one from the other side. */
 const WALL_PAIR = 1.5;
 /** Doors and spots this close to a shared edge are reported, metres. */
 const DOOR_GAP = 1;
@@ -107,6 +114,17 @@ function fieldsAt(m: SeamMap, x: number, y: number) {
     depth: water < 0 ? m.map.depthAt(x, y) : 0,
     feature: water < 0.5 ? waterName(m.data, nearest(f.waterId, f.n, x, y)) : "none",
   };
+}
+
+/** What kind of ground a map's local point is, for what grows there: its ground and how far it is
+ *  from water. Null where nothing is scattered: a road, or under a structure (`feet`). */
+function coverAt(m: SeamMap, feet: WorldBox[], x: number, y: number): string | null {
+  const f = m.map.fields;
+  if (nearest(f.road, f.n, x, y) !== NO_ROAD) return null;
+  if (feet.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1)) return null;
+  const water = m.map.waterAt(x, y);
+  const belt = WATER_BELTS.filter((w) => water >= w).length;
+  return `${belt} ${water < 0 ? "" : m.data.materials[nearest(f.ground, f.n, x, y)]}`;
 }
 
 /** How far a prop's blockers reach toward (positive: past) the edge line, metres past it. */
@@ -186,38 +204,64 @@ export function checkSeams(seams: Seam[]): string[] {
     }
     // Solid props crossing the edge, from either side. A wall the compiler lays on one line in
     // both maps (a range's, or the rim's) crosses from both sides at once, and is meant to: a
-    // crossing with one from the other side within WALL_PAIR is not reported.
+    // crossing with one from the other side within WALL_PAIR, or joined to such a one by others
+    // of its own side as close, is not reported.
     const crossers = ([[a, edge, a.data.origin], [b, other, b.data.origin]] as const).map(([m, e, o]) =>
       m.props.filter((p) => p.blockers?.length && pastEdge(p, e, m.data.size) > 0.05).map((p) => ({
         m, p, along: edgeCoords(edge, p.pos.x + o[0] - ax, p.pos.y + o[1] - ay, a.data.size).along,
       })).filter((c) => c.along >= s.from && c.along <= s.until));
     const crossing: string[] = [];
     crossers.forEach((list, side) => {
+      const met = new Set(list.filter((c) => crossers[1 - side].some((d) => Math.abs(d.along - c.along) < WALL_PAIR)));
+      for (const c of met) for (const d of list) if (Math.abs(d.along - c.along) < WALL_PAIR) met.add(d);  // (grows as it goes)
       for (const c of list) {
-        if (crossers[1 - side].some((d) => Math.abs(d.along - c.along) < WALL_PAIR)) continue;
+        if (met.has(c)) continue;
         crossing.push(`${c.p.asset.meta.name} in ${c.m.id} [${Math.round(c.p.pos.x)}, ${Math.round(c.p.pos.y)}]`);
       }
     });
     if (crossing.length) out.push(`${name}: ${crossing.length} solid props cross the edge: ${crossing.slice(0, 5).join(", ")}${crossing.length > 5 ? ", ..." : ""}`);
-    // Prop density in the band either side, stretch by stretch.
-    const count = (m: SeamMap, e: Edge, from: number, until: number) => {
-      const o = m.data.origin;
-      let k = 0;
-      for (const p of m.props) {
-        if (edgeCoords(e, p.pos.x, p.pos.y, m.data.size).inward > SEAM_BAND) continue;
-        const along = edgeCoords(edge, p.pos.x + o[0] - ax, p.pos.y + o[1] - ay, a.data.size).along;
-        if (along >= from && along < until) k++;
+    // Prop density in the band either side, stretch by stretch: how many props each kind of ground
+    // has on each side, on as much of it as the side with less has.
+    const sides = ([[a, edge], [b, other]] as const).map(([m, e]) => {
+      const feet = m.props.flatMap((p) => (p.asset.meta.structure && footprintBox(p.asset, p.variant, p.pos)) || []);
+      const [ox, oy] = m.data.origin;
+      const props = m.props.filter((p) => !p.asset.meta.structure && edgeCoords(e, p.pos.x, p.pos.y, m.data.size).inward <= SEAM_BAND)
+        .map((p) => ({ along: edgeCoords(edge, p.pos.x + ox - ax, p.pos.y + oy - ay, a.data.size).along, cover: coverAt(m, feet, p.pos.x, p.pos.y) }));
+      return { m, inward: inwardOf(e), feet, props };
+    });
+    const covers = (side: (typeof sides)[number], from: number, until: number) => {
+      const out = new Map<string, { area: number; props: number }>();
+      const add = (cover: string | null, area: number, props: number) => {
+        if (cover === null) return;
+        const c = out.get(cover) ?? { area: 0, props: 0 };
+        out.set(cover, { area: c.area + area, props: c.props + props });
+      };
+      const [ox, oy] = side.m.data.origin;
+      for (let along = from + SAMPLE / 2; along < until; along += SAMPLE) {
+        const [wx, wy] = onSeam(s, along);
+        for (let d = SAMPLE / 2; d < SEAM_BAND; d += SAMPLE) {
+          add(coverAt(side.m, side.feet, wx - ox + side.inward[0] * d, wy - oy + side.inward[1] * d), SAMPLE * SAMPLE, 0);
+        }
       }
-      return k;
+      for (const p of side.props) if (p.along >= from && p.along < until) add(p.cover, 0, 1);
+      return out;
     };
     for (let from = s.from; from < s.until - 1; from += DENSITY_SPAN) {
       const until = Math.min(s.until, from + DENSITY_SPAN);
-      const na = count(a, edge, from, until);
-      const nb = count(b, other, from, until);
+      const [ca, cb] = sides.map((side) => covers(side, from, until));
+      let na = 0;
+      let nb = 0;
+      for (const [cover, p] of ca) {
+        const q = cb.get(cover);
+        const area = Math.min(p.area, q?.area ?? 0);
+        if (!q || area < COVER_LEAST) continue;
+        na += (p.props * area) / p.area;
+        nb += (q.props * area) / q.area;
+      }
       const hi = Math.max(na, nb);
       const lo = Math.min(na, nb);
       if (hi - lo >= DENSITY_GAP && hi >= DENSITY_RATIO * Math.max(lo, 1)) {
-        out.push(`${name}: props along ${Math.round(from)}-${Math.round(until)} m: ${na} on ${a.id}'s side, ${nb} on ${b.id}'s`);
+        out.push(`${name}: props along ${Math.round(from)}-${Math.round(until)} m, on like ground: ${Math.round(na)} on ${a.id}'s side, ${Math.round(nb)} on ${b.id}'s`);
       }
     }
     // Doors and spots on the seam.

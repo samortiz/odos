@@ -1,5 +1,5 @@
 import { ScaledCache } from "./scaled";
-import { AnimalBrain, BADLY_HURT, Brain, CompanionBrain, WorkerBrain, type NpcBrain, type Pack, type Wild, listens } from "./ai";
+import { AnimalBrain, BADLY_HURT, Brain, CompanionBrain, DeepBrain, WorkerBrain, type NpcBrain, type Pack, type Wild, listens } from "./ai";
 import {
   type SpriteSheet, loadLayer, loadSheet, recolour, recolourAsync, recolourWith, variantNames,
 } from "./assets";
@@ -16,7 +16,7 @@ import { Input } from "./input";
 import {
   HALF_W, PIXELS_PER_METER, compassDirToWorld, facingVector, screenToWorld, worldToScreen, type Vec2,
 } from "./iso";
-import { type Landscape, baseVariants, opaqueAt } from "./landscape";
+import { type Landscape, baseVariants, inOpaqueBox, opaqueAt } from "./landscape";
 import { GameMap, mulberry32 } from "./map";
 import { type CompiledMap, type Door, EDGES, type Fields, RES, deckDistance } from "./mapdata";
 import { DroppedBuild, MapBuilder } from "./mapbuild";
@@ -73,6 +73,8 @@ import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, outdoorMap, p
 import type { Figure } from "./kitsheet";
 import { Living, bodyOf, coloursOf } from "./living";
 import { Trades } from "./trades";
+import { Uproar } from "./uproar";
+import { TOWN_WRATH } from "./data/uproar";
 import { IslandMap } from "./islandmap";
 
 export type { WorldIndex } from "./schedule";
@@ -354,6 +356,35 @@ interface Breath {
   dir: Vec2;
 }
 
+/** One of a creature's long tentacles, flung out (AttackDef.tentacles): `out` until it strikes
+ *  somebody or is at full stretch, `hold` while it has them, `back` as it is drawn in. */
+interface Tentacle {
+  from: Character;
+  attack: AttackDef;
+  phase: "out" | "hold" | "back";
+  /** The way it points, and how far its tip is from the creature's middle, metres. */
+  dir: Vec2;
+  len: number;
+  /** Whom it holds, where it is dragging them (null once there), and for how long it has. */
+  held: Character | null;
+  goal: Vec2 | null;
+  t: number;
+  /** The creature's HP when it took hold, and the blunt blows the tentacle has taken since. */
+  hp: number;
+  battered: number;
+  /** Sets each writhing in its own time. */
+  seed: number;
+}
+
+/** How fast a tentacle drags whoever it has, m/s; the depth of water it drags them to; and how near
+ *  a blow must pass to one to strike it. */
+const DRAG_SPEED = 8;
+const DRAG_DEPTH = 0.35;
+const TENTACLE_THICK = 0.45;
+/** How fast one of the deep, dead, washes in toward the shallows, m/s, and how deep it grounds. */
+const WASH_SPEED = 1.2;
+const WASH_DEPTH = 0.4;
+
 /** A flame of a breath, flying out along it (drawn additively). */
 interface Flame {
   pos: Vec2;
@@ -504,6 +535,8 @@ export function spawnKinds(data: CompiledMap): SheetKey[] {
 export class Game implements Surroundings {
   /** The living world (living.ts): which maps are live and what moves in them. */
   readonly living = new Living(this);
+  /** A town up in arms against the player (uproar.ts). */
+  readonly uproar = new Uproar(this);
   /** The company's people at work, where they can be seen (company/live.ts). */
   readonly live = new Live(this);
   /** The player's work (trades.ts): foraging, wood, butchery and skinning, fishing. */
@@ -634,6 +667,7 @@ export class Game implements Surroundings {
   private arrows: Arrow[] = [];
   private bolts: Bolt[] = [];
   private breaths: Breath[] = [];
+  private tentacles: Tentacle[] = [];
   private flames: Flame[] = [];
   private scorches: Scorch[] = [];
   private bursts: Burst[] = [];
@@ -887,7 +921,10 @@ export class Game implements Surroundings {
       plant: (name) => this.plantArt(name),
       inParty: (id) => this.party.has(id),
       get places() { return game.world.index.places ?? {}; },
-      island: () => (this.islandMap.overworld ? { image: this.islandMap.overworld, view: this.world.index.overworld, maps: this.world.index.maps } : null),
+      island: () => (this.islandMap.overworld ? {
+        image: this.islandMap.overworld, view: this.world.index.overworld, maps: this.world.index.maps,
+        fog: (ctx: CanvasRenderingContext2D) => this.islandMap.drawFog(ctx), known: (x: number, y: number) => this.islandMap.known(x, y),
+      } : null),
       section: (s, tab) => (s === "almanac" || s === "quests" ? this.openBook(s) : this.openBook(s, tab)),
       showOnMap: (at, caption) => {
         this.openBook("map");
@@ -1019,7 +1056,7 @@ export class Game implements Surroundings {
     if (data.interior && !this.outside) {
       // Indoors without having come in (a game loaded there): the door leading in.
       const origins = Object.fromEntries(Object.entries(this.world.index.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
-      const w = worldPoint(id, [0, 0], this.world.index.places ?? {}, origins, 0);
+      const w = worldPoint(id, [0, 0], this.world.index.places ?? {}, origins);
       this.outside = w ? { x: w[0], y: w[1] } : null;
     }
     const wasIndoors = !this.world.here || this.region.data.interior;
@@ -1471,7 +1508,9 @@ export class Game implements Surroundings {
       if (PLANTS[prop.asset.meta.name] || fireOf(prop)?.worked) continue;
       if (!prop.sign && (prop.asset.meta.furniture === "chest" ? !isChest(prop) : !prop.asset.meta.states && !isBed(prop) && !this.isDesk(prop))) continue;
       const at = worldToScreen(prop.pos.x, prop.pos.y);
-      if (!opaqueAt(prop.asset, prop.variant, sx - at.x, sy - at.y)) continue;
+      // A gate is mostly gaps between its bars: anywhere in the box round it answers.
+      const gate = !prop.sign && prop.asset.meta.states && prop.asset.meta.furniture !== "chest" && !isBed(prop) && !this.isDesk(prop);
+      if (!(gate ? inOpaqueBox : opaqueAt)(prop.asset, prop.variant, sx - at.x, sy - at.y)) continue;
       if (!best || prop.pos.x + prop.pos.y > best.pos.x + best.pos.y) best = prop;
     }
     return best;
@@ -1494,7 +1533,17 @@ export class Game implements Surroundings {
       this.trading = null;
       const store = this.people.company.at(this.regionOfProp(prop).id);
       if (store) this.openChest = { prop, title: `${upperFirst(BUILDINGS[store].name)}: the store`, items: this.storeOf(store, this.regionOfProp(prop)), store };
-      else this.openChest = { prop, title: prop.asset.meta.name, items: this.chests.get(this.regionOfProp(prop).id, prop.id!) };
+      else {
+        const { items, coins } = this.chests.open(this.regionOfProp(prop).id, prop.id!, prop.loot);
+        this.openChest = { prop, title: prop.asset.meta.name, items };
+        if (coins) {
+          // Coins go straight to the purse; both are saved now, so they are found only once.
+          this.hero.coins += coins;
+          this.note({ text: `+${coinText(coins)}`, color: "#e0a070" });
+          this.chests.save();
+          this.saveHero();
+        }
+      }
       for (const st of this.openChest.items) if (st) this.people.journal.item(st.id);
       setState(this.regionOfProp(prop), prop, "open");
       this.openBook("person", "bag");
@@ -1641,6 +1690,7 @@ export class Game implements Surroundings {
     this.bolts = [];
     this.bursts = [];
     this.breaths = [];
+    this.tentacles = [];
     this.flames = [];
     this.scorches = [];
     this.aiming = null;
@@ -1913,9 +1963,14 @@ export class Game implements Surroundings {
   /** Living characters hostile to the party: monsters, and animals fighting back. */
   foes(): Character[] {
     return this.npcs
-      .filter((n) => n.c.alive && !(n.c.flying && !n.c.def.flyer) && !n.c.hidden && (n.c.faction === "monster"
+      .filter((n) => n.c.alive && !(n.c.flying && !n.c.def.flyer) && !n.c.hidden && !this.under(n.c) && (n.c.faction === "monster"
         || (n.brain instanceof AnimalBrain && n.brain.mode === "fight" && (!n.brain.foe || n.brain.foe.faction === "player"))))
       .map((n) => n.c);
+  }
+
+  /** One of the deep, sunk out of reach (defs.ts, deep). */
+  private under(c: Character): boolean {
+    return !!c.def.deep && c.lurk > 0.6;
   }
 
   /** Whom a monster goes for: the nearest of the player and the party (the player a little
@@ -2016,9 +2071,21 @@ export class Game implements Surroundings {
     const ny = c.pos.y + dy;
     // Each body keeps to where it may go (mayGo); the player goes anywhere walkable.
     if (c !== this.player && !this.living.mayGo(c, nx, ny)) return;
-    // A flying bird passes over everything.
+    if (c.def.deep) {
+      // One of the deep keeps to deep water, sliding along its edge (dead, it washes in).
+      const least = c.alive ? c.def.deep.depth : WASH_DEPTH;
+      const open = (x: number, y: number) => this.waterDepth({ x, y }) >= least && this.world.isClear(x, y, r, true, true);
+      if (open(nx, ny)) c.pos = { x: nx, y: ny };
+      else if (open(nx, c.pos.y)) c.pos = { x: nx, y: c.pos.y };
+      else if (open(c.pos.x, ny)) c.pos = { x: c.pos.x, y: ny };
+      return;
+    }
+    // A flying creature passes over everything, but for the rock a cave is cut in.
     if (c.flying) {
-      c.pos = { x: nx, y: ny };
+      const open = (x: number, y: number) => !this.world.inRock(x, y);
+      if (open(nx, ny)) c.pos = { x: nx, y: ny };
+      else if (open(nx, c.pos.y)) c.pos = { x: nx, y: c.pos.y };
+      else if (open(c.pos.x, ny)) c.pos = { x: c.pos.x, y: ny };
       return;
     }
     // Try the full move, then slide along each axis. Swimmers may go into deep water, and
@@ -2094,7 +2161,18 @@ export class Game implements Surroundings {
     // A breath of fire (a dragon's): the cone runs on for its seconds (updateBreaths).
     if (!kit && a.breath) {
       this.breaths = this.breaths.filter((b) => b.from !== att);
-      this.breaths.push({ from: att, attack: a, t: 0, tick: 0, dir: { ...att.aimDir } });
+      this.breaths.push({ from: att, attack: a, t: 0, tick: 0.2, dir: { ...att.aimDir } });
+      att.sinceCombat = 0;
+      return;
+    }
+    // Tentacles (a kraken's), fanned about its aim (updateTentacles).
+    if (!kit && a.tentacles) {
+      const { count, spread } = a.tentacles;
+      const aim = Math.atan2(att.aimDir.y, att.aimDir.x);
+      for (let i = 0; i < count; i++) {
+        const t = aim + ((i - (count - 1) / 2) * spread * Math.PI) / 180;
+        this.tentacles.push({ from: att, attack: a, phase: "out", dir: { x: Math.cos(t), y: Math.sin(t) }, len: att.radius, held: null, goal: null, t: 0, hp: 0, battered: 0, seed: this.rng() * 10 });
+      }
       att.sinceCombat = 0;
       return;
     }
@@ -2114,10 +2192,12 @@ export class Game implements Surroundings {
       return;
     }
     if (kit && WEAPONS[kit.weapon].kind === "cut") this.living.cutWebs(att);
+    if (att.faction === "player" && this.tentacles.length) this.strikeTentacles(att, kit);
     const victims = this.meleeVictims(att, att === this.player ? this.lunge(att) : this.pounce(att));
     for (const c of victims) this.hit(att, c, a);
     if (victims.includes(this.player)) {
-      if (a.leap) this.people.journal.saw(att.def.sheet, a.state === "swoop" ? "swoop" : "pounce");
+      if (a.leap) this.people.journal.saw(att.def.sheet, a.state === "swoop" ? "swoop" : a.state === "claw" ? "lunge" : "pounce");
+      if (a.state === "spin") this.people.journal.saw(att.def.sheet, "spin");
       if (a.pull) this.people.journal.saw(att.def.sheet, "pull");
       if (att.def.strikes) this.people.journal.saw(att.def.sheet, "strike");
       if (a === att.def.flyer?.landing) this.people.journal.saw(att.def.sheet, "slam");
@@ -2298,7 +2378,7 @@ export class Game implements Surroundings {
    *  monster high in the air, and a bird on the wing only if it is the `mark` aimed at (others
    *  pass under it). */
   private canHit(att: Character, c: Character, ranged = false, mark: Character | null = null): boolean {
-    if (!c.alive || c.hidden || c.blink > 0 || c === att) return false;
+    if (!c.alive || c.hidden || c.blink > 0 || c === att || this.under(c)) return false;
     if (c.flying && !c.def.flyer && c !== mark) return false;
     if (c.high && !ranged) return false;
     // An animal's blows land on what it hunts or fights back against (another animal too),
@@ -2311,9 +2391,9 @@ export class Game implements Surroundings {
 
   /** One blow or arrow from `att` landing on `c`. `kind` is what it harms by (for `c`'s
    *  resistances): the attack's own, or else the weapon in hand's. */
-  private hit(att: Character, c: Character, a: Pick<AttackDef, "damage" | "knockback" | "kind" | "inflicts" | "heavy" | "pull"> & { magic?: boolean; splash?: boolean; plus?: number }): void {
+  private hit(att: Character, c: Character, a: Pick<AttackDef, "damage" | "knockback" | "kind" | "inflicts" | "heavy" | "pull" | "unavoidable"> & { magic?: boolean; splash?: boolean; plus?: number }): void {
     // A nimble foe rolls aside from what it sees coming (defs.ts, dodge).
-    if (c.def.dodge && c !== this.player && this.faces(c, att, 120) && this.rng() < c.def.dodge) {
+    if (c.def.dodge && !a.unavoidable && c !== this.player && this.faces(c, att, 120) && this.rng() < c.def.dodge) {
       const from = this.unit({ x: c.pos.x - att.pos.x, y: c.pos.y - att.pos.y });
       const side = this.rng() < 0.5 ? 1 : -1;
       if (c.dodge({ x: -from.y * side, y: from.x * side })) {
@@ -2328,7 +2408,7 @@ export class Game implements Surroundings {
     const attKit = this.kitOf(att);
     const defKit = this.kitOf(c);
     // Gear that slips blows and arrows (gear.ts, dodge).
-    if (defKit && !a.magic && defKit.charm.dodge && this.rng() < defKit.charm.dodge) {
+    if (defKit && !a.magic && !a.unavoidable && defKit.charm.dodge && this.rng() < defKit.charm.dodge) {
       this.floaters.push({ pos: { ...c.pos }, text: "Slipped", color: "#c9b994", t: 0, big: false });
       att.sinceCombat = 0;
       return;
@@ -2393,10 +2473,12 @@ export class Game implements Surroundings {
     }
     const raw = dmg;
     // A shield catches some blows, and takes most of their force.
-    const blocked = !!defKit && this.rng() < defKit.blockChance;
+    const blocked = !!defKit && !a.unavoidable && this.rng() < defKit.blockChance;
     // A heavy blow (a bear's, an ogre's) breaks through a shield: half still lands.
     if (blocked) dmg = Math.max(1, Math.round(dmg * (1 - (a.heavy ? BLOCK_STOPS_HEAVY : BLOCK_STOPS))));
     if (defKit) dmg = defKit.damageTaken(dmg);
+    // Nor does the moment's grace after another blow save anyone from it.
+    if (a.unavoidable) c.invuln = 0;
     if (!c.takeHit(dmg, att, a.knockback + (edge?.knock ?? 0))) return;
     // A blade that drinks: a share of the harm comes back to the striker as HP.
     if (attKit?.charm.drain && !a.splash && att.alive) att.hp = Math.min(att.maxHp, att.hp + dmg * attKit.charm.drain);
@@ -2454,7 +2536,8 @@ export class Game implements Surroundings {
     this.brains.get(c)?.provoke(att);
     if (att.faction === "player" && c.def.animal?.kept && !c.def.guards) this.rouseDogs(c, att);
     if (this.talking && (c === this.player || c === this.talking.npc.c)) this.endTalk();
-    if (att === this.player) this.wrongPerson(c);
+    // The party's blows on a town up in arms are the player's too (a death among them is for good).
+    if (att === this.player || (att.faction === "player" && this.uproarFoe(c))) this.wrongPerson(c, dmg);
     if (!c.alive) this.fallen(c, att);
   }
 
@@ -2826,9 +2909,11 @@ export class Game implements Surroundings {
     }
     // New sightings are kept even if nothing else saves what people remember for a while.
     const journal = this.people.journal;
-    if ((this.journalSaveTimer -= dt) <= 0 && journal.version !== this.journalSaved) {
+    // Both only ever go up, so their sum changes whenever either does.
+    const journalVersion = journal.version + journal.explored.version;
+    if ((this.journalSaveTimer -= dt) <= 0 && journalVersion !== this.journalSaved) {
       this.journalSaveTimer = 5;
-      this.journalSaved = journal.version;
+      this.journalSaved = journalVersion;
       this.people.save();
     }
     // A path that has run into something (pathfinding could not see it, or a body is in the
@@ -2855,7 +2940,8 @@ export class Game implements Surroundings {
     this.wildList = this.npcs.filter((n) => !n.who && !n.summoned && n.c.alive && !n.c.hidden).map((n) => ({ c: n.c, brain: n.brain }));
     // The party and allies, gathered once for every monster's quarry (not once a monster).
     const guard = [...this.members, ...this.allies, ...this.live.fighters];
-    for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain ? this.quarry(n.c, guard) : this.player, this.world);
+    for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain || n.brain instanceof DeepBrain ? this.quarry(n.c, guard) : this.player, this.world);
+    this.uproar.update(dt);
     this.living.watchAmbushes();
     this.living.updateWebs(dt);
     // Sleepers lie still: only their fade-in goes on (they may have just been put to bed).
@@ -2933,6 +3019,8 @@ export class Game implements Surroundings {
     this.noArrowsSaid += dt;
     this.updateBolts(dt);
     this.updateBreaths(dt);
+    this.updateTentacles(dt);
+    this.washIn();
     for (const b of this.bursts) b.t += dt;
     this.bursts = this.bursts.filter((b) => b.t < b.life);
     for (const f of this.floaters) f.t += dt;
@@ -3314,7 +3402,7 @@ export class Game implements Surroundings {
       p.moveDir = compassDirToWorld(kx, ky);
     } else if (this.attackTarget) {
       const t = this.attackTarget;
-      if (!t.alive) {
+      if (!t.alive || this.under(t)) {
         this.attackTarget = null;
       } else {
         const dx = t.pos.x - p.pos.x;
@@ -3590,12 +3678,20 @@ export class Game implements Surroundings {
   }
 
   /** The player has struck someone who talks: they, and those who saw, think less of the
-   *  player, and word gets round; killing one sets everyone on the map against them. */
-  private wrongPerson(c: Character): void {
+   *  player, and word gets round; killing one sets everyone on the map against them. A second
+   *  blow, a hard one or a death brings the town down on them (uproar.ts); blows in that fight
+   *  cost less, and only with the one struck. */
+  private uproarFoe(c: Character): boolean {
+    const n = this.npcOf(c);
+    return !!n && this.uproar.armed(n);
+  }
+
+  private wrongPerson(c: Character, dmg: number): void {
     const victim = this.npcOf(c);
     if (!victim?.who) return;
     const people = this.people;
-    people.sway(people.memory(victim.who.id, victim.who.def), HIT_OPINION);
+    const armed = this.uproar.armed(victim);
+    people.sway(people.memory(victim.who.id, victim.who.def), armed ? TOWN_WRATH.armedHit : HIT_OPINION);
     if (!people.world.includes("villager_hurt")) people.world.push("villager_hurt");
     const killed = !c.alive;
     if (killed) {
@@ -3607,8 +3703,9 @@ export class Game implements Surroundings {
       if (n === victim || !n.who || !n.c.alive) continue;
       const near = Math.hypot(n.c.pos.x - c.pos.x, n.c.pos.y - c.pos.y) < WITNESS;
       if (killed) people.sway(people.memory(n.who.id, n.who.def), KILL_OPINION);
-      else if (near) people.sway(people.memory(n.who.id, n.who.def), WITNESS_OPINION);
+      else if (near && !armed) people.sway(people.memory(n.who.id, n.who.def), WITNESS_OPINION);
     }
+    this.uproar.struck(victim, dmg);
     people.save();
   }
 
@@ -3841,6 +3938,7 @@ export class Game implements Surroundings {
     this.drawWaterOverlays(cam);
     this.drawDoorways(cam);
     this.drawScorches(cam);
+    this.drawSpinReach(cam);
     this.living.drawWebs(cam);
     if (this.debug) this.drawDebug(cam);
     this.drawMarker(cam);
@@ -3906,7 +4004,14 @@ export class Game implements Surroundings {
       if (lit) ctx.filter = lit;
       const depth = this.wadeDepth(c);
       const sunk = c.def.lurks ? c.lurk * c.def.lurks.sink : 0;
-      if (depth > 0 || sunk > 0) {
+      if (c.def.deep) {
+        // Its sheet is cut off at the waterline already; sunk, only a ripple shows.
+        if (this.under(c)) this.drawRipple(c, p);
+        else {
+          if (c.alive) this.drawWadeRing(c, p);
+          c.anim.draw(ctx, p.x, p.y, s);
+        }
+      } else if (depth > 0 || sunk > 0) {
         // Wading: the body stands on the bed below the surface, so it is drawn lower and
         // cut off at the waterline, with a ring of foam around it. A swimmer floats instead:
         // it sinks only to its own float depth, so its paddling legs are under water. A
@@ -3965,6 +4070,7 @@ export class Game implements Surroundings {
     this.drawBarks(cam);
     this.drawArrows(cam);
     this.drawTongues(cam);
+    this.drawTentacles(cam);
     this.drawMagic(cam);
     this.drawAim(cam);
     this.drawDeskName(cam);
@@ -4018,7 +4124,9 @@ export class Game implements Surroundings {
       const top = at.y - v.anchor[1] - cam.y;
       if (left > halfW || top > halfH || left + v.w < -halfW || top + v.h < -halfH) continue;
       let target = 1;
-      if (prop.asset.meta.fade_behind && this.player.alive && playerDepth < prop.pos.x + prop.pos.y) {
+      // A cave's walls fade too, when the player is in a passage behind them.
+      const fades = prop.asset.meta.fade_behind || prop.asset.meta.furniture === "wall";
+      if (fades && this.player.alive && playerDepth < propDepth(prop)) {
         const dx = player.x - at.x;
         const hidden = BODY_POINTS.some((up) => opaqueAt(prop.asset, v, dx, player.y - up - at.y));
         if (hidden) target = FADED;
@@ -4124,6 +4232,45 @@ export class Game implements Surroundings {
     ctx.ellipse(Math.round(p.x), Math.round(p.y), rx, rx / 2, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
+  }
+
+  /** Something big swimming under the water: rings spreading where it is, and a wake behind it. */
+  private drawRipple(c: Character, p: Vec2): void {
+    const ctx = this.ctx;
+    const s = this.scale;
+    const foam = this.landscape.ground?.ramps.foam?.[3];
+    const v = Math.hypot(c.glide.x, c.glide.y);
+    const base = ctx.globalAlpha;
+    // A darker shape in the water under it.
+    ctx.fillStyle = "#10201f";
+    ctx.globalAlpha = base * 0.3;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, c.radius * HALF_W * s * 1.3, c.radius * HALF_W * s * 0.65, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = foam ? `rgb(${foam[0]},${foam[1]},${foam[2]})` : "#c8f0e8";
+    ctx.lineWidth = 2 * s;
+    const rings = v > 0.2 ? 3 : 2;
+    for (let i = 0; i < rings; i++) {
+      const k = (this.time * (v > 0.2 ? 0.7 : 0.3) + i / rings) % 1;
+      const rx = c.radius * HALF_W * s * (0.4 + 1.5 * k);
+      ctx.globalAlpha = base * (1 - k) * (v > 0.2 ? 1 : 0.7);
+      ctx.beginPath();
+      ctx.ellipse(Math.round(p.x), Math.round(p.y), rx, rx / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (v > 0.2) {
+      // The wake: two lines trailing off to either side.
+      const a = worldToScreen(c.glide.x / v, c.glide.y / v);
+      ctx.globalAlpha = base * 0.75;
+      for (const side of [-1, 1]) {
+        const back = worldToScreen(-c.glide.x / v - (side * 0.45 * c.glide.y) / v, -c.glide.y / v + (side * 0.45 * c.glide.x) / v);
+        ctx.beginPath();
+        ctx.moveTo(p.x + a.x * s * 0.8, p.y + a.y * s * 0.8);
+        ctx.lineTo(p.x + back.x * s * 2.2, p.y + back.y * s * 2.2);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = base;
   }
 
   /** Which of a chunk's water spots lie under (or right by) a bridge or dock, whose deck is
@@ -4849,6 +4996,69 @@ export class Game implements Surroundings {
     }
   }
 
+  /** Tentacles flung out (Tentacle): thick at the root, tapering, ringed and writhing, pale with
+   *  suckers beneath, and coiled about whoever they hold. */
+  private drawTentacles(cam: Vec2): void {
+    if (!this.tentacles.length) return;
+    const ctx = this.ctx;
+    const s = this.scale;
+    const m = PIXELS_PER_METER * s;
+    const disc = (x: number, y: number, r: number) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    for (const k of this.tentacles) {
+      const root = k.from.radius * 0.75;
+      const run = k.len - root;
+      if (run < 0.3) continue;
+      const taut = k.phase === "hold" ? 0.45 : 1;
+      const n = Math.max(8, Math.ceil(run * 7));
+      const pts: { x: number; y: number; r: number }[] = [];
+      for (let i = 0; i <= n; i++) {
+        const u = i / n;
+        const d = root + run * u;
+        // It writhes most in the middle: from side to side, and up off the water.
+        const swell = Math.sin(Math.PI * u);
+        const side = Math.sin(u * 7 - this.time * 6 + k.seed) * 0.4 * swell * taut;
+        const p = this.toCanvas(k.from.pos.x + k.dir.x * d - k.dir.y * side, k.from.pos.y + k.dir.y * d + k.dir.x * side, cam);
+        const up = 0.25 + (0.7 + 0.25 * Math.sin(u * 5 - this.time * 5 + k.seed)) * swell * taut + (k.phase === "hold" ? 0.35 * u : 0);
+        pts.push({ x: p.x, y: p.y - up * m * SMOKE_UP, r: (0.25 - 0.17 * u) * m });
+      }
+      ctx.fillStyle = "#1c0d12";
+      for (const p of pts) disc(p.x, p.y, p.r + 1.4 * s);
+      ctx.fillStyle = "#d6a58c";
+      for (const p of pts) disc(p.x, p.y + p.r * 0.12, p.r * 0.95);
+      ctx.fillStyle = "#6f3345";
+      for (const p of pts) disc(p.x, p.y - p.r * 0.16, p.r * 0.84);
+      ctx.fillStyle = "#91485d";
+      for (const p of pts) disc(p.x - p.r * 0.12, p.y - p.r * 0.38, p.r * 0.45);
+      // Its rings, and the suckers along its underside.
+      for (let i = 2; i < pts.length - 1; i += 2) {
+        const p = pts[i];
+        ctx.fillStyle = "#4b2031";
+        ctx.fillRect(Math.round(p.x - s / 2), Math.round(p.y - p.r * 0.8), Math.max(1, s), p.r * 1.1);
+        ctx.fillStyle = "#f0cdb2";
+        disc(p.x, p.y + p.r * 0.62, Math.max(0.8 * s, p.r * 0.2));
+      }
+      const c = k.held;
+      if (!c) continue;
+      const at = this.toCanvas(c.pos.x, c.pos.y, cam);
+      const w = (c.radius + 0.1) * m;
+      for (let i = 0; i < 3; i++) {
+        const y = at.y - (0.3 + i * 0.24) * m;
+        const squeeze = 1 + 0.06 * Math.sin(this.time * 7 + i);
+        for (const [color, width] of [["#1c0d12", 7], ["#6f3345", 4.6], ["#91485d", 1.6]] as const) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = (width - i * 0.8) * s;
+          ctx.beginPath();
+          ctx.ellipse(at.x, y, w * squeeze, w * 0.45, -0.12, 0.05, Math.PI - 0.05);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
   private drawArrows(cam: Vec2): void {
     const ctx = this.ctx;
     const s = this.scale;
@@ -5188,11 +5398,12 @@ export class Game implements Surroundings {
         this.bursts.push({ pos: { ...p.pos }, radius: e.radius, height: 0, color: def.tint, t: 0, life: 0.6, ring: true });
         this.shake = Math.max(this.shake, 0.2);
         for (const n of this.npcs) {
-          if (!n.c.alive || n.c.faction !== "monster" || this.dist(n.c, p) > e.radius || !(n.brain instanceof Brain)) continue;
+          if (!n.c.alive || n.c.faction !== "monster" || this.dist(n.c, p) > e.radius || this.under(n.c)) continue;
           if (n.c.maxHp >= FEARLESS_HP) {
             this.floaters.push({ pos: { ...n.c.pos }, text: "Unmoved", color: "#a8a49a", t: 0, big: false });
             continue;
           }
+          if (!(n.brain instanceof Brain)) continue;
           n.brain.frighten(e.seconds * power);
           this.floaters.push({ pos: { ...n.c.pos }, text: "Afraid", color: def.tint, t: 0, big: false });
         }
@@ -5531,6 +5742,7 @@ export class Game implements Surroundings {
    *  breather is interrupted (killed, hurt out of the state, or the state ends). */
   private updateBreaths(dt: number): void {
     const HEAD = 1.6;  // how far ahead of its middle the fire starts, in body radii
+    const FRONT = 2;   // how fast the front of the fire runs out: its whole length this many times a second
     this.breaths = this.breaths.filter((b) => {
       const att = b.from;
       const def = b.attack.breath!;
@@ -5542,12 +5754,14 @@ export class Game implements Surroundings {
       const origin = { x: att.pos.x + b.dir.x * att.radius * HEAD, y: att.pos.y + b.dir.y * att.radius * HEAD };
       const up = att.flying ? 3 : 1.8;
       // Flames: a gout flying out along the cone, spreading as they go.
-      for (let i = 0; i < Math.ceil(90 * dt); i++) {
+      // A longer breath has more of them, up to four times a short one's, and bigger as they go.
+      const long = Math.min(4, Math.max(1, def.length / 7));
+      for (let i = 0; i < Math.ceil(90 * long * dt); i++) {
         const spread = (this.rng() - 0.5) * Math.atan2(def.width / 2, def.length) * 2;
         const a2 = aim + spread;
         const speed = def.length * (1.6 + this.rng() * 0.8);
         this.flames.push({ pos: { ...origin }, vel: { x: Math.cos(a2) * speed, y: Math.sin(a2) * speed }, height: up,
-          t: 0, life: 0.45 + this.rng() * 0.2, size: 0.25 + this.rng() * 0.25 });
+          t: 0, life: 0.45 + this.rng() * 0.2, size: (0.25 + this.rng() * 0.25) * Math.sqrt(long) });
       }
       b.tick -= dt;
       if (b.tick > 0) return true;
@@ -5558,7 +5772,7 @@ export class Game implements Surroundings {
         const dx = c.pos.x - origin.x;
         const dy = c.pos.y - origin.y;
         const along = dx * b.dir.x + dy * b.dir.y;
-        if (along < -c.radius || along > def.length + c.radius) continue;
+        if (along < -c.radius || along > Math.min(1, b.t * FRONT) * def.length + c.radius) continue;
         const side = Math.abs(-dx * b.dir.y + dy * b.dir.x);
         const half = 0.4 + (def.width / 2 - 0.4) * Math.max(0, along) / def.length;
         if (side > half + c.radius) continue;
@@ -5567,11 +5781,11 @@ export class Game implements Surroundings {
         if (c === this.player) this.people.journal.saw(att.def.sheet, "breath");
       }
       // Scorch the ground along it.
-      for (let k = 0; k < 3; k++) {
-        const d = def.length * (0.25 + 0.7 * this.rng());
+      for (let k = 0; k < 3 * long; k++) {
+        const d = def.length * (0.25 + 0.7 * this.rng()) * Math.min(1, b.t * FRONT);
         const off = (this.rng() - 0.5) * def.width * (d / def.length);
         const at = { x: origin.x + b.dir.x * d - b.dir.y * off, y: origin.y + b.dir.y * d + b.dir.x * off };
-        if (this.world.onGround(at.x, at.y) && this.world.depthAt(at.x, at.y) < 0.05) {
+        if (this.world.onGround(at.x, at.y) && this.world.depthAt(at.x, at.y) < 0.05 && this.world.lineClear(origin, at, 0.05)) {
           this.scorches.push({ pos: at, radius: 0.5 + this.rng() * 0.5, t: 0, life: 40 });
         }
       }
@@ -5580,11 +5794,139 @@ export class Game implements Surroundings {
     });
     this.flames = this.flames.filter((f) => {
       f.t += dt;
-      f.pos = { x: f.pos.x + f.vel.x * dt, y: f.pos.y + f.vel.y * dt };
+      // On along its way, in steps small enough that a pillar or a wall stops it.
+      const steps = Math.max(1, Math.ceil((Math.hypot(f.vel.x, f.vel.y) * dt) / 0.4));
+      for (let i = 0; i < steps; i++) {
+        f.pos = { x: f.pos.x + (f.vel.x * dt) / steps, y: f.pos.y + (f.vel.y * dt) / steps };
+        if (!this.world.isWalkable(f.pos.x, f.pos.y, true, true)) return false;
+      }
       f.height = Math.max(0.2, f.height - dt * 2.5);
       return f.t < f.life;
     });
     this.scorches = this.scorches.filter((sc) => (sc.t += dt) < sc.life);
+  }
+
+  /** Tentacles flung out (AttackDef.tentacles): each runs out along its line to the first foe in
+   *  its way, drags them into the shallows and holds them till something looses it. */
+  private updateTentacles(dt: number): void {
+    const STEP = 0.2;
+    this.tentacles = this.tentacles.filter((k) => {
+      const { from, attack } = k;
+      const def = attack.tentacles!;
+      if (k.phase !== "back" && (!from.alive || this.under(from) || !this.npcOf(from))) this.loose(k);
+      if (k.phase === "out") {
+        for (let left = def.speed * dt; left > 0 && k.phase === "out"; left -= STEP) {
+          k.len += Math.min(STEP, left);
+          const tip = { x: from.pos.x + k.dir.x * k.len, y: from.pos.y + k.dir.y * k.len };
+          const c = this.characters.find((o) => this.canHit(from, o, true) && Math.hypot(o.pos.x - tip.x, o.pos.y - tip.y) <= o.radius + 0.25
+            && !this.tentacles.some((o2) => o2.held === o));
+          if (c) this.seize(k, c);
+          else if (k.len >= attack.range + from.radius || !this.world.onGround(tip.x, tip.y) || this.world.blocksArrow(tip.x, tip.y)) k.phase = "back";
+        }
+      } else if (k.phase === "hold") {
+        const c = k.held!;
+        k.t += dt;
+        if (k.goal) {
+          const to = { x: k.goal.x - c.pos.x, y: k.goal.y - c.pos.y };
+          const d = Math.hypot(to.x, to.y);
+          const step = Math.min(d, DRAG_SPEED * dt);
+          const was = c.pos;
+          if (d > 0.05) this.moveBody(c, (to.x / d) * step, (to.y / d) * step);
+          if (d <= 0.05 || Math.hypot(c.pos.x - was.x, c.pos.y - was.y) < step * 0.2) k.goal = null;
+        }
+        const d = this.dist(from, c);
+        if (d > 0.01) k.dir = { x: (c.pos.x - from.pos.x) / d, y: (c.pos.y - from.pos.y) / d };
+        k.len = d;
+        if (!c.alive || c.hidden) this.loose(k);
+        else if (k.t >= def.seconds) this.loose(k, "Let go");
+        else if (c.rooted <= 0) this.loose(k, "Slipped free");
+        else if (k.hp - from.hp + k.battered >= def.breaks) this.loose(k, "Broken free");
+        else if (d > attack.range + from.radius + 3) this.loose(k);
+      } else {
+        k.len -= def.speed * 0.8 * dt;
+        return k.len > from.radius && from.alive;
+      }
+      return true;
+    });
+    for (const n of this.npcs) {
+      if (n.brain instanceof DeepBrain) n.brain.held = this.tentacles.filter((k) => k.from === n.c && k.held).map((k) => k.held!);
+    }
+  }
+
+  /** A tentacle strikes `c`, and takes hold unless the blow missed or they slip it. */
+  private seize(k: Tentacle, c: Character): void {
+    const a = k.attack;
+    k.phase = "back";
+    const before = c.hp;
+    this.hit(k.from, c, { damage: a.damage, knockback: 0, kind: a.kind });
+    if (!c.alive || c.hp >= before || this.shrugs(c, "grab")) return;
+    if (c === this.player) {
+      if (c.mount) this.dismount();
+      this.playerPath = null;
+      this.people.journal.saw(k.from.def.sheet, "grip");
+      this.shake = Math.max(this.shake, 0.25);
+    }
+    k.phase = "hold";
+    k.held = c;
+    k.t = 0;
+    k.hp = k.from.hp;
+    k.battered = 0;
+    c.afflict("root", a.tentacles!.seconds + 0.5, 0, k.from);
+    // To the first water on the way deep enough to hold them in, if they are not in it already.
+    k.goal = null;
+    const d = this.dist(c, k.from);
+    for (let m = 0; m < d - k.from.radius; m += 0.1) {
+      const q = { x: c.pos.x - k.dir.x * m, y: c.pos.y - k.dir.y * m };
+      if (this.waterDepth(q) < DRAG_DEPTH) continue;
+      if (m > 0) k.goal = q;
+      break;
+    }
+    this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text: "Seized", color: "#e08a9a", t: 0, big: false });
+  }
+
+  /** A tentacle lets go of whoever it holds, and is drawn in. */
+  private loose(k: Tentacle, text?: string): void {
+    const c = k.held;
+    k.phase = "back";
+    k.held = null;
+    k.goal = null;
+    if (!c) return;
+    c.cure("root");
+    if (text && c.alive) this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text, color: "#c9e0b0", t: 0, big: false });
+  }
+
+  /** `att`'s blow lands on the tentacles in front of them that hold somebody (or on the one that holds
+   *  them): a blade cuts one loose, anything else wears at its grip. */
+  private strikeTentacles(att: Character, kit: Hero | null): void {
+    const reach = att.attack.range + att.radius;
+    const kind = kit ? WEAPONS[kit.weapon].kind : att.attack.kind;
+    const [lo, hi] = kit ? kit.damage : att.attack.damage;
+    for (const k of this.tentacles) {
+      if (k.phase !== "hold") continue;
+      let near = k.held === att;
+      for (let r = 0; !near && r <= reach; r += 0.2) {
+        // How far this point of the swing is from the tentacle's line.
+        const x = att.pos.x + att.aimDir.x * r - k.from.pos.x;
+        const y = att.pos.y + att.aimDir.y * r - k.from.pos.y;
+        const along = Math.max(0, Math.min(k.len, x * k.dir.x + y * k.dir.y));
+        near = Math.hypot(x - k.dir.x * along, y - k.dir.y * along) < TENTACLE_THICK;
+      }
+      if (!near) continue;
+      if (kind === "cut") this.loose(k, "Cut free");
+      else k.battered += (lo + hi) / 2;
+    }
+  }
+
+  /** One of the deep, dead, washes in to where the player can wade to it for what it carries. */
+  private washIn(): void {
+    for (const n of this.npcs) {
+      const c = n.c;
+      if (c.alive || !c.def.deep) continue;
+      const to = { x: this.player.pos.x - c.pos.x, y: this.player.pos.y - c.pos.y };
+      const d = Math.hypot(to.x, to.y);
+      const go = this.loot.has(c) && d > c.radius + 0.6 ? WASH_SPEED / d : 0;
+      c.glide = { x: to.x * go, y: to.y * go };
+    }
   }
 
   /** Scorch marks on the ground, under everything standing on it. */
@@ -5602,6 +5944,32 @@ export class Game implements Surroundings {
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, rx, rx / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /** The reach of a blow nothing turns (AttackDef.unavoidable), a ring on the ground that fills
+   *  from the middle as the blow winds up: whoever stands in it as it fills is struck. */
+  private drawSpinReach(cam: Vec2): void {
+    const ctx = this.ctx;
+    const s = this.scale;
+    for (const c of this.characters) {
+      const a = c.attack;
+      if (!a.unavoidable || !c.alive || c.hidden || !c.isAttacking || c.anim.frame >= a.hitFrame) continue;
+      const wound = Math.min(1, c.anim.time / Math.max(0.01, c.anim.timeTo(a.hitFrame, a.state)));
+      const p = this.toCanvas(c.pos.x, c.pos.y, cam);
+      // A circle on the ground reaches this far to either side on the canvas (iso.ts).
+      const rx = (a.range + c.radius) * Math.SQRT2 * HALF_W * s;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx, rx / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(220,60,30,0.14)";
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255,120,60,${0.55 + 0.4 * wound})`;
+      ctx.lineWidth = Math.max(2, 2.5 * s);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx * wound, (rx * wound) / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(230,70,30,0.22)";
       ctx.fill();
     }
   }
@@ -6033,6 +6401,7 @@ export class Game implements Surroundings {
     for (const [id, h] of Object.entries(this.people.horses)) {
       if (!near.includes(h.map) && this.ridden?.horse !== id) delete this.people.horses[id];
     }
+    this.uproar.calmAll();
     this.living.resetDays();
     this.hero.sleep();
     this.player.ailments = {};
@@ -6197,6 +6566,8 @@ export class Game implements Surroundings {
     this.messages.leave();
     this.book.show(tab, sub);
     if (tab === "messages") this.messages.enter();
+    // The map opens on the player (a place asked for, showOnMap, is looked at after).
+    if (tab === "map" && turned) this.islandMap.lookAtPlayer();
     const at = this.book.sub(tab);
     if (tab === "party" || at === "bag") this.panel.show(tab === "party" ? "party" : "bag");
     else if (tab === "almanac" || tab === "quests") this.almanac.section(tab);
@@ -6277,6 +6648,10 @@ export class Game implements Surroundings {
   private watch(): void {
     if (!this.world.here || !this.player) return;
     const j = this.people.journal;
+    // The ground about the player, for the island map (explored.ts); a save from before it was
+    // kept starts with every stretch of country the journal has a place in.
+    if (j.explored.needsSeed) this.seedExplored();
+    if (this.world.index.maps[this.region.data.id] && !this.region.data.interior) j.explored.see(this.player.pos.x, this.player.pos.y);
     const cam = this.camScreen();
     const { width: w, height: h } = this.canvas;
     for (const n of this.npcs) {
@@ -6287,8 +6662,9 @@ export class Game implements Surroundings {
       if (n.who) {
         j.seePerson(n.who.id, n.who.def, n.key, n.variant, this.placeOf(c.pos));
         this.pictures.set(`p:${n.who.id}`, [c.anim.sheet, ...c.anim.layers]);
-      } else {
+      } else if (!this.under(c)) {
         j.seeCreature(n.key, n.variant, this.placeOf(c.pos));
+        if (c.def.deep) j.saw(n.key, "deep");
         this.pictures.set(`c:${n.key}/${n.variant}`, [c.anim.sheet]);
         // A wisp seen leading the player on (ai.ts, lure).
         if (n.brain instanceof Brain && n.brain.mode === "lure") j.saw(n.key, "lure");
@@ -6372,10 +6748,30 @@ export class Game implements Surroundings {
     return [this.sheetIn(kind, variant)];
   }
 
+  /** A save from before the island map was explored (explored.ts): every outdoor map the journal
+   *  has a place in (a room's, the map its door is on), and the player's own, counted explored. */
+  private seedExplored(): void {
+    const j = this.people.journal;
+    j.explored.needsSeed = false;
+    const index = this.world.index;
+    const places = index.places ?? {};
+    const seen = new Set<string>([this.region.data.id]);
+    for (const p of Object.values(j.people)) seen.add(p.place.map);
+    for (const c of Object.values(j.creatures)) for (const m of Object.keys(c?.places ?? {})) seen.add(m);
+    for (const p of Object.values(j.plants)) for (const m of Object.keys(p.places)) seen.add(m);
+    for (const w of Object.keys(j.waters)) seen.add(w.split("/")[0]);
+    for (const id of seen) {
+      const m = index.maps[id] ?? index.maps[(places[id] && outdoorMap(places, id)) ?? ""];
+      if (m) j.explored.seeSquare(m.origin[0], m.origin[1], m.size);
+    }
+  }
+
   /** Development only (F9 on the dev server, or `game.revealAlmanac()` in the console): every
-   *  person, creature, plant, item, recipe and lore into the journal (reveal.ts). */
+   *  person, creature, plant, item, recipe and lore into the journal (reveal.ts), and the whole
+   *  island map explored. */
   async revealAlmanac(): Promise<void> {
     const index = this.world.index;
+    for (const m of Object.values(index.maps)) this.people.journal.explored.seeSquare(m.origin[0], m.origin[1], m.size);
     const ids = [...new Set([...Object.keys(index.maps), ...Object.keys(index.places ?? {})])];
     const maps = (await Promise.all(ids.map((id) => this.fetchMap(id).then((t) => JSON.parse(t) as CompiledMap).catch(() => null))))
       .filter((m): m is CompiledMap => !!m)

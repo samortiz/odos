@@ -13,7 +13,7 @@ import { buys } from "../trade";
 /** What a dyer and weaver wants from the hedgerows (forage.ts). */
 const DYES = [
   "yellow_dock_root", "cornflower_petals", "gorse_flowers", "alder_bark", "flag_iris_root", "oak_gall", "spindle_berries",
-  "elderberries", "bilberries", "heather_tips", "kingcup_petals", "nettle_fibre", "birch_bark",
+  "elderberries", "bilberries", "heather_tips", "kingcup_petals", "nettle_fibre", "birch_bark", "crottle",
 ];
 
 export const hedda: PersonDef = {

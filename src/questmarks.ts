@@ -50,22 +50,36 @@ type Pt = [number, number];
 export function worldSpot(map: string, spot: string, places: Record<string, MapPlaces>, origins: Record<string, Pt>): Pt | null {
   const at = places[map]?.spots[spot];
   if (!at) return null;
-  return worldPoint(map, at, places, origins, 0);
+  return worldPoint(map, at, places, origins);
 }
 
-export function worldPoint(map: string, at: Pt, places: Record<string, MapPlaces>, origins: Record<string, Pt>, depth: number): Pt | null {
+/**
+ * A point on any map in world metres: indoors, the door out in the country that leads in to it,
+ * through as many rooms or levels as lie between (the fewest, where there are several ways).
+ */
+export function worldPoint(map: string, at: Pt, places: Record<string, MapPlaces>, origins: Record<string, Pt>): Pt | null {
   const origin = origins[map];
   if (origin && !places[map]?.interior) return [at[0] + origin[0], at[1] + origin[1]];
-  if (depth > 3) return null;
-  // Indoors: the door leading in, in whichever map has one.
+  let ways = waysIn.get(places);
+  if (!ways) waysIn.set(places, (ways = doorsOutside(places, origins)));
+  return ways.get(map) ?? null;
+}
+
+/** Each interior's door in the country (doorsOutside), by the places they were worked out from. */
+const waysIn = new WeakMap<Record<string, MapPlaces>, Map<string, Pt>>();
+
+/** Where the way in to each interior is, outside: found going in from the country, the nearest
+ *  levels first, so two levels that lead to each other are no trouble. */
+function doorsOutside(places: Record<string, MapPlaces>, origins: Record<string, Pt>): Map<string, Pt> {
+  const found = new Map<string, Pt>();
   for (const [id, p] of Object.entries(places)) {
-    const door = p.links.find((l) => l.to === map);
-    if (door) {
-      const out = worldPoint(id, door.at, places, origins, depth + 1);
-      if (out) return out;
-    }
+    const origin = origins[id];
+    if (!origin || p.interior) continue;
+    for (const l of p.links) if (places[l.to]?.interior && !found.has(l.to)) found.set(l.to, [l.at[0] + origin[0], l.at[1] + origin[1]]);
   }
-  return null;
+  // The map grows as it is walked: a level's own ways on come after those found before it.
+  for (const [id, at] of found) for (const l of places[id].links) if (places[l.to]?.interior && !found.has(l.to)) found.set(l.to, at);
+  return found;
 }
 
 let answering: Map<string, Set<string>> | null = null;
@@ -189,7 +203,7 @@ export function marksFor(
         if (!kinds.has(k)) continue;
         // Indoors (a cave, a hall): marked at the way in.
         for (const pt of pts) {
-          const at = worldPoint(map, pt, places, origins, 0);
+          const at = worldPoint(map, pt, places, origins);
           if (!at || lairs.some((l) => Math.hypot(l[0] - at[0], l[1] - at[1]) < 20)) continue;
           lairs.push(at);
           if (p.interior) rooms.set(at, map);

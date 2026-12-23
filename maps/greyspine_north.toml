@@ -34,24 +34,34 @@ ground = "dirt"
 scatter = "rocky_foot"
 
 [[area]]                        # the Crowns
-outline = [[0, 80.1], [0, 80.2], [22.1, 56], [52.9, 16.1], [54.9, 9.6], [54, 3], [50.2, -3], [-3, -3], [-3, 83.3]]
+outline = [[-3, -2.5], [1, -2.5], [8, -2], [14, 1], [19, 5], [21, 10.5], [16.5, 17], [11, 21.5], [5, 29], [-1, 32.5], [-3, 35.5], [-3, 83.3], [0, 80.1], [22.1, 56], [52.9, 16.1], [54.9, 9.6], [54, 3], [50.2, -3], [-3, -3]]
 ground = "scree"
 scatter = "mountains"
 impassable = true
+
+[[area]]                        # the basin in the Crowns: open fells inside the range, reached by the gorge
+outline = [[-3, -2.5], [1, -2.5], [8, -2], [14, 1], [19, 5], [21, 10.5], [16.5, 17], [11, 21.5], [5, 29], [-1, 32.5], [-3, 35.5]]
+ground = "scree"
+scatter = "crowns_fells"
+
+[[area]]                        # a run of open scree across the basin in the Crowns, where the maps meet
+outline = [[6.7, -3], [5.5, 4], [8, 12], [4.5, 20], [6, 28], [0, 33], [-3, 33.8], [-3, -3]]
+ground = "scree"
+scatter = "rocky_foot"
 
 [[area]]                        # stony ground at the foot of the Greyspine
 outline = [[94.5, 82.9], [104.8, 74.7], [110.2, 72.8], [116, 73], [122.5, 76], [129.6, 81.4], [144.1, 96.3], [160, 117], [160, 117.7], [163, 122.7], [163, 100.8], [159.8, 96.4], [154.8, 90.6], [153.8, 91.7], [152.9, 93], [152.3, 94.4], [152.1, 95.7], [152, 95.7], [152, 87.4], [145.9, 80.4], [128.7, 65.7], [116.5, 61], [108.4, 60.9], [99.8, 63.8], [91.6, 69.4], [63.7, 95.9], [24.1, 140.3], [20, 149.7], [19, 159.1], [19.1, 160], [19, 160], [19, 160.2], [19.5, 163], [31.9, 163], [31.8, 160], [31, 160], [31.6, 152.9], [33.7, 147.4], [72.3, 104.3]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyspine_foot"
 
 [[area]]                        # the Greyspine
-outline = [[127.5, 144], [127.5, 144.1], [126.1, 144.3], [123.4, 145.1], [126.6, 155.7], [128.9, 160], [129.2, 160], [131.2, 163], [163, 163], [163, 124], [138.2, 123.4], [113.5, 128.6], [122.8, 143.1], [123.1, 144]]
+outline = [[127.5, 144], [127.5, 144.1], [126.1, 144.3], [123.4, 145.1], [126.6, 155.7], [128.9, 160], [129.2, 160], [131.2, 163], [163, 163], [163, 124], [154.5, 123.8], [154, 131], [150, 134], [143, 133.5], [140.5, 130], [140, 123.5], [138.2, 123.4], [113.5, 128.6], [122.8, 143.1], [123.1, 144]]
 ground = "scree"
 scatter = "mountains"
 impassable = true
 
 [[area]]                        # the Greyspine
-outline = [[156.7, 112.1], [129.6, 81.4], [122.5, 76], [116, 73], [110.2, 72.8], [104.8, 74.7], [76.3, 100.2], [90.5, 107.6], [105, 119], [134.2, 112.3]]
+outline = [[156.7, 112.1], [129.6, 81.4], [122.5, 76], [116, 73], [110.2, 72.8], [104.8, 74.7], [76.3, 100.2], [90.5, 107.6], [105, 119], [111, 117.6], [111.5, 109], [115, 104.5], [122, 104], [127.5, 106.5], [129, 113.5], [134.2, 112.3]]
 ground = "scree"
 scatter = "mountains"
 impassable = true
@@ -67,6 +77,16 @@ outline = [[111.8, 160], [108.2, 148.7], [97.4, 133.4], [80.1, 140.2], [66.5, 14
 ground = "scree"
 scatter = "mountains"
 impassable = true
+
+[[area]]                        # the mine's valley, a pocket in the Greyspine off the Alder's north bank
+outline = [[110, 119.2], [111, 117.6], [111.5, 109], [115, 104.5], [122, 104], [127.5, 106.5], [129, 113.5], [129.5, 116]]
+ground = "scree"
+scatter = "greyspine_foot"
+
+[[area]]                        # the wolves' valley, a pocket in the Greyspine off the Alder's south bank
+outline = [[139.5, 122], [140.5, 130], [143, 133.5], [150, 134], [154, 131], [154.5, 122.5]]
+ground = "scree"
+scatter = "greyspine_foot"
 
 [[hill]]
 center = [-15, -17]
@@ -171,6 +191,108 @@ scatter = "pine_wood"
 outline = [[58, 78.5], [61.7, 71.7], [59.6, 66.6], [56.4, 62.9], [53.3, 60.2], [50.4, 60.5], [45.8, 57.2], [42, 58.7], [41.9, 64.2], [45.1, 69.3], [47.9, 72.7], [50.9, 74.5], [54.7, 80.3]]
 ground = "forest_floor"
 scatter = "pine_wood"
+
+[[place]]                       # the bear's den, under the rocks
+id = "bear_den"
+asset = "prp_164"
+at = [29.5, 47.6]
+yaw = 315
+
+[[place]]                       # the adders' hole, under the rocks
+id = "adder_den"
+asset = "prp_164"
+at = [128.1, 75.2]
+yaw = 315
+
+# ---- The old mine and the wolves' cave (maps/MAPMAKING.md, Caves and dungeons) -----------------
+# Two pockets in the range, one on each bank of the Alder between its bridge and Cold Tarn, reached
+# along the bank. Neither opens on the far side of the range, so they are no way round the Pass's mouths.
+
+[[place]]                       # the head of the abandoned mine: down the shaft to its first level
+id = "mine_head"
+asset = "prp_241"
+at = [117.5, 108.5]
+yaw = 270
+door = { to = "int_old_mine_1" }
+
+[[place]]                       # its waste, tipped down the side of the valley
+asset = "prp_261"
+at = [122.6, 107]
+yaw = 0
+
+[[place]]
+asset = "prp_261"
+at = [125.2, 109]
+yaw = 120
+
+[[place]]
+asset = "prp_261"
+at = [123.4, 110]
+yaw = 240
+
+[[place]]                       # pit timber, stacked and never used
+asset = "prp_223"
+at = [113.6, 111.2]
+yaw = 270
+
+[[place]]
+asset = "prp_024"
+at = [114.4, 108]
+yaw = 0
+
+[[place]]                       # the waymark where the miners turned up from the river
+id = "mine_cairn"
+asset = "prp_263"
+at = [111.8, 119.6]
+yaw = 0
+sign = "A cairn, waist high. On the flat top stone somebody has scratched a pick, and an arrow pointing up the valley. Under it, later and deeper: DON'T."
+
+[[place]]                       # a prospector's camp: he read the cairn, and went no further, and no further than here
+id = "prospector_chest"
+asset = "prp_262"
+at = [126.4, 113.4]
+yaw = 0
+loot = "early_mid"
+
+[[place]]
+asset = "prp_209"
+at = [124.4, 114]
+yaw = 0
+
+[[place]]
+asset = "prp_186"
+at = [123, 115.4]
+yaw = 0
+
+[[place]]
+asset = "prp_224"
+at = [126.6, 115]
+yaw = 0
+
+[[place]]                       # the way into the wolves' cave
+id = "wolf_cleft"
+asset = "str_042"
+at = [141, 126]
+facing = "se"
+door = { to = "int_greyspine_cave" }
+
+[[spot]]
+name = "mine_valley"
+at = [117.5, 114]
+label = "the head of the old mine above the Alder"
+
+[[spot]]
+name = "wolf_valley"
+at = [150, 127]
+label = "the wolves' valley above the Alder"
+
+[[view]]
+name = "mine_head"
+at = [119, 111]
+
+[[view]]
+name = "wolf_valley"
+at = [148, 128]
 
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
@@ -375,3 +497,65 @@ count = 3
 at = [39.5, 125.5]
 spread = 3
 pack = "greyspine_north_fill12"
+
+[[spawn]]                       # a bear at the foot of the Crowns, by its den
+kind = "brown_bear"
+at = [32.5, 48]
+spread = 1
+den = "bear_den"
+
+[[spawn]]                       # a cougar, down off the Crowns
+kind = "cougar"
+at = [9, 75.5]
+spread = 1
+
+[[spawn]]                       # hobgoblins camped under the Crowns, over against the toll gate
+kind = "hobgoblin"
+count = 3
+at = [43.5, 33]
+spread = 2
+pack = "greyspine_north_fell_hobs"
+
+[[spawn]]                       # a wolf pack on the Greyspine's foot, above Rushmere Fen
+kind = "wolf"
+count = 4
+at = [148.5, 98]
+spread = 3
+pack = "greyspine_north_fell_wolves"
+
+[[spawn]]                       # basking on the stony ground by their hole
+kind = "adder"
+count = 2
+at = [131, 76]
+spread = 3
+den = "adder_den"
+
+[[spawn]]                       # goblins from the mine's second level, up for the air
+kind = "goblin"
+count = 2
+at = [120, 113]
+spread = 2
+pack = "mine_head_goblins"
+
+[[spawn]]
+kind = "goblin_archer"
+at = [120, 113]
+spread = 2
+pack = "mine_head_goblins"
+
+[[spawn]]                       # two of the pack, lying up before the wolves' cave
+kind = "wolf"
+count = 2
+at = [150.5, 128.5]
+spread = 2
+pack = "wolf_valley"
+
+[[spawn]]                       # an ettin, at the far end of the basin in the Crowns
+kind = "ettin"
+at = [16, 11]
+spread = 1
+
+[[spawn]]                       # a cougar among the crags of the basin
+kind = "cougar"
+at = [8, 24]
+spread = 1

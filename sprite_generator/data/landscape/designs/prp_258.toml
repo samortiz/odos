@@ -1,0 +1,28 @@
+# Coal seam: an outcrop with a black band through it, dug back when foraged. Blocks movement.
+generator = "rock"
+collision_radius = 0.65
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stone = "mountain_rock"
+moss = "moss"
+seam = "coal"
+
+[params]
+size = [1.2, 1.6]
+squash = [0.7, 0.9]
+roughness = [0.18, 0.26]
+facets = 3
+relax = 0
+smooth_share = 0.15
+sink = 0.18
+moss = [0.1, 0.35]
+seam_at = 0.48
+seam_width = 0.38
+seam_dip = 0.3
+pieces = [2, 3]
+
+[states.grown]
+
+[states.picked]
+seam_width = 0.1

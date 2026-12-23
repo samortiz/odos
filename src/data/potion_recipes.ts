@@ -73,6 +73,14 @@ export const PAIRS: Row[] = [
   ["cooling", "home:water", "hue:white"], ["cooling", "willow_bark", "sort:herb"],
   ["soothing", "sort:leaves", "home:water"], ["soothing", "hue:green", "home:water"],
   ["cleansing", "time:dawn", "sort:herb"], ["cleansing", "time:dawn", "sort:fungus"],
+  // The mountains: moss mends, lichens cure, flowers off the rock steady the feet; what grows on
+  // stone stands against harm; salt wards, and coal and brimstone burn.
+  ["mending", "home:rock", "hue:green"], ["cooling", "home:rock", "sort:herb"], ["purging", "crottle", "sort:root"],
+  ["sure_foot", "home:rock", "sort:blossoms"], ["sure_foot", "home:rock", "sort:petals"],
+  ["stone_ward", "home:rock", "home:rock"], ["giant_ward", "home:rock", "sort:root"], ["giant_ward", "home:rock", "sort:bark"],
+  ["spellward", "sort:mineral", "hue:white"], ["serpent_ward", "rock_salt", "hue:dark"], ["goblin_ward", "rock_salt", "sort:root"],
+  ["embers", "coal", "hue:red"], ["embers", "sort:mineral", "sort:sap"], ["kindler", "sort:mineral", "hue:orange"], ["wildfire", "brimstone", "sort:petals"],
+  ["hoarfrost", "snow_gentian", "hue:white"],
 ];
 
 /** Parts of beasts and creatures, by name: each against its own kind, or lending what it is. */
@@ -153,6 +161,14 @@ export const MORE: Row[] = [
   ["old_kings", "sort:herb", "sort:bark", "sort:fruit", "sort:nut"],
   ["archmage", "wisp_light", "sort:blossoms", "sort:blossoms", "hue:purple"],
   ["dragon_slayer", "dragons_heart", "home:water", "sort:root", "hue:brown"],
+  // The mountains. (At the end: a written recipe's id counts the ones of its base before it.)
+  ["mending", "home:rock", "hue:green", "sort:herb"], ["cooling", "iceland_moss", "home:rock", "sort:herb"],
+  ["sure_foot", "home:rock", "sort:blossoms", "sort:petals"], ["sure_foot", "home:rock", "sort:blossoms", "sort:sap", "long"],
+  ["stone_ward", "rock_salt", "home:rock", "sort:nut"], ["giant_ward", "home:rock", "hue:brown", "sort:bark"],
+  ["wildfire", "brimstone", "hue:red", "sort:petals"],
+  ["rimewright", "snow_gentian", "home:rock", "hue:white", "sort:petals"], ["pyromancer", "brimstone", "coal", "hue:red", "sort:petals"],
+  // Kraken ink, a part like those above. (Here at the end for the same reason.)
+  ["mire_ward", "kraken_ink", "hue:brown"], ["deep_well", "kraken_ink", "hue:green"], ["loosing", "kraken_ink", "home:water"], ["spellward", "kraken_ink", "home:wayside"],
 ];
 
 /** What folk say of brewing (Hint). Told with the `lore` effect by id; the almanac keeps them. */
@@ -186,4 +202,8 @@ export const HINTS: Record<string, Hint> = {
   herbs_blossoms_heal: { text: "A healer's hand wants herbs and blossoms together.", about: ["healers_hand"] },
   sap_loosens: { text: "Sap with leaves, or sap by water, loosens whatever holds you.", about: ["loosing"] },
   water_cools: { text: "What grows by water cools: white things for a fever, leaves for a burn.", about: ["cooling", "soothing"] },
+  stone_stands: { text: "What grows on stone stands against harm: two such together turn stone itself, and one with a root or a bark turns a giant's fist.", about: ["stone_ward", "giant_ward"] },
+  rock_flowers: { text: "A flower off the mountain rock gives you the goat's feet.", about: ["sure_foot"] },
+  salt_wards: { text: "Salt wards: with something white against spells, with something dark against serpents, with a root against goblins.", about: ["spellward", "serpent_ward", "goblin_ward"] },
+  stones_burn: { text: "There are stones that burn, coal and brimstone, and they burn in the pot as well: with a sap, or with something red.", about: ["embers", "wildfire", "pyromancer"] },
 };

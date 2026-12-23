@@ -9,6 +9,7 @@ import { buys } from "../trade";
 export const sigeric: PersonDef = {
   name: "Sigeric",
   title: "weaponsmith",
+  fights: { rank: "fighter" },
   ties: [{ who: "ralf", is: "journeyman" }, { who: "godwin", is: "rival (the armourer next door)" }, { who: "dunstan", is: "friend (carried his sword in the wars)" }],
   looks: { kind: "blacksmith", variant: "grey_white" },
   day: [
@@ -34,7 +35,7 @@ export const sigeric: PersonDef = {
     ],
     buysKinds: ["arms"],
     share: PAYS.dealer,
-    buys: buys(["charcoal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal"], PAYS.dealer),
   },
   gifts: {
     love: ["yew_stave", "rune_stone"],

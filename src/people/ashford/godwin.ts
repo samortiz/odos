@@ -35,7 +35,7 @@ export const godwin: PersonDef = {
     ],
     buysKinds: ["armour"],
     share: PAYS.dealer,
-    buys: buys(["charcoal"], PAYS.dealer),
+    buys: buys(["charcoal", "coal"], PAYS.dealer),
   },
   gifts: {
     love: ["chitin_plate", "troll_hide"],

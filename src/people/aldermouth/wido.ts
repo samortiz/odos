@@ -6,6 +6,7 @@ import type { PersonDef } from "../../talk";
 export const wido: PersonDef = {
   name: "Wido",
   title: "the mage's apprentice",
+  fights: { arm: "magic" },
   ties: [{ who: "aelfgifu", is: "mistress" }],
   looks: { kind: "lad", variant: "madder_black" },
   day: [
@@ -16,5 +17,31 @@ export const wido: PersonDef = {
   ],
   asleep: ["...ignis... no, not ignis..."],
   gifts: { love: ["wisp_light"], like: ["@trinkets"], dislike: ["@herbs"], hint: "something magical; wisp-light." },
-  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Wido. Apprentice. Don't touch the blue jar. Or the red one. Actually, don't touch anything." }, "Hm? Oh, it's you."], options: [{ text: "Farewell." }] } } },
+  talk: {
+    start: [{ goto: "hub" }],
+    nodes: {
+      hub: {
+        say: [{ if: { met: false }, text: "Wido. Apprentice. Don't touch the blue jar. Or the red one. Actually, don't touch anything." }, "Hm? Oh, it's you."],
+        options: [
+          { text: "You look tired.", if: { noQuest: "ghostlight" }, goto: "light" },
+          { text: "I've brought ghostlight caps.", if: { quest: ["ghostlight", "bring"], has: ["ghostlight_cap", 3] }, goto: "light_done" },
+          { text: "Farewell." },
+        ],
+      },
+      light: {
+        say: "No candles after dark. Not since the curtains. But the reading's all at night, when she's asleep! Ghostlight caps glow, you know: the pale toadstools in the pine woods, the Saltwood, Greystone Pines, out that way. Only by night, and only if you really know your mushrooms. Three would do me a month. Don't tell her.",
+        options: [
+          { text: "I'll find you three.", if: { skill: ["foraging", 12] }, do: { quest: ["ghostlight", "bring"] }, goto: "hub" },
+          { text: "I'll find you three.", if: { skillUnder: ["foraging", 12] }, goto: "light_later" },
+          { text: "Not now.", goto: "hub" },
+        ],
+      },
+      light_later: { say: "Ghostlight isn't any glowing thing on a log, you know. You'll pick rotten wood and fox-fire. When you're a real forager, then.", options: [{ text: "Something else.", goto: "hub" }] },
+      light_done: {
+        say: "They glow! Look! I can read by that. Here, I copied this out of her books for you. It wants a ghostlight cap, which is how I knew you'd like it. If she asks, you found it.",
+        do: { take: ["ghostlight_cap", 3], quest: ["ghostlight", "done"], give: "recipe_potion_clear_mind_strong", opinion: 25, xp: 40 },
+        options: [{ text: "I found it.", goto: "hub" }],
+      },
+    },
+  },
 };

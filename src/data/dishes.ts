@@ -277,6 +277,19 @@ export const DISHES: Record<string, DishDef> = {
   lime_flower_jelly: dish("Lime-Flower Jelly", { lime_blossom: 1, fruit: 1 }, 25, "jar", "#d8d070", { veil: 0.1 },
     "Fruit set to a jelly with lime blossom. It calms the mind wonderfully, and you go softly after.", { me: 30 }),
 
+  easter_ledges: dish("Easter-Ledge Pudding", { ladys_mantle_leaf: 1, grain: 1 }, 34, "pudding", "#7a9a5a", sk({ foraging: 4 }, { restRegen: 0.4 }),
+    "Lady's mantle and whatever else is green, boiled in a cloth with meal. The hill farms eat it when the snow goes, to clear the winter out."),
+  iceland_moss_jelly: dish("Iceland-Moss Jelly", { iceland_moss: 1, sweet: 1 }, 24, "jar", "#b0985a", { ward: { fever: 0.5 }, restRegen: 0.3 },
+    "Iceland moss steeped, boiled and sweetened until it sets. It slides down the sorest throat."),
+  candied_pansies: dish("Candied Pansies", { mountain_pansy: 1, sweet: 1 }, 18, "jar", "#f0d050", { gold: 0.08, xp: 0.04 },
+    "Mountain pansies dipped in something sweet and dried, each with its face still on. Too pretty to eat, and gone in a minute."),
+
+  // ---------------------------------------------------------- salt, with whatever it keeps
+  salt_meat: dish("Salt Meat", { meat: 1, rock_salt: 1 }, 60, "roast", "#9a5a48", sk({ toughness: 5, butchery: 3 }),
+    "Meat rubbed with rock salt and roasted until the crust cracks. What the drovers carry over the Pass.", { makes: 2 }),
+  salt_baked_fish: dish("Salt-Baked Fish", { fish: 1, rock_salt: 1 }, 55, "plated_fish", "#d8d0c4", sk({ fishing: 5 }, { ward: { slow: 0.3 } }),
+    "A fish baked in a shell of rock salt. Crack it with a stone, and the flesh inside is as sweet as when it swam."),
+
   // ---------------------------------------------------------- meat, by its kind
   huntsmans_pie: dish("Huntsman's Pie", { meat: 2, grain: 1 }, 90, "pie", "#9a6a3a", sk({ skinning: 4, butchery: 4, bow: 4 }),
     "Two kinds of meat baked under a crust. What the hunt brings home, all in one pie.", { makes: 2 }),

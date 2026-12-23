@@ -79,7 +79,7 @@ likes you, for the company), and Rafe the sellsword hires out by the day.
     fills). Hired again, they come with the same. Anyone who has left has the flag `served`.
 - **Pay** is a flat wage in copper a day, with no share of the loot. It falls due as each game day
   ends (midnight by the clock; slept through, they ask on waking).
-  - **Pay wages automatically each day** (Party tab, off at first, `People.autoPay`): paid from the
+  - **Pay wages automatically each day** (Party tab, on at first, `People.autoPay`): paid from the
     purse in full as it falls due, or as soon as the purse runs to it.
   - Otherwise they ask for it: once no foe is within 15 m and nothing else is open, they start the
     conversation at their `dues` node ("Rafe wants a word"). Pay (what the purse holds, the oldest

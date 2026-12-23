@@ -6,6 +6,7 @@ import type { PersonDef } from "../../talk";
 export const ralf: PersonDef = {
   name: "Ralf",
   title: "weaponsmith's journeyman",
+  fights: { rank: "fighter" },
   ties: [{ who: "sigeric", is: "master" }, { who: "hamo", is: "owes him money" }],
   looks: { kind: "lad", variant: "grey_chestnut" },
   day: [

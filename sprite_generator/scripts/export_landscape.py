@@ -90,6 +90,10 @@ def export(cfg, passes, out):
         extra["structure"] = {**extra["structure"], "doors": [
             {"x": round(x, 3), "y": round(-y, 3), "in": [round(ix, 3), round(-iy, 3)]}
             for x, y, ix, iy in model["doors"]]}
+    elif "doors" in model:
+        # A stair, a ladder, a grate: the same, on the prop itself.
+        extra["doors"] = [{"x": round(x, 3), "y": round(-y, 3), "in": [round(ix, 3), round(-iy, 3)]}
+                          for x, y, ix, iy in model["doors"]]
     if "boxes" in model and "structure" in extra and extra["structure"].get("collide") == "parts":
         # Its solid parts as boxes [x0, y0, x1, y1] (game coordinates at yaw 0), which it
         # blocks with instead of its footprint.

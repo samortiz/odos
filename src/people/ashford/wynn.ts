@@ -22,8 +22,11 @@ export const wynn: PersonDef = {
     nodes: {
       cold: { say: "Go away." },
       first: { say: "Wynn. I make the baskets and rush lights. Ordric cuts the reed, I weave what's left.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "Yes?", options: [{ text: "How's Ordric?", goto: "ordric" }, { text: "Farewell." }] },
+      hub: { say: "Yes?", options: [{ text: "How's Ordric?", goto: "ordric" }, { text: "Ordric's sleeping better?", if: { noQuest: "elderberries" }, goto: "berries" }, { text: "I've brought elderberries.", if: { quest: ["elderberries", "bring"], has: ["elderberries", 6] }, goto: "berries_done" }, { text: "Farewell." }] },
       ordric: { say: "Hands like a ploughed field from the reed, and too proud to buy gloves. If you ever see a good pair going, he'd never say so, but he'd treasure them.", options: [{ text: "Something else.", goto: "hub" }] },
+      berries: { say: "He is. Now it's the winter I'm thinking of. I make elderberry rob for our colds, and the only elder in the town's been stripped by Cuthbert and his gang. There's more up the Wend, above the town. Six bunches, black ones.", options: [{ text: "I'll find them.", if: { skill: ["foraging", 2] }, do: { quest: ["elderberries", "bring"] }, goto: "hub" }, { text: "I'll find them.", if: { skillUnder: ["foraging", 2] }, goto: "berries_later" }, { text: "Not now.", goto: "hub" }] },
+      berries_later: { say: "You'd bring me dwale and kill us both. Learn your berries first; anyone in the market will tell you.", options: [{ text: "Something else.", goto: "hub" }] },
+      berries_done: { say: "Black and ripe. Here's how: berries, honey, boil it thick, and a spoon at the first sneeze. Elderberry rob. And ten copper.", do: { take: ["elderberries", 6], quest: ["elderberries", "done"], recipe: "elderberry_rob", coins: 10, opinion: 20, xp: 16 }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

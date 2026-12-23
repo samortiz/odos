@@ -1,4 +1,5 @@
-// The foraged goods: every root, leaf, flower, berry, sap and fungus a plant gives, with where
+// The foraged goods: every root, leaf, flower, berry, sap and fungus a plant gives (and the salt,
+// coal and brimstone chipped off mountain rock), with where
 // it is found (HABITAT), its worth and its lore. rpg.ts merges FORAGE_ITEMS into ITEMS; which
 // plant gives which is in plants.ts, and the rules of gathering in forage.ts.
 
@@ -180,6 +181,23 @@ const GOODS: Good[] = [
     ["birch_polypore", "Birch Polypore", 6, "mushroom", "#d8c8a8", "A pale bracket from a dead birch. Barbers strop razors on it, and it dresses a cut."],
     ["fatwood", "Fatwood", 4, "bark", "#b8702a", "Resin-soaked heartwood split from a dead pine. A splinter lights from one spark and burns like a candle."],
   ]),
+  // Rock and scree: what grows on the mountains' bare stone, and what is chipped out of it
+  ...at("rock", [
+    ["rock_moss", "Rock Moss", 2, "herb", "#5a8a34", "Deep green moss peeled off a mountain boulder like a fleece. It holds water for a week, and mountain folk bind it over a wound."],
+    ["crottle", "Crottle", 3, "herb", "#8a5a30", "The dyer's lichen, scraped off grey stones with a spoon. It dyes wool a warm red-brown that smells of the hills ever after."],
+    ["mountain_avens", "Mountain Avens", 3, "flower", "#f2efe2", "Eight white petals round a gold heart, off the high scree. They turn all day to face the sun."],
+    ["purple_saxifrage", "Purple Saxifrage", 3, "flower", "#9a58b8", "Purple stars from the bare rock. The stone-breaker, folk call it: it flowers in the cracks while the snow is still lying."],
+    ["moss_campion", "Moss Campion", 3, "flower", "#d070a8", "Little pink flowers off a cushion as tight as moss. A cushion a foot across is older than the oldest man living."],
+    ["ladys_mantle_leaf", "Lady's-Mantle Leaf", 3, "herb", "#6a9a58", "A pleated leaf edged with silver, with a bead of dew kept in its lap. Alchemists prize the dew; cooks put the leaves in a spring pudding.", 1],
+    // Found in one range only
+    ["snow_gentian", "Snow Gentian", 24, "flower", "#3a58d0", "The bluest thing on the island, and it grows only in the heart of the Crowns. Bitter as winter. They say the cold itself went into it."],
+    ["iceland_moss", "Iceland Moss", 7, "herb", "#8a7444", "A crisp brown lichen, for all its name, found only on the Greyspine. Steeped of its bitterness it boils to a jelly that eases the worst cough.", 1],
+    ["mountain_pansy", "Mountain Pansy", 6, "flower", "#ecc830", "A small clear yellow face, from the Greyfells and nowhere else. Heartsease, some call it, and give it to the unlucky in love.", 1],
+    // Minerals
+    ["rock_salt", "Rock Salt", 5, "stone", "#efe8e4", "White salt chipped from a crag on the Greyspine, with a blush of rose in it. It keeps meat through a winter, and no ill thing will cross a line of it.", 1],
+    ["coal", "Coal", 4, "stone", "#24262c", "Stone that burns, from a black seam in the Greyfells. It stinks worse than charcoal and burns half as long again. Smiths argue over it."],
+    ["brimstone", "Brimstone", 18, "stone", "#e0cc38", "A yellow crust off the scorched rocks by the dragon's gate. It burns blue, and chokes whoever leans over it. A poison."],
+  ]),
 ];
 
 /** The icon a good is drawn with, where it is not its kind's (a bell, a bracket, a bulb): so
@@ -205,6 +223,8 @@ const LOOKS: Record<string, Icon> = {
   chicken_of_the_woods: "bracket", tinder_fungus: "bracket", turkey_tail_bracket: "bracket", wood_ear: "bracket",
   honey_fungus: "bracket", birch_polypore: "bracket", fatwood: "twig",
   wild_pears: "apple", medlars: "apple", bullaces: "apple", woodbine_flowers: "bells", moonwort: "fern", cockles: "shell", whelks: "shell", shore_crab: "shell",
+  rock_moss: "moss", crottle: "moss", iceland_moss: "moss", mountain_avens: "daisy", purple_saxifrage: "petals", moss_campion: "daisy",
+  ladys_mantle_leaf: "leaf", snow_gentian: "bells", mountain_pansy: "petals", coal: "charcoal",
 };
 
 /** The foraged goods as items (rpg.ts merges them into ITEMS). */

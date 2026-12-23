@@ -22,6 +22,19 @@ Motions:
             below the waterline, so only the arms show)
   flinch    every tentacle snatched up and curled in, the mound squashed
   collapse  the tentacles writhe and then lie limp and splayed, the mound sinking; terminal
+
+And for one in deep water (a body with a waterline, the kraken: height 0 is the surface, and what
+is under it is cut away):
+  swell        surfaced: the head riding the water, the arms reared up out of it and swaying, the
+               other tentacles looping up and back under
+  submerged    sunk: the crown of the head just awash (the game draws only its ripple)
+  surface      up out of the water with its tentacles thrown up round it
+  sink         back down
+  peck         drawn up and back with the beak wide, then lunging forward and snapping it shut
+  fling        the arms and the front tentacles coiled back over the head, then flung out low
+               ahead and held there (the game draws the long reach), then drawn in
+  recoil       struck: the head jerked back, the tentacles snatched in
+  founder      a last thrash, then it rolls on its side and lies half awash; terminal
 """
 import math
 
@@ -60,6 +73,8 @@ class Pose:
         self.offset = Vector((0, 0, 0))    # the mound's shift (forward is -Y)
         self.scale = (1.0, 1.0, 1.0)       # the mound's
         self.mouth = 0.0                   # 0 shut, 1 gaping
+        self.tilt = 0.0                    # the head's nod, radians (forward is positive)
+        self.roll = 0.0                    # and its roll to one side
 
 
 class Animator:
@@ -81,7 +96,7 @@ class Animator:
         length = tentacle_length(m, i)
         a = tentacle_angle(m, i)
         bx, by = tentacle_base(m, i)
-        p = np.array((bx + hip.x, by + hip.y, 0.0))
+        p = np.array((bx + hip.x, by + hip.y, hip.z if m.get("waterline") else 0.0))
         out = [p.copy()]
         step = length * 1.08 / STEPS
         for k in range(STEPS):
@@ -90,7 +105,8 @@ class Animator:
             h = a + yaw
             d = np.array((math.cos(pitch) * math.sin(h), -math.cos(pitch) * math.cos(h), math.sin(pitch)))
             p = p + d * step
-            p[2] = max(0.0, p[2])
+            if not m.get("waterline"):
+                p[2] = max(0.0, p[2])
             out.append(p.copy())
         return np.array(out)
 
@@ -110,7 +126,8 @@ class Animator:
                 tangent = (hi - lo) / max(np.linalg.norm(hi - lo), 1e-9)
                 segs.append((Vector(centres[k]), self.frame(tangent)))
             tentacles.append(segs)
-        return {"tentacles": tentacles, "scale": pose.scale, "mouth": pose.mouth}, hip.copy()
+        return {"tentacles": tentacles, "scale": pose.scale, "mouth": pose.mouth,
+                "tilt": pose.tilt, "roll": pose.roll}, hip.copy()
 
     @staticmethod
     def frame(tangent):
@@ -129,6 +146,8 @@ class Animator:
         j["body"].scale = local["scale"]
         gape = max(0.0, min(1.0, local["mouth"]))
         j["mouth"].scale = (1.0, 1.0, 1.0 + 2.4 * gape)
+        j["body"].rotation_euler = (local["tilt"], local["roll"], 0.0)
+        j["jaw"].rotation_euler.x = 0.75 * gape
         for i, segs in enumerate(local["tentacles"]):
             for k, (loc, rot) in enumerate(segs):
                 j[f"t{i}_{k}"].location = loc
@@ -343,3 +362,136 @@ class Animator:
             pose.mouth = 0.5 * writhe + 0.35 * settle
             return pose
         return 1.4 * math.sqrt(self.size), 0.0, make
+
+    # ----- in deep water (the kraken) ------------------------------------------------
+    RIDE = -0.3    # how low the head rides, surfaced, as a share of its height
+    UNDER = -1.6   # and sunk: only its crown breaks the water
+
+    def risen(self, i, t, up=1.0):
+        """A tentacle out of the water: the arms (and every third) rear up and curl at the tip,
+        the others loop up and dive back under. `up` 0 hangs it down out of sight."""
+        w = 2 * math.pi * (t + 0.31 * i)
+        rears = i < 2 or i % 3 == 0
+        side = 1 if tentacle_angle(self.body, i) > 0 else -1
+
+        def pitch(u):
+            if rears:
+                high = 1.15 + 0.25 * math.sin(w) * u - 0.9 * smooth((u - 0.55) / 0.45)
+            else:
+                high = 1.2 - 2.7 * smooth((u - 0.12) / 0.7) + 0.16 * math.sin(w - 2 * u)
+            return high * up - 1.1 * (1 - up)
+
+        def yaw(u):
+            curl = side * (1.9 if rears else 0.7) * smooth((u - 0.5) / 0.5)
+            return curl * up + 0.22 * math.sin(w - 2.4 * u) * u
+        return pitch, yaw
+
+    def deep(self, t, height, up, mouth=0.0):
+        """A pose with the head at `height` (0 riding the water, 1 sunk) and the tentacles `up`."""
+        pose = Pose(self.n)
+        for i in range(self.n):
+            pose.pitch[i], pose.yaw[i] = self.risen(i, t, up)
+        H = self.body["dome_height"]
+        pose.offset = Vector((0, 0, H * (self.RIDE + (self.UNDER - self.RIDE) * height)))
+        pose.mouth = mouth
+        return pose
+
+    def motion_swell(self):
+        def make(t):
+            b = math.sin(2 * math.pi * t)
+            pose = self.deep(t, 0.035 + 0.035 * b, 1.0, 0.12 + 0.1 * max(0.0, -b))
+            pose.scale = (1 + 0.02 * b, 1 + 0.02 * b, 1 - 0.02 * b)
+            pose.tilt = 0.05 * math.sin(2 * math.pi * t + 1.2)
+            return pose
+        return 2.6, 0.0, make
+
+    def motion_submerged(self):
+        def make(t):
+            return self.deep(t, 1.0 + 0.03 * math.sin(2 * math.pi * t), 0.0)
+        return 2.4, 0.0, make
+
+    def motion_surface(self):
+        def make(t):
+            rise = smooth(t / 0.62)
+            over = bump(t, 0.4, 0.62, 0.95)      # up past where it will ride, then settling
+            pose = self.deep(0.0, 1.0 - rise - 0.16 * over, smooth((t - 0.12) / 0.6), 0.9 * bump(t, 0.35, 0.65, 1.0) + 0.12 * rise)
+            pose.tilt = -0.3 * over
+            return pose
+        return 1.0, 0.0, make
+
+    def motion_sink(self):
+        def make(t):
+            pose = self.deep(0.0, smooth((t - 0.1) / 0.9), 1 - smooth(t / 0.75), 0.12 * (1 - t))
+            pose.tilt = -0.18 * bump(t, 0.0, 0.4, 1.0)
+            return pose
+        return 1.1, 0.0, make
+
+    def motion_peck(self):
+        def make(t):
+            back, fore = bump(t, 0.0, 0.32, 0.5), bump(t, 0.36, 0.52, 1.0)
+            pose = self.deep(0.0, 0.05 * back + 0.14 * fore, 1.0, max(0.12, bump(t, 0.05, 0.38, 0.56)))
+            R = self.body["dome_radius"]
+            pose.offset = pose.offset + Vector((0, 0.3 * R * back - 0.75 * R * fore, 0))
+            pose.tilt = -0.34 * back + 0.24 * fore
+            return pose
+        return 1.05, 0.0, make
+
+    def motion_fling(self):
+        def make(t):
+            cock = bump(t, 0.0, 0.3, 0.44)
+            out = smooth((t - 0.32) / 0.12) * (1 - smooth((t - 0.76) / 0.24))
+            pose = self.deep(0.0, -0.1 * cock + 0.06 * out, 1.0, 0.2 + 0.6 * max(cock, out))
+            rest = max(0.0, 1 - cock - out)
+            for i in range(self.n):
+                if i >= 4:
+                    continue
+                rp, ry = pose.pitch[i], pose.yaw[i]
+                ahead = self.toward_front(i, 0.8)
+
+                def pitch(u, rp=rp):
+                    return rp(u) * rest + (1.2 + 1.3 * u) * cock + (0.85 - 1.0 * u) * out
+
+                def yaw(u, ry=ry, ahead=ahead):
+                    return ry(u) * rest + ahead * 0.3 * cock + ahead * out
+                pose.pitch[i], pose.yaw[i] = pitch, yaw
+            R = self.body["dome_radius"]
+            pose.offset = pose.offset + Vector((0, 0.14 * R * cock - 0.18 * R * out, 0))
+            pose.tilt = -0.2 * cock + 0.16 * out
+            return pose
+        return 1.7, 0.0, make
+
+    def motion_recoil(self):
+        def make(t):
+            hit = bump(t, 0.0, 0.25, 1.0)
+            pose = self.deep(0.0, 0.1 * hit, 1.0, 0.12 + 0.8 * hit)
+            for i in range(self.n):
+                rp = pose.pitch[i]
+                pose.pitch[i] = lambda u, rp=rp: rp(u) + 0.7 * hit * (1 - 0.5 * u)
+            pose.offset = pose.offset + Vector((0, 0.16 * self.body["dome_radius"] * hit, 0))
+            pose.tilt = -0.25 * hit
+            return pose
+        return 0.5, 0.0, make
+
+    def motion_founder(self):
+        def make(t):
+            thrash = bump(t, 0.0, 0.2, 0.6)
+            limp = smooth((t - 0.3) / 0.6)
+            pose = self.deep(2.0 * t * (1 - limp), 0.24 * limp - 0.12 * thrash, 1.0, 0.8 * thrash + 0.55 * limp)
+            for i in range(self.n):
+                rp, ry = pose.pitch[i], pose.yaw[i]
+                lift = -self.RIDE * self.body["dome_height"] + 0.24 * limp * (self.RIDE - self.UNDER) * self.body["dome_height"]
+                length = tentacle_length(self.body, i)
+                splay = 0.5 * math.sin(i * 1.7 + 0.4)
+
+                def pitch(u, rp=rp, lift=lift, length=length):
+                    # up to the surface, then lying along it, a little awash
+                    flat = 1.2 * (1 - smooth(u / max(0.2, 1.7 * lift / length))) - 0.03
+                    return rp(u) * (1 - limp) + flat * limp + 0.5 * thrash * math.sin(9 * t + i)
+
+                def yaw(u, ry=ry, splay=splay):
+                    return ry(u) * (1 - 0.6 * limp) + splay * limp * u
+                pose.pitch[i], pose.yaw[i] = pitch, yaw
+            pose.roll = 0.7 * limp
+            pose.tilt = -0.2 * thrash
+            return pose
+        return 2.0, 0.0, make

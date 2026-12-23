@@ -10,6 +10,7 @@ import { ASKS } from "../../data/market";
 export const godgifu: PersonDef = {
   name: "Godgifu",
   title: "herbalist",
+  fights: { arm: "magic" },
   ties: [{ who: "ebba", is: "her grandmother's pupil (in Ashford)" }, { who: "agatha", is: "her grandmother's pupil (in Gullhaven)" }, { who: "aelred", is: "sells him herbs" }],
   looks: { kind: "village_elder", variant: "tawny_grey" },
   day: [
@@ -22,11 +23,13 @@ export const godgifu: PersonDef = {
   ],
   asleep: ["...Grandmother, which is the root..."],
   shop: {
-    name: "Godgifu's", kinds: ["herbs"],
+    name: "Godgifu's", kinds: ["herbs", "recipes"],
     say: ["Gathered by the moon, dried on the beams. I'll buy what you forage, if you've picked it properly."],
     markup: ASKS.city,
-    sells: [{ item: "antidote" }, { item: "healing_potion" }, { item: "linen_bandage" }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "lurkers_eye"])],
+    sells: [{ item: "antidote" }, { item: "healing_potion" }, { item: "linen_bandage" },
+      // Her grandmother's brews, written out (potions.ts WRITTEN_RECIPES), the best for friends.
+      { item: "recipe_potion_goblin_ward_regular" }, { item: "recipe_potion_road_warden_strong", opinion: 25 }, { item: "recipe_potion_fen_walker_strong", opinion: 30 }],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "lurkers_eye", "kraken_ink"])],
   },
   gifts: { love: ["mushroom_fry", "scorpion_venom", "@mushrooms"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare mushrooms, or venom. A mushroom fry." },
   talk: {

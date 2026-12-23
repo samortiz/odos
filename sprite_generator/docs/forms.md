@@ -34,9 +34,9 @@ Motions are generated, not retargeted. An animation set for a quadruped uses
 | `tongue` | A toad's: rise on the forelegs, throw the head up and gape wide, snap shut. The game draws the tongue, which reaches further than the cell |
 | `breathe` | A dragon's: rear the head back, then gape and sweep the jaws side to side; the game draws the fire |
 | `strafe` | A dragon's in flight: the head thrust down and the jaws gaping, a pass of fire over the ground |
-| `tail_sweep` | Pivot the hindquarters and swing a jointed tail round through half a circle |
+| `spin` | Crouch and coil for half the clip, the body wound back and a jointed tail drawn round the flank, then turn full circle on the spot with the tail flung out |
 | `slam` | Rear up on the hind legs with the wings half spread, then slam the forepaws down |
-| `swipe` | A raised forepaw raked across in front |
+| `swipe` | Draw a forepaw up beside the head, lunge, and strike out ahead of the body with it, raking down and across |
 | `take_off`, `fly`, `land`, `fall` | The avian flight motions on four legs: wings beating at `fly_height` with the legs drawn up, moving at `fly_speed`; `fall` drops it and rolls it onto its side |
 
 **Dragons** (`kit/quadruped/dragon.py`). `dragon_wings` puts the avian kit's leather wings
@@ -342,11 +342,30 @@ in a 256px frame (4.7 m) so a flung arm stays inside the cell.
 | `flinch` | Every tentacle snatched up and curled in, the mound squashed |
 | `collapse` | The tentacles writhe, then lie limp and splayed; the mound sinks; terminal |
 
+**Riding in water** (the kraken): a body with `waterline` is drawn as if afloat. A mask disc that
+many metres across lies at z = 0, so whatever is under the water is cut from the picture, and the game
+draws it without sinking or clipping it (`deep` in `docs/combat.md`). Its tentacles may go below the ground, and
+`arm_deg` sets how far round the long arms stand. Its own motions:
+
+| Motion | What it does |
+|---|---|
+| `swell` | Riding the water with the tentacles reared and looping, swaying (idle) |
+| `submerged` | Under, with nothing showing but its crown now and then |
+| `surface`, `sink` | Up out of the water, and down |
+| `peck` | Drawn back with the beak wide, then a lunge that snaps it shut |
+| `fling` | The front tentacles coiled back, then flung out low ahead and held there: the game draws the long reach |
+| `recoil`, `founder` | Struck; and dying, rolled on its side half awash (terminal) |
+
+The `kraken` set has idle, `lurk`, `surface`, `sink`, `bite`, `lash`, hurt and death, in a 384px frame.
+
 The `lurker` set in `render.toml` has idle, `lurk`, walk (`creep`), attack (`lash`), `grab`, hurt and death.
 
 | Part | What it builds | Other material fields and options |
 |---|---|---|
-| `lurker_eyes` | Bulging eyes on the front of the mound under heavy lids, with slot pupils | `eye`, `pupil`; `count` (2 or 4), `size` |
+| `lurker_eyes` | Bulging eyes on the front of the mound under heavy lids, with slot pupils | `eye`, `pupil`; `count` (2 or 4), `size`, `spread` |
 | `maw` | A wide slit of a mouth on the mouth pivot, with a row of hooked teeth | `teeth`; `count` |
 | `warts` | Warty lumps scattered over the mound, clear of the face | `count`, `seed` |
+| `mantle` | A great smooth sac of a head leaning back behind the face, with blotches | `blotch`; `count`, `seed` |
+| `brows` | A heavy scowling ridge over each eye | `spread` |
+| `beak` | A hooked parrot's beak on a `jaw` pivot that gapes | `lower`, `gape` |
 | `suckers` | A pale strip of suckers down the underside of every tentacle | `width_deg` |

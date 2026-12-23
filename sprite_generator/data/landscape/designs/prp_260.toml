@@ -1,0 +1,12 @@
+# Pit props: a set of mine timbers across a drift. No collision: the posts stand by the walls.
+generator = "pit_props"
+fade_behind = true
+
+[materials]
+wood = "weathered_timber"
+wood_alt = "door_wood"
+stone = "mountain_rock"
+
+[params]
+width = 2.6
+height = 2.1

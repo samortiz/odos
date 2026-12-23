@@ -26,7 +26,7 @@ wrong, fix it here. The tables below are the catalogue to reuse from.
 6. **Build it** (section 6): towns are laid out along streets with fronts to the street.
 7. **People it** (section 7): creatures and animals with `[[spawn]]`, people in `src/people/`.
 8. **Quests** (section 8, and `docs/quests.md`) give directions from labelled features.
-9. **Check it** (section 9): `npm run maps`, look at the overview and close-ups, take an
+9. **Check it** (section 10): `npm run maps`, look at the overview and close-ups, take an
    in-game screenshot.
 10. **Update this guide** with anything new.
 
@@ -97,12 +97,24 @@ heaped like a rockfall's).
 
 **Open fells.** Mountains the player may walk into are an area with `scatter = "fells"` and no
 `impassable`: peaks with scree between and boulders heaped in patches, thick enough in places
-that the way across winds between them. No wall stands in them. The Greyfells are open fells,
+that the way across winds between them. No wall stands in them. Where the scatter leaves a straight open stretch of 30 m or more, break
+it with a boulder or an outcrop placed by hand (`# Rocks across the longest open stretches`), and
+check that no way through is closed. The Greyfells are open fells,
 from the coast north of the Grey River round the north of Grey Lake and up to the Pass and
 Glasswater (`wealds`, `grey_lake`, `greyfells`, `greyfells_east`, the south of `greyspine`, and
 the corner of `rushmere_fen_west` south of the Pass); the Greyspine north of Glasswater and the
 Pass (`greyspine`'s north, `greyspine_north`, `rushmere_fen_west`), the Crowns and Cold Tarn's arms
 are walled ranges.
+
+**A basin inside a range** (the heart of the Crowns: `crowns`, `crowns_east`, `greyspine_north`): an area
+of open fells (`# the basin in the Crowns`, `crowns_fells`) cut out of the range's impassable outline in every
+map it reaches, 28 m or more from the outside all round, so rock 12 m deep stands on both sides of the
+range's core (measure to the shoreline too, where the range runs into the sea). Its one way in is the
+gap in the Crowns, a gorge from the shore at the range's north-west corner (spot `gorge_mouth`): a slot a
+metre wide in the outline, with a `scree` road without ruts down it and a rockfall 9 m to each side of the
+road, whose cores the road cuts back to a way about 10 m wide. A slot alone would leave 25 m of
+open foot between the walls. Structures can't cross a seam, so boulders crowd along one in the `fells`
+rule: where maps meet inside the basin, a run of open scree (`rocky_foot`) breaks up the line.
 
 **Lines of rock.** Where rock must stop the player along a line (in the mountains above all), use
 a rockfall (`[[rockfall]]` in `world.toml`, format in `docs/maps.md`), never a thin range or a row of
@@ -115,7 +127,7 @@ bank, so where a range meets a river and must stop walkers, close the bank with 
 the water into the range's core. A rockfall laid across a road narrows the way to the road
 itself: its core is cut back from the road (`ROCKFALL_ROAD_CUT` past `PASS_CLEAR`), its chain
 lines both faces of the cut, and its rocks lie scattered in the grass on both sides down to the
-road's edge. The five there are:
+road's edge. The six there are:
 
 - **Grey Lake to Glasswater**: from Grey Lake's north-east corner (right at the shore, in
   `vale_01`) up through the Greyfells to Glasswater's south-east shore. With Grey Lake, the Grey
@@ -132,6 +144,15 @@ road's edge. The five there are:
   of it into the range east of it, and one across the Pass where the range's arm south of Cold
   Tarn ends, from inside the arm out into the fells. Each leaves the way in no wider than the
   road and its verges, so the Pass's foes are not easily run round.
+- **West of Cold Tarn**: across the neck where the range's arm south of the tarn leaves the range,
+  core to core. The neck is too thin to hold a wall right across, and without the rockfall the tarn's
+  shore is a way into the clearing round the Pass's north mouth.
+
+**Pockets in a range** (`greyspine_north`: `# the mine's valley ...` north of the Alder River,
+`# the wolves' valley ...` south of it): a short valley off a river's bank, made by cutting a notch in the range's
+outline from the bank and laying an area of `scree` with `greyspine_foot` in it. The wall follows the notch, so it
+needs no rockfall as long as the range keeps its 25 m behind it. After cutting one, walk the ways
+round it in the game: neither may open into the clearing or past the Pass's mouths.
 
 **Hills** (`[[hill]]`) raise the ground; Hillcrest sits on them.
 
@@ -150,7 +171,9 @@ Saltwood coast and the north coast have one.
 **A tarn in the mountains** (Cold Tarn, `rushmere_fen_west`): the lake sits in a stony basin
 (`rocky_foot`) under the range, with two arms of the range drawn round it (each at least 25 m
 across, so the compiler walls them), and placed crags and a fell closing the open side down to
-one gap about 12 m wide. Its river leaves by a gorge of its own.
+one gap about 12 m wide. Its river leaves by a gorge of its own. The kraken lies in it, and needs
+its shape kept: open water at least 1 m deep, about 16 by 11 m of it, with the wadeable shallows
+(1.4 m wide, which every lake's shelving bed gives) unbroken all round, for that is where it drags people.
 
 **Shores:**
 
@@ -193,7 +216,8 @@ foraged plant found nowhere else**, so each place has something only it gives.
 | `crops` | sown fields | Corncockle |
 | `furrows` | ploughed fields | Fat Hen |
 | `rocky` | stony open ground | Stonecrop |
-| `rocky_foot` | the walkable foot of a mountain range | Harebells, Roseroot (roseroot also on the open scree, `mountains`) |
+| `rocky_foot` | the walkable foot of a mountain range | Harebells (roseroot also on the open scree, `mountains`) |
+| `rocky_foot`, `fells`, `mountains` | every range's stone, foot and scree | Roseroot, Lichened Stones (crottle), Mountain Avens, Purple Saxifrage, Moss Campion; not on `mountains`: Mossy Boulder (rock moss), Alpine Lady's Mantle |
 | `river_bank` (edge) | river banks | Meadowsweet |
 | `lake_bank` (edge) | lake shores | White Water Lily, Yellow Pond Lily |
 | `swamp` | swamps (default for `[[swamp]]`) | Sundew |
@@ -214,9 +238,18 @@ nowhere else on the island:
 | Rushmere Fen | `rushmere_fen` (swamp) | Marsh Orchid | swamps named Rushmere Fen |
 | Pine Marsh | `pine_marsh` (swamp) | Cloudberry | swamps named Pine Marsh |
 | the Sallows | `sallows` (swamp) | Valerian | swamps named the Sallows |
+| the Crowns | `crowns_fells` (fells) | Snow Gentian, a handful | the basin inside the range (`# the basin in the Crowns`); its foot is plain `rocky_foot` |
+| the Greyspine | `greyspine_foot` (rocky_foot), `greyspine_fells` (fells) | Iceland Moss, and Salt Crags | its foot, and the basin round Cold Tarn; its open fells |
+| the Greyfells | `greyfells_foot` (rocky_foot), `greyfells_fells` (fells) | Mountain Pansy, and Coal Seams | its foot; its open fells |
+| the dragon's valley | placed by hand (`greyspine`) | Brimstone Crusts | round the dragon's gate; also by hand in the lower deeps (`int_dragon_deeps_2`, `_3`) |
 
-Unclaimed named places that could get a plant of their own: Greystone Pines, the Wealds, the
-Greyfells, the Crowns, the Greyspine, Grey Lake, Wend Lake, Aldermouth Fields.
+The mountain rules carry `seed = "<their base>"`: the base's things stand exactly where the base
+alone would put them, so naming a range's ground didn't move its rock or close the ways through it.
+Use `seed` whenever ground whose layout is settled gets a rule of its own. A range's `impassable` areas keep
+the plain `mountains` rule, whose `_edge` and `_massif` rules the compiler looks up by name.
+
+Unclaimed named places that could get a plant of their own: Greystone Pines, the Wealds,
+Grey Lake, Wend Lake, Aldermouth Fields.
 
 **Adding a plant:**
 
@@ -225,7 +258,7 @@ Greyfells, the Crowns, the Greyspine, Grey Lake, Wend Lake, Aldermouth Fields.
    Build it and look at the review sheet.
 2. Copy `output/landscape/final/*` to `public/assets/landscape/`.
 3. Add its goods to `GOODS` in `src/data/forage.ts` under the right habitat (wayside, field, water,
-   hedge, tree, deadwood), and the plant to `PLANTS`
+   hedge, tree, deadwood, rock), and the plant to `PLANTS`
    (`src/data/plants.ts`).
 4. In `src/attributes.ts`: if a good is poisonous, add it to `POISON`; if it isn't food, to
    `INEDIBLE`; if its kind isn't its sort's (a leaf, petals, a fruit), to `LEAVES`, `PETALS`,
@@ -251,6 +284,8 @@ Greyfells, the Crowns, the Greyspine, Grey Lake, Wend Lake, Aldermouth Fields.
 **Densities.**
 - Decor plants: about 0.3 to 5 per 100 m², with `patch` for clumps.
 - Swamp plants on dry ground: `water = [0.3, 10]`.
+- Solid things among the fells' boulders (a coal seam, a mossy boulder): a `spacing` of about 1.5,
+  or there is no room and none is placed.
 - Shore plants: `water = [-0.2, 1]` at the tide line, `[2, 6]` above it.
 - Adding items to a rule reshuffles that rule's later placements on every map. That's fine;
   roads and placed things don't move.
@@ -299,6 +334,10 @@ people will be sent to. The labels are how players find places.
 - Don't label small things (a bridge, a cave, a clearing): give directions to them from labels
   instead.
 
+- The gap in the Crowns is not labelled either: nobody on land knows of it. Directions say "the gap in the
+  Crowns" (its spot's label, so the quest log links it), on the shore where the Crowns meet the sea, at
+  their north-west end.
+
 **Signposts** (`prp_156`, a fingerpost with three arms) stand where roads part, beside the
 road, with an `id` and a `sign`: what clicking it says ("Millbrook: south, over the bridge ·
 Ashford: north, by the Old Road · Grey Lake: back up the path"). Its arm 0 points along +x at
@@ -308,7 +347,7 @@ the shore path and the Millbrook lane (`vale_01`, `fork_sign`).
 
 **Places named in the world:** the roads (the North Road, the Salt Road, the Old Road, the
 Hill Road, the Pass, the path north, the dragon path, the shore path), the bridges, the clearing at
-the top of the Pass (see section 7), and the spots people's days use
+the top of the Pass (see section 7), the gap in the Crowns and Orm's Hold behind it, the Sea Burrows and the Giant's Larder in the Greyfells, the Old Mine and the Wolves' Cave in the Greyspine (section 9), and the spots people's days use
 (`[[spot]]` with a `label` for the almanac: "the square in Ashford").
 
 ---
@@ -396,7 +435,8 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
   chest by its bed holds Thurkil's recipes, `CHEST_CONTENTS` in `src/data/chests.ts`), the charcoal hut
   (`vale_02`, str_012), the Holly Bush wayside inn (`hollin_wood`, str_024, on the Hill Road),
   the hermit's cell and Saint Brannoc's well (`gull_point`), the swineherd's cottage
-  (`saltwood`). Keep them clear of creature lairs: check the overview for spawns nearby.
+  (`saltwood`), the herb-gatherer's hut (`greyfells`, `herb_hut`, str_012, on the grass under the
+  Greyfells above Millbrook). Keep them clear of creature lairs: check the overview for spawns nearby.
 - **Buildings the player can buy** (`docs/company.md`): the cottage, and an empty one in every town:
   `mill_weighhouse` (str_015, the lane south), `gull_loft` (str_013, by Hugh's shack), `ash_lodge`
   (str_020, the end of Ford Lane), `hill_woolhouse` (str_017, the top of Back Lane) and `ald_heron`
@@ -578,18 +618,39 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
     `hollin_wood`), the south (the Saltwood, Pine Marsh, the Gullhaven downs, Gullhaven, Gull
     Point, the east coast) and Hillcrest with its downs and coast. Wolves, goblin bands,
     brigands, spiders, cougars, mire toads, wisps, giant leeches.
+  - **Every mountain is dangerous**, whatever its map's tier: the open fells, and the foot of every
+    range. Each mountain map has most of: brown bears (one, or a pair at most, by a rock den, `bear_den`),
+    cougars (singly, among the crags), a wolf pack of three or four, adders by a rock den
+    (`adder_den`), and here and there hobgoblins or a goblin band camped in a hollow. They stand on
+    the clearest ground among the rocks (a spawn keeps 5 m round it clear of boulders), 20 m or more
+    from the roads (adders and a cougar may be nearer), and 40 m from houses. `aldermouth_fields_east`'s foot of the Crowns has
+    wolves and a cougar but no bear there: the quest `fields_bear` marks every bear on that map.
   - Hard (the Greyfells and `greyfells_east`, Grey Lake, the Wealds, `rushmere_fen_west`, the
     deep Eastwold): goblin chiefs, hobgoblins, the wolf chief, bears, scorpions, brigand
     crossbowmen, the brood mother, bog lurkers (six in Rushmere Fen, three in each map, one
     to each of its biggest pools at the pool's deepest spot, Rushmere Fen east's fen being a
     hard zone; one deep in the Sallows; Pine Marsh is a safe marsh, with none).
-  - Hardest (the Greyspine, the Crowns, the north coast, `hillcrest_downs_west`): ogres, the
-    stone golem, the wyvern, the troll, the dragon.
+  - Hardest (the Greyspine, the Crowns, the north coast, `hillcrest_downs_west`): ogres, ettins, the
+    stone golem, the wyvern, the troll, the dragon, and the kraken (one, in the deepest of Cold Tarn, a
+    `hardest` zone; a creature with `deep` is put exactly at its `at`, which must be in deep water).
+  - **Ettins** live only in mountain pockets that are hard to reach, one to a pocket, fixed
+    with `at` in a `hardest` zone or map: two south of the Grey River (`greyfells`, one above the sea,
+    one by Grey Lake), one where the rockfall to Glasswater meets the high fells (`grey_lake`),
+    one in the fells south of the Pass (`greyspine`), and one at the far end of the basin in the Crowns
+    (`greyspine_north`). The boss, `ettin_elder`, is only in the
+    Giant's Larder (section 9). An ettin's leash is 24 m and it throws
+    16 m, so keep one at least 45 m from any road.
   - The Aldermouth farmland and the city are moderate, but the woods beside the fields are
-    hard: `aldermouth_fields_east`'s pines at the mountains' foot are a hard zone.
+    hard: `aldermouth_fields_east`'s pines at the mountains' foot are a hard zone, and so is the stony
+    ground under the Crowns.
 - **Zones.** A map's `zones` in `maps/creatures.toml` raise its tier in some of its areas (by
   their comment): a spawn `in` a zone may be of the zone's tier. Use them for a dangerous wood
   beside safer farmland or a town.
+- **What stands stays.** The tool picks a spot from the ground as it is, so new rock or plants can move
+  a spawn that has no `at`. In the mountain maps every spawn is pinned with `at` beside its `in` or `near`: keep it so,
+  and the Pass's bands and the lairs stay where they are when something is added.
+- **Before a cave**, a few of what lives in it: two goblins and an archer at the old mine's head, two wolves
+  before the wolves' cave.
 - **Lairs** follow the plan's red stars: the Crown bandits' toll gate and the goblin warren on
   the path north (`greyspine_north`, D1, D2), the troll on its bridge over the Alder River (D3: on the deck itself, with a goblin band of
   the warren, two archers in each, watching from each bank),
@@ -701,21 +762,147 @@ town's quests are in `docs/world.md`. The rule that belongs to the maps:
 
 ---
 
-## 9. Checking a map
+## 9. Caves and dungeons
+
+`tools/cave_layout.py` draws a cave's floor from a `[layout]` table in its map (every field is in
+the tool's own help, at the top of the file), into a marked section nobody hand-edits:
+
+```bash
+python3 tools/cave_layout.py seeds int_x 20        # the best seeds of 20, by the walk to the way down
+python3 tools/cave_layout.py write int_x --seed 4  # lay it out
+npm run maps -- --only int_x                       # look at output/maps/int_x_overview.png
+python3 tools/cave_layout.py check                 # every laid-out map: all reachable, ways 1.6 m wide or more
+```
+
+Then place chests, foes and props by hand at the spots it names (`room_1`, `cavern_1`, `dead_end_1`...,
+numbered outward from the way in). Writing it again with another seed moves the spots, so settle the
+seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old camp in `int_cave`).
+
+| Style | Ways | Good sizes | Floor, walls |
+|---|---|---|---|
+| `cave` | winding tunnels 2.5–4 m, round caverns | 30 m for a side cave; 90 m for 6 rooms, 3 caverns; 160 m for 14 and 6 | `cave_floor`, `prp_016` |
+| `mine` | straight drifts, square chambers | 60–90 m a level | `cave_floor`, `prp_016` |
+| `sewer` | a grid of 3 m passages, rooms behind doors, vaulted chambers | 60–100 m a level | `flagstones`, `prp_236` |
+
+**The dungeon kit** (atlas `dungeon`). Ways up and down come in pairs, each with its door point in front:
+
+| Way down | Way up |
+|---|---|
+| `prp_238` rope ladder over the edge of a hole | `prp_239` rope ladder down a pillar of rock |
+| `prp_241` mine shaft head with a windlass | `prp_239`, or `prp_240` hatch ladder |
+| `prp_243` rock stair down | `prp_242` rock stair up |
+| `prp_244` sewer grate, flush with a street | `prp_245` sewer ladder |
+
+- They face +x at `yaw = 0` and +y at `yaw = 270`. Stand one at the back of its landing, a metre or
+  so toward −x (or −y) of its spot, clear of where a passage comes in, with the floor open in front;
+  `start` goes in front of the way in.
+- Doors: `prp_246` (boards) and `prp_247` (bars) fill a passage 2 m wide, `yaw = 0` along x, 90 along y;
+  give an `id` and `state = "shut"`. The sewer style places them itself.
+- Dressing: `prp_260` pit props over a drift 3 m wide (`yaw = 0` for a drift along x, 90 along y; they stop nobody,
+  and fade), `prp_261` spoil heap outside a mine, `prp_262` miner's locker (a chest, `yaw` 0 or 270), `prp_263` cairn
+  (give it a `sign`). Stand things against a room's far walls (toward −x or −y), away from the stub of wall beside
+  a passage, which hides what is behind it.
+- **Flooded workings**: a `[[lake]]` with a `depth` of 0.4–0.45 is waded, not swum. Leave `foul` for sewers.
+- **Hiding a mouth**: `str_042` Cave Cleft is a low way in between boulders. Stand it facing `se` or
+  `sw` with a mountain on its camera side: from the approach only the mountain shows, and it fades
+  once the player is behind it. The mountain's middle goes this far from the cleft's middle toward both
+  +x and +y (its `at` is its corner, so take off half its footprint): `str_005` 6–7 m, `str_009` 8 m, `str_008`
+  9–11 m, `str_011` 11–13 m; nearer blocks the way in, further lets the mouth show over the top. `str_010`
+  is too low to hide one. Two placed structures' whole footprints may not overlap, so for a placed cleft use `str_008`, 9 m off (as
+  Orm's Hold has), unless the mountain's is clear of the cleft's. Look at it with `tools/screenshot.mjs` from the approach, from the gap and from
+  behind. `str_006` is a mouth meant to be seen.
+
+**Difficulty.** Foes by the band's tiers in `maps/creatures.toml`, treasure by its `loot` tier
+(`CHEST_LOOT`, `src/data/chests.ts`):
+
+| Cave | Band | Grows harder | `loot` |
+|---|---|---|---|
+| under the Greyfells (`int_cave`) | early | – | `early` |
+| sewer levels 1–10 | early | level by level | `sewer_1`–`sewer_3` |
+| Greyfells west; Greyspine, south of the river | mid | toward the back | `early_mid`, `mid` |
+| the abandoned mine | mid → late | level by level | `early_mid`, `mid`, `mid_late`, `late` |
+| sewer levels 11–25 / 26–40 | mid / late | level by level | `sewer_3`–`sewer_7` / `sewer_7`–`sewer_10` |
+| Greyfells east; Orm's Hold in the Crowns (`int_crowns_cave_1`, `_2`) | late | toward the back | `mid_late`, `late`; Orm's strongbox `late_hardest` |
+| the dragon's deeps (`int_dragon_deeps_1` to `_3`) | hardest | level by level | `late`, `late_hardest`, `hardest` |
+| sewer levels 41–50 | hardest | level by level | `late_hardest`, `hardest` |
+
+Chests: at least one a level, about one to every four rooms, the best at the back or the bottom;
+dead ends should be worth the walk. Give each an `id` of its own. In a narrow dead end a chest on the
+spot itself can block it (`no way from the door to spot`): move it a metre along. Keep anything solid (coal,
+salt, crates, lockers) out of the mouths of passages, against a room's walls: leave a metre clear to walk by.
+A slot of a few centimetres passes the checks, since a path can be found through it, but nobody steering by
+hand will get through, and `npm run cavestats` counts no props.
+
+Add a new cave to `CAVES` (`src/data/caves.ts`) with its band, then run `npm run cavestats` and clear its warnings. A
+level's chests together should be worth about one to three times what its foes carry (a boss with a hoard of
+its own aside). Most caves have one chest with a recipe found nowhere else (`CHEST_CONTENTS`): never one that
+someone teaches or sells.
+
+**Orm's Hold**: the cave of Black Orm's outlaws, wreckers of fifty years ago, held now by hobgoblins. Its mouth
+(`crowns`, `crowns_cleft`) is in the south of the basin behind a crag. Goblins and hobgoblins at the front, the
+brood mother and an ogre in side caverns, a stone golem before the stair; below, ogres, a troll by a pool and more
+golems. Two chests hold quest things first (`CHEST_CONTENTS`): `hold_wreck_chest`, `hold_strongbox`.
+
+**The two caves of the Greyfells**, south of the Grey River (`greyfells`), each behind a crag and reached only by
+winding through the fells. Directions to them use two labelled spots, "the sea crags of the Greyfells" (`sea_fells`)
+and "the lake crags of the Greyfells" (`lake_fells`).
+- **The Sea Burrows** (`west_cleft`, `int_greyfells_west`): a goblin band, fourteen with their two hobgoblins, over
+  rats and spiders. Mildrith's herbal is in `burrows_basket_chest`.
+- **The Giant's Larder** (`east_cleft`, `int_greyfells_east_1`, `_2`): hobgoblins and a shaman's band who keep the
+  ettin elder fed, a troll before the stair; below, an ogre, another troll, and at the end of the longest passage the
+  elder's hall, a `[[layout.chamber]]` wide enough to dodge in, with coal seams to get behind. The nook past it holds
+  `giants_hoard` (the Twelfth Man's Shield). To put a hand-drawn hall at the very end, try many seeds and measure the
+  walk to it: the tool doesn't list chambers.
+
+**The two places above the Alder River** (`greyspine_north`), each in its pocket of the Greyspine (section 3).
+Directions use the river, its bridge, Cold Tarn and two labelled spots, "the head of the old mine above the Alder"
+(`mine_valley`) and "the wolves' valley above the Alder" (`wolf_valley`).
+- **The Wolves' Cave** (`wolf_cleft`, `int_greyspine_cave`), south of the river: seven wolves denned in the first
+  passages, then rats and spiders, and goblins with a hobgoblin at the back.
+- **The Old Mine** (`mine_head`, `int_old_mine_1` to `_4`), north of the river, past a cairn on the bank and a dead
+  prospector's camp (`prospector_chest`): rats, bats and hunting spiders, with goblin lookouts by the shaft; a goblin chief's band; flooded workings with spiders and a
+  brood mother; and at the bottom, dwarf pillars older than the mine, and three stone golems. The mine's last ledger
+  is in `mine_ledger_chest`, at the far end of the lowest level.
+
+**The dragon's deeps**, behind `dragon_gate` (`greyspine`), each level over 300 m to walk:
+- **The Dwarf Road** (`int_dragon_deeps_1`): goblin scavengers by the gate, hobgoblin bands in the guard rooms, an ogre
+  and a troll, and one stone golem before the stair.
+- **The Dwarf Works** (`_2`): the great hall (a `[[layout.chamber]]` on the only way through) and the workshops, stone
+  golems on guard; fallen galleries, brimstone.
+- **The Scorched Deep** (`_3`): caverns with wyverns in three of them, a brood mother in another, trolls and ogres.
+- **The Burnt Hall** (`int_dragon_lair`): 40 m by 20, two rows of pillars, the hoard at the back and the stair at the
+  other end. The breath's `length` (`src/data/creatures.ts`) is the hall's: change them together.
+  Keep its chest's id (`chest`): saves know it by that.
+
+A flying creature keeps over the floor indoors, so wyverns need a cavern to fight in.
+
+A mouth's crag must stand well clear of the boulder patches of the `fells` rule: heed `the door of ... is blocked`,
+and move the pair a few metres. Check on foot that the way there winds: the shortest walk from the foot of the
+range to each of these is over 100 m.
+
+Look for: a walk to the way down several times the straight line; no foe on a landing; no chest
+hidden behind a wall that never fades; and in the game, the doors, the ways both up and down, and
+the map view from the bottom level.
+
+---
+
+## 10. Checking a map
 
 ```bash
 npm run maps                                    # compile; fix every error it prints
+                                                # (a quick look at a few: -- --only vale_03,int_cave)
 # look at output/maps/<id>_overview.png and output/maps/<id>_<view>.png
 npm run dev                                     # then, for the game's own view:
 node tools/screenshot.mjs out.png <map> <x> <y> [zoom]   # stand somewhere (zoom 2 for streets; a whole number)
 node tools/screenshot.mjs out.png overworld             # the map view (M), labels
 python3 tools/town_layout.py check              # town buildings clear of roads and water
+python3 tools/cave_layout.py check              # caves: every spot reachable
 ```
 
 Look for:
 - Edges agreeing with the neighbouring maps: the `WARNING seam` lines (`tools/seams.ts`:
   ground, road and water that differ across the line, a hill reaching the edge on one side
-  only, solid props whose blockers cross it, a strip of props much denser on one side, a door
+  only, solid props whose blockers cross it, a strip of props much denser on one side on the same kind of ground, a door
   or spot within a metre of it), and the seam previews in `output/maps/seams/`. In the game (and `tools/screenshot.mjs`), the maps around the
   player are drawn too, so a seam shows as it will be played.
 - Doors facing their streets and nothing hiding them.
@@ -725,7 +912,7 @@ Look for:
 
 ---
 
-## 10. Known gaps
+## 11. Known gaps
 
 - Fishing lines (Edwin, Wystan, Gilbert) still describe the old geography:
   "the Ash mouth" where the river meets the sea. On the island the Ash River ends in the small lake

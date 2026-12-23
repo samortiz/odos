@@ -105,7 +105,8 @@ under decoration, and walked on; the map compiler lays one per metre), `outline 
 and `outline_depth_m` to change the depth step that draws interior lines.
 
 **Generators** (`scripts/kit/landscape/`): `grass_tuft` (role `blade`), `rock` (`stone`,
-`moss`; fieldstones to boulders, with moss on upward faces), `broadleaf_tree` (`bark`,
+`moss`; fieldstones to boulders, with moss, lichen or a crust of salt on upward faces; `seam_width` puts a band of
+another mineral, role `seam`, through the rock, as coal), `broadleaf_tree` (`bark`,
 `leaves`), `conifer` (`bark`, `needles`; option `form`: `tiers`, the default, stacks drooping
 tiers for spruce, fir and larch, with `fringe` hanging branchlets from each tier's edge,
 `spikes_per_m` for how many boughs to a tier and `sway` to set the tiers a little off the
@@ -211,7 +212,12 @@ foot as a circle, which the game blocks with and sorts by, since a cone is not a
 `@piece` functions, and each design lists its roles),
 `fence`, `gate` (parameter `open_deg`, set per state), `well`, `milestone` and `signpost` (a
 fingerpost: `arms` pointed boards at `arm_<k>` degrees about the post; rendered every 15
-degrees so a map's `yaw` aims it, prp_156). Buildings face
+degrees so a map's `yaw` aims it, prp_156), and the dungeon kit in `dungeon.py` (atlas `dungeon`):
+`rope_shaft`, `way_up`, `shaft_head`, `rock_stair`, `street_grate`, `doorway` (its `open_deg` set per
+state), `cleft`, a low cave mouth, and the mine's `pit_props`, `spoil_heap` and `cairn`. A prop that leads somewhere records its door points as
+`model.meta["doors"]` (x, y and the way in, at yaw 0), written to its JSON as `doors`; a structure's go
+in `structure.doors`. (Now and then a render comes out with a patch of speckles or a broken
+line; look for it on the review sheet, and build that asset again.) Buildings face
 +x at yaw 0; render them at yaws 0, 270 and 315 so the front faces south-east, south-west, or
 straight south (the game turns the footprint 45 degrees for that one). Floors for
 interiors: `plank_floor` and `flag_floor`, which lay their boards and slabs in courses that

@@ -21,27 +21,27 @@ scatter = "parkland"
 [[area]]                        # stony ground at the foot of the Greyfells
 outline = [[100.7, 161.8], [99.8, 163], [113.4, 163], [115.3, 160], [115.5, 160], [119.7, 153.3], [118.3, 152.6], [116.3, 152.1], [116.3, 152], [120.6, 152], [129.2, 138.3], [143.7, 125], [153.6, 120.6], [159.4, 119.8], [160, 119.9], [160, 107.8], [150.9, 109], [143.6, 111.4], [136.5, 115.4], [126, 124], [115.1, 137.7]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyfells_foot"
 
 [[area]]                        # the Greyfells
 outline = [[143.7, 125], [129.2, 138.3], [115.5, 160], [115.7, 160], [113.9, 163], [163, 163], [163, 147.2], [160, 146.1], [160, 133.4], [163, 134.4], [163, 44.3], [160, 43.1], [160, 120.3], [153.6, 120.6]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyfells_fells"
 
 [[area]]                        # stony ground at the foot of the Greyspine
 outline = [[122, 136], [115.4, 136.1], [108, 133], [99.4, 126.1], [80.8, 106], [72.4, 107.9], [66.9, 107.7], [80.7, 124.3], [91.9, 135.5], [101.4, 143], [111.9, 147.6], [123.3, 148], [142.7, 141.8], [147.2, 141.9], [160, 146.6], [160, 146.1], [163, 147.2], [163, 134.4], [160, 133.4], [160, 133.8], [149, 130], [141.3, 129.7]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyspine_foot"
 
 [[area]]                        # stony ground at the foot of the Greyspine
 outline = [[19, 0], [22.9, 23.4], [31.2, 48.3], [36.9, 61.2], [49.3, 83.2], [52.7, 78.3], [58, 74.5], [47.9, 56.4], [37.9, 31.8], [32, 9.2], [31.8, 0], [31, 0], [31.3, -3], [19.2, -3], [19, -0.9], [19.1, 0]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyspine_foot"
 
 [[area]]                        # the Greyspine
 outline = [[93.3, 98.2], [89.4, 103.9], [82.8, 108.4], [99.4, 126.1], [108, 133], [115.4, 136.1], [122, 136], [141.3, 129.7], [149, 130], [160, 133.8], [160, 133.4], [163, 134.4], [163, 44.3], [160, 43.1], [160, 43.3], [156.4, 41.9], [146.2, 35.1], [145.2, 37.2], [144.3, 40], [144.1, 41.6], [144, 41.6], [144, 33.7], [140.3, 31.2], [129.4, 43.3], [122.4, 46.8], [118.6, 47], [114.5, 45.4], [105.2, 35.1], [99.5, 43.4], [93.3, 47], [85.9, 45.4], [79.1, 38.5], [73.6, 41.5], [65.2, 42.4], [71.2, 69], [79.9, 70.6], [85.6, 73.1], [91.1, 78], [94.2, 84.2], [95, 91.3]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyspine_fells"
 
 [[area]]                        # the Greyspine
 outline = [[59.8, 70.7], [53.2, 42.3], [41.7, 42.1], [47.9, 56.4], [56.4, 71.9]]
@@ -267,10 +267,10 @@ foes = [                        # taken in turn from caves 1, 2, 3, 1, 2, ...
 ]
 
 # ---- The dragon's gate ------------------------------------------------------------------
-# Where the dragon path ends (plan D4): the Burnt Hall's own way out, a cave mouth at the
+# Where the dragon path ends (plan D4): the way into the dragon's deeps, a cave mouth at the
 # closed west end of the valley that runs west from the clearing. The range closes round it on
-# every side but the valley, so the only way to it is the dragon path. The dragon lies within
-# (int_dragon_lair).
+# every side but the valley, so the only way to it is the dragon path. The dragon lies three
+# levels down (int_dragon_deeps_1 to _3, then int_dragon_lair).
 
 [[area]]                        # the Greyspine: the block closing the valley's west end, behind the gate
 outline = [[60, 26], [70, 27.7], [75.6, 23.5], [80.6, 22.9], [85.4, 24.8], [91, 29], [91, 41], [87, 46], [79.1, 42], [73.6, 43], [65.2, 43], [60, 36]]
@@ -283,7 +283,74 @@ id = "dragon_gate"
 asset = "str_006"
 at = [84, 28]
 facing = "se"
-door = { to = "int_dragon_lair" }
+door = { to = "int_dragon_deeps_1" }
+
+# Brimstone about the gate, where the dragon has scorched the rock: nowhere else on the island
+# above ground (src/data/plants.ts).
+
+[[place]]
+asset = "prp_259"
+at = [92.5, 27.2]
+variant = 1
+
+[[place]]
+asset = "prp_259"
+at = [94.5, 42.0]
+variant = 2
+
+[[place]]
+asset = "prp_259"
+at = [96.8, 25.6]
+variant = 3
+
+[[place]]
+asset = "prp_259"
+at = [99.0, 43.6]
+variant = 4
+
+[[place]]
+asset = "prp_259"
+at = [103.5, 27.0]
+variant = 5
+
+[[place]]
+asset = "prp_259"
+at = [106.5, 43.0]
+variant = 6
+
+# Rocks across the longest open stretches of the fells, so the way through them winds.
+
+[[place]]
+asset = "prp_003"
+at = [125.5, 86.0]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [125.5, 87.0]
+yaw = 240
+
+[[place]]
+asset = "prp_003"
+at = [130.5, 87.0]
+yaw = 240
+
+[[place]]
+asset = "prp_003"
+at = [142.0, 84.0]
+yaw = 120
+
+[[place]]                       # the bear's den, under the rocks
+id = "bear_den"
+asset = "prp_164"
+at = [147.6, 143.2]
+yaw = 315
+
+[[place]]                       # the adders' hole, under the rocks
+id = "adder_den"
+asset = "prp_164"
+at = [35.2, 50.6]
+yaw = 315
 
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
@@ -394,3 +461,40 @@ kind = "pheasant"
 count = 3
 at = [12.5, 64.5]
 spread = 6
+
+[[spawn]]                       # an ettin, in a pocket of the fells south of the Pass, a long way from any road
+kind = "ettin"
+at = [136.5, 128.5]
+spread = 1
+
+[[spawn]]                       # a wolf pack in the high fells, below the rockfall
+kind = "wolf"
+count = 4
+at = [120.5, 87.5]
+spread = 3
+pack = "greyspine_fell_wolves"
+
+[[spawn]]                       # a bear, by its den among the rocks
+kind = "brown_bear"
+at = [150.5, 144]
+spread = 1
+den = "bear_den"
+
+[[spawn]]                       # a cougar, lying up behind the crags
+kind = "cougar"
+at = [145.5, 85]
+spread = 1
+
+[[spawn]]                       # hobgoblins camped under the rockfall
+kind = "hobgoblin"
+count = 2
+at = [112, 144.5]
+spread = 2
+pack = "greyspine_fell_hobs"
+
+[[spawn]]                       # basking on the stony ground by their hole
+kind = "adder"
+count = 2
+at = [36, 53.5]
+spread = 3
+den = "adder_den"

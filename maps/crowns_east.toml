@@ -34,10 +34,20 @@ ground = "dirt"
 scatter = "rocky_foot"
 
 [[area]]                        # the Crowns
-outline = [[31.8, 139.4], [10.8, 125.9], [2, 122], [-3, 120.9], [-3, 163], [54, 163], [49.4, 155.7]]
+outline = [[-3, 157.5], [1, 157.5], [8, 158], [14, 161], [16.5, 163], [54, 163], [54, 163], [49.4, 155.7], [31.8, 139.4], [10.8, 125.9], [2, 122], [-3, 120.9]]
 ground = "scree"
 scatter = "mountains"
 impassable = true
+
+[[area]]                        # the basin in the Crowns: open fells inside the range, reached by the gorge
+outline = [[-3, 157.5], [1, 157.5], [8, 158], [14, 161], [16.5, 163], [-3, 163]]
+ground = "scree"
+scatter = "crowns_fells"
+
+[[area]]                        # a run of open scree across the basin in the Crowns, where the maps meet
+outline = [[-3, 155.1], [7, 155.5], [5.7, 163], [-3, 163]]
+ground = "scree"
+scatter = "rocky_foot"
 
 [[lake]]                        # the sea
 name = "the sea"
@@ -125,6 +135,12 @@ scatter = "clearing"
 outline = [[78.2, 122.8], [80.8, 121.3], [81.3, 117.3], [79.4, 113.2], [76.4, 112], [74.7, 107.6], [71.6, 106.6], [69, 108.4], [69.3, 112.9], [72.3, 120.7], [75.2, 120.5]]
 ground = "grass"
 scatter = "clearing"
+
+[[place]]                       # the adders' hole, under the rocks
+id = "adder_den"
+asset = "prp_164"
+at = [40.6, 146.8]
+yaw = 315
 
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
@@ -297,3 +313,22 @@ kind = "brown_hare"
 count = 3
 at = [104.5, 147.5]
 spread = 8
+
+[[spawn]]                       # a wolf pack at the foot of the Crowns
+kind = "wolf"
+count = 4
+at = [20.5, 118]
+spread = 3
+pack = "crowns_east_fell_wolves"
+
+[[spawn]]                       # a cougar, down off the Crowns
+kind = "cougar"
+at = [17, 126]
+spread = 1
+
+[[spawn]]                       # basking on the stony ground by their hole
+kind = "adder"
+count = 2
+at = [43.5, 146]
+spread = 3
+den = "adder_den"

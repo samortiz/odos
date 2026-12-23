@@ -1,0 +1,17 @@
+# Rope ladder up: let down a pillar of rock from a cleft in the roof. The other end of prp_238
+# or of a mine shaft (prp_241).
+generator = "way_up"
+collision_box = [1.4, 1.5]
+fade_behind = true
+
+[materials]
+stone = "mountain_rock"
+cave = "cave_dark"
+rope = "burlap"
+wood = "timber_frame"
+
+[options]
+kind = "rope"
+
+[params]
+height = 3.0

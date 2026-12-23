@@ -8,6 +8,7 @@ import { buys } from "../trade";
 export const aelfgifu: PersonDef = {
   name: "Aelfgifu",
   title: "mage",
+  fights: { rank: "fighter", arm: "magic" },
   ties: [{ who: "wido", is: "apprentice" }, { who: "aldwin", is: "reads the old rolls with him" }, { who: "gilbert", is: "sells him scrolls for the road (the pedlar, in Millbrook)" }],
   looks: { kind: "village_maid", variant: "grey_dark" },
   day: [
@@ -48,7 +49,7 @@ export const aelfgifu: PersonDef = {
       { item: "scroll_flame_shroud", opinion: 45 }, { item: "scroll_stone_servant", opinion: 45 },
       { item: "scroll_pack_of_hounds", opinion: 50 }, { item: "scroll_starfall", opinion: 55 }, { item: "scroll_blizzard", opinion: 55 },
       { item: "scroll_great_bear", opinion: 60 }],
-    buys: buys(["wisp_light", "brood_mothers_eye", "dragon_scale", "wyvern_scale", "rune_stone"]),
+    buys: buys(["kraken_beak", "wisp_light", "brood_mothers_eye", "dragon_scale", "wyvern_scale", "rune_stone"]),
   },
   gifts: { love: ["rune_stone", "dragon_scale"], like: ["@trinkets", "wisp_light"], dislike: ["@meat"], hint: "old rune-stones, and things of power." },
   talk: {
@@ -68,12 +69,14 @@ export const aelfgifu: PersonDef = {
       },
       dragon: {
         say: [
-          { if: { level: 9 }, text: "A dragon, in the burnt hall of the Greyfell dwarves, under the Greyspine. It slept three hundred years; it is waking. Its gate is at the end of the dragon path, which runs west from the clearing at the top of the Pass, down a valley the mountains close round. There is no other way to it. Kill it before it wakes fully, and you'll have done what no one on this island has done in three centuries. Keep stone between you and its breath; water puts out fire." },
+          { if: { level: 9 }, text: "A dragon, in the burnt hall of the Greyfell dwarves, under the Greyspine. It slept three hundred years; it is waking. Its gate is at the end of the dragon path, which runs west from the clearing at the top of the Pass, down a valley the mountains close round. There is no other way to it, and the gate is only the beginning: three levels of the deeps lie between it and the hall. Kill it before it wakes fully, and you'll have done what no one on this island has done in three centuries. Keep stone between you and its breath; water puts out fire." },
           "A dragon, waking. You are not ready. Nobody is. Come back when the mountains have taught you what they teach.",
         ],
         options: [{ text: "I'll go into the Burnt Hall.", if: { level: 9 }, do: { quest: ["burnt_hall", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
       },
-      dragon_remind: { say: "The dragon path, west from the clearing at the top of the Pass, to the gate at the valley's end. Stone, water, and courage.", options: [{ text: "Something else.", goto: "hub" }] },
+      dragon_remind: { say: "The dragon path, west from the clearing at the top of the Pass, to the gate at the valley's end. Then down. Stone, water, and courage.", options: [{ text: "What's between the gate and the hall?", goto: "deeps" }, { text: "How does it fight?", goto: "dragon_fights" }, { text: "Something else.", goto: "hub" }] },
+      deeps: { say: "First the dwarf road: guard rooms, and goblins and hobgoblins in them now. Below it the dwarves' works. Their stone men still stand guard there, and nobody ever told them the war was over. Below that, caverns the dragon burned out for itself, where wyverns roost. Each is worse than the one above. The last stair goes down to the Burnt Hall.", options: [{ text: "How does it fight?", goto: "dragon_fights" }, { text: "Something else.", goto: "hub" }] },
+      dragon_fights: { say: "Its fire reaches from one end of the hall to the other, so stand behind a pillar, not far off. Its claw comes from further away than you'd think. And when it crouches and coils its tail, run. No shield will turn that, and no quick step. Be somewhere else.", options: [{ text: "What's between the gate and the hall?", goto: "deeps" }, { text: "Something else.", goto: "hub" }] },
       dragon_done: {
         say: "It's dead. I felt the wards go quiet an hour ago and didn't dare believe it. Here: everything in the tower's chest, and the scroll of thunder, and the tower's thanks forever. And the crown, if you took it: Gervase will pay you a fortune for it, and the city would be prouder of it than of anything. Your choice.",
         do: { quest: ["burnt_hall", "done"], world: "dragon_slain", coins: 1000, give: "scroll_thunderclap", opinion: 40, xp: 600 },

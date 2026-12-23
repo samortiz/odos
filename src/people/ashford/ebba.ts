@@ -7,6 +7,7 @@ import type { PersonDef } from "../../talk";
 export const ebba: PersonDef = {
   name: "Ebba",
   title: "a wise old widow",
+  fights: { arm: "magic" },
   ties: [{ who: "tobin", is: "grandson" }, { who: "agatha", is: "old friend and rival (the herbwife, in Gullhaven)" }, { who: "elfric", is: "rival (he says her cures are moonshine)" }],
   looks: { kind: "market_woman", variant: "weld_sable" },
   day: [

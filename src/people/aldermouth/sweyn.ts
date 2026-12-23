@@ -1,5 +1,6 @@
 // Sweyn, fisherman (int_ald_fishmonger): fished the north coast until an ogre began smashing the
-// boats drawn up there (quest "north_ogre"). Bertrade's husband.
+// boats drawn up there (quest "north_ogre"). From his boat he has seen the gap in the Crowns, where the
+// wreckers who took his father's boat went (quest "crowns_gap"). Bertrade's husband.
 
 import type { PersonDef } from "../../talk";
 
@@ -54,8 +55,26 @@ export const sweyn: PersonDef = {
           { text: "Tell me about the ogre.", if: { noQuest: "north_ogre" }, goto: "ogre" },
           { text: "The ogre on the north coast is dead.", if: { quest: ["north_ogre", "kill"], questReady: "north_ogre" }, goto: "ogre_done" },
           { text: "About the ogre...", if: { quest: ["north_ogre", "kill"] }, goto: "ogre_remind" },
+          { text: "What do you see of the Crowns, from the boat?", if: { noQuest: "crowns_gap" }, goto: "gap" },
+          { text: "I've brought the Gannet's bell.", if: { quest: ["crowns_gap", "find"], has: ["gannets_bell", 1] }, goto: "gap_done" },
+          { text: "About that gap in the Crowns...", if: { quest: ["crowns_gap", "find"] }, goto: "gap_remind" },
+          { text: "Do you ever fish the mountain lakes?", goto: "tarn" },
           { text: "Farewell." },
         ],
+      },
+      tarn: { say: [{ if: { world: "kraken_slain" }, text: "Cold Tarn? I might, now. Tostig's mending nets for it, and whistling. I never heard him whistle before. It's not a good noise." }, "Cold Tarn? No. Nobody does. There were three crews up there once, and good catches of char, and they came down one spring with one man short and sold their boats. Ask Tostig, if he'll say. It was his brother."], options: [{ text: "Something else.", goto: "hub" }] },
+      gap: {
+        say: [
+          { if: { level: 7 }, text: "A way in. You'd never see it from the land. Where the Crowns meet the sea, at their north-west end, there's a gorge comes down to the beach, and mountains either side. My father's boat went on the rocks off there, fifty years back. The Gannet. There was a lantern where no lantern should be. Black Orm's men, wreckers; they went up that gap with everything she had, and nobody ever found where they slept. There's fires up there again now. I'd not ask for much. She had a bell." },
+          "Rocks. Snow. And one thing more, that I'll keep to myself, for you'd go and look, and you're not the size for it yet. Come back when you've some more scars.",
+        ],
+        options: [{ text: "I'll find her bell.", if: { level: 7 }, do: { quest: ["crowns_gap", "find"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
+      },
+      gap_remind: { say: "East along the beach from the fields, till the mountains come down to the water. The gap's at that end, the north-west. After that I can't help you: they hid their door, and hid it well. Look behind things.", options: [{ text: "Something else.", goto: "hub" }] },
+      gap_done: {
+        say: "Give it here. ...That's her. He used to let me ring it, coming in. Behind a mountain, was it? Fifty years we've looked at the front of that mountain. Take this. It came up in a net, the year he drowned, and I never liked to sell it. And hear that? That's the Gannet, home.",
+        do: { take: "gannets_bell", quest: ["crowns_gap", "done"], world: "orms_hold_found", give: "storm_amulet", coins: 300, opinion: 30, xp: 240 },
+        options: [{ text: "She rings well.", goto: "hub" }],
       },
       ogre: {
         say: [

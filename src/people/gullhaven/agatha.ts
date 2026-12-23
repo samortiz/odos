@@ -22,14 +22,18 @@ export const agatha: PersonDef = {
   asleep: ["...samphire at the turn of the tide... never after..."],
   shop: {
     name: "Mother Agatha's",
-    kinds: ["herbs", "healer"],
-    say: ["Salves and simples. And I'll buy what you've picked, if you've picked it right."],
+    kinds: ["herbs", "healer", "recipes"],
+    say: ["Salves and simples, and my brews written out for those who'd make their own. And I'll buy what you've picked, if you've picked it right."],
     markup: ASKS.door,
     sells: [{ item: "antidote" }, { item: "linen_bandage" }, { item: "healing_potion", opinion: 15 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_cleanse" }, { item: "scroll_soothe_wounds" }, { item: "scroll_healing_circle", opinion: 15 },
-      { item: "amber_amulet", opinion: 25 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye"]), ...buys(DRAUGHTS)],
+      { item: "amber_amulet", opinion: 25 },
+      // Her own brewing, written out (potions.ts WRITTEN_RECIPES), the best for friends.
+      { item: "recipe_potion_briar_regular" }, { item: "recipe_potion_beast_ward_regular" }, { item: "recipe_potion_vermin_ward_regular" },
+      { item: "recipe_potion_spider_ward_regular", opinion: 10 }, { item: "recipe_potion_leech_regular", opinion: 10 }, { item: "recipe_potion_hawk_regular", opinion: 10 },
+      { item: "recipe_potion_wasp_regular", opinion: 15 }, { item: "recipe_potion_hedgehog_strong", opinion: 25 }, { item: "recipe_potion_huntsman_strong", opinion: 30 }],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye", "kraken_ink"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["green_pottage", "@herbs"], like: ["@flowers", "@berries"], dislike: ["@drink"], hint: "anything that grows, and a plain green pottage. She doesn't drink." },
   talk: {

@@ -20,8 +20,10 @@ export const joan: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Joan! Bennet's wife. I sell, he bakes, I sing, he complains. Twenty years.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: "Yes, love?", options: [{ text: "Do you like Hillcrest?", goto: "hill" }, { text: "Farewell." }] },
+      hub: { say: "Yes, love?", options: [{ text: "Do you like Hillcrest?", goto: "hill" }, { text: "Something smells good.", if: { noQuest: "elderflowers" }, goto: "flowers" }, { text: "I've brought elderflowers.", if: { quest: ["elderflowers", "bring"], has: ["elderflowers", 6] }, goto: "flowers_done" }, { text: "Farewell." }] },
       hill: { say: "Wind in your hair and sheep in your garden. I was born here and I'll die here, and I'll complain about the wind every day between.", options: [{ text: "Something else.", goto: "hub" }] },
+      flowers: { say: "Bennet's bread. Not my fritters, because there's no elderflowers on the downs, not one elder bush in a day's walk. They grow down south: Pine Marsh, the Wend. Six heads, love, and I'll show you how they're done.", options: [{ text: "I'll find them.", do: { quest: ["elderflowers", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }] },
+      flowers_done: { say: "Oh, they're lovely and fresh. Watch: in the batter, so, in the fat, honey after. Elderflower fritters. There, you'll never buy one again. Take a loaf or two for the road.", do: { take: ["elderflowers", 6], quest: ["elderflowers", "done"], recipe: "elderflower_fritters", give: ["loaf_of_bread", 2], opinion: 20, xp: 13 }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

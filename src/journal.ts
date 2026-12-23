@@ -17,6 +17,7 @@ import type { GiftMatch, Reaction } from "./gifts";
 import { type Mode, keyResult, recipeKey } from "./recipes";
 import { HINTS } from "./data/potion_recipes";
 import { type Option, type PersonDef, type Talk, buyPrice, sellPrice } from "./talk";
+import { Explored } from "./explored";
 
 /** Where something was seen: the map, and a word on whereabouts in it. */
 export interface Place {
@@ -175,6 +176,8 @@ export class Journal {
   foes: Record<string, string> = {};
   /** What the player knows of each person's tastes in gifts, by person id. */
   tastes: Record<string, TasteEntry> = {};
+  /** The ground the player has been near, for the island map (explored.ts). */
+  explored = new Explored();
   /** Bumped on every change, so the almanac knows to redraw. */
   version = 0;
   /** The conversation being written down. */
@@ -198,6 +201,8 @@ export class Journal {
     j.lore = Object.fromEntries(Object.entries(saved.lore ?? {}).filter(([k, v]) => HINTS[k] && typeof v === "string"));
     j.tastes = saved.tastes ?? {};
     j.foes = saved.foes ?? {};
+    j.explored = Explored.from(saved.explored);
+    j.explored.needsSeed = !saved.explored;
     return j;
   }
 
@@ -211,6 +216,7 @@ export class Journal {
       lore: this.lore as Record<string, string> | undefined,
       tastes: this.tastes as Record<string, TasteEntry> | undefined,
       foes: this.foes as Record<string, string> | undefined,
+      explored: this.explored.toJSON() as Record<string, string> | undefined,
     };
   }
 

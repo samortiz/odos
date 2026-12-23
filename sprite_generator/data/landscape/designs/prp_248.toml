@@ -1,0 +1,24 @@
+# Mossy boulder: a boulder thick with rock moss, scraped bare when foraged. Blocks movement.
+generator = "rock"
+collision_radius = 0.5
+default_state = "grown"   # "picked" while foraged over (the game swaps it in)
+
+[materials]
+stone = "mountain_rock"
+moss = "rock_moss"
+
+[params]
+size = [0.95, 1.4]
+squash = [0.6, 0.75]
+roughness = [0.14, 0.2]
+facets = 3
+relax = 1
+smooth_share = 0.5
+sink = 0.18
+moss = 1.0
+pieces = [1, 2]
+
+[states.grown]
+
+[states.picked]
+moss = 0.35

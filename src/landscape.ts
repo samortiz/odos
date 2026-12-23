@@ -56,6 +56,8 @@ export interface LandscapeAssetMeta {
      *  them can be walked (a boatyard's yard, up to its door). It sorts by their front edges. */
     boxes?: [number, number, number, number][];
   };
+  /** Door points of a prop that is no structure (a stair, a ladder, a grate), as a structure's. */
+  doors?: { x: number; y: number; in: [number, number] }[];
   /** Named states (a gate shut or open): whether each blocks movement. */
   states?: Record<string, { blocks_movement: boolean }>;
   default_state?: string;
@@ -303,6 +305,32 @@ export function opaqueAt(asset: LandscapeAsset, v: VariantMeta, dx: number, dy: 
   const w = Math.floor(dy + v.anchor[1]);
   if (u < 0 || w < 0 || u >= v.w || w >= v.h) return false;
   return asset.alpha[(v.y + w) * asset.atlasWidth + v.x + u] > 0;
+}
+
+const opaqueBoxes = new WeakMap<VariantMeta, [number, number, number, number] | null>();
+
+/** Does a point (zoom-1 pixels from the anchor) fall in the box round a variant's opaque
+ *  pixels? For props made mostly of gaps (a gate's bars), so a click anywhere on it answers. */
+export function inOpaqueBox(asset: LandscapeAsset, v: VariantMeta, dx: number, dy: number): boolean {
+  let box = opaqueBoxes.get(v);
+  if (box === undefined) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let w = 0; w < v.h; w++) {
+      for (let u = 0; u < v.w; u++) {
+        if (asset.alpha[(v.y + w) * asset.atlasWidth + v.x + u] === 0) continue;
+        if (u < x0) x0 = u;
+        if (u > x1) x1 = u;
+        if (w < y0) y0 = w;
+        if (w > y1) y1 = w;
+      }
+    }
+    box = x1 < 0 ? null : [x0, y0, x1, y1];
+    opaqueBoxes.set(v, box);
+  }
+  if (!box) return false;
+  const u = Math.floor(dx + v.anchor[0]);
+  const w = Math.floor(dy + v.anchor[1]);
+  return u >= box[0] && u <= box[2] && w >= box[1] && w <= box[3];
 }
 
 /** Where a standing tree can be clicked: a box round its trunk, in zoom-1 pixels from the

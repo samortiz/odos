@@ -10,6 +10,7 @@ import { buys, DRAUGHTS, lessons } from "../trade";
 export const elfric: PersonDef = {
   name: "Elfric",
   title: "apothecary",
+  fights: { arm: "magic" },
   ties: [{ who: "ebba", is: "rival (she gives her cures away)" }, { who: "an apothecary in Aldermouth", is: "his old master" }, { who: "gilbert", is: "sells him simples" }],
   looks: { kind: "village_elder", variant: "green_grey" },
   day: [
@@ -31,8 +32,14 @@ export const elfric: PersonDef = {
       { item: "potion_vigour_regular", opinion: 20 }, { item: "potion_oak_skin_regular", opinion: 20 }, { item: "potion_mending_regular", opinion: 20 },
       { item: "recipe_potion_vigour" }, { item: "recipe_potion_mending" }, { item: "recipe_potion_stanching" },
       { item: "recipe_potion_oak_skin", opinion: 10 }, { item: "recipe_potion_hare", opinion: 20 }, { item: "recipe_potion_mire_ward", opinion: 20 },
+      // Full-strength and strong recipes, one each (potions.ts WRITTEN_RECIPES), the best for friends.
+      { item: "recipe_potion_vigour_regular" }, { item: "recipe_potion_mending_regular" }, { item: "recipe_potion_stanching_regular" },
+      { item: "recipe_potion_purging_regular" }, { item: "recipe_potion_quickening_regular", opinion: 10 }, { item: "recipe_potion_waking_regular", opinion: 10 },
+      { item: "recipe_potion_oak_skin_regular", opinion: 10 }, { item: "recipe_potion_hare_regular", opinion: 15 }, { item: "recipe_potion_mire_ward_regular", opinion: 15 },
+      { item: "recipe_potion_vigour_regular_2", opinion: 15 }, { item: "recipe_potion_vigour_strong", opinion: 20 }, { item: "recipe_potion_mending_strong", opinion: 25 },
+      { item: "recipe_potion_oak_skin_strong", opinion: 30 },
     ],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "troll_tooth", "scorpion_venom", "spider_silk"]), ...buys(DRAUGHTS)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "kraken_ink", "troll_tooth", "scorpion_venom", "spider_silk"]), ...buys(DRAUGHTS)],
   },
   gifts: {
     love: ["wisp_light", "four_leaf_clover"],

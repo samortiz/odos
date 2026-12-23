@@ -14,7 +14,10 @@ places them where they belong.
 
 Body fields (bodies.toml): dome_radius, dome_height, tentacles (how many, 6, the first two
 the arms), arm_length, tentacle_length, tentacle_radius (at the root), and optionally
-segments (10 a tentacle) and taper (the tip's radius as a share of the root's, 0.16).
+segments (10 a tentacle), taper (the tip's radius as a share of the root's, 0.16), arm_deg
+(how far round from straight ahead the arms stand, 24) and waterline (true for a creature drawn
+in deep water: the ground is the water's surface, and what is under it is cut away, by a sheet
+in the mask material that the export drops).
 """
 import math
 
@@ -22,6 +25,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+from character_data import MASK
 from kit.shapes import Builder
 
 SIDES = 12
@@ -44,12 +48,14 @@ def tentacle_angle(body, i):
     toward the creature's left (+X... the same sense as the serpent's: x = sin a). The arms
     are either side of the front; the rest are spread evenly round the sides and back."""
     n = tentacle_count(body)
+    arm = body.get("arm_deg", 24)
     if i < 2:
-        return math.radians(24) * (1 if i == 0 else -1)
+        return math.radians(arm) * (1 if i == 0 else -1)
     rest = n - 2
     k = (i - 2) // 2
     pairs = max(1, (rest + 1) // 2)
-    a = math.radians(70) + (math.radians(165) - math.radians(70)) * (k / max(1, pairs - 1) if pairs > 1 else 0.5)
+    first = math.radians(max(70, arm + 34))
+    a = first + (math.radians(165) - first) * (k / max(1, pairs - 1) if pairs > 1 else 0.5)
     return a * (1 if (i - 2) % 2 == 0 else -1)
 
 
@@ -93,6 +99,10 @@ class Lurker:
         b.ball(body, (0, 0, H * 0.14), (R * 1.08, R * 1.1, H * 0.16), "skin")
         # The mouth: a pivot at the front low on the mound, scaled open by the motions.
         j["mouth"] = b.pivot("mouth", body, (0, -R * 0.9, H * 0.3))
+        # The hinge of a beak's lower half (the `beak` part), low on the front.
+        j["jaw"] = b.pivot("jaw", body, (0, -R * 0.72, H * m.get("jaw_height", 0.3)))
+        if m.get("waterline"):
+            b.cyl(root, (0, 0, -0.01), (9, 9, 0.02), MASK)
         for i in range(tentacle_count(m)):
             for k, s in enumerate(stations(m, i)):
                 j[f"t{i}_{k}"] = b.pivot(f"t{i}_{k}", root, (0, s, radius_at(m, i, s / tentacle_length(m, i))))

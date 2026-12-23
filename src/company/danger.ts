@@ -192,7 +192,7 @@ export class Danger {
     return Math.max(0, ...beasts.map(({ kind, up }) => {
       const def = DEFS[kind];
       if (!isFierce(kind)) return 0;
-      return def.territory ?? def.aggroRadius * (def.lurks ? 1 : up ? 1.4 : 0.6);
+      return def.territory ?? def.aggroRadius * (def.lurks || def.deep ? 1 : up ? 1.4 : 0.6);
     }));
   }
 
@@ -204,10 +204,11 @@ export class Danger {
     return Math.max(0, Math.min(1, 1.5 * (1 - far / reach)));
   }
 
-  /** How well some can catch people who are passing: those as quick as they are always, a leech hardly ever. */
+  /** How well some can catch people who are passing: those as quick as they are always, a leech hardly ever
+   *  (and a kraken's arms are quick enough for anybody). */
   private quick(map: string, beasts: Beast[]): number {
     const { paces } = this.l.routes.work(map)!.data;
-    return Math.min(1, Math.max(0, ...beasts.filter((b) => isFierce(b.kind)).map((b) => paces[b.kind].run / COMPANY.pace)));
+    return Math.min(1, Math.max(0, ...beasts.filter((b) => isFierce(b.kind)).map((b) => (DEFS[b.kind].deep ? 1 : paces[b.kind].run / COMPANY.pace))));
   }
 
   /** How many bands go for people who work about a place. */

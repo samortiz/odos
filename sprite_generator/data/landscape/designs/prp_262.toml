@@ -1,0 +1,24 @@
+# Miner's locker: a sea chest's build in grey pit timber, where a miner kept his dinner and his dry coat.
+generator = "furnishing"
+furniture = "chest"
+collision_box = [0.55, 0.97]
+default_state = "closed"
+outline_depth_m = 0.1
+
+[materials]
+wood = "weathered_timber"
+metal = "iron"
+rope = "hide_tan"
+cave = "cave_dark"
+linen = "linen"
+
+[options]
+kind = "sea_chest"
+
+[params]
+
+[states.closed]
+lid_deg = 0
+
+[states.open]
+lid_deg = 105

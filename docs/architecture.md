@@ -20,6 +20,9 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   - `trades.ts` (`Game.trades`): the player's work: foraging, wood, butchery and skinning,
     fishing, and regrowth. What each try gives is in `work.ts` (below).
   - `islandmap.ts` (`Game.islandMap`): the map of the island, for the book and the desk's schedules, and travel from it (by a Wand of Wayfaring, or always in development).
+  - `uproar.ts` (`Game.uproar`): a town up in arms against the player: cries for help, who joins, the
+    band they fight in, and standing down ([people.md](people.md), When the town turns).
+  - `explored.ts` (`Journal.explored`): the ground the player has been near, for the island map's fog.
   - `debug.ts` (development only): the give window (F8), any item or coin into the bag; a company at work (F7).
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
@@ -134,12 +137,12 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
 - `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
   did not ([below](#releases-and-save-migrations)).
-- `potstats`, `companystats`, `peoplestats`, `productstats` (`.mjs` to run, `.ts` for the report): reports for
-  balancing, run through Vite on the game's own code ([Stats tools](#stats-tools)).
+- `potstats`, `companystats`, `peoplestats`, `productstats`, `cavestats` (`.mjs` to run, `.ts` for the report;
+  `trades.ts`, who sells and buys what, is shared): reports for balancing, run through Vite on the game's own code ([Stats tools](#stats-tools)).
 
 ## Stats tools
 
-Four reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
+Five reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
 terminal. Options go after `--`, so npm passes them on: `npm run peoplestats -- --bare`. Their output is long:
 send it to a file (`> out.txt`) or through `less`. Town ids are those of `TOWNS` (`src/data/towns.ts`):
 `millbrook`, `ashford`, `hillcrest`, `gullhaven`, `aldermouth`.
@@ -169,8 +172,8 @@ company, and those with only a gift or a bit of lore.
 - `--town <id>`: one town only, or `country` for those who live between the towns.
 - `--bare`: only those with nothing for the player but talk and gifts.
 
-**`npm run productstats`** (`tools/productstats.ts`): every product anyone sells or buys, by group (weapons by kind,
-shields, armour by slot, jewellery, arrows, tools, scrolls, recipes, potions, dishes, provisions, bait, fish, meat,
+**`npm run productstats`** (`tools/productstats.ts`): every product, whether or not anyone sells or buys it, by group (weapons by kind,
+shields, armour by slot, jewellery by slot (neck, ring), arrows, tools, scrolls, recipes, potions, dishes, provisions, bait, fish, meat,
 hides, trophies, foraged goods by kind, wood). For each: its worth, description, stats or effects (as its
 tooltip), how it is made (cooked, brewed), where it is found (the plants that give it, with the Foraging level,
 hours and share of picks; the trees for wood; the waters, hours and Fishing level for fish; the creatures that drop
@@ -185,12 +188,23 @@ and as a share of the buying price.
 An Arbitrage section before the summary lists the best trips (by coins and by share gained) and the worst (by
 share and by coins lost).
 It reads the compiled maps in `public/assets/maps/`, so run `npm run maps` first after changing a map.
+Options take their value as `--only neck` or `--only=neck`.
 - `--only <text>`: only the groups, item ids or names that contain it (`potions`, `weapons: sword`, `wolf`).
-- `--all`: also list the items no one sells or buys.
+- `--traded`: leave out the items no one sells or buys.
 - `--brief`: leave out the descriptions.
 - `--top N`: how many products each Arbitrage list shows (default 15).
 - `--opinion N`, `--trading N`: price for a player every shopkeeper thinks so well of, with so much Trading (for
   what a friend makes on a route).
+
+**`npm run cavestats`** (`tools/cavestats.ts`): every cave in `CAVES` (`src/data/caves.ts`), level by level: its band,
+the walk through it, its foes (how many, their XP, what they carry on average), and its chests (tier, how far in, what
+one is worth on average and sells for, what this one really holds). Then each tier's worth, the recipes the caves'
+chests hold and who else has them, and a table of the levels. Ends with `WARNING` lines: foes or a tier outside the
+level's band (`BANDS`), no chest, an empty one or one out of reach, the best chest near the way in, two alike, a level
+easier or poorer than the one above (unless it has a harder foe, or a bigger single prize), and a cave with foes that
+`CAVES` leaves out. It reads the compiled maps, so run `npm run maps` first.
+- `--only <text>`: only the levels whose map id, name or band contains it (`mine`, `late`); the warnings are for all.
+- `--brief`: the table and the warnings alone.
 
 ## Game data
 
@@ -200,6 +214,9 @@ other `data/` files, so it loads before anything that reads it.
 
 - `creatures.ts`: `SHEETS`, `DEFS` (every creature, animal and townsperson), `DENS`.
 - `combat.ts`: `DAMAGE_KINDS`, `KIN` (families of creatures), `AILMENTS`.
+- `uproar.ts`: how townsfolk fight when their town turns on the player: `TOWN_RANKS` (health, harm, notice,
+  nerve), `TOWN_ARMS` (blows and spells), `TOWN_MIX` (who carries what), `TOWN_WRATH` (when they cry out, who
+  comes, when they stand down).
 - `weapons.ts`: `WEAPONS` (how each kind of weapon is used) and every weapon item.
   `armour.ts`, `jewellery.ts`: armour and shields, rings and neck-pieces. `gear_makers.ts`: the
   colours and makers they are written with. `gear.ts`: all of it merged into `GEAR_ITEMS`.
@@ -217,7 +234,7 @@ other `data/` files, so it loads before anything that reads it.
 - `potions.ts`: `POTION_BASES` and how each variant scales them. `potion_recipes.ts`: the
   recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
 - `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
-  `shops.ts`: `SHOP_KINDS`. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`. `calendar.ts`: `WEEKDAYS`.
+  `shops.ts`: `SHOP_KINDS`. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`, and the tiers of treasure `CHEST_LOOT`. `caves.ts`: `CAVES`, the levels of each cave and their bands, and `BANDS`. `calendar.ts`: `WEEKDAYS`.
   `company.ts`: `BUILDINGS`, what the player can buy; `COMPANY` and `IDLE_HOURS`, how its people are found, paid and spend the day, and how they work; `ARMED`, the sheets townsfolk work in.
   `hiring.ts`: `PAY`, what people ask to be hired for. `skills.ts`: `CRAFT` and `TRADE`, what Cooking,
   Brewing and Trading give, and `PACE`, how much sooner practice gets a trade's work done.

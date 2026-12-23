@@ -16,27 +16,27 @@ sw = { border = "forest" }      # across: greyfells_coast
 [[area]]                        # stony ground at the foot of the Greyfells
 outline = [[87.2, 152.3], [96.3, 151.3], [109.6, 145.6], [118.4, 138.2], [123.4, 131.3], [140.2, 100.4], [152.3, 82.2], [152, 80.8], [152, 80], [152, 65.8], [148.4, 66.2], [130, 94], [112.9, 125.5], [108.8, 131], [98.8, 137.8], [88, 140.3], [81.9, 139.3], [67, 131], [44.7, 110.4], [21.9, 84.9], [63.1, 142.8], [77.1, 150.4]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyfells_foot"
 
 [[area]]                        # stony ground at the foot of the Greyfells
 outline = [[-3, 44.9], [-3, 49.2], [1, 55], [-2.3, 46.7]]
 ground = "dirt"
-scatter = "rocky_foot"
+scatter = "greyfells_foot"
 
 [[area]]                        # the Greyfells
 outline = [[1, 55], [7.8, 66.4], [10.2, 64.8], [11, 64.1], [12.3, 62.7], [13.3, 61.4], [14.1, 60.1], [14.8, 58.6], [15.3, 57.1], [15.7, 55.6], [15.9, 54], [16, 54], [16, 77.6], [19.2, 81.8], [31.7, 96.5], [56.9, 122.3], [75, 136.4], [81.9, 139.3], [88, 140.3], [93.6, 139.7], [104, 135], [108.8, 131], [112.9, 125.5], [130, 94], [146.4, 69.1], [134.3, 67.7], [120.3, 62.7], [106, 54], [97.8, 46], [91.2, 36], [84.4, 18.8], [82.3, 6], [82.1, -3], [73.3, -3], [69.9, -1.1], [68.9, 0], [69.3, 0], [54.5, 15.4], [56.4, 14.7], [57.8, 14], [59.5, 12.9], [61.5, 14.2], [62.9, 14.8], [64.3, 15.3], [67.8, 15.9], [67.8, 16], [53.9, 16], [52.7, 17.2], [35.9, 29.7], [23, 36.7], [16, 39.5], [16, 44.3], [15.9, 44.3], [15.7, 42.7], [14.9, 39.9], [-2.3, 46.7]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyfells_fells"
 
 [[area]]                        # the Greyfells
 outline = [[176, 25.2], [176, -16], [173.6, -16], [172, 0], [174, 28.1]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyfells_fells"
 
 [[area]]                        # the Greyfells
 outline = [[-3, 31.8], [17.3, 23.9], [30.5, 16.5], [43.4, 6.7], [49.6, 0], [50.1, 0], [53, -3], [0.4, -3], [0, -1.4], [0, -1], [-2.3, 4.9], [-3, 8.7]]
 ground = "scree"
-scatter = "fells"
+scatter = "greyfells_fells"
 
 [[lake]]
 name = "Grey Lake"
@@ -133,8 +133,198 @@ outline = [[152.9, 162.4], [152.3, 163], [163, 163], [163, 161.8], [162.5, 161.3
 ground = "forest_floor"
 scatter = "pine_wood"
 
+# ---- The herb-gatherer ---------------------------------------------------------------------
+# Mildrith's hut on the grass under the Greyfells, above Millbrook, and the garden by its door
+# (src/people/country/mildrith.ts).
+
+[[area]]
+outline = [[146.2, 97.4], [151.4, 96.8], [153.2, 99.2], [152.6, 102.9], [148.6, 104.2], [145.4, 102.4], [144.9, 99.3]]
+ground = "grass"
+scatter = "clearing"
+
+[[place]]                       # the herb-gatherer's hut
+id = "herb_hut"
+asset = "str_012"
+at = [149.0, 94.0]
+facing = "sw"
+door = { to = "int_herb_hut" }
+
+[[spot]]
+name = "herb_garden"
+at = [149, 101]
+label = "the herb-gatherer's garden under the Greyfells"
+
+[[spot]]
+name = "crags"
+at = [150, 79]
+label = "the stony ground above the herb-gatherer's hut"
+
+# ---- The two caves (maps/MAPMAKING.md, Caves and dungeons) -----------------------------------
+# Each mouth is a cleft with a mountain on its camera side, so from the fells only the mountain shows.
+
+[[place]]                       # the way into the Sea Burrows, in the west of the fells above the sea
+id = "west_cleft"
+asset = "str_042"
+at = [31, 68]
+facing = "se"
+door = { to = "int_greyfells_west" }
+
+[[place]]                       # the mountain that hides it
+asset = "str_008"
+at = [37.5, 74.5]
+
+[[place]]                       # the way into the Giant's Larder, deep in the fells by Grey Lake
+id = "east_cleft"
+asset = "str_042"
+at = [80, 68]
+facing = "se"
+door = { to = "int_greyfells_east_1" }
+
+[[place]]                       # the mountain that hides it
+asset = "str_008"
+at = [86.5, 74.5]
+
+[[spot]]
+name = "sea_fells"
+at = [30, 95]
+label = "the sea crags of the Greyfells"
+
+[[spot]]
+name = "lake_fells"
+at = [94, 64]
+label = "the lake crags of the Greyfells"
+
+# Rocks across the longest open stretches of the fells, so the way through them winds.
+
+[[place]]
+asset = "prp_003"
+at = [26.0, 45.0]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [101.0, 106.0]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [57.0, 55.0]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [63.0, 34.5]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [65.5, 116.0]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [66.0, 60.5]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [69.0, 28.5]
+yaw = 240
+
+[[place]]
+asset = "prp_003"
+at = [86.0, 46.5]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [96.0, 93.5]
+yaw = 240
+
+[[place]]
+asset = "str_007"
+at = [13.0, 8.0]
+yaw = 180
+
+[[place]]
+asset = "prp_003"
+at = [20.5, 9.0]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [43.5, 42.5]
+yaw = 240
+
+[[place]]
+asset = "prp_003"
+at = [48.5, 45.5]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [57.0, 74.0]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [58.0, 91.5]
+yaw = 240
+
+[[place]]
+asset = "prp_003"
+at = [58.5, 71.5]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [65.0, 32.5]
+yaw = 120
+
+[[place]]
+asset = "prp_003"
+at = [69.0, 39.5]
+yaw = 240
+
+[[place]]
+asset = "prp_003"
+at = [86.0, 116.5]
+yaw = 0
+
+[[place]]
+asset = "prp_003"
+at = [86.0, 128.0]
+yaw = 120
+
+[[place]]
+asset = "str_007"
+at = [60.5, 41.0]
+yaw = 90
+
+[[place]]
+asset = "str_007"
+at = [71.0, 32.0]
+yaw = 180
+
+[[place]]
+asset = "str_007"
+at = [77.5, 39.0]
+yaw = 180
+
+[[place]]                       # the bears' den, under the rocks
+id = "bear_den"
+asset = "prp_164"
+at = [52.5, 85.5]
+yaw = 315
+
+[[place]]                       # the adders' hole, under the rocks
+id = "adder_den"
+asset = "prp_164"
+at = [80.5, 124.5]
+yaw = 315
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
-# What lives here, by danger (tier hard). Change maps/creatures.toml, not this.
+# What lives here, by danger (tier hard; hardest in the Greyfells). Change maps/creatures.toml, not this.
 
 [[spawn]]
 kind = "goat"
@@ -199,3 +389,44 @@ spread = 8
 kind = "brown_bear"
 at = [14.5, 35.5]
 spread = 1
+
+[[spawn]]                       # an ettin, in a pocket of the fells south of the Grey River, above the sea
+kind = "ettin"
+at = [28, 48.5]
+spread = 1
+
+[[spawn]]                       # another, by the shore of Grey Lake, a long way in from the south
+kind = "ettin"
+at = [90, 44]
+spread = 1
+
+[[spawn]]                       # a pair of bears, by their den among the rocks
+kind = "brown_bear"
+count = 2
+at = [55.5, 85.5]
+spread = 2
+den = "bear_den"
+
+[[spawn]]                       # a wolf pack running the fells south of the Grey River
+kind = "wolf"
+count = 3
+at = [52, 47.5]
+spread = 3
+pack = "greyfells_fell_wolves"
+
+[[spawn]]                       # a cougar, lying up behind the crags
+kind = "cougar"
+at = [57, 27]
+spread = 1
+
+[[spawn]]
+kind = "cougar"
+at = [96.5, 98]
+spread = 1
+
+[[spawn]]                       # basking on the scree by their hole
+kind = "adder"
+count = 2
+at = [83.5, 124.5]
+spread = 3
+den = "adder_den"

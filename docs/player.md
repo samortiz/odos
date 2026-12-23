@@ -18,7 +18,7 @@ marked: there is nearly always something new in it.
 - **Messages** (`src/messages.ts`): every line that has floated up over the player (`Game.note`), the latest
   first, by day, with a search. The last few hundred are kept, in the save (`People.messages`); the same line again at once is counted,
   not repeated. Numbers in a fight and what people say aloud are not kept.
-- **Map**: the island (`world.toml`'s overworld) with the player (indoors, at the way in,
+- **Map**: opens centred on the player (`IslandMap.lookAtPlayer`); the island (`world.toml`'s overworld) with the player (indoors, at the way in,
   `Game.outside`), quest flags and any place a link asked for (zoomed in on it). With a Wand of Wayfaring used from the bag
   ([magic.md](magic.md#magic-staffs-and-wands)), or always in development, click a place to
   travel there. The wheel or its + / − zoom it (1× to `MAP_ZOOM_MAX`, about the pointer), a drag
@@ -26,6 +26,16 @@ marked: there is nearly always something new in it.
   and waters, then each stretch of country (an outdoor map, not its ", east" parts) from 2.2×,
   then houses, shops and halls at their doors from 4×; one never drawn over another, the more
   wanted first.
+  **Only ground explored is shown**: the rest is black, so the island's size is not given away
+  and more can be added to it. The ground within `SIGHT` metres of the player outdoors is kept
+  in the journal (`src/explored.ts`, cells of `CELL` metres by 160 m chunks of the world, which
+  go on in every direction), and each explored cell clears a soft patch of the fog
+  (`IslandMap.fogMask`), so its edge fades to black. The map zooms out and pans no further than
+  the ground explored (`IslandMap.viewBounds`), except to take in the quest flags and a place a
+  link asked for, which show in the dark. Names, clicks to travel and the desk's picked places
+  only count on explored ground; the almanac's small maps have the same fog. A save from before
+  this counts every outdoor map its journal has a place in as explored (`Game.seedExplored`);
+  F9 in development explores the whole island.
 - **Almanac / Quests**: below; the almanac (`src/almanac.ts`) draws the Almanac page (People,
   Wildlife, Plants, Items, Gear), Quests (its quest view), Person's Skills and Spells and
   Cooking's tabs but the Pot (`sectionOf`): a link to an entry on another page turns the book
@@ -137,7 +147,9 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   The body lies as long as a carcass (`CARCASS_KEEP`); if it fades, or its map is left, the loot is lost with it.
 - **Chests** (any chest placed with an `id`): click to walk up and open (lid lifts, `open` state);
   the book opens at Person's Bag with the chest beside it until closed. Click or drag to move items.
-  A chest has `CHEST_SIZE` (81) squares, nine by nine. Contents persist per map and id (`odos.chests`); first contents from `CHEST_CONTENTS` (`src/data/chests.ts`).
+  A chest has `CHEST_SIZE` (81) squares, nine by nine. Contents persist per map and id (`odos.chests`); first contents from `CHEST_CONTENTS` (`src/data/chests.ts`),
+  then its tier of treasure if the map gives it one (`loot`; `CHEST_LOOT`): coins, straight into the purse, and a
+  few things drawn by weight (`src/treasure.ts`), seeded by map and id, so the same chest always holds the same.
   In a building of the player's the one chest opens its store instead, and the desk shows it in a window of its own ([company.md](company.md)).
 
 ## Looks, armour and weapons

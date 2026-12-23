@@ -1,0 +1,18 @@
+# Lichened stones: grey stones crusted with crottle.
+generator = "rock"
+decor = true
+
+[materials]
+stone = "mountain_rock"
+moss = "crottle"
+
+[params]
+size = [0.35, 0.55]
+squash = [0.45, 0.6]
+roughness = [0.16, 0.24]
+facets = 2
+relax = [0, 1]
+smooth_share = [0.2, 0.6]
+sink = 0.2
+moss = [0.6, 0.8]
+pieces = [2, 3]

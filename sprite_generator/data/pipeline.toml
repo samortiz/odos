@@ -675,7 +675,7 @@ last_result = "Built final/chr_059_wyvern.png; GIFs in review/chr_059_wyvern/"
 name = "Dragon"
 state = "done"
 prompt = "Dragon, an ancient four-legged winged drake some nine metres from snout to tail, heavy plated scales of deep oxblood red darkening to near-black along the spine, a ridge of tall bone-coloured spines from the crown to the tail, a broad wedge-shaped head with two long swept-back horns and a bony brow, molten-gold eyes, smoke curling from the nostrils and a dull ember glow in the throat, a pale ochre plated belly, great leathery wings with oxblood membranes on long finger bones, heavy clawed feet, and a long tail ending in a spade of bone"
-animations = ["idle", "walk", "bite", "claw swipe", "fire breath", "tail sweep", "rear and slam", "take off", "fly", "fire pass in flight", "land", "injured", "death", "death in flight"]
+animations = ["idle", "walk", "bite", "claw swipe", "fire breath", "spinning tail", "rear and slam", "take off", "fly", "fire pass in flight", "land", "injured", "death", "death in flight"]
 sprite_sheet = "chr_050_dragon.png"
 animation_set = "dragon"
 last_result = "Built final/chr_050_dragon.png; GIFs in review/chr_050_dragon/"
@@ -724,3 +724,21 @@ animations = ["idle", "lie in wait with two arms out of the bog", "creep", "lash
 sprite_sheet = "chr_064_bog_lurker.png"
 animation_set = "lurker"
 last_result = "Built final/chr_064_bog_lurker.png; GIFs in review/chr_064_bog_lurker/"
+
+[characters.chr_079]
+name = "Ettin"
+state = "done"
+prompt = "Ettin, a two-headed giant three metres tall, taller and leaner than a troll, long legs, weathered clay-red hide, the right head shaggy with a long nose and a black beard, the left head bald with jug ears, both with small pale eyes and tusks, a ragged hide jerkin and a dark fur kilt tied with a rope belt, fur wrapped round the shins, bare fists and no weapon"
+animations = ["idle, both heads looking about", "walk", "run", "two-fisted smash", "heave a rock two-handed", "stomp", "injured", "death"]
+sprite_sheet = "chr_079_ettin.png"
+animation_set = "ettin"
+last_result = "Built final/chr_079_ettin.png; GIFs in review/chr_079_ettin/"
+
+[characters.chr_080]
+name = "Kraken"
+state = "done"
+prompt = "Kraken of a mountain tarn, only what is above the water drawn: a domed plum-red head as big as a cart with a bulbous mantle leaning back behind it, paler blotches, two great yellow eyes with slot pupils under scowling brows, a dark hooked parrot's beak, and nine thick tapering tentacles reared and looping out of the water round it, their undersides pale with suckers"
+animations = ["idle, riding the water", "sunk, its crown awash", "surface", "sink", "lunge and bite", "fling its tentacles out", "injured", "death"]
+sprite_sheet = "chr_080_kraken.png"
+animation_set = "kraken"
+last_result = "Built final/chr_080_kraken.png; GIFs in review/chr_080_kraken/"

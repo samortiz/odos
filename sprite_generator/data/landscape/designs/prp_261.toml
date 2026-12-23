@@ -1,0 +1,14 @@
+# Spoil heap: waste rock tipped by a mine, with a little coal in it. Blocks movement.
+generator = "spoil_heap"
+collision_radius = 1.2
+
+[materials]
+stone = "mountain_rock"
+stone_alt = "coal"
+wood = "weathered_timber"
+
+[params]
+radius = [1.25, 1.45]
+height = [0.85, 1.05]
+stones = 240
+plank = 1

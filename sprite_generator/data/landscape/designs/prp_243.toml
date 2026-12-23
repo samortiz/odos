@@ -1,0 +1,16 @@
+# Rock stair down: rough steps going down into a cleft in the floor. The other end of prp_242.
+generator = "rock_stair"
+collision_box = [2.1, 1.7]
+
+[materials]
+stone = "mountain_rock"
+cave = "cave_dark"
+tread = "fell_rock"
+
+[options]
+down = true
+
+[params]
+run = 2.0
+width = 1.4
+steps = 5

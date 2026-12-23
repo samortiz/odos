@@ -9,6 +9,7 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
   metres), world bridges, and the overworld's `[[label]]`s (the map view names nothing else).
 - `scatter.toml`: scatter rules (what grows where); `base = "<rule>"` grows that rule's items then
   its own.
+  (`seed = "<rule>"` places them just where that rule would, so settled ground doesn't shift)
 - `creatures.toml`: creature tiers and placement input for `tools/creatures.py`.
 - `world.toml` also holds the `[[rockfall]]`s (below), in world metres like its roads.
 - `<id>.toml`: one map: size, `default_ground`, `scatter`, `[[area]]`s, roads, rivers, lakes,
@@ -27,6 +28,11 @@ unseen), and `overworld.png` (the map view: each map painted on
 the image's own pixel grid by `Terrain.overworldPiece`, transparent outside its diamond, so the
 maps meet with no seam). Previews: `output/maps/<id>_overview.png` (whole map; exits, start,
 spawns, spots in blue, views) and `output/maps/<id>_<view>.png` close-ups at game scale.
+
+The maps are shared out between several headless Chromes (by cores and free memory; `ODOS_PARTS`
+sets how many). While shaping a map, `npm run maps -- --only int_cave,vale_03` compiles just those
+in seconds: previews only, nothing written for the game, and no checks between maps. Finish with
+the whole run.
 
 All noise (relief, swamp pools, shore jitter, ground patches) and scatter are seeded by the
 world (`WORLD_SEED`, read at world metres; scatter on a world-aligned cell grid, each cell
@@ -77,6 +83,7 @@ width = [0.9, 1.1, 1.3]
 # scatter = "river_bank"  # edge scatter rule for its banks, or "none"
 # name = "Ash River"        # shown when fishing it (default "the river")
 # fish = "estuary"        # lake, river, brook, marsh, estuary, sea; default brook if fordable, else river
+# foul = true             # murky, like a swamp's pools (a sewer's channel); lakes too
 
 [[lake]]
 outline = [[48, 106], [60, 102], [70, 108], [72, 120]]
@@ -148,6 +155,28 @@ from = ["ambush_cave_1", "ambush_cave_2"]   # placed structures with a door poin
 foes = [{ kind = "goblin", count = 3 }, { kind = "troll" }]   # taken in turn from the caves
 ```
 
+A `door` on a structure with a door point, or on a prop with one (`doors` in its sheet's JSON:
+the stairs `prp_124` and `prp_125`, the ways of the dungeon kit), leads to an interior's `start`,
+unless it names a `place` in the map it leads to, whose door is then where the player arrives:
+
+```toml
+[[place]]                 # a shaft in the middle of a cavern, down to the ladder on the next level
+id = "shaft"
+asset = "prp_241"
+at = [27, 33.5]
+yaw = 0
+door = { to = "int_mine_2", place = "ladder" }   # and the ladder's: { to = "int_mine_1", place = "shaft" }
+
+[[place]]                 # a chest with treasure (tiers: CHEST_LOOT, src/data/chests.ts)
+id = "mine_chest"         # needs an id; CHEST_CONTENTS by that id, if any, goes in first
+asset = "prp_020"
+at = [16, 59]
+loot = "mid"
+```
+
+With no `place`, a way between two interiors arrives at the one door leading back; when several
+do, the compiler asks for a `place`. It also fails a way whose arrival is blocked, and an unknown tier.
+
 `npm run maps` checks an ambush's kinds are monsters and that the biggest of them can walk from
 each cave mouth to its spot.
 
@@ -164,7 +193,15 @@ furniture as `[[place]]`s, and the way out:
 at = [6, 12]              # on the near edge
 to = "vale_03"
 place = "hall"            # come out just outside this place's door
+
+[[hole]]                  # rock left standing in the floor, for passages to go round: dark, and blocked
+outline = [[20, 20], [26, 21], [24, 27]]
 ```
+
+Walls stand along every edge between floor and dark whose dark side is away from the camera, round
+holes too. An interior may be up to 160 m, and may have its own `[[river]]`, `[[lake]]` and plants. Caves,
+mines and sewers are laid out by `tools/cave_layout.py`, which writes the outline, holes and spots:
+`maps/MAPMAKING.md`, Caves and dungeons.
 
 **Paint.** A `[[place]]`'s `paint` and an interior's `wall_paint` recolour a piece: each names the
 piece's roles and the palette material to use instead.

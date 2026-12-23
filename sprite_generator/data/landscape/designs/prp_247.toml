@@ -1,0 +1,25 @@
+# Iron grate door: a leaf of bars in a stone frame, across a passage 2 m wide.
+generator = "doorway"
+collision_box = [2.0, 0.34]
+fade_behind = true
+default_state = "shut"
+
+[materials]
+stone = "dressed_stone"
+metal = "iron"
+cave = "cave_dark"
+
+[options]
+kind = "bars"
+
+[params]
+width = 1.56
+height = 2.15
+jamb = 0.24
+
+[states.shut]
+open_deg = 0
+
+[states.open]
+open_deg = 96
+blocks_movement = false

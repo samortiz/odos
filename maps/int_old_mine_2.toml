@@ -1,0 +1,408 @@
+# The abandoned mine, the second level: goblins, their chief before the shaft. Mid band, a step up from the first.
+interior = true
+name = "The Old Mine, the second level"
+size = 76
+seed = 7332
+floor = "cave_floor"
+walls = "prp_016"
+start = [62.4, 14]
+
+# ---- cave_layout: written by tools/cave_layout.py; change [layout], not this ----
+outline = [[21.5, 6], [28, 6], [28, 11.5], [26, 11.5], [26, 36], [33.5, 36], [33.5, 34], [40, 34], [40, 36], [65.5, 36], [65.5, 26], [49.5, 26], [49.5, 7.5], [68, 7.5], [68, 15.5], [65, 15.5], [65, 17], [59, 17], [59, 11], [65, 11], [65, 13], [65.5, 13], [65.5, 10], [52, 10], [52, 23.5], [68, 23.5], [68, 38.5], [40, 38.5], [40, 40.5], [33.5, 40.5], [33.5, 38.5], [23.5, 38.5], [23.5, 11.5], [21.5, 11.5], [21.5, 10], [12, 10], [12, 22], [13.5, 22], [13.5, 27.5], [12, 27.5], [12, 51.5], [34, 51.5], [34, 50], [39.5, 50], [39.5, 55.5], [38, 55.5], [38, 63], [41.5, 63], [41.5, 66], [48, 66], [48, 64.5], [53.5, 64.5], [53.5, 66], [64, 66], [64, 64.5], [69.5, 64.5], [69.5, 70], [64, 70], [64, 68.5], [53.5, 68.5], [53.5, 70], [48, 70], [48, 68.5], [41.5, 68.5], [41.5, 71.5], [32, 71.5], [32, 68.5], [9.5, 68.5], [9.5, 27.5], [8, 27.5], [8, 22], [9.5, 22], [9.5, 7.5], [21.5, 7.5]]
+
+[[hole]]
+outline = [[12, 54], [12, 66], [23.5, 66], [23.5, 54]]
+
+[[hole]]
+outline = [[26, 54], [26, 66], [32, 66], [32, 63], [35.5, 63], [35.5, 55.5], [34, 55.5], [34, 54]]
+
+[[spot]]                        # 96 m to walk from the way in
+name = "room_1"
+at = [36.75, 37.25]
+
+[[spot]]                        # 136 m to walk from the way in
+name = "room_2"
+at = [24.75, 8.75]
+
+[[spot]]                        # 164 m to walk from the way in
+name = "room_3"
+at = [10.75, 24.75]
+
+[[spot]]                        # 217 m to walk from the way in
+name = "room_4"
+at = [36.75, 52.75]
+
+[[spot]]                        # 230 m to walk from the way in
+name = "cavern_1"
+at = [36.75, 67.25]
+
+[[spot]]                        # 241 m to walk from the way in
+name = "room_5"
+at = [50.75, 67.25]
+
+[[spot]]                        # 257 m to walk from the way in
+name = "way_down"
+at = [66.75, 67.25]
+# ---- end of cave_layout ----
+
+[layout]                        # tools/cave_layout.py writes the floor
+style = "mine"
+seed = 17
+rooms = 5
+caverns = 1
+way_in = [62, 14]
+way_down = true
+
+# ---- What stands and lives here ------------------------------------------------
+
+[[place]]                       # the ladder up
+id = "mine_ladder"
+asset = "prp_239"
+at = [60.4, 14]
+yaw = 0
+door = { to = "int_old_mine_1", place = "mine_shaft" }
+
+[[place]]                       # the shaft down to the next level
+id = "mine_shaft"
+asset = "prp_241"
+at = [67.2, 65.6]
+yaw = 270
+door = { to = "int_old_mine_3", place = "mine_ladder" }
+
+# The goblins' housekeeping.
+
+
+[[place]]                       # the chief's table
+asset = "prp_177"
+at = [36.1, 66.8]
+yaw = 0
+
+[[place]]
+asset = "prp_186"
+at = [38, 66.7]
+yaw = 0
+
+[[place]]
+asset = "prp_155"
+at = [22.4, 10.1]
+yaw = 0
+
+[[place]]
+asset = "prp_221"
+at = [37, 51]
+yaw = 0
+
+[[place]]
+asset = "prp_205"
+at = [35.5, 64]
+yaw = 0
+
+[[place]]
+asset = "prp_209"
+at = [11.3, 25.8]
+yaw = 0
+
+[[place]]
+asset = "prp_224"
+at = [36.9, 35]
+yaw = 0
+
+# Coal and rock salt in the walls, to forage.
+
+
+[[place]]
+asset = "prp_258"
+at = [35, 54]
+yaw = 0
+
+[[place]]
+asset = "prp_257"
+at = [34.6, 38.5]
+yaw = 0
+
+[[place]]
+asset = "prp_258"
+at = [33, 66]
+yaw = 0
+
+# The miners' lockers.
+
+
+[[place]]
+id = "mine_2_locker_1"
+asset = "prp_262"
+at = [22.9, 6.9]
+yaw = 0
+loot = "mid"
+
+[[place]]
+id = "mine_2_locker_2"
+asset = "prp_262"
+at = [8.9, 22.9]
+yaw = 0
+loot = "mid"
+
+[[place]]                       # the chief's own
+id = "mine_2_chest"
+asset = "prp_020"
+at = [48.9, 65.5]
+yaw = 0
+loot = "mid_late"
+
+# Pit props along the drifts: the posts stand by the walls, and bodies pass under.
+
+[[place]]
+asset = "prp_260"
+at = [14.25, 8.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [14.25, 52.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [14.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [20.25, 52.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [20.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [28.25, 37.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [28.25, 52.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [28.25, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [42.25, 37.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [43.75, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [48.25, 37.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [54.25, 8.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [54.25, 24.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [54.25, 37.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [55.75, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [60.25, 8.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [60.25, 24.75]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [60.25, 37.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [61.75, 67.25]
+yaw = 0
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 13.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 19.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 29.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 35.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 41.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 47.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [10.75, 57.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [24.75, 13.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [24.75, 19.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [24.75, 25.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [24.75, 31.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [24.75, 57.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [36.75, 57.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [50.75, 13.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [50.75, 19.75]
+yaw = 90
+
+[[place]]
+asset = "prp_260"
+at = [66.75, 28.25]
+yaw = 90
+
+# Foes: goblins, who moved in when the men moved out.
+
+
+[[spawn]]                       # the watch
+kind = "goblin"
+count = 2
+at = [36.75, 37.25]
+spread = 1.5
+pack = "mine_watch"
+
+[[spawn]]
+kind = "goblin_archer"
+at = [37.8, 38.2]
+spread = 1.5
+pack = "mine_watch"
+
+[[spawn]]
+kind = "goblin_swordsman"
+count = 2
+at = [24.75, 8.75]
+spread = 1.5
+pack = "mine_arms"
+
+[[spawn]]
+kind = "goblin_archer"
+at = [25.8, 9.8]
+spread = 1.5
+pack = "mine_arms"
+
+[[spawn]]
+kind = "goblin_shaman"
+at = [11.3, 24.1]
+spread = 1.5
+pack = "mine_shaman"
+
+[[spawn]]
+kind = "goblin"
+count = 2
+at = [10.75, 24.75]
+spread = 1.5
+pack = "mine_shaman"
+
+[[spawn]]
+kind = "hobgoblin"
+count = 2
+at = [36.75, 52.75]
+spread = 1.5
+pack = "mine_guard"
+
+[[spawn]]                       # their chief
+kind = "goblin_chief"
+at = [38, 68.7]
+spread = 1.5
+pack = "mine_chief"
+
+[[spawn]]
+kind = "goblin_swordsman"
+count = 2
+at = [38.8, 69.2]
+spread = 1.5
+pack = "mine_chief"
+
+[[spawn]]
+kind = "goblin_archer"
+count = 2
+at = [35.2, 69.2]
+spread = 1.5
+pack = "mine_chief"
+
+[[view]]
+name = "ladder"
+at = [63, 14]
+
+[[view]]
+name = "chief"
+at = [36.75, 67.25]
+
+[[view]]
+name = "shaft"
+at = [66.75, 67.25]

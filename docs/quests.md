@@ -54,6 +54,13 @@ spawns the kind.
   with one or two hard; Aldermouth's the hardest. One into country harder than the player is ready
   for is offered only from a level (a `level` condition on the accepting answer, with a "come back"
   line): Ealdred's Wend spring (4), Edric's Crown bandits (5), Aldermouth's (5–9).
+- **Rare plants.** Every rare foraged good (scarcity rare, `attributes.ts`), every plant found in
+  one named place (`maps/MAPMAKING.md`, Named places) and most found only at some hours have a quest
+  to bring them, so the player hears where and when they grow. A new one needs a quest too.
+  When the part waits for a Foraging level, the accepting answer asks for it (a `skill`
+  condition) and a `skillUnder` answer says to come back; the quest text says it takes a
+  practised forager, and when it can be picked. One that grows in the hardest country asks for a
+  level too, as above (Aelred's snow gentians, Roland's brimstone).
 - **The quest's beast must live where it says.** Check `maps/creatures.toml` puts the kind in the
   map and area the text names (or fix it at a point with `at`, as Aylmer's bear), then name that map
   in the step's `lairsIn`.

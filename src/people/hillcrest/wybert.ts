@@ -8,6 +8,7 @@ import { lessons } from "../trade";
 export const wybert: PersonDef = {
   name: "Wybert",
   title: "forester",
+  fights: { rank: "fighter", arm: "staff" },
   ties: [{ who: "ailward", is: "finds him yew" }, { who: "godric", is: "a fellow woodsman (in Greystone Pines)" }],
   looks: { kind: "farmer", variant: "walnut" },
   day: [

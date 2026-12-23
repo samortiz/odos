@@ -1,0 +1,17 @@
+# Sewer ladder: iron rungs up a brick shaft to a grate, daylight at the top. Under prp_244.
+generator = "way_up"
+collision_box = [1.0, 1.7]
+fade_behind = true
+
+[materials]
+stone = "brick"
+stone_alt = "brick_alt"
+metal = "iron"
+cave = "cave_dark"
+light = "limewash_cream"
+
+[options]
+kind = "sewer"
+
+[params]
+height = 2.7

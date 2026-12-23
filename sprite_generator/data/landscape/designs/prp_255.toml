@@ -1,0 +1,13 @@
+# Iceland moss: a crisp brown tuft of curled lichen.
+generator = "mat"
+decor = true
+
+[materials]
+leaf = "iceland_moss"
+
+[params]
+radius = [0.18, 0.3]
+bits = [35, 50]
+bit_size = 0.04
+height = 0.09
+flat = 1.1

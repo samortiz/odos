@@ -200,7 +200,7 @@ class Ground:
         return self._habitat[name]
 
 
-WETLAND = {"mire_toad", "wisp", "cave_bat", "duck", "river_otter", "heron" "giant_leech", "bog_lurker"}
+WETLAND = {"mire_toad", "wisp", "cave_bat", "duck", "river_otter", "heron", "giant_leech", "bog_lurker", "kraken"}
 
 
 def place(g, sp, rng, placed, hostile):

@@ -19,7 +19,7 @@ const ALL_AILMENTS: Ailment[] = ["poison", "bleed", "slow", "stun", "root", "fev
 // whole at every strength (CURE_WARD 1: never that ailment while it lasts); the strength sets
 // only how long.
 const HARM = 5, FREEZE = 0.8, DAMAGE = 0.2, CRIT = 0.08, PACE = 0.15, RESIST = 0.625, DEFENSE = 7, THORNS = 4, DRAIN = 0.06;
-const DODGE = 0.08, KIN_WARD = 0.3, HEAL = 45, REGEN = 1.5, MAX_HP = 20, ME = 30, ME_REGEN = 0.5, MAX_ME = 15, SCHOOL = 3;
+const DODGE = 0.08, SPEED = 0.12, KIN_WARD = 0.3, HEAL = 45, REGEN = 1.5, MAX_HP = 20, ME = 30, ME_REGEN = 0.5, MAX_ME = 15, SCHOOL = 3;
 const SPELL_HARM = 0.2, CURE_WARD = 1;
 
 const harm = (k: DamageKind): Charm => ({ harm: { [k]: HARM } });
@@ -78,6 +78,8 @@ export const POTION_BASES: Record<string, PotionBase> = {
       text: "Dark and thick, with a taste of iron. What you wound, you drink from." },
     hare: { name: "Potion of the Hare", short: "Hare", tint: "#e8e0b0", charm: { dodge: DODGE }, long: true, value: 45,
       text: "Thin and pale and fizzing. You start at shadows, and blows find you already gone." },
+    sure_foot: { name: "Potion of the Goat", short: "Goat", tint: "#b8c0a8", charm: { speed: SPEED }, long: true, value: 45,
+      text: "Thin and stony, like snowmelt. Your feet find the ground before you look for it, and you go over scree as over a lawn." },
   }),
   ...fam("Wards", {
     spider_ward: { name: "Potion of Spider-Ward", short: "Spider-Ward", tint: "#8a8a9a", charm: kin("spiders"), value: 35,

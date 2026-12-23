@@ -45,6 +45,8 @@ export interface Prop {
   state?: string;
   /** A signpost's ways, shown when it is clicked. */
   sign?: string;
+  /** A chest's tier of treasure (CHEST_LOOT), put in it when it is first opened. */
+  loot?: string;
   slices?: Slice[];
   blockers?: Blocker[];
 }
@@ -167,9 +169,10 @@ export function collisionShape(asset: LandscapeAsset, v: VariantMeta, pos: Vec2)
   return { kind: "box", box: { x0: pos.x - hx, y0: pos.y - hy, x1: pos.x + hx, y1: pos.y + hy } };
 }
 
-/** A structure's door points in the world, with the direction that walks in. */
+/** A structure's door points in the world (or a stair's, a ladder's), with the direction that
+ *  walks in. */
 export function doorPoints(asset: LandscapeAsset, v: VariantMeta, pos: Vec2): { x: number; y: number; in: Vec2 }[] {
-  return (asset.meta.structure?.doors ?? []).map((d) => {
+  return (asset.meta.structure?.doors ?? asset.meta.doors ?? []).map((d) => {
     const at = yawOffset(d.x, d.y, v.yaw);
     return { x: pos.x + at.x, y: pos.y + at.y, in: yawOffset(d.in[0], d.in[1], v.yaw) };
   });
@@ -416,6 +419,7 @@ export function placeProps(
     const n = named.get(i / 4);
     if (n) prop.id = n.id;
     if (n?.sign) prop.sign = n.sign;
+    if (n?.loot) prop.loot = n.loot;
     if (asset.meta.states) {
       const state = (n && saved[n.id]) ?? n?.state ?? asset.meta.default_state ?? variant.state;
       if (state) {
