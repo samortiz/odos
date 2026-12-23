@@ -821,6 +821,13 @@
      ]
     },
     {
+     "to": "sewers",
+     "at": [
+      63,
+      102.5
+     ]
+    },
+    {
      "to": "int_ald_butcher",
      "at": [
       69.1,
@@ -1017,6 +1024,10 @@
     "ald_dodda": [
      59.5,
      115.5
+    ],
+    "ald_grate": [
+     63,
+     102.5
     ],
     "ald_butcher": [
      71,
@@ -17925,6 +17936,25 @@
      ]
     ]
    }
+  },
+  "sewers": {
+   "name": "The Aldermouth sewers",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      0,
+      0
+     ]
+    }
+   ],
+   "spots": {
+    "grate": [
+     0,
+     0
+    ]
+   },
+   "interior": true
   }
  }
 }

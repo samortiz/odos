@@ -82,7 +82,16 @@
       "#2f2433"
     ]
   },
-  "variants": {},
+  "variants": {
+    "sewer": {
+      "skin": [
+        "#3a353d",
+        "#544c59",
+        "#6e6474",
+        "#8a7f91"
+      ]
+    }
+  },
   "animations": {
     "idle_s": {
       "row": 0,

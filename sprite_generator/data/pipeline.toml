@@ -742,3 +742,104 @@ animations = ["idle, riding the water", "sunk, its crown awash", "surface", "sin
 sprite_sheet = "chr_080_kraken.png"
 animation_set = "kraken"
 last_result = "Built final/chr_080_kraken.png; GIFs in review/chr_080_kraken/"
+
+# The creatures and bosses of the Aldermouth sewers.
+
+[characters.chr_081]
+name = "Rat Swarm"
+state = "done"
+prompt = "a swarm of sewer rats running as one creature, brown, black and sandy, naked pink tails"
+animations = ["milling", "pouring along", "running", "leaping in a heap", "burst apart", "scattering, a few left dead"]
+sprite_sheet = "chr_081_rat_swarm.png"
+animation_set = "swarm"
+last_result = "Built final/chr_081_rat_swarm.png; GIFs in review/chr_081_rat_swarm/"
+
+[characters.chr_082]
+name = "Giant Centipede"
+state = "done"
+prompt = "a centipede as long as a man, glossy rust-red plates banded dark, ochre legs, long feelers, black poison claws"
+animations = ["idle", "crawl", "scuttle", "rear and bite", "injured", "death"]
+sprite_sheet = "chr_082_giant_centipede.png"
+animation_set = "crawler"
+last_result = "Built final/chr_082_giant_centipede.png; GIFs in review/chr_082_giant_centipede/"
+
+[characters.chr_083]
+name = "Slime"
+state = "done"
+prompt = "a heap of murky green jelly, bubbles in its back, bones and coins showing at its sides"
+animations = ["idle", "ooze along", "engulf", "injured", "run flat"]
+sprite_sheet = "chr_083_slime.png"
+animation_set = "slime"
+last_result = "Built final/chr_083_slime.png; GIFs in review/chr_083_slime/"
+
+[characters.chr_084]
+name = "Spore-cap"
+state = "done"
+prompt = "a walking mushroom as high as a child, plum cap with glowing spots, pale gills, cream stalk with dark hollows for eyes"
+animations = ["idle", "shuffle", "puff of spores", "butt", "injured", "death"]
+sprite_sheet = "chr_084_spore_cap.png"
+animation_set = "spore_cap"
+last_result = "Built final/chr_084_spore_cap.png; GIFs in review/chr_084_spore_cap/"
+
+[characters.chr_085]
+name = "Giant Beetle"
+state = "done"
+prompt = "a beetle as big as a hog, ridged blue-black wing cases, a bronze shield, stag's jaws, barbed legs"
+animations = ["idle", "crawl", "scuttle", "bite", "injured", "death on its back"]
+sprite_sheet = "chr_085_giant_beetle.png"
+animation_set = "crawler"
+last_result = "Built final/chr_085_giant_beetle.png; GIFs in review/chr_085_giant_beetle/"
+
+[characters.chr_086]
+name = "Cave Crayfish"
+state = "done"
+prompt = "a crayfish as long as a hound, bleached bone and rose, great notched claws, blind white eyes"
+animations = ["idle", "crawl", "scuttle", "pinch", "injured", "death on its back"]
+sprite_sheet = "chr_086_cave_crayfish.png"
+animation_set = "clawed_crawler"
+last_result = "Built final/chr_086_cave_crayfish.png; GIFs in review/chr_086_cave_crayfish/"
+
+[characters.chr_087]
+name = "Rat King"
+state = "done"
+prompt = "a rat as big as a pony, scarred, matted dark hair at the neck, red eyes, yellow teeth, a bent brass crown"
+animations = ["idle", "walk", "run", "bite", "injured", "death"]
+sprite_sheet = "chr_087_rat_king.png"
+animation_set = "beast"
+last_result = "Built final/chr_087_rat_king.png; GIFs in review/chr_087_rat_king/"
+
+[characters.chr_088]
+name = "Centipede Queen"
+state = "done"
+prompt = "a centipede three metres long, black-violet plates edged crimson, spined back, a clutch of pale eggs"
+animations = ["idle", "crawl", "scuttle", "rear and bite", "injured", "death"]
+sprite_sheet = "chr_088_centipede_queen.png"
+animation_set = "crawler"
+last_result = "Built final/chr_088_centipede_queen.png; GIFs in review/chr_088_centipede_queen/"
+
+[characters.chr_089]
+name = "Drowned Lurker"
+state = "done"
+prompt = "the bog lurker's great kin, slate-blue blotched hide, six lamp-green eyes, a wide maw, ten long tentacles"
+animations = ["idle", "lie in wait", "creep", "lash", "grab", "injured", "death"]
+sprite_sheet = "chr_089_drowned_lurker.png"
+animation_set = "lurker"
+last_result = "Built final/chr_089_drowned_lurker.png; GIFs in review/chr_089_drowned_lurker/"
+
+[characters.chr_090]
+name = "Goblin King"
+state = "done"
+prompt = "a goblin as tall as a man and twice as broad, gold crown, plum cloak, plundered breastplate, a huge axe"
+animations = ["idle", "walk", "run", "axe swing", "injured", "death"]
+sprite_sheet = "chr_090_goblin_king.png"
+animation_set = "goblin_club"
+last_result = "Built final/chr_090_goblin_king.png; GIFs in review/chr_090_goblin_king/"
+
+[characters.chr_091]
+name = "Warden of the Old Works"
+state = "done"
+prompt = "a golem three metres tall of dark dressed stone banded in green bronze, blue-white runes for eyes and in the chest, water-moss on its shoulders"
+animations = ["idle", "walk", "smash", "stomp", "injured", "death"]
+sprite_sheet = "chr_091_warden_golem.png"
+animation_set = "brute"
+last_result = "Built final/chr_091_warden_golem.png; GIFs in review/chr_091_warden_golem/"

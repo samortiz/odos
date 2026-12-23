@@ -1,0 +1,37 @@
+# Goblin King of the Warrens: a goblin the height of a tall man and twice as broad, in a gold crown and a plum cloak,
+# plundered breastplate and pauldrons, with an axe that needs both hands from anybody else.
+extends = "chr_036"
+body = "goblin_king"
+remove_parts = ["helmet", "cloak", "vest", "axe"]
+
+[materials]
+iron = "#77787c"
+gold = "#ecc040"
+cloak = "#5c2c60"       # plum: a king's
+gem = "#c83038"
+blade = "#c0beb4"
+
+[[parts]]
+type = "crown"
+material = "gold"
+gem = "gem"
+
+[[parts]]
+type = "breastplate"
+material = "iron"
+trim = "gold"
+rivet = "gold"
+
+[[parts]]
+type = "cloak"
+material = "cloak"
+clasp = "gold"
+length = 1.05
+
+[[parts]]
+type = "axe"
+material = "wood"
+blade = "blade"
+wrap = "leather"
+length = 1.0
+head_size = 2.1

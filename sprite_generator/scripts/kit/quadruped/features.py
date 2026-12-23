@@ -104,6 +104,21 @@ def part_horns(beast, spec):
             point = nxt
 
 
+@part("crown")
+def part_crown(beast, spec):
+    """A bent crown jammed on between the ears: a band with six points, tipped to one side."""
+    b, hr = beast.b, beast.body["head_radius"]
+    material = spec.get("material", "crown")
+    crown = b.pivot("crown", beast.joints["head"], (hr * 0.08, hr * 0.05, hr * 1.0))
+    crown.rotation_euler = (math.radians(-8), math.radians(11), 0)
+    b.cyl(crown, (0, 0, 0), (hr * 0.62, hr * 0.6, hr * 0.26), material)
+    for i in range(6):
+        a = 2 * math.pi * i / 6 - math.pi / 2
+        tall = hr * (0.62 if i % 3 else 0.42)  # two of its points are broken
+        segment(b, crown, Vector((hr * 0.56 * math.cos(a), hr * 0.54 * math.sin(a), hr * 0.1)),
+                Vector((hr * 0.68 * math.cos(a), hr * 0.66 * math.sin(a), hr * 0.1 + tall)), hr * 0.14, hr * 0.02, material)
+
+
 @part("antlers")
 def part_antlers(beast, spec):
     """Branching antlers: a main beam sweeping up and back with tines along its front and a

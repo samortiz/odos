@@ -240,6 +240,13 @@ at = [57.5, 113.0]
 facing = "se"
 door = { to = "int_ald_dodda" }
 
+[[place]]                       # the grate over the sewers, at the foot of Back Lane (docs/world.md)
+id = "ald_grate"
+asset = "prp_244"
+at = [63.0, 102.5]
+yaw = 90
+door = { to = "sewers" }
+
 [[place]]                       # Herbert the butcher's
 id = "ald_butcher"
 asset = "str_034"

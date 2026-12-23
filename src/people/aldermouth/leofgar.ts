@@ -16,5 +16,6 @@ export const leofgar: PersonDef = {
   ],
   asleep: ["...worms. Not bread. Worms..."],
   gifts: { love: ["fishermans_stew", "eel"], like: ["@fish"], dislike: ["@clothes"], hint: "an eel, or a fisherman's stew." },
-  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Leofgar. Eels. There's an eel-man in Ashford who uses bread for bait. Bread! Tell him worms." }, "Hm?"], options: [{ text: "Farewell." }] } } },
+  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Leofgar. Eels. There's an eel-man in Ashford who uses bread for bait. Bread! Tell him worms." }, "Hm?"], options: [{ text: "What's under the grate by the river?", goto: "sewers" }, { text: "Farewell." }] },
+    sewers: { say: "Eels. Some of them this long, white as candles, and no eyes. I had one up out of the grate on a line and I put it back. And claws in the deep cisterns, crayfish as big as a dog. As for it changing: it's the tide. Everything down there floats. Nobody listens.", options: [{ text: "Something else.", goto: "hub" }] }, } },
 };

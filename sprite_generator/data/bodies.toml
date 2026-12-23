@@ -1596,3 +1596,176 @@ fly_height = 2.4
 fly_speed = 6.5
 frame_size = 512
 camera_target_z = 3.0   # high, so the frame holds its wings raised in flight
+
+# ---------------------------------------------------------------------------------------
+# CRAWLERS: form = "crawler" builds a chain of plates with legs at their sides, in one of three
+# styles (scripts/kit/crawler/). OOZES: form = "ooze", a slime or a walking mushroom
+# (scripts/kit/ooze/). SWARMS: form = "swarm", many small beasts in one sprite (scripts/kit/swarm/).
+# The sewers' creatures (docs/forms.md).
+# ---------------------------------------------------------------------------------------
+[bodies.giant_centipede]
+form = "crawler"
+style = "centipede"
+ride = 0.1
+width = 0.1
+plates = 14
+spacing = 0.105
+leg_out = 0.17
+leg_radius = 0.018
+thick = 0.55
+stride_seconds = 0.6
+frame_size = 160
+camera_target_z = 0.2
+
+[bodies.centipede_queen]
+form = "crawler"
+style = "centipede"
+ride = 0.22
+width = 0.21
+plates = 16
+spacing = 0.2
+leg_out = 0.36
+leg_radius = 0.036
+thick = 0.6
+stride_seconds = 0.8
+frame_size = 288
+camera_target_z = 0.4
+
+[bodies.giant_beetle]
+form = "crawler"
+style = "beetle"
+ride = 0.24
+width = 0.32
+plates = 2
+spacing = 0.42
+leg_out = 0.3
+leg_radius = 0.036
+thick = 0.75
+knee = 0.4
+frame_size = 160
+camera_target_z = 0.25
+
+[bodies.cave_crayfish]
+form = "crawler"
+style = "crayfish"
+ride = 0.15
+width = 0.16
+plates = 6
+spacing = 0.095
+leg_out = 0.24
+leg_radius = 0.02
+frame_size = 160
+camera_target_z = 0.2
+
+[bodies.slime]
+form = "ooze"
+style = "slime"
+radius = 0.44
+height = 0.52
+camera_target_z = 0.3
+
+[bodies.spore_cap]
+form = "ooze"
+style = "mushroom"
+radius = 0.36
+height = 0.72
+stalk = 0.42
+spores = 16
+camera_target_z = 0.45
+
+[bodies.rat_swarm]
+form = "swarm"
+beasts = 17
+size = 0.27
+spread = 0.52
+frame_size = 160
+camera_target_z = 0.2
+
+# The sewers' bosses.
+[bodies.rat_king]
+form = "quadruped"
+spine_height = 0.57
+body_half_length = 0.696
+chest_radius = 0.25
+waist_radius = 0.29
+rump_radius = 0.34
+leg_spread = 0.16
+leg_drop = 0.087
+front_upper = 0.2
+front_lower = 0.2
+front_meta = 0.08
+rear_upper = 0.24
+rear_lower = 0.24
+rear_meta = 0.16
+leg_radius = 0.064
+thigh_radius = 0.17
+paw_radius = 0.081
+neck_length = 0.203
+neck_radius = 0.174
+head_radius = 0.235
+snout_length = 0.36
+camera_target_z = 0.55
+frame_size = 288
+
+[bodies.drowned_lurker]
+form = "lurker"
+dome_radius = 0.667
+dome_height = 0.522
+arm_length = 2.103
+tentacle_length = 1.16
+tentacle_radius = 0.145
+camera_target_z = 0.435
+tentacles = 10
+segments = 12
+taper = 0.14
+frame_size = 384
+
+[bodies.goblin_king]
+hip_height = 0.977
+pelvis_drop = 0.033
+hip_half = 0.145
+thigh = 0.436
+shin = 0.396
+ankle = 0.112
+waist_up = 0.059
+chest_up = 0.185
+shoulder_up = 0.284
+shoulder_half = 0.304
+neck_up = 0.409
+head_radius = 0.31
+torso_half_width = 0.264
+torso_half_depth = 0.198
+upper_arm = 0.37
+forearm = 0.37
+arm_radius = 0.087
+thigh_radius = 0.119
+shin_radius = 0.077
+foot_length = 0.422
+foot_half_width = 0.103
+camera_target_z = 0.924
+frame_size = 192
+
+[bodies.warden_golem]
+hip_height = 1.421
+pelvis_drop = 0.058
+hip_half = 0.29
+thigh = 0.638
+shin = 0.638
+ankle = 0.174
+waist_up = 0.116
+chest_up = 0.435
+shoulder_up = 0.609
+shoulder_half = 0.754
+neck_up = 0.725
+head_radius = 0.246
+torso_half_width = 0.667
+torso_half_depth = 0.464
+upper_arm = 0.696
+forearm = 0.725
+arm_radius = 0.203
+thigh_radius = 0.246
+shin_radius = 0.203
+foot_length = 0.609
+foot_half_width = 0.189
+camera_target_z = 1.522
+frame_size = 288

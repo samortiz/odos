@@ -34,3 +34,6 @@ width_deg = 9
 type = "sucker"
 material = "sucker"
 mouth = "mouth"
+
+[variants.sewer]         # bleached, in the sewers
+skin = "#6e6474"

@@ -5,7 +5,8 @@
 // shared with one is open; road crossings are recorded as people's ways between maps), fills
 // sea borders with water, lays docks, bridges and fences,
 // places structures, builds the fields, runs the scatter rules (with edge rules along the
-// water), checks everything, and renders previews. Interiors (interior = true) are maps
+// water) only for what it is asked to grow (what grew before is pinned: maps/plants/, tools/plants.ts),
+// checks everything, and renders previews. Interiors (interior = true) are maps
 // outside the world: a floor, walls along its far sides, and doors. When every map is
 // compiled, doors are linked: a building's door arrives at its interior's start, and an
 // interior's way out arrives just outside the building's door. Returns the files for
@@ -14,7 +15,9 @@
 import { DEFS } from "../src/data/creatures";
 import { ITEMS, WATERS, type Waters } from "../src/rpg";
 import { CHEST_CONTENTS, CHEST_LOOT } from "../src/data/chests";
-import { chestHolds } from "../src/treasure";
+import { chestHolds, tierItems } from "../src/treasure";
+import { bossOf, foesAt, isBossLevel, sewerAssets, sewerLife, themeOf, tierOf } from "../src/sewers";
+import { FIXED, THEMES } from "../src/data/sewers";
 import { FISH } from "../src/data/fish";
 import { WOOD } from "../src/data/plants";
 import { PEOPLE, checkPeople } from "../src/people";
@@ -33,6 +36,8 @@ import { checkQuestDeaths, checkQuestPlaces } from "../src/questmarks";
 import { type Vec2, worldToScreen } from "../src/iso";
 import { assetOf, baseVariants, type Paint, paintedId, loadLandscape, type Landscape } from "../src/landscape";
 import { GameMap, fbm, mulberry32, valueNoise } from "../src/map";
+import { SEWERS } from "../src/data/sewers";
+import { layWalls } from "../src/walls";
 import {
   BAND,
   BAND_BEHIND,
@@ -74,8 +79,9 @@ import {
   worldAlong,
 } from "../src/mapdata";
 import { type Prop, type WorldBox, collisionShape, doorPoints, footprintBox, placeProps, propDepth, setState } from "../src/props";
-import { EDGE_REACH, type Placed, type ScatterRules, resolveRules, scatter } from "../src/scatter";
+import { EDGE_REACH, type Placed, type ScatterRules, inTheWay, resolveRules, scatter } from "../src/scatter";
 import { Terrain } from "../src/terrain";
+import { readPlants, writePlants } from "./plants";
 import { type SeamMap, checkSeams, seamPreview, seamsOf } from "./seams";
 import { type RouteMap, tradeRoutesFile } from "./routes";
 import { checkWork, loadPaces, partAt, partsOf, workData, worksOn } from "./work";
@@ -240,6 +246,13 @@ interface Input {
   world: WorldSrc;
   scatter: { rules: ScatterRules };
   maps: Record<string, MapSrc>;
+  /** Each outdoor map's pinned plants (maps/plants/<id>.txt, as text). */
+  plants: Record<string, string>;
+  /** Grow these again (assets by id or name, or "all") and pin them anew, everything else staying;
+   *  near: only inside this circle [x, y, radius]; seed: another draw. */
+  grow?: { assets: string[]; near?: [number, number, number]; seed?: number };
+  /** Drop the pinned plants that now stand on a road, in a building or in water. */
+  clear?: boolean;
 }
 interface OutFile {
   path: string;
@@ -434,7 +447,7 @@ function compileMap(
   edgesTo: Partial<Record<Edge, Neighbour[]>>,
   errors: string[],
   warnings: string[],
-): { data: CompiledMap; map: GameMap; props: Prop[]; placeDoors: PlaceDoor[]; exits: { door: Door; place?: string }[]; roadCrossings: Record<Edge, number[]> } {
+): { data: CompiledMap; map: GameMap; props: Prop[]; placeDoors: PlaceDoor[]; exits: { door: Door; place?: string }[]; roadCrossings: Record<Edge, number[]>; grown: Placed[] } {
   const where = `map ${id}`;
   const size = src.size;
   const interior = !!src.interior;
@@ -851,7 +864,13 @@ function compileMap(
   if (!interior) placed.push(...layRockfallWalls(data, src.seed, landscape, bare, keepOut, where, errors));
   for (const r of roads) if (r.milestones) placed.push(...layMilestones(r, size, landscape, bare, `${where}: road`, errors));
   for (const f of src.fence ?? []) placed.push(...layFence(f.from, f.to, landscape, `${where}: fence ${JSON.stringify(f.from)}`, errors));
-  if (interior) placed.push(...layWalls(floor, holes, src.walls && painted(src.walls, src.wall_paint, landscape, `${where}: walls`, errors), landscape, where, errors));
+  if (interior && src.walls) {
+    if (!landscape.assets[src.walls]) errors.push(`${where}: unknown wall asset ${JSON.stringify(src.walls)}`);
+    else {
+      const wall = painted(src.walls, src.wall_paint, landscape, `${where}: walls`, errors);
+      placed.push(...layWalls(floor, holes, () => wall, (id) => landscape.assets[id]?.meta.variants, where, errors));
+    }
+  };
   for (const sp of src.spot ?? []) {
     if (data.spots[sp.name]) errors.push(`${where}: two spots (or a spot and a place) are named ${sp.name}`);
     data.spots[sp.name] = sp.at;
@@ -879,8 +898,52 @@ function compileMap(
       return { x, y };
     })),
   ];
-  let scattered = interior ? [] : scatter(bare, landscape, rules, ruleAt, placed0, keepClear, placed, edgeRuleAt, keepOut, overlayAt);
-  for (const r of src.remove ?? []) scattered = scattered.filter((p) => Math.hypot(p.x - r.at[0], p.y - r.at[1]) > r.radius);
+  let scattered: Placed[] = [];
+  if (!interior) {
+    const { grow } = input;
+    const all = !!grow?.assets.includes("all");
+    const file = input.plants[id];
+    // Growing everything needs no pins to start from.
+    if (file === undefined && !(all && !grow?.near)) errors.push(`${where}: no maps/plants/${id}.txt; for a new map, npm run maps -- --grow all --only ${id}`);
+    let pins = readPlants(file ?? "", `maps/plants/${id}.txt`, errors).filter((p) => {
+      const ok = landscape.assets[p.asset]?.meta.variants[p.variant] && p.x >= 0 && p.y >= 0 && p.x <= size && p.y <= size; // the edge itself: written to 0.01 m
+      if (!ok) errors.push(`maps/plants/${id}.txt: ${p.asset} ${p.x} ${p.y} ${p.variant}: no such asset or variant, or off the map`);
+      return ok;
+    });
+    if (grow) pins = regrow(pins, grow);
+    const why = inTheWay(bare, landscape, rules, keepOut);
+    const bad = pins.flatMap((p) => { const w = why(p); return w ? [{ p, w }] : []; });
+    if (input.clear) pins = pins.filter((p) => !bad.some((b) => b.p === p));
+    else if (bad.length) {
+      warnings.push(`${where}: ${bad.length} pinned plants stand in the way (npm run maps -- --clear --only ${id} drops them): ` +
+        bad.slice(0, 5).map(({ p, w }) => `${p.asset} at [${p.x}, ${p.y}] ${w}`).join(", ") + (bad.length > 5 ? ", ..." : ""));
+    }
+    scattered = pins;
+
+    /** The pins with the assets asked for grown again by their rules, round everything that stays. */
+    function regrow(old: Placed[], g: NonNullable<Input["grow"]>): Placed[] {
+      const inside = (x: number, y: number) => !g.near || Math.hypot(x - g.near[0], y - g.near[1]) <= g.near[2];
+      const again = (p: Placed) => (all || g.assets.includes(p.asset)) && inside(p.x, p.y);
+      const kept = old.filter((p) => !again(p));
+      const only = Object.fromEntries(Object.entries(rules).map(([name, r]) => [name, { ...r, items: r.items.filter((i) => all || g.assets.includes(i.asset)) }]));
+      const feet = kept.flatMap((p) => footprintBox(landscape.assets[p.asset], landscape.assets[p.asset].meta.variants[p.variant], p) ?? []);
+      const fresh = scatter(bare, landscape, only, (x, y) => (inside(x, y) ? ruleAt(x, y) : null), placed0, keepClear, [...placed, ...kept],
+        (x, y) => (inside(x, y) ? edgeRuleAt(x, y) : null), [...keepOut, ...feet], (x, y) => (inside(x, y) ? overlayAt(x, y) : null), g.seed ?? 0)
+        .filter((p) => !(src.remove ?? []).some((r) => Math.hypot(p.x - r.at[0], p.y - r.at[1]) <= r.radius));
+      if (!kept.length) return fresh;
+      // Each kind goes back in the list where it was, so the file changes only for it.
+      const out: Placed[] = [];
+      const done = new Set<string>();
+      const put = (asset: string) => {
+        if (done.has(asset)) return;
+        done.add(asset);
+        for (const p of fresh) if (p.asset === asset) out.push(p);
+      };
+      for (const p of old) if (again(p)) put(p.asset); else out.push(p);
+      for (const p of fresh) put(p.asset);
+      return out;
+    }
+  }
   for (const p of [...placed, ...scattered]) {
     let a = data.propAssets.indexOf(p.asset);
     if (a < 0) a = data.propAssets.push(p.asset) - 1;
@@ -949,7 +1012,7 @@ function compileMap(
     for (const p of shut) setState(ground, p, "shut");
   }
   checkAmbushes(where, src.ambush ?? [], data, map, placeDoors, errors);
-  return { data, map, props, placeDoors, exits, roadCrossings };
+  return { data, map, props, placeDoors, exits, roadCrossings, grown: scattered };
 }
 
 /** Furniture that stands against a wall with its back to it, and the yaw-0 side its back is on
@@ -1568,66 +1631,6 @@ function layChain(
   return out;
 }
 
-/** An interior's walls: a section every metre along every edge between floor and dark whose
- *  dark lies on the far side (north-west or north-east of the floor), just outside the floor: round
- *  its outline and round each pillar of rock (hole) in it. The near sides stay open, so no
- *  wall ever hides the floor it stands by. */
-function layWalls(floor: Pt[], holes: Pt[][], wallId: string | undefined, landscape: Landscape, where: string, errors: string[]): Placed[] {
-  if (!wallId) return [];
-  if (!landscape.assets[wallId]) {
-    errors.push(`${where}: unknown wall asset ${JSON.stringify(wallId)}`);
-    return [];
-  }
-  const onFloor = (x: number, y: number) => insidePolygon(x, y, floor) && !holes.some((h) => insidePolygon(x, y, h));
-  return [floor, ...holes].flatMap((ring) => layWallRing(ring, onFloor, wallId, landscape, where, errors));
-}
-
-function layWallRing(ring: Pt[], onFloor: (x: number, y: number) => boolean, wallId: string, landscape: Landscape, where: string, errors: string[]): Placed[] {
-  const asset = landscape.assets[wallId];
-  // Each edge's normal out into the dark, and whether it is a far side (facing north-west or
-  // north-east, away from the viewer).
-  const sides = ring.map((a, i) => {
-    const b = ring[(i + 1) % ring.length];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const dir: Pt = [(b[0] - a[0]) / (len || 1), (b[1] - a[1]) / (len || 1)];
-    let n: Pt = [-dir[1], dir[0]];
-    const mid: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (onFloor(mid[0] + n[0] * 0.1, mid[1] + n[1] * 0.1)) n = [-n[0], -n[1]];
-    return { a, b, len, dir, n, far: len >= 0.5 && (n[0] <= -0.5 || n[1] <= -0.5) };
-  });
-  const out: Placed[] = [];
-  sides.forEach(({ a, len, dir, n, far }, i) => {
-    if (!far) return; // a near side: left open
-    const yaw = Math.abs(dir[0]) >= Math.abs(dir[1]) ? 0 : 90;
-    const options = asset.meta.variants.map((v, k) => ({ v, k })).filter(({ v }) => Math.round(v.yaw) === yaw);
-    if (!options.length) {
-      errors.push(`${where}: wall asset ${wallId} has no variant at yaw ${yaw}`);
-      return;
-    }
-    const count = Math.max(1, Math.round(len));
-    const step = len / count;
-    // Past an end where the floor goes on (the jamb of a doorway, the corner of a pillar) no
-    // section may reach out into the way.
-    const goesOn = (at: number) => onFloor(a[0] + dir[0] * at - n[0] * 0.2, a[1] + dir[1] * at - n[1] * 0.2) && onFloor(a[0] + dir[0] * at + n[0] * 0.2, a[1] + dir[1] * at + n[1] * 0.2);
-    const half = Math.min(0.5, len / 2);
-    const [least, most] = [goesOn(-0.2) ? half : -Infinity, goesOn(len + 0.2) ? len - half : Infinity];
-    const alongs = Array.from({ length: count }, (_, k) => Math.max(least, Math.min(most, (k + 0.5) * step)));
-    // Where this side meets the next far side, one more section reaching just past the
-    // corner closes it.
-    if (sides[(i + 1) % sides.length].far && most === Infinity) alongs.push(len - 0.22);
-    alongs.forEach((along, k) => {
-      out.push({
-        asset: wallId,
-        variant: options[(i * 3 + k) % options.length].k,
-        x: a[0] + dir[0] * along + n[0] * 0.14,
-        y: a[1] + dir[1] * along + n[1] * 0.14,
-      });
-    });
-  });
-  return out;
-}
-
-
 /**
  * A dock from `from` to `to`, which must share an x or a y: a deck piece every metre and
  * pilings along its sides. Returns the walkable rectangle and the pieces, or null after an
@@ -1876,6 +1879,11 @@ function linkDoors(compiled: { id: string; data: CompiledMap; map: GameMap; plac
   const byId = new Map(compiled.map((c) => [c.id, c]));
   for (const c of compiled) {
     for (const door of c.data.doors) {
+      // The grate over the sewers: its floors are made as the game runs (src/sewers.ts), so nothing to link.
+      if (door.to === SEWERS.place) {
+        door.sewer = "grate";
+        continue;
+      }
       const there = byId.get(door.to);
       if (!there) {
         errors.push(`map ${c.id}: a door leads to ${door.to}, which does not exist`);
@@ -1964,6 +1972,7 @@ function checkGathered(maps: { props: Prop[]; spawns: { kind: string }[]; loot: 
     }
   }
   for (const id of chestHolds(maps.flatMap((m) => m.loot))) has(id, "in a chest");
+  for (const f of FIXED) has(f.item, `on level ${f.level} of the sewers`);
   const sold = new Set(Object.values(PEOPLE).flatMap((p) => p.shop?.sells.map((w) => w.item) ?? []));
   const bought = new Set(["loaf_of_bread", "wedge_of_cheese", "smoked_eel"]);
   for (const id of Object.keys(ITEMS)) {
@@ -2009,13 +2018,43 @@ function checkWritten(maps: { spawns: { kind: string }[]; loot: string[] }[], er
   }
 }
 
+/** The sewers' data (data/sewers.ts): every creature, prop, plant and tier it names is real, every level has a
+ *  theme with foes to draw from, and what quests want kept there is theirs, on the level their text says. */
+function checkSewers(assets: Landscape["assets"], errors: string[]) {
+  const say = (e: string) => errors.push(`sewers: ${e}`);
+  for (const id of sewerAssets()) if (!assets[id]) say(`no prop ${id}`);
+  const life = sewerLife();
+  for (const k of life.kinds) if (!DEFS[k as keyof typeof DEFS]) say(`no creature ${k}`);
+  for (const id of life.plants) if (assets[id] && !PLANTS[assets[id].meta.name]) say(`${id} (${assets[id].meta.name}) is foraged there, but is no plant`);
+  for (const t of life.tiers) if (!CHEST_LOOT[t]) say(`no tier of treasure ${t}`);
+  for (const level of [...Array.from({ length: 60 }, (_, i) => i + 1), 75, 100, 150, 200, 500]) {
+    for (const [name, t] of Object.entries(THEMES)) {
+      // A theme is drawn on any level near its own; one that common must have somebody at home.
+      if (level < t.levels.peak - t.levels.spread * 1.5 || (level > t.levels.peak + t.levels.spread * 1.5 && level <= 60)) continue;
+      if (!foesAt(name, level).some(([f, w]) => w > 0 && !f.wet)) say(`nothing lives in ${name} at level ${level}`);
+    }
+    for (let seed = 0; seed < 8; seed++) {
+      if (!THEMES[themeOf(seed, level)]) say(`level ${level} has no theme`);
+      if (isBossLevel(level) && !DEFS[bossOf(seed, level).kind as keyof typeof DEFS]) say(`level ${level} has no boss`);
+    }
+    for (const best of [false, true]) if (!CHEST_LOOT[tierOf(level, best)]) say(`level ${level} has chests of no tier (${tierOf(level, best)})`);
+  }
+  for (const f of FIXED) {
+    const step = QUESTS[f.quest]?.steps[f.step];
+    if (!ITEMS[f.item]) say(`level ${f.level} keeps ${f.item}, which is no item`);
+    if (!step) say(`level ${f.level} keeps ${f.item} for ${f.quest}/${f.step}, which is no step of a quest`);
+    else if (step.bring?.[0] !== f.item) say(`quest ${f.quest}/${f.step} does not ask for the ${f.item} kept for it`);
+    else if (!new RegExp(`\\blevel ${f.level}\\b`).test(step.text)) say(`quest ${f.quest}/${f.step} does not say that its ${f.item} is on level ${f.level}`);
+  }
+}
+
 /** The chests' lists and tiers name real items, with sensible numbers. */
 function checkChests(errors: string[]) {
   for (const [chest, items] of Object.entries(CHEST_CONTENTS)) for (const [id] of items) if (!ITEMS[id]) errors.push(`chests: ${chest} holds ${id}, which is no item`);
   for (const [tier, t] of Object.entries(CHEST_LOOT)) {
     if (!(t.coins[0] >= 0 && t.coins[1] >= t.coins[0])) errors.push(`chests: tier ${tier}: coins must be [least, most]`);
     if (!(t.draws >= 0) || (t.draws > 0 && !t.items.length)) errors.push(`chests: tier ${tier}: draws nothing`);
-    for (const [id, weight, qty] of t.items) {
+    for (const [id, weight, qty] of tierItems(t)) {
       if (!ITEMS[id]) errors.push(`chests: tier ${tier} holds ${id}, which is no item`);
       if (!(weight > 0) || (qty !== undefined && !(qty >= 1))) errors.push(`chests: tier ${tier}: ${id} needs a weight above 0 and a number of 1 or more`);
     }
@@ -2074,6 +2113,17 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   if (!input.maps[input.world.start.map]) errors.push(`world: start map ${input.world.start.map} does not exist`);
   const near = neighbours(input.world, input.maps, errors);
 
+  const { grow } = input;
+  if (grow && !grow.assets.includes("all")) {
+    // Named by id or by what it is called; only what some rule grows can be grown.
+    const grows = new Set(Object.values(resolveRules(input.scatter.rules).rules).flatMap((r) => r.items.map((i) => i.asset)));
+    grow.assets = grow.assets.flatMap((want) => {
+      const ids = [...grows].filter((a) => a === want || landscape.assets[a]?.meta.name.toLowerCase() === want.toLowerCase());
+      if (!ids.length) errors.push(`--grow: no rule in maps/scatter.toml grows ${JSON.stringify(want)}`);
+      return ids;
+    });
+  }
+
   const pieces: {
     id: string;
     canvas: HTMLCanvasElement;
@@ -2090,7 +2140,17 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
     compiled.push({ id, src, ...compileMap(id, src, input, landscape, near[id] ?? {}, errors, warnings), ms: performance.now() - t0 });
   }
   if (only) {
-    for (const { id, src, map, data, props } of compiled) await drawMap(id, src, map, data, props, landscape, files);
+    const repin = grow || input.clear;
+    for (const { id, src, map, data, props, grown } of compiled) {
+      if (repin && !src.interior) {
+        const text = writePlants(id, grown, (a) => landscape.assets[a].meta.name);
+        if (text === input.plants[id]) continue;
+        files.push({ path: `maps/plants/${id}.txt`, text });
+        const count = (list: Placed[]) => (grow && !grow.assets.includes("all") ? list.filter((p) => grow.assets.includes(p.asset)) : list).length;
+        log.push(`${id}: ${count(readPlants(input.plants[id] ?? "", id, []))} before, ${count(grown)} now`);
+      }
+      if (!repin || compiled.length <= 4) await drawMap(id, src, map, data, props, landscape, files);
+    }
     return { errors, warnings, files, log: [...log, ...compiled.map((c) => `${c.id}: ${c.data.props.length / 4} props, ${c.data.doors.length} doors, ${Math.round(c.ms)} ms`)] };
   }
   lap("maps compiled");
@@ -2098,9 +2158,13 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   checkTwins(compiled.filter((c) => c.src.interior), errors);
   files.push({ path: "src/data/plant_counts.ts", text: plantCountsFile(compiled.flatMap((c) => c.props)) });
   checkChests(errors);
+  checkSewers(landscape.assets, errors);
   const lootOf = (c: { data: CompiledMap }) => c.data.named.flatMap((n) => n.loot ?? []);
-  checkGathered(compiled.map((c) => ({ props: c.props, spawns: c.data.spawns, loot: lootOf(c) })), errors);
-  checkWritten(compiled.map((c) => ({ spawns: c.data.spawns, loot: lootOf(c) })), errors);
+  // The sewers have no map of their own, but what lives and lies there is there for the taking.
+  const life = sewerLife();
+  const below = { props: life.plants.map((id) => ({ asset: landscape.assets[id] }) as Prop), spawns: life.kinds.map((kind) => ({ kind })), loot: life.tiers };
+  checkGathered([...compiled.map((c) => ({ props: c.props, spawns: c.data.spawns, loot: lootOf(c) })), below], errors);
+  checkWritten([...compiled.map((c) => ({ spawns: c.data.spawns, loot: lootOf(c) })), below], errors);
   files.push({ path: "src/data/trade_routes.ts", text: tradeRoutesFile(compiled.filter((c) => !c.src.interior).map((c): RouteMap => {
     const props = new Map<string, number>();
     for (const p of c.props) props.set(p.asset.meta.name, (props.get(p.asset.meta.name) ?? 0) + 1);
@@ -2262,6 +2326,10 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
       ...(Object.keys(lairs).length ? { lairs } : {}),
     };
   }
+  // The sewers are a place with no map: every floor made there goes by this one, and it is marked at the grate.
+  const grate = pieces.find((p) => p.id === SEWERS.town)?.data.doors.find((d) => d.sewer === "grate");
+  if (!grate) errors.push(`map ${SEWERS.town}: no placed grate leads to "${SEWERS.place}" (src/data/sewers.ts)`);
+  places[SEWERS.place] = { name: SEWERS.name, links: [{ to: SEWERS.town, at: [0, 0] }], spots: { grate: [0, 0] }, interior: true };
   log.push(`work data: ${worked.files} maps, ${worked.plants} plants and trees, ${worked.fishing} fishing places, ${Math.round(worked.bytes / 1024)} KB (the largest ${Math.round(worked.most / 1024)} KB)`);
   for (const e of checkDays(places)) errors.push(`people: ${e}`);
   for (const e of checkInns()) errors.push(`people: ${e}`);

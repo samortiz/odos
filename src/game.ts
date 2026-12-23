@@ -65,7 +65,7 @@ import { backToInn, holder, tendVisitors } from "./visitors";
 import { type StrangerWish, makeStranger, strangersFrom } from "./strangers";
 import { MAX_PARTY, Party, pickProvision } from "./party";
 import {
-  DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dateText, hourOf, hudClockText, wakeClock,
+  DAY_SECONDS, type Light, Lighting, ambient, bedtime, clockText, darkness, dateText, hourOf, hudClockText, type Rgb, wakeClock,
 } from "./daytime";
 import { revealAll } from "./reveal";
 import { type Stop, type WorldIndex, bedOwner, doingAt, keepsDays, outdoorMap, placeOf, stopNow, visitorsBed } from "./schedule";
@@ -76,6 +76,10 @@ import { Trades } from "./trades";
 import { Uproar } from "./uproar";
 import { TOWN_WRATH } from "./data/uproar";
 import { IslandMap } from "./islandmap";
+import { Ask } from "./ask";
+import { SewerRun } from "./sewerrun";
+import { SEWERS } from "./data/sewers";
+import { placeId } from "./sewers";
 
 export type { WorldIndex } from "./schedule";
 
@@ -136,6 +140,8 @@ const DOOR_PICK_H = 2.6;
 /** How much further than a body's own radius the player's (and companions') arrows and bolts
  *  strike, metres: a slightly thicker line, so a shot that looks on target is. */
 const SHOT_SLACK = 0.15;
+/** The light the player carries down the sewers: how far it reaches, metres. */
+const LANTERN = 6.5;
 /** How far outside its picture a creature in the air can still be clicked, sprite pixels: it is
  *  small, and moves. */
 const FLYING_PICK = 18;
@@ -535,6 +541,9 @@ export function spawnKinds(data: CompiledMap): SheetKey[] {
 export class Game implements Surroundings {
   /** The living world (living.ts): which maps are live and what moves in them. */
   readonly living = new Living(this);
+  /** The sewers under Aldermouth: the run the player is on (sewerrun.ts), and the box its questions are put in. */
+  readonly sewers = new SewerRun(this);
+  readonly ask = new Ask();
   /** A town up in arms against the player (uproar.ts). */
   readonly uproar = new Uproar(this);
   /** The company's people at work, where they can be seen (company/live.ts). */
@@ -625,6 +634,9 @@ export class Game implements Surroundings {
   private clockSaveTimer = CLOCK_SAVE_EVERY;
   /** Prop states changed by the player: map id -> prop id -> state. */
   private saved: Record<string, Record<string, string>> = autosaved(AUTOSAVE.states) ?? {};
+  get propStates(): Record<string, Record<string, string>> {
+    return this.saved;
+  }
   player!: Character;
   /** Everyone about (the live state's: Living.state). */
   get npcs(): Npc[] {
@@ -737,7 +749,7 @@ export class Game implements Surroundings {
   private panel!: Panel;
   private menu!: Menu;
   /** Every chest's contents, and the chest the player has open (shown in the panel). */
-  private chests = Chests.load();
+  chests = Chests.load();
   /** `store`: the player's building whose store it opens, `items` being a copy of it. */
   private openChest: { prop: Prop; title: string; items: (Stack | null)[]; store?: string } | null = null;
   private heroSaved = "";
@@ -999,7 +1011,7 @@ export class Game implements Surroundings {
       // The almanac's tabs under Person and Cooking show their counts; the Bag and the Pot none.
       subCount: (_tab, sub) => (sub === "bag" || sub === "pot" ? null : this.almanac.count(sub as AlmanacTab)),
       close: () => this.closeBook(),
-      mapClick: (x, y) => this.islandMap.mapClick(x, y),
+      mapClick: (x, y) => void (this.floorShown || this.islandMap.mapClick(x, y)),
       mapZoom: (by, at) => this.islandMap.mapZoom(by, at),
       mapPan: (dx, dy) => this.islandMap.mapPan(dx, dy),
     }, {
@@ -1056,7 +1068,7 @@ export class Game implements Surroundings {
     if (data.interior && !this.outside) {
       // Indoors without having come in (a game loaded there): the door leading in.
       const origins = Object.fromEntries(Object.entries(this.world.index.maps).map(([k, m]) => [k, m.origin])) as Record<string, [number, number]>;
-      const w = worldPoint(id, [0, 0], this.world.index.places ?? {}, origins);
+      const w = worldPoint(placeId(id), [0, 0], this.world.index.places ?? {}, origins);
       this.outside = w ? { x: w[0], y: w[1] } : null;
     }
     const wasIndoors = !this.world.here || this.region.data.interior;
@@ -1089,6 +1101,7 @@ export class Game implements Surroundings {
       for (const r of [...this.world.regions]) if (r !== region && r.distance(at.x, at.y) > PLACED_RADIUS * 1.5) this.dropRegion(r);
     }
     this.takeRegion(region);
+    this.sewers.arrived(id);
     // Plants that grew back while the player was elsewhere come back now.
     if (placed) this.trades.regrow();
     this.tendFires();
@@ -1383,6 +1396,9 @@ export class Game implements Surroundings {
   private fetchMap(id: string): Promise<string> {
     let load = this.mapLoads.get(id);
     if (!load) {
+      // A floor of the sewers has no file: a worker makes it (sewerrun.ts).
+      const made = this.sewers.text(id);
+      if (made !== null) return Promise.resolve(made);
       load = fetch(`${MAPS}${id}.json`).then((res) => {
         if (!res.ok) throw new Error(`Failed to load map ${id}`);
         return res.text();
@@ -1399,7 +1415,7 @@ export class Game implements Surroundings {
   private prefetchNeighbours(data: CompiledMap): void {
     const next = new Set<string>();
     for (const edge of EDGES) for (const n of data.edges[edge].neighbours) next.add(n.to);
-    for (const door of data.doors) next.add(door.to);
+    for (const door of data.doors) next.add(this.sewers.ahead(door));
     for (const id of next) {
       if (this.world.placed(id)) continue;
       this.builder
@@ -1424,7 +1440,7 @@ export class Game implements Surroundings {
 
   /** Whether a door stays shut to the player: it needs a world flag not yet set. */
   private locked(door: Door): boolean {
-    return !!door.needs && !this.people.world.includes(door.needs);
+    return (!!door.needs && !this.people.world.includes(door.needs)) || this.sewers.guarded(door);
   }
 
   /** Goes through a door (a building, a cave mouth, an interior's way out) when the player
@@ -1446,6 +1462,11 @@ export class Game implements Surroundings {
     if (this.locked(door)) {
       this.doorLock = true;
       this.note({ text: door.shut ?? "The way is shut", color: "#e8e0c8" });
+      return;
+    }
+    if (door.sewer) {
+      this.doorLock = true;
+      this.sewers.take(door);
       return;
     }
     this.changeMap(door.to, { x: door.arrive[0], y: door.arrive[1] });
@@ -1520,6 +1541,7 @@ export class Game implements Surroundings {
   private useProp(prop: Prop): void {
     if (prop.sign) {
       this.note({ text: prop.sign, color: "#e8d8a8" });
+      this.sewers.read(prop);
       return;
     }
     if (isChest(prop)) {
@@ -1535,6 +1557,7 @@ export class Game implements Surroundings {
       if (store) this.openChest = { prop, title: `${upperFirst(BUILDINGS[store].name)}: the store`, items: this.storeOf(store, this.regionOfProp(prop)), store };
       else {
         const { items, coins } = this.chests.open(this.regionOfProp(prop).id, prop.id!, prop.loot);
+        this.sewers.stock(prop);
         this.openChest = { prop, title: prop.asset.meta.name, items };
         if (coins) {
           // Coins go straight to the purse; both are saved now, so they are found only once.
@@ -2418,6 +2441,8 @@ export class Game implements Surroundings {
     const crit = !!attKit && this.rng() < (a.magic ? SPELL_CRIT : attKit.critChance);
     const range = attKit && !a.magic ? attKit.damage : a.damage;
     let dmg = range[0] + Math.floor(this.rng() * (range[1] - range[0] + 1)) + (a.plus ?? 0);
+    // Stronger for the level it lives at (deep in the sewers).
+    if (att.might) dmg = Math.round(dmg * att.might.damage);
     if (crit) dmg = Math.round(dmg * CRIT_HARM);
     // What it is proof against, or weak to (defs.ts, resist).
     const kind = a.kind ?? (attKit && !a.magic ? WEAPONS[attKit.weapon].kind : undefined);
@@ -2745,7 +2770,7 @@ export class Game implements Surroundings {
   private inflict(c: Character, f: Inflict, by: Character | null): void {
     if (this.shrugs(c, f.ailment)) return;
     const fresh = !c.ailments[f.ailment];
-    c.afflict(f.ailment, f.seconds, f.power ?? 0, by);
+    c.afflict(f.ailment, f.seconds, (f.power ?? 0) * (by?.might?.damage ?? 1), by);
     if (fresh) this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text: AILMENTS[f.ailment].name, color: AILMENTS[f.ailment].tint, t: 0, big: false });
     if (c === this.player && by && by !== this.player) this.people.journal.suffered(by.def.sheet, f.ailment);
   }
@@ -2820,6 +2845,13 @@ export class Game implements Surroundings {
 
   update(dt: number): void {
     this.time += dt;
+    // The grate or a well asks something: the game waits for the answer.
+    if (this.ask.open) {
+      this.ask.update(this.canvas, this.input);
+      this.mouseHeld = this.input.mouseDown[0];
+      this.input.endFrame();
+      return;
+    }
     this.handleGlobalKeys();
     this.updateHotbar();
     this.updateBook(dt);
@@ -2967,6 +2999,7 @@ export class Game implements Surroundings {
     this.living.respawnNpcs();
     this.trades.keepCarcasses(dt);
     this.stream(dt);
+    this.sewers.update(dt);
     this.checkCrossing();
     this.living.tendLingering();
     this.checkDoor();
@@ -3079,6 +3112,11 @@ export class Game implements Surroundings {
     if (import.meta.env.DEV && inp.hit("F7")) {
       this.note({ text: makeCompany(this.people, this.staff, this.rng) });
       this.living.resetDays();
+    }
+    if (import.meta.env.DEV && inp.hit("F10")) {
+      // "12", or "12 345" for a floor of a seed (npm run sewers names them).
+      const [level, seed] = (window.prompt("Sewer level (and seed)") ?? "").split(/\D+/).map(Number);
+      if (level) this.sewers.jump(level, seed || undefined);
     }
     if (inp.hit("KeyH")) this.showHelp = !this.showHelp;
     if (inp.hit("Escape")) {
@@ -4858,7 +4896,7 @@ export class Game implements Surroundings {
         // what they think of the player once met.
         const known = n.who && this.people.all[n.who.id];
         if (n.who) this.outlinedText(n.who.def.name, p.x, y - 5 * d, known && known.talks > 0 ? opinionWord(known.opinion).color : "#f3ead0");
-        else this.outlinedText(c.def.name, p.x, y - 5 * d, "#f3ead0");
+        else this.outlinedText(c.might ? `${c.def.name}, level ${c.might.level}` : c.def.name, p.x, y - 5 * d, "#f3ead0");
       }
     }
   }
@@ -6422,9 +6460,10 @@ export class Game implements Surroundings {
   private drawLight(cam: Vec2): void {
     const hour = hourOf(this.people.clock);
     const interior = !!this.region.data.interior;
-    const sky = ambient(hour, interior);
+    const under = this.region.data.light;
+    const sky = under ? this.lightBelow(under) : ambient(hour, interior);
     if (sky.every((v) => v >= 255)) return;
-    const dark = darkness(hour);
+    const dark = under ? 0 : darkness(hour);
     const s = this.scale;
     const m = HALF_W * s * 1.2;  // canvas pixels across a metre of ground, about
     const up = PIXELS_PER_METER * SMOKE_UP * s;
@@ -6447,6 +6486,17 @@ export class Game implements Surroundings {
     const p = this.player.pos;
     const at = this.toCanvas(p.x, p.y, cam);
     lights.push({ x: at.x, y: at.y - 0.5 * up, radius: 5 * m, rgb: [150, 150, 170], strength: 0.35 * dark });
+    if (under) {
+      // Down there the player carries a light, and some things shine.
+      lights.push({ x: at.x, y: at.y - 0.7 * up, radius: LANTERN * m, rgb: [255, 208, 150], strength: 0.72 + 0.02 * Math.sin(this.time * 6.1) });
+      const reach = Math.hypot(this.canvas.width, this.canvas.height) / 2;
+      for (const g of this.region.data.glows ?? []) {
+        const q = this.toCanvas(g.at[0], g.at[1], cam);
+        if (Math.hypot(q.x - this.canvas.width / 2, q.y - this.canvas.height / 2) > reach + g.reach * m) continue;
+        const f = g.flicker ? 0.88 + 0.12 * Math.sin(this.time * 7.7 + g.at[0] * 3.1 + g.at[1]) : 1;
+        lights.push({ x: q.x, y: q.y - g.up * up, radius: g.reach * m * f, rgb: g.rgb, strength: 0.75 * f });
+      }
+    }
     // Spells give light: a bolt in flight, and the Will-o'-Wisp (fading in its last seconds).
     for (const b of this.bolts) {
       const q = this.toCanvas(b.pos.x, b.pos.y, cam);
@@ -6466,6 +6516,14 @@ export class Game implements Surroundings {
     const glow = this.hero.charm.light;
     if (glow && this.player.alive) lights.push({ x: at.x, y: at.y - 0.8 * up, radius: glow * m, rgb: [255, 220, 160], strength: 0.85 });
     this.lighting.draw(this.ctx, sky, lights);
+  }
+
+  /** The light underground where the player is: each part's (CompiledMap.light), the nearer the more. */
+  private lightBelow(parts: { at: [number, number]; rgb: [number, number, number] }[]): Rgb {
+    const p = this.player.pos;
+    const share = parts.map((l) => 1 / (25 + (l.at[0] - p.x) ** 2 + (l.at[1] - p.y) ** 2));
+    const all = share.reduce((a, b) => a + b, 0);
+    return [0, 1, 2].map((i) => parts.reduce((n, l, k) => n + l.rgb[i] * share[k], 0) / all) as Rgb;
   }
 
   /** Going to sleep: the screen darkens, says the day, and lightens again. */
@@ -6623,7 +6681,17 @@ export class Game implements Surroundings {
     if (tab === "party" || sub === "bag") this.panel.update(dt);
     else if (sub === "pot") this.cooking.update();
     else if (tab !== "map") this.almanac.update(dt);
-    else this.islandMap.drawMap();
+    else {
+      this.book.floorMap(this.floorShown);
+      if (this.floorShown) this.sewers.draw(this.book.mapCanvas);
+      else this.islandMap.drawMap();
+    }
+  }
+
+  /** The map page shows the floor of the sewers the player is on, unless a place on the island was asked for,
+   *  or a wand is to choose one. */
+  private get floorShown(): boolean {
+    return !!this.sewers.floor && !this.islandMap.mapFocus && !this.travelWand;
   }
 
 
@@ -6633,6 +6701,8 @@ export class Game implements Surroundings {
     // Across a seam, the map the point is in.
     const r = interior ? this.region : (this.world.regionAt(pos.x, pos.y) ?? this.region);
     const l = r.toLocal(pos);
+    // Every floor of the sewers is one place.
+    if (r.data.sewer) return { map: SEWERS.place, mapName: SEWERS.name, area: "", at: [0, 0] };
     return {
       map: r.data.id, mapName: r === this.region ? this.mapName : r.data.name, area: interior ? "" : areaOf(l.x, l.y, r.size),
       at: [Math.round(l.x), Math.round(l.y)],
@@ -6772,7 +6842,7 @@ export class Game implements Surroundings {
   async revealAlmanac(): Promise<void> {
     const index = this.world.index;
     for (const m of Object.values(index.maps)) this.people.journal.explored.seeSquare(m.origin[0], m.origin[1], m.size);
-    const ids = [...new Set([...Object.keys(index.maps), ...Object.keys(index.places ?? {})])];
+    const ids = [...new Set([...Object.keys(index.maps), ...Object.keys(index.places ?? {})])].filter((id) => id !== SEWERS.place);
     const maps = (await Promise.all(ids.map((id) => this.fetchMap(id).then((t) => JSON.parse(t) as CompiledMap).catch(() => null))))
       .filter((m): m is CompiledMap => !!m)
       .map((m) => ({ id: m.id, name: m.name, size: m.size, interior: m.interior, spawns: m.spawns }));
@@ -6838,6 +6908,7 @@ export class Game implements Surroundings {
     hero: Hero, chests: Chests, people: People, states: Snapshot["states"], map: string, pos: Vec2 | null, hp: number | null,
   ): void {
     this.endTalk();
+    this.ask.hide();
     this.talkTarget = null;
     this.trading = null;
     for (const n of this.npcs) n.slot = undefined;  // the game left behind is not noted in the new one
@@ -6886,7 +6957,7 @@ export class Game implements Surroundings {
     const index = this.world.index;
     const origin = index.maps[where.map]?.origin;
     if (origin) return { map: where.map, arrival: { x: where.pos.x - origin[0], y: where.pos.y - origin[1] } };
-    if (index.places?.[where.map]) return { map: where.map, arrival: where.pos };
+    if (index.places?.[placeId(where.map)]) return { map: where.map, arrival: where.pos };
     return null;
   }
 
@@ -7218,7 +7289,7 @@ export class Game implements Surroundings {
     h.kills++;
     for (const n of this.people.killed(c.def.sheet)) this.note(n);
     this.people.save();
-    for (const n of h.gainXp(Math.round(c.def.xp * (1 + (h.charm.xp ?? 0))))) this.note(n);
+    for (const n of h.gainXp(Math.round(c.def.xp * (c.might?.xp ?? 1) * (1 + (h.charm.xp ?? 0))))) this.note(n);
     const loot = c.def.loot;
     let coins = 0;
     if (loot?.coins) {
@@ -7499,7 +7570,7 @@ function speakTime(text: string): number {
 }
 
 /** A placed chest with an id: it opens, and holds items (see Chests in rpg.ts). */
-function isChest(prop: Prop): boolean {
+export function isChest(prop: Prop): boolean {
   return !!prop.id && prop.asset.meta.furniture === "chest";
 }
 

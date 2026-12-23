@@ -241,7 +241,7 @@ export function caveStats(input: CaveInput, opt: CaveOptions = {}): string[] {
     out.push("", "====== Treasure by tier ======");
     for (const [tier, t] of Object.entries(CHEST_LOOT)) {
       const [w, s] = tierMean(tier);
-      out.push(`  ${tier.padEnd(13)} ${`${t.coins[0]}-${t.coins[1]}c`.padEnd(10)} and ${t.draws} of ${new Set(t.items.map(([id]) => id)).size} things: worth about ${coins(w)}, sells for ${coins(s)}`);
+      out.push(`  ${tier.padEnd(13)} ${`${t.coins[0]}-${t.coins[1]}c`.padEnd(10)} and ${t.draws} of ${new Set(t.items.map(([id]) => id)).size} things${t.supplies ? `, ${t.supplies.draws} of ${t.supplies.items.length} supplies` : ""}: worth about ${coins(w)}, sells for ${coins(s)}`);
     }
     out.push("", "====== Recipes the caves' chests hold ======");
     const elsewhere = recipeSources();

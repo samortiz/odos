@@ -50,3 +50,8 @@ bald = "#5a4e4a"
 
 [variants.piebald]
 bald = "#d8d0c4"        # white patches on the brown
+
+[variants.plague]        # the sewers' plague rat
+skin = "#7c8060"
+bald = "#b0a04c"
+pink = "#a8745e"

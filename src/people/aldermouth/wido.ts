@@ -25,8 +25,16 @@ export const wido: PersonDef = {
         options: [
           { text: "You look tired.", if: { noQuest: "ghostlight" }, goto: "light" },
           { text: "I've brought ghostlight caps.", if: { quest: ["ghostlight", "bring"], has: ["ghostlight_cap", 3] }, goto: "light_done" },
+          { text: "Is there magic in the sewers?", goto: "sewers" },
           { text: "Farewell." },
         ],
+      },
+      sewers: {
+        say: [
+          { if: { world: "old_works_read" }, text: "Aldwin wrote to me! Stones that walk because somebody told them to. Told them HOW? In what words? I've sent him a drawing. If I could make one brick do it, only one, she'd have to let me near the blue jar." },
+          "Oh, heaps. It's old, and it's working, that's the thing: somebody set it going and nobody's stopped it. She says it's in the stones, right down at the bottom. Dodda says rats. I went to the first level with a ball of string, and when I came to wind it up, both ends were in my hand.",
+        ],
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       light: {
         say: "No candles after dark. Not since the curtains. But the reading's all at night, when she's asleep! Ghostlight caps glow, you know: the pale toadstools in the pine woods, the Saltwood, Greystone Pines, out that way. Only by night, and only if you really know your mushrooms. Three would do me a month. Don't tell her.",

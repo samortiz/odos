@@ -18,7 +18,7 @@ import { type HorseState, type PersonDef } from "./talk";
 import { folk, personFor, personOf } from "./people";
 import { townHp } from "./uproar";
 import { DAY_SECONDS } from "./daytime";
-import { RESPAWN_HOURS, isBack, mendedHp } from "./wilds";
+import { RESPAWN_HOURS, isBack, mendedHp, mightOn } from "./wilds";
 import {
   type Stop, alongRoute, keepsDays, stopsOf, nextWay, placeOf, routeLength, routeOf, stopAndPrior, stopNow, stopSince,
 } from "./schedule";
@@ -326,7 +326,8 @@ export class Living {
           }
         }
         const own = g.variant ?? DEFS[key].variant;
-        const variant = own && names.includes(own) ? own : names[Math.floor(this.g.rng() * names.length)];
+        const from = (own ? [own].flat() : names).filter((v) => names.includes(v));
+        const variant = from[Math.floor(this.g.rng() * from.length)] ?? "base";
         // A wild one killed less than a day ago is not back yet; one left hurt is still hurt,
         // less what it has mended since.
         const slot = who ? undefined : `${gi}.${i}`;
@@ -359,7 +360,7 @@ export class Living {
             npc.stable = { ...home };
           }
           if (slot && rec?.hp !== undefined) {
-            npc.c.hp = mendedHp(key, rec, this.g.people.clock);
+            npc.c.hp = mendedHp(key, data.id, rec, this.g.people.clock);
             if (npc.c.hp >= npc.c.maxHp) delete this.g.people.wild[data.id][slot];
           }
           this.wildHabits(npc);
@@ -698,13 +699,15 @@ export class Living {
     }
   }
 
-  makeNpc(key: SheetKey, home: Vec2, variant = DEFS[key].variant ?? "base", who: Npc["who"] = null, region = this.g.world.here?.id): Npc {
+  makeNpc(key: SheetKey, home: Vec2, variant = [DEFS[key].variant ?? "base"].flat()[0] as string, who: Npc["who"] = null, region = this.g.world.here?.id): Npc {
     if (who?.def.companion && !this.g.sheets[key]) key = "adventurer";
     const def = DEFS[key];
     const c = new Character(def, this.g.sheetIn(key, variant), def.animal ? "neutral" : "monster", { ...home });
     const brain: NpcBrain = def.animal ? new AnimalBrain(c, home, this.g.rng)
       : def.deep ? new DeepBrain(c, home, this.g.rng) : new Brain(c, home, this.g.rng);
     if (!who) brain.wild = this.g.wild;
+    c.might = who ? undefined : mightOn(region);
+    if (c.might) c.hp = c.maxHp = Math.round(def.maxHp * c.might.hp);
     this.g.brains.set(c, brain);
     const npc: Npc = { c, brain, key, home, variant, who, region };
     // A townsperson is as hardy as their rank in a fight (uproar.ts).

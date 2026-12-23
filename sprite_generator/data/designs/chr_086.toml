@@ -1,0 +1,13 @@
+# Cave crayfish: a crayfish as long as a hound, bleached by the dark to bone and pale rose, with great notched claws,
+# long feelers, and eyes gone white.
+body = "cave_crayfish"
+
+[materials]
+skin = "#c0a898"        # bone
+shell = "#d2bcaa"
+claw = "#c88474"        # rose
+fan = "#ae8076"
+legs = "#a48c80"
+feeler = "#b89084"
+fang = "#e6dcc8"
+eye = "#f0f0e8"         # blind

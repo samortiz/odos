@@ -99,6 +99,11 @@ export const PARTS: Row[] = [
   ["spider_ward", "brood_mothers_eye", "hue:green"], ["hawk", "brood_mothers_eye", "hue:brown"], ["wide_mind", "brood_mothers_eye", "home:wayside"], ["hornet", "brood_mothers_eye", "home:hedge"],
   ["mire_ward", "mire_toad_skin", "hue:brown"], ["quickening", "mire_toad_skin", "hue:green"], ["soothing", "mire_toad_skin", "home:water"], ["serpent_ward", "mire_toad_skin", "home:wayside"],
   ["calling", "wisp_light", "hue:green"], ["clear_mind", "wisp_light", "hue:brown"], ["wide_mind", "wisp_light", "home:wayside"], ["starlight", "wisp_light", "home:water"],
+  ["vermin_ward", "centipede_venom", "hue:green"], ["wasp", "centipede_venom", "hue:brown"], ["quickening", "centipede_venom", "home:hedge"], ["hornet", "centipede_venom", "home:wayside"],
+  ["loosing", "slime_jelly", "hue:green"], ["soothing", "slime_jelly", "hue:brown"], ["leech", "slime_jelly", "home:water"], ["cooling", "slime_jelly", "home:wayside"],
+  ["starlight", "glowing_spores", "hue:green"], ["clear_mind", "glowing_spores", "hue:brown"], ["deep_well", "glowing_spores", "home:water"], ["calling", "glowing_spores", "home:wayside"],
+  ["mail_skin", "beetle_shell", "hue:green"], ["anvil", "beetle_shell", "hue:brown"], ["turned_point", "beetle_shell", "home:tree"], ["vermin_ward", "beetle_shell", "home:wayside"],
+  ["ox", "crayfish_claw", "hue:brown"], ["mire_ward", "crayfish_claw", "hue:green"], ["loosing", "crayfish_claw", "home:water"], ["keen_edges", "crayfish_claw", "home:wayside"],
   ["dragon_ward", "dragons_heart", "hue:green"], ["hearth_ward", "dragons_heart", "hue:brown"], ["embers", "dragons_heart", "home:wayside"], ["bear", "dragons_heart", "home:tree"],
 ];
 

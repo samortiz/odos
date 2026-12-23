@@ -5,6 +5,8 @@
 // prints it (tools/productstats.mjs). Everything is read from src/data/, the people and the compiled maps.
 
 import { CHEST_CONTENTS, CHEST_LOOT } from "../src/data/chests";
+import { SEWERS } from "../src/data/sewers";
+import { sewerLife } from "../src/sewers";
 import { DEFS } from "../src/data/creatures";
 import { FISH } from "../src/data/fish";
 import { BAGS, TROPHIES, WOOD_ITEMS } from "../src/data/items";
@@ -47,14 +49,18 @@ function readMaps(files: Files): MapInfo[] {
     for (const e of Object.values((d.edges ?? {}) as Record<string, { border?: string }>)) if (e.border === "sea") water("sea", "");
     out.push(m);
   }
+  // The sewers have no map: what they hold is drawn as they are gone down, so it has no number (Infinity).
+  const life = sewerLife();
+  const endless = (of: string[]) => new Map(of.map((k): [string, number] => [k, Infinity]));
+  out.push({ id: SEWERS.place, name: SEWERS.name, props: endless(life.plants.map((id) => names.get(id) ?? id)), spawns: endless(life.kinds), waters: new Map(), loot: life.tiers });
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** "Hollin Wood 120, Ashford Vale 40, ... (+5 maps)": the maps with the most, by a count per map. */
 function topMaps(maps: MapInfo[], count: (m: MapInfo) => number, most = 6): string {
-  const rows = maps.map((m) => [m.name, count(m)] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const rows = maps.map((m) => [m.name, count(m)] as const).filter(([, n]) => n > 0).sort((a, b) => (b[1] === a[1] ? 0 : b[1] - a[1]));
   if (!rows.length) return "on no map";
-  const shown = rows.slice(0, most).map(([n, c]) => `${n} ${c}`).join(", ");
+  const shown = rows.slice(0, most).map(([n, c]) => (c === Infinity ? n : `${n} ${c}`)).join(", ");
   return rows.length > most ? `${shown} (+${rows.length - most} maps)` : shown;
 }
 
@@ -122,8 +128,11 @@ function sources(maps: MapInfo[]): Map<string, string[]> {
   const tiers = new Map<string, number>();
   for (const m of maps) for (const t of m.loot) if (CHEST_LOOT[t]) tiers.set(t, (tiers.get(t) ?? 0) + 1);
   for (const [tier, n] of tiers) {
-    const all = CHEST_LOOT[tier].items.reduce((sum, [, weight]) => sum + weight, 0);
-    for (const [id, weight] of CHEST_LOOT[tier].items) add(id, `in ${n > 1 ? `${n} chests` : "a chest"} of the ${tier} tier (${pct(weight / all)} of each draw)`);
+    const { items, supplies } = CHEST_LOOT[tier];
+    for (const [of, what] of [[items, "each draw"], [supplies?.items ?? [], "each draw of supplies"]] as const) {
+      const all = of.reduce((sum, [, weight]) => sum + weight, 0);
+      for (const [id, weight] of of) add(id, `in ${tier.startsWith("sewer_") ? "the sewers' chests" : n > 1 ? `${n} chests` : "a chest"} of the ${tier} tier (${pct(weight / all)} of ${what})`);
+    }
   }
 
   // People who give it in conversation (quest rewards and gifts).

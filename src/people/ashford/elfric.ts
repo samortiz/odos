@@ -39,7 +39,7 @@ export const elfric: PersonDef = {
       { item: "recipe_potion_vigour_regular_2", opinion: 15 }, { item: "recipe_potion_vigour_strong", opinion: 20 }, { item: "recipe_potion_mending_strong", opinion: 25 },
       { item: "recipe_potion_oak_skin_strong", opinion: 30 },
     ],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "kraken_ink", "troll_tooth", "scorpion_venom", "spider_silk"]), ...buys(DRAUGHTS)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "centipede_venom", "slime_jelly", "glowing_spores", "crayfish_claw", "lurkers_eye", "kraken_ink", "troll_tooth", "scorpion_venom", "spider_silk"]), ...buys(DRAUGHTS)],
   },
   gifts: {
     love: ["wisp_light", "four_leaf_clover"],

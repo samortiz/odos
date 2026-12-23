@@ -43,7 +43,7 @@ export const aelred: PersonDef = {
       { item: "recipe_potion_tempest_strong", opinion: 35 }, { item: "recipe_potion_wildfire_regular_2", opinion: 20 }, { item: "recipe_potion_pyromancer_strong_2", opinion: 40 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "ring_of_the_adder", opinion: 10 }, { item: "amber_amulet", opinion: 25 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "scorpion_venom", "leech_jaws", "lurkers_eye", "kraken_ink", "brood_mothers_eye", "troll_tooth", "wyvern_venom", "dragons_heart"]), ...buys(DRAUGHTS)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "scorpion_venom", "leech_jaws", "centipede_venom", "slime_jelly", "glowing_spores", "crayfish_claw", "lurkers_eye", "kraken_ink", "brood_mothers_eye", "troll_tooth", "wyvern_venom", "dragons_heart"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["mushroom_fry", "dragons_heart", "wyvern_venom"], like: ["@herbs", "@mushrooms"], dislike: ["@drink"], hint: "rare things for the craft, and a mushroom fry." },
   talk: {

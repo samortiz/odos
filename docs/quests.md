@@ -54,6 +54,17 @@ spawns the kind.
   with one or two hard; Aldermouth's the hardest. One into country harder than the player is ready
   for is offered only from a level (a `level` condition on the accepting answer, with a "come back"
   line): Ealdred's Wend spring (4), Edric's Crown bandits (5), Aldermouth's (5–9).
+- **Quests in the sewers** ([architecture.md](architecture.md), The sewers) name a level, and what they need is on that
+  level in every run while the step is under way: a boss (`BOSSES`), or an item in a chest or on a stone (`FIXED`, both
+  in `src/data/sewers.ts`). The mark goes to the grate (`where: ["sewers/grate"]`), and `npm run maps` checks that the text
+  gives the item's level.
+
+  | Level | Quest | From |
+  |---|---|---|
+  | any | Rat Tails (`rat_tails`, standing) | Dodda |
+  | 5 | Down the Drain (`margerys_ring`): in a chest | Margery |
+  | 10 | The Rat King (`rat_king`): kill it; offered from level 5, or once down 5 | Dodda |
+  | 30, then 50 | The Old Works (`old_works`): rub the inscription, then the Warden's seal, in the chest it guards; offered from level 9, or once down 15 | Aldwin |
 - **Rare plants.** Every rare foraged good (scarcity rare, `attributes.ts`), every plant found in
   one named place (`maps/MAPMAKING.md`, Named places) and most found only at some hours have a quest
   to bring them, so the player hears where and when they grow. A new one needs a quest too.

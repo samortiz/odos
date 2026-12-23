@@ -1,0 +1,31 @@
+# Slime: a heap of murky green jelly that creeps along the drains, darker where it spreads on the floor, bubbles in its
+# back, with what it has swallowed showing at its sides.
+body = "slime"
+
+[materials]
+skin = "#5f8a3e"        # murky green
+light = "#8cb458"
+dark = "#3e6232"
+bubble = "#b8d27e"
+maw = "#2c4a2a"
+bone = "#d8ceb0"
+coin = "#c89c3c"
+
+[[parts]]
+type = "swallowed"
+material = "bone"
+coin = "coin"
+
+[variants.amber]
+skin = "#a8742c"
+light = "#d0a04a"
+dark = "#74481e"
+bubble = "#e6c67c"
+maw = "#543214"
+
+[variants.violet]
+skin = "#74507e"
+light = "#9c74a4"
+dark = "#4c3458"
+bubble = "#c4a0c8"
+maw = "#38243e"

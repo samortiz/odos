@@ -1,0 +1,12 @@
+# Giant centipede: as long as a man is tall, glossy rust-red plates banded dark, a brighter head, ochre legs in a
+# rippling row, long feelers, and black-tipped poison claws.
+body = "giant_centipede"
+
+[materials]
+skin = "#7c3426"        # rust red, glossy
+band = "#4e2220"
+belly = "#a8683c"
+head = "#a83c22"        # a warning
+legs = "#c8923e"        # ochre
+fang = "#241414"
+eye = "#0e0a0a"

@@ -294,8 +294,8 @@ Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
 
 **Development tools** (only on the dev server, `import.meta.env.DEV`): F7 gives a company at work
 ([company.md](company.md)); F8 opens the give window
-(`src/debug.ts`: any item or gear by name or kind, in any number, and coins), and the map travels
-without a wand.
+(`src/debug.ts`: any item or gear by name or kind, in any number, and coins), the map travels
+without a wand; and F10 goes to any level of the sewers.
 
 **Revealing everything** (development only: F9 on the dev server, or `game.revealAlmanac()` in
 the console; `src/reveal.ts`): fills the journal from the game's own tables, reading every compiled

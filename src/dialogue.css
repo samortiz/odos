@@ -1,9 +1,9 @@
-/* The conversation box (dialogue.ts): along the bottom of the game view, in the menu's colours. */
+/* The conversation box (dialogue.ts, and the question box, ask.ts): along the bottom of the game view, in the menu's colours. */
 
-#dialogue {
+.talkbox {
   position: fixed; z-index: 10; bottom: 22px;
   transform: translateX(-50%);
-  width: 620px; /* max-width follows the game view (dialogue.ts) */
+  width: 620px; /* max-width follows the game view (dialogue.ts, and the question box, ask.ts) */
   box-sizing: border-box;
   padding: 14px 18px 12px;
   background: linear-gradient(#211913f2, #17120df2);
@@ -13,29 +13,29 @@
   font: 15px/1.45 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   user-select: none;
 }
-#dialogue .who { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-#dialogue .who b { font-variant: small-caps; letter-spacing: 0.05em; font-size: 18px; color: #ecd27a; font-weight: normal; }
-#dialogue .who small { color: #a89a7c; font-size: 13px; }
-#dialogue .who .mood { margin-left: auto; font-size: 12px; font-variant: small-caps; letter-spacing: 0.06em; }
-#dialogue .giftbtn {
+.talkbox .who { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.talkbox .who b { font-variant: small-caps; letter-spacing: 0.05em; font-size: 18px; color: #ecd27a; font-weight: normal; }
+.talkbox .who small { color: #a89a7c; font-size: 13px; }
+.talkbox .who .mood { margin-left: auto; font-size: 12px; font-variant: small-caps; letter-spacing: 0.06em; }
+.talkbox .giftbtn {
   font-size: 12px; padding: 1px 8px; cursor: pointer; align-self: center;
   border: 1px solid #5f4029; border-radius: 3px; color: #d8cdb2; background: #2a2018;
 }
-#dialogue .giftbtn:hover { border-color: #ecd27a; color: #fff6dc; }
-#dialogue .giftbtn.off { opacity: 0.45; }
-#dialogue .say { margin: 0 0 10px; color: #f3ead0; }
-#dialogue .hire { margin: 0 0 10px; padding: 5px 9px; font-size: 13px; color: #c9bc9c; background: #1a140e; border: 1px solid #4a3424; border-radius: 4px; }
-#dialogue .hire b { color: #ecd27a; font-weight: normal; }
-#dialogue .reaction { margin: -4px 0 8px; font-size: 12px; font-style: italic; }
-#dialogue .opt {
+.talkbox .giftbtn:hover { border-color: #ecd27a; color: #fff6dc; }
+.talkbox .giftbtn.off { opacity: 0.45; }
+.talkbox .say { margin: 0 0 10px; color: #f3ead0; }
+.talkbox .hire { margin: 0 0 10px; padding: 5px 9px; font-size: 13px; color: #c9bc9c; background: #1a140e; border: 1px solid #4a3424; border-radius: 4px; }
+.talkbox .hire b { color: #ecd27a; font-weight: normal; }
+.talkbox .reaction { margin: -4px 0 8px; font-size: 12px; font-style: italic; }
+.talkbox .opt {
   display: flex; gap: 10px; padding: 4px 8px; margin: 1px -8px; border-radius: 4px; cursor: pointer;
   color: #d8cdb2;
 }
-#dialogue .opt b { font: bold 13px monospace; color: #ecd27a; min-width: 12px; padding-top: 2px; }
-#dialogue .opt:hover { background: #33271c; color: #fff6dc; }
-#dialogue .opt.off { opacity: 0.45; cursor: default; }
-#dialogue .opt.off:hover { background: none; color: #d8cdb2; }
-#dialogue .opt small { color: #a89a7c; font-style: italic; }
+.talkbox .opt b { font: bold 13px monospace; color: #ecd27a; min-width: 12px; padding-top: 2px; }
+.talkbox .opt:hover { background: #33271c; color: #fff6dc; }
+.talkbox .opt.off { opacity: 0.45; cursor: default; }
+.talkbox .opt.off:hover { background: none; color: #d8cdb2; }
+.talkbox .opt small { color: #a89a7c; font-style: italic; }
 
 /* The opinion meter (opinionMeter, talk.ts): word, number and a bar from −100 to 100 with the
    bands ticked. Used by the conversation box and the shop and gift windows. */

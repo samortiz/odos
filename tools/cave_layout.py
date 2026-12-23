@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Lays out caves, mines and sewers (maps/MAPMAKING.md, Caves and dungeons).
+"""Lays out caves and mines (maps/MAPMAKING.md, Caves and dungeons). The sewers are laid out by the game
+itself (src/sewers.ts).
 
     python3 tools/cave_layout.py write int_greyfells_west     # lay it out, into the map file
     python3 tools/cave_layout.py write int_x --seed 12        # with another seed (kept in the file)
@@ -10,10 +11,10 @@ The input is the map's own [layout] table:
 
     [layout]
     style = "cave"            # cave: winding tunnels and round caverns; mine: straight drifts and
-                              # square chambers; sewer: a grid of 3 m passages, rooms off them
+                              # square chambers
     seed = 3
-    rooms = 6                 # small rooms; in a sewer each behind a doorway
-    caverns = 2               # big ones (a sewer's vaulted chambers)
+    rooms = 6                 # small rooms
+    caverns = 2               # big ones
     way_in = [80, 40]         # on the map's near edge (a [[door]]) or anywhere (a ladder)
     way_down = true           # the tool puts it as far off as it can; or a point; or leave out
                               # (ladders and stairs get a landing 6 m wide: stand the prop at its
@@ -22,8 +23,7 @@ The input is the map's own [layout] table:
     points = { well = [30, 60] }   # other places that must be joined to the rest
     # bends = 12              # cave: how many places tunnels turn or end at (default by size)
     # loops = 2               # ways round (default by style); each leaves a pillar of rock
-    # spacing = 14            # mine, sewer: metres between drifts or passages
-    # door = "prp_246"        # sewer: the door placed in each room's doorway, shut
+    # spacing = 14            # mine: metres between drifts
 
     [[layout.chamber]]        # a chamber drawn by hand, joined to the rest
     outline = [[1, 2], [9, 2], [9, 8]]
@@ -50,7 +50,7 @@ CELL = 0.5            # metres a cell of the floor's grid
 NARROWEST = 1.6       # metres: every way must be at least this wide
 MARGIN = 5.0          # rock kept between the floor and the map's edges
 ROCK = 4.0            # rock kept between two ways: a wall 3.2 m high hides what is just behind it
-STYLES = ("cave", "mine", "sewer")
+STYLES = ("cave", "mine")
 TRIES = 60            # layouts tried for a seed; the best is kept
 
 
@@ -234,7 +234,6 @@ class Plan:
     def __init__(self, size):
         self.floor = Floor(size)
         self.places = []      # (kind, x, y): kind room, cavern, dead_end, or a name of its own
-        self.doors = []       # (x, y, yaw) of doorways, by the room after it
 
 
 def joined(n, edges):
@@ -434,24 +433,24 @@ def mouth(floor, at, half):
         floor.box(x - half, min(y, abs(y - 3)), x + half, max(y, abs(y - 3)))
 
 
-def grid(cfg, size, rng, style):
-    """Straight ways on a lattice: a mine's drifts, a sewer's passages."""
-    half = 1.5 if style == "sewer" else 1.25
-    spacing = cfg.get("spacing", 15 if style == "sewer" else 14)
-    # On the half metre, or for a mine's drifts, two and a half metres wide, between: their sides
-    # then lie on the grid.
+def grid(cfg, size, rng):
+    """Straight ways on a lattice: a mine's drifts."""
+    half = 1.25
+    spacing = cfg.get("spacing", 14)
+    # Drifts two and a half metres wide run a quarter metre off the half metre: their sides then lie on
+    # the grid.
     snap = lambda v: round(v * 2) / 2
-    centre = snap if style == "sewer" else lambda v: math.floor(v * 2) / 2 + 0.25
+    centre = lambda v: math.floor(v * 2) / 2 + 0.25
     count = int((size - 2 * (MARGIN + 4)) // spacing) + 1
     if count < 2:
         return None
     lead = (size - (count - 1) * spacing) / 2
-    jog = 0 if style == "sewer" else 1.5
+    jog = 1.5
     xs = [centre(lead + i * spacing + rng.uniform(-jog, jog)) for i in range(count)]
     ys = [centre(lead + i * spacing + rng.uniform(-jog, jog)) for i in range(count)]
     keep = [(i, j) for j in range(count) for i in range(count)]
     # A crossing here and there left as solid rock, so it is no chessboard.
-    for gone in rng.sample(keep, round(len(keep) * (0.08 if style == "sewer" else 0.16))):
+    for gone in rng.sample(keep, round(len(keep) * 0.16)):
         rest = [k for k in keep if k != gone]
         ids = {k: i for i, k in enumerate(rest)}
         if joined(len(rest), [(ids[k], ids[o]) for k in rest for o in ((k[0] + 1, k[1]), (k[0], k[1] + 1)) if o in ids]):
@@ -476,7 +475,7 @@ def grid(cfg, size, rng, style):
     _, tree, end, far = best
     if down is None:
         end = None
-    loops = cfg.get("loops", round(n / 5) if style == "sewer" else max(1, round(n / 12)))
+    loops = cfg.get("loops", max(1, round(n / 12)))
     ways = with_loops(n, tree, [e for e in edges if e not in tree], length, start, end, loops, rng)
     ends = [sum(i in e for e in ways) for i in range(n)]
 
@@ -535,49 +534,11 @@ def grid(cfg, size, rng, style):
     for _ in range(cfg.get("caverns", 0)):
         # The big ones where ways meet, well apart.
         big = [(p[1], p[2]) for p in plan.places if p[0] == "cavern"]
-        if not chamber("cavern", sorted(mixed, key=lambda i: (any(math.dist(at[i], b) < spacing * 1.5 for b in big), -ends[i])), 5.0 if style == "sewer" else 4.6):
+        if not chamber("cavern", sorted(mixed, key=lambda i: (any(math.dist(at[i], b) < spacing * 1.5 for b in big), -ends[i])), 4.6):
             return None
-    if style == "mine":
-        for _ in range(cfg.get("rooms", 0)):
-            # At the ends of drifts first.
-            if not chamber("room", sorted(mixed, key=lambda i: ends[i] != 1), rng.uniform(2.6, 3.4)):
-                return None
-    else:
-        cells = [(i, j) for i in range(count - 1) for j in range(count - 1)]
-        big = [(p[1], p[2]) for p in plan.places if p[0] == "cavern"]
-        given = [cfg["way_in"], *cfg.get("points", {}).values(), *([down] if isinstance(down, list) else [])]
-        placed = 0
-        for i, j in rng.sample(cells, len(cells)):
-            if placed == cfg.get("rooms", 0):
-                break
-            x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
-            if any(x0 - 1 < bx < x1 + 1 and y0 - 1 < by < y1 + 1 for bx, by in [*big, *given]):
-                continue
-            sides = []
-            for a, b, side in (((i, j), (i + 1, j), "n"), ((i, j + 1), (i + 1, j + 1), "s"), ((i, j), (i, j + 1), "w"), ((i + 1, j), (i + 1, j + 1), "e")):
-                if a in ids and b in ids and (ids[a], ids[b]) in ways:
-                    sides.append(side)
-            if not sides:
-                continue
-            side = rng.choice(sides)
-            w, d = snap(rng.uniform(4.5, 6)) / 2, snap(rng.uniform(4.5, 6)) / 2
-            # In the middle of a metre, as paths are found from metre to metre.
-            cx, cy = math.floor((x0 + x1) / 2) + 0.5, math.floor((y0 + y1) / 2) + 0.5
-            fl.box(snap(cx - w), snap(cy - d), snap(cx + w), snap(cy + d))
-            # A doorway two metres wide between them, and the door in the middle of it.
-            if side in "ns":
-                edge = y0 + half if side == "n" else y1 - half
-                lip = snap(cy - d) if side == "n" else snap(cy + d)
-                fl.box(cx - 1, min(edge, lip) - 0.01, cx + 1, max(edge, lip) + 0.01)
-                plan.doors.append((cx, (edge + lip) / 2, 0))
-            else:
-                edge = x0 + half if side == "w" else x1 - half
-                lip = snap(cx - w) if side == "w" else snap(cx + w)
-                fl.box(min(edge, lip) - 0.01, cy - 1, max(edge, lip) + 0.01, cy + 1)
-                plan.doors.append(((edge + lip) / 2, cy, 90))
-            plan.places.append(("room", cx, cy))
-            placed += 1
-        if placed < cfg.get("rooms", 0):
+    for _ in range(cfg.get("rooms", 0)):
+        # At the ends of drifts first.
+        if not chamber("room", sorted(mixed, key=lambda i: ends[i] != 1), rng.uniform(2.6, 3.4)):
             return None
     for i in range(n):
         if ends[i] == 1 and i not in taken:
@@ -640,13 +601,13 @@ def walks(size, outline, holes, start, narrowest=NARROWEST):
 # ------------------------------------------------------------------ one map
 
 def layout(cfg, size, seed):
-    """The best of a few layouts: (score, outline, holes, places with their walk, doors)."""
+    """The best of a few layouts: (score, outline, holes, places with their walk)."""
     style = cfg.get("style", "cave")
     best = None
     made = 0
     for t in range(TRIES):
         rng = random.Random(f"{seed}:{t}")
-        plan = cave(cfg, size, rng) if style == "cave" else grid(cfg, size, rng, style)
+        plan = cave(cfg, size, rng) if style == "cave" else grid(cfg, size, rng)
         if plan is None:
             continue
         plan.floor.tidy()
@@ -669,7 +630,7 @@ def layout(cfg, size, seed):
         down = next((p[3] for p in places if p[0] == "way_down"), None)
         score = (down if down is not None else max((p[3] for p in places), default=0)) + 6 * sum(p[0] == "dead_end" for p in places)
         if best is None or score > best[0]:
-            best = (score, outline, holes, places, plan.doors)
+            best = (score, outline, holes, places)
         made += 1
         if made >= (8 if size > 60 else 14):
             break
@@ -689,7 +650,7 @@ def problems(map_id, src):
     if not cfg:
         return [f"{map_id}: no [layout] table"]
     out = []
-    known = {"style", "seed", "rooms", "caverns", "way_in", "way_down", "points", "bends", "loops", "spacing", "door", "chamber"}
+    known = {"style", "seed", "rooms", "caverns", "way_in", "way_down", "points", "bends", "loops", "spacing", "chamber"}
     out += [f"{map_id}: [layout] has no {k!r}" for k in cfg if k not in known]
     if cfg.get("style", "cave") not in STYLES:
         out.append(f"{map_id}: style must be one of {', '.join(STYLES)}")
@@ -717,16 +678,13 @@ def num(v):
 
 
 def section(cfg, made):
-    _, outline, holes, places, doors = made
+    _, outline, holes, places = made
     ring = lambda r: "[" + ", ".join(f"[{num(x)}, {num(y)}]" for x, y in r) + "]"
     lines = [BEGIN, f"outline = {ring(outline)}"]
     for h in holes:
         lines += ["", "[[hole]]", f"outline = {ring(h)}"]
     for name, x, y, far in named(places):
         lines += ["", f"[[spot]]                        # {round(far)} m to walk from the way in", f'name = "{name}"', f"at = [{num(x)}, {num(y)}]"]
-    if cfg.get("door"):
-        for k, (x, y, yaw) in enumerate(doors, 1):
-            lines += ["", "[[place]]", f'id = "door_{k}"', f'asset = "{cfg["door"]}"', f"at = [{num(x)}, {num(y)}]", f"yaw = {yaw}", 'state = "shut"']
     return "\n".join([*lines, END, ""])
 
 

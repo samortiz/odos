@@ -114,6 +114,22 @@ def part_helmet(kit, spec):
 
 
 
+@part("crown", materials=['gem'])
+def part_crown(kit, spec):
+    """A crown: a band round the brow with seven points, and a gem at the front if `gem` names one."""
+    b, r = kit.b, kit.body["head_radius"]
+    head, material = kit.joints["head"], spec.get("material", "gold")
+    up = r * (1.25 + spec.get("lift", 0.1))
+    crown = b.pivot("crown", head, (0, r * 0.06, up))
+    torus(b, crown, (0, 0, 0), r * 0.86, r * 0.1, material, scale=(1.04, 1.0, 1.7))
+    for i in range(7):
+        a = 2 * math.pi * i / 7 - math.pi / 2
+        x, y = r * 0.88 * math.cos(a), r * 0.86 * math.sin(a)
+        cone(b, crown, (x, y, r * 0.36), r * 0.16, r * 0.02, r * 0.6, material)
+    if spec.get("gem"):
+        b.ball(crown, (0, -r * 0.98, r * 0.04), (r * 0.13, r * 0.08, r * 0.15), spec["gem"])
+
+
 @part("hat", materials=['band'])
 def part_hat(kit, spec):
     """Wide-brimmed hat with a tall pointed crown, the kind wizards and pilgrims wear."""

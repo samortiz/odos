@@ -40,5 +40,6 @@ export const jordan: PersonDef = {
       hired: "He's yours by day, is he? We've had no one in the millrace, no one on the sails and no one bringing a live eel to the table. Ansel keeps looking round. So do I.",
     },
   },
-  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { world: "dragon_slain" }, text: "You killed the DRAGON! Is it true? Was it big? Was it bigger than the mill?" }, { if: { met: false }, text: "Jordan. Have you killed anything big? How big?" }, "Tell me about a monster!"], options: [{ text: "Farewell." }] } } },
+  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { world: "dragon_slain" }, text: "You killed the DRAGON! Is it true? Was it big? Was it bigger than the mill?" }, { if: { met: false }, text: "Jordan. Have you killed anything big? How big?" }, "Tell me about a monster!"], options: [{ text: "What's under the grate by the river?", goto: "sewers" }, { text: "Farewell." }] },
+    sewers: { say: [{ if: { sewer: 50 }, text: "You went to the BOTTOM! Is there a bottom? Is there a bigger one under the bottom?" }, { if: { sewer: 10 }, text: "You've been to TEN! Did you see the rat with the crown? I dropped my knife down there once. And Father's hat. You didn't see a hat?" }, "Monsters! I dropped a stone down and it never landed. And I dropped my knife, and Father's hat, but he doesn't know about the hat. Dodda says it's different every time you look. I looked nine times and it was the same, but that's only the top."], options: [{ text: "Something else.", goto: "hub" }] }, } },
 };

@@ -14,6 +14,7 @@ npm run companystats   # what the player's people make for their wages, by work,
 npm run peoplestats    # everyone by town: tastes, quests, shops, teaching, recipes, work; --bare for those with nothing to offer
 npm run productstats   # every product bought or sold, by group: stats, where found, who sells and buys it at what base price, arbitrage
 npm run cavestats      # every cave by level: foes, chests and their worth, the way through; warns where deeper is easier or poorer
+npm run sewers         # makes 1,000 floors of the sewers and checks each; by level: themes, foes, chests; plans in output/sewers/
 # stats tools: options after --, e.g. npm run peoplestats -- --town ashford; all options in docs/architecture.md (Stats tools)
 ```
 
@@ -27,6 +28,7 @@ npm run cavestats      # every cave by level: foes, chests and their worth, the 
 | the player's buildings and company | `docs/company.md` (what is still to be built: `docs/design/companies_todo.md`) |
 | quests | `docs/quests.md` |
 | combat, creatures, AI | `docs/combat.md` |
+| the sewers under Aldermouth (floors made by the game) | `docs/architecture.md` (The sewers), `maps/MAPMAKING.md` §9 |
 | magic, cooking, skills and trades, party | `docs/magic.md`, `docs/cooking.md`, `docs/skills.md`, `docs/party.md` |
 | UI, items, gear, saves, source layout | `docs/player.md`, `docs/architecture.md` |
 | balancing: the game's lists (creatures, items, gear, spells, potions, dishes, quests, towns...) | `src/data/`, listed in `docs/architecture.md` (Game data) |
@@ -50,6 +52,10 @@ all). Don't repeat a fact in several docs; point to the one that has it.
   look at `output/maps/seams/`. Spawns come
   from `maps/creatures.toml` via `tools/creatures.py`, towns from `tools/town_layout.py`: don't
   hand-edit what those tools write.
+- **Creatures and plants are pinned**: a map build moves none of them. Creatures stand at their `at` in
+  `maps/creatures.toml`, plants where `maps/plants/<id>.txt` says. Tune them by hand, or place again only the
+  few kinds asked for (`tools/creatures.py place`, `npm run maps -- --grow`: `docs/maps.md`, Pinned plants);
+  never redistribute a whole map that has been approved.
 - **Sprite data**: read frame rectangles, anchors, speeds and state machines from each sheet's
   JSON; never hard-code sheet rows. Gameplay tuning goes in `src/data/`, never in sprite data.
   Colour variants are recoloured in the game, never extra sheets.

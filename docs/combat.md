@@ -160,7 +160,8 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
   (`RESPAWN_HOURS`, `src/wilds.ts`), out of sight, or at once when a quest wants it ([quests.md](quests.md)). One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
   a troll's regen heals fully).
 - Colour variants: random per creature, or a spawn's `variant = "black"` for its group, or the kind's
-  own `variant` in `DEFS` (the ettin elder is the ettin's sheet in its `elder` colours).
+  own `variant` in `DEFS`, one or a list to choose from (the ettin elder is the ettin's sheet in its `elder`
+  colours, the plague rat the giant rat's in `plague`, which plain rats leave out).
 - **Ettins** (`ettin`, and the boss `ettin_elder`): two-headed giants, noticing from afar, throwing
   rocks at anyone out of reach and running at them: slower than a running player, much
   faster than a walking one. They don't regenerate.
@@ -171,7 +172,7 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
 ## Where creatures live
 
 `maps/creatures.toml` gives each kind a tier (safe, moderate, hard, hardest) and each outdoor map
-its tier and residents; `python3 tools/creatures.py write` places the spawns. The tiers, habitats
+its tier and residents; `python3 tools/creatures.py write` puts the spawns in. The tiers, habitats
 and lairs are in `maps/MAPMAKING.md` §7. In short: Millbrook and Ashford Vale are safe; the roads
 east and south and Hillcrest's country moderate; the Greyfells, Wealds, Rushmere fens and deep
 Eastwold hard; the Greyspine, the Crowns, the north coast and the Pass hardest (Aldermouth's
@@ -182,6 +183,18 @@ The kraken lies in Cold Tarn, in `rushmere_fen_west`.
 The ettin elder lies at the bottom of the Giant's Larder (`int_greyfells_east_2`), and a goblin band holds the Sea
 Burrows (`int_greyfells_west`). Above the Alder River in the Greyspine, a wolf pack dens in the Wolves' Cave
 (`int_greyspine_cave`), and the Old Mine (`int_old_mine_1` to `_4`) grows worse level by level, from rats to stone golems.
+
+**The sewers** under Aldermouth (`src/data/sewers.ts`) have foes of their own, met nowhere else, among others from above
+ground: rat swarms, plague rats, giant centipedes, slimes, spore-caps, giant beetles, cave crayfish, sewer leeches, gutter
+lurkers and pale spiders.
+- **Strength by depth**: a floor multiplies its foes' health, blows (and the ailments they leave) and XP (`strength`,
+  `Character.might`), in a straight line from level 1 to `DEPTH.full`, by `DEPTH.strength` there, and levels off
+  just past it. `DEFS` holds them as they would be at level 1. The name shows the level ("Giant Rat, level 12").
+- The dead do not come back while the player is on their floor.
+- **Bosses**, every ten levels, across the only way down (`BOSSES`): the Rat King charges and is dazed if it hits a wall;
+  the Centipede Queen's bite is the worst venom there is; the Drowned Lurker drags in whoever keeps off; the Goblin King charges, and has
+  his band; the Warden of the Old Works slams the ground as other golems do, and wider. Blunt weapons for
+  the Warden, and for beetles.
 
 **The dragon** lies in the Burnt Hall (`int_dragon_lair`), a dwarf hall under the Greyspine, below the three levels
 of the dragon's deeps (`int_dragon_deeps_1` to `_3`), which `dragon_gate` at the end of the dragon path opens into; the

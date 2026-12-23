@@ -683,7 +683,7 @@ const BASE_CRIT = 0.12;
 /** Saves from another version are discarded unless a migration converts them: bump this when
  *  items, slots, or skills change shape. Migrations are written only when a new version of the
  *  game is released (docs/architecture.md, Releases and save migrations). */
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -1958,6 +1958,15 @@ export class Chests {
    *  from it). */
   pilesOn(map: string): Pile[] {
     return (this.piles[map] ??= []);
+  }
+
+  /** Forgets everything on the maps chosen (floors of the sewers left behind); whether there was any. */
+  forget(gone: (map: string) => boolean): boolean {
+    let any = false;
+    for (const kept of [this.all, this.piles, this.moved] as Record<string, unknown>[]) {
+      for (const key of Object.keys(kept)) if (gone(key.split("/")[0])) any = delete kept[key];
+    }
+    return any;
   }
 
   /** Forgets piles older than `before` (the clock) on a map: someone came by and took them. */

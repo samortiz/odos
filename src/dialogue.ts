@@ -22,6 +22,7 @@ export class Dialogue {
   ) {
     this.root = document.createElement("div");
     this.root.id = "dialogue";
+    this.root.className = "talkbox";
     this.root.style.display = "none";
     document.body.append(this.root);
     this.root.addEventListener("mousedown", (e) => e.preventDefault()); // keep keys with the game

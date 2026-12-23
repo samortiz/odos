@@ -33,7 +33,7 @@ export const agatha: PersonDef = {
       { item: "recipe_potion_briar_regular" }, { item: "recipe_potion_beast_ward_regular" }, { item: "recipe_potion_vermin_ward_regular" },
       { item: "recipe_potion_spider_ward_regular", opinion: 10 }, { item: "recipe_potion_leech_regular", opinion: 10 }, { item: "recipe_potion_hawk_regular", opinion: 10 },
       { item: "recipe_potion_wasp_regular", opinion: 15 }, { item: "recipe_potion_hedgehog_strong", opinion: 25 }, { item: "recipe_potion_huntsman_strong", opinion: 30 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "lurkers_eye", "kraken_ink"]), ...buys(DRAUGHTS)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "bat_wing", "spider_silk", "leech_jaws", "centipede_venom", "slime_jelly", "glowing_spores", "crayfish_claw", "lurkers_eye", "kraken_ink"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["green_pottage", "@herbs"], like: ["@flowers", "@berries"], dislike: ["@drink"], hint: "anything that grows, and a plain green pottage. She doesn't drink." },
   talk: {

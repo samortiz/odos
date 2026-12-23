@@ -1,16 +1,21 @@
-"""Creatures in the world: places the spawns listed in maps/creatures.toml in their maps.
+"""Creatures in the world: writes the spawns listed in maps/creatures.toml into their maps.
 
-    python3 tools/creatures.py check [map ...]   # list problems (tiers, no ground for a habitat)
-    python3 tools/creatures.py write [map ...]   # rewrite the maps' spawns
+    python3 tools/creatures.py check [map ...]           # list problems (tiers, spawns with no place)
+    python3 tools/creatures.py write [map ...]           # rewrite the maps' spawns
+    python3 tools/creatures.py place map [kind ...]      # find places, and pin them in creatures.toml
+                                   [--seed n]            #   (another draw)
 
-For each map listed there it finds a spot for every spawn: exactly `at`, or the open ground of
-its habitat (`in` an area or swamp, `near` water, the sea or a road), and writes the spawns
-as the map's last section, "# ---- Creatures ...". It replaces every [[spawn]] in the map that
-is not a person (people's spawns, and maps not listed, are left alone). The ground is read
-from the compiled maps (public/assets/maps/<id>.json, from npm run maps): water, mountains,
-roads and solid props; habitats come from the map files' [[area]] comments and swamp names.
-Places are picked from a seed per map, so a rewrite puts things back where they were unless
-the plan or the map changed. Run npm run maps afterwards and look for spawn warnings.
+Every spawn is pinned: it stands at its `at`, and check and write never move one. `place` alone
+picks places: for the map's spawns that have no `at` yet, and for those of the kinds named, all
+else staying. It looks on the open ground of the spawn's habitat (`in` an area or swamp, `near`
+water, the sea or a road, or `anywhere`), writes the `at` it found into creatures.toml, then the
+map. A named kind's spawn with none of those three was placed by hand and is left.
+
+write puts the spawns in as the map's last section, "# ---- Creatures ...", replacing every
+[[spawn]] in the map that is not a person (people's spawns, and maps not listed, are left alone).
+place reads the ground from the compiled maps (public/assets/maps/<id>.json, from npm run maps):
+water, mountains, roads and solid props; habitats come from the map files' [[area]] comments and
+swamp names. Run npm run maps afterwards and look for spawn warnings.
 """
 import json, math, os, random, re, sys, tomllib
 
@@ -243,13 +248,15 @@ def place(g, sp, rng, placed, hostile):
     return (round(best[0] + rng.uniform(-0.4, 0.4), 1), round(best[1] + rng.uniform(-0.4, 0.4), 1)), None
 
 
+def is_hostile(kind):
+    return TIER.get(kind) not in (None, "safe")
+
+
 def plan_map(mid):
-    """The spawns for a map, placed, and any problems."""
+    """The spawns for a map, each at its place, and any problems."""
     spec = PLAN["map"][mid]
     tier = spec["tier"]
-    problems, out, packs, placed = [], [], {}, []
-    rng = random.Random(f"creatures:{mid}")
-    g = None
+    problems, out = [], []
     for i, sp in enumerate(spec.get("spawn", [])):
         kind = sp["kind"]
         kt = TIER.get(kind)
@@ -263,23 +270,78 @@ def plan_map(mid):
         elif ORDER.index(kt) > ORDER.index(allowed) and not sp.get("exception"):
             where = f"{tier}" + (f", {allowed} in its zone" if allowed != tier else "")
             problems.append(f"{mid} ({where}): {kind} is {kt}; move it, or give an exception")
-        hostile = kt not in (None, "safe")
-        pack = sp.get("pack")
-        if "at" in sp:
-            at = tuple(sp["at"])
-        elif pack and pack in packs:
-            at = packs[pack]
-        else:
-            g = g or Ground(mid)
-            at, err = place(g, sp, rng, placed, hostile)
-            if err:
-                problems.append(f"{mid}: spawn {i} ({kind}): {err}")
-                continue
-        if pack:
-            packs.setdefault(pack, at)
-        placed.append(at)
-        out.append({**sp, "at": at})
+        if "at" not in sp:
+            problems.append(f"{mid}: spawn {i} ({kind}) has no at: give it one, or run creatures.py place {mid}")
+            continue
+        out.append({**sp, "at": tuple(sp["at"])})
     return out, problems
+
+
+def loose(spawns, sp):
+    """Was it (or the pack it is in) put in a habitat by the tool, rather than by hand?"""
+    pack = sp.get("pack")
+    return any("in" in s or "near" in s or s.get("anywhere") for s in ([s for s in spawns if s.get("pack") == pack] if pack else [sp]))
+
+
+def place_spawns(mid, kinds, seed):
+    """Finds places for a map's spawns that have none, and again for the kinds named; returns
+    {index: at} and any problems. A pack moves together."""
+    spawns = PLAN["map"][mid].get("spawn", [])
+    free = lambda sp: "at" not in sp or (sp["kind"] in kinds and loose(spawns, sp))
+    moving = {i for i, sp in enumerate(spawns) if free(sp)}
+    packs = {spawns[i]["pack"] for i in moving if spawns[i].get("pack") and "at" in spawns[i]}
+    moving |= {i for i, sp in enumerate(spawns) if sp.get("pack") in packs}
+    for i, sp in enumerate(spawns):
+        if sp["kind"] in kinds and i not in moving:
+            print(f"    {sp['kind']} at {sp['at']}: placed by hand, left")
+    # A new member of a pack that has a place joins it there.
+    at_pack = {sp["pack"]: tuple(sp["at"]) for i, sp in enumerate(spawns) if sp.get("pack") and i not in moving}
+    placed = [tuple(sp["at"]) for i, sp in enumerate(spawns) if i not in moving]
+    found, problems, g = {}, [], None
+    for i in sorted(moving):
+        sp = spawns[i]
+        at = at_pack.get(sp.get("pack"))
+        if at is None:
+            g = g or Ground(mid)
+            at, err = place(g, sp, random.Random(f"creatures:{mid}:{i}:{seed}"), placed, is_hostile(sp["kind"]))
+            if err:
+                problems.append(f"{mid}: spawn {i} ({sp['kind']}): {err}")
+                continue
+        if sp.get("pack"):
+            at_pack.setdefault(sp["pack"], at)
+        placed.append(at)
+        found[i] = at
+    return found, problems
+
+
+def pin(mid, found):
+    """Writes places into the map's spawns in creatures.toml (one spawn to a line)."""
+    path = f"{ROOT}/maps/creatures.toml"
+    lines = open(path).read().split("\n")
+    first = next(k for k, l in enumerate(lines) if re.match(rf"\[map\.{re.escape(mid)}\]", l))
+    last = next((k for k in range(first + 1, len(lines)) if lines[k].startswith("[")), len(lines))
+    rows = [k for k in range(first, last) if re.match(r"\s*\{ *kind *=", lines[k])]
+    spawns = PLAN["map"][mid]["spawn"]
+    if len(rows) != len(spawns):
+        sys.exit(f"{mid}: creatures.toml must have one spawn to a line")
+    fixed = {s["pack"] for s in spawns if s.get("pack") and "at" in s}
+    marks = {i for i in found if "at" not in spawns[i] and spawns[i].get("pack") not in fixed and not loose(spawns, spawns[i])}
+    for i, at in found.items():
+        text = f"at = [{fmt(at[0])}, {fmt(at[1])}]"
+        line = lines[rows[i]]
+        if "at" in spawns[i]:
+            line = re.sub(r"\bat = \[[^\]]*\]", text, line, count=1)
+        else:
+            line = re.sub(r"(kind = \"\w+\"(?:, count = \d+)?)", rf"\1, {text}", line, count=1)
+            if i in marks:
+                line = line.replace(text, f"{text}, anywhere = true", 1)
+                spawns[i]["anywhere"] = True
+        lines[rows[i]] = line
+        spawns[i]["at"] = list(at)
+    text = "\n".join(lines)
+    if tomllib.loads(text)["map"][mid]["spawn"] != spawns:
+        sys.exit(f"{mid}: could not write its places into creatures.toml; nothing changed")
+    open(path, "w").write(text)
 
 
 def fmt(v):
@@ -337,10 +399,33 @@ def rewrite(mid, spawns):
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
-    names = sys.argv[2:] or list(PLAN["map"])
+    args = sys.argv[1:] or ["check"]
+    seed = 0
+    if "--seed" in args:
+        k = args.index("--seed")
+        seed = int(args[k + 1])
+        del args[k:k + 2]
+    cmd, names = args[0], args[1:]
+    if cmd not in ("check", "write", "place") or (cmd == "place" and not names):
+        sys.exit(__doc__)
     bad = 0
-    for mid in names:
+    if cmd == "place":
+        mid, kinds = names[0], names[1:]
+        names = [mid]
+        if mid not in PLAN["map"]:
+            sys.exit(f"{mid}: not in maps/creatures.toml")
+        lost = [k for k in kinds if k not in {s["kind"] for s in PLAN["map"][mid].get("spawn", [])}]
+        if lost:
+            sys.exit(f"{mid} has no {', '.join(lost)}")
+        before = [s.get("at") for s in PLAN["map"][mid].get("spawn", [])]
+        found, problems = place_spawns(mid, kinds, seed)
+        if problems:
+            sys.exit("\n".join(problems))
+        if found:
+            pin(mid, found)
+        for i, at in found.items():
+            print(f"    {PLAN['map'][mid]['spawn'][i]['kind']}: {before[i] or 'nowhere'} -> {list(at)}")
+    for mid in names or list(PLAN["map"]):
         if mid not in PLAN["map"]:
             print(f"{mid}: not in maps/creatures.toml")
             bad += 1
@@ -351,6 +436,6 @@ if __name__ == "__main__":
         for p in problems:
             print("   ", p)
         bad += len(problems)
-        if cmd == "write" and not problems:
+        if cmd != "check" and not problems:
             rewrite(mid, spawns)
     sys.exit(1 if bad else 0)

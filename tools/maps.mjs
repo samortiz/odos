@@ -2,6 +2,12 @@
 // npm run maps: compile maps/*.toml into public/assets/maps/, with previews in output/maps/.
 // npm run maps -- --only int_cave,greyfells: a quick draft of a few maps: their previews (and the
 //   compiler's word on each by itself) in output/maps/, nothing written for the game.
+// What grows on each outdoor map is pinned in maps/plants/<id>.txt, and a build never moves it. To change it,
+// edit the file, or (every map without --only; draws up to four maps as drafts; build afterwards):
+//   -- --grow prp_130,cowslips --only vale_01    grow these kinds again by their rules, all else staying
+//        --near 40,60,15    only within 15 m of [40, 60]          --seed 2    another draw of the same rules
+//   -- --grow all --only new_map                 everything (a new map, or with --near a piece of ground redrawn)
+//   -- --clear                                   drop what now stands on a road, in a building or in water
 //
 // The compiler itself (tools/compile.ts) runs in headless Chrome through a Vite dev server,
 // so it uses the game's own code and its previews look exactly like the game. This script
@@ -30,9 +36,10 @@ out = {"world": tomllib.loads((root / "world.toml").read_text()),
 for path in sorted(root.glob("*.toml")):
     if path.stem not in ("world", "scatter", "creatures"):
         out["maps"][path.stem] = tomllib.loads(path.read_text())
+out["plants"] = {p.stem: p.read_text() for p in sorted((root / "plants").glob("*.txt"))}
 print(json.dumps(out))`;
   try {
-    return JSON.parse(execFileSync("python3", ["-c", script, MAPS], { encoding: "utf8" }));
+    return JSON.parse(execFileSync("python3", ["-c", script, MAPS], { encoding: "utf8", maxBuffer: 1 << 28 }));
   } catch (err) {
     console.error(String(err.stderr || err.message).trim());
     process.exit(1);
@@ -54,7 +61,7 @@ async function devtools(port) {
 async function compileIn(url, input, share) {
   const port = 9300 + Math.floor(Math.random() * 90) * 8 + share.part;
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${port}`,
-    `--user-data-dir=${join(ROOT, "output", `.chrome${share.part || ""}`)}`, "about:blank"], { stdio: "ignore" });
+    `--user-data-dir=${join(ROOT, "output", `.chrome${share.only ? "_draft" : share.part || ""}`)}`, "about:blank"], { stdio: "ignore" });
   try {
     const ws = new WebSocket(await devtools(port));
     await new Promise((r) => ws.addEventListener("open", r));
@@ -100,12 +107,34 @@ async function compileIn(url, input, share) {
 
 async function main() {
   const input = readToml();
-  const at = process.argv.indexOf("--only");
-  const only = at > 0 ? (process.argv[at + 1] ?? "").split(",").filter(Boolean) : null;
-  if (only && (!only.length || only.some((id) => !input.maps[id]))) {
-    console.error(`--only wants map ids, such as int_cave,greyfells (unknown: ${only.filter((id) => !input.maps[id]).join(", ") || "none given"})`);
+  const fail = (why) => {
+    console.error(why);
     process.exit(1);
+  };
+  const args = process.argv.slice(2);
+  const known = { "--only": true, "--grow": true, "--near": true, "--seed": true, "--clear": false };
+  const opt = {};
+  for (let i = 0; i < args.length; i++) {
+    if (!(args[i] in known)) fail(`unknown option ${args[i]} (${Object.keys(known).join(", ")})`);
+    opt[args[i]] = known[args[i]] ? (args[++i] ?? "") : true;
   }
+  const list = (v) => v.split(",").map((s) => s.trim()).filter(Boolean);
+  let only = opt["--only"] === undefined ? null : list(opt["--only"]);
+  if (only && (!only.length || only.some((id) => !input.maps[id]))) {
+    fail(`--only wants map ids, such as int_cave,greyfells (unknown: ${only.filter((id) => !input.maps[id]).join(", ") || "none given"})`);
+  }
+  if (opt["--grow"] !== undefined) {
+    const assets = list(opt["--grow"]);
+    if (!assets.length) fail("--grow wants kinds of plant, by id or name (prp_130,Cowslips), or all");
+    if (assets.includes("all") && !only) fail("--grow all wants --only: it would throw away every pinned plant on the island");
+    const near = opt["--near"] === undefined ? undefined : list(opt["--near"]).map(Number);
+    if (near && (near.length !== 3 || !near.every(Number.isFinite) || only?.length !== 1)) fail("--near wants x,y,radius, and --only one map");
+    const seed = Number(opt["--seed"] ?? 0);
+    if (!Number.isInteger(seed)) fail("--seed wants a whole number");
+    input.grow = { assets, near, seed };
+  } else if (opt["--near"] !== undefined || opt["--seed"] !== undefined) fail("--near and --seed go with --grow");
+  input.clear = !!opt["--clear"];
+  if (input.grow || input.clear) only ??= Object.keys(input.world.maps);
   // About two cores and 3 GB each, so the machine stays usable.
   const room = Math.floor(Math.min(availableParallelism() / 2, freemem() / 3e9));
   const of = only ? 1 : Math.max(1, Math.min(6, Number(process.env.ODOS_PARTS) || room));
@@ -125,9 +154,12 @@ async function main() {
   for (const e of result.errors) console.log(`ERROR ${e}`);
   if (result.errors.length) process.exit(1);
   if (only) {
-    mkdirSync(join(ROOT, "output/maps"), { recursive: true });
-    for (const f of result.files) writeFileSync(join(ROOT, f.path), Buffer.from(f.png, "base64"));
-    console.log(`Draft: ${result.files.map((f) => f.path).join(" ")}`);
+    for (const f of result.files) {
+      mkdirSync(dirname(join(ROOT, f.path)), { recursive: true });
+      writeFileSync(join(ROOT, f.path), f.png ? Buffer.from(f.png, "base64") : f.text);
+    }
+    console.log(result.files.length ? `Draft: ${result.files.map((f) => f.path).join(" ")}` : "Nothing changed");
+    if (result.files.some((f) => f.text)) console.log("Pinned plants changed: npm run maps puts them in the game");
     return;
   }
   // Replace the previous build's files so removed maps and views disappear.

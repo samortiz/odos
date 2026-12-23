@@ -14,7 +14,8 @@
     "companystats": "node tools/companystats.mjs",
     "peoplestats": "node tools/peoplestats.mjs",
     "productstats": "node tools/productstats.mjs",
-    "cavestats": "node tools/cavestats.mjs"
+    "cavestats": "node tools/cavestats.mjs",
+    "sewers": "node tools/sewers.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

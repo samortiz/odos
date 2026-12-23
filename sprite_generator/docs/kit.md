@@ -50,6 +50,17 @@ scripts/kit/
     body.py        a squat mound with a ring of skinned tentacles, the first two long arms
     motions.py     idle, creep, lash, grab, lurk, flinch, collapse; afloat: swell, submerged, surface, sink, peck, fling, recoil, founder
     features.py    lurker eyes, maw, warts, suckers, mantle, brows, beak
+  crawler/
+    body.py        plates in a chain with legs at their sides: centipede, beetle, crayfish
+    motions.py     idle, crawl, scuttle, bite, pinch, flinch, collapse
+    features.py    back spines, eggs
+  ooze/
+    body.py        a slime, or a walking mushroom with a puff of spores
+    motions.py     idle, ooze, shuffle, engulf, butt, puff, flinch, collapse
+    features.py    swallowed
+  swarm/
+    body.py        many small rats as one
+    motions.py     mill, pour, leap, burst, scatter
 ```
 
 A body in `bodies.toml` names its folder with `form = "..."`; a body without one is a
@@ -91,6 +102,7 @@ part's function in `scripts/kit/biped/`.
 | `short_hair` | Short hair with a hairline, side locks, and loose locks at crown and nape | |
 | `beard` | Chin beard, with a hanging point when long | `length` (1.0; over 0.6 adds the point) |
 | `hood` | Open-faced hood, cowl, and a point that swings as they move | `lining`; `point` (1.0, 0 for none), `crown` (a close cap to the brows, as on a mail coif) |
+| `crown` | A band round the brow with seven points | `gem` (at the front); `lift` (head radii, 0.1) |
 | `helmet` | Rounded cap with a rim | `rim`, `crest` (adds a spike); `nasal` (true), `brim` (1.55 for a kettle hat), `lift` (head radii, 0: higher, clear of a goblin's eyes), `size` (1.0, across) |
 | `hat` | Wide brim and tall pointed crown | `band`; `brim`, `height`, `tilt_deg` |
 | `tunic` | Torso and a short flared skirt (cloth) | `hem`; `length`, `flare` |

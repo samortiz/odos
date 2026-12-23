@@ -22,8 +22,10 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   - `islandmap.ts` (`Game.islandMap`): the map of the island, for the book and the desk's schedules, and travel from it (by a Wand of Wayfaring, or always in development).
   - `uproar.ts` (`Game.uproar`): a town up in arms against the player: cries for help, who joins, the
     band they fight in, and standing down ([people.md](people.md), When the town turns).
+  - `sewerrun.ts` (`Game.sewers`): a run in the sewers, floor by floor ([below](#the-sewers)); `sewermap.ts`: the
+    record kept of it, and the floor's own map; `sewers.ts`: the generator. `ask.ts`: a question with answers.
   - `explored.ts` (`Journal.explored`): the ground the player has been near, for the island map's fog.
-  - `debug.ts` (development only): the give window (F8), any item or coin into the bag; a company at work (F7).
+  - `debug.ts` (development only): the give window (F8), any item or coin into the bag; a company at work (F7). F10 goes to any level of the sewers ("12", or "12 345" for a seed).
 - `character.ts`: movement, facing, attacks (damage on a hit frame), hurt and death, ailments
   (`afflict`).
 - `animator.ts`: plays each sheet's own `state_machine` (events → states, one-shots → `next`).
@@ -92,7 +94,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `map.ts`: a region's own map (region-local metres): tile grid, walkability, ground speed, A* with path smoothing
   (`isClear`, `lineClear`, `findPath`, all with a `swim` flag; the search is `findPathIn` over
   any `PathSpace`, scratch arrays pooled by power of two), `fishingSpot`.
-- `scatter.ts`: scatter rules, run by the map compiler.
+- `scatter.ts`: scatter rules, run by the map compiler when it is asked to grow something.
 
 **UI**
 - `book.ts`/`.css`: the paused tabbed window (Person, Quests, Cooking, Party, Almanac, Messages, Map; Person
@@ -133,7 +135,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   Chrome through Vite so it uses the game's own code; needs `google-chrome` (or `CHROME=...`)
   and Python 3.11+. It runs the towns' census (`census.ts`) and writes the work data (`work.ts`).
 - `world_plan.py`, `world_build.py`: the island plan and the original map scaffolding.
-- `town_layout.py`: town layouts. `creatures.py`: creature placement from `maps/creatures.toml`.
+- `town_layout.py`: town layouts. `creatures.py`: creatures from `maps/creatures.toml` into the maps. `plants.ts`: the pinned plants' files.
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
 - `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
   did not ([below](#releases-and-save-migrations)).
@@ -142,7 +144,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 
 ## Stats tools
 
-Five reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
+Six reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
 terminal. Options go after `--`, so npm passes them on: `npm run peoplestats -- --bare`. Their output is long:
 send it to a file (`> out.txt`) or through `less`. Town ids are those of `TOWNS` (`src/data/towns.ts`):
 `millbrook`, `ashford`, `hillcrest`, `gullhaven`, `aldermouth`.
@@ -206,6 +208,13 @@ easier or poorer than the one above (unless it has a harder foe, or a bigger sin
 - `--only <text>`: only the levels whose map id, name or band contains it (`mine`, `late`); the warnings are for all.
 - `--brief`: the table and the warnings alone.
 
+**`npm run sewers`** (`tools/sewers.ts`): makes levels 1 to 50 of the sewers with 20 seeds each, and a few at 60, 100 and
+200, each twice, by the game's own generator, and fails on any broken rule ([below](#the-sewers)), with the seed and level to repeat
+it. Then by level: themes and shapes drawn, size, walks to the way down and the well, foes and their strength and XP,
+chests' worth and supplies, tries and time; a `WARNING` where ten levels are easier or poorer than the ten above.
+Plans go to `output/sewers/`.
+- `--level N`, `--seed N`: that level, or that floor.
+
 ## Game data
 
 Every list the game is balanced by is in `src/data/`, one file by type, apart from the rules
@@ -234,7 +243,7 @@ other `data/` files, so it loads before anything that reads it.
 - `potions.ts`: `POTION_BASES` and how each variant scales them. `potion_recipes.ts`: the
   recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
 - `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
-  `shops.ts`: `SHOP_KINDS`. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`, and the tiers of treasure `CHEST_LOOT`. `caves.ts`: `CAVES`, the levels of each cave and their bands, and `BANDS`. `calendar.ts`: `WEEKDAYS`.
+  `shops.ts`: `SHOP_KINDS`. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`, and the tiers of treasure `CHEST_LOOT`. `caves.ts`: `CAVES`, the levels of each cave and their bands, and `BANDS`. `sewers.ts`: the sewers: `THEMES`, `SHAPES`, `DEPTH` (how all of it grows), `BOSSES`, `FIXED` (what quests want kept on a level). `calendar.ts`: `WEEKDAYS`.
   `company.ts`: `BUILDINGS`, what the player can buy; `COMPANY` and `IDLE_HOURS`, how its people are found, paid and spend the day, and how they work; `ARMED`, the sheets townsfolk work in.
   `hiring.ts`: `PAY`, what people ask to be hired for. `skills.ts`: `CRAFT` and `TRADE`, what Cooking,
   Brewing and Trading give, and `PACE`, how much sooner practice gets a trade's work done.
@@ -244,6 +253,29 @@ Not here: people and their shops and lines (`src/people/`, one file a person), m
 (`maps/*.toml`), skills (`SKILLS` in `rpg.ts`, whose text is worked out from the rules there; the
 figures of the other skills sit beside their rules),
 and single tuning numbers that sit beside the rule they tune (`rpg.ts`, `trades.ts`, `ai.ts`).
+
+## The sewers
+
+An endless dungeon under Aldermouth, made while the game runs. `generate(seed, level, kit)` (`src/sewers.ts`) gives a
+`CompiledMap`, the same thing a map file holds, so walking, drawing and fighting know nothing of it.
+
+- **A floor's map id says all there is to know**: `sewer_<level>_<seed>`. The same id always makes the same
+  floor (all chance comes from a seed mixed from it), so a save keeps only the id and what was changed there.
+  `kit` is what the generator needs to know of the props (`sewerKit`), since the workers that build maps have no landscape.
+- **Steps**: `planOf` picks theme (`themeOf`: never the same three levels running; one level in four a mix, each
+  theme in its own part), passages, spaces and size. Then rooms and passages on a half-metre grid, joined, with loops;
+  arrival, way down and well chosen by walking distance; outline and holes traced; walls (`src/walls.ts`, shared with the map
+  compiler), water, doors and dressing; chests, forage and foes. A floor that breaks a rule is tried again from
+  the next seed, and after a few tries laid out plainly.
+- **Rules every floor keeps** (`npm run sewers` checks them): arrival, way down, well and all chests can be reached by ways
+  1.6 m wide; the well without passing a boss; no foe within 12 m of the arrival; no doorway blocked.
+- **A run** (`SewerRun`): the grate asks where to start and draws a seed. The next floor is built in a worker while the
+  player is on this one. On arriving, everything kept of any other floor (dead, chests, doors, piles, forage) is forgotten. A well,
+  or death, ends the run. On a boss's level the way down is shut until the boss is dead (`Door.slain`); a boss once
+  beaten gives a start just below it for good (`SewerState.beaten`).
+- **One place**: whatever names a place (journal, marks, Continue) sees `sewers` (`placeId`), whose point on the
+  island is the grate. The Map shows the floor, as far as the player has seen (`FloorSeen`, `drawFloor`).
+- **Strength** by level is in [combat.md](combat.md); themes, treasure and tuning in `maps/MAPMAKING.md` §9.
 
 ## Loading
 

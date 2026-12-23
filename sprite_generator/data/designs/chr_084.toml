@@ -1,0 +1,13 @@
+# Spore-cap: a mushroom as high as a child that has pulled up its roots: a broad plum cap with spots that glow, pale
+# gills, a thick cream stalk with two dark hollows for eyes, and small ones growing at its foot.
+body = "spore_cap"
+
+[materials]
+skin = "#7a3c58"        # plum
+rim = "#965870"
+gill = "#d8c4a4"
+stem = "#cabd9c"
+ring = "#e0d6ba"
+root = "#8a7858"
+glow = "#6ee0c0"        # the light it gives
+spore = "#c8e08a"

@@ -48,6 +48,8 @@ export interface LootTier {
   coins: [number, number];
   draws: number;
   items: LootItem[];
+  /** Drawn besides, from their own list: what keeps a body going (food, healing and other potions). */
+  supplies?: { draws: number; items: LootItem[] };
 }
 
 const EARLY: LootItem[] = [
@@ -86,11 +88,23 @@ const HARDEST: LootItem[] = [
   ["bloodstone_amulet", 2], ["wyvern_tooth_necklace", 2], ["ring_of_the_leech", 2], ["emerald", 3, 4], ["ruby", 3, 4], ["gold_chalice", 4],
 ];
 
+// What keeps a run in the sewers going (`supplies` of the sewer tiers): enough to stretch one, not to live on.
+const RATIONS: LootItem[] = [
+  ["dried_meat", 6, 2], ["loaf_of_bread", 5], ["wedge_of_cheese", 5], ["smoked_eel", 3], ["healing_potion", 6], ["linen_bandage", 4, 2], ["antidote", 5], ["potion_mending_weak", 2], ["flask_of_mead", 1],
+];
+const STORES: LootItem[] = [
+  ["mutton_pie", 6, 2], ["dried_meat", 4, 3], ["smoked_eel", 3, 2], ["healing_potion", 6, 2], ["strong_healing_potion", 4], ["linen_bandage", 3, 3], ["antidote", 5, 2], ["potion_vigour_regular", 2], ["potion_purging_regular", 2], ["flask_of_mead", 2],
+];
+const DEEP_STORES: LootItem[] = [
+  ["mutton_pie", 6, 3], ["dried_meat", 3, 4], ["strong_healing_potion", 6, 2], ["great_healing_potion", 4], ["antidote", 5, 2], ["potion_vigour_strong", 2], ["potion_mending_strong", 2], ["potion_oak_skin_strong", 1],
+];
+
 /**
  * Tiers of treasure, by name, for a map's `loot`. The bands are those of maps/MAPMAKING.md (Caves
  * and dungeons); the steps between are for long caves that grow harder toward the back, and
- * sewer_1 to sewer_10 for the Aldermouth sewer, four levels to each. Tuned with `npm run cavestats`: a
- * level's chests together are worth about one to three times what its foes carry.
+ * sewer_1 to sewer_10 for the Aldermouth sewers, five levels to each and the last for all below, with a
+ * second list of supplies (nobody can rest or buy down there). Tuned with `npm run cavestats` and
+ * `npm run sewers`: a level's chests together are worth about one to three times what its foes carry.
  */
 export const CHEST_LOOT: Record<string, LootTier> = {
   early: { coins: [15, 50], draws: 2, items: EARLY },
@@ -100,14 +114,14 @@ export const CHEST_LOOT: Record<string, LootTier> = {
   late: { coins: [250, 600], draws: 3, items: LATE },
   late_hardest: { coins: [400, 900], draws: 3, items: [...LATE, ...HARDEST] },
   hardest: { coins: [700, 1500], draws: 3, items: HARDEST },
-  sewer_1: { coins: [10, 40], draws: 1, items: EARLY },
-  sewer_2: { coins: [20, 60], draws: 2, items: EARLY },
-  sewer_3: { coins: [40, 90], draws: 2, items: [...EARLY, ...MID] },
-  sewer_4: { coins: [60, 140], draws: 2, items: MID },
-  sewer_5: { coins: [90, 200], draws: 2, items: MID },
-  sewer_6: { coins: [120, 260], draws: 3, items: MID },
-  sewer_7: { coins: [160, 350], draws: 2, items: [...MID, ...LATE] },
-  sewer_8: { coins: [220, 480], draws: 2, items: LATE },
-  sewer_9: { coins: [300, 650], draws: 3, items: LATE },
-  sewer_10: { coins: [450, 1000], draws: 3, items: [...LATE, ...HARDEST] },
+  sewer_1: { coins: [10, 40], draws: 1, items: EARLY, supplies: { draws: 1, items: RATIONS } },
+  sewer_2: { coins: [20, 60], draws: 2, items: EARLY, supplies: { draws: 1, items: RATIONS } },
+  sewer_3: { coins: [40, 90], draws: 2, items: [...EARLY, ...MID], supplies: { draws: 2, items: RATIONS } },
+  sewer_4: { coins: [60, 140], draws: 2, items: MID, supplies: { draws: 1, items: STORES } },
+  sewer_5: { coins: [90, 200], draws: 2, items: MID, supplies: { draws: 1, items: STORES } },
+  sewer_6: { coins: [120, 260], draws: 3, items: MID, supplies: { draws: 1, items: STORES } },
+  sewer_7: { coins: [160, 350], draws: 2, items: [...MID, ...LATE], supplies: { draws: 2, items: STORES } },
+  sewer_8: { coins: [220, 480], draws: 2, items: LATE, supplies: { draws: 1, items: DEEP_STORES } },
+  sewer_9: { coins: [300, 650], draws: 3, items: LATE, supplies: { draws: 1, items: DEEP_STORES } },
+  sewer_10: { coins: [450, 1000], draws: 3, items: [...LATE, ...HARDEST], supplies: { draws: 2, items: DEEP_STORES } },
 };

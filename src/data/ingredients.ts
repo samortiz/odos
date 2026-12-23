@@ -39,6 +39,7 @@ export const KIND: Record<string, Kind> = {
 export const PARTS = new Set([
   "rat_tail", "boar_tusk", "bear_claw", "troll_tooth", "adder_venom_sac", "scorpion_venom", "wyvern_venom", "spider_silk", "chitin_plate",
   "leech_jaws", "lurkers_eye", "kraken_ink", "brood_mothers_eye", "mire_toad_skin", "wisp_light", "dragons_heart",
+  "centipede_venom", "slime_jelly", "glowing_spores", "beetle_shell", "crayfish_claw",
 ]);
 
 // ------------------------------------------------------------------ eating
@@ -48,7 +49,7 @@ export const POISON = new Set([
   "hemlock_root", "foxglove_leaf", "fairy_thimble_bells", "yew_berries", "fly_agaric_cap", "holly_berries", "bluebell_bulb",
   "spindle_berries", "crowfoot_sap", "buttercup_petals", "box_leaves", "poppy_milk",
   "lily_of_the_valley_bells", "corncockle_petals", "corncockle_seed", "pasqueflower", "truelove_berry", "dwale_berries", "dwale_root",
-  "adder_venom_sac", "scorpion_venom", "wyvern_venom", "brimstone",
+  "adder_venom_sac", "scorpion_venom", "centipede_venom", "wyvern_venom", "brimstone",
 ]);
 /** Gathered with food, but no food: nobody eats it. (Every part is no food as well.) */
 export const INEDIBLE = new Set([

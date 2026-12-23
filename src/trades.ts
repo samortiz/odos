@@ -151,6 +151,7 @@ export class Trades {
     }
     const w = this.g.mouseToWorld(cssX, cssY);
     if (h.knows("fishing") && this.g.waterDepth(w) >= FISH_DEPTH) {
+      if (this.g.sewers.floor) return "Nothing fit to eat swims down here";
       if (!h.hasTool("rod")) return h.count("fishing_rod") ? "Hold the fishing rod in your hand" : "You need a fishing rod";
       const stand = this.g.world.nearestClear(w, this.g.player.radius);
       if (Math.hypot(stand.x - w.x, stand.y - w.y) > castReach(h.skill("fishing"))) return "Too far out to cast";

@@ -944,6 +944,52 @@ export const QUESTS: Record<string, QuestDef> = {
     },
     done: "You brought Roland brimstone from the dragon's own door, and the hilt is inlaid black as a raven.",
   },
+  // ---- the Aldermouth sewers (what lies there for them, and on which level: FIXED and BOSSES in sewers.ts)
+  margerys_ring: {
+    title: "Down the Drain",
+    giver: "Margery, washerwoman of Aldermouth",
+    steps: {
+      find: {
+        text: "Margery's mother's ring, thin silver with a heron on it, went down a drain in Aldermouth with the washing. What is lost there fetches up about level 5 of the sewers, in a chest. The way down is the grate by the river. Bring it back to her: at the river of a morning, on Quay Street of an afternoon, at home on Mill Lane of an evening.",
+        bring: ["margerys_ring", 1],
+        where: ["sewers/grate"],
+        label: "Margery's ring",
+      },
+    },
+    done: "You found Margery's mother's ring in the sewers, and it is on her hand again.",
+  },
+  rat_king: {
+    title: "The Rat King",
+    giver: "Dodda, the ratcatcher of Aldermouth",
+    steps: {
+      kill: {
+        text: "On level 10 of the sewers under Aldermouth sits a rat as big as a pony, with a crown on, and the others bring it things. Dodda the ratcatcher wants it dead. The way down is the grate by the river. Then tell him: on Back Lane of a morning, the High Street of an afternoon, in the corner of the Anchor of an evening.",
+        kill: ["rat_king", 1],
+        where: ["sewers/grate"],
+        label: "Rat King slain",
+      },
+    },
+    done: "You killed the Rat King on level 10 of the sewers, and Dodda's ferret danced.",
+  },
+  old_works: {
+    title: "The Old Works",
+    giver: "Aldwin, scrivener of Aldermouth",
+    steps: {
+      inscription: {
+        text: "The deepest of the sewers under Aldermouth were there before the city. Aldwin the scrivener has heard of a writing on a standing stone on level 30. Take a rubbing of it (click the stone) and bring it to him, at his house on Quay Street. The way down is the grate by the river.",
+        bring: ["old_works_rubbing", 1],
+        where: ["sewers/grate"],
+        label: "Rubbing",
+      },
+      seal: {
+        text: "The writing says that the stones of the sewers walk, so that something at the bottom shall not learn the way up, for as long as the Warden keeps the seal. Aldwin the scrivener would like to see the seal: it is on level 50 of the sewers under Aldermouth, in the chest the Warden of the Old Works stands guard over.",
+        bring: ["wardens_seal", 1],
+        where: ["sewers/grate"],
+        label: "The Warden's seal",
+      },
+    },
+    done: "You brought Aldwin the Warden's seal, and he knows why the sewers change: the makers set the stones walking, to lose something that was looking for the way up. There is always another Warden, and another seal.",
+  },
   bounty: {
     title: "Goblin Ears",
     giver: "Aldous, in Millbrook square",
@@ -955,6 +1001,12 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Hedda, in her cottage",
     standing: true,
     steps: { open: { text: "Hedda buys spider silk, and pays well for it. The spiders in the cave under the Greyfells have plenty." } },
+  },
+  rat_tails: {
+    title: "Rat Tails",
+    giver: "Dodda, the ratcatcher of Aldermouth",
+    standing: true,
+    steps: { open: { text: "Dodda the ratcatcher pays for rat tails: he is on Back Lane of a morning, the High Street of an afternoon, and in the corner of the Anchor of an evening. The sewers under Aldermouth, down the grate by the river, are full of them." } },
   },
   pelts: {
     title: "Wolf Pelts",

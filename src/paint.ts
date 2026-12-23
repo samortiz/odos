@@ -59,6 +59,8 @@ export interface PaintBank {
   material: number;
   width: number;
   murky: boolean;
+  /** Dyed water: the ramp it is painted with, in place of the others. */
+  dye?: RGB[];
   /** The sea: its sand shows the strand lines the tide leaves (STRAND). */
   sea: boolean;
 }
@@ -246,6 +248,8 @@ export class Painter {
     const wy0 = (valueNoise(X * 1.3, Y * 1.3, seed + 6) - 0.5) * 0.9;
     const id = nearestW(win.waterId, win, x + wx0, y + wy0);
     const murky = id !== WORLD_NO_WATER && pal.banks[id]?.murky;
+    const dye = id === WORLD_NO_WATER ? undefined : pal.banks[id]?.dye;
+    if (dye && water > -0.1 - dither * 0.08) return dye[dither > 0.5 ? 3 : 2];
     // The foam line where the water meets the bank; in a swamp, a dull scum line.
     if (water > -0.1 - dither * 0.08) return murky ? ramps.murky[dither > 0.5 ? 3 : 2] : ramps.foam[dither > 0.5 ? 3 : 2];
     const depth = sampleW(win.depth, win, x, y);
@@ -267,7 +271,7 @@ export class Painter {
     }
     // Depth wanders a little too, so a lake's bands do not just echo its shoreline.
     const d = depth + (valueNoise(X * 0.12, Y * 0.12, seed + 4) - 0.5) * 0.9 + (ripple - 0.5) * 0.3 + (dither - 0.5) * 0.2;
-    const ramp = murky ? ramps.murky : d < 0.42 ? ramps.shallow : d < 1.35 ? ramps.open : ramps.deep;
+    const ramp = dye ? dye : murky ? ramps.murky : d < 0.42 ? ramps.shallow : d < 1.35 ? ramps.open : ramps.deep;
     let v = ripple + (dither - 0.5) * 0.2;
     if (water > -0.6) v += 0.16; // lighter where it laps the shore
     // Mostly one band, with light streaks and a few dark troughs.

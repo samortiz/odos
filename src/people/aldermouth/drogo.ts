@@ -36,7 +36,8 @@ export const drogo: PersonDef = {
       ]),
       cold: { say: "Get out. You smell worse than the pits." },
       first: { say: "Drogo. Tanner. Yes, it's the smell. No, you don't get used to it. I've been told I smell of it in my sleep. By nobody; I live alone. Got hides?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 4 }, goto: "hub" }] },
-      hub: { say: "Hides?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Do you teach skinning?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
+      hub: { say: "Hides?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Do you teach skinning?", if: { at: "shop" }, goto: "lessons" }, { text: "Where do the pits drain to?", goto: "drains" }, { text: "Farewell." }] },
+      drains: { say: "Down. Always has. My pits, the dyers' vats when there were dyers, all of it, and it's stained the stone red and blue as far as anyone's been. There's something green down there now that wasn't there in my father's day. It eats hides. I threw it a bad one and it came back for more. Fire does for it, and not much else.", do: { foe: { slime: ["pierce", "fire"] } }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

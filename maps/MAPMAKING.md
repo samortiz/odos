@@ -197,7 +197,8 @@ places and harbours.
 
 ## 4. Plants: scatter rules and foraging
 
-What grows where is `maps/scatter.toml`. A foraged plant is a landscape prop whose name is
+What grows where is `maps/scatter.toml`, but **what has grown is pinned** (`maps/plants/`): a change to a rule
+does nothing until its kinds are grown again, a few at a time ([docs/maps.md](../docs/maps.md), Pinned plants). A foraged plant is a landscape prop whose name is
 in `PLANTS` in `src/data/plants.ts`. **Every biome rule and every named place grows at least one
 foraged plant found nowhere else**, so each place has something only it gives.
 
@@ -264,7 +265,8 @@ Grey Lake, Wend Lake, Aldermouth Fields.
    `INEDIBLE`; if its kind isn't its sort's (a leaf, petals, a fruit), to `LEAVES`, `PETALS`,
    `FRUIT` or `KIND`. An edible good needs a dish that names it (`src/dishes.ts`).
 5. Add it to the rule in `scatter.toml`, at the end of the rule's items.
-6. Run `npm run maps`, then count where it was placed. Aim for dozens to a few hundred placed
+6. Grow it: `npm run maps -- --grow prp_NNN` (with `--only` for some maps), then `npm run maps`, and count
+   where it was placed. Aim for dozens to a few hundred placed
    plants; rare finds can be fewer.
 
 **Goods' attributes follow from their data** (`src/attributes.ts`, [cooking.md](../docs/cooking.md)).
@@ -287,8 +289,7 @@ Grey Lake, Wend Lake, Aldermouth Fields.
 - Solid things among the fells' boulders (a coal seam, a mossy boulder): a `spacing` of about 1.5,
   or there is no room and none is placed.
 - Shore plants: `water = [-0.2, 1]` at the tide line, `[2, 6]` above it.
-- Adding items to a rule reshuffles that rule's later placements on every map. That's fine;
-  roads and placed things don't move.
+- Grow only the kinds that changed, never a whole map that has been approved.
 - **Roads stay clear.** Scatter keeps every prop off the roads (`src/scatter.ts`): a tree,
   boulder or log stands its collision radius (a log's half-width, all along it) plus 0.8 m from
   the road's edge, and a standing tree or bush also keeps its whole spread (half its picture's width) off it,
@@ -605,7 +606,7 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 
 **Creatures and animals** are `[[spawn]]` entries (`kind` from `src/data/creatures.ts`, `count`, `at`,
 `spread`, and `pack` to group them):
-- **Don't hand-write a map's spawns.** They come from `maps/creatures.toml`, placed by
+- **Don't hand-write a map's spawns.** They come from `maps/creatures.toml`, written in by
   `python3 tools/creatures.py write [map]` (then `npm run maps`); it rewrites the map's
   "Creatures" section and replaces any other spawn that isn't a person.
 - **Danger by region.** Each creature kind has a tier, and so does each map; a kind may live
@@ -646,9 +647,11 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
 - **Zones.** A map's `zones` in `maps/creatures.toml` raise its tier in some of its areas (by
   their comment): a spawn `in` a zone may be of the zone's tier. Use them for a dangerous wood
   beside safer farmland or a town.
-- **What stands stays.** The tool picks a spot from the ground as it is, so new rock or plants can move
-  a spawn that has no `at`. In the mountain maps every spawn is pinned with `at` beside its `in` or `near`: keep it so,
-  and the Pass's bands and the lairs stay where they are when something is added.
+- **What stands stays.** Every spawn is pinned with `at`, often beside the `in`, `near` or `anywhere` it was
+  placed by, and `write` never moves one. Tune a place by changing its `at`. For a new spawn with no `at`, or to
+  spread a kind or two afresh, `python3 tools/creatures.py place <map> [kind ...]` (`--seed 2` for another draw)
+  finds places and pins them, all else staying; a spawn with only `at` was placed by hand, and it leaves those.
+  Never place again what the user has approved unless they ask.
 - **Before a cave**, a few of what lives in it: two goblins and an archer at the old mine's head, two wolves
   before the wolves' cave.
 - **Lairs** follow the plan's red stars: the Crown bandits' toll gate and the goblin warren on
@@ -782,7 +785,6 @@ seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old c
 |---|---|---|---|
 | `cave` | winding tunnels 2.5–4 m, round caverns | 30 m for a side cave; 90 m for 6 rooms, 3 caverns; 160 m for 14 and 6 | `cave_floor`, `prp_016` |
 | `mine` | straight drifts, square chambers | 60–90 m a level | `cave_floor`, `prp_016` |
-| `sewer` | a grid of 3 m passages, rooms behind doors, vaulted chambers | 60–100 m a level | `flagstones`, `prp_236` |
 
 **The dungeon kit** (atlas `dungeon`). Ways up and down come in pairs, each with its door point in front:
 
@@ -791,18 +793,18 @@ seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old c
 | `prp_238` rope ladder over the edge of a hole | `prp_239` rope ladder down a pillar of rock |
 | `prp_241` mine shaft head with a windlass | `prp_239`, or `prp_240` hatch ladder |
 | `prp_243` rock stair down | `prp_242` rock stair up |
-| `prp_244` sewer grate, flush with a street | `prp_245` sewer ladder |
+| `prp_244` sewer grate, flush with a street | `prp_245` sewer ladder (the wells of the sewers) |
 
 - They face +x at `yaw = 0` and +y at `yaw = 270`. Stand one at the back of its landing, a metre or
   so toward −x (or −y) of its spot, clear of where a passage comes in, with the floor open in front;
   `start` goes in front of the way in.
 - Doors: `prp_246` (boards) and `prp_247` (bars) fill a passage 2 m wide, `yaw = 0` along x, 90 along y;
-  give an `id` and `state = "shut"`. The sewer style places them itself.
+  give an `id` and `state = "shut"`.
 - Dressing: `prp_260` pit props over a drift 3 m wide (`yaw = 0` for a drift along x, 90 along y; they stop nobody,
   and fade), `prp_261` spoil heap outside a mine, `prp_262` miner's locker (a chest, `yaw` 0 or 270), `prp_263` cairn
   (give it a `sign`). Stand things against a room's far walls (toward −x or −y), away from the stub of wall beside
   a passage, which hides what is behind it.
-- **Flooded workings**: a `[[lake]]` with a `depth` of 0.4–0.45 is waded, not swum. Leave `foul` for sewers.
+- **Flooded workings**: a `[[lake]]` with a `depth` of 0.4–0.45 is waded, not swum. Leave `foul` for the sewers.
 - **Hiding a mouth**: `str_042` Cave Cleft is a low way in between boulders. Stand it facing `se` or
   `sw` with a mountain on its camera side: from the approach only the mountain shows, and it fades
   once the player is behind it. The mountain's middle goes this far from the cleft's middle toward both
@@ -818,13 +820,10 @@ seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old c
 | Cave | Band | Grows harder | `loot` |
 |---|---|---|---|
 | under the Greyfells (`int_cave`) | early | – | `early` |
-| sewer levels 1–10 | early | level by level | `sewer_1`–`sewer_3` |
 | Greyfells west; Greyspine, south of the river | mid | toward the back | `early_mid`, `mid` |
 | the abandoned mine | mid → late | level by level | `early_mid`, `mid`, `mid_late`, `late` |
-| sewer levels 11–25 / 26–40 | mid / late | level by level | `sewer_3`–`sewer_7` / `sewer_7`–`sewer_10` |
 | Greyfells east; Orm's Hold in the Crowns (`int_crowns_cave_1`, `_2`) | late | toward the back | `mid_late`, `late`; Orm's strongbox `late_hardest` |
 | the dragon's deeps (`int_dragon_deeps_1` to `_3`) | hardest | level by level | `late`, `late_hardest`, `hardest` |
-| sewer levels 41–50 | hardest | level by level | `late_hardest`, `hardest` |
 
 Chests: at least one a level, about one to every four rooms, the best at the back or the bottom;
 dead ends should be worth the walk. Give each an `id` of its own. In a narrow dead end a chest on the
@@ -873,6 +872,24 @@ Directions use the river, its bridge, Cold Tarn and two labelled spots, "the hea
 - **The Burnt Hall** (`int_dragon_lair`): 40 m by 20, two rows of pillars, the hoard at the back and the stair at the
   other end. The breath's `length` (`src/data/creatures.ts`) is the hall's: change them together.
   Keep its chest's id (`chest`): saves know it by that.
+
+**The sewers under Aldermouth** have no map files. The game makes each floor as it is gone down to
+(`src/sewers.ts`; how is in `docs/architecture.md`, The sewers), from the lists in `src/data/sewers.ts`, so
+nothing there is placed by hand. What there is to tune is that file:
+- **The way in** is the one placed piece: `ald_grate` in `maps/aldermouth.toml`, `prp_244` with
+  `door = { to = "sewers" }`, on the river front.
+- **Themes** (`THEMES`, eight of them): the levels each is commonest on, floor and wall, light, water, which passages and
+  spaces it favours, what grows and lies about, and its foes. Walls and water are painted from the palette. A
+  theme needs something that lives on dry floor on every level it is drawn on.
+- **Foes**: `levels = [first, commonest, gone]`; `wet` ones are put in water, so only a theme with water has them. No
+  outdoor map spawns the sewers' own kinds, so they are not in `maps/creatures.toml`.
+- **Treasure**: tiers `sewer_1` to `sewer_10`, five levels to each and the last for all below; dead ends and
+  bosses hold one tier better. Each also draws from a list of `supplies`.
+- **For a quest**: an item kept on a level goes in `FIXED`, in a chest or on a standing stone. The quest's step
+  asks for it with `bring`, says "level N" in its text and has `where: ["sewers/grate"]`.
+
+After a change run `npm run sewers` (about a minute and a half), clear its errors and warnings, look at
+`output/sewers/sheet_*.png`, then go down with F10 on the dev server.
 
 A flying creature keeps over the floor indoors, so wyverns need a cavern to fight in.
 

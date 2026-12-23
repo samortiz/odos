@@ -124,6 +124,12 @@ The earl's port where the Alder River meets the sea, beyond the hardest road (`m
   witchwood twig, Cecilia's slippery elm bark, Tostig's shore crabs, Wulfwynn's fat-hen seed, Ansel's
   corncockle seed, Benedict's cherry gum, Agnes's chequers, Aelred's snow gentians from the basin in the Crowns (7, and a
   master forager), Roland's brimstone from the dragon's gate, or the deeps below it (6, and a practised forager).
+- **The sewers**, down the grate on the river front (`ald_grate`): endless, and never the same twice. Why is what
+  people disagree on: a curse (Peter), the tide (Leofgar), rats (Dodda), magic left running (Wido). The truth, that Aldwin reads
+  off a stone on level 30 and the seal on level 50: whoever built the Old Works, before the city and before the dwarves of the
+  Greyfells, dug down to something in the water, and set the stones walking so that it should never learn the way up. The
+  Warden keeps that lock, and there is always another (`old_works_read` once told). Fulk, Dodda, Peter and
+  Jordan remark on how deep the player has been (10, 25, 50). The quests are in [quests.md](quests.md).
 - **Standing empty**: Heron House at the end of the High Street, the counting-house of Dame Isabel's
   late husband Captain Geoffrey, named for his ship; she sells it ([company.md](company.md)).
 

@@ -19,3 +19,7 @@ style = "spots"
 skin = "#5e3a2a"
 band = "#8a5a3e"
 bristle = "#6e4634"
+
+[variants.pale]          # the sewers' pale spider
+skin = "#b4aca0"
+bristle = "#c8c0b2"

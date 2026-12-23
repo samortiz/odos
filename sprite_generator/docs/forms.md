@@ -114,6 +114,7 @@ Four-legged designs use their own parts. All take `material`:
 | `hooves` | Hooves instead of paws, with optional feathering above them | `feather` |
 | `socks` | Pale lower legs on chosen legs | `legs` (list of `front_l`, `front_r`, `rear_l`, `rear_r`), `height` |
 | `mane` | Hair along the top of the neck, and a forelock | `forelock`; `style` (`"flat"`, `"brush"`, `"shag"`), `size` |
+| `crown` | A bent crown between the ears, two of its points broken |  |
 | `horns` | A pair of horns | `tip`; `style` (`"swept"` goats, `"curved"` cattle), `length`, `thickness` |
 | `tusks` | A pair of tusks curving out of the sides of the mouth, outward, up and back (a boar) | `length`, `thickness` |
 | `antlers` | Branching antlers with tines and a crown | `length`, `thickness`, `tines` |
@@ -314,6 +315,44 @@ Body fields: `float_height`, `core_radius`, `motes` (5), `mote_radius` (a share 
 
 The one part, `trail`, adds a few motes behind and below the core, smaller as they go
 (`count`, 3).
+
+## Plated crawlers
+
+A body with `form = "crawler"` is a chain of plates, each on a pivot (`seg_0` in front), with legs on pivots of their own at
+the plates' sides and a head on the first. `style` picks which: `centipede` (a pair of legs a plate, feelers, poison
+claws), `beetle` (a shield and one big plate of two wing cases, six legs, a stag's jaws) or `crayfish` (a carapace, a tail of
+plates with a fan, eight legs, two claws on arms). The animator lays the plates along a curve and turns each to follow it.
+
+Body fields: `style`, `ride` (height of the plates' middles), `width` (half the widest plate), `plates`, `spacing`, `leg_out` (how
+far a foot stands out), `leg_radius`, `thick` (a plate's half height as a share of its width, 0.5), `knee` (how high the knees stand,
+0.55 of `ride`), `stride_seconds` (0.7). Materials, all but `skin` optional: `band`, `joint`, `belly`, `head`, `legs`, `feet`,
+`feeler`, `fang`, `eye`; a beetle's `case`, `ridge`, `shield`, `horn`; a crayfish's `shell`, `claw`, `fan`.
+
+| Motion | What it does |
+|---|---|
+| `idle` | Feelers searching, the plates breathing |
+| `crawl`, `scuttle` | Legs stepping in a wave, a long body snaking; the second quicker |
+| `bite` | The front reared up and thrown forward, jaws closing |
+| `pinch` | Both claws spread, then snapped shut in front (the `clawed_crawler` set's attack) |
+| `flinch` | Jerked back |
+| `collapse` | Rolled on its back, legs drawn in; terminal |
+
+Parts: `back_spines` (`length`, `every`), `eggs` (`first`, `plates`, `size`).
+
+## Oozes and mushrooms
+
+A body with `form = "ooze"` has no limbs to speak of: a `slime` (a dome with a skirt and a lobe it flings) or a `mushroom` (stalk, cap on
+its own pivot, four root feet, and spores hidden until it puffs). Everything hangs on `body`, which the animator squashes and leans.
+
+Body fields: `style`, `radius`, `height`, `stalk` (its radius as a share of the cap's, 0.4), `spores` (14).
+Motions: `idle`, `ooze` (a slime's crawl), `shuffle` (a mushroom's walk), `engulf`, `butt`, `puff` (the cloud), `flinch`,
+`collapse`. The one part, `swallowed`, puts bones and coins in a slime's sides.
+
+## Swarms
+
+A body with `form = "swarm"` is many small rats in one sprite, for one creature in the game: `beasts` of them, each `size` long,
+within `spread` of the middle, in up to three coats (`skin`, `coat_2`, `coat_3`; `pink` for tails and feet).
+Motions: `mill`, `pour` (walk and run), `leap`, `burst` (hurt), `scatter` (death: most run off, a few are left lying).
 
 ## Tentacled characters
 

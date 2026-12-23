@@ -153,7 +153,8 @@ interface Remap {
  */
 class WorldPalette {
   private readonly names: string[] = [];
-  private readonly banks: PaintBank[] = [];
+  /** Dyed water by its ramp's name here (Banked.dye), its colours once there is a ground to take them from. */
+  private readonly banks: (Omit<PaintBank, "dye"> & { dye?: string })[] = [];
   private readonly maps = new Map<string, Remap>();
   /** Paint made for `ground`, by world number; rebuilt if the ground changes. */
   private ground: Ground | null | undefined = undefined;
@@ -177,12 +178,12 @@ class WorldPalette {
     d.materials.forEach((name, i) => (material[i] = this.material(name)));
     const water = new Uint16Array(256).fill(WORLD_NO_WATER);
     const features = [
-      ...d.rivers.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: !!w.foul, sea: false })),
-      ...d.lakes.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: !!w.foul, sea: w.fish === "sea" })),
-      ...d.swamps.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: true, sea: false })),
+      ...d.rivers.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: !!w.foul, sea: false, dye: w.dye })),
+      ...d.lakes.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: !!w.foul, sea: w.fish === "sea", dye: w.dye })),
+      ...d.swamps.map((w) => ({ bank: w.bank, width: w.bankWidth, murky: true, sea: false, dye: undefined })),
     ];
     features.forEach((f, i) => {
-      water[i] = this.banks.push({ material: f.bank < 0 ? -1 : material[f.bank], width: f.width, murky: f.murky, sea: f.sea }) - 1;
+      water[i] = this.banks.push({ material: f.bank < 0 ? -1 : material[f.bank], width: f.width, murky: f.murky, sea: f.sea, dye: f.dye }) - 1;
     });
     if (this.banks.length >= WORLD_NO_WATER) throw new Error("more water features than the world palette can number");
     const remap = { material, water };
@@ -198,7 +199,7 @@ class WorldPalette {
     }
     const p = this.paint;
     for (let i = p.materials.length; i < this.names.length; i++) p.materials.push(this.swatchOf(this.names[i]));
-    for (let i = p.banks.length; i < this.banks.length; i++) p.banks.push(this.banks[i]);
+    for (let i = p.banks.length; i < this.banks.length; i++) p.banks.push({ ...this.banks[i], dye: this.banks[i].dye ? ground?.ramps[this.banks[i].dye!] : undefined });
     p.sandIndex = this.names.indexOf("sand");
     p.voidIndex = this.names.indexOf("void");
     return p;

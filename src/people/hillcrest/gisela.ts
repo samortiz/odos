@@ -43,7 +43,7 @@ export const gisela: PersonDef = {
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "scroll_soothe_wounds" }, { item: "scroll_cleanse" }, { item: "scroll_blessing_of_vigour", opinion: 10 },
       { item: "scroll_purity", opinion: 20 }, { item: "ring_of_the_adder", opinion: 15 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "lurkers_eye", "kraken_ink", "scorpion_venom", "brood_mothers_eye"]), ...buys(DRAUGHTS)],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "wisp_light", "mire_toad_skin", "bat_wing", "leech_jaws", "centipede_venom", "slime_jelly", "glowing_spores", "crayfish_claw", "lurkers_eye", "kraken_ink", "scorpion_venom", "brood_mothers_eye"]), ...buys(DRAUGHTS)],
   },
   gifts: { love: ["brood_mothers_eye"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare things for her craft; she doesn't drink." },
   talk: {

@@ -1,0 +1,62 @@
+# Rat King: a rat as big as a pony, scarred and gray in the muzzle, its back matted into quills of filth, with yellow
+# tusk-like teeth, red eyes, and a bent brass crown jammed on between torn ears.
+body = "rat_king"
+toe_material = "claw"
+
+[materials]
+skin = "#6e5c4c"
+bald = "#9c7c70"        # scars and mange
+pink = "#b07c74"
+ear_inner = "#c89088"
+eye = "#e0341c"         # red: the danger
+claw = "#a89078"
+teeth = "#dcbc54"
+mat = "#4a3e36"         # matted hair
+quill = "#7e6a54"
+crown = "#d8a834"       # brass
+
+[[parts]]
+type = "beast_face"
+eye = "eye"
+teeth = "teeth"
+
+[[parts]]
+type = "beast_ears"
+material = "pink"
+inner = "ear_inner"
+length = 0.85
+width = 1.7
+
+[[parts]]
+type = "crown"
+material = "crown"
+
+[[parts]]
+type = "patches"
+material = "bald"
+count = 9
+size = 0.45
+seed = 11
+
+[[parts]]
+type = "spines"
+material = "mat"
+tip = "quill"
+length = 0.15
+
+[[parts]]
+type = "socks"
+material = "pink"
+
+[[parts]]
+type = "beast_tail"
+material = "pink"
+style = "thin"
+length = 1.25
+thickness = 0.085
+droop_deg = 40
+drag = true
+
+[[parts]]
+type = "claws"
+material = "claw"

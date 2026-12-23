@@ -1,0 +1,23 @@
+# Giant beetle: as big as a hog, a domed blue-black case ridged like a chest lid, a bronze shield behind the head,
+# stag's jaws, and thick barbed legs. Armoured all over.
+body = "giant_beetle"
+
+[materials]
+skin = "#3a3440"
+case = "#34465a"        # blue-black, polished
+ridge = "#4c647a"
+shield = "#6a5632"      # bronze
+head = "#4a3e2a"
+horn = "#7c4c2a"        # horn brown
+legs = "#3c3230"
+feet = "#5c4a3c"
+belly = "#231e24"
+eye = "#e0a83a"
+
+[variants.green]
+case = "#2f5644"
+ridge = "#487860"
+
+[variants.garnet]
+case = "#5c2830"
+ridge = "#824048"

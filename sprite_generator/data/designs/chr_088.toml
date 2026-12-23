@@ -1,0 +1,25 @@
+# Centipede Queen: three metres of black-violet plates edged in crimson, spined down the back, a crimson head, and a
+# clutch of pale eggs carried amidships.
+body = "centipede_queen"
+
+[materials]
+skin = "#3a2a40"        # black violet
+band = "#6a2434"        # crimson edge
+belly = "#84524a"
+head = "#a02a30"
+legs = "#c86a34"        # orange
+fang = "#1a1012"
+eye = "#e8c040"
+egg = "#e0d4b4"
+spine = "#c8a070"
+
+[[parts]]
+type = "back_spines"
+material = "spine"
+length = 0.55
+
+[[parts]]
+type = "eggs"
+material = "egg"
+first = 6
+plates = 5

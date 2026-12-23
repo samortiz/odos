@@ -10,7 +10,8 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
 - `scatter.toml`: scatter rules (what grows where); `base = "<rule>"` grows that rule's items then
   its own.
   (`seed = "<rule>"` places them just where that rule would, so settled ground doesn't shift)
-- `creatures.toml`: creature tiers and placement input for `tools/creatures.py`.
+- `plants/<id>.txt`: what grows on each outdoor map, pinned ([below](#pinned-plants)).
+- `creatures.toml`: creature tiers, and every spawn and its place, for `tools/creatures.py`.
 - `world.toml` also holds the `[[rockfall]]`s (below), in world metres like its roads.
 - `<id>.toml`: one map: size, `default_ground`, `scatter`, `[[area]]`s, roads, rivers, lakes,
   swamps, bridges, docks, fences, `[[place]]`d props and structures, hills, `[[spawn]]`s (any
@@ -19,8 +20,8 @@ are in `maps/MAPMAKING.md`.** Each file's comments describe its fields; `vale_03
 
 ## The compiler (`npm run maps`)
 
-Checks every map (and the people, quests and recipes: see the other docs), places scattered props
-(seeded), records where roads cross shared edges (people's ways between maps), and writes
+Checks every map (and the people, quests and recipes: see the other docs), puts in the pinned plants,
+records where roads cross shared edges (people's ways between maps), and writes
 `public/assets/maps/<id>.json`, `world.json` (every map's spots and its ways to other maps, for
 walking people between them; quest lairs), `work/<id>.json` (what can be gathered, cut, fished and
 hunted on each outdoor map, and its ground to find ways over: [company.md](company.md), Working
@@ -34,7 +35,7 @@ sets how many). While shaping a map, `npm run maps -- --only int_cave,vale_03` c
 in seconds: previews only, nothing written for the game, and no checks between maps. Finish with
 the whole run.
 
-All noise (relief, swamp pools, shore jitter, ground patches) and scatter are seeded by the
+All noise (relief, swamp pools, shore jitter, ground patches) and new growth are seeded by the
 world (`WORLD_SEED`, read at world metres; scatter on a world-aligned cell grid, each cell
 filled by the map it falls in, solid props kept inside their map), so neighbouring maps are
 one landscape. The compiler then checks every shared edge (`tools/seams.ts`): ground, road,
@@ -45,6 +46,26 @@ makes outlines agree across seams.
 
 `tools/compile.ts` runs in headless Chrome through Vite (`tools/maps.mjs`), so it uses the game's
 own code and the previews match the game.
+
+### Pinned plants
+
+A build moves nothing. Every plant, tree and rock the scatter rules grew stands in
+`maps/plants/<id>.txt`, under its asset, one to a line (`x y variant`), and a build only reads them; so
+a change to `scatter.toml` or to a map's ground shows only where something is grown again. Creatures
+are pinned the same way, by `at` in `creatures.toml` (`maps/MAPMAKING.md` §7). To change what grows:
+
+- **By hand**: edit, add or delete lines in the file.
+- **A kind or a few, again by their rules** (all else stays, and they keep clear of it):
+  `npm run maps -- --grow prp_130,cowslips --only vale_01`. Without `--only`, on every map; `--near x,y,r`
+  only in that circle of the one map; `--seed 2` for another draw of the same rules.
+- **Everything**: `--grow all --only <id>` for a new map; with `--near` for ground that was redrawn.
+  Without `--near` it throws away what was tuned by hand on that map.
+- **What is now in the way**: a build warns of pinned plants on a road, on a deck, in a building or in water
+  after a map was changed; `npm run maps -- --clear --only <id>` drops them.
+
+These write the file and drafts of the previews; then `npm run maps` puts them in the game. The walls
+of bushes and rocks along borders, ranges and rockfalls are not pinned: the compiler lays them from the
+map's edges, as they must close.
 
 ## The island and its edges
 
@@ -199,9 +220,10 @@ outline = [[20, 20], [26, 21], [24, 27]]
 ```
 
 Walls stand along every edge between floor and dark whose dark side is away from the camera, round
-holes too. An interior may be up to 160 m, and may have its own `[[river]]`, `[[lake]]` and plants. Caves,
-mines and sewers are laid out by `tools/cave_layout.py`, which writes the outline, holes and spots:
-`maps/MAPMAKING.md`, Caves and dungeons.
+holes too. An interior may be up to 160 m, and may have its own `[[river]]`, `[[lake]]` and plants. Caves
+and mines are laid out by `tools/cave_layout.py`, which writes the outline, holes and spots:
+`maps/MAPMAKING.md`, Caves and dungeons. The sewers have no map files: the game makes their floors
+([architecture.md](architecture.md), The sewers); a door `to = "sewers"` is the grate down to them.
 
 **Paint.** A `[[place]]`'s `paint` and an interior's `wall_paint` recolour a piece: each names the
 piece's roles and the palette material to use instead.

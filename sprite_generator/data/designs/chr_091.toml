@@ -1,0 +1,21 @@
+# Warden of the Old Works: a golem three metres tall, built of dark dressed stone by whoever built the drains, banded in
+# green bronze, with blue-white runes for eyes and in the chest, and water-moss down its shoulders.
+extends = "chr_058"
+body = "warden_golem"
+
+[materials]
+skin = "#5a6068"        # dark dressed stone
+rune = "#7ce0f4"        # cold blue: the makers' own light
+moss = "#3e6650"
+iron = "#4e8272"        # bronze gone green
+
+[[parts]]
+type = "pauldron"
+material = "iron"
+trim = "iron"
+rivet = "rune"
+
+[[parts]]
+type = "belt"
+material = "iron"
+buckle = "rune"

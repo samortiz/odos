@@ -105,7 +105,17 @@ export interface Charging {
   struck: Set<Character>;
 }
 
+/** How much stronger than its kind a creature is, for the level it lives at (wilds.ts, mightOn). */
+export interface Might {
+  level: number;
+  hp: number;
+  damage: number;
+  xp: number;
+}
+
 export class Character {
+  /** Stronger than its kind (deep in the sewers): its HP is raised already; the game multiplies its blows. */
+  might?: Might;
   readonly anim: Animator;
   hp: number;
   /** Starts at the def's; the player's follows the character sheet (rpg.ts). */

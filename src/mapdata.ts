@@ -57,6 +57,9 @@ export const GROUND_SWATCHES: Record<string, string> = {
   flagstones_sand: "gnd_008",
   flagstones_slate: "gnd_008",
   flagstones_brick: "gnd_008",
+  flagstones_mossy: "gnd_008",
+  flagstones_dyed: "gnd_008",
+  flagstones_dwarf: "gnd_008",
   cave_floor: "gnd_009",
   /** Ground nobody walks on: a forest border's undergrowth, a rock border's scree. */
   thicket: "gnd_010",
@@ -75,6 +78,9 @@ export const GROUND_RAMPS: Record<string, Record<string, string>> = {
   flagstones_sand: { flagstone: "flagstone_sand" },
   flagstones_slate: { flagstone: "flagstone_slate" },
   flagstones_brick: { flagstone: "flagstone_brick" },
+  flagstones_mossy: { flagstone: "cloth_moss", mortar: "forest_moss" },
+  flagstones_dyed: { flagstone: "cloth_plum" },
+  flagstones_dwarf: { flagstone: "dwarf_stone", mortar: "slate" },
 };
 
 export const RES = 4;
@@ -353,6 +359,10 @@ export interface Door {
   /** A world flag (talk.ts) it stays shut without, and what the player is told then. */
   needs?: string;
   shut?: string;
+  /** It stays shut while this spawn ("<group>.<index>") lives: a sewer's way down past a boss. */
+  slain?: string;
+  /** The way into the sewers (sewerrun.ts), or a floor's ways off it: on down, or up the well and out. */
+  sewer?: "grate" | "down" | "well";
 }
 
 export interface CompiledMap {
@@ -428,6 +438,43 @@ export interface CompiledMap {
    *  door point, by id) and fight as one band (living.ts, springAmbush). */
   ambushes?: Ambush[];
   start: Pt;
+  /** The light underground, in place of the hour's: the colour the world is multiplied by near
+   *  each point, blended between them by how near the player is. */
+  light?: { at: Pt; rgb: [number, number, number] }[];
+  /** Things that shine there (glowing caps, a torch, daylight down a well): where, how high up,
+   *  how far their light reaches (metres), its colour, and whether it flickers. */
+  glows?: Glow[];
+  /** A sewer floor made as the game runs (sewers.ts): which, and what was drawn for it. */
+  sewer?: SewerFloor;
+}
+
+/** A light on a map (CompiledMap.glows). */
+export interface Glow {
+  at: Pt;
+  up: number;
+  reach: number;
+  rgb: [number, number, number];
+  flicker?: boolean;
+}
+
+/** What the generator drew for a sewer floor, and its ways (metres). */
+export interface SewerFloor {
+  seed: number;
+  level: number;
+  /** Its themes (data/sewers.ts), the main one first, and its shape. */
+  themes: string[];
+  spaces: string;
+  passages: string;
+  /** Tries it took; the last resort is the plain layout. */
+  tries: number;
+  plain: boolean;
+  down: Pt;
+  well: Pt;
+  /** Walking distance from the arrival. */
+  toDown: number;
+  toWell: number;
+  /** The boss's spawn, on every tenth level. */
+  boss?: string;
 }
 
 /** How far out in front of a cave's door point an ambush's foes come out, metres. */
@@ -454,6 +501,8 @@ export interface Banked {
   name?: string;
   /** Foul or stagnant: painted as a swamp's pools are. */
   foul?: boolean;
+  /** Coloured by what is poured in it: the palette ramp it is painted with (ground.json). */
+  dye?: string;
 }
 
 export interface River extends Banked {

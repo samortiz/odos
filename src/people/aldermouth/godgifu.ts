@@ -29,7 +29,7 @@ export const godgifu: PersonDef = {
     sells: [{ item: "antidote" }, { item: "healing_potion" }, { item: "linen_bandage" },
       // Her grandmother's brews, written out (potions.ts WRITTEN_RECIPES), the best for friends.
       { item: "recipe_potion_goblin_ward_regular" }, { item: "recipe_potion_road_warden_strong", opinion: 25 }, { item: "recipe_potion_fen_walker_strong", opinion: 30 }],
-    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "lurkers_eye", "kraken_ink"])],
+    buys: [...buys(Object.keys(FORAGE_ITEMS)), ...buys(["adder_venom_sac", "mire_toad_skin", "scorpion_venom", "wisp_light", "leech_jaws", "centipede_venom", "slime_jelly", "glowing_spores", "crayfish_claw", "lurkers_eye", "kraken_ink"])],
   },
   gifts: { love: ["mushroom_fry", "scorpion_venom", "@mushrooms"], like: ["@herbs", "@flowers"], dislike: ["@drink"], hint: "rare mushrooms, or venom. A mushroom fry." },
   talk: {

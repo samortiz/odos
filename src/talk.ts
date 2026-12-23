@@ -33,6 +33,7 @@ import { HINTS } from "./data/potion_recipes";
 import { INNS } from "./data/hirelings";
 import { TRADE } from "./data/skills";
 import { teachRecipe, teachable, teachesKey } from "./recipes";
+import { FloorSeen, type SewerState, freshSewer } from "./sewermap";
 import { AUTOSAVE, autosaved, writeRecords } from "./storage";
 
 // ------------------------------------------------------------------ the graph
@@ -66,6 +67,8 @@ export interface Cond {
   employed?: boolean;
   /** They are out at work for the player just now. */
   abroad?: boolean;
+  /** The player has been down to this level of the sewers, or deeper. */
+  sewer?: number;
   /** Someone else (a person id) works for the player's company. */
   hired?: string;
   /** They are waiting at an inn about the player's notice (company/notices.ts). */
@@ -447,6 +450,8 @@ export class People {
   wild: Record<string, Record<string, WildState>> = {};
   /** The lines that have shown over the player, oldest first (messages.ts). */
   messages: Message[] = [];
+  /** The sewers under Aldermouth: how deep the player has been, and the floor they are on (sewerrun.ts). */
+  sewer: SewerState = freshSewer();
   /** Riding horses left away from home, by their home spawn ("<map>/<group>.<index>"). One
    *  with no entry is at home; an entry a day old is forgotten (it has gone home). */
   horses: Record<string, HorseState> = {};
@@ -493,6 +498,7 @@ export class People {
     p.wild = saved.wild ?? {};
     p.horses = saved.horses ?? {};
     p.messages = saved.messages ?? [];
+    if (saved.sewer) p.sewer = { deepest: saved.sewer.deepest, beaten: saved.sewer.beaten, seen: FloorSeen.from(saved.sewer.seen) };
     return p;
   }
 
@@ -545,6 +551,7 @@ export class People {
       wild: this.wild as Record<string, Record<string, WildState>> | undefined,
       horses: this.horses as Record<string, HorseState> | undefined,
       messages: this.messages as Message[] | undefined,
+      sewer: { ...this.sewer, seen: this.sewer.seen?.toJSON() } as { deepest: number; beaten: number[]; seen?: ReturnType<FloorSeen["toJSON"]> } | undefined,
     };
   }
 
@@ -1026,6 +1033,7 @@ export class Talk {
     if (c.bunk !== undefined && !staff.room(c.bunk)) return false;
     if (c.employed !== undefined && staff.has(this.id) !== c.employed) return false;
     if (c.abroad !== undefined && !!staff.abroad(this.id) !== c.abroad) return false;
+    if (c.sewer !== undefined && p.sewer.deepest < c.sewer) return false;
     if (c.hired !== undefined && !staff.has(c.hired)) return false;
     if (c.applicant !== undefined && waits(p, this.id) !== c.applicant) return false;
     if (c.owns && p.company.owns(c.owns[0]) !== c.owns[1]) return false;

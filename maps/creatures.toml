@@ -1,9 +1,11 @@
-# Creatures in the world: what lives where, by danger. tools/creatures.py reads this, finds a
-# place for each spawn in its map and writes the map's [[spawn]] entries (replacing the ones
-# it owns: every spawn in a map listed here that is not a person). Change it here, then
+# Creatures in the world: what lives where, by danger. tools/creatures.py reads this
+# and writes each map's [[spawn]] entries (replacing the ones it owns: every spawn in a map listed
+# here that is not a person). Every spawn is pinned at its `at`, and nothing moves one but a change
+# to that number or `place`, asked for by map and kind. One spawn to a line. Change it here, then
 #
 #     python3 tools/creatures.py check            # list problems
 #     python3 tools/creatures.py write [map ...]  # rewrite the maps' spawns
+#     python3 tools/creatures.py place map [kind ...]  # find places for spawns with no `at`, and again for these kinds
 #     npm run maps                                # compile; look for spawn warnings
 #
 # A map's tier caps what may live there: a kind's tier must be at or below its map's, unless
@@ -16,11 +18,12 @@
 # variant, wander (how far each roams from its place, metres, over its kind's own: an animal that has the
 # run of a town), active and vanishes (a monster group's own hours, defs.ts Activity, and whether it is
 # simply gone out of them), note (the comment written beside it), and where:
-#   at = [x, y]          exactly there (hand-placed: farm stock, dens, lairs)
+#   at = [x, y]          exactly there (every spawn has one; alone, it was placed by hand and `place` leaves it)
+# and what `place` goes by when it looks for a spot:
 #   in = "Saltwood"      inside an area (by its comment) or swamp (by its name) containing this
 #   near = "water"       within a few metres of water (also "sea", "road")
-#   (neither)            anywhere open in the map
-# Monsters keep off roads, away from the map's start and from buildings; anything stays on
+#   anywhere = true      anywhere open in the map
+# It keeps monsters off roads, away from the map's start and from buildings, and anything on
 # dry, clear ground away from the edges, mountains and water.
 
 [tiers]
@@ -77,7 +80,7 @@ spawn = [
   { kind = "hen", count = 3, at = [24, 48], spread = 2, note = "the cottage's hens" },
   { kind = "seagull", count = 5, at = [22, 42], spread = 6, note = "along the shore of Grey Lake" },
   { kind = "duck", count = 4, at = [76, 104], spread = 3, note = "on the lake shore" },
-  { kind = "river_otter", count = 2, near = "water", note = "along the Ash River and the lake shore" },
+  { kind = "river_otter", count = 2, at = [149.4, 135.7], near = "water", note = "along the Ash River and the lake shore" },
   { kind = "red_deer_hind", count = 3, at = [30, 90], spread = 4, note = "west meadow, between Grey Lake and Millbrook Lake" },
   { kind = "red_deer_stag", at = [34, 84], spread = 2 },
   { kind = "brown_hare", count = 3, at = [80, 62], spread = 10, note = "the open meadow" },
@@ -100,24 +103,24 @@ spawn = [
   { kind = "brown_hare", count = 3, at = [16.5, 115.5], spread = 8 },
   { kind = "skylark", count = 3, at = [147.5, 12.5], spread = 10 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", near = "water", note = "a heron fishing the lake shallows" },
-  { kind = "heron", near = "water" },
+  { kind = "heron", at = [12.3, 67.7], near = "water", note = "a heron fishing the lake shallows" },
+  { kind = "heron", at = [53.9, 97.3], near = "water" },
 ]
 
 [map.saltwood_west]             # the birch copses and the shore south-west of Millbrook
 tier = "safe"
 spawn = [
-  { kind = "red_deer_hind", count = 3, in = "birch copse", note = "in the birch copses" },
-  { kind = "red_deer_stag", in = "birch copse" },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "skylark", count = 3, spread = 8 },
-  { kind = "seagull", count = 4, near = "sea", spread = 6, note = "along the shore" },
-  { kind = "red_fox", in = "birch copse" },
-  { kind = "badger", in = "birch copse" },
-  { kind = "pheasant", count = 3, in = "birch copse", spread = 6 },
-  { kind = "red_deer_hind", count = 2, in = "birch copse", spread = 4 },
-  { kind = "wild_boar", count = 2, in = "birch copse" },
-  { kind = "adder", count = 2, spread = 3, note = "in the warm heather" },
+  { kind = "red_deer_hind", count = 3, at = [104.2, 89.4], in = "birch copse", note = "in the birch copses" },
+  { kind = "red_deer_stag", at = [98.4, 10.1], in = "birch copse" },
+  { kind = "brown_hare", count = 3, at = [9.5, 20.9], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 3, at = [149.7, 32.9], anywhere = true, spread = 8 },
+  { kind = "seagull", count = 4, at = [149.5, 135.8], near = "sea", spread = 6, note = "along the shore" },
+  { kind = "red_fox", at = [112.6, 105.7], in = "birch copse" },
+  { kind = "badger", at = [95.6, 24.4], in = "birch copse" },
+  { kind = "pheasant", count = 3, at = [90.8, 93.8], in = "birch copse", spread = 6 },
+  { kind = "red_deer_hind", count = 2, at = [86.7, 16.2], in = "birch copse", spread = 4 },
+  { kind = "wild_boar", count = 2, at = [99.8, 100.5], in = "birch copse" },
+  { kind = "adder", count = 2, at = [52.8, 55.5], anywhere = true, spread = 3, note = "in the warm heather" },
   # filling the empty ground: more life about the map
   { kind = "badger", at = [50.5, 28.5], spread = 1 },
   { kind = "red_fox", at = [84.5, 57.5], spread = 1 },
@@ -154,8 +157,8 @@ spawn = [
   { kind = "adder", count = 3, at = [116, 50], spread = 4, den = "adder_hole", note = "basking on the warm stones of the rocky rise" },
   { kind = "wisp", count = 2, at = [66, 126], spread = 8, note = "will-o'-the-wisps over Pine Marsh by night" },
   { kind = "cave_bat", count = 8, at = [62, 122], spread = 6, note = "bats over Pine Marsh at dusk, after the midges" },
-  { kind = "pheasant", count = 3, spread = 6, note = "in the rides of the pines" },
-  { kind = "red_deer_hind", count = 2, spread = 4 },
+  { kind = "pheasant", count = 3, at = [150.5, 87.7], anywhere = true, spread = 6, note = "in the rides of the pines" },
+  { kind = "red_deer_hind", count = 2, at = [63.2, 12.8], anywhere = true, spread = 4 },
   # filling the empty ground: more life about the map
   { kind = "red_fox", at = [134.5, 93.5], spread = 1 },
   { kind = "pheasant", count = 3, at = [17.5, 103.5], spread = 6 },
@@ -166,7 +169,7 @@ spawn = [
   { kind = "badger", at = [146.5, 13.5], spread = 1 },
   { kind = "wild_boar", count = 2, at = [44.5, 98.5], spread = 3 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", near = "water" },
+  { kind = "heron", at = [80.6, 97.7], near = "water" },
   # giant leeches lying in the fen's pools (6 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [56.5, 150.4], spread = 4 },
   { kind = "giant_leech", at = [76.5, 140.7], spread = 2.9 },
@@ -175,35 +178,35 @@ spawn = [
   { kind = "giant_leech", at = [68.5, 107.7], spread = 1.5 },
   { kind = "giant_leech", at = [42.3, 131.9], spread = 1 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", count = 2, in = "Pine Marsh", spread = 2 },
-  { kind = "giant_rat", in = "Pine Marsh", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [37.3, 151.9], in = "Pine Marsh", spread = 2 },
+  { kind = "giant_rat", at = [82.8, 116.6], in = "Pine Marsh", spread = 2 },
 ]
 
 [map.pine_marsh]
 tier = "moderate"
 spawn = [
-  { kind = "duck", count = 4, in = "Pine Marsh" },
-  { kind = "river_otter", count = 2, in = "Pine Marsh" },
+  { kind = "duck", count = 4, at = [28.7, 120.5], in = "Pine Marsh" },
+  { kind = "river_otter", count = 2, at = [89.2, 8.3], in = "Pine Marsh" },
   # the Pine Marsh is a gentle fen: its toads, wisps, bats and rats come one at a time, never
   # as a pack (a spawn of one, each placed on its own)
-  { kind = "mire_toad", in = "Pine Marsh", note = "squatting in the marsh" },
-  { kind = "mire_toad", in = "Pine Marsh" },
-  { kind = "mire_toad", in = "Pine Marsh" },
-  { kind = "wisp", in = "Pine Marsh", note = "marsh-lights by night" },
-  { kind = "wisp", in = "Pine Marsh" },
-  { kind = "cave_bat", in = "Pine Marsh" },
-  { kind = "cave_bat", in = "Pine Marsh" },
-  { kind = "cave_bat", in = "Pine Marsh" },
-  { kind = "cave_bat", in = "Pine Marsh" },
-  { kind = "cave_bat", in = "Pine Marsh" },
-  { kind = "cave_bat", in = "Pine Marsh" },
-  { kind = "wild_boar", count = 2, in = "east side" },
-  { kind = "red_deer_hind", count = 2, in = "west side" },
-  { kind = "pheasant", count = 2, in = "west side", spread = 5 },
-  { kind = "skunk", in = "east side", spread = 2 },
-  { kind = "red_deer_stag", in = "west side" },
-  { kind = "badger", in = "east side" },
-  { kind = "brown_hare", count = 2, in = "west side", spread = 8 },
+  { kind = "mire_toad", at = [144.5, 130.2], in = "Pine Marsh", note = "squatting in the marsh" },
+  { kind = "mire_toad", at = [35.9, 49.2], in = "Pine Marsh" },
+  { kind = "mire_toad", at = [119.5, 69.5], in = "Pine Marsh" },
+  { kind = "wisp", at = [87.4, 147.5], in = "Pine Marsh", note = "marsh-lights by night" },
+  { kind = "wisp", at = [77.8, 48.7], in = "Pine Marsh" },
+  { kind = "cave_bat", at = [68.6, 95.6], in = "Pine Marsh" },
+  { kind = "cave_bat", at = [48.5, 9.3], in = "Pine Marsh" },
+  { kind = "cave_bat", at = [108.4, 116.7], in = "Pine Marsh" },
+  { kind = "cave_bat", at = [52.3, 151.7], in = "Pine Marsh" },
+  { kind = "cave_bat", at = [36.3, 82.2], in = "Pine Marsh" },
+  { kind = "cave_bat", at = [91.4, 77.6], in = "Pine Marsh" },
+  { kind = "wild_boar", count = 2, at = [151.7, 10.1], in = "east side" },
+  { kind = "red_deer_hind", count = 2, at = [12.2, 24.6], in = "west side" },
+  { kind = "pheasant", count = 2, at = [11.5, 67.4], in = "west side", spread = 5 },
+  { kind = "skunk", at = [120.9, 11.7], in = "east side", spread = 2 },
+  { kind = "red_deer_stag", at = [14.1, 90.2], in = "west side" },
+  { kind = "badger", at = [136.3, 17.5], in = "east side" },
+  { kind = "brown_hare", count = 2, at = [27.7, 8.3], in = "west side", spread = 8 },
   # filling the empty ground: more life about the map
   { kind = "duck", count = 3, at = [121.5, 86.5], spread = 3 },
   { kind = "river_otter", count = 2, at = [74.5, 73.5], spread = 3 },
@@ -222,7 +225,7 @@ spawn = [
   { kind = "adder", at = [147.5, 80.5], spread = 1 },
   { kind = "wisp", at = [12.5, 117.5], spread = 2 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", count = 2, in = "Pine Marsh", spread = 12, note = "herons stalking the marsh pools" },
+  { kind = "heron", count = 2, at = [102.7, 37.6], in = "Pine Marsh", spread = 12, note = "herons stalking the marsh pools" },
   # giant leeches lying in the fen's pools (35 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [17.8, 124.7], spread = 4 },
   { kind = "giant_leech", at = [115.7, 120.4], spread = 4 },
@@ -260,33 +263,33 @@ spawn = [
   { kind = "giant_leech", at = [83.7, 88], spread = 2 },
   { kind = "giant_leech", at = [72.3, 68.8], spread = 1.4 },
   # giant rats, one at a time, on the mud between the pools
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
-  { kind = "giant_rat", in = "Pine Marsh" },
+  { kind = "giant_rat", at = [76.3, 117.8], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [20.4, 151.5], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [82.1, 104.2], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [61.2, 125.6], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [107.7, 134.4], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [150.8, 149.8], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [21.3, 103.7], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [58.8, 81.5], in = "Pine Marsh" },
+  { kind = "giant_rat", at = [56.2, 112.2], in = "Pine Marsh" },
 ]
 
 [map.saltwood]
 tier = "moderate"
 spawn = [
   { kind = "pig", count = 4, at = [80, 70], spread = 4, note = "Huna's pigs, at the mast" },
-  { kind = "red_deer_hind", count = 3, in = "Saltwood", spread = 4 },
-  { kind = "red_deer_stag", in = "Saltwood" },
-  { kind = "wild_boar", count = 3, in = "Saltwood" },
-  { kind = "spider", count = 2, in = "stand of pines", note = "giant spiders in the dark pines" },
-  { kind = "red_fox", in = "Saltwood" },
-  { kind = "cougar", in = "Saltwood", note = "a cougar lying up in the deep wood" },
-  { kind = "duck", count = 3, in = "Pine Marsh" },
-  { kind = "pheasant", count = 3, in = "Saltwood", spread = 6 },
-  { kind = "badger", in = "Saltwood" },
-  { kind = "river_otter", count = 2, in = "Pine Marsh" },
-  { kind = "red_deer_hind", count = 2, in = "Saltwood", spread = 4 },
-  { kind = "skunk", in = "Saltwood" },
+  { kind = "red_deer_hind", count = 3, at = [144.3, 138.2], in = "Saltwood", spread = 4 },
+  { kind = "red_deer_stag", at = [141.6, 21.5], in = "Saltwood" },
+  { kind = "wild_boar", count = 3, at = [22.2, 24.5], in = "Saltwood" },
+  { kind = "spider", count = 2, at = [64.9, 151.2], in = "stand of pines", note = "giant spiders in the dark pines" },
+  { kind = "red_fox", at = [144.1, 80.2], in = "Saltwood" },
+  { kind = "cougar", at = [10.3, 81.7], in = "Saltwood", note = "a cougar lying up in the deep wood" },
+  { kind = "duck", count = 3, at = [82.6, 8.9], in = "Pine Marsh" },
+  { kind = "pheasant", count = 3, at = [99.2, 113.3], in = "Saltwood", spread = 6 },
+  { kind = "badger", at = [37.2, 115.6], in = "Saltwood" },
+  { kind = "river_otter", count = 2, at = [49.3, 8.5], in = "Pine Marsh" },
+  { kind = "red_deer_hind", count = 2, at = [43.3, 60.8], in = "Saltwood", spread = 4 },
+  { kind = "skunk", at = [115.1, 51.5], in = "Saltwood" },
   # filling the empty ground: more life about the map
   { kind = "wild_boar", count = 2, at = [119.5, 53.5], spread = 3 },
   { kind = "wolf", count = 3, at = [27.5, 132.5], spread = 3, pack = "saltwood_fill1" },
@@ -301,7 +304,7 @@ spawn = [
   { kind = "skunk", at = [73.5, 43.5], spread = 1 },
   { kind = "red_deer_hind", count = 3, at = [85.5, 98.5], spread = 4 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", in = "Pine Marsh" },
+  { kind = "heron", at = [111.4, 10.2], in = "Pine Marsh" },
   # giant leeches lying in the fen's pools (5 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [83, 1.6], spread = 3.4 },
   { kind = "giant_leech", at = [61.8, 1.1], spread = 2.9 },
@@ -309,24 +312,24 @@ spawn = [
   { kind = "giant_leech", at = [106, 5.1], spread = 2.2 },
   { kind = "giant_leech", at = [136.4, 1.4], spread = 1.1 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", in = "Pine Marsh", spread = 2 },
-  { kind = "giant_rat", count = 2, in = "Pine Marsh", spread = 2 },
+  { kind = "giant_rat", at = [66.9, 18.3], in = "Pine Marsh", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [96.2, 19.8], in = "Pine Marsh", spread = 2 },
 ]
 
 [map.saltwood_east]
 tier = "moderate"
 spawn = [
-  { kind = "red_deer_hind", count = 3, in = "Saltwood", spread = 4 },
-  { kind = "wild_boar", count = 3, in = "Saltwood" },
-  { kind = "spider", count = 2, in = "stand of pines" },
-  { kind = "cougar", in = "Saltwood" },
-  { kind = "brown_hare", count = 2, in = "Gullhaven Downs", spread = 8 },
-  { kind = "red_fox", in = "Gullhaven Downs" },
-  { kind = "red_deer_stag", in = "Saltwood" },
-  { kind = "pheasant", count = 3, in = "Saltwood", spread = 6 },
-  { kind = "badger", in = "Saltwood" },
-  { kind = "skylark", count = 3, in = "Gullhaven Downs", spread = 10 },
-  { kind = "brown_hare", count = 2, in = "Gullhaven Downs", spread = 8 },
+  { kind = "red_deer_hind", count = 3, at = [110.6, 81.1], in = "Saltwood", spread = 4 },
+  { kind = "wild_boar", count = 3, at = [8.2, 16.1], in = "Saltwood" },
+  { kind = "spider", count = 2, at = [9.5, 151.7], in = "stand of pines" },
+  { kind = "cougar", at = [136.5, 149.6], in = "Saltwood" },
+  { kind = "brown_hare", count = 2, at = [150.2, 13.2], in = "Gullhaven Downs", spread = 8 },
+  { kind = "red_fox", at = [77.2, 8.5], in = "Gullhaven Downs" },
+  { kind = "red_deer_stag", at = [40.5, 74.4], in = "Saltwood" },
+  { kind = "pheasant", count = 3, at = [71.6, 145.2], in = "Saltwood", spread = 6 },
+  { kind = "badger", at = [8.6, 108.6], in = "Saltwood" },
+  { kind = "skylark", count = 3, at = [110.6, 34.6], in = "Gullhaven Downs", spread = 10 },
+  { kind = "brown_hare", count = 2, at = [150.3, 59.2], in = "Gullhaven Downs", spread = 8 },
   # filling the empty ground: more life about the map
   { kind = "skunk", at = [54.5, 57.5], spread = 1 },
   { kind = "red_deer_stag", at = [35.5, 116.5], spread = 1 },
@@ -347,16 +350,16 @@ spawn = [
 [map.saltwood_south]
 tier = "moderate"
 spawn = [
-  { kind = "red_deer_hind", count = 2, in = "Saltwood", spread = 4 },
-  { kind = "wild_boar", count = 3, in = "Saltwood" },
-  { kind = "spider", count = 3, in = "Saltwood", pack = "saltwood_webs", note = "a nest of giant spiders, deep in the Saltwood" },
-  { kind = "seagull", count = 4, near = "sea", spread = 6 },
-  { kind = "badger", in = "stand of pines" },
-  { kind = "red_deer_stag", in = "Saltwood" },
-  { kind = "red_deer_hind", count = 2, in = "Saltwood", spread = 4 },
-  { kind = "pheasant", count = 3, in = "Saltwood", spread = 6 },
-  { kind = "red_fox", in = "Saltwood" },
-  { kind = "skunk", in = "stand of pines" },
+  { kind = "red_deer_hind", count = 2, at = [133.8, 13.4], in = "Saltwood", spread = 4 },
+  { kind = "wild_boar", count = 3, at = [74.6, 9.5], in = "Saltwood" },
+  { kind = "spider", count = 3, at = [151.7, 65.9], in = "Saltwood", pack = "saltwood_webs", note = "a nest of giant spiders, deep in the Saltwood" },
+  { kind = "seagull", count = 4, at = [11.5, 63.2], near = "sea", spread = 6 },
+  { kind = "badger", at = [120.6, 45.8], in = "stand of pines" },
+  { kind = "red_deer_stag", at = [93.7, 32.3], in = "Saltwood" },
+  { kind = "red_deer_hind", count = 2, at = [151.8, 31.6], in = "Saltwood", spread = 4 },
+  { kind = "pheasant", count = 3, at = [106.8, 14.8], in = "Saltwood", spread = 6 },
+  { kind = "red_fox", at = [137.5, 48.5], in = "Saltwood" },
+  { kind = "skunk", at = [58.8, 8.1], in = "stand of pines" },
   # filling the empty ground: more life about the map
   { kind = "adder", at = [66.5, 83.5], spread = 1 },
   { kind = "red_fox", at = [112.5, 89.5], spread = 1 },
@@ -371,30 +374,30 @@ spawn = [
 [map.saltwood_coast]
 tier = "moderate"
 spawn = [
-  { kind = "seagull", count = 5, near = "sea", spread = 6 },
-  { kind = "red_deer_hind", count = 2, in = "Saltwood" },
-  { kind = "wild_boar", count = 2, in = "Saltwood" },
-  { kind = "goblin", count = 2, in = "Saltwood", pack = "coast_goblins", note = "goblins from the Saltwood, raiding along the coast" },
-  { kind = "goblin_archer", in = "Saltwood", pack = "coast_goblins" },
-  { kind = "red_deer_stag", in = "Saltwood" },
-  { kind = "badger", in = "Saltwood" },
-  { kind = "pheasant", count = 2, in = "Saltwood", spread = 6 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "adder", count = 2, spread = 3, note = "on the warm banks above the shore" },
+  { kind = "seagull", count = 5, at = [103.3, 12.4], near = "sea", spread = 6 },
+  { kind = "red_deer_hind", count = 2, at = [34.2, 12.4], in = "Saltwood" },
+  { kind = "wild_boar", count = 2, at = [120.4, 8.6], in = "Saltwood" },
+  { kind = "goblin", count = 2, at = [41.5, 9.6], in = "Saltwood", pack = "coast_goblins", note = "goblins from the Saltwood, raiding along the coast" },
+  { kind = "goblin_archer", at = [41.5, 9.6], in = "Saltwood", pack = "coast_goblins" },
+  { kind = "red_deer_stag", at = [111.2, 8.2], in = "Saltwood" },
+  { kind = "badger", at = [114.2, 8.2], in = "Saltwood" },
+  { kind = "pheasant", count = 2, at = [36.9, 8.4], in = "Saltwood", spread = 6 },
+  { kind = "brown_hare", count = 3, at = [72.8, 17.2], anywhere = true, spread = 8 },
+  { kind = "adder", count = 2, at = [141.6, 8.9], anywhere = true, spread = 3, note = "on the warm banks above the shore" },
 ]
 
 [map.gullhaven_downs_west]
 tier = "moderate"
 spawn = [
-  { kind = "brown_hare", count = 3, in = "Gullhaven Downs", spread = 8 },
-  { kind = "skylark", count = 4, in = "Gullhaven Downs", spread = 10 },
-  { kind = "red_deer_hind", count = 2, in = "Saltwood" },
-  { kind = "wild_boar", count = 2, in = "Saltwood" },
-  { kind = "adder", count = 2, in = "Gullhaven Downs", spread = 3 },
-  { kind = "red_deer_stag", in = "Saltwood" },
-  { kind = "pheasant", count = 3, in = "Gullhaven Downs", spread = 6 },
-  { kind = "red_fox", in = "Gullhaven Downs" },
-  { kind = "badger", in = "Saltwood" },
+  { kind = "brown_hare", count = 3, at = [134.2, 151.3], in = "Gullhaven Downs", spread = 8 },
+  { kind = "skylark", count = 4, at = [84.1, 12.4], in = "Gullhaven Downs", spread = 10 },
+  { kind = "red_deer_hind", count = 2, at = [8.4, 138.8], in = "Saltwood" },
+  { kind = "wild_boar", count = 2, at = [52.4, 151.4], in = "Saltwood" },
+  { kind = "adder", count = 2, at = [140.8, 65.3], in = "Gullhaven Downs", spread = 3 },
+  { kind = "red_deer_stag", at = [8.2, 106.7], in = "Saltwood" },
+  { kind = "pheasant", count = 3, at = [68.3, 80.4], in = "Gullhaven Downs", spread = 6 },
+  { kind = "red_fox", at = [135.2, 16.6], in = "Gullhaven Downs" },
+  { kind = "badger", at = [32.6, 130.4], in = "Saltwood" },
   # filling the empty ground: more life about the map
   { kind = "skylark", count = 3, at = [126.5, 55.5], spread = 10 },
   { kind = "red_fox", at = [98.5, 127.5], spread = 1 },
@@ -418,16 +421,16 @@ spawn = [
 [map.gullhaven_downs_north]
 tier = "moderate"
 spawn = [
-  { kind = "brown_hare", count = 3, in = "Gullhaven Downs", spread = 8 },
-  { kind = "skylark", count = 3, in = "Gullhaven Downs", spread = 10 },
-  { kind = "duck", count = 3, in = "Sallows" },
-  { kind = "goblin", count = 2, in = "Greystone Pines", pack = "pines_raiders", note = "goblins out of Greystone Pines" },
-  { kind = "goblin_swordsman", in = "Greystone Pines", pack = "pines_raiders" },
-  { kind = "red_fox", in = "Gullhaven Downs" },
-  { kind = "river_otter", count = 2, in = "Sallows" },
-  { kind = "red_deer_hind", count = 3, in = "Gullhaven Downs", spread = 4 },
-  { kind = "pheasant", count = 3, in = "Gullhaven Downs", spread = 6 },
-  { kind = "badger", in = "Greystone Pines" },
+  { kind = "brown_hare", count = 3, at = [137.7, 151.1], in = "Gullhaven Downs", spread = 8 },
+  { kind = "skylark", count = 3, at = [151.4, 93.3], in = "Gullhaven Downs", spread = 10 },
+  { kind = "duck", count = 3, at = [151.4, 49.2], in = "Sallows" },
+  { kind = "goblin", count = 2, at = [8.1, 72.7], in = "Greystone Pines", pack = "pines_raiders", note = "goblins out of Greystone Pines" },
+  { kind = "goblin_swordsman", at = [8.1, 72.7], in = "Greystone Pines", pack = "pines_raiders" },
+  { kind = "red_fox", at = [97.2, 150.5], in = "Gullhaven Downs" },
+  { kind = "river_otter", count = 2, at = [148.1, 71.9], in = "Sallows" },
+  { kind = "red_deer_hind", count = 3, at = [117.2, 117.3], in = "Gullhaven Downs", spread = 4 },
+  { kind = "pheasant", count = 3, at = [151.6, 120.6], in = "Gullhaven Downs", spread = 6 },
+  { kind = "badger", at = [8.8, 90.7], in = "Greystone Pines" },
   # filling the empty ground: more life about the map
   { kind = "brigand", count = 2, at = [78.5, 57.5], spread = 2.5, pack = "gullhaven_downs_north_fill0" },
   { kind = "red_fox", at = [58.5, 110.5], spread = 1 },
@@ -447,26 +450,26 @@ spawn = [
   { kind = "wolf", count = 3, at = [125.5, 53.5], spread = 3, pack = "gullhaven_downs_north_fill14" },
   { kind = "pheasant", count = 3, at = [138.5, 26.5], spread = 6 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", near = "water" },
+  { kind = "heron", at = [118.2, 8.8], near = "water" },
   # giant leeches lying in the fen's pools (1 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [153.6, 65.5], spread = 1.2 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", in = "the Sallows", spread = 2 },
+  { kind = "giant_rat", at = [139.8, 59.3], in = "the Sallows", spread = 2 },
 ]
 
 [map.gullhaven_downs_east]
 tier = "moderate"
 spawn = [
-  { kind = "brown_hare", count = 4, in = "Gullhaven Downs", spread = 8 },
-  { kind = "skylark", count = 4, in = "Gullhaven Downs", spread = 10 },
-  { kind = "red_deer_hind", count = 3, in = "Gullhaven Downs", spread = 4 },
-  { kind = "red_deer_stag", in = "Gullhaven Downs" },
-  { kind = "river_otter", count = 2, in = "Sallows" },
-  { kind = "brigand", count = 2, near = "road", pack = "salt_road_brigands", note = "brigands watching the road to Gullhaven" },
-  { kind = "pheasant", count = 3, in = "Gullhaven Downs", spread = 6 },
-  { kind = "duck", count = 3, in = "Sallows" },
-  { kind = "red_fox", in = "Gullhaven Downs" },
-  { kind = "adder", count = 2, in = "Gullhaven Downs", spread = 3 },
+  { kind = "brown_hare", count = 4, at = [27.4, 99.8], in = "Gullhaven Downs", spread = 8 },
+  { kind = "skylark", count = 4, at = [151.7, 142.7], in = "Gullhaven Downs", spread = 10 },
+  { kind = "red_deer_hind", count = 3, at = [111.3, 28.5], in = "Gullhaven Downs", spread = 4 },
+  { kind = "red_deer_stag", at = [9.8, 20.5], in = "Gullhaven Downs" },
+  { kind = "river_otter", count = 2, at = [64.3, 9.9], in = "Sallows" },
+  { kind = "brigand", count = 2, at = [104.2, 97.2], near = "road", pack = "salt_road_brigands", note = "brigands watching the road to Gullhaven" },
+  { kind = "pheasant", count = 3, at = [66.8, 146.6], in = "Gullhaven Downs", spread = 6 },
+  { kind = "duck", count = 3, at = [42.7, 27.4], in = "Sallows" },
+  { kind = "red_fox", at = [10.2, 150.8], in = "Gullhaven Downs" },
+  { kind = "adder", count = 2, at = [66.5, 107.5], in = "Gullhaven Downs", spread = 3 },
   # filling the empty ground: more life about the map
   { kind = "pheasant", count = 3, at = [29.5, 60.5], spread = 6 },
   { kind = "adder", at = [84.5, 106.5], spread = 1 },
@@ -482,7 +485,7 @@ spawn = [
   { kind = "badger", at = [82.5, 32.5], spread = 1 },
   { kind = "red_deer_hind", count = 3, at = [68.5, 85.5], spread = 4 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", near = "water" },
+  { kind = "heron", at = [130.7, 83.3], near = "water" },
   # giant leeches lying in the fen's pools (5 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [27.8, 1.4], spread = 2.2 },
   { kind = "giant_leech", at = [66, 18.6], spread = 2 },
@@ -490,23 +493,23 @@ spawn = [
   { kind = "giant_leech", at = [40.1, 21.1], spread = 1.3 },
   { kind = "giant_leech", at = [34.3, 13.9], spread = 1 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", count = 2, in = "the Sallows", spread = 2 },
-  { kind = "giant_rat", in = "the Sallows", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [81.9, 10.2], in = "the Sallows", spread = 2 },
+  { kind = "giant_rat", at = [56.8, 26.2], in = "the Sallows", spread = 2 },
 ]
 
 [map.gullhaven_downs_south]
 tier = "moderate"
 spawn = [
-  { kind = "brown_hare", count = 3, in = "Gullhaven Downs", spread = 8 },
-  { kind = "skylark", count = 3, in = "Gullhaven Downs", spread = 10 },
-  { kind = "red_deer_hind", count = 2, in = "Gullhaven Downs" },
-  { kind = "red_fox", in = "Gullhaven Downs" },
-  { kind = "wolf", count = 2, in = "Gullhaven Downs", pack = "downs_wolves", note = "a pair of wolves, after the Gullhaven flocks" },
-  { kind = "red_deer_stag", in = "Gullhaven Downs" },
-  { kind = "pheasant", count = 3, in = "Gullhaven Downs", spread = 6 },
-  { kind = "brown_hare", count = 2, in = "Gullhaven Downs", spread = 8 },
-  { kind = "badger", in = "Gullhaven Downs" },
-  { kind = "adder", count = 2, in = "Gullhaven Downs", spread = 3 },
+  { kind = "brown_hare", count = 3, at = [8.3, 72.7], in = "Gullhaven Downs", spread = 8 },
+  { kind = "skylark", count = 3, at = [148.7, 13.8], in = "Gullhaven Downs", spread = 10 },
+  { kind = "red_deer_hind", count = 2, at = [95.4, 142.7], in = "Gullhaven Downs" },
+  { kind = "red_fox", at = [68.7, 19.2], in = "Gullhaven Downs" },
+  { kind = "wolf", count = 2, at = [121.8, 76.1], in = "Gullhaven Downs", pack = "downs_wolves", note = "a pair of wolves, after the Gullhaven flocks" },
+  { kind = "red_deer_stag", at = [19.3, 147.3], in = "Gullhaven Downs" },
+  { kind = "pheasant", count = 3, at = [63.4, 99.4], in = "Gullhaven Downs", spread = 6 },
+  { kind = "brown_hare", count = 2, at = [21.4, 29.7], in = "Gullhaven Downs", spread = 8 },
+  { kind = "badger", at = [108.3, 31.3], in = "Gullhaven Downs" },
+  { kind = "adder", count = 2, at = [140.4, 108.5], in = "Gullhaven Downs", spread = 3 },
   # filling the empty ground: more life about the map
   { kind = "wolf", count = 3, at = [42.5, 39.5], spread = 3, pack = "gullhaven_downs_south_fill0" },
   { kind = "adder", at = [23.5, 110.5], spread = 1 },
@@ -530,7 +533,7 @@ spawn = [
 [map.gullhaven]
 tier = "moderate"
 spawn = [
-  { kind = "seagull", count = 6, near = "sea", spread = 6, note = "about the harbour" },
+  { kind = "seagull", count = 6, at = [130.2, 59.8], near = "sea", spread = 6, note = "about the harbour" },
   { kind = "hen", count = 5, at = [68, 33], spread = 3, note = "the village hens, about the north houses" },
   { kind = "farm_dog", at = [72, 50], spread = 2, note = "the harbourmaster's dog, on the square" },
   { kind = "barn_cat", at = [61, 66], spread = 1, note = "Hugh's cat, at the smoking racks" },
@@ -549,44 +552,44 @@ spawn = [
 [map.gull_point]
 tier = "moderate"
 spawn = [
-  { kind = "seagull", count = 6, near = "sea", spread = 8 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "skylark", count = 3, spread = 10 },
-  { kind = "adder", count = 2, spread = 3, note = "adders on the warm downs" },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "red_fox", note = "a vixen working the point for nesting birds" },
-  { kind = "seagull", count = 4, near = "sea", spread = 8 },
+  { kind = "seagull", count = 6, at = [57.2, 13.5], near = "sea", spread = 8 },
+  { kind = "brown_hare", count = 3, at = [9.2, 106.4], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 3, at = [17.7, 49.6], anywhere = true, spread = 10 },
+  { kind = "adder", count = 2, at = [13.9, 11.6], anywhere = true, spread = 3, note = "adders on the warm downs" },
+  { kind = "brown_hare", count = 2, at = [29.3, 81.8], anywhere = true, spread = 8 },
+  { kind = "red_fox", at = [48.2, 49.5], anywhere = true, note = "a vixen working the point for nesting birds" },
+  { kind = "seagull", count = 4, at = [58.9, 32.1], near = "sea", spread = 8 },
 ]
 
 [map.east_coast]
 tier = "moderate"
 spawn = [
-  { kind = "seagull", count = 5, near = "sea", spread = 8 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "red_deer_hind", count = 3, spread = 4 },
-  { kind = "red_deer_stag" },
-  { kind = "red_fox" },
-  { kind = "wolf", count = 3, pack = "coast_wolves", note = "a pack hunting the deer on the downs" },
-  { kind = "skylark", count = 4, spread = 10 },
-  { kind = "pheasant", count = 2, spread = 6 },
-  { kind = "adder", count = 2, spread = 3 },
-  { kind = "badger" },
+  { kind = "seagull", count = 5, at = [23.3, 48.5], near = "sea", spread = 8 },
+  { kind = "brown_hare", count = 3, at = [49.5, 151.8], anywhere = true, spread = 8 },
+  { kind = "red_deer_hind", count = 3, at = [9.8, 109.6], anywhere = true, spread = 4 },
+  { kind = "red_deer_stag", at = [57.5, 94.2], anywhere = true },
+  { kind = "red_fox", at = [10.2, 151.9], anywhere = true },
+  { kind = "wolf", count = 3, at = [26.2, 82.6], anywhere = true, pack = "coast_wolves", note = "a pack hunting the deer on the downs" },
+  { kind = "skylark", count = 4, at = [61.2, 122.6], anywhere = true, spread = 10 },
+  { kind = "pheasant", count = 2, at = [31.3, 134.7], anywhere = true, spread = 6 },
+  { kind = "adder", count = 2, at = [48.3, 70.3], anywhere = true, spread = 3 },
+  { kind = "badger", at = [41.3, 112.5], anywhere = true },
 ]
 
 [map.sallows]
 tier = "moderate"
 zones = { "the Sallows" = "hard" }
 spawn = [
-  { kind = "duck", count = 4, in = "Sallows" },
-  { kind = "river_otter", count = 2, in = "Sallows" },
-  { kind = "mire_toad", count = 3, in = "Sallows", spread = 6 },
-  { kind = "wisp", count = 2, in = "Sallows", spread = 8, note = "marsh-lights over the Sallows by night" },
-  { kind = "cave_bat", count = 6, in = "Sallows", spread = 6 },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "duck", count = 3, in = "Sallows" },
-  { kind = "pheasant", count = 2, spread = 6, note = "in the rough grass at the fen's edge" },
-  { kind = "skunk" },
+  { kind = "duck", count = 4, at = [37.5, 129.1], in = "Sallows" },
+  { kind = "river_otter", count = 2, at = [90.8, 148.8], in = "Sallows" },
+  { kind = "mire_toad", count = 3, at = [63.5, 108.6], in = "Sallows", spread = 6 },
+  { kind = "wisp", count = 2, at = [10.9, 147.5], in = "Sallows", spread = 8, note = "marsh-lights over the Sallows by night" },
+  { kind = "cave_bat", count = 6, at = [60.7, 150.4], in = "Sallows", spread = 6 },
+  { kind = "brown_hare", count = 2, at = [14.2, 10.2], anywhere = true, spread = 8 },
+  { kind = "seagull", count = 3, at = [91.5, 28.6], near = "sea", spread = 6 },
+  { kind = "duck", count = 3, at = [10.4, 122.3], in = "Sallows" },
+  { kind = "pheasant", count = 2, at = [111.7, 89.7], anywhere = true, spread = 6, note = "in the rough grass at the fen's edge" },
+  { kind = "skunk", at = [44.1, 51.2], anywhere = true },
   # filling the empty ground: more life about the map
   { kind = "brown_hare", count = 3, at = [78.5, 74.5], spread = 8 },
   { kind = "pheasant", count = 3, at = [120.5, 125.5], spread = 6 },
@@ -596,8 +599,8 @@ spawn = [
   { kind = "skylark", count = 3, at = [23.5, 36.5], spread = 10 },
   { kind = "badger", at = [72.5, 48.5], spread = 1 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", count = 2, near = "water", spread = 12, note = "herons in the willow carr" },
-  { kind = "bog_lurker", in = "the Sallows", note = "a lurker under the willow roots, deep in the carr" },
+  { kind = "heron", count = 2, at = [58.2, 67.8], near = "water", spread = 12, note = "herons in the willow carr" },
+  { kind = "bog_lurker", at = [34.1, 150.2], in = "the Sallows", note = "a lurker under the willow roots, deep in the carr" },
   # giant leeches lying in the fen's pools (12 pools of 15 m² or more): leeches in every pool, two or three to each
   { kind = "giant_leech", count = 3, at = [54.3, 104.5], spread = 4 },
   { kind = "giant_leech", count = 2, at = [26.1, 139.2], spread = 2.5 },
@@ -612,33 +615,33 @@ spawn = [
   { kind = "giant_leech", count = 2, at = [27.8, 111.7], spread = 1.1 },
   { kind = "giant_leech", count = 2, at = [62.5, 132.4], spread = 1.1 },
   # packs of giant rats on the mud between the pools
-  { kind = "giant_rat", count = 4, in = "the Sallows", spread = 3 },
-  { kind = "giant_rat", count = 5, in = "the Sallows", spread = 3 },
-  { kind = "giant_rat", count = 4, in = "the Sallows", spread = 3 },
+  { kind = "giant_rat", count = 4, at = [73.6, 123.5], in = "the Sallows", spread = 3 },
+  { kind = "giant_rat", count = 5, at = [74.8, 151.8], in = "the Sallows", spread = 3 },
+  { kind = "giant_rat", count = 4, at = [61.6, 121.8], in = "the Sallows", spread = 3 },
 ]
 
 [map.wend_lake]
 tier = "moderate"
 spawn = [
-  { kind = "duck", count = 5, near = "water", spread = 4 },
-  { kind = "river_otter", count = 3, near = "water" },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "skylark", count = 3, spread = 10 },
-  { kind = "red_fox", in = "copse" },
-  { kind = "pheasant", count = 3, in = "copse", spread = 6 },
-  { kind = "badger", in = "copse" },
+  { kind = "duck", count = 5, at = [67.5, 139.6], near = "water", spread = 4 },
+  { kind = "river_otter", count = 3, at = [8.2, 45.6], near = "water" },
+  { kind = "seagull", count = 3, at = [48.4, 88.9], near = "sea", spread = 6 },
+  { kind = "brown_hare", count = 3, at = [10.9, 136.8], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 3, at = [9.7, 91.1], anywhere = true, spread = 10 },
+  { kind = "red_fox", at = [41.6, 119.4], in = "copse" },
+  { kind = "pheasant", count = 3, at = [40.1, 146.3], in = "copse", spread = 6 },
+  { kind = "badger", at = [50.4, 133.4], in = "copse" },
   # filling the empty ground: more life about the map
   { kind = "brown_hare", count = 3, at = [30.5, 63.5], spread = 8 },
   { kind = "pheasant", count = 3, at = [71.5, 113.5], spread = 6 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", count = 2, near = "water", spread = 12, note = "herons along the reed beds" },
+  { kind = "heron", count = 2, at = [84.4, 151.9], near = "water", spread = 12, note = "herons along the reed beds" },
 ]
 
 [map.ashford]
 tier = "moderate"
 spawn = [
-  { kind = "duck", count = 3, near = "water", note = "on Wend Lake below the town" },
+  { kind = "duck", count = 3, at = [107.9, 91.5], near = "water", note = "on Wend Lake below the town" },
   { kind = "hen", count = 5, at = [70, 60], spread = 3, note = "the town's hens, about Ford Lane" },
   { kind = "farm_dog", at = [66, 50], spread = 2, note = "the Ford House dog, on the square" },
   { kind = "barn_cat", at = [124, 46], spread = 1, note = "the butcher's cat, at his back door" },
@@ -663,25 +666,25 @@ spawn = [
   { kind = "brown_hare", count = 3, at = [106.5, 147.5], spread = 8 },
   { kind = "badger", at = [12.5, 12.5], spread = 1 },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", near = "water" },
+  { kind = "heron", at = [74.6, 90.4], near = "water" },
 ]
 
 [map.wend_valley]
 tier = "moderate"
 spawn = [
-  { kind = "red_deer_hind", count = 3, spread = 4 },
-  { kind = "red_deer_stag" },
-  { kind = "river_otter", count = 2, near = "water", note = "on the Wend River" },
-  { kind = "mire_toad", count = 2, in = "Rushmere Fen" },
-  { kind = "wolf", count = 3, pack = "wend_wolves", note = "wolves down out of the Eastwold" },
-  { kind = "wild_boar", count = 3, in = "copse" },
-  { kind = "red_fox" },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "red_deer_hind", count = 2, spread = 4 },
-  { kind = "duck", count = 4, near = "water", spread = 4, note = "on the Wend River" },
-  { kind = "pheasant", count = 3, in = "copse", spread = 6 },
-  { kind = "badger", in = "copse" },
-  { kind = "skylark", count = 3, spread = 10 },
+  { kind = "red_deer_hind", count = 3, at = [46.3, 139.6], anywhere = true, spread = 4 },
+  { kind = "red_deer_stag", at = [146.6, 17.7], anywhere = true },
+  { kind = "river_otter", count = 2, at = [146.3, 121.4], near = "water", note = "on the Wend River" },
+  { kind = "mire_toad", count = 2, at = [12.5, 9.8], in = "Rushmere Fen" },
+  { kind = "wolf", count = 3, at = [15.5, 85.5], anywhere = true, pack = "wend_wolves", note = "wolves down out of the Eastwold" },
+  { kind = "wild_boar", count = 3, at = [125.6, 69.4], in = "copse" },
+  { kind = "red_fox", at = [79.3, 99.3], anywhere = true },
+  { kind = "brown_hare", count = 2, at = [102.6, 149.3], anywhere = true, spread = 8 },
+  { kind = "red_deer_hind", count = 2, at = [14.3, 122.6], anywhere = true, spread = 4 },
+  { kind = "duck", count = 4, at = [113.7, 108.5], near = "water", spread = 4, note = "on the Wend River" },
+  { kind = "pheasant", count = 3, at = [143.5, 89.5], in = "copse", spread = 6 },
+  { kind = "badger", at = [130.5, 84.6], in = "copse" },
+  { kind = "skylark", count = 3, at = [114.1, 31.4], anywhere = true, spread = 10 },
   # filling the empty ground: more life about the map
   { kind = "duck", count = 3, at = [61.5, 46.5], spread = 3 },
   { kind = "river_otter", count = 2, at = [28.5, 73.5], spread = 3 },
@@ -696,7 +699,7 @@ spawn = [
   { kind = "wolf", count = 3, at = [143.5, 45.5], spread = 3, pack = "wend_valley_fill10" },
   { kind = "wisp", count = 2, at = [91.5, 44.5], spread = 8, pack = "wend_valley_fill11" },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", near = "water" },
+  { kind = "heron", at = [55.3, 103.5], near = "water" },
   # giant leeches lying in the fen's pools (21 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [13.4, 54.8], spread = 4 },
   { kind = "giant_leech", at = [57, 1.4], spread = 4 },
@@ -720,26 +723,26 @@ spawn = [
   { kind = "giant_leech", at = [99.2, 51], spread = 1 },
   { kind = "giant_leech", at = [78.3, 81.2], spread = 1.6 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", in = "Rushmere Fen", spread = 2 },
-  { kind = "giant_rat", count = 2, in = "Rushmere Fen", spread = 2 },
-  { kind = "giant_rat", in = "Rushmere Fen", spread = 2 },
-  { kind = "giant_rat", count = 2, in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", at = [39.6, 97.9], in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [40.7, 54.3], in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", at = [59.3, 28.7], in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [65.6, 14.2], in = "Rushmere Fen", spread = 2 },
 ]
 
 [map.eastwold_south]            # the Hill Road leaves Ashford through the Eastwold
 tier = "moderate"
 spawn = [
-  { kind = "red_deer_hind", count = 3, in = "Eastwold", spread = 4 },
-  { kind = "red_deer_stag", in = "Eastwold" },
-  { kind = "wild_boar", count = 3, in = "Eastwold" },
-  { kind = "badger", in = "stand of pines" },
-  { kind = "spider", count = 2, in = "Eastwold", note = "giant spiders in the deep of the wood" },
-  { kind = "red_fox", in = "copse" },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "pheasant", count = 3, in = "Eastwold", spread = 6 },
-  { kind = "red_deer_hind", count = 2, in = "Eastwold", spread = 4 },
-  { kind = "skunk", in = "Eastwold" },
-  { kind = "brown_hare", count = 2, spread = 8 },
+  { kind = "red_deer_hind", count = 3, at = [75.3, 13.6], in = "Eastwold", spread = 4 },
+  { kind = "red_deer_stag", at = [45.7, 81.2], in = "Eastwold" },
+  { kind = "wild_boar", count = 3, at = [8.2, 23.2], in = "Eastwold" },
+  { kind = "badger", at = [101.3, 71.1], in = "stand of pines" },
+  { kind = "spider", count = 2, at = [43.2, 36.1], in = "Eastwold", note = "giant spiders in the deep of the wood" },
+  { kind = "red_fox", at = [146.5, 151.5], in = "copse" },
+  { kind = "seagull", count = 3, at = [142.2, 101.3], near = "sea", spread = 6 },
+  { kind = "pheasant", count = 3, at = [110.8, 35.6], in = "Eastwold", spread = 6 },
+  { kind = "red_deer_hind", count = 2, at = [78.1, 44.7], in = "Eastwold", spread = 4 },
+  { kind = "skunk", at = [47.3, 10.8], in = "Eastwold" },
+  { kind = "brown_hare", count = 2, at = [60.7, 149.7], anywhere = true, spread = 8 },
   # filling the empty ground: more life about the map
   { kind = "wolf", count = 3, at = [78.5, 121.5], spread = 3, pack = "eastwold_south_fill0" },
   { kind = "skylark", count = 3, at = [37.5, 120.5], spread = 10 },
@@ -762,16 +765,16 @@ tier = "moderate"
 zones = { "Rushmere Fen" = "hard" }
 spawn = [
   { kind = "brigand", count = 4, at = [94, 14], spread = 3, pack = "hill_road_brigands", note = "the brigands' camp that raids the Hill Road (plan D6)" },
-  { kind = "mire_toad", count = 3, in = "Rushmere Fen", spread = 6 },
-  { kind = "duck", count = 3, in = "Rushmere Fen" },
-  { kind = "wisp", count = 2, in = "Rushmere Fen", spread = 8 },
-  { kind = "red_deer_hind", count = 2, in = "Eastwold" },
-  { kind = "river_otter", count = 2, in = "Rushmere Fen" },
-  { kind = "cave_bat", count = 6, in = "Rushmere Fen", spread = 6, note = "bats over the fen at dusk" },
-  { kind = "duck", count = 3, in = "Rushmere Fen" },
-  { kind = "red_deer_stag", in = "Eastwold" },
-  { kind = "wild_boar", count = 2, in = "Eastwold" },
-  { kind = "pheasant", count = 2, in = "Eastwold", spread = 6 },
+  { kind = "mire_toad", count = 3, at = [12.8, 147.3], in = "Rushmere Fen", spread = 6 },
+  { kind = "duck", count = 3, at = [131.5, 138.2], in = "Rushmere Fen" },
+  { kind = "wisp", count = 2, at = [12.4, 59.2], in = "Rushmere Fen", spread = 8 },
+  { kind = "red_deer_hind", count = 2, at = [81.5, 84.7], in = "Eastwold" },
+  { kind = "river_otter", count = 2, at = [39.6, 14.3], in = "Rushmere Fen" },
+  { kind = "cave_bat", count = 6, at = [70.2, 140.5], in = "Rushmere Fen", spread = 6, note = "bats over the fen at dusk" },
+  { kind = "duck", count = 3, at = [32.3, 105.9], in = "Rushmere Fen" },
+  { kind = "red_deer_stag", at = [150.3, 62.7], in = "Eastwold" },
+  { kind = "wild_boar", count = 2, at = [150.2, 10.6], in = "Eastwold" },
+  { kind = "pheasant", count = 2, at = [119.9, 98.9], in = "Eastwold", spread = 6 },
   # filling the empty ground: more life about the map
   { kind = "river_otter", count = 2, at = [47.5, 77.5], spread = 3 },
   { kind = "duck", count = 3, at = [47.5, 135.5], spread = 3 },
@@ -787,7 +790,7 @@ spawn = [
   { kind = "goblin", count = 2, at = [146.5, 48.5], spread = 3, pack = "rushmere_fen_east_fill11" },
   { kind = "goblin_archer", at = [147.7, 49.3], spread = 2, pack = "rushmere_fen_east_fill11" },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", count = 2, in = "Rushmere Fen", spread = 12 },
+  { kind = "heron", count = 2, at = [74.2, 56.5], in = "Rushmere Fen", spread = 12 },
   # bog lurkers, one to each of the fen's biggest pools, at its deepest (three here, three in rushmere_fen_west)
   { kind = "bog_lurker", at = [30.6, 33.6], in = "Rushmere Fen", note = "lurkers in the fen, well off the Hill Road" },
   { kind = "bog_lurker", at = [47.1, 87.2], in = "Rushmere Fen" },
@@ -828,26 +831,26 @@ spawn = [
   { kind = "giant_leech", count = 2, at = [68.8, 78.5], spread = 2.2 },
   { kind = "giant_leech", count = 2, at = [69.5, 96.7], spread = 2.2 },
   # packs of giant rats on the mud between the pools
-  { kind = "giant_rat", count = 5, in = "Rushmere Fen", spread = 3 },
-  { kind = "giant_rat", count = 4, in = "Rushmere Fen", spread = 3 },
-  { kind = "giant_rat", count = 5, in = "Rushmere Fen", spread = 3 },
-  { kind = "giant_rat", count = 4, in = "Rushmere Fen", spread = 3 },
+  { kind = "giant_rat", count = 5, at = [112.6, 124.5], in = "Rushmere Fen", spread = 3 },
+  { kind = "giant_rat", count = 4, at = [103.2, 106.5], in = "Rushmere Fen", spread = 3 },
+  { kind = "giant_rat", count = 5, at = [17.6, 86.6], in = "Rushmere Fen", spread = 3 },
+  { kind = "giant_rat", count = 4, at = [23.2, 126.4], in = "Rushmere Fen", spread = 3 },
 ]
 
 [map.eastwold_north]
 tier = "moderate"
 spawn = [
-  { kind = "wolf", count = 4, in = "Eastwold", spread = 2.5, pack = "eastwold_wolves", note = "a pack in the Eastwold" },
-  { kind = "red_deer_hind", count = 3, in = "Eastwold", spread = 4 },
-  { kind = "wild_boar", count = 2, in = "Eastwold" },
-  { kind = "spider", count = 2, in = "Eastwold" },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "skylark", count = 2, spread = 10 },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "red_deer_stag", in = "Eastwold" },
-  { kind = "badger", in = "Eastwold" },
-  { kind = "pheasant", count = 3, in = "Eastwold", spread = 6 },
-  { kind = "wild_boar", count = 2, in = "Eastwold" },
+  { kind = "wolf", count = 4, at = [133.8, 115.9], in = "Eastwold", spread = 2.5, pack = "eastwold_wolves", note = "a pack in the Eastwold" },
+  { kind = "red_deer_hind", count = 3, at = [9.4, 97.4], in = "Eastwold", spread = 4 },
+  { kind = "wild_boar", count = 2, at = [85.2, 59.8], in = "Eastwold" },
+  { kind = "spider", count = 2, at = [65.7, 133.6], in = "Eastwold" },
+  { kind = "brown_hare", count = 2, at = [8.8, 8.5], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 2, at = [62.5, 10.6], anywhere = true, spread = 10 },
+  { kind = "seagull", count = 3, at = [128.4, 68.8], near = "sea", spread = 6 },
+  { kind = "red_deer_stag", at = [10.2, 151.4], in = "Eastwold" },
+  { kind = "badger", at = [57.2, 92.6], in = "Eastwold" },
+  { kind = "pheasant", count = 3, at = [106.8, 151.8], in = "Eastwold", spread = 6 },
+  { kind = "wild_boar", count = 2, at = [93.5, 107.5], in = "Eastwold" },
   # filling the empty ground: more life about the map
   { kind = "brigand", count = 2, at = [36.5, 53.5], spread = 2.5, pack = "eastwold_north_fill0" },
   { kind = "adder", at = [115.5, 35.5], spread = 1 },
@@ -862,7 +865,7 @@ spawn = [
   { kind = "brown_hare", count = 3, at = [75.5, 34.5], spread = 8 },
   { kind = "red_fox", at = [13.5, 39.5], spread = 1 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", at = [26.4, 126.8], in = "Rushmere Fen", spread = 2 },
 ]
 
 [map.hollin_wood]               # the Hill Road and the North Road meet in Hollin Wood
@@ -870,19 +873,19 @@ tier = "moderate"
 spawn = [
   { kind = "farm_dog", at = [148, 27], spread = 1.5, note = "the Holly Bush's big dog, in the yard" },
   { kind = "draft_horse", at = [151.5, 27.5], spread = 1.5, note = "a carter's horse in the Holly Bush's yard" },
-  { kind = "wolf", count = 3, in = "Hollin Wood", pack = "hollin_wolves" },
-  { kind = "cougar", in = "Hollin Wood" },
-  { kind = "red_deer_hind", count = 3, in = "Hollin Wood", spread = 4 },
-  { kind = "red_deer_stag", in = "Hollin Wood" },
-  { kind = "wild_boar", count = 3, in = "Hollin Wood" },
-  { kind = "badger", in = "Hollin Wood" },
-  { kind = "spider", count = 2, in = "Hollin Wood" },
-  { kind = "mire_toad", count = 2, in = "Rushmere Fen" },
-  { kind = "pheasant", count = 3, in = "Hollin Wood", spread = 6 },
-  { kind = "red_fox", in = "Hollin Wood" },
-  { kind = "skunk", in = "Hollin Wood" },
-  { kind = "duck", count = 3, in = "Rushmere Fen" },
-  { kind = "red_deer_hind", count = 2, in = "Hollin Wood", spread = 4 },
+  { kind = "wolf", count = 3, at = [11.7, 132.5], in = "Hollin Wood", pack = "hollin_wolves" },
+  { kind = "cougar", at = [28.3, 16.3], in = "Hollin Wood" },
+  { kind = "red_deer_hind", count = 3, at = [78.1, 76.8], in = "Hollin Wood", spread = 4 },
+  { kind = "red_deer_stag", at = [12.3, 74.8], in = "Hollin Wood" },
+  { kind = "wild_boar", count = 3, at = [40.8, 104.7], in = "Hollin Wood" },
+  { kind = "badger", at = [55.8, 46.8], in = "Hollin Wood" },
+  { kind = "spider", count = 2, at = [14.8, 44.8], in = "Hollin Wood" },
+  { kind = "mire_toad", count = 2, at = [150.4, 146.6], in = "Rushmere Fen" },
+  { kind = "pheasant", count = 3, at = [44.4, 75.5], in = "Hollin Wood", spread = 6 },
+  { kind = "red_fox", at = [8.7, 103.9], in = "Hollin Wood" },
+  { kind = "skunk", at = [31.5, 56.6], in = "Hollin Wood" },
+  { kind = "duck", count = 3, at = [144.4, 86.4], in = "Rushmere Fen" },
+  { kind = "red_deer_hind", count = 2, at = [28.3, 144.6], in = "Hollin Wood", spread = 4 },
   # filling the empty ground: more life about the map
   { kind = "mire_toad", count = 2, at = [101.5, 123.5], spread = 6, pack = "hollin_wood_fill0" },
   { kind = "river_otter", count = 2, at = [118.5, 55.5], spread = 3 },
@@ -897,7 +900,7 @@ spawn = [
   { kind = "river_otter", count = 2, at = [79.5, 107.5], spread = 3 },
   { kind = "mire_toad", count = 2, at = [44.5, 147.5], spread = 6, pack = "hollin_wood_fill11" },
   # the fens' new creatures: herons, giant leeches, bog lurkers
-  { kind = "heron", in = "Rushmere Fen" },
+  { kind = "heron", at = [96.4, 147.8], in = "Rushmere Fen" },
   # giant leeches lying in the fen's pools (26 pools of 15 m² or more): one leech to a pool
   { kind = "giant_leech", at = [148.9, 102.7], spread = 4 },
   { kind = "giant_leech", at = [80, 97.7], spread = 3.8 },
@@ -926,10 +929,10 @@ spawn = [
   { kind = "giant_leech", at = [127.2, 135.7], spread = 1.2 },
   { kind = "giant_leech", at = [97.2, 134.4], spread = 1.1 },
   # giant rats in ones and twos on the mud between the pools
-  { kind = "giant_rat", count = 2, in = "Rushmere Fen", spread = 2 },
-  { kind = "giant_rat", in = "Rushmere Fen", spread = 2 },
-  { kind = "giant_rat", count = 2, in = "Rushmere Fen", spread = 2 },
-  { kind = "giant_rat", in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [123.1, 36.5], in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", at = [58.1, 106.6], in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", count = 2, at = [145.8, 11.8], in = "Rushmere Fen", spread = 2 },
+  { kind = "giant_rat", at = [107.2, 12.3], in = "Rushmere Fen", spread = 2 },
 ]
 
 [map.hillcrest]
@@ -941,9 +944,9 @@ spawn = [
   { kind = "milk_cow", count = 3, at = [105, 103], spread = 4, note = "Merewyn's cows on the pasture" },
   { kind = "sheep", count = 8, at = [110, 62], spread = 6, note = "Leofwine's flock on the downs east of the town" },
   { kind = "riding_horse", at = [74, 95], spread = 1.5, note = "a drover's horse by the Shepherd's Rest" },
-  { kind = "brown_hare", count = 3, in = "Hillcrest Downs", spread = 8 },
-  { kind = "skylark", count = 4, in = "Hillcrest Downs", spread = 10 },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
+  { kind = "brown_hare", count = 3, at = [8.2, 10.6], in = "Hillcrest Downs", spread = 8 },
+  { kind = "skylark", count = 4, at = [68.7, 10.2], in = "Hillcrest Downs", spread = 10 },
+  { kind = "seagull", count = 3, at = [144.4, 11.8], near = "sea", spread = 6 },
   # filling the empty ground: more life about the map
   { kind = "red_fox", at = [30.5, 48.5], spread = 1 },
   { kind = "adder", at = [29.5, 130.5], spread = 1 },
@@ -960,16 +963,16 @@ spawn = [
 [map.hillcrest_downs_north]
 tier = "moderate"
 spawn = [
-  { kind = "brown_hare", count = 4, in = "Hillcrest Downs", spread = 8 },
-  { kind = "skylark", count = 5, in = "Hillcrest Downs", spread = 10 },
-  { kind = "red_deer_hind", count = 3, in = "Hillcrest Downs", spread = 4 },
-  { kind = "red_deer_stag", in = "Hillcrest Downs" },
-  { kind = "seagull", count = 4, near = "sea", spread = 6 },
-  { kind = "red_fox", in = "Hillcrest Downs" },
-  { kind = "wolf", count = 2, in = "Hillcrest Downs", pack = "downs_wolves" },
-  { kind = "pheasant", count = 3, in = "Hillcrest Downs", spread = 6 },
-  { kind = "adder", count = 2, in = "Hillcrest Downs", spread = 3 },
-  { kind = "badger", in = "Hillcrest Downs" },
+  { kind = "brown_hare", count = 4, at = [44.1, 147.2], in = "Hillcrest Downs", spread = 8 },
+  { kind = "skylark", count = 5, at = [9.2, 128.5], in = "Hillcrest Downs", spread = 10 },
+  { kind = "red_deer_hind", count = 3, at = [18.5, 151.5], in = "Hillcrest Downs", spread = 4 },
+  { kind = "red_deer_stag", at = [25.7, 133.4], in = "Hillcrest Downs" },
+  { kind = "seagull", count = 4, at = [103.2, 150.8], near = "sea", spread = 6 },
+  { kind = "red_fox", at = [28.7, 145.6], in = "Hillcrest Downs" },
+  { kind = "wolf", count = 2, at = [8.6, 140.4], in = "Hillcrest Downs", pack = "downs_wolves" },
+  { kind = "pheasant", count = 3, at = [56.3, 149.6], in = "Hillcrest Downs", spread = 6 },
+  { kind = "adder", count = 2, at = [19.4, 141.3], in = "Hillcrest Downs", spread = 3 },
+  { kind = "badger", at = [37.7, 139.4], in = "Hillcrest Downs" },
   # filling the empty ground: more life about the map
   { kind = "pheasant", count = 3, at = [80.5, 136.5], spread = 6 },
   { kind = "red_deer_hind", count = 3, at = [31.5, 114.5], spread = 4 },
@@ -978,14 +981,14 @@ spawn = [
 [map.hillcrest_coast]
 tier = "moderate"
 spawn = [
-  { kind = "seagull", count = 6, near = "sea", spread = 8 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "skylark", count = 3, spread = 10 },
-  { kind = "adder", count = 2, spread = 3 },
-  { kind = "red_fox" },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "red_deer_hind", count = 2, spread = 4, note = "hinds grazing the cliff-top turf" },
-  { kind = "skylark", count = 2, spread = 10 },
+  { kind = "seagull", count = 6, at = [40.2, 136.8], near = "sea", spread = 8 },
+  { kind = "brown_hare", count = 3, at = [8.9, 115.3], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 3, at = [8.6, 150.6], anywhere = true, spread = 10 },
+  { kind = "adder", count = 2, at = [64.9, 149.7], anywhere = true, spread = 3 },
+  { kind = "red_fox", at = [20.5, 133.2], anywhere = true },
+  { kind = "brown_hare", count = 2, at = [29.8, 151.3], anywhere = true, spread = 8 },
+  { kind = "red_deer_hind", count = 2, at = [48.6, 150.6], anywhere = true, spread = 4, note = "hinds grazing the cliff-top turf" },
+  { kind = "skylark", count = 2, at = [29.6, 126.4], anywhere = true, spread = 10 },
 ]
 
 # ================================================================ the Aldermouth fields: moderate farmland,
@@ -994,7 +997,7 @@ spawn = [
 [map.aldermouth]
 tier = "moderate"
 spawn = [
-  { kind = "seagull", count = 6, near = "sea", spread = 6, note = "about the harbour" },
+  { kind = "seagull", count = 6, at = [86.6, 151.7], near = "sea", spread = 6, note = "about the harbour" },
   { kind = "duck", count = 3, at = [90, 57], spread = 4, note = "on the Alder River below Quay Street" },
   { kind = "farm_dog", at = [60, 58], spread = 2, note = "the Anchor's dog, on the square" },
   { kind = "barn_cat", at = [71, 90], spread = 1, note = "the butcher's cat, at his back door" },
@@ -1019,15 +1022,15 @@ spawn = [
 [map.aldermouth_fields_north]
 tier = "moderate"
 spawn = [
-  { kind = "sheep", count = 5, in = "a field", spread = 5 },
-  { kind = "milk_cow", count = 3, in = "a field", spread = 5 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "skylark", count = 4, spread = 10 },
-  { kind = "seagull", count = 4, near = "sea", spread = 6 },
-  { kind = "wolf", count = 2, pack = "north_fields_wolves", note = "a pair of wolves, after the flocks" },
-  { kind = "pheasant", count = 3, spread = 6, note = "in the field margins" },
-  { kind = "red_fox" },
-  { kind = "badger" },
+  { kind = "sheep", count = 5, at = [118.9, 90.7], in = "a field", spread = 5 },
+  { kind = "milk_cow", count = 3, at = [146.4, 141.6], in = "a field", spread = 5 },
+  { kind = "brown_hare", count = 3, at = [147.3, 29.8], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 4, at = [79.3, 149.4], anywhere = true, spread = 10 },
+  { kind = "seagull", count = 4, at = [72.7, 103.2], near = "sea", spread = 6 },
+  { kind = "wolf", count = 2, at = [98.3, 50.6], anywhere = true, pack = "north_fields_wolves", note = "a pair of wolves, after the flocks" },
+  { kind = "pheasant", count = 3, at = [108.4, 125.6], anywhere = true, spread = 6, note = "in the field margins" },
+  { kind = "red_fox", at = [151.8, 104.6], anywhere = true },
+  { kind = "badger", at = [129.7, 59.6], anywhere = true },
   # filling the empty ground: more life about the map
   { kind = "adder", at = [90.5, 79.5], spread = 1 },
 ]
@@ -1035,16 +1038,16 @@ spawn = [
 [map.aldermouth_fields_west]
 tier = "moderate"
 spawn = [
-  { kind = "sheep", count = 4, in = "Aldermouth fields", spread = 5 },
-  { kind = "brown_hare", count = 3, spread = 8 },
-  { kind = "skylark", count = 3, spread = 10 },
-  { kind = "seagull", count = 4, near = "sea", spread = 6 },
-  { kind = "red_fox" },
-  { kind = "wolf", count = 2, pack = "west_fields_wolves", note = "a pair of wolves, after the flocks" },
-  { kind = "pheasant", count = 3, in = "Aldermouth fields", spread = 6 },
-  { kind = "milk_cow", count = 3, in = "Aldermouth fields", spread = 5 },
-  { kind = "badger" },
-  { kind = "skylark", count = 2, spread = 10 },
+  { kind = "sheep", count = 4, at = [149.2, 35.1], in = "Aldermouth fields", spread = 5 },
+  { kind = "brown_hare", count = 3, at = [93.7, 8.6], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 3, at = [127.5, 10.5], anywhere = true, spread = 10 },
+  { kind = "seagull", count = 4, at = [151.4, 64.6], near = "sea", spread = 6 },
+  { kind = "red_fox", at = [123.2, 35.7], anywhere = true },
+  { kind = "wolf", count = 2, at = [151.4, 11.1], anywhere = true, pack = "west_fields_wolves", note = "a pair of wolves, after the flocks" },
+  { kind = "pheasant", count = 3, at = [110.2, 18.2], in = "Aldermouth fields", spread = 6 },
+  { kind = "milk_cow", count = 3, at = [134.6, 27.9], in = "Aldermouth fields", spread = 5 },
+  { kind = "badger", at = [139.6, 49.5], anywhere = true },
+  { kind = "skylark", count = 2, at = [145.4, 23.4], anywhere = true, spread = 10 },
 ]
 
 [map.aldermouth_fields_east]    # the North Road comes down out of the Crowns to the fields
@@ -1087,18 +1090,18 @@ spawn = [
 [map.eastwold_east]             # deep in the Eastwold
 tier = "hard"
 spawn = [
-  { kind = "brood_mother", in = "Eastwold", pack = "web_hollow", note = "the giant spiders' den, deep in the Eastwold (plan D7): a brood mother and her swarm" },
-  { kind = "cave_spider", count = 5, in = "Eastwold", spread = 3, pack = "web_hollow" },
-  { kind = "spider", count = 2, in = "Eastwold", spread = 3, pack = "web_hollow" },
-  { kind = "brown_bear", in = "stand of pines" },
-  { kind = "red_deer_hind", count = 3, in = "Eastwold", spread = 4 },
-  { kind = "wild_boar", count = 3, in = "Eastwold" },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "red_deer_stag", in = "Eastwold" },
-  { kind = "badger", in = "stand of pines" },
-  { kind = "pheasant", count = 2, in = "Eastwold", spread = 6 },
-  { kind = "red_fox", in = "Eastwold" },
-  { kind = "brown_hare", count = 2, spread = 8 },
+  { kind = "brood_mother", at = [61.3, 114.6], in = "Eastwold", pack = "web_hollow", note = "the giant spiders' den, deep in the Eastwold (plan D7): a brood mother and her swarm" },
+  { kind = "cave_spider", count = 5, at = [61.3, 114.6], in = "Eastwold", spread = 3, pack = "web_hollow" },
+  { kind = "spider", count = 2, at = [61.3, 114.6], in = "Eastwold", spread = 3, pack = "web_hollow" },
+  { kind = "brown_bear", at = [56.4, 50.9], in = "stand of pines" },
+  { kind = "red_deer_hind", count = 3, at = [8.3, 149.2], in = "Eastwold", spread = 4 },
+  { kind = "wild_boar", count = 3, at = [8.5, 86.4], in = "Eastwold" },
+  { kind = "seagull", count = 3, at = [118.7, 143.3], near = "sea", spread = 6 },
+  { kind = "red_deer_stag", at = [83.8, 81.2], in = "Eastwold" },
+  { kind = "badger", at = [52.7, 65.5], in = "stand of pines" },
+  { kind = "pheasant", count = 2, at = [67.3, 151.7], in = "Eastwold", spread = 6 },
+  { kind = "red_fox", at = [20.6, 119.7], in = "Eastwold" },
+  { kind = "brown_hare", count = 2, at = [15.3, 31.2], anywhere = true, spread = 8 },
   # filling the empty ground: more life about the map
   { kind = "goblin", count = 2, at = [88.5, 125.5], spread = 3, pack = "eastwold_east_fill0" },
   { kind = "goblin_archer", at = [89.7, 126.3], spread = 2, pack = "eastwold_east_fill0" },
@@ -1162,15 +1165,15 @@ spawn = [
 [map.greyfells_coast]
 tier = "hard"
 spawn = [
-  { kind = "giant_scorpion", count = 3, spread = 4 },
-  { kind = "cougar", in = "pines" },
-  { kind = "seagull", count = 5, near = "sea", spread = 8 },
-  { kind = "goat", count = 3, spread = 4 },
-  { kind = "adder", count = 2, spread = 3 },
-  { kind = "seagull", count = 3, near = "sea", spread = 8 },
-  { kind = "goat", count = 2, spread = 4 },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "red_deer_hind", count = 2, in = "pines", spread = 4 },
+  { kind = "giant_scorpion", count = 3, at = [141.7, 61.7], anywhere = true, spread = 4 },
+  { kind = "cougar", at = [95.4, 9.5], in = "pines" },
+  { kind = "seagull", count = 5, at = [114.5, 37.4], near = "sea", spread = 8 },
+  { kind = "goat", count = 3, at = [150.4, 10.6], anywhere = true, spread = 4 },
+  { kind = "adder", count = 2, at = [123.2, 11.2], anywhere = true, spread = 3 },
+  { kind = "seagull", count = 3, at = [151.3, 90.3], near = "sea", spread = 8 },
+  { kind = "goat", count = 2, at = [142.4, 35.6], anywhere = true, spread = 4 },
+  { kind = "brown_hare", count = 2, at = [123.4, 55.4], anywhere = true, spread = 8 },
+  { kind = "red_deer_hind", count = 2, at = [106.7, 9.2], in = "pines", spread = 4 },
 ]
 
 [map.grey_lake]
@@ -1204,10 +1207,10 @@ spawn = [
 tier = "hard"
 spawn = [
   { kind = "goblin_chief", in = "Wealds", at = [135.2, 30.3], pack = "wealds_band", note = "a goblin war-band camped in the Wealds, with its chief" },
-  { kind = "goblin", count = 3, in = "Wealds", spread = 3, pack = "wealds_band" },
-  { kind = "goblin_archer", count = 2, in = "Wealds", spread = 3, pack = "wealds_band" },
-  { kind = "goblin_swordsman", count = 2, in = "Wealds", spread = 3, pack = "wealds_band" },
-  { kind = "goblin_shaman", in = "Wealds", pack = "wealds_band" },
+  { kind = "goblin", count = 3, at = [135.2, 30.3], in = "Wealds", spread = 3, pack = "wealds_band" },
+  { kind = "goblin_archer", count = 2, at = [135.2, 30.3], in = "Wealds", spread = 3, pack = "wealds_band" },
+  { kind = "goblin_swordsman", count = 2, at = [135.2, 30.3], in = "Wealds", spread = 3, pack = "wealds_band" },
+  { kind = "goblin_shaman", at = [135.2, 30.3], in = "Wealds", pack = "wealds_band" },
   { kind = "red_deer_hind", count = 4, in = "Wealds", at = [92.4, 14.5], spread = 4 },
   { kind = "red_deer_stag", in = "Wealds", at = [129.3, 67.5] },
   { kind = "wild_boar", count = 4, in = "Wealds", at = [107.4, 40.2] },
@@ -1232,7 +1235,7 @@ spawn = [
   { kind = "duck", count = 3, in = "Rushmere Fen", at = [142.8, 81.4] },
   { kind = "cave_bat", count = 8, in = "Rushmere Fen", at = [151.3, 20.9], spread = 6 },
   { kind = "brigand", count = 2, near = "road", at = [30.5, 139.3], pack = "pass_brigands", note = "brigands waylaying the Pass" },
-  { kind = "brigand_crossbow", count = 2, near = "road", pack = "pass_brigands" },
+  { kind = "brigand_crossbow", count = 2, at = [30.5, 139.3], near = "road", pack = "pass_brigands" },
   { kind = "river_otter", count = 2, in = "Rushmere Fen", at = [71.2, 56.4] },
   { kind = "duck", count = 3, in = "Rushmere Fen", at = [82.9, 8.3] },
   # filling the empty ground: more life about the map
@@ -1303,9 +1306,9 @@ spawn = [
 tier = "hardest"
 spawn = [
   { kind = "ogre", in = "stony ground at the foot of the Greyspin", at = [27.3, 33.6], pack = "ogre_raiders", note = "an ogre, and the goblins that follow it, out of fear more than love" },
-  { kind = "goblin", count = 2, in = "stony ground at the foot of the Greyspin", spread = 2.5, pack = "ogre_raiders" },
-  { kind = "goblin_swordsman", in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders" },
-  { kind = "goblin_archer", in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders" },
+  { kind = "goblin", count = 2, at = [27.3, 33.6], in = "stony ground at the foot of the Greyspin", spread = 2.5, pack = "ogre_raiders" },
+  { kind = "goblin_swordsman", at = [27.3, 33.6], in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders" },
+  { kind = "goblin_archer", at = [27.3, 33.6], in = "stony ground at the foot of the Greyspin", pack = "ogre_raiders" },
   { kind = "giant_scorpion", count = 3, in = "stony ground at the foot of the Greyfell", at = [107.4, 151.2], spread = 4 },
   { kind = "goat", count = 4, in = "stony ground", at = [70.8, 111.4], spread = 4 },
   { kind = "adder", count = 2, in = "stony ground", at = [44.6, 73.8], spread = 3 },
@@ -1336,11 +1339,11 @@ spawn = [
   { kind = "brigand", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits", note = "the Crown bandits at their toll gate (plan D1)" },
   { kind = "brigand_crossbow", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits" },
   { kind = "goblin_chief", near = "road", in = "Greyspine", at = [49.6, 112.6], pack = "pass_warren", note = "the goblin warren that waylays the Pass (plan D2)" },
-  { kind = "goblin", count = 3, spread = 3, pack = "pass_warren" },
-  { kind = "goblin_swordsman", count = 2, spread = 3, pack = "pass_warren" },
-  { kind = "goblin_archer", count = 2, spread = 3, pack = "pass_warren" },
-  { kind = "goblin_shaman", spread = 1, pack = "pass_warren" },
-  { kind = "hobgoblin", count = 2, spread = 3, pack = "pass_warren" },
+  { kind = "goblin", count = 3, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
+  { kind = "goblin_swordsman", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
+  { kind = "goblin_archer", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
+  { kind = "goblin_shaman", at = [49.6, 112.6], spread = 1, pack = "pass_warren" },
+  { kind = "hobgoblin", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
   { kind = "troll", at = [101.1, 126.4], spread = 0.3, note = "the troll that holds the Pass's bridge over the Alder River, standing on it: about by night, by day stock-still on the deck (plan D3)" },
   { kind = "hobgoblin", at = [89, 118], spread = 2, pack = "bridge_north", note = "goblins of the warren watching the bridge from the north bank, archers among them, so it can't be slipped across" },
   { kind = "goblin_swordsman", at = [89, 118], spread = 3, pack = "bridge_north" },
@@ -1449,31 +1452,31 @@ spawn = [
 [map.north_coast]
 tier = "hardest"
 spawn = [
-  { kind = "ogre", in = "copse", note = "an ogre that lairs on the lonely north coast" },
-  { kind = "wolf_chief", pack = "north_pack", note = "a great pack on the north coast" },
-  { kind = "wolf", count = 4, spread = 3, pack = "north_pack" },
-  { kind = "seagull", count = 5, near = "sea", spread = 8 },
-  { kind = "red_deer_hind", count = 2, spread = 4 },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "red_deer_stag" },
-  { kind = "red_deer_hind", count = 2, spread = 4 },
-  { kind = "brown_hare", count = 2, spread = 8 },
-  { kind = "skylark", count = 3, spread = 10 },
-  { kind = "badger", in = "copse" },
+  { kind = "ogre", at = [151.1, 91.6], in = "copse", note = "an ogre that lairs on the lonely north coast" },
+  { kind = "wolf_chief", at = [151.9, 25.5], anywhere = true, pack = "north_pack", note = "a great pack on the north coast" },
+  { kind = "wolf", count = 4, at = [151.9, 25.5], anywhere = true, spread = 3, pack = "north_pack" },
+  { kind = "seagull", count = 5, at = [150.4, 148.3], near = "sea", spread = 8 },
+  { kind = "red_deer_hind", count = 2, at = [108.8, 62.4], anywhere = true, spread = 4 },
+  { kind = "brown_hare", count = 2, at = [141.6, 61.8], anywhere = true, spread = 8 },
+  { kind = "red_deer_stag", at = [128.9, 112.4], anywhere = true },
+  { kind = "red_deer_hind", count = 2, at = [113.8, 88.6], anywhere = true, spread = 4 },
+  { kind = "brown_hare", count = 2, at = [129.7, 36.1], anywhere = true, spread = 8 },
+  { kind = "skylark", count = 3, at = [148.6, 126.8], anywhere = true, spread = 10 },
+  { kind = "badger", at = [133.9, 91.9], in = "copse" },
 ]
 
 [map.hillcrest_downs_west]
 tier = "hardest"
 spawn = [
-  { kind = "brown_bear", in = "Hillcrest Downs" },
-  { kind = "hobgoblin", count = 3, in = "Hillcrest Downs", spread = 2, pack = "west_downs_hobs", note = "hobgoblins over the downs from the Crowns" },
-  { kind = "brown_hare", count = 3, in = "Hillcrest Downs", spread = 8 },
-  { kind = "skylark", count = 3, in = "Hillcrest Downs", spread = 10 },
-  { kind = "seagull", count = 3, near = "sea", spread = 6 },
-  { kind = "red_deer_hind", count = 3, in = "Hillcrest Downs", spread = 4 },
-  { kind = "red_deer_stag", in = "Hillcrest Downs" },
-  { kind = "brown_hare", count = 2, in = "Hillcrest Downs", spread = 8 },
-  { kind = "adder", count = 2, in = "Hillcrest Downs", spread = 3 },
+  { kind = "brown_bear", at = [136.6, 145.4], in = "Hillcrest Downs" },
+  { kind = "hobgoblin", count = 3, at = [117.2, 39.6], in = "Hillcrest Downs", spread = 2, pack = "west_downs_hobs", note = "hobgoblins over the downs from the Crowns" },
+  { kind = "brown_hare", count = 3, at = [48.6, 120.1], in = "Hillcrest Downs", spread = 8 },
+  { kind = "skylark", count = 3, at = [101.8, 94.9], in = "Hillcrest Downs", spread = 10 },
+  { kind = "seagull", count = 3, at = [45.7, 50.3], near = "sea", spread = 6 },
+  { kind = "red_deer_hind", count = 3, at = [150.8, 87.6], in = "Hillcrest Downs", spread = 4 },
+  { kind = "red_deer_stag", at = [86.8, 142.8], in = "Hillcrest Downs" },
+  { kind = "brown_hare", count = 2, at = [64.7, 86.5], in = "Hillcrest Downs", spread = 8 },
+  { kind = "adder", count = 2, at = [130.6, 111.5], in = "Hillcrest Downs", spread = 3 },
   # filling the empty ground: more life about the map
   { kind = "pheasant", count = 3, at = [36.5, 64.5], spread = 6 },
   { kind = "brown_hare", count = 3, at = [111.5, 104.5], spread = 8 },

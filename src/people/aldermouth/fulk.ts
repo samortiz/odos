@@ -53,7 +53,7 @@ export const fulk: PersonDef = {
       },
       hub: {
         say: [{ if: { hour: [19, 23] }, text: "The crews are in. Find a corner." }, { if: { opinion: 40 }, text: "My friend!" }, "What'll it be?"],
-        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Does any house here stand empty?", if: { owns: ["ald_heron", false] }, goto: "empty" }, { text: "Is there work in the city?", goto: "work" }, { text: "Farewell." }],
+        options: [...innOptions(INN), { text: "What's the news?", goto: "news" }, { text: "Does any house here stand empty?", if: { owns: ["ald_heron", false] }, goto: "empty" }, { text: "Is there work in the city?", goto: "work" }, { text: "What do they say of the sewers?", goto: "sewers" }, { text: "Farewell." }],
       },
       ...innNodes(INN),
       empty: { say: "Heron House, the big one at the end of the High Street. Captain Geoffrey's, till the Heron went down. Dame Isabel on Quay Street has the key, and I hear she might part with it, if she liked you.", options: [{ text: "Something else.", goto: "hub" }] },
@@ -61,6 +61,15 @@ export const fulk: PersonDef = {
         say: [
           { if: { world: "pass_open" }, text: "The Pass is open! Carts from Ashford for the first time in a year. Gervase is counting money again, and smiling." },
           "The Pass is shut: a troll on the bridge and goblins on the top. A wyvern on the Crowns, taking the farms' cattle. And something worse under the Greyspine, if you believe Aelfgifu at the tower, and I do.",
+        ],
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      sewers: {
+        say: [
+          { if: { sewer: 50 }, text: "Fifty levels. I've had to stop the crews betting on you: nobody would take the other side. Is it true about the stone man?" },
+          { if: { sewer: 25 }, text: "They say YOU'VE been five-and-twenty down, and there's goblins living there with their own king. In MY city. Under MY cellar. Have you tried the pie?" },
+          { if: { sewer: 10 }, text: "That you've been ten levels down and come up again! Dodda told the whole room, and stood on a chair to do it. There's a chalk mark on the beam for you, there. Room for more above it." },
+          "That it's never the same twice, and nobody can say why. A curse, says Peter. The tide, says Leofgar. Rats, says Dodda, but Dodda says that about the weather. Aldwin the scrivener has a notion there's old works at the bottom, from before the city. I had a man go down for a wager. He came up the well by the grate a week later and paid me, and wouldn't say.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],
       },

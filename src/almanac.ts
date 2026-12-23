@@ -68,6 +68,7 @@ const TRICKS: Record<string, string> = {
   grip: "Flings its tentacles as far as a bow shoots, and drags you into the shallows to be bitten. Cut the tentacle that holds you, drink a Potion of Loosing, or hurt it badly enough to make it let go.",
   slam: "Comes down out of the air with a slam that knocks everyone near off their feet.",
 };
+import { BOSSES, DEPTH, SEWERS } from "./data/sewers";
 import { type MapPlaces, type WorldIndex, daysOf, hourText, keepsDays, type Stop, outdoorMap, placeOf, roundDay, stopNow, stopText } from "./schedule";
 
 /** The book's page the almanac is showing: the Almanac itself, its quest view, the Person page's
@@ -519,6 +520,11 @@ export class Almanac {
         // taken up.
         const qs = this.host.people.quests;
         const order = (q: string) => (qs[q].dropped ? 4 : qs[q].step === "failed" ? 3 : qs[q].step === "done" ? 2 : QUESTS[q].standing ? 1 : 0);
+        // Last, how deep the player has been in the sewers, once they have been down.
+        const { deepest } = people.sewer;
+        const record = deepest ? [{
+          id: SEWERS.place, group: "How deep", name: SEWERS.name, sub: `Deepest: level ${deepest}`, icon: `<span class="glyph">↓</span>`, find: `${SEWERS.name} deepest`.toLowerCase(),
+        }] : [];
         return Object.keys(qs).filter((q) => QUESTS[q]).sort((a, b) => order(a) - order(b)).map((q) => {
           const def = QUESTS[q];
           const done = qs[q].step === "done";
@@ -529,7 +535,7 @@ export class Almanac {
             icon: `<span class="glyph">${done ? "✓" : qs[q].step === "failed" ? "✗" : def.standing ? "⚑" : "!"}</span>`,
             find: `${def.title} ${def.giver}`.toLowerCase(),
           };
-        });
+        }).concat(record);
       }
       case "wildlife": {
         return (Object.entries(j.creatures) as [SheetKey, NonNullable<Journal["creatures"][SheetKey]>][])
@@ -1522,6 +1528,7 @@ export class Almanac {
   /** A quest: who gave it, what to do now (with its count), or how it ended, and the people,
    *  creatures and things it concerns. */
   private questHtml(q: string): string {
+    if (q === SEWERS.place) return this.sewerHtml();
     const def = QUESTS[q];
     const st = this.host.people.quests[q];
     if (!def || !st) return "";
@@ -1572,6 +1579,23 @@ export class Almanac {
     if (items.length) rows.push(`<tr><th>Things</th><td>${items.map((i) => `${itemIcon(i)} ${go(itemTab(i), itemEntry(i), ITEMS[i].name)}`).join("<br>")}</td></tr>`);
     out.push(`<table class="kv">${rows.join("")}</table>`);
     if (!done && !st.dropped) out.push(`<p><a class="qbtn quiet" data-drop="${esc(q)}" title="Out of the quest log and off the map; it stays here, to take up again">Abandon</a></p>`);
+    return out.join("");
+  }
+
+  /** The sewers' record: how deep, which bosses, and where a run may start. */
+  private sewerHtml(): string {
+    const s = this.host.people.sewer;
+    const out = [`<div class="dhead"><div class="bigicon"><span class="glyph">↓</span></div><div class="title"><b>${esc(SEWERS.name)}</b>
+      <small>Down the grate by the river</small><div>Deepest: level ${s.deepest}</div></div></div>`,
+    `<p class="text">Never the same twice, and no way back up but the wells. Each level is harder than the last, and every tenth has something sitting across the way down.</p>`];
+    // The first five are always the same; below them it is whoever it was that time.
+    const beaten = [...s.beaten].sort((a, b) => a - b);
+    if (beaten.length) {
+      out.push(`<h3>Beaten</h3><ul>${beaten.map((l) => {
+        const b = BOSSES[l / DEPTH.boss - 1];
+        return `<li>Level ${l}${b ? `: ${this.journal.creatures[b.kind as SheetKey] ? go("wildlife", b.kind, DEFS[b.kind as SheetKey].name) : esc(DEFS[b.kind as SheetKey].name)}` : ""} <span class="dim">· a run may start at level ${l + 1}</span></li>`;
+      }).join("")}</ul>`);
+    }
     return out.join("");
   }
 

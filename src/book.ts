@@ -146,6 +146,15 @@ export class Book {
     });
   }
 
+  /** The map page shows a floor of the sewers (sewermap.ts), which is not zoomed or travelled on, or the island. */
+  floorMap(on: boolean): void {
+    const page = this.pages.map!;
+    if (page.classList.contains("floor") === on) return;
+    page.classList.toggle("floor", on);
+    page.querySelector<HTMLElement>(".mapzoom")!.style.display = on ? "none" : "";
+    page.querySelector<HTMLElement>(".maphint")!.style.visibility = on ? "hidden" : "";
+  }
+
   get open(): boolean {
     return this.isOpen;
   }

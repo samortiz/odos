@@ -12,6 +12,7 @@
 // A spot in an interior is marked at its building's door in the country outside. Standing
 // offers (a bounty) have no marks: they are wanted anywhere.
 
+import { SEWERS } from "./data/sewers";
 import { DEFS } from "./data/creatures";
 import { PEOPLE, personOf } from "./people";
 import { QUESTS } from "./data/quests";
@@ -186,7 +187,7 @@ export function marksFor(
       // "<map>/<spot>", or a whole stretch of country by its map ("gullhaven_downs_south").
       const [map, spot] = w.split("/");
       const size = (places[map] && origins[map]) ? 80 : 0;
-      const what = step.bring ? ITEMS[step.bring[0]]?.name ?? "Here" : "Here";
+      const what = map === SEWERS.place ? "Down the grate" : step.bring ? ITEMS[step.bring[0]]?.name ?? "Here" : "Here";
       if (spot) add(worldSpot(map, spot, places, origins), what, { at: w });
       else if (size) add([origins[map][0] + size, origins[map][1] + size], what, { map });
     }

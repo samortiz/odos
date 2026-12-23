@@ -2691,3 +2691,242 @@ frames = 12
 loop = false
 stance = "dead"
 terminal = true
+
+# The sewers' centipedes and beetles (form crawler): the spider's states, their own motions.
+[animation_sets.crawler]
+initial = "idle"
+
+[animation_sets.crawler.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.crawler.animations.walk]
+action = "crawl"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.crawler.animations.run]
+action = "scuttle"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.crawler.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.crawler.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.crawler.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The crayfish: the crawler set with its claws for the attack.
+[animation_sets.clawed_crawler]
+initial = "idle"
+
+[animation_sets.clawed_crawler.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.clawed_crawler.animations.walk]
+action = "crawl"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.clawed_crawler.animations.run]
+action = "scuttle"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.clawed_crawler.animations.attack]
+action = "pinch"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.clawed_crawler.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.clawed_crawler.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The slime: no run, only its crawl.
+[animation_sets.slime]
+initial = "idle"
+
+[animation_sets.slime.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.slime.animations.walk]
+action = "ooze"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.slime.animations.attack]
+action = "engulf"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.slime.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.slime.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The spore-cap: `puff` lets the spores go.
+[animation_sets.spore_cap]
+initial = "idle"
+
+[animation_sets.spore_cap.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", attack = "attack", puff = "puff", hurt = "hurt", die = "death" }
+
+[animation_sets.spore_cap.animations.walk]
+action = "shuffle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", attack = "attack", puff = "puff", hurt = "hurt", die = "death" }
+
+[animation_sets.spore_cap.animations.attack]
+action = "butt"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.spore_cap.animations.puff]
+action = "puff"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.spore_cap.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.spore_cap.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# A swarm, moving as one creature.
+[animation_sets.swarm]
+initial = "idle"
+
+[animation_sets.swarm.animations.idle]
+action = "mill"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.swarm.animations.walk]
+action = "pour"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.swarm.animations.run]
+action = "pour"
+mode = "procedural"
+frames = 8
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.swarm.animations.attack]
+action = "leap"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.swarm.animations.hurt]
+action = "burst"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.swarm.animations.death]
+action = "scatter"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"

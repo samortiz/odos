@@ -1,0 +1,9 @@
+# Rat swarm: a dozen and a half sewer rats running as one, in three filthy coats, with naked pink tails, ears and feet.
+body = "rat_swarm"
+
+[materials]
+skin = "#5e5046"        # mud brown
+coat_2 = "#3c3632"      # near black
+coat_3 = "#837059"      # sandy
+pink = "#c08c84"
+eye = "#1c0c0c"

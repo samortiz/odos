@@ -30,3 +30,8 @@ teeth = "teeth"
 [[parts]]
 type = "suckers"
 material = "sucker"
+
+[variants.gutter]        # the gutter lurker of the sewers
+skin = "#4e4650"
+wart = "#6c6068"
+eye = "#d8e05a"

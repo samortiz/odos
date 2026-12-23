@@ -4,7 +4,9 @@
 
 import { DEFS } from "./data/creatures";
 import { DAY_SECONDS } from "./daytime";
+import type { Might } from "./character";
 import type { SheetKey } from "./defs";
+import { sewerOf, strength } from "./sewers";
 import type { People, WildState } from "./talk";
 
 /** Game hours before a wild creature that was killed comes back (on or off its map). */
@@ -21,22 +23,34 @@ function respawnHours(key: SheetKey): number {
 
 /** Whether a creature of a map's that died at `dead` is to be back at a clock. */
 export function isBack(people: People, key: SheetKey, map: string, dead: number, clock: number): boolean {
+  if (sewerOf(map)) return false;  // the dead stay dead for as long as the run lasts
   return clock >= dead + respawnHours(key) || people.wantedBack(key, map, dead);
 }
 
-/** The HP of one left hurt, less what it has mended by a clock. */
-export function mendedHp(key: SheetKey, rec: WildState, clock: number): number {
+/** What a map multiplies its wild creatures' HP, damage and XP by, and the level they are shown at: only the
+ *  floors of the sewers do (sewers.ts, strength). */
+export function mightOn(map: string | undefined): Might | undefined {
+  const f = map && sewerOf(map);
+  return f ? { level: f.level, ...strength(f.level) } : undefined;
+}
+
+/** A kind's whole HP on a map. */
+export const wholeHp = (key: SheetKey, map: string) => Math.round(DEFS[key].maxHp * (mightOn(map)?.hp ?? 1));
+
+/** The HP of one left hurt on a map, less what it has mended by a clock. */
+export function mendedHp(key: SheetKey, map: string, rec: WildState, clock: number): number {
   const def = DEFS[key];
-  if (rec.hp === undefined) return def.maxHp;
+  const whole = wholeHp(key, map);
+  if (rec.hp === undefined) return whole;
   const hours = Math.max(0, clock - (rec.at ?? clock));
-  const mended = def.unmending ? 0 : def.regen ? Infinity : def.maxHp * WILD_MEND * hours;
-  return Math.max(1, Math.min(def.maxHp, Math.round(rec.hp + mended)));
+  const mended = def.unmending ? 0 : def.regen ? Infinity : whole * WILD_MEND * hours;
+  return Math.max(1, Math.min(whole, Math.round(rec.hp + mended)));
 }
 
 /** The HP of the creature in a spawn slot at a clock: 0 while it is dead. */
 export function wildHp(people: People, key: SheetKey, map: string, slot: string, clock: number): number {
   const rec = people.wild[map]?.[slot];
-  if (!rec) return DEFS[key].maxHp;
-  if (rec.dead !== undefined) return isBack(people, key, map, rec.dead, clock) ? DEFS[key].maxHp : 0;
-  return mendedHp(key, rec, clock);
+  if (!rec) return wholeHp(key, map);
+  if (rec.dead !== undefined) return isBack(people, key, map, rec.dead, clock) ? wholeHp(key, map) : 0;
+  return mendedHp(key, map, rec, clock);
 }

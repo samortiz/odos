@@ -1,4 +1,5 @@
-// Scatter rules, run by the map compiler (tools/compile.ts): fill a region of a map with
+// Scatter rules, run by the map compiler (tools/compile.ts) when it is asked to grow something (what
+// grew before is pinned in maps/plants/, and only checked: inTheWay). They fill a region of a map with
 // props at given densities. Each item is placed on a grid of cells laid over the whole world,
 // each cell's draws hashed from its world position, so a map always compiles to the same props
 // and neighbours share one pattern: a cell is filled by the map its point falls in (half-open,
@@ -88,6 +89,48 @@ export interface Placed {
   y: number;
 }
 
+const isSolid = (a: Landscape["assets"][string]) => !!(a.meta.collision_radius || a.meta.collision_box || a.meta.structure);
+
+/** What a map has near a point that nothing should grow on. */
+function siting(map: GameMap) {
+  const f = map.fields;
+  // Is there road within r of (x, y)? The centre and a ring of points at r and r / 2.
+  const nearRoad = (x: number, y: number, r: number) => {
+    if (nearest(f.road, f.n, x, y) !== NO_ROAD) return true;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      for (const d of [r, r / 2]) if (nearest(f.road, f.n, x + Math.cos(a) * d, y + Math.sin(a) * d) !== NO_ROAD) return true;
+    }
+    return false;
+  };
+  const nearDeck = (x: number, y: number, r: number) =>
+    map.onDeck(x, y) || map.onDeck(x + r, y) || map.onDeck(x - r, y) || map.onDeck(x, y + r) || map.onDeck(x, y - r);
+  return { nearRoad, nearDeck };
+}
+
+/** Why a pinned plant can't stay where it is, now that the map round it has changed, or null: on a
+ *  road, a deck or a building, or in water (or out of it) where none of its rules would grow it.
+ *  Looser than the rules' own clearances, so one moved a little by hand is left in peace. */
+export function inTheWay(map: GameMap, landscape: Landscape, rules: ScatterRules, keepOut: WorldBox[]): (p: Placed) => string | null {
+  const { nearRoad, nearDeck } = siting(map);
+  const items = new Map<string, ScatterItem[]>();
+  for (const r of Object.values(rules)) for (const i of r.items) items.set(i.asset, [...(items.get(i.asset) ?? []), i]);
+  return (p) => {
+    const asset = landscape.assets[p.asset];
+    const its = items.get(p.asset) ?? [];
+    const foot = footprintBox(asset, asset.meta.variants[p.variant], p) ?? { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+    if (keepOut.some((b) => foot.x1 > b.x0 && foot.x0 < b.x1 && foot.y1 > b.y0 && foot.y0 < b.y1)) return "in a building";
+    if (nearDeck(p.x, p.y, 0)) return "on a deck";
+    if (!its.some((i) => i.on_roads) && nearRoad(p.x, p.y, asset.meta.collision_radius ?? 0)) return "on a road";
+    const water = map.waterAt(p.x, p.y);
+    const wet = its.flatMap((i) => (i.water ? [i.water] : []));
+    const dry = wet.length < its.length || !its.length;
+    if (water < 0 && !wet.some((w) => water >= w[0] - 0.5)) return "in water";
+    if (!dry && !wet.some((w) => water <= w[1] + 0.5)) return "out of the water";
+    return null;
+  };
+}
+
 /**
  * Runs every rule over the part of the map where ruleAt names it (edgeRuleAt for edge
  * rules). Solid props keep clear of each other (spacing), of props already placed by hand,
@@ -104,6 +147,8 @@ export function scatter(
   edgeRuleAt: (x: number, y: number) => string | null = () => null,
   keepOut: WorldBox[] = [],
   overlayAt: (x: number, y: number) => { rule: string; k: number } | null = () => null,
+  /** Another draw of the same rules (0: the world's own). */
+  draw = 0,
 ): Placed[] {
   const out: Placed[] = [];
   const [ox, oy] = origin;
@@ -142,8 +187,6 @@ export function scatter(
     }
     return out;
   };
-  const isSolid = (a: (typeof landscape.assets)[string]) =>
-    !!(a.meta.collision_radius || a.meta.collision_box || a.meta.structure);
   for (const p of placed) {
     const a = landscape.assets[p.asset];
     if (a && isSolid(a)) addSolid(p.x, p.y);
@@ -157,21 +200,11 @@ export function scatter(
     }
     return false;
   };
-  // Is there road within r of (x, y)? The centre and a ring of points at r and r / 2.
-  const nearRoad = (x: number, y: number, r: number) => {
-    if (nearest(f.road, f.n, x, y) !== NO_ROAD) return true;
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      for (const d of [r, r / 2]) if (nearest(f.road, f.n, x + Math.cos(a) * d, y + Math.sin(a) * d) !== NO_ROAD) return true;
-    }
-    return false;
-  };
-  const nearDeck = (x: number, y: number, r: number) =>
-    map.onDeck(x, y) || map.onDeck(x + r, y) || map.onDeck(x - r, y) || map.onDeck(x, y + r) || map.onDeck(x, y - r);
+  const { nearRoad, nearDeck } = siting(map);
   for (const [name, rule] of Object.entries(rules)) {
     const at = rule.overlay ? (x: number, y: number) => overlayAt(x, y)?.rule ?? null : rule.edge ? edgeRuleAt : ruleAt;
     for (const item of rule.items) {
-      const key = itemKey(`${rule.seed ?? name}/${item.asset}`);
+      const key = itemKey(`${rule.seed ?? name}/${item.asset}${draw ? `#${draw}` : ""}`);
       const asset = landscape.assets[item.asset];
       if (!asset || item.per_100m2 <= 0) continue;
       const solid = isSolid(asset);

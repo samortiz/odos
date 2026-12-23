@@ -241,9 +241,9 @@ export interface FlyerDef {
 export interface CharacterDef {
   name: string;
   sheet: SheetKey;
-  /** The colour variant of its sheet it always wears ("base": as drawn), where a spawn names no
-   *  other. Left out, each takes one at random. */
-  variant?: string;
+  /** The colour variant of its sheet it always wears ("base": as drawn), or the ones each takes one of at
+   *  random, where a spawn names no other. Left out, each takes any the sheet has. */
+  variant?: string | readonly string[];
   maxHp: number;
   /** Body radius in meters, for collision and reach. */
   radius: number;

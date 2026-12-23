@@ -1,0 +1,23 @@
+# Drowned Lurker: the bog lurker's great kin, grown fat in a flooded vault: slate-blue hide blotched pale, six lamp-green
+# eyes, a wider maw, and longer arms.
+extends = "chr_064"
+body = "drowned_lurker"
+remove_parts = ["lurker_eyes", "warts"]
+
+[materials]
+skin = "#34505a"        # drowned slate blue
+wart = "#5a7a78"
+sucker = "#c8b0a8"
+eye = "#a8f070"         # lamp green
+teeth = "#e4dcc0"
+maw = "#1a0c14"
+
+[[parts]]
+type = "warts"
+material = "wart"
+count = 30
+
+[[parts]]
+type = "lurker_eyes"
+eye = "eye"
+count = 6

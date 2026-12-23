@@ -21,18 +21,18 @@ export const CHAIN_FALLOFF = [0.75, 0.5, 0.25];
 export const ARROW_SPENT = 0.35;
 
 export const KIN: Record<Kin, { name: string; of: SheetKey[] }> = {
-  spiders: { name: "spiders", of: ["spider", "cave_spider", "hunting_spider", "brood_mother"] },
-  goblins: { name: "goblins", of: ["goblin", "goblin_swordsman", "goblin_archer", "goblin_chief", "goblin_shaman", "hobgoblin"] },
+  spiders: { name: "spiders", of: ["spider", "cave_spider", "hunting_spider", "brood_mother", "pale_spider"] },
+  goblins: { name: "goblins", of: ["goblin", "goblin_swordsman", "goblin_archer", "goblin_chief", "goblin_shaman", "hobgoblin", "goblin_king"] },
   wolves: { name: "wolves", of: ["wolf", "wolf_chief"] },
   beasts: { name: "wild beasts", of: ["wolf", "wolf_chief", "brown_bear", "cougar", "wild_boar", "red_deer_stag", "badger", "goat", "farm_dog"] },
-  mire: { name: "creatures of the mire", of: ["mire_toad", "giant_leech", "bog_lurker", "wisp", "adder"] },
+  mire: { name: "creatures of the mire", of: ["mire_toad", "giant_leech", "bog_lurker", "wisp", "adder", "sewer_leech", "gutter_lurker", "drowned_lurker"] },
   giants: { name: "giants", of: ["ogre", "troll", "ettin", "ettin_elder"] },
-  stone: { name: "things of stone", of: ["stone_golem"] },
+  stone: { name: "things of stone", of: ["stone_golem", "warden_golem"] },
   dragons: { name: "dragons and wyverns", of: ["dragon", "wyvern"] },
   outlaws: { name: "outlaws", of: ["brigand", "brigand_crossbow"] },
-  vermin: { name: "vermin", of: ["giant_rat", "cave_bat", "giant_scorpion"] },
+  vermin: { name: "vermin", of: ["giant_rat", "cave_bat", "giant_scorpion", "rat_swarm", "plague_rat", "rat_king", "giant_beetle", "giant_centipede", "centipede_queen"] },
   serpents: { name: "serpents", of: ["adder", "wyvern"] },
-  deeps: { name: "things of the deep", of: ["kraken", "bog_lurker", "giant_leech"] },
+  deeps: { name: "things of the deep", of: ["kraken", "bog_lurker", "giant_leech", "gutter_lurker", "sewer_leech", "drowned_lurker", "cave_crayfish"] },
 };
 
 export const AILMENTS: Record<Ailment, { name: string; tint: string; text: string }> = {
