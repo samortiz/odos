@@ -1,0 +1,195 @@
+# int_hill_woolhouse once the player has paid to have it made larger (src/company/works.ts): loaded in its place, under
+# its name. What stands along its far walls stands where it did; the south and
+# east are new floor, with a second table.
+interior = true
+larger = "int_hill_woolhouse"
+name = "The Wool House"
+size = 11
+seed = 9105
+floor = "floorboards_red"
+walls = "prp_236"
+start = [9.6, 5.6]
+
+[[door]]
+at = [11, 5.6]
+to = "hillcrest"
+place = "hill_woolhouse"
+
+[[door]]                        # the foot of the stair up to the bunks
+at = [0, 4.4]
+to = "int_hill_woolhouse_upper"
+
+[[place]]
+asset = "prp_124"
+at = [0.55, 2.2]
+yaw = 90
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_191"
+at = [7.1, 0.61]
+yaw = 270
+paint = { plaster = "limewash_cream" }
+
+[[place]]                       # a few bolts nobody claimed
+asset = "prp_206"
+at = [2.2, 0.29]
+yaw = 270
+paint = { wood = "wood_cherry", cloth = "wool", cloth_alt = "cloth_slate" }
+
+[[place]]                       # the factor's
+id = "company_desk"
+asset = "prp_180"
+at = [3.65, 0.39]
+yaw = 270
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_184"
+at = [3.65, 1.12]
+yaw = 90
+paint = { wood = "wood_cherry", cloth = "cloth_slate" }
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [4.85, 0.51]
+yaw = 270
+paint = { wood = "wood_cherry" }
+
+[[place]]                       # the sorting table
+asset = "prp_017"
+at = [3.2, 6.2]
+yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_018"
+at = [3.2, 7.0]
+yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_176"
+at = [5.6, 3.4]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "wood_walnut" }
+
+[[place]]
+asset = "prp_187"
+at = [4.8, 3.4]
+paint = { wood = "wood_cherry", cloth = "cloth_slate" }
+
+[[place]]
+asset = "prp_187"
+at = [6.4, 3.5]
+paint = { wood = "wood_cherry", cloth = "cloth_slate" }
+
+[[place]]
+asset = "prp_209"
+at = [2.7, 3.9]
+yaw = 0
+paint = { cloth = "wool" }
+
+[[place]]
+asset = "prp_221"
+at = [0.6, 7.4]
+
+[[place]]
+asset = "prp_224"
+at = [10.3, 10.3]
+variant = 1
+
+[[place]]
+asset = "prp_219"
+at = [6.7, 7.3]
+yaw = 90
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 5.4]
+yaw = 0
+paint = { wood = "wood_cherry", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_177"
+at = [3.2, 9.4]
+yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_018"
+at = [3.2, 10.25]
+yaw = 0
+paint = { wood = "wood_cherry" }
+
+[[place]]
+asset = "prp_025"
+at = [3.2, 8.65]
+
+[[view]]
+name = "room"
+at = [5.5, 5.5]
+
+[[spot]]
+name = "desk"
+at = [3.65, 1.12]
+face = "ne"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [7.1, 1.9]
+face = "ne"
+label = "by the fire"
+
+[[spot]]
+name = "table"
+at = [3.2, 7.0]
+face = "ne"
+label = "at the sorting table"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [2.85, 7.0]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [3.55, 7.0]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [4.8, 3.4]
+face = "se"
+label = "at the table"
+
+[[spot]]
+name = "seat_4"
+at = [6.4, 3.5]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "seat_8"
+at = [2.85, 10.25]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_9"
+at = [3.55, 10.25]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_10"
+at = [3.2, 8.65]
+face = "sw"
+label = "at the table"

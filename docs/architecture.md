@@ -14,7 +14,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   `updateBolts`, `drawMagic`); breath, smoke, light; riding. It holds three helpers, each
   given the `Game`:
   - `living.ts` (`Game.living`): the living world: which maps are live (`goLive`, `goCold`),
-    spawning, packs, ambushes, webs, horses left about, respawns, and people's days
+    spawning, packs, ambushes, webs, horses left about, respawns, and people's days; `swarms.ts` (`Game.swarms`): creatures that come out of the dark when set off
     (`keepDays`, `steer`, `whereNow`). What is live is one `LiveState` (everyone about and the
     wild's state), set aside whole while the player is indoors (`suspend`, `resume`).
   - `trades.ts` (`Game.trades`): the player's work: foraging, wood, mining, butchery and skinning,
@@ -24,8 +24,9 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
     band they fight in, and standing down ([people.md](people.md), When the town turns).
   - `sewerrun.ts` (`Game.sewers`): a run in the sewers, floor by floor ([below](#the-sewers)); `sewermap.ts`: the
     record kept of it, and the floor's own map; `sewers.ts`: the generator. `ask.ts`: a question with answers.
-  - `explored.ts` (`Journal.explored`): the ground the player has been near, for the island map's fog.
-  - `debug.ts` (development only): the give window (F8), any item, coin or made thing into the bag; a company at work (F7); the ground the rocks go by (F2). F10 goes to any level of the sewers ("12", or "12 345" for a seed).
+  - `rings.ts` (`Game.rings`): going between the rock rings by waystone ([magic.md](magic.md#magic-staffs-and-wands)).
+  - `explored.ts` (`Journal.explored`): the ground the player has been near or been shown, for the island map's fog.
+  - `debug.ts` (development only): the give window (F8), any item, coin or made thing into the bag, and any skill to any level; a company at work (F7); the ground the rocks go by (F2). F10 goes to any level of the sewers ("12", or "12 345" for a seed).
 - `workshop.ts`/`.css`: the window of whatever the player has set up to work at ([company.md](company.md), Things to work at): a frame
   shared by every craft, which gives each craft's page (`CraftPage`) the goods in the bag and store. `furnacepage.ts`: the
   furnace's page; `smelt.ts`: its rules ([skills.md](skills.md), Smelting). `gempage.ts` and `gemcut.ts`: the same for the gem-cutting table. `makepage.ts` and `making.ts`: for the anvil and the bowyer's bench; `enchantpage.ts` and `enchanting.ts`: for the enchanting table, and `enchantment.ts`: what the magic does ([magic.md](magic.md), Enchanted things);
@@ -46,14 +47,14 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   spells, potions in force, charges), item and skill definitions (`ITEMS` merged from `data/`),
   `SAVE_VERSION`.
 - `gear.ts`: gear magic (`Charm`, `Edge`), adding it up and describing it
-  ([player.md](player.md#magic-in-gear)).
+  ([player.md](player.md#magic-in-gear-srcgearts)).
 
 **Assets and drawing**
 - `assets.ts`: loads character sheets and JSON from `public/assets/characters/`; recolours
-  (`recolourWith`; colour variants in a worker, `recolourAsync`, `recolour.worker.ts`,
-  `pixels.ts`) and draws packed frames (`drawFrames`).
+  (`recolourWith`, `pixels.ts`; colour variants in a worker, `loadVariants`) and draws packed frames (`drawFrames`).
+- `pictures.ts`, `decode.worker.ts`: every sheet and atlas fetched and decoded in workers ([Loading](#loading)).
 - `layers.ts`: merges worn gear layers into one sheet by depth (`mergeLayers`).
-- `landscape.ts`: loads landscape atlases from `public/assets/landscape/`, and makes the
+- `landscape.ts`: loads landscape atlases from `public/assets/landscape/` as they are needed, and makes the
   recoloured copies maps ask for (`paint`, `assetOf`).
 - `scaled.ts`: when zoomed out, resamples each sprite once per zoom into a page cache so frames
   draw at about 1:1 without smoothing cost.
@@ -66,6 +67,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   region (each window filled from the regions under it, in the world palette, hill shade
   worked out per window), and `Terrain` one map's own (interiors, and the compiler's previews,
   overview and overworld).
+- `furnish.ts`: the furniture of the player's buildings: what can be moved, how it stands, and the places people use that go with it.
 - `props.ts`: a compiled map's props as sprites and blockers: footprints, door points, chimney
   flues, depth slices for structures, state changes.
 - `daytime.ts`: the clock and the light map (`Lighting`, `SKY`, `DAY_SECONDS`).
@@ -95,11 +97,13 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   across seams, each keeping its home map (`Npc.region`); people walk their days map to map
   (`keepDays`, `steer`), found along their way by the clock when unseen (`whereNow`).
   `World.findPath` searches across seams (a window of world tiles searched with `map.ts`'s
-  A*, through `PathSpace`) (see [design/continuous_world.md](design/continuous_world.md)). `Game.world.index` is
+  A*, through `PathSpace`), and does not repeat a search that found no way for half a second (it goes through everywhere that
+  can be got to, and whoever has no path asks each frame). `Game.world.index` is
   `world.json`.
 - `map.ts`: a region's own map (region-local metres): tile grid, walkability, ground speed, A* with path smoothing
   (`isClear`, `lineClear`, `findPath`, all with a `swim` flag; the search is `findPathIn` over
-  any `PathSpace`, scratch arrays pooled by power of two), `fishingSpot`.
+  any `PathSpace`, scratch arrays pooled by power of two; a goal in a small pocket cut off from the start, such as an islet in a fen, is
+  given up early: `cutOff`), `fishingSpot`.
 - `scatter.ts`: scatter rules, run by the map compiler when it is asked to grow something.
 
 **UI**
@@ -124,7 +128,7 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
   `gifts.ts`, `quests.ts`, `questmarks.ts`, `party.ts`, `fitting.ts` (giving people gear, and what is their own), `hiring.ts`, `membermagic.ts`,
   `strangers.ts` (people for hire, made up), `visitors.ts` (their stays at the inns), `journal.ts`, `almanac.ts`:
   [people.md](people.md), [quests.md](quests.md), [party.md](party.md), [player.md](player.md).
-- `company/`: `company.ts` (the player's buildings, their stores and tills, who works there), `staff.ts` (the rules for those people), `days.ts` (the days they are given), `danger.ts` (what they meet and hunt, and who comes to help), `skirmish.ts` (fights worked out unseen), `trial.ts` (development: those against real ones), `notices.ts` (notices for hands at the inns, and who answers them), `schedule.ts` (what people are to do and when, not to be
+- `company/`: `company.ts` (the player's buildings, their stores and tills, who works there), `works.ts` (making them larger, beds, things brought and set up), `staff.ts` (the rules for those people), `days.ts` (the days they are given), `danger.ts` (what they meet and hunt, and who comes to help), `skirmish.ts` (fights worked out unseen), `trial.ts` (development: those against real ones), `notices.ts` (notices for hands at the inns, and who answers them), `schedule.ts` (what people are to do and when, not to be
   confused with `src/schedule.ts`), `wishes.ts` (what foragers and fishers can be sent for), `routes.ts` (how they get about), `ledger.ts` (what they do, from the clock alone), `whereabouts.ts` and `live.ts` (those the player can see),
   `character.ts` (how far people are to be counted on), `report.ts` (alerts and the books), `pack.ts` (reports and books as saved),
   `desk.ts`/`.css` (the desk's window), `hirepage.ts` (its page for taking people on), `planpages.ts` (for schedules, and each one's work) and `reportpage.ts` (for reports, and what needs attention):
@@ -145,12 +149,12 @@ scale matches the sheets' `pixels_per_world_unit` (54.468).
 - `screenshot.mjs`: in-game screenshots (with `npm run dev` running).
 - `version_check.mjs` (after `npm run build`): warns when the game changed but its version number
   did not ([below](#releases-and-save-migrations)).
-- `potstats`, `companystats`, `peoplestats`, `productstats`, `cavestats`, `minestats` (`.mjs` to run, `.ts` for the report;
+- `potstats`, `companystats`, `peoplestats`, `productstats`, `cavestats`, `minestats`, `jobstats` (`.mjs` to run, `.ts` for the report;
   `trades.ts`, who sells and buys what, is shared): reports for balancing, run through Vite on the game's own code ([Stats tools](#stats-tools)).
 
 ## Stats tools
 
-Seven reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
+Eight reports read the game's own data and code (through Vite, nothing drawn, nothing saved) and print to the
 terminal. Options go after `--`, so npm passes them on: `npm run peoplestats -- --bare`. Their output is long:
 send it to a file (`> out.txt`) or through `less`. Town ids are those of `TOWNS` (`src/data/towns.ts`):
 `millbrook`, `ashford`, `hillcrest`, `gullhaven`, `aldermouth`.
@@ -219,6 +223,20 @@ worth, time and practice a strike; worth by country and by rock; how often each 
 the commonest rocks of each country; how often a patch slides; what a furnace load takes; what cutting gems pays; and what making things pays an hour beside cutting wood. Ends with `WARNING` lines: a strike's worth far from what
 is wanted at its level, patches that slide too often or too seldom, cutting that pays too soon or too late, or a shop's goods that it would pay to buy and melt, smelt, coin or make things of. It reads the compiled maps.
 
+**`npm run jobstats`** (`tools/jobstats.ts`): what an hour of play at each trade brings the player, alone and with the crafts
+that use what it gives (fishing + cooking, mining + smelting + smithing...), at levels 1, 10 and 50 in every skill it takes. Each trade
+is worked in every outdoor place that has it, by the game's own rules, and each craft with everything it could make there. For each:
+things an hour, and copper an hour as `low` (the worst place or thing to make, sold to whoever gives least), `avg` and `high` (the best, to
+whoever gives most), with what those two sell and to whom (`Perch-Edwin`). Walking between things, bought ingredients and fuel, food to mend
+wounds and falling prices are counted; going to town to sell, and tools, are not. A place worked out is left for fresh ground like it. What the rules don't say is
+`ASSUME`, at the top of the file: among it the gear a fighter has at a level. Bands that a lone player would lose to too often are left alone.
+It reads the compiled maps, so run `npm run maps` first. All of it takes about a minute.
+- `--level 1`: that level only; `--level 1,25` for several.
+- `--only <text>`: only the trades with it in their name (`mining`, `cooking`).
+- `--brief`: the tables alone, without what was sold and to whom.
+- `--tries N`: how many hours each place is worked (default 3).
+- `--opinion N`, `--trading N`: prices for a friend, or a trader, as for `productstats`.
+
 **`npm run sewers`** (`tools/sewers.ts`): makes levels 1 to 50 of the sewers with 20 seeds each, and a few at 60, 100 and
 200, each twice, by the game's own generator, and fails on any broken rule ([below](#the-sewers)), with the seed and level to repeat
 it. Then by level: themes and shapes drawn, size, walks to the way down and the well, foes and their strength and XP,
@@ -256,7 +274,7 @@ other `data/` files, so it loads before anything that reads it.
 - `potions.ts`: `POTION_BASES` and how each variant scales them. `potion_recipes.ts`: the
   recipes (`PAIRS`, `PARTS`, `MORE`) and `HINTS`. `dishes.ts`: `DISHES` and meal lengths.
 - `spells.ts`: `SCHOOLS`, `SPELLS`, `SUMMONED`. `quests.ts`: `QUESTS`. `towns.ts`: `TOWNS`.
-  `shops.ts`: `SHOP_KINDS`. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`, and the tiers of treasure `CHEST_LOOT`. `caves.ts`: `CAVES`, the levels of each cave and their bands, and `BANDS`. `sewers.ts`: the sewers: `THEMES`, `SHAPES`, `DEPTH` (how all of it grows), `BOSSES`, `FIXED` (what quests want kept on a level). `calendar.ts`: `WEEKDAYS`.
+  `shops.ts`: `SHOP_KINDS`. `tailoring.ts`: `TAILORED`, what a tailor makes from the player's cloth. `gifts.ts`: what gifts are worth (`GIFT_OPINION`, `GIFT_WORTH`), `GIFTS_A_DAY`, `HINT_AT`. `chests.ts`: `CHEST_CONTENTS`, and the tiers of treasure `CHEST_LOOT`. `caves.ts`: `CAVES`, the levels of each cave and their bands, and `BANDS`. `sewers.ts`: the sewers: `THEMES`, `SHAPES`, `DEPTH` (how all of it grows), `BOSSES`, `FIXED` (what quests want kept on a level). `charts.ts`: `CHARTS`, the maps for sale and what each shows. `waystones.ts`: `ROCK_RINGS`, the rock rings and the waystone of each. `calendar.ts`: `WEEKDAYS`.
   `company.ts`: `BUILDINGS`, what the player can buy; `COMPANY` and `IDLE_HOURS`, how its people are found, paid and spend the day, and how they work; `ARMED`, the sheets townsfolk work in.
   `hiring.ts`: `PAY`, what people ask to be hired for. `skills.ts`: `CRAFT` and `TRADE`, what Cooking,
   Brewing and Trading give, and `PACE`, how much sooner practice gets a trade's work done.
@@ -277,28 +295,40 @@ An endless dungeon under Aldermouth, made while the game runs. `generate(seed, l
   `kit` is what the generator needs to know of the props (`sewerKit`), since the workers that build maps have no landscape.
 - **Steps**: `planOf` picks theme (`themeOf`: never the same three levels running; one level in four a mix, each
   theme in its own part), passages, spaces and size. Then rooms and passages on a half-metre grid, joined, with loops;
-  arrival, way down and well chosen by walking distance; outline and holes traced; walls (`src/walls.ts`, shared with the map
-  compiler), water, doors and dressing; chests, forage and foes. A floor that breaks a rule is tried again from
+  arrival, way down (far off) and well (near) chosen by walking distance; outline and holes traced; walls (`layBlocks` in `src/walls.ts`: a solid
+  block in every dark cell that touches the floor, low where a tall one would hide the floor behind it), water, doors and dressing; chests, forage, foes and swarms
+  (what comes out of its drain holes: [combat.md](combat.md)), these from numbers of their own. A floor that breaks a rule is tried again from
   the next seed, and after a few tries laid out plainly.
 - **Rules every floor keeps** (`npm run sewers` checks them): arrival, way down, well and all chests can be reached by ways
-  1.6 m wide; the well without passing a boss; no foe within 12 m of the arrival; no doorway blocked.
+  1.6 m wide; the well near the arrival (`DEPTH.well`, metres on foot), so a run can be ended from where a floor is entered, and without passing a boss; no foe within 12 m of the arrival; no doorway blocked.
 - **A run** (`SewerRun`): the grate asks where to start and draws a seed. The next floor is built in a worker while the
   player is on this one. On arriving, everything kept of any other floor (dead, chests, doors, piles, forage) is forgotten. A well,
   or death, ends the run. On a boss's level the way down is shut until the boss is dead (`Door.slain`); a boss once
   beaten gives a start just below it for good (`SewerState.beaten`).
 - **One place**: whatever names a place (journal, marks, Continue) sees `sewers` (`placeId`), whose point on the
-  island is the grate. The Map shows the floor, as far as the player has seen (`FloorSeen`, `drawFloor`).
+  island is the grate. The Map shows the floor, as far as the player has explored (`FloorSeen`, `drawFloor`): what lay within `SIGHT` of them (about their lantern's
+  reach), not past a wall or a shut door.
 - **Strength** by level is in [combat.md](combat.md); themes, treasure and tuning in `maps/MAPMAKING.md` §9.
 
 ## Loading
 
 A splash (in `index.html`, so it shows before any script) has a bar that `main.ts` moves on as
-the explorer's sheet, the landscape and the maps' index arrive; once the first map is drawn it
+the explorer's sheet, what is known of the landscape and the maps' index arrive; once the first map is drawn it
 fades to the game with the menu open as a title page (`Game.showTitle`: Continue if there is an
-autosave, else Play; Load, New game, Help). Only the explorer's sheet loads at start. A map shows as soon as its ground is ready; each kind
-it spawns fades in when its sheet arrives. Then the maps across its edges and through its doors
-are fetched and built (in workers) and their sheets loaded, in the background. Sheets and maps are fetched once and kept.
-A kind's colour variants are recoloured once, in a worker, when its sheet is first needed for spawning.
+autosave, else Play; Load, New game, Help). Only the explorer's sheet loads at start. A map is placed once the
+landscape atlases its props are drawn from are in (`Landscape.need`), which load while it is built; the atlases the first map has no use for
+load behind the title page. Each kind a map
+spawns comes in when its sheet arrives. Then the maps across its edges and through its doors
+are fetched and built (in workers) and their sheets loaded, in the background.
+
+**No picture is decoded on the main thread** (it would freeze the frame it is first drawn in): sheets, their colour variants and
+atlases are fetched, decoded and recoloured in a few workers (`pictures.ts`, `decode.worker.ts`), which give back `ImageBitmap`s. An
+atlas comes back as its sprites on pages of 2048 px, which any graphics card can hold (`pictureOf` says where a variant is), and its alpha.
+Only the colours someone about will wear are made (`Living.coloursIn`, `Game.variants`); whoever comes before theirs are ready waits for
+them (`Game.dressedIn`).
+
+**Sheets are kept while their kind may be about** (`Living.kindsAbout`). Past `SHEETS_KEPT` of decoded sheets, those of other kinds are let go, longest
+unused first (`Game.trimSheets`, as a region is dropped), and loaded again when next wanted.
 
 ## Moving about
 
@@ -313,14 +343,14 @@ A kind's colour variants are recoloured once, in a worker, when its sheet is fir
 
 - Saves are kept in IndexedDB (`storage.ts`: database `odos`, store `saves`, JSON texts by key),
   which has no small fixed limit as `localStorage` has: `odos.hero` (the character), `odos.chests` (chest contents by map and id,
-  piles set down on each map, chests moved, fixtures set up),
+  piles set down on each map, chests and furniture moved, fixtures set up),
   `odos.people` (what people remember: opinions, flags, clock, journal, the player's company, foraged plants, mined rocks, furnaces at work, fished
   water, the wild, horses), `odos.where` (the map and spot the player was last at, noted every few
   seconds and as the page closes, so Continue carries on there), prop states per map, and save slots `odos.save.<n>` (a snapshot of
   all of it plus map and position) with `odos.save.<n>.note` (what the menu lists of it, written in
   the same transaction). Loading or a new game replaces the game in progress and its
   autosave.
-- Positions in saved records (a save's position, piles, chests moved, horses) are world metres,
+- Positions in saved records (a save's position, piles, chests and furniture moved, horses) are world metres,
   like everything the game holds (fished water too); only the journal's places stay in their map's own metres.
 - Saves carry `SAVE_VERSION` (`rpg.ts`); another version is discarded unless a migration converts
   it ([below](#releases-and-save-migrations)). **Bump it whenever items, slots, or skills
@@ -342,6 +372,7 @@ for each change along the way.
 | 1.0.0 | 16 |
 | 1.0.1 | 21 |
 | 1.0.2 | 22 |
+| 1.0.3 | 36 |
 
 - **Between releases**, work as before: bump `SAVE_VERSION` when the save's shape changes, and
   write no migration. Saves made by unreleased builds may be lost.
@@ -371,6 +402,11 @@ for each change along the way.
 - **1.0.2** (21 → 22): the beaver's ids are taken out wherever a save names them; the wild's spawn
   slots (and horses' keys) are renumbered in the eight maps whose spawn groups changed; `foraged`
   is dropped for the maps whose props moved.
+- **1.0.3** (22 → 36): Aldermouth's spawn slots from group 18 on are renumbered; everything saved in
+  the spiders' cave (`int_cave`: the player, piles, bodies, places) is moved with the cave, which
+  grew; `foraged` is dropped for every outdoor map; the company's work under way forgets its plants
+  and trees by number; Kit's once-only answer keeps its place. What is new (fixtures, furnaces,
+  rocks, the sewers, the explored map) starts empty by its defaults.
 - **1.0.1 carries no saves over from 1.0.0** (by the user's choice: there were none to keep).
   1.0.0 kept its saves in `localStorage` under the same keys; nothing reads them now, and
   nothing deletes them. Saves must carry over from 1.0.1 on.

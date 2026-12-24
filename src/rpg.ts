@@ -5,6 +5,7 @@
 import { type Ailment, type DamageKind, type Inflict, type WeaponKind } from "./defs";
 import { AILMENTS } from "./data/combat";
 import { WEAPONS } from "./data/weapons";
+import { CHARTS } from "./data/charts";
 import { MAX_ME, MAX_SCHOOL, MINOR_SHARE, SCHOOL_IDS, START_ME, type School, type SpellId, meNeed, meRegen, schoolNeed } from "./magic";
 import { SCHOOLS, SPELLS } from "./data/spells";
 import { FORAGE_TIME, forageDouble, forageSpoil } from "./forage";
@@ -86,7 +87,7 @@ export type Icon =
   | "flask" | "charcoal" | "stave" | "timber" | "pelt" | "fleece" | "fowl" | "toad_legs" | "eel" | "flatfish" | "jerky"
   | "fish_slim" | "fish_deep" | "fish_spiny" | "fish_whiskered" | "fish_pike" | "fish_spotted" | "fish_sail" | "fish_barred" | "fish_plated"
   | "ore" | "ingot" | "rough" | "furnace" | "gemtable" | "anvil" | "bench" | "drawknife" | "enchtable"
-  | "pie" | "letter" | "recipe" | "gobbet" | "bell" | "book";
+  | "pie" | "letter" | "recipe" | "map" | "gobbet" | "bell" | "book";
 
 /** Material recolours, each material's four toon bands dark to light (see recolourWith). */
 export type Look = Record<string, string[]>;
@@ -148,6 +149,8 @@ export interface ItemDef {
   /** A written recipe: reading it (a click in the bag) teaches how to make this dish or
    *  potion ("hunters_stew", "potion_embers") (recipes.ts, teachRecipe). */
   recipe?: string;
+  /** A map of part of the island: reading it (a click in the bag) shows that part on the player's own (data/charts.ts). */
+  chart?: string;
   /** A magic staff or wand: shoots a spell's bolt like a bow shoots an arrow, while it has
    *  charges (no ME, no book). Spent, it regains them slowly once left unused (Hero.charges). */
   charged?: Charged;
@@ -248,6 +251,8 @@ export const ITEMS: Record<string, ItemDef> = {
   ...scrolls(),
   // Recipes: each teaches a dish or a potion when read (and is used up).
   ...recipeItems(),
+  // Maps of the island: each shows a part of it on the player's own when read (and is used up).
+  ...chartItems(),
   ...TROPHIES,
   ...TOOLS,
   ...FISH_ITEMS,
@@ -760,7 +765,7 @@ const BASE_CRIT = 0.12;
 /** Saves from another version are discarded unless a migration converts them: bump this when
  *  items, slots, or skills change shape. Migrations are written only when a new version of the
  *  game is released (docs/architecture.md, Releases and save migrations). */
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 36;
 
 /** What happened, for the game to show (a floating line over the player). */
 export interface Note {
@@ -791,6 +796,12 @@ function scrolls(): Record<string, ItemDef> {
 /** What a dish's written recipe is worth, by what the dish is worth. */
 export function dishRecipeWorth(dishValue: number): number {
   return Math.max(15, dishValue * 3);
+}
+
+/** A map to buy of each part of the island (data/charts.ts), `map_<id>`. */
+function chartItems(): Record<string, ItemDef> {
+  return Object.fromEntries(Object.entries(CHARTS).map(([id, c]): [string, ItemDef] =>
+    [`map_${id}`, { name: c.name, value: c.price, stacks: true, icon: "map", tint: "#dcc89a", chart: id, text: c.text }]));
 }
 
 /** A written recipe for each dish and each potion, `recipe_<dish or potion>`: a cook's
@@ -1994,6 +2005,24 @@ export function transfer(from: (Stack | null)[], i: number, to: (Stack | null)[]
   return true;
 }
 
+/** Half a stack, as splitting it takes: the smaller half, and none of a single thing. */
+export const half = (qty: number) => Math.floor(qty / 2);
+
+/** Moves `n` of the stack in square `i` to other squares, or to others of the same: into square `j`, if it is
+ *  free or holds the same thing; else, in the same squares, to a free one, and in others onto a stack of it or
+ *  to a free one. Returns whether it did. */
+export function split(from: (Stack | null)[], i: number, n: number, to: (Stack | null)[], j?: number): boolean {
+  const stack = from[i];
+  if (!stack || n <= 0 || (from === to && i === j)) return false;
+  if (n >= stack.qty) return transfer(from, i, to, j);
+  const like = from === to ? -1 : to.findIndex((s) => s?.id === stack.id);
+  const at = j ?? (like >= 0 ? like : to.indexOf(null));
+  if (at < 0 || (to[at] && to[at]!.id !== stack.id)) return false;
+  stack.qty -= n;
+  to[at] = { id: stack.id, qty: n + (to[at]?.qty ?? 0) };
+  return true;
+}
+
 /** Things set down on a map (game.ts, Game.piles): a stack, where it lies, and the clock it
  *  was put there. Saved in the map's own coordinates; the game has them in world metres. */
 export interface Pile {
@@ -2004,7 +2033,7 @@ export interface Pile {
   at?: number;
 }
 
-/** A chest the player has moved (in their own cottage): where it stands now (world metres),
+/** A chest or a piece of furniture the player has moved (in a building of their own): where it stands now (world metres),
  *  and its turn. */
 export interface Moved {
   x: number;
@@ -2025,7 +2054,7 @@ export class Chests {
   private all: Record<string, (Stack | null)[]> = {};
   /** Piles on the ground, by map. */
   private piles: Record<string, Pile[]> = {};
-  /** Chests moved, by "<map>/<place id>". */
+  /** Chests and furniture moved in the player's own buildings, by "<map>/<place id, or Piece.key>". */
   private moved: Record<string, Moved> = {};
   /** Fixtures set up, by map. */
   private fixtures: Record<string, Fixture[]> = {};
@@ -2081,13 +2110,18 @@ export class Chests {
     if (l) this.piles[map] = l.filter((p) => (p.at ?? before) >= before);
   }
 
-  /** Where a moved chest stands now, if it was moved. */
+  /** Where a chest or a piece of furniture stands now, if it was moved. */
   movedTo(map: string, place: string): Moved | undefined {
     return this.moved[`${map}/${place}`];
   }
 
   move(map: string, place: string, to: Moved): void {
     this.moved[`${map}/${place}`] = to;
+  }
+
+  /** It stands where the house has it again. */
+  putBack(map: string, place: string): void {
+    delete this.moved[`${map}/${place}`];
   }
 
   /** The fixtures on a map that the game still has. */

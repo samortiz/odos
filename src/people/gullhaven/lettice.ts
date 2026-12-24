@@ -46,7 +46,7 @@ export const lettice: PersonDef = {
         do: { take: ["moonwort", 2], quest: ["moonwort_key", "done"], give: "recipe_potion_hearth_ward_regular", coins: 30, opinion: 20, xp: 20 },
         options: [{ text: "Thank you.", goto: "hub" }],
       },
-      sails: { say: "The merchant ships, going round to Aldermouth by sea since the Pass closed. They put in here for water and biscuit, and buy half our stock. Good for trade. Bad for Aldermouth, I expect.", options: [{ text: "Something else.", goto: "hub" }] },
+      sails: { say: [{ if: { world: "pass_open" }, text: "The merchant ships, going round to Aldermouth by sea. There were more of them while the Pass was closed; they put in for water and biscuit, and bought half our stock. Good for Aldermouth, that it's open. Bad for trade." }, "The merchant ships, going round to Aldermouth by sea since the Pass closed. They put in here for water and biscuit, and buy half our stock. Good for trade. Bad for Aldermouth, I expect."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

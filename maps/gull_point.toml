@@ -66,6 +66,33 @@ name = "garden"
 at = [25, 34]
 label = "the hermit's garden on Gull Point"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only gull_point
+
+[[area]]                        # a willow holt
+feature = "willow holt"
+outline = [[24.8, 78.4], [20.8, 80.9], [15.7, 78.7], [13.9, 75.5], [10.2, 73.0], [10.1, 68.6], [12.1, 66.2], [17.3, 67.0], [21.0, 67.9], [23.7, 71.3], [24.0, 74.1]]
+ground = "grass"
+scatter = "willow_holt"
+
+[[area]]                        # cow parsley, head high
+feature = "cow parsley head high"
+outline = [[16.3, 50.6], [13.3, 49.6], [11.3, 46.5], [9.8, 42.0], [13.2, 40.0], [16.3, 40.5], [20.1, 41.6], [20.3, 45.4], [19.5, 49.3]]
+ground = "grass"
+scatter = "parsley_patch"
+
+[[area]]                        # an orchard gone wild
+feature = "orchard gone wild"
+outline = [[52.1, 13.7], [49.9, 17.3], [47.6, 19.4], [44.9, 20.8], [37.4, 22.5], [35.7, 19.9], [35.6, 15.1], [35.3, 13.1], [37.1, 9.7], [40.8, 6.0], [43.5, 6.2], [48.1, 8.4], [52.4, 10.8]]
+ground = "grass"
+scatter = "old_orchard"
+
+[[area]]                        # a tangle of wild roses
+feature = "tangle of wild roses"
+outline = [[48.3, 43.3], [45.7, 45.2], [43.1, 43.3], [42.8, 40.1], [41.9, 36.8], [44.1, 35.3], [47.0, 35.5], [49.5, 38.9], [49.9, 41.0]]
+ground = "grass"
+scatter = "rose_brake"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
 

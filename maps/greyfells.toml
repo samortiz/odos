@@ -323,6 +323,27 @@ asset = "prp_164"
 at = [80.5, 124.5]
 yaw = 315
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only greyfells
+
+[[area]]                        # a green hollow among the rocks
+feature = "green hollow"
+outline = [[45.5, 32.9], [44.3, 29.3], [47.1, 25.9], [52.2, 26.0], [56.1, 27.2], [57.6, 29.8], [57.2, 33.5], [55.3, 35.9], [50.7, 39.2], [47.1, 36.1]]
+ground = "grass"
+scatter = "alpine_lawn"
+
+[[area]]                        # a green hollow among the rocks
+feature = "green hollow"
+outline = [[116.1, 95.7], [114.3, 97.9], [112.8, 101.7], [107.2, 100.6], [103.8, 98.2], [103.5, 94.7], [104.1, 91.5], [108.9, 89.8], [113.3, 88.3], [116.5, 91.9]]
+ground = "grass"
+scatter = "alpine_lawn"
+
+[[area]]                        # a clump of elms
+feature = "clump of elms"
+outline = [[140.5, 151.8], [136.6, 153.2], [132.6, 151.4], [129.0, 148.3], [128.8, 144.4], [132.0, 142.5], [135.1, 139.9], [138.7, 139.7], [142.0, 144.3], [141.7, 148.8]]
+ground = "forest_floor"
+scatter = "elm_clump"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hard; hardest in the Greyfells). Change maps/creatures.toml, not this.
 

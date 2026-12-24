@@ -9,8 +9,9 @@ import { SEWERS, THEMES } from "./data/sewers";
 
 type Pt = [number, number];
 
-/** How far down a passage the player makes out the floor, metres. */
-const SIGHT = 15;
+/** How far off the player makes out the floor, metres: about what their light shows (game.ts, LANTERN). Any further, and
+ *  the map would show passages they have only looked down. */
+const SIGHT = 7;
 /** Lines of sight cast about them. */
 const RAYS = 120;
 /** Pixels to a metre of ground, at the closest and the farthest the page is drawn. */
@@ -81,8 +82,23 @@ export function floorCells(data: Pick<CompiledMap, "floor" | "holes" | "size">):
   return out;
 }
 
-/** Marks what can be seen from a point: along lines out from it, until each meets a wall. */
-export function look(seen: FloorSeen, cells: Uint8Array, at: { x: number; y: number }): void {
+/** A shut door: its middle, and whether it stands along x (else along y). */
+export interface ShutDoor {
+  x: number;
+  y: number;
+  alongX: boolean;
+}
+
+/** Half the width of a doorway, and a little over, metres. */
+const DOOR_HALF = 1.3;
+
+/** Whether a short step crosses a shut door. */
+function crosses(d: ShutDoor, x0: number, y0: number, x1: number, y1: number): boolean {
+  return d.alongX ? y0 > d.y !== y1 > d.y && Math.abs(x1 - d.x) < DOOR_HALF : x0 > d.x !== x1 > d.x && Math.abs(y1 - d.y) < DOOR_HALF;
+}
+
+/** Marks what can be seen from a point: along lines out from it, until each meets a wall or a shut door. */
+export function look(seen: FloorSeen, cells: Uint8Array, at: { x: number; y: number }, shut: ShutDoor[] = []): void {
   const n = seen.size;
   for (let i = 0; i < RAYS; i++) {
     const a = (i / RAYS) * Math.PI * 2;
@@ -90,6 +106,7 @@ export function look(seen: FloorSeen, cells: Uint8Array, at: { x: number; y: num
     for (let d = 0, x = at.x, y = at.y; d < SIGHT * 2; d++, x += dx, y += dy) {
       const [cx, cy] = [Math.floor(x), Math.floor(y)];
       if (cx < 0 || cy < 0 || cx >= n || cy >= n || !cells[cy * n + cx]) break;
+      if (d && shut.some((s) => crosses(s, x - dx, y - dy, x, y))) break;
       seen.add(cx, cy);
     }
   }

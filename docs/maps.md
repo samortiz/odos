@@ -60,6 +60,9 @@ are pinned the same way, by `at` in `creatures.toml` (`maps/MAPMAKING.md` §7). 
   only in that circle of the one map; `--seed 2` for another draw of the same rules.
 - **Everything**: `--grow all --only <id>` for a new map; with `--near` for ground that was redrawn.
   Without `--near` it throws away what was tuned by hand on that map.
+- **Only inside features** (areas, swamps, rivers and lakes with a `feature` name; `MAPMAKING.md` §4):
+  `--grow all --features all`, or `--features "aspen_copse,brook"`, on every map or with `--only`. What grew there is
+  replaced; the ground round them stays as it was.
 - **What is now in the way**: a build warns of pinned plants on a road, on a deck, in a building or in water
   after a map was changed; `npm run maps -- --clear --only <id>` drops them.
 
@@ -122,6 +125,7 @@ water = 0.4               # share under water
 from = [100, 116]         # passing within 4 m of its middle is routed straight over it
 to = [100, 129]
 # kind = "stone"          # "wood" (default: planks, railings) or "stone" (flags, parapets, piers)
+# over = "the millrace"   # the river it spans, when others run close by: those keep their bends (rivers ease off near bridges)
 
 [[dock]]                  # pilings, from the shore out into the water, along x or y
 from = [74, 116]
@@ -135,6 +139,9 @@ faster way. Decks are 3 m wide and walkable over any water (a bridge's deck is a
 `Deck`). A bridge's sides (railings, parapets) are solid along its length (`GameMap.onRail`): it
 is walked on and off only at its ends, though swimmers pass under it in deep water.
 
+An `[[area]]` with `over = true` lies on top of any swamp it touches: the swamp goes round it, and the area's
+own ground and scatter apply there. `feature = "name"` on an area, swamp, river or lake lets `--features` grow it alone.
+
 ## Roads, structures, props, doors
 
 ```toml
@@ -143,6 +150,7 @@ points = [[22, 62], [45, 58], [70, 52]]
 width = 3.5
 ground = "dirt"
 milestones = 60           # a milestone every 60 m
+fade = [0, 14]            # gives out over its first and last so many metres: narrower, then in patches
 
 [[fence]]                 # post-and-rail, 2 m sections along x or y
 from = [118, 36.5]
@@ -168,13 +176,35 @@ at = [70, 44]
 # face = ...              # for a seat
 # label = "the forge"     # what the almanac says
 
+[[ring]]                  # a rock ring (docs/magic.md): nine rocks round bare earth, 3.5 m out, a spot in its middle
+name = "millbrook_ring"   # the spot; src/data/waystones.ts names it
+at = [42, 118]
+label = "the rock ring west of Millbrook"
+
 [[ambush]]                # a sentry at a spot; foes from cave mouths once it is roused (docs/combat.md)
 id = "pass_clearing"
 sentry = "goblin"
 at = "clearing_middle"    # a spot
+until = "pass_open"       # a world flag: laid no more once it is set (optional)
 from = ["ambush_cave_1", "ambush_cave_2"]   # placed structures with a door point (no door link needed)
 foes = [{ kind = "goblin", count = 3 }, { kind = "troll" }]   # taken in turn from the caves
 ```
+
+```toml
+[[swarm]]                 # caves and other interiors: foes that come only once set off (docs/combat.md)
+id = "mine_3_run"
+when = "near"             # or "door", "water", "back"
+at = [26.25, 25.25]       # where the player sets it off, within r metres (3.5)
+r = 4
+from = [[13, 25.2], [37, 25.2]]   # where they come out, in turn
+foes = [{ kind = "cave_spider", count = 6 }]
+every = 2.5               # seconds between one and the next; all at once without it
+say = "Spiders, more and more of them!"
+until = "some_quest"      # no more once it is done (optional)
+```
+
+A `[[spawn]]` may have `after` and `until`: a finished quest (`"open_pass"`), a step it is past (`"open_pass.troll"`) or a
+world flag, before which it is not there, or once which it comes no more.
 
 A `door` on a structure with a door point, or on a prop with one (`doors` in its sheet's JSON:
 the stairs `prp_124` and `prp_125`, the ways of the dungeon kit), leads to an interior's `start`,
@@ -198,7 +228,7 @@ loot = "mid"
 With no `place`, a way between two interiors arrives at the one door leading back; when several
 do, the compiler asks for a `place`. It also fails a way whose arrival is blocked, and an unknown tier.
 
-`npm run maps` checks an ambush's kinds are monsters and that the biggest of them can walk from
+`npm run maps` checks that a swarm's foes can walk to where it is set off, and an ambush's kinds are monsters and that the biggest of them can walk from
 each cave mouth to its spot.
 
 A `[[place]]` with an `id` is a spot too (beds). Ground transitions break into patches near their
@@ -224,6 +254,10 @@ holes too. An interior may be up to 160 m, and may have its own `[[river]]`, `[[
 and mines are laid out by `tools/cave_layout.py`, which writes the outline, holes and spots:
 `maps/MAPMAKING.md`, Caves and dungeons. The sewers have no map files: the game makes their floors
 ([architecture.md](architecture.md), The sewers); a door `to = "sewers"` is the grate down to them.
+
+**Made larger**: `larger = "int_x"` on `int_x_larger` says that it takes the place of `int_x`, under its name, once the player has paid
+for it ([company.md](company.md), Improving a building). No door names it: the compiler links its doors as `int_x`'s, and
+`world.json` has its spots under `larger`.
 
 **Paint.** A `[[place]]`'s `paint` and an interior's `wall_paint` recolour a piece: each names the
 piece's roles and the palette material to use instead.

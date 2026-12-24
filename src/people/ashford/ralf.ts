@@ -24,7 +24,7 @@ export const ralf: PersonDef = {
     nodes: {
       cold: { say: "Get away from me." },
       first: {
-        say: "Ralf. Journeyman to Sigeric, five years now. I'll be a master one day, in Aldermouth, making swords for lords. Once the Pass opens. And once I've paid Hamo.",
+        say: [{ if: { world: "pass_open" }, text: "Ralf. Journeyman to Sigeric, five years now. I'll be a master one day, in Aldermouth, making swords for lords. The Pass is open, so there's only Hamo to pay." }, "Ralf. Journeyman to Sigeric, five years now. I'll be a master one day, in Aldermouth, making swords for lords. Once the Pass opens. And once I've paid Hamo."],
         options: [{ text: "Paid Hamo?", goto: "debt" }, { text: "Good luck to you.", do: { opinion: 3 }, goto: "hub" }],
       },
       hub: {
@@ -41,7 +41,7 @@ export const ralf: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       aldermouth: {
-        say: "It's a city. There are lords there who want a blade with gold on the hilt and pay for it. Here it's farmers wanting their axes ground. But nobody's crossed the Pass in a year, so here I am, grinding axes.",
+        say: [{ if: { world: "pass_open" }, text: "It's a city. There are lords there who want a blade with gold on the hilt and pay for it. Here it's farmers wanting their axes ground. And the Pass is open now, so I've no excuse left but Hamo." }, "It's a city. There are lords there who want a blade with gold on the hilt and pay for it. Here it's farmers wanting their axes ground. But nobody's crossed the Pass in a year, so here I am, grinding axes."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
     },

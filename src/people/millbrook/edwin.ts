@@ -83,7 +83,7 @@ export const edwin: PersonDef = {
         options: [{ text: "Something else.", goto: "hub" }],
       },
       family: {
-        say: "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished the mere on the shore of Grey Lake, under the Greyfells, till his knees went and he took his family to Ashford; his cottage stands empty up there yet, locked, for want of a buyer.",
+        say: [{ if: { owns: ["player_home", true] }, text: "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished Grey Lake, under the Greyfells, till his knees went and he took his family to Ashford; and now you have his cottage. Mind the jetty, it was always loose." }, "My sister Ragna keeps the Gull in Gullhaven; she was always the clever one. My nephew Alnoth in Ashford, who I taught to fish; his wife Gytha sells the catch. Old Thurkil fished Grey Lake, under the Greyfells, till his knees went and he took his family to Ashford; his cottage stands empty up there yet, locked, for want of a buyer."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
       hub: {

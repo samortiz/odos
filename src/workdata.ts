@@ -29,7 +29,7 @@ export interface WorkWater {
 
 /** A spawn group of the wild: `group` is its number in the map's spawns, so the creatures' slots
  *  (People.wild) are "<group>.0" to "<group>.<count - 1>". `at` is clear ground. */
-export interface WorkSpawn extends Pick<CompiledMap["spawns"][number], "kind" | "count" | "at" | "spread" | "wander" | "active" | "vanishes" | "after" | "pack" | "den"> {
+export interface WorkSpawn extends Pick<CompiledMap["spawns"][number], "kind" | "count" | "at" | "spread" | "wander" | "active" | "vanishes" | "after" | "until" | "pack" | "den"> {
   group: number;
 }
 

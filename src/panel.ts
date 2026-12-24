@@ -6,16 +6,16 @@
 // Bag: no limit (it grows, Hero.tidy), shown by tabs (ITEM_TABS: all, gear, foraged...), each
 // scrolling. Click an item to wear it (or eat / drink it; arrows: equip them), right-click
 // for a menu of all that can be done with it (menuFor: its almanac entry, setting it down...;
-// Shift+right-click drops it at their feet), drag to move it or onto a gear slot. Gear: click a slot to take the item off. Equip: main-hand items
+// Shift+right-click drops it at their feet), Ctrl+click to split its stack in half, drag to move it or onto a gear slot. Gear: click a slot to take the item off. Equip: main-hand items
 // and spells kept ready (Hero.ready, Hero.readySpells), gone round by the hotbar's hand list and Q; drag
 // an item in from the bag or a spell from a hotbar square, click one to take it up, drag it to the bag to
-// put it back (a spell only leaves the square). Arrows: the sheaves the bow shoots from (Hero.arrows); click one to shoot it next.
+// put it back (a spell is taken out by letting it go anywhere else, and stays in the book). Arrows: the sheaves the bow shoots from (Hero.arrows); click one to shoot it next.
 // An open chest shows beside the bag: click an item in it to take it, click a bag item to put
 // it in, or drag between the chest, the bag and the gear slots. In a building the player owns
 // every chest shows the one store (company/company.ts), which grows and scrolls.
 //
 // Party: the people travelling with the player (party.ts), their health, mood and
-// wages, a box to have the wages paid by themselves, and buttons to pay them, part ways, or
+// wages, what each is to do in a fight (ORDERS), a box to have the wages paid by themselves, and buttons to pay them, part ways, or
 // open their gear and bag. An open kit (kitsheet.ts), theirs or that of someone who works for the player
 // and was asked to see to it, shows beside the bag like a chest: click a bag item to give it, click theirs
 // to take it, drag to change what they wear. What is their own can't be taken, only bettered (fitting.ts).
@@ -27,17 +27,19 @@ import { SLOT_ICONS, iconSvg } from "./icons";
 import { compareHtml, esc, kindName, statLines } from "./itemtext";
 import { type Fitting, type KitPlace, type Outcome, type Upgrade, carried } from "./fitting";
 import { type Figure, KIT_SQUARES, LEFT_SLOTS, RIGHT_SLOTS, drawFigure, kitPlace, sheetHtml, squareHint, turnFigure } from "./kitsheet";
-import type { Party } from "./party";
+import type { Order } from "./ai";
+import { ORDERS, type Party, mends } from "./party";
 import { personOf } from "./people";
 import { QUESTS } from "./data/quests";
 import { type People, knowsRecipe, opinionWord } from "./talk";
 import { teachRecipe } from "./recipes";
 import { ITEM_DRAG, SPELL_DRAG } from "./hotbar";
 import { type SpellId, spellSvg } from "./magic";
+import { CHARTS } from "./data/charts";
 import { SPELLS } from "./data/spells";
 import {
   BAG_ROW, chargesOf, type Hero, type ItemDef, ITEMS, fitsSlot, type Note, NOT_ARROWS, NOT_READY, SLOT_NAMES, type Slot, type Stack, coinText, levelNeed,
-  hotbarItem, sortOf, splitCoins, transfer,
+  half, hotbarItem, sortOf, split, splitCoins, transfer,
 } from "./rpg";
 
 /** What the panel needs from the game. */
@@ -49,6 +51,9 @@ export interface PanelHost {
   note(n: Note): void;
   /** Called after the panel changed the hero (equipped, ate, dropped). */
   heroChanged(): void;
+  /** Shows outdoor maps on the player's map of the island (false if it had them all), and whether it has. */
+  unveil(maps: string[]): boolean;
+  unveiled(maps: string[]): boolean;
   /** Takes a bag square out and drops it on the ground by the player (a note to show). */
   dropItem(index: number): Note | null;
   /** Shuts the book to set a bag square down where the player chooses on the map. */
@@ -94,7 +99,7 @@ function useWord(d: ItemDef): string | null {
   if (d.slot) return d.slot === "main" ? "Hold" : "Wear";
   if (d.ammo) return "Equip and shoot these next";
   if (d.travels) return "Travel with it";
-  if (d.spell || d.recipe) return "Read";
+  if (d.spell || d.recipe || d.chart) return "Read";
   if (d.bait) return "Bait your hook";
   if (d.draught || ["potion", "mug"].includes(sortOf(d))) return "Drink";
   if (d.heal) return "Eat";
@@ -121,7 +126,7 @@ function readyHtml(h: Hero): string {
     const spell = h.readySpells[i];
     if (!spell) return squares([st], "ready", h, [i]);
     const def = SPELLS[spell];
-    const title = `${def.name} (${def.cost} ME) · click to take it up: your hands are empty, and a right click casts it · drag to your bag to take it out (it stays in your book)`;
+    const title = `${def.name} (${def.cost} ME) · click to take it up: your hands are empty, and a right click casts it · drag it off to take it out (it stays in your book)`;
     return `<div class="sq full spell" data-ready="${i}" data-rspell="${spell}" draggable="true" title="${esc(title)}">${spellSvg(spell)}</div>`;
   }).join("");
 }
@@ -196,6 +201,8 @@ export class Panel {
   private fitted: string | null = null;
   private time = 0;
   private drag: { from: "bag" | "chest" | "ready" | "arrow"; index: number } | { from: "slot"; slot: Slot } | { from: "kit"; place: KitPlace } | null = null;
+  /** A spell being dragged from an Equip square: let go anywhere but on Equip or the hand, it is taken out. */
+  private spellOff: { index: number; spell: SpellId } | null = null;
   /** The member the player has asked to dismiss, awaiting a yes or no. */
   private confirm: string | null = null;
 
@@ -219,7 +226,7 @@ export class Panel {
         <section class="bagcol">
           <h3>Bag</h3>
           <div class="bag" data-part="bag"></div>
-          <p class="khint dim">Click to wear or use · drag onto gear, Equip, Arrows or the hotbar · right-click for more: its almanac entry, setting it down</p>
+          <p class="khint dim">Click to wear or use · drag onto gear, Equip, Arrows or the hotbar · Ctrl+click splits a stack in half (Ctrl+drag puts the half where you drop it) · right-click for more: its almanac entry, setting it down</p>
         </section>
         <section class="sidecol">
           <div class="chest" data-part="chest"></div>
@@ -315,7 +322,7 @@ export class Panel {
       const mood = opinionWord(this.host.party.opinion(tid));
       return `<div class="chest-head"><b>${esc(kit.name)}</b><span class="mood" style="color:${mood.color}">${mood.word}</span><span class="close" data-close="kit" title="Close (Esc)">✕</span></div>
         ${sheetHtml(this.host.party.fitting(tid), `<span>HP <em>${Math.ceil(st!.hp)}/${kit.maxHp}</em></span>`, this.ask, this.said)}
-        <p class="khint dim">Click your bag to give · click theirs to take · Shift: a whole stack · what is marked with a lock is their own · they take up what is in Equip as it serves</p>`;
+        <p class="khint dim">Click your bag to give · click theirs to take · Shift: a whole stack · Ctrl: half of it · what is marked with a lock is their own · they take up what is in Equip as it serves</p>`;
     });
     // Nothing open beside the bag: what goes there.
     // Nothing beside it: the bag takes the room, twice as wide.
@@ -332,7 +339,7 @@ export class Panel {
         // Only what is shown: some of their state ticks every frame, and rewriting the cards
         // every frame would swallow clicks on their buttons.
         const kit = party.kit(m.id);
-        return [m.id, m.quest, m.owed, Math.ceil(s.hp), s.alive, s.near, kit.spells.length && Math.floor(kit.me), kit.maxMe, party.skillText(m.id),
+        return [m.id, m.quest, m.owed, m.order, mends(kit), Math.ceil(s.hp), s.alive, s.near, kit.spells.length && Math.floor(kit.me), kit.maxMe, party.skillText(m.id),
           party.opinion(m.id), kit.maxHp, kit.attack, kit.defense];
       }), this.confirm, h.coins > 0, party.autoPay, party.wergilds, this.host.people.bodies]);
       this.section("party", key, () => this.partyHtml());
@@ -394,6 +401,8 @@ export class Panel {
         ${kit.spells.length ? `<div class="bar me"><i style="width:${(100 * kit.me) / kit.maxMe}%"></i><span>ME ${Math.floor(kit.me)} / ${kit.maxMe}</span></div>` : ""}
         <small>${esc(party.skillText(m.id))}</small>
         <small class="dim">Attack ${kit.attack} · Defence ${kit.defense} · ${terms}</small>
+        <div class="orders"><span class="dim">In a fight</span>${(Object.keys(ORDERS) as Order[]).filter((o) => o !== "heal" || mends(kit)).map((o) =>
+          `<span class="order${o === (m.order ?? "own") ? " on" : ""}" data-act="order" data-order="${o}" data-id="${m.id}" title="${esc(ORDERS[o].hint)}">${ORDERS[o].name}</span>`).join("")}</div>
         ${owed}${confirm}
         <div class="btns">
           <span class="btn${s.near ? "" : " off"}" data-act="trade" data-id="${m.id}" title="${s.near ? "Hand things over or take them" : "Too far away"}">Gear &amp; bag</span>
@@ -483,6 +492,14 @@ export class Panel {
         if (--st.qty <= 0) h.bag[i] = null;
         return { text: `Recipe: ${ITEMS[r.result].name}`, color: "#ecd27a", big: true };
       });
+    } else if (def.chart) {
+      // Reading a map shows its part of the island on the player's own, and uses it up.
+      const chart = CHARTS[def.chart];
+      this.act(() => {
+        if (!this.host.unveil(chart.maps)) return { text: "Your own map shows all of this already" };
+        if (--st.qty <= 0) h.bag[i] = null;
+        return { text: `${chart.name}: drawn on your own map (M)`, color: "#9fe0ff", big: true };
+      });
     } else if (def.heal || def.draught || def.cures || def.bait) {
       const p = this.host.player;
       if (!p.alive) return;
@@ -493,6 +510,32 @@ export class Panel {
         return r.note;
       });
     }
+  }
+
+  /** Splits the stack in a square: half to the chest or the kit that is open, or from it to the bag, or with
+   *  neither, to a square of its own. False if there is nothing there to halve. */
+  private takeHalf(el: HTMLElement): boolean {
+    const h = this.host.hero;
+    const items = this.host.chest?.items;
+    const tid = items ? null : this.host.trading;
+    const { bag, chest, arrow } = el.dataset;
+    const place = tid ? kitPlace(el) : null;
+    if (place) {
+      const f = this.host.party.fitting(tid!);
+      const n = half("bag" in place ? f.kit.bag[place.bag]?.qty ?? 0 : "arrow" in place ? f.kit.arrows[place.arrow]?.qty ?? 0
+        : "pack" in place ? f.pack?.count(place.pack) ?? 0 : 0);
+      if (n) this.fit((x) => x.take(place, n));
+      return n > 0;
+    }
+    const from = bag ? h.bag : chest ? items : arrow ? h.arrows : undefined;
+    const i = +(bag ?? chest ?? arrow ?? 0);
+    const st = from?.[i];
+    const n = half(st?.qty ?? 0);
+    if (!from || !st || !n) return false;
+    if (bag && tid) this.fit((f) => f.offer(st.id, n));
+    else if (bag && items) this.act(() => (split(from, i, n, items) ? null : { text: "The chest is full" }));
+    else this.act(() => (split(from, i, n, h.bag) ? null : { text: "Bag is full" }));
+    return true;
   }
 
   /** Wears an item from a chest square, putting what was worn in its place. */
@@ -558,6 +601,8 @@ export class Panel {
       else if (el.dataset.move) this.host.moveChest();
       else if (el.dataset.close === "kit") this.act(() => this.host.setTrading(null));
       else if (el.dataset.close) this.host.closeChest();
+      // Half a stack with Ctrl: to the chest or the kit that is open, or from it, else into a square of its own.
+      else if ((e.ctrlKey || e.metaKey) && this.takeHalf(el)) return;
       // One of a stack at a click; the whole stack with Shift (or by dragging).
       else if (tid && kitPlace(el)) {
         if (el.dataset.item) this.fit((f) => f.take(kitPlace(el)!, e.shiftKey ? undefined : 1));
@@ -617,6 +662,9 @@ export class Panel {
       else if (el?.dataset.ready) this.drag = { from: "ready", index: +el.dataset.ready };
       else if (el?.dataset.arrow) this.drag = { from: "arrow", index: +el.dataset.arrow };
       else return;
+      this.spellOff = el.dataset.rspell ? { index: +el.dataset.ready!, spell: el.dataset.rspell as SpellId } : null;
+      // (On to the hotbar too, as from the book.)
+      if (this.spellOff) e.dataTransfer?.setData(SPELL_DRAG, this.spellOff.spell);
       e.dataTransfer?.setData("text/plain", "item");
       // The bag's and a chest's items can be dropped on the hotbar (hotbar.ts) too.
       if ((el.dataset.bag || el.dataset.chest || el.dataset.slot) && el.dataset.item) e.dataTransfer?.setData(ITEM_DRAG, el.dataset.item);
@@ -627,12 +675,22 @@ export class Panel {
       // A spell from a hotbar square onto an Equip square.
       else if (!this.drag && target(e)?.dataset.ready && e.dataTransfer?.types.includes(SPELL_DRAG)) e.preventDefault();
     });
-    r.addEventListener("dragend", () => (this.drag = null));
+    r.addEventListener("dragend", () => {
+      const off = this.spellOff;
+      this.drag = null;
+      this.spellOff = null;
+      if (off && h().readySpells[off.index] === off.spell) this.act(() => void h().unreadySpell(off.index));
+    });
     r.addEventListener("drop", (e) => {
       e.preventDefault();
       const el = target(e);
       const d = this.drag;
       this.drag = null;
+      // A spell from an Equip square goes to another or to the hand; dropped anywhere else, `dragend` takes it out.
+      if (this.spellOff) {
+        if (!el?.dataset.ready && el?.dataset.slot !== "main") return;
+        this.spellOff = null;
+      }
       const spell = e.dataTransfer?.getData(SPELL_DRAG) as SpellId | undefined;
       if (!d && el?.dataset.ready && spell && SPELLS[spell]) {
         const j = +el.dataset.ready;
@@ -643,6 +701,16 @@ export class Panel {
       const hero = h();
       const items = chest();
       const tid = trading();
+      // With Ctrl, half the stack: to a free square, or one with the same in it.
+      if ((e.ctrlKey || e.metaKey) && (d.from === "bag" || d.from === "chest" || d.from === "arrow") && (el.dataset.bag || (el.dataset.chest && items))) {
+        const from = d.from === "bag" ? hero.bag : d.from === "arrow" ? hero.arrows : items;
+        const n = half(from?.[d.index]?.qty ?? 0);
+        if (from && n) {
+          const [to, j] = el.dataset.bag ? [hero.bag, +el.dataset.bag] : [items!, +el.dataset.chest!];
+          this.act(() => (split(from, d.index, n, to, j) || (from === to && j === d.index) ? null : { text: "Half a stack goes in a free square, or with more of the same" }));
+          return;
+        }
+      }
       // A member's kit: give, take, or change what they wear.
       const place = kitPlace(el);
       if (tid && (d.from === "kit" || place)) {
@@ -691,7 +759,7 @@ export class Panel {
       }
       // The Equip squares: in from the bag or the hand, out to the bag or the hand, or swapped.
       if (d.from === "ready") {
-        if (el.dataset.bag) this.act(() => (hero.readySpells[d.index] ? void hero.unreadySpell(d.index) : hero.fromReady(d.index, +el.dataset.bag!)));
+        if (el.dataset.bag) this.act(() => hero.fromReady(d.index, +el.dataset.bag!));
         else if (el.dataset.slot === "main") this.act(() => hero.hold(d.index));
         else if (el.dataset.ready) {
           const j = +el.dataset.ready;
@@ -776,13 +844,19 @@ export class Panel {
     if (bag) {
       const i = +bag;
       const many = (h.bag[i]?.qty ?? 1) > 1;
-      if (items) add("Put in the chest", () => this.act(() => (transfer(h.bag, i, items) ? null : { text: "The chest is full" })));
+      if (items) {
+        const put = (n: number) => () => this.act(() => (split(h.bag, i, n, items) ? null : { text: "The chest is full" }));
+        add("Put in the chest", put(h.bag[i]?.qty ?? 1));
+        if (many) add("Put half in the chest", put(half(h.bag[i]!.qty)));
+        if (many) add("Put one in the chest", put(1));
+      }
       else if (tid) {
         const name = personOf(tid)?.name ?? "them";
         if (!carried(id)) add(`Put on ${name}`, () => this.fit((f) => f.wear({ item: id })));
         if (def.slot === "main") add(`Keep ready in ${name}'s Equip`, () => this.fit((f) => f.keep({ item: id })));
         if (def.ammo) add(`Put in ${name}'s Arrows`, () => this.fit((f) => f.quiver({ item: id }, undefined, h.bag[i]!.qty)));
         add(`Give to ${name} to carry`, () => this.fit((f) => f.give(id)));
+        if (many) add("Give them half", () => this.fit((f) => f.give(id, half(h.bag[i]!.qty))));
         if (many) add("Give them all", () => this.fit((f) => f.give(id, h.bag[i]!.qty)));
         if (party.fitting(tid).pack) add(many ? "Put them all in the pack" : "Put in the pack", () => this.fit((f) => f.load(id, h.bag[i]!.qty)));
       }
@@ -791,9 +865,19 @@ export class Panel {
       const free = h.ready.indexOf(null);
       if (def.slot === "main" && free >= 0) add("Keep ready in Equip", () => this.act(() => h.toReady(i, free)));
       toHotbar();
+      if (many) {
+        add("Split in half", () => this.act(() => (split(h.bag, i, half(h.bag[i]!.qty), h.bag) ? null : { text: "Bag is full" })), true);
+        if (h.bag[i]!.qty > 3) add("Split one off", () => this.act(() => (split(h.bag, i, 1, h.bag) ? null : { text: "Bag is full" })));
+      }
       add(def.fixture ? "Set it up…" : "Set it down…", () => this.act(() => this.host.placeItem(i)), true);
       add("Drop at your feet", () => this.act(() => this.host.dropItem(i)));
-    } else if (chest && items) add("Take", () => this.act(() => (h.takeOut(items, +chest) ? null : { text: "Bag is full" })));
+    } else if (chest && items) {
+      add("Take", () => this.act(() => (h.takeOut(items, +chest) ? null : { text: "Bag is full" })));
+      const qty = items[+chest]?.qty ?? 1;
+      const some = (n: number) => () => this.act(() => (split(items, +chest, n, h.bag) ? null : { text: "Bag is full" }));
+      if (qty > 1) add("Take half", some(half(qty)));
+      if (qty > 1) add("Take one", some(1));
+    }
     else if (tid && kbag) {
       if (!carried(id)) add("Put it on", () => this.fit((f) => f.wear({ bag: +kbag })));
       if (def.slot === "main") add("Keep ready in Equip", () => this.fit((f) => f.keep({ bag: +kbag })));
@@ -822,6 +906,8 @@ export class Panel {
     } else if (arrow) {
       add("Shoot these next", () => this.act(() => h.chooseArrows(id)));
       add("Put in your bag", () => this.act(() => h.fromArrows(+arrow)));
+      const n = half(h.arrows[+arrow]?.qty ?? 0);
+      if (n) add("Put half in your bag", () => this.act(() => (split(h.arrows, +arrow, n, h.bag) ? null : { text: "Bag is full" })));
     }
     add("Almanac entry", () => this.host.lookUp(id), true);
     return out;
@@ -835,6 +921,7 @@ export class Panel {
     switch (el.dataset.act) {
       case "auto": this.act(() => party.setAutoPay(!party.autoPay)); break;
       case "pay": this.act(() => party.pay(id)); break;
+      case "order": this.act(() => party.setOrder(id, el.dataset.order as Order)); break;
       case "trade": this.act(() => this.host.setTrading(id)); this.host.showBag(); break;
       case "ask": this.confirm = id; this.keys = {}; break;
       case "keep": this.confirm = null; this.keys = {}; break;
@@ -858,7 +945,7 @@ export class Panel {
     const tid = open ? null : this.host.trading;
     const theirs = !!kitPlace(el);
     const tname = tid ? personOf(tid)?.name ?? "them" : "";
-    const many = def.stacks ? " (Shift: all)" : "";
+    const many = def.stacks ? " (Shift: all, Ctrl: half)" : "";
     const hint = theirs && tid ? squareHint(this.host.party.fitting(tid), el)
       : tid && el.dataset.bag ? `Click to give to ${tname}${many}`
       : el.dataset.chest ? "Click to take · drag onto gear to wear"
@@ -870,6 +957,7 @@ export class Panel {
       : def.slot ? "Click to wear" : hotbarItem(id) ? "Click to use · drag to the hotbar"
       : def.ammo ? "Click to equip and shoot next · drag onto Arrows"
       : def.spell ? (this.host.hero.knowsSpell(def.spell) ? "Already in your book" : "Click to read: writes the spell into your book")
+      : def.chart ? (this.host.unveiled(CHARTS[def.chart].maps) ? "Your own map shows all of this already" : "Click to read: draws it on your own map")
       : def.recipe ? (knowsRecipe(this.host.people, def.recipe) ? "You know this one already" : "Click to read: learn the recipe")
       : "";
     // How wearing it would change the stats.

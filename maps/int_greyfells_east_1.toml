@@ -268,6 +268,16 @@ kind = "troll"
 at = [19, 16]
 spread = 1.5
 
+[[swarm]]                       # the larder is one keeper short: they come to see why
+id = "larder_relief"
+when = "back"
+at = [42.9, 52.6]
+r = 4
+from = [[37.5, 34]]
+foes = [{ kind = "goblin_swordsman", count = 2 }, { kind = "goblin_archer", count = 1 }]
+say = "The next watch has come on!"
+until = "old_ettin"
+
 [[view]]
 name = "way_in"
 at = [94, 54]

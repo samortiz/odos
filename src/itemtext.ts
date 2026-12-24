@@ -48,6 +48,7 @@ export function kindName(def: ItemDef): string {
   if (def.tool) return "Tool";
   if (def.bait) return "Bait";
   if (def.spell) return "Scroll";
+  if (def.chart) return "Map";
   if (def.ammo) return "Arrows";
   return "Goods";
 }
@@ -146,6 +147,7 @@ function useLines(def: ItemDef, hero?: Hero): string[] {
     lines.push(`<div class="good">Teaches ${SPELLS[def.spell].name} (${schoolsText(def.spell)})</div>`);
     if (hero) lines.push(`<div class="magic">${esc(spellSummary(hero, def.spell))} · ${SPELLS[def.spell].cost} ME</div>`);
   }
+  if (def.chart) lines.push(`<div class="good">Read, it shows this part of the island on your map (M)</div>`);
   // A recipe: what it makes, and what that does (not what goes in: that is what it sells).
   const made = def.recipe ? recipeMakes(def.recipe) : null;
   if (made) {

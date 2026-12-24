@@ -446,6 +446,25 @@ count = 3
 at = [26.25, 25.25]
 spread = 1.5
 
+[[swarm]]                       # whoever wades the flooded workings wakes what lives in them
+id = "mine_3_leeches"
+when = "water"
+at = [26.2, 53.9]
+r = 4
+from = [[24.5, 54.5], [28, 54.5]]
+foes = [{ kind = "giant_leech", count = 3 }]
+say = "Something stirs in the water!"
+
+[[swarm]]                       # and before the shaft the walls run with spiders, one after another
+id = "mine_3_run"
+when = "near"
+at = [26.25, 25.25]
+r = 4
+from = [[13, 25.2], [37, 25.2]]
+foes = [{ kind = "cave_spider", count = 6 }]
+every = 2.5
+say = "Spiders, more and more of them!"
+
 [[view]]
 name = "flood"
 at = [26.25, 53.25]

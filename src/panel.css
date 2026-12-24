@@ -201,6 +201,11 @@
 #panel .req.late small { color: #e0846f; }
 #panel .req.auto-wide { grid-column: 1 / -1; justify-self: start; }
 #panel .req.confirm { border-color: #7a5a38; }
+#panel .orders { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; font-size: 11px; }
+#panel .orders .dim { margin-right: 3px; }
+#panel .order { padding: 1px 7px; cursor: pointer; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); }
+#panel .order:hover { border-color: var(--gold); }
+#panel .order.on { border-color: var(--gold); color: var(--gold); background: #3a2c1e; }
 #panel .btns { display: flex; gap: 6px; margin-top: 6px; }
 #panel .btn {
   padding: 2px 9px; cursor: pointer; border: 1px solid #7a5a38; border-radius: 3px;

@@ -9,42 +9,71 @@ import type { SheetKey } from "../defs";
 export const BUILDINGS: Record<string, BuildingDef> = {
   player_home: {
     name: "the Grey Lake Cottage", map: "vale_01", rooms: ["int_player_home"],
-    flag: "player_home_bought", seller: "aldous", price: 400, bunks: 1,
-    seats: ["int_player_home/seat_1"],
+    flag: "player_home_bought", seller: "aldous", price: 400, bunks: 1, beds: { now: 0, larger: 2 }, larger: 300,
+    seats: ["int_player_home/seat_1", "int_player_home/seat_2", "int_player_home/seat_3"],
     stands: ["int_player_home/home"], walks: ["vale_01/grey_lake_shore"],
   },
   gull_loft: {
     name: "the Net Loft", town: "gullhaven", map: "gullhaven", rooms: ["int_gull_loft"],
-    flag: "bought_gull_loft", seller: "hugh", price: 900, bunks: 3,
-    seats: ["int_gull_loft/seat_1", "int_gull_loft/seat_2", "int_gull_loft/seat_3"],
+    flag: "bought_gull_loft", seller: "hugh", price: 900, bunks: 3, beds: { now: 0, larger: 3 }, larger: 600,
+    seats: ["int_gull_loft/seat_1", "int_gull_loft/seat_2", "int_gull_loft/seat_3", "int_gull_loft/seat_4", "int_gull_loft/seat_5", "int_gull_loft/seat_6"],
     stands: ["int_gull_loft/home", "int_gull_loft/bunks"], walks: ["gullhaven/harbour", "gullhaven/square", "gullhaven/green"],
   },
   mill_weighhouse: {
     name: "the Old Weighhouse", town: "millbrook", map: "vale_03", rooms: ["int_mill_weighhouse"],
-    flag: "bought_mill_weighhouse", seller: "aldous", price: 1200, bunks: 3,
-    seats: ["int_mill_weighhouse/seat_1", "int_mill_weighhouse/seat_2", "int_mill_weighhouse/seat_3"],
+    flag: "bought_mill_weighhouse", seller: "aldous", price: 1200, bunks: 3, beds: { now: 0, larger: 3 }, larger: 800,
+    seats: ["int_mill_weighhouse/seat_1", "int_mill_weighhouse/seat_2", "int_mill_weighhouse/seat_3",
+      "int_mill_weighhouse/seat_4", "int_mill_weighhouse/seat_5", "int_mill_weighhouse/seat_6"],
     stands: ["int_mill_weighhouse/home", "int_mill_weighhouse/counter"], walks: ["vale_03/market", "vale_03/square", "vale_03/well"],
   },
   ash_lodge: {
     name: "the Masons' Lodge", town: "ashford", map: "ashford", rooms: ["int_ash_lodge", "int_ash_lodge_upper"],
-    flag: "bought_ash_lodge", seller: "brand", price: 2500, bunks: 5,
-    seats: ["int_ash_lodge/seat_1", "int_ash_lodge/seat_2", "int_ash_lodge/seat_3", "int_ash_lodge/seat_4", "int_ash_lodge/seat_5"],
+    flag: "bought_ash_lodge", seller: "brand", price: 2500, bunks: 5, beds: { now: 1, larger: 4 }, larger: 1500,
+    seats: ["int_ash_lodge/seat_1", "int_ash_lodge/seat_2", "int_ash_lodge/seat_3", "int_ash_lodge/seat_4", "int_ash_lodge/seat_5",
+      "int_ash_lodge/seat_6", "int_ash_lodge/seat_7", "int_ash_lodge/seat_8", "int_ash_lodge/seat_9"],
     stands: ["int_ash_lodge/home", "int_ash_lodge_upper/bunks"], walks: ["ashford/square", "ashford/dock", "ashford/market_b"],
   },
   hill_woolhouse: {
     name: "the Wool House", town: "hillcrest", map: "hillcrest", rooms: ["int_hill_woolhouse", "int_hill_woolhouse_upper"],
-    flag: "bought_hill_woolhouse", seller: "ranulf", price: 3000, bunks: 6,
+    flag: "bought_hill_woolhouse", seller: "ranulf", price: 3000, bunks: 6, beds: { now: 1, larger: 4 }, larger: 1800,
     seats: ["int_hill_woolhouse/seat_1", "int_hill_woolhouse/seat_2", "int_hill_woolhouse/seat_3", "int_hill_woolhouse/seat_4",
-      "int_hill_woolhouse_upper/seat_5", "int_hill_woolhouse_upper/seat_6"],
+      "int_hill_woolhouse_upper/seat_5", "int_hill_woolhouse_upper/seat_6", "int_hill_woolhouse_upper/seat_7",
+      "int_hill_woolhouse/seat_8", "int_hill_woolhouse/seat_9", "int_hill_woolhouse/seat_10"],
     stands: ["int_hill_woolhouse/home", "int_hill_woolhouse_upper/bunks"], walks: ["hillcrest/square", "hillcrest/market", "hillcrest/well"],
   },
   ald_heron: {
     name: "Heron House", town: "aldermouth", map: "aldermouth", rooms: ["int_ald_heron", "int_ald_heron_upper"],
-    flag: "bought_ald_heron", seller: "isabel", price: 8000, bunks: 10,
+    flag: "bought_ald_heron", seller: "isabel", price: 8000, bunks: 10, beds: { now: 1, larger: 6 }, larger: 4500,
     seats: ["int_ald_heron/seat_1", "int_ald_heron/seat_2", "int_ald_heron/seat_3", "int_ald_heron/seat_4", "int_ald_heron/seat_5",
-      "int_ald_heron/seat_6", "int_ald_heron_upper/seat_7", "int_ald_heron_upper/seat_8", "int_ald_heron_upper/seat_9", "int_ald_heron_upper/seat_10"],
+      "int_ald_heron/seat_6", "int_ald_heron_upper/seat_7", "int_ald_heron_upper/seat_8", "int_ald_heron_upper/seat_9", "int_ald_heron_upper/seat_10",
+      "int_ald_heron/seat_11", "int_ald_heron_upper/seat_12", "int_ald_heron_upper/seat_13", "int_ald_heron_upper/seat_14", "int_ald_heron_upper/seat_15",
+      "int_ald_heron/seat_16"],
     stands: ["int_ald_heron/home", "int_ald_heron_upper/bunks"], walks: ["aldermouth/quay", "aldermouth/square", "aldermouth/high_street", "aldermouth/market_b"],
   },
+};
+
+/** What is part of a building of the player's, by asset, and stays where it is when they move its furniture (furnish.ts):
+ *  a stair, a stairhead, a window. (Walls are told by their kind.) */
+export const HOUSE_FIXED = ["prp_124", "prp_125", "prp_214"];
+
+/** What work on a building costs and takes (company/works.ts). Making one larger is priced by the building (`larger`
+ *  above); a thing to work at (data/fixtures.ts) costs its worth and `fitting` of it more, to bring and set up. */
+export const WORKS = {
+  larger: { days: 3 },
+  bed: { price: 150, days: 1 },
+  fixture: { fitting: 0.15, days: 1 },
+};
+
+const FITTINGS = ["house_furnace", "anvil", "gem_table", "bowyers_bench", "enchanting_table"];
+
+/** Who does what work on the player's buildings, by person: `larger`, `bed`, or a thing they set up. Each kind is
+ *  to be had in three towns or more (tools/census.ts). What they say is in their files (people/works.ts). */
+export const BUILDERS: Record<string, string[]> = {
+  jocelyn: ["larger", "bed"],
+  warin: FITTINGS,
+  brand: ["larger"],
+  oswy: ["bed", ...FITTINGS],
+  eadric: ["larger", "bed", ...FITTINGS],
 };
 
 /** The hours kept by those with no work to go to: up and at the table, out for a turn, back about

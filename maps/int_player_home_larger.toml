@@ -1,0 +1,151 @@
+# int_player_home once the player has paid to have it made larger (src/company/works.ts): loaded in its place, under
+# its name. What stands along its far walls stands where it did; the south-east
+# is new floor, with room for two more bunks and something to work at.
+interior = true
+larger = "int_player_home"
+name = "Grey Lake Cottage"
+size = 9
+seed = 7711
+floor = "floorboards_pale"
+walls = "prp_014"
+wall_paint = { wall = "limewash_blue", frame = "wood_grey" }
+start = [7.6, 3.5]
+
+[[door]]                        # out through the front door
+at = [9, 3.5]
+to = "vale_01"
+place = "player_home"
+
+[[place]]                       # the player's own, its head to the north-east wall
+id = "owner_bed"
+asset = "prp_019"
+at = [5.6, 1.0]
+yaw = 270
+paint = { wood = "wood_pine", cloth = "cloth_teal" }
+
+[[place]]                       # a chest by the bed
+id = "home_chest"
+asset = "prp_020"
+at = [4.3, 0.45]
+yaw = 270
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_192"
+at = [2.6, 0.66]
+yaw = 270
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 6.35]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_weld", cloth_alt = "linen" }
+
+[[place]]                       # the table and its bench along the north-west wall, out of the way
+asset = "prp_017"
+at = [1.0, 3.2]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_018"
+at = [1.9, 3.2]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]
+id = "company_desk"
+asset = "prp_180"
+at = [4.9, 6.5]
+yaw = 90
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_183"
+at = [4.9, 5.75]
+yaw = 270
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_023"
+at = [2.9, 6.5]
+
+[[place]]                       # the old fisher's nets, left in the corner
+asset = "prp_024"
+at = [0.7, 0.7]
+
+[[place]]                       # a rag rug in the middle of the floor
+asset = "prp_207"
+at = [3.9, 3.6]
+paint = { cloth = "cloth_teal", cloth_alt = "cloth_weld" }
+
+[[place]]                       # a window over the table, to the lake
+asset = "prp_214"
+at = [0, 3.2]
+yaw = 0
+paint = { wood = "wood_grey", trim = "paint_blue" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [1.03, 7.85]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_teal", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [7.7, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_weld", cloth_alt = "linen" }
+
+[[place]]
+asset = "prp_178"
+at = [4.6, 8.1]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [3.85, 8.1]
+
+[[place]]
+asset = "prp_025"
+at = [5.35, 8.1]
+
+[[view]]
+name = "room"
+at = [4.5, 4.5]
+
+[[spot]]
+name = "desk"
+at = [4.9, 5.75]
+face = "sw"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [2.6, 2.0]
+face = "ne"
+label = "by the fire"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [1.9, 3.2]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [3.85, 8.1]
+face = "se"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [5.35, 8.1]
+face = "nw"
+label = "at the table"

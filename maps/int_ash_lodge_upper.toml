@@ -91,6 +91,13 @@ at = [3.6, 0]
 yaw = 270
 paint = { wood = "wood_pine", trim = "paint_red" }
 
+[[place]]                       # not there until the player has paid for it
+id = "bunk_6"
+asset = "prp_195"
+at = [1.03, 4.8]
+yaw = 0
+paint = { wood = "wood_pine", cloth = "cloth_weld", cloth_alt = "linen" }
+
 [[view]]
 name = "room"
 at = [4, 4]

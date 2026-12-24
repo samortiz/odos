@@ -15,6 +15,7 @@
 import "./book.css";
 import { iconSvg } from "./icons";
 import { mapControls } from "./islandmap";
+import type { Pin } from "./journal";
 
 export type BookTab = "map" | "almanac" | "person" | "quests" | "party" | "cooking" | "messages";
 
@@ -44,6 +45,9 @@ const keyLetter = (t: (typeof BOOK_TABS)[number]) => (t.keys[0] ?? "").replace("
 /** The bag icon in the corner, in the item icons' style (icons.ts). */
 const BAG_ICON = iconSvg("pouch", "#a8743e");
 
+/** The pin on the map's button. */
+const PIN_ICON = `<svg viewBox="0 0 16 16" width="15" height="15"><path d="M8 7v8" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="5" r="3.6" fill="#d8452f" stroke="currentColor"/></svg>`;
+
 /** What the book needs from the game. */
 export interface BookHost {
   /** A tab chosen (clicked on the book's strip or in the corner): opens or turns to it, or
@@ -57,6 +61,10 @@ export interface BookHost {
   close(): void;
   /** A click on the map (CSS pixels on the map's canvas). */
   mapClick(x: number, y: number): void;
+  /** The player's pin at a point of the map, or a new one for there; null where none can go. */
+  mapPin(x: number, y: number): Pin | null;
+  /** Puts a pin in the map under a name; null takes it out. */
+  setPin(pin: Pin, name: string | null): void;
   /** Zoom the map by a factor, about a point (CSS pixels on its canvas; null: its middle). */
   mapZoom(by: number, at: { x: number; y: number } | null): void;
   /** The map dragged by so many CSS pixels. */
@@ -75,6 +83,11 @@ export class Book {
   private isOpen = false;
   /** The pointer over the map canvas (CSS pixels), or null when it is elsewhere. */
   mapMouse: { x: number; y: number } | null = null;
+  /** The next click on the map puts in a pin. */
+  private pinning = false;
+  /** The pin being named, and the box it is named in. */
+  private pin: Pin | null = null;
+  private readonly pinBox: HTMLFormElement;
   /** What each tab's news was when last looked at. */
   private seen: Partial<Record<BookTab, string>> = {};
   private marked = "";
@@ -94,12 +107,16 @@ export class Book {
       <nav class="bsubs"></nav>
       <div class="bpages">
         <div class="bpage mappage" data-page="map"><div class="mapbox"><canvas></canvas>
-          <span class="mapzoom"><a data-mapzoom="in" title="Zoom in (wheel)">+</a><a data-mapzoom="out" title="Zoom out (wheel)">−</a></span></div>
-          <div class="maphint">Click a place to travel there · wheel or + / − to zoom, drag to look about · gold flags: where your quests lead · blue badges: your people at work · indoors, you are marked at the way out</div></div>
+          <span class="mapzoom"><a data-mapzoom="in" title="Zoom in (wheel)">+</a><a data-mapzoom="out" title="Zoom out (wheel)">−</a><a class="pin" data-mappin="1" title="Put a pin in the map: then click where (or right-click the map)">${PIN_ICON}</a></span>
+          <form class="pinbox" style="display:none"><input type="text" maxlength="40" placeholder="Name this place" autocomplete="off" spellcheck="false">
+            <button type="submit">Save</button><button type="button" data-pinout="1">Remove</button></form></div>
+          <div class="maphint">Click a place to travel there · wheel or + / − to zoom, drag to look about · right-click to put in a pin of your own, or to rename or remove one · gold flags: where your quests lead · blue badges: your people at work · indoors, you are marked at the way out</div></div>
       </div>`;
     const body = root.querySelector<HTMLElement>(".bpages")!;
     this.mapCanvas = root.querySelector<HTMLCanvasElement>(".mappage canvas")!;
     this.pages.map = root.querySelector<HTMLElement>(".mappage")!;
+    this.pinBox = root.querySelector<HTMLFormElement>(".pinbox")!;
+    this.wirePins();
     for (const [tab, el] of Object.entries(mounts)) {
       this.pages[tab] = el;
       el.classList.add("bpage");
@@ -137,13 +154,65 @@ export class Book {
     mapControls(this.mapCanvas, {
       pan: (dx, dy) => this.host.mapPan(dx, dy),
       zoom: (by, at) => this.host.mapZoom(by, at),
-      click: (x, y) => this.host.mapClick(x, y),
+      click: (x, y) => (this.pinning ? this.openPin(x, y) : this.host.mapClick(x, y)),
+      mark: (x, y) => this.openPin(x, y),
       hover: (at) => (this.mapMouse = at),
     });
     this.pages.map!.querySelector(".mapzoom")!.addEventListener("click", (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-mapzoom]");
-      if (el) this.host.mapZoom(el.dataset.mapzoom === "in" ? 1.5 : 1 / 1.5, null);
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-mapzoom],[data-mappin]");
+      if (el?.dataset.mappin) this.setPinning(!this.pinning);
+      else if (el) this.host.mapZoom(el.dataset.mapzoom === "in" ? 1.5 : 1 / 1.5, null);
     });
+  }
+
+  /** The name of a pin being written: over the map, by the pin. Enter or Save puts it in, Esc or a press on the
+   *  map leaves it as it was. */
+  private wirePins(): void {
+    const box = this.pinBox;
+    const input = box.querySelector("input")!;
+    // (The page keeps the keyboard from its parts: this one needs it.)
+    box.addEventListener("mousedown", (e) => e.stopPropagation());
+    box.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (this.pin) this.host.setPin(this.pin, input.value.trim() || "Pin");
+      this.closePin();
+    });
+    box.querySelector("[data-pinout]")!.addEventListener("click", () => {
+      if (this.pin) this.host.setPin(this.pin, null);
+      this.closePin();
+    });
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") this.closePin();
+    });
+    this.mapCanvas.addEventListener("mousedown", () => this.closePin());
+    this.mapCanvas.addEventListener("wheel", () => this.closePin(), { passive: true });
+  }
+
+  private setPinning(on: boolean): void {
+    this.pinning = on;
+    this.pages.map!.classList.toggle("pinning", on);
+  }
+
+  private openPin(x: number, y: number): void {
+    this.setPinning(false);
+    this.pin = this.host.mapPin(x, y);
+    if (!this.pin) return;
+    const box = this.pinBox;
+    const input = box.querySelector("input")!;
+    input.value = this.pin.name;
+    box.querySelector<HTMLElement>("[data-pinout]")!.style.display = this.pin.name ? "" : "none";
+    box.style.display = "";
+    box.style.left = `${Math.max(4, Math.min(this.mapCanvas.clientWidth - box.offsetWidth - 4, x - box.offsetWidth / 2))}px`;
+    box.style.top = `${Math.min(this.mapCanvas.clientHeight - box.offsetHeight - 4, y + 12)}px`;
+    input.focus();
+    input.select();
+  }
+
+  private closePin(): void {
+    this.pin = null;
+    this.pinBox.style.display = "none";
+    this.pinBox.querySelector("input")!.blur();
   }
 
   /** The map page shows a floor of the sewers (sewermap.ts), which is not zoomed or travelled on, or the island. */
@@ -172,6 +241,7 @@ export class Book {
 
   /** Opens the book at a tab, or turns to it, at a sub-tab if given (else the one last shown). */
   show(tab: BookTab, sub?: string): void {
+    this.closePin();
     this.isOpen = true;
     this.shown = tab;
     const subs = BOOK_SUBTABS[tab];
@@ -193,6 +263,8 @@ export class Book {
 
   hide(): void {
     this.isOpen = false;
+    this.setPinning(false);
+    this.closePin();
     this.root.style.display = "none";
     this.mapMouse = null;
     for (const el of this.bar.querySelectorAll<HTMLElement>(".bicon")) el.classList.remove("on");

@@ -21,6 +21,7 @@ import { assetOf, baseVariants, type Landscape, type LandscapeAsset, type Varian
 import type { Blocker, GameMap } from "./map";
 import type { CompiledMap } from "./mapdata";
 import type { Rock } from "./rocks";
+import type { Piece } from "./furnish";
 
 export interface Slice {
   /** Sprite columns, in pixels from the sprite's left edge. */
@@ -52,6 +53,8 @@ export interface Prop {
   blockers?: Blocker[];
   /** Something of the player's to work at (Chests.fixtures): its item. */
   fixture?: string;
+  /** A piece of furniture in a building of the player's, which they can move (furnish.ts). */
+  piece?: Piece;
   /** The rock standing in a boulder's place (rocks.ts). */
   rock?: Rock;
 }
@@ -83,10 +86,14 @@ export function yawOffset(x: number, y: number, yaw: number): Vec2 {
 /** How far back a room's wall sections are drawn: behind anything set against the wall or hung on
  *  it, which can be wider than the metre of wall it stands at. */
 const WALL_BACK = 1.4;
+/** The same for a solid block of wall (walls.ts, layBlocks), a metre through: less, so that whoever is
+ *  behind it is still drawn behind it. */
+const BLOCK_BACK = 0.6;
 
 /** A standing prop's sort depth. */
 export function propDepth(p: Prop): number {
-  return p.pos.x + p.pos.y - (p.asset.meta.furniture === "wall" ? WALL_BACK : 0);
+  const m = p.asset.meta;
+  return p.pos.x + p.pos.y - (m.furniture !== "wall" ? 0 : m.collision_box ? WALL_BACK : BLOCK_BACK);
 }
 
 /** Is a yaw a whole quarter turn (walls along the world axes)? */

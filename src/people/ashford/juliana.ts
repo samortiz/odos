@@ -36,7 +36,7 @@ export const juliana: PersonDef = {
         { skill: "smelting", to: 6, from: 2, ask: "Show me how to lose less of it", price: 110, if: { opinion: 5 }, done: "See the slag? It's still heavy. That's metal you're throwing out. Hotter, and slower. ...There. That's a page I'd be pleased to add up." },
       ]),
       trade: {
-        say: "Well enough. Hillcrest orders mail every spring, when the Hill Road's open. Nobody's ordered from Aldermouth since the Pass closed. Godwin says it'll open again. Godwin says a lot of things.",
+        say: [{ if: { world: "pass_open" }, text: "Well enough. Hillcrest orders mail every spring, when the Hill Road's open. And now the Pass is open we may hear from Aldermouth again. Godwin said it would open. Godwin says a lot of things; one was bound to be right." }, "Well enough. Hillcrest orders mail every spring, when the Hill Road's open. Nobody's ordered from Aldermouth since the Pass closed. Godwin says it'll open again. Godwin says a lot of things."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
     },

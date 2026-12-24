@@ -196,6 +196,49 @@ asset = "prp_164"
 at = [96.5, 84.5]
 yaw = 315
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only grey_lake
+
+[[area]]                        # a green hollow among the rocks
+feature = "green hollow"
+outline = [[61.1, 103.3], [57.5, 100.4], [55.5, 98.3], [54.0, 93.0], [56.4, 89.3], [58.6, 87.4], [62.9, 88.2], [64.4, 92.9], [64.9, 96.2], [65.0, 100.8]]
+ground = "grass"
+scatter = "alpine_lawn"
+
+[[lake]]                        # a little tarn among the rocks
+name = "the tarn"
+feature = "tarn"
+outline = [[103.0, 62.5], [101.2, 65.6], [97.7, 63.7], [95.7, 61.6], [93.8, 58.6], [95.4, 56.3], [99.1, 55.1], [102.0, 57.3], [103.3, 59.5]]
+depth = 1.6
+edge_jitter = 0.8
+bank = "scree"
+scatter = "none"
+
+[[area]]                        # a stand of white birch
+feature = "stand of white birch"
+outline = [[10.8, 31.4], [8.9, 28.9], [9.0, 26.2], [9.7, 22.3], [10.9, 16.8], [17.2, 13.9], [19.8, 14.9], [23.2, 16.8], [27.5, 17.6], [29.6, 19.5], [33.0, 23.5], [33.5, 25.8], [29.3, 31.1], [25.3, 32.4], [21.5, 34.6], [17.7, 36.1], [14.1, 34.3]]
+ground = "forest_floor"
+scatter = "birch_stand"
+
+[[area]]                        # a brake of thorn
+feature = "brake of thorn"
+outline = [[27.3, 70.3], [24.7, 70.5], [21.8, 69.9], [19.7, 67.2], [20.6, 63.3], [23.1, 62.1], [25.9, 62.6], [27.9, 64.7], [30.6, 68.0]]
+ground = "grass"
+scatter = "thorn_brake"
+
+[[swamp]]                       # a bed of yellow flags
+name = "bed of yellow flags"
+feature = "bed of yellow flags"
+outline = [[55.8, 46.8], [52.9, 49.2], [49.2, 50.1], [43.6, 49.2], [41.7, 45.1], [41.4, 42.3], [42.4, 39.9], [45.1, 34.6], [49.7, 37.0], [53.1, 39.7], [54.4, 43.0]]
+water = 0.65
+scatter = "flag_bed"
+
+[[area]]                        # a grove of old yews
+feature = "grove of old yews"
+outline = [[88.0, 16.6], [85.4, 20.2], [82.0, 20.1], [77.0, 19.5], [74.7, 18.3], [69.1, 15.1], [70.4, 11.2], [74.3, 9.6], [77.5, 8.2], [81.1, 8.3], [86.5, 9.5], [87.3, 13.6]]
+ground = "forest_floor"
+scatter = "yew_grove"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hard; hardest in the Greyfells). Change maps/creatures.toml, not this.
 
@@ -222,6 +265,7 @@ count = 3
 at = [10.5, 85.8]
 spread = 2
 pack = "mere_patrol"
+until = "aldermouth_waystone"
 
 [[spawn]]
 kind = "goat"
@@ -308,3 +352,11 @@ count = 2
 at = [96.5, 87.5]
 spread = 3
 den = "adder_den"
+
+[[spawn]]                       # hobgoblins again, on the other side of the lake's hills
+kind = "hobgoblin"
+count = 2
+at = [22.5, 18.5]
+spread = 2.5
+pack = "mere_patrol_left"
+after = "aldermouth_waystone"

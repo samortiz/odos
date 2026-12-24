@@ -55,6 +55,67 @@ outline = [[82.2, 107.4], [87.9, 99.9], [90.4, 95], [83.8, 89.9], [81.9, 85.3], 
 ground = "forest_floor"
 scatter = "oak_wood"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only sallows
+
+[[road]]                        # a faint path that gives out
+points = [[88, 60], [76, 56], [70, 68], [72, 78]]
+width = 1.0
+ground = "dirt"
+ruts = false
+fade = [0, 20]
+
+[[area]]                        # a knot of rowans among stones
+feature = "knot of rowans among stones"
+outline = [[106.4, 70.4], [102.5, 70.5], [97.9, 71.3], [94.3, 68.3], [95.7, 64.3], [96.8, 61.6], [101.0, 61.1], [105.8, 63.0], [107.6, 66.6]]
+ground = "forest_floor"
+scatter = "rowan_knot"
+
+[[area]]                        # a thistle patch
+feature = "thistle patch"
+outline = [[78.6, 26.0], [78.1, 22.6], [79.7, 19.0], [84.3, 16.4], [88.5, 15.6], [92.5, 17.9], [90.2, 22.4], [88.4, 25.2], [85.4, 28.4], [80.7, 29.0]]
+ground = "grass"
+scatter = "thistle_patch"
+
+[[area]]                        # a grove of limes
+feature = "grove of limes"
+outline = [[92.4, 126.9], [92.5, 124.1], [94.2, 120.7], [96.9, 117.3], [102.3, 117.9], [104.5, 121.2], [106.4, 124.2], [105.3, 128.0], [102.1, 131.0], [97.5, 131.7], [92.5, 131.7]]
+ground = "forest_floor"
+scatter = "lime_grove"
+
+[[area]]                        # a dry hummock of heather and birch
+feature = "dry hummock of heather and birch"
+outline = [[77.6, 128.8], [75.9, 130.8], [72.6, 130.7], [68.2, 129.4], [66.3, 125.5], [65.2, 121.3], [70.4, 120.8], [73.7, 120.6], [77.2, 121.8], [81.1, 125.5]]
+ground = "grass"
+scatter = "moss_heath"
+over = true
+
+[[swamp]]                       # a bed of yellow flags
+name = "bed of yellow flags"
+feature = "bed of yellow flags"
+outline = [[55.5, 50.7], [53.0, 47.2], [58.0, 44.6], [62.4, 45.4], [64.9, 46.4], [66.4, 49.8], [64.7, 52.9], [59.9, 54.8], [56.3, 53.3]]
+water = 0.65
+scatter = "flag_bed"
+
+[[area]]                        # a hazel brake
+feature = "hazel brake"
+outline = [[32.7, 13.9], [30.6, 17.3], [27.0, 18.2], [21.9, 16.6], [20.4, 13.7], [17.5, 10.7], [19.3, 6.7], [24.8, 6.7], [27.9, 8.4], [32.1, 9.9]]
+ground = "forest_floor"
+scatter = "hazel_brake"
+
+[[area]]                        # an alder carr
+feature = "alder carr"
+outline = [[16.3, 147.6], [14.4, 150.0], [10.0, 149.9], [5.8, 146.1], [6.4, 141.8], [7.0, 137.9], [8.8, 136.4], [12.9, 137.3], [17.9, 138.5], [20.3, 142.2], [20.7, 146.4]]
+ground = "forest_floor"
+scatter = "alder_carr"
+over = true
+
+[[area]]                        # a gorse brake
+feature = "gorse brake"
+outline = [[103.4, 156.3], [100.4, 154.8], [97.3, 153.1], [98.1, 148.6], [100.2, 146.5], [101.8, 145.1], [105.4, 145.1], [106.4, 149.8], [105.4, 153.7]]
+ground = "grass"
+scatter = "gorse_brake"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate; hard in the Sallows). Change maps/creatures.toml, not this.
 
@@ -75,6 +136,7 @@ kind = "mire_toad"
 count = 3
 at = [63.5, 108.6]
 spread = 6
+until = "sallows_toads"
 
 [[spawn]]                       # marsh-lights over the Sallows by night
 kind = "wisp"
@@ -256,3 +318,11 @@ kind = "giant_rat"
 count = 4
 at = [61.6, 121.8]
 spread = 3
+
+[[spawn]]                       # the toads that are left, in the deep marsh, away from the eel-grounds
+kind = "mire_toad"
+count = 2
+at = [38.5, 127.5]
+spread = 2.5
+pack = "deep_toads"
+after = "sallows_toads"

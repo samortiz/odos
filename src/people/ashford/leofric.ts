@@ -96,13 +96,15 @@ export const leofric: PersonDef = {
       empty: { say: "The masons' lodge, at the end of Ford Lane. Brand's crew slept there while they did the bridge, and drank here, God bless them. He'd let it go to the right buyer. Ask him; he's in of an evening.", options: [{ text: "Something else.", goto: "hub" }] },
       roads: {
         say: [
+          { if: { world: "pass_open", notWorld: "toll_road_clear" }, text: "The Old Road west through the Pines is bad: brigands, and the carts come in short. North, the Hill Road's quiet as far as the fen, then nobody knows. But the Pass is open! I never thought I'd pour ale for an Aldermouth carter again." },
+          { if: { world: "pass_open" }, text: "Quieter on the Old Road since you dealt with those brigands. The Hill Road north's as it was. And the Pass is open, over the mountains to Aldermouth, though I'd still go armed." },
           { if: { notWorld: "toll_road_clear" }, text: "The Old Road west through the Pines is bad: brigands, and the carts come in short. North, the Hill Road's quiet as far as the fen, then nobody knows. And nobody goes over the Pass to Aldermouth now, not without an escort and a priest." },
           "Quieter on the Old Road since you dealt with those brigands. The Hill Road north's as it was. The Pass, over the mountains to Aldermouth, is still no road for anyone who wants to grow old.",
         ],
         options: [{ text: "The Pass?", goto: "pass" }, { text: "Something else.", goto: "hub" }],
       },
       pass: {
-        say: "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road. Wolves at the spring, goblins on the top, and they say a troll on the bridge where it crosses the Alder River. Merchants for Aldermouth go round by sea now, from Gullhaven, when they go at all.",
+        say: [{ if: { world: "pass_open" }, text: "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road, by the bridge over the Alder River. The troll's dead and the goblins are broken, they say, and the carts are going over. It's still the mountains, mind. Don't sleep out." }, "The Pass climbs out of the Greyfells past the Wend spring and over the Greyspine to the North Road. Wolves at the spring, goblins on the top, and they say a troll on the bridge where it crosses the Alder River. Merchants for Aldermouth go round by sea now, from Gullhaven, when they go at all."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
       folk: {

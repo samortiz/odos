@@ -21,6 +21,8 @@ interface Step {
   hero?(h: Json): void;
   chests?(c: Json): void;
   people?(p: Json): void;
+  /** Where the player was: a map, and a point in world metres (an interior's own). */
+  where?(w: Json): void;
 }
 
 /** Each step, by the SAVE_VERSION it starts from. */
@@ -35,19 +37,73 @@ const STEPS: Record<number, Step> = {
     chests: (c) => scrub(c, GONE_22),
     people: (p) => {
       scrub(p, GONE_22);
-      for (const [map, shift] of Object.entries(SPAWNS_22)) {
-        if (p.wild?.[map]) p.wild[map] = renumber(p.wild[map], shift);
-        if (p.horses) {
-          const prefix = `${map}/`;
-          const ours = Object.fromEntries(Object.entries(p.horses).filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k.slice(prefix.length), v]));
-          for (const k of Object.keys(ours)) delete p.horses[`${prefix}${k}`];
-          for (const [k, v] of Object.entries(renumber(ours, shift))) p.horses[`${prefix}${k}`] = v;
-        }
-      }
+      renumberSpawns(p, SPAWNS_22);
       for (const map of PROPS_MOVED_22) delete p.foraged?.[map];
     },
   },
+  // 1.0.2 → 1.0.3: a spawn group was put in among Aldermouth's; the spiders' cave grew, so all
+  // that was in it is further in; the props of every outdoor map (and two caves) were put in
+  // another order, so what was foraged there is forgotten, and so is which plant the company's
+  // people were at; and Kit has new answers before one that is given only once.
+  22: {
+    to: 36,
+    chests: (c) => {
+      for (const pile of c.piles?.int_cave ?? []) shiftPoint(pile.pos, CAVE_36);
+    },
+    people: (p) => {
+      renumberSpawns(p, SPAWNS_36);
+      for (const map of Object.keys(p.foraged ?? {})) if (!map.startsWith("int_") || PROPS_MOVED_36.includes(map)) delete p.foraged[map];
+      for (const o of Object.values<Json>(p.company?.outings ?? {})) {
+        const s = o.shift as Json | undefined;
+        if (!s) continue;
+        s.cut = {};
+        const inCave = s.steps?.[s.step]?.at?.map === "int_cave";
+        for (const h of Object.values<Json>(s.hands ?? {})) {
+          delete h.plant;
+          delete h.cast;
+          if (inCave) shiftPoint(h.at, CAVE_36);
+        }
+        if (inCave) shiftPoint(s.hunt?.at, CAVE_36);
+      }
+      shiftIn(p, "int_cave", CAVE_36);
+      const kit = p.all?.kit;
+      if (kit?.chosen) kit.chosen = kit.chosen.map((c: string) => (c === "hub/3" ? "hub/6" : c));
+    },
+    where: (w) => shiftIn(w, "int_cave", CAVE_36),
+  },
 };
+
+const SPAWNS_36: Record<string, Shift> = { aldermouth: { from: 18, by: 1 } };
+
+/** Interiors whose props were put in another order in 1.0.3 (every outdoor map's were). */
+const PROPS_MOVED_36 = ["int_cave", "int_dragon_lair"];
+
+/** How far the old spiders' cave is into the new one, in metres. */
+const CAVE_36: [number, number] = [14, 8];
+
+/** Moves a point, [x, y] or { x, y }, if it is one. */
+function shiftPoint(p: unknown, [dx, dy]: [number, number]): void {
+  if (Array.isArray(p)) {
+    if (p.length === 2 && p.every((n) => typeof n === "number")) {
+      p[0] += dx;
+      p[1] += dy;
+    }
+  } else if (p && typeof p === "object" && typeof (p as Json).x === "number" && typeof (p as Json).y === "number") {
+    (p as Json).x += dx;
+    (p as Json).y += dy;
+  }
+}
+
+/** Moves the point of everything in a save that is on a map: a thing with that `map`, and where
+ *  on it as `at` (a place in the almanac, a body, somewhere the company goes) or `pos`. */
+function shiftIn(v: unknown, map: string, by: [number, number]): void {
+  if (!v || typeof v !== "object") return;
+  if ((v as Json).map === map) {
+    shiftPoint((v as Json).at, by);
+    shiftPoint((v as Json).pos, by);
+  }
+  for (const x of Object.values(v)) shiftIn(x, map, by);
+}
 
 /** Ids gone in 1.0.2: items, and the creature (its kills, its almanac entry, what people told
  *  of it as "beaver:<harm>"). */
@@ -56,7 +112,7 @@ const GONE_22 = new Set([
   "braised_beaver_tail", "prime_braised_beaver_tail", "recipe_braised_beaver_tail",
 ]);
 
-/** How spawn groups were renumbered in 1.0.2, by map: `drop`, a group taken away (its slots are
+/** How a release renumbered a map's spawn groups: `drop`, a group taken away (its slots are
  *  forgotten); from group `from` on, each is `by` further on. */
 interface Shift {
   drop?: number;
@@ -81,6 +137,19 @@ const PROPS_MOVED_22 = [
   "greyspine_north", "gullhaven", "gullhaven_downs_east", "gullhaven_downs_south", "rushmere_fen_east",
   "rushmere_fen_west", "saltwood_east", "vale_01", "wealds", "wend_valley",
 ];
+
+/** What people remember of the wild, and of riding horses away from home, with the spawn slots
+ *  of some maps renumbered. */
+function renumberSpawns(p: Json, shifts: Record<string, Shift>): void {
+  for (const [map, shift] of Object.entries(shifts)) {
+    if (p.wild?.[map]) p.wild[map] = renumber(p.wild[map], shift);
+    if (!p.horses) continue;
+    const prefix = `${map}/`;
+    const ours = Object.fromEntries(Object.entries(p.horses).filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k.slice(prefix.length), v]));
+    for (const k of Object.keys(ours)) delete p.horses[`${prefix}${k}`];
+    for (const [k, v] of Object.entries(renumber(ours, shift))) p.horses[`${prefix}${k}`] = v;
+  }
+}
 
 /** Slots ("<group>.<index>") renumbered by `shift`; others (an ambush's) as they were. */
 function renumber<T>(slots: Record<string, T>, shift: Shift): Record<string, T> {
@@ -195,9 +264,11 @@ export function upgradeSave(key: string, value: unknown): unknown {
     if (v.hero?.version === v.version) hero(v.hero, steps);
     if (v.chests?.version === v.version) chests(v.chests, steps);
     if (v.people?.version === v.version) people(v.people, steps);
-  }
-  // Where the player was (its map and point are kept as they were), and a slot's note: only
-  // the version.
+    // Where the player was. (Not a step's shiftIn on the whole slot: its parts are done.)
+    const at = { map: v.map, pos: v.pos };
+    for (const s of steps) s.where?.(at);
+  } else if (key === AUTOSAVE.where) for (const s of steps) s.where?.(v);
+  // A slot's note: only the version.
   v.version = SAVE_VERSION;
   return v;
 }

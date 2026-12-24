@@ -1,0 +1,58 @@
+# Tovi the peat-cutter's hut, below Rushmere Fen (wend_valley, place peat_hut): sacks of peat gone to dust.
+# Leof in Ashford tells of him.
+interior = true
+name = "The Peat-Cutter's Hut"
+size = 6
+seed = 7802
+floor = "floorboards"
+walls = "prp_237"
+wall_paint = { wood = "wood_walnut", wood_alt = "wood_walnut" }
+start = [4.6, 3]
+
+[[door]]
+at = [6, 3]
+to = "wend_valley"
+place = "peat_hut"
+
+[[place]]                       # cold a long while
+asset = "prp_192"
+at = [2.2, 0.66]
+yaw = 270
+paint = { fire = "cave_dark" }
+
+[[place]]                       # peat, gone to dust
+asset = "prp_221"
+at = [4.3, 0.6]
+variant = 0
+
+[[place]]
+asset = "prp_221"
+at = [5.3, 0.7]
+variant = 1
+
+[[place]]                       # his spades hung here
+asset = "prp_216"
+at = [0, 3.6]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_178"
+at = [3.4, 3.6]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_025"
+at = [2.4, 3.6]
+
+[[place]]
+id = "peat_chest"
+asset = "prp_020"
+at = [0.45, 1.7]
+yaw = 0
+loot = "early_mid"
+
+[[view]]
+name = "room"
+at = [3, 3]

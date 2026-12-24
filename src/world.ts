@@ -1,5 +1,5 @@
 // The world: the regions (compiled maps, each a region-local GameMap) and every spatial question
-// about them, asked in world metres (docs/design/continuous_world.md, section 5).
+// about them, asked in world metres (docs/architecture.md).
 //
 // The rest of the game talks to the World, never to a GameMap, for walking, water, paths and
 // lines of sight. The World finds the region under a point, translates the point into that
@@ -24,7 +24,7 @@
 // coordinates) while both are placed. An interior is a place of its own: while the player is
 // in one it is the only region, and the outdoor regions are kept as they were for the way out.
 
-import type { Vec2 } from "./iso";
+import type { Facing, Vec2 } from "./iso";
 import { type Blocker, type GameMap, type PathSpace, Tile, findPathIn } from "./map";
 import type { Prop } from "./props";
 import type { CompiledMap, Door, Pt } from "./mapdata";
@@ -37,6 +37,9 @@ import type { WorldIndex } from "./schedule";
  *  creatures spawned and about (section 7.1 of the design); cold again past 1.5 times it. */
 export const LIVE_RADIUS = 40;
 export const PLACED_RADIUS = 80;
+/** How long a path search that found no way stands (milliseconds), and how many are remembered. */
+const NO_WAY_MS = 500;
+const NO_WAY_KEPT = 256;
 /** Regions within this are built ahead (parsed and their fields made, in workers). */
 export const BUILT_RADIUS = 120;
 /** A path search between regions runs over a window of the world: the box round its ends grown
@@ -55,6 +58,8 @@ export class Region {
   readonly doors: Door[];
   /** The map's named spots, world metres. */
   readonly spots: Record<string, Pt>;
+  /** The way someone at a spot faces. In a room of the player's both go with the furniture (furnish.ts). */
+  readonly faces: Record<string, Facing>;
   /** The map's spawns, each `at` in world metres. */
   readonly spawns: CompiledMap["spawns"];
   /** Where the player starts in it, world metres. */
@@ -72,6 +77,7 @@ export class Region {
     const pt = (p: Pt): Pt => [p[0] + this.origin.x, p[1] + this.origin.y];
     this.doors = data.doors.map((d) => ({ ...d, x: d.x + this.origin.x, y: d.y + this.origin.y }));
     this.spots = Object.fromEntries(Object.entries(data.spots ?? {}).map(([k, p]) => [k, pt(p)]));
+    this.faces = { ...(data.faces as Record<string, Facing> | undefined) };
     this.spawns = data.spawns.map((g) => ({ ...g, at: pt(g.at) }));
     this.spawn = this.toWorld(map.spawn);
   }
@@ -326,8 +332,28 @@ export class World {
    * window of world tiles taken from every placed region under it (section 6 of the design),
    * the box round both ends and WINDOW_MARGIN, at most WINDOW_MAX across. A goal farther than
    * the window reaches is searched toward: the path ends nearer, and the walker asks again.
+   *
+   * Finding no way is the dearest search of all (it goes through everywhere that can be got to),
+   * and whoever has no path asks again the next frame: so a search that failed is not made
+   * again, from the same cell to the same cell, for NO_WAY_MS.
    */
   findPath(from: Vec2, to: Vec2, radius: number, swim = false, paces?: { water: number; land: number }): Vec2[] | null {
+    const now = performance.now();
+    const asked = `${Math.floor(from.x)},${Math.floor(from.y)},${Math.floor(to.x)},${Math.floor(to.y)},${radius},${swim},${paces?.water},${paces?.land}`;
+    const until = this.noWay.get(asked);
+    if (until !== undefined && until > now) return null;
+    const path = this.searchPath(from, to, radius, swim, paces);
+    if (path) this.noWay.delete(asked);
+    else {
+      if (this.noWay.size >= NO_WAY_KEPT) for (const [k, t] of this.noWay) if (t <= now || this.noWay.size >= NO_WAY_KEPT) this.noWay.delete(k);
+      this.noWay.set(asked, now + NO_WAY_MS);
+    }
+    return path;
+  }
+  /** Searches that found no way lately (findPath), by what was asked: when each may be made again. */
+  private readonly noWay = new Map<string, number>();
+
+  private searchPath(from: Vec2, to: Vec2, radius: number, swim: boolean, paces?: { water: number; land: number }): Vec2[] | null {
     const r = this.owner(from.x, from.y);
     const there = this.regionAt(to.x, to.y);
     if (this.regions.length < 2 || !there || there === r || !r.holds(from.x, from.y)) {

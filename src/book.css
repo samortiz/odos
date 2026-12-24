@@ -68,6 +68,16 @@
   background: radial-gradient(ellipse at 50% 50%, #1c2a34, #0c1218 75%);
   border: 1px solid var(--line); border-radius: 4px;
 }
+#book .mapzoom a.pin { display: flex; align-items: center; justify-content: center; }
+#book .mappage.pinning .mapzoom a.pin { border-color: #ecd27a; color: #ecd27a; }
+#book .mappage.pinning canvas { cursor: crosshair; }
+#book .pinbox {
+  position: absolute; display: flex; gap: 5px; padding: 6px; z-index: 2;
+  background: #211913f0; border: 1px solid var(--line); border-radius: 4px;
+}
+#book .pinbox input { width: 170px; padding: 3px 6px; font: 13px serif; color: #f3ead0; background: #120d09; border: 1px solid var(--line); border-radius: 3px; }
+#book .pinbox button { padding: 2px 9px; font: 12px serif; color: #f3ead0; background: #3a2c1e; border: 1px solid #7a5a38; border-radius: 3px; cursor: pointer; }
+#book .pinbox button:hover { border-color: #ecd27a; color: #ecd27a; }
 #book .maphint { margin-top: 6px; color: var(--dim); font-size: 12px; }
 
 /* The corner strip: an icon per tab, its key in a corner, a badge when it has news. */

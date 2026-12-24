@@ -1,4 +1,5 @@
 // Loading of character sprite sheets and their generated metadata.
+import { loadPicture, loadRecoloured } from "./pictures";
 import { recolourPixels } from "./pixels";
 
 /** A frame's rectangle in the sheet. Sheets are packed: each frame is trimmed to its pixels,
@@ -52,7 +53,7 @@ export interface SheetMeta {
 export interface SpriteSheet {
   meta: SheetMeta;
   /** The sheet, or a recoloured copy of it for a colour variant. */
-  image: HTMLImageElement | HTMLCanvasElement;
+  image: ImageBitmap | HTMLCanvasElement;
   /** The colour variant this copy shows ("base" for the sheet as drawn). */
   variant: string;
 }
@@ -70,6 +71,8 @@ export function drawFrames(
   sy: number,
   scale: number,
 ): void {
+  // The anchor on a whole pixel first, so the pieces of a figure (and its frames) keep their places.
+  [sx, sy] = [Math.round(sx), Math.round(sy)];
   for (const sheet of sheets) {
     const r = sheet.meta.animations[key]?.frames[index];
     if (!r || r.w <= 1) continue;
@@ -141,53 +144,26 @@ function gpuCopy(image: CanvasImageSource & { width: number; height: number }): 
   return canvas;
 }
 
-let recolourer: Worker | null = null;
-let recolourJobs = 0;
-const recolourWaiting = new Map<number, (image: ImageBitmap) => void>();
-
-/** recolour in a worker (recolour.worker.ts), so the main thread only copies the result. */
-export async function recolourAsync(sheet: SpriteSheet, variant: string): Promise<SpriteSheet> {
-  const swap = swapFor(sheet, sheet.meta.variants?.[variant]);
-  if (!swap) return sheet;
-  if (!recolourer) {
-    recolourer = new Worker(new URL("./recolour.worker.ts", import.meta.url), { type: "module" });
-    recolourer.onmessage = (e: MessageEvent<{ id: number; image: ImageBitmap }>) => {
-      recolourWaiting.get(e.data.id)?.(e.data.image);
-      recolourWaiting.delete(e.data.id);
-    };
-  }
-  const id = ++recolourJobs;
-  const bitmap = await createImageBitmap(sheet.image);
-  const done = new Promise<ImageBitmap>((resolve) => recolourWaiting.set(id, resolve));
-  recolourer.postMessage({ id, image: bitmap, swap: [...swap] }, [bitmap]);
-  const out = await done;
-  const image = gpuCopy(out);
-  out.close();
-  return { meta: sheet.meta, image, variant };
+/** A sheet as loaded in several of its colour variants, recoloured in a worker. */
+export async function loadVariants(sheet: SpriteSheet, variants: string[]): Promise<SpriteSheet[]> {
+  const swaps = variants.map((v) => swapFor(sheet, sheet.meta.variants?.[v]) ?? new Map<number, number>());
+  const images = await loadRecoloured(`${BASE}${sheet.meta.image}`, swaps);
+  return images.map((image, i) => ({ meta: sheet.meta, image, variant: variants[i] }));
 }
 
 const BASE = `${import.meta.env.BASE_URL}assets/characters/`;
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Failed to load ${src}`));
-    img.src = src;
-  });
-}
 
 export async function loadSheet(name: string): Promise<SpriteSheet> {
   const res = await fetch(`${BASE}${name}.json`);
   if (!res.ok) throw new Error(`Failed to load ${name}.json`);
   const meta = (await res.json()) as SheetMeta;
-  const image = await loadImage(`${BASE}${meta.image}`);
+  const image = await loadPicture(`${BASE}${meta.image}`);
   return { meta, image, variant: "base" };
 }
 
 /** A gear layer's sheet and its depth image (see SheetMeta.depth_image), if it has one. */
-export async function loadLayer(name: string): Promise<{ sheet: SpriteSheet; depth: HTMLImageElement | null }> {
+export async function loadLayer(name: string): Promise<{ sheet: SpriteSheet; depth: ImageBitmap | null }> {
   const sheet = await loadSheet(name);
-  const depth = sheet.meta.depth_image ? await loadImage(`${BASE}${sheet.meta.depth_image}`) : null;
+  const depth = sheet.meta.depth_image ? await loadPicture(`${BASE}${sheet.meta.depth_image}`) : null;
   return { sheet, depth };
 }

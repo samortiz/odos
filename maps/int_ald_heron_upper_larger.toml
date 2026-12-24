@@ -1,0 +1,262 @@
+# int_ald_heron_upper once the player has paid to have it made larger (src/company/works.ts): loaded in its place, under
+# its name. What stands along its far walls stands where it did; the south and
+# east are new floor, with a second table and room for five more bunks.
+interior = true
+larger = "int_ald_heron_upper"
+name = "Upstairs at Heron House"
+size = 13
+seed = 9108
+floor = "floorboards_walnut"
+walls = "prp_014"
+wall_paint = { wall = "limewash_blue", frame = "wood_walnut" }
+start = [11.4, 7.2]
+
+[[door]]                        # the stair down to the hall
+at = [13, 7.2]
+to = "int_ald_heron"
+
+[[place]]                       # the stairhead: its open end toward the room; walk in to go down
+asset = "prp_125"
+at = [11.75, 7.2]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [1.03, 0.75]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [1.03, 2.05]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [1.03, 3.35]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_4"
+asset = "prp_195"
+at = [1.03, 4.65]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_5"
+asset = "prp_195"
+at = [1.03, 5.95]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_6"
+asset = "prp_195"
+at = [1.03, 7.25]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_7"
+asset = "prp_195"
+at = [3.3, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_8"
+asset = "prp_195"
+at = [4.45, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_9"
+asset = "prp_195"
+at = [5.6, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_10"
+asset = "prp_195"
+at = [6.7, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_196"
+at = [8.9, 1.11]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "gilt", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_177"
+at = [4.9, 5.2]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.9, 6.05]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.9, 4.35]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_208"
+at = [8.9, 3.1]
+yaw = 0
+paint = { cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_023"
+at = [12.4, 12.4]
+
+[[place]]
+asset = "prp_217"
+at = [6.6, 9.3]
+
+[[place]]
+asset = "prp_214"
+at = [0, 2.7]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_214"
+at = [4.8, 0]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]                       # not there until the player has paid for it
+id = "bunk_11"
+asset = "prp_195"
+at = [1.03, 8.55]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_12"
+asset = "prp_195"
+at = [1.03, 9.85]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_13"
+asset = "prp_195"
+at = [1.03, 11.15]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_14"
+asset = "prp_195"
+at = [1.03, 12.4]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_15"
+asset = "prp_195"
+at = [10.8, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+id = "bunk_16"
+asset = "prp_195"
+at = [12.1, 1.03]
+yaw = 270
+paint = { wood = "wood_walnut", cloth = "cloth_madder", cloth_alt = "linen" }
+
+[[place]]
+asset = "prp_177"
+at = [4.9, 10.4]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.9, 11.25]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_018"
+at = [4.9, 9.55]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[view]]
+name = "room"
+at = [6.5, 6.5]
+
+[[spot]]
+name = "bunks"
+at = [3.0, 4.0]
+label = "among the bunks"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_7"
+at = [4.55, 6.05]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_8"
+at = [5.25, 6.05]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_9"
+at = [4.55, 4.35]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_10"
+at = [5.25, 4.35]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_12"
+at = [4.55, 11.25]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_13"
+at = [5.25, 11.25]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_14"
+at = [4.55, 9.55]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_15"
+at = [5.25, 9.55]
+face = "sw"
+label = "at the table"

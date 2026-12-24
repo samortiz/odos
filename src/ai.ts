@@ -1547,8 +1547,8 @@ export class AnimalBrain implements NpcBrain {
     this.path = null;
   }
 
-  /** A farm dog (defs.ts, guards): someone has hurt its stock, and it goes for them, and keeps
-   *  after them a good while and a good way. Returns whether it did. */
+  /** A farm dog (defs.ts, guards) whose stock someone has hurt, or one of a pack (packs) whose packmate they
+   *  have: it goes for them, and keeps after them a good while and a good way. Returns whether it did. */
   defend(foe: Character): boolean {
     const me = this.self;
     if (!me.alive || me.hidden || this.asleep || this.seated || me.def.attack.damage[1] <= 0) return false;
@@ -2148,6 +2148,9 @@ export class AnimalBrain implements NpcBrain {
 //
 // Companions sneak when the player does, and put their weapon away after a fight.
 
+/** What a member of the party has been told to do in a fight (party.ts, ORDERS). */
+export type Order = "own" | "target" | "close" | "range" | "back" | "heal" | "flee";
+
 /** What a companion needs to know about the fight. */
 export interface CompanionSight {
   /** Living characters hostile to the party. */
@@ -2165,6 +2168,8 @@ export interface CompanionSight {
   cast?(target: Character | null): boolean;
   /** Runs from its foes rather than fight them, unless it is cornered. */
   flees?(): boolean;
+  /** What the player has told it to do (default: as it sees fit). */
+  order?(): Order;
   /** Takes up the weapon for foes at close quarters, or further off; null: the fight is over. True if it
    *  changed weapons. */
   arms?(close: boolean | null): boolean;
@@ -2179,6 +2184,10 @@ const BACK_OFF = 6;
 /** And this far from them if it wants no fight at all. */
 const RUN_FROM = 14;
 const BACK_STEP = 3;
+/** Told to flee, it keeps this far from them: still within reach of the player (FIGHT_LEASH). */
+const FLEE_ORDERED = 10;
+/** Told to attack the player's target only, it turns on another foe this near all the same, metres. */
+const UPON = 2;
 /** Someone who fights by magic stands this near its target, and gives ground when any foe
  *  comes nearer than the second, metres. */
 const CAST_RANGE = 8;
@@ -2211,6 +2220,8 @@ export class CompanionBrain implements NpcBrain, Listener {
   private repath = 0;
   private pause = 0;
   private backing = false;
+  /** Badly hurt, until it is fit again. */
+  private hurt = false;
   /** Foes are at close quarters. */
   private close = false;
   /** The path is one away from foes. */
@@ -2224,6 +2235,18 @@ export class CompanionBrain implements NpcBrain, Listener {
     private readonly sight: CompanionSight,
   ) {
     this.home = { ...self.pos };
+  }
+
+  private get order(): Order {
+    return this.sight.order?.() ?? "own";
+  }
+
+  /** How far it keeps from foes while it backs off, and whether it does nothing else. */
+  private get keepOff(): number {
+    return this.sight.flees?.() ? RUN_FROM : this.order === "flee" ? FLEE_ORDERED : BACK_OFF;
+  }
+  private get flees(): boolean {
+    return !!this.sight.flees?.() || this.order === "flee";
   }
 
   get calm(): boolean {
@@ -2257,7 +2280,12 @@ export class CompanionBrain implements NpcBrain, Listener {
     if (this.target) {
       me.crouched = false;
       const health = me.hp / me.maxHp;
-      this.backing = !!this.sight.flees?.() || (!!this.sight.careful && health < (this.backing ? FIT_AGAIN : BADLY_HURT));
+      const order = this.order;
+      const hurt = !!this.sight.careful && health < (this.hurt ? FIT_AGAIN : BADLY_HURT);
+      this.hurt = hurt;
+      this.backing = !!this.sight.flees?.() || hurt || order === "back" || order === "heal" || order === "flee";
+      // (Kept back, it takes up its bow, if it has one.)
+      if (this.backing && (order === "back" || order === "heal") && !me.isAttacking) this.sight.arms?.(false);
       if (!this.backing || !this.backOff(player, world)) this.fight(this.target, player, world);
       return;
     }
@@ -2276,14 +2304,15 @@ export class CompanionBrain implements NpcBrain, Listener {
     const focus = this.sight.focus();
     const foes = this.sight.foes();
     if (focus && focus.alive && foes.includes(focus)) return focus;
+    const mine = this.order === "target";
     const t = this.target;
-    if (t && t.alive && foes.includes(t) && (!player.alive || Math.hypot(t.pos.x - player.pos.x, t.pos.y - player.pos.y) < FIGHT_LEASH)) return t;
+    if (!mine && t && t.alive && foes.includes(t) && (!player.alive || Math.hypot(t.pos.x - player.pos.x, t.pos.y - player.pos.y) < FIGHT_LEASH)) return t;
     let best: Character | null = null;
     let bestD = Infinity;
     for (const f of foes) {
       const dMe = Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y);
       const dPlayer = player.alive ? Math.hypot(f.pos.x - player.pos.x, f.pos.y - player.pos.y) : Infinity;
-      if (Math.min(dMe, dPlayer) > GUARD_RADIUS) continue;
+      if (mine ? dMe > UPON + f.radius : Math.min(dMe, dPlayer) > GUARD_RADIUS) continue;
       if (dMe < bestD) {
         bestD = dMe;
         best = f;
@@ -2302,8 +2331,8 @@ export class CompanionBrain implements NpcBrain, Listener {
    *  where it is. */
   private backOff(player: Character, world: World): boolean {
     const me = this.self;
-    if (this.gap(me.pos) < (this.sight.flees?.() ? RUN_FROM : BACK_OFF)) return this.retreat(player, world);
-    if (!this.sight.flees?.() && (this.sight.ranged() || this.sight.caster?.())) return false;
+    if (this.gap(me.pos) < this.keepOff) return this.retreat(player, world);
+    if (!this.flees && (this.sight.ranged() || this.sight.caster?.())) return false;
     this.path = null;
     me.face({ x: this.target!.pos.x - me.pos.x, y: this.target!.pos.y - me.pos.y });
     return true;
@@ -2312,7 +2341,7 @@ export class CompanionBrain implements NpcBrain, Listener {
   /** A step away from every foe near, and near the player if it can. False when cornered. */
   private retreat(player: Character, world: World): boolean {
     const me = this.self;
-    const near = this.sight.foes().filter((f) => Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y) < (this.sight.flees?.() ? RUN_FROM : BACK_OFF) * 2);
+    const near = this.sight.foes().filter((f) => Math.hypot(f.pos.x - me.pos.x, f.pos.y - me.pos.y) < this.keepOff * 2);
     const gap = (p: Vec2) => Math.min(...near.map((f) => Math.hypot(f.pos.x - p.x, f.pos.y - p.y)));
     const now = gap(me.pos);
     if (this.repath <= 0 || !this.path || !this.fleeing) {
@@ -2351,10 +2380,13 @@ export class CompanionBrain implements NpcBrain, Listener {
       this.fleeing = false;
       this.path = null;
     }
-    if (this.sight.caster?.()) {
+    const order = this.order;
+    // At range, it gives ground to whoever comes near, with a bow as with spells.
+    const far = order === "range" && this.sight.ranged();
+    if (order !== "close" && (this.sight.caster?.() || far)) {
       const gap = this.gap(me.pos);
       if (gap < KEEP_CLEAR && this.retreat(player, world)) return;
-      if (gap >= KEEP_CLEAR && d <= CAST_RANGE && world.lineClear(me.pos, t.pos, 0.05)) {
+      if (!far && gap >= KEEP_CLEAR && d <= CAST_RANGE && world.lineClear(me.pos, t.pos, 0.05)) {
         this.path = null;
         if (!me.isAttacking) me.face(to);
         return;
@@ -2362,7 +2394,7 @@ export class CompanionBrain implements NpcBrain, Listener {
     }
     if (this.sight.arms && !me.isAttacking) {
       // (One in the air is out of a blade's reach.)
-      this.close = !t.flying && this.gap(me.pos) < (this.close ? BOW_AT : BLADE_AT);
+      this.close = !t.flying && (order === "close" || (order !== "range" && this.gap(me.pos) < (this.close ? BOW_AT : BLADE_AT)));
       if (this.sight.arms(this.close)) this.pause = Math.max(this.pause, CHANGE_ARMS);
     }
     const ranged = this.sight.ranged();

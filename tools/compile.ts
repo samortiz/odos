@@ -38,7 +38,7 @@ import { checkForms } from "../src/making";
 import { FIXTURE_ITEMS } from "../src/data/fixtures";
 import { checkQuestDeaths, checkQuestPlaces } from "../src/questmarks";
 import { type Vec2, worldToScreen } from "../src/iso";
-import { assetOf, baseVariants, type Paint, paintedId, loadLandscape, type Landscape } from "../src/landscape";
+import { assetOf, baseVariants, type Paint, paintedId, loadLandscape, type Landscape, pictureOf } from "../src/landscape";
 import { GameMap, fbm, mulberry32, valueNoise } from "../src/map";
 import { SEWERS } from "../src/data/sewers";
 import { layWalls } from "../src/walls";
@@ -96,6 +96,8 @@ interface RoadSrc {
   ground?: string;
   /** Wheel ruts (default: on for dirt roads). */
   ruts?: boolean;
+  /** Metres over which it peters out at its [start, end], in a path that goes nowhere now. */
+  fade?: [number, number];
   /** A milestone at the roadside every this many metres along the road. */
   milestones?: number;
 }
@@ -109,6 +111,8 @@ interface Banks {
   bank_width?: number;
   /** Edge scatter rule for the banks, or "none". */
   scatter?: string;
+  /** As an area's. */
+  feature?: string;
 }
 interface RiverSrc extends Banks {
   points: Pt[];
@@ -139,6 +143,8 @@ interface SwampSrc {
   water?: number;
   ground?: string;
   scatter?: string;
+  /** As an area's. */
+  feature?: string;
 }
 /** A dock (from one point to another along x or y) or a bridge (at any angle, turned to the
  *  nearest BRIDGE_STEP degrees about its middle). */
@@ -147,11 +153,14 @@ interface DeckSrc {
   to: Pt;
   /** A bridge's make: "wood" (planks and railings, the default) or "stone" (flags and parapets). */
   kind?: string;
+  /** The name of the river it spans, where others run close by: those keep their bends. */
+  over?: string;
 }
 /** A bridge as laid: its ends after turning, and its make. */
 interface BridgeLine {
   from: Pt;
   to: Pt;
+  over?: string;
   kind: "wood" | "stone";
 }
 /** A rockfall (mapdata.ts, Rockfall): a heap of rock nobody finds a way through, along a
@@ -171,7 +180,9 @@ interface MapSrc {
    *  that meets another map is open). */
   edges?: Partial<Record<Edge, { border?: string }>>;
   /** impassable: a mountain range; bodies cannot cross it except along roads (its passes). */
-  area?: { outline: Pt[]; ground?: string; scatter?: string; impassable?: boolean }[];
+  /** feature: what sets this piece of ground apart (an aspen copse, a stony patch), for `--features` to grow;
+   *  over: laid over the swamps too, whose pools keep off it (areas otherwise lie under them). */
+  area?: { outline: Pt[]; ground?: string; scatter?: string; impassable?: boolean; feature?: string; over?: boolean }[];
   road?: RoadSrc[];
   rockfall?: RockfallSrc[];
   river?: RiverSrc[];
@@ -182,6 +193,8 @@ interface MapSrc {
   hill?: { center: Pt; radius: Pt | number; height: number }[];
   /** An interior: a floor and walls, outside the world. */
   interior?: boolean;
+  /** One of the player's rooms made larger: the map it takes the place of (src/company/works.ts). */
+  larger?: string;
   /** An interior's floor material and outline (the whole square if left out). */
   floor?: string;
   outline?: Pt[];
@@ -199,16 +212,21 @@ interface MapSrc {
   fence?: { from: Pt; to: Pt }[];
   place?: PlaceSrc[];
   remove?: { at: Pt; radius: number }[];
+  /** A ring of rocks round a patch of bare earth (withRings): its name (a spot, the middle), and the
+   *  spot's label. One the waystones know is in data/waystones.ts. */
+  ring?: { name: string; at: Pt; label?: string }[];
   /** person: who this is, for talking (src/people/); one body only. wander: how far each
    *  strays from where it was put (0: stays put, as behind a bar); acts: what each does
    *  when it stops (["talk"] for folk gathered over their ale). */
-  spawn?: { kind: string; count?: number; at: Pt; spread?: number; variant?: string; person?: string; wander?: number; acts?: string[]; den?: string; pack?: string; active?: string; vanishes?: boolean; after?: string }[];
+  spawn?: { kind: string; count?: number; at: Pt; spread?: number; variant?: string; person?: string; wander?: number; acts?: string[]; den?: string; pack?: string; active?: string; vanishes?: boolean; after?: string; until?: string }[];
   view?: { name: string; at: Pt }[];
   /** Named spots people's days refer to ("vale_03/forge", src/people/): where they work,
    *  sit or stand. A placed prop with an `id` is a spot too (a bed to sleep in). */
   spot?: { name: string; at: Pt; face?: string; label?: string }[];
+  /** A swarm (mapdata.ts, Swarm), in an interior. */
+  swarm?: { id: string; when: string; at: Pt; r?: number; from: Pt[]; foes: { kind: string; count?: number }[]; every?: number; say: string; until?: string }[];
   /** An ambush (mapdata.ts, Ambush): a sentry at a spot, and foes from cave mouths. */
-  ambush?: { id: string; sentry: string; at: string; from: string[]; foes: { kind: string; count?: number }[] }[];
+  ambush?: { id: string; sentry: string; at: string; from: string[]; foes: { kind: string; count?: number }[]; until?: string }[];
 }
 /** A placed prop or structure. Structures: `at` is the footprint's north corner (smallest x
  *  and y; for one facing s, the north corner of the box around its turned footprint) and
@@ -253,8 +271,9 @@ interface Input {
   /** Each outdoor map's pinned plants (maps/plants/<id>.txt, as text). */
   plants: Record<string, string>;
   /** Grow these again (assets by id or name, or "all") and pin them anew, everything else staying;
-   *  near: only inside this circle [x, y, radius]; seed: another draw. */
-  grow?: { assets: string[]; near?: [number, number, number]; seed?: number };
+   *  near: only inside this circle [x, y, radius]; seed: another draw; features: only in and about the
+   *  areas, waters and swamps with these `feature` names ("all": every one). */
+  grow?: { assets: string[]; near?: [number, number, number]; seed?: number; features?: string[] };
   /** Drop the pinned plants that now stand on a road, in a building or in water. */
   clear?: boolean;
 }
@@ -298,7 +317,7 @@ function bridgeLine(d: DeckSrc): BridgeLine {
   const a = (Math.round(Math.atan2(d.to[1] - d.from[1], d.to[0] - d.from[0]) * 180 / Math.PI / BRIDGE_STEP) * BRIDGE_STEP * Math.PI) / 180;
   const ux = Math.cos(a) * len / 2, uy = Math.sin(a) * len / 2;
   const r = (v: number) => Math.round(v * 1000) / 1000;
-  return { from: [r(cx - ux), r(cy - uy)], to: [r(cx + ux), r(cy + uy)], kind: d.kind === "stone" ? "stone" : "wood" };
+  return { from: [r(cx - ux), r(cy - uy)], to: [r(cx + ux), r(cy + uy)], kind: d.kind === "stone" ? "stone" : "wood", ...(d.over ? { over: d.over } : {}) };
 }
 
 /**
@@ -439,13 +458,39 @@ function drawStanding(ctx: CanvasRenderingContext2D, props: Prop[], left: number
   for (const p of [...props].sort((a, b) => propDepth(a) - propDepth(b))) {
     const v = p.variant;
     const s = worldToScreen(p.pos.x, p.pos.y);
-    ctx.drawImage(p.asset.image, v.x, v.y, v.w, v.h, Math.round(s.x - v.anchor[0] - left), Math.round(s.y - v.anchor[1] - top), v.w, v.h);
+    const from = pictureOf(p.asset, v)!;
+    ctx.drawImage(from.image, from.x, from.y, v.w, v.h, Math.round(s.x - v.anchor[0] - left), Math.round(s.y - v.anchor[1] - top), v.w, v.h);
   }
+}
+
+const RING_ROCK = "prp_157";
+const RING_ROCKS = 9;
+/** From a ring's middle to its rocks, metres: 2.4 m from one to the next, so there is a way in between any two. */
+const RING_RADIUS = 3.5;
+
+/** A map with its rock rings written out as what they are made of: the rocks (a little uneven, the same every
+ *  time), the bare earth inside them, a spot in the middle, and no plants among them. */
+function withRings(src: MapSrc): MapSrc {
+  if (!src.ring?.length) return src;
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const out: MapSrc = { ...src, place: [...(src.place ?? [])], area: [...(src.area ?? [])], spot: [...(src.spot ?? [])], remove: [...(src.remove ?? [])] };
+  for (const { name, at: [x, y], label } of src.ring) {
+    const uneven = (i: number, by: number) => by * Math.sin(i * 12.9898 + x * 0.7 + y * 1.3);
+    const point = (turn: number, r: number): Pt => [round(x + r * Math.cos(turn)), round(y + r * Math.sin(turn))];
+    for (let i = 0; i < RING_ROCKS; i++) {
+      const turn = ((i + uneven(i, 0.08)) / RING_ROCKS) * 2 * Math.PI;
+      out.place!.push({ asset: RING_ROCK, at: point(turn, RING_RADIUS + uneven(i + 20, 0.15)), variant: (i * 7 + Math.round(x)) % 18 });
+    }
+    out.area!.push({ outline: Array.from({ length: 12 }, (_, i) => point((i / 12) * 2 * Math.PI, 2.6 + uneven(i + 40, 0.3))), ground: "dirt", scatter: "bare_patch", feature: "rock ring" });
+    out.spot!.push({ name, at: [x, y], ...(label ? { label } : {}) });
+    out.remove!.push({ at: [x, y], radius: RING_RADIUS + 1.2 });
+  }
+  return out;
 }
 
 function compileMap(
   id: string,
-  src: MapSrc,
+  source: MapSrc,
   input: Input,
   landscape: Landscape,
   edgesTo: Partial<Record<Edge, Neighbour[]>>,
@@ -453,6 +498,7 @@ function compileMap(
   warnings: string[],
 ): { data: CompiledMap; map: GameMap; props: Prop[]; placeDoors: PlaceDoor[]; exits: { door: Door; place?: string }[]; roadCrossings: Record<Edge, number[]>; grown: Placed[] } {
   const where = `map ${id}`;
+  const src = withRings(source);
   const size = src.size;
   const interior = !!src.interior;
   const origin = input.world.maps[id]?.origin ?? [0, 0];
@@ -494,6 +540,7 @@ function compileMap(
       ground: material(r.ground, "dirt"),
       ruts: r.ruts ?? (r.ground ?? "dirt") === "dirt",
       milestones: r.milestones,
+      ...(r.fade ? { fade: r.fade } : {}),
     }),
   );
   // Rockfalls: the world's (smoothed in world metres, so every map lays the same line) and the
@@ -550,7 +597,7 @@ function compileMap(
       if (widths.length !== r.points.length) errors.push(`${where}: a river needs one width per point, or one width`);
       const s = smooth(r.points, 1, widths);
       const amount = r.meander ?? Math.min(5, 1.6 + Math.max(...widths) * 0.8);
-      if (amount > 0) s.points = meander(s.points, s.values, amount, r.key, bridgeAt);
+      if (amount > 0) s.points = meander(s.points, s.values, amount, r.key, bridgeAt.filter((b) => !b.over || b.over === r.name));
       const widest = Math.max(...widths);
       const fordable = r.fordable ?? widest <= FORD_WIDTH;
       const depth = r.depth ?? (fordable ? 0.4 : Math.min(3, Math.max(1.2, widest * 0.3)));
@@ -602,9 +649,12 @@ function compileMap(
     if (edges[edge].border !== "sea") continue;
     lakes.push({ outline: seaStrip(edge, size, placed0), depth: 4, ...banks({ bank_width: 2.2 }, "sand", "shore"), fish: "sea", name: "the sea" });
   }
+  /** Areas laid over the swamps: islands to them, with their own ground and scatter. */
+  const over = (src.area ?? []).filter((a) => a.over);
   const swamps: Swamp[] = (src.swamp ?? []).map((w) => {
     if (w.water !== undefined && (w.water < 0 || w.water > 1)) errors.push(`${where}: a swamp's water is a share from 0 to 1`);
-    const islands = (w.islands ?? []).map((o) => smoothClosed(o, 1, 0.8, placed0));
+    const islands = [...(w.islands ?? []), ...over.filter((a) => a.outline.some(([x, y]) => insidePolygon(x, y, w.outline))).map((a) => a.outline)]
+      .map((o) => smoothClosed(o, 1, 0.8, placed0));
     return { outline: smoothClosed(w.outline, 1, 1.5, placed0), share: w.water ?? 0.35, ...banks({ bank_width: 0.5 }, w.ground ?? "mud", null),
       ...waters(w, "marsh"), ...(islands.length ? { islands } : {}) };
   });
@@ -638,6 +688,7 @@ function compileMap(
     areaGround.push({ outline: src.swamp![i].outline, ground: material(src.swamp![i].ground, "mud") });
     for (const island of w.islands ?? []) areaGround.push({ outline: island, ground: material("grass", materials[0]) });
   });
+  for (const a of over) if (a.ground) areaGround.push({ outline: smoothClosed(a.outline, 1, 0.8, placed0), ground: material(a.ground, materials[0]) });
   const hills = (src.hill ?? []).map((h) => ({
     center: h.center,
     radius: (typeof h.radius === "number" ? [h.radius, h.radius] : h.radius) as Pt,
@@ -677,12 +728,17 @@ function compileMap(
       ...(s.active ? { active: s.active as "day" } : {}),
       ...(s.vanishes ? { vanishes: true } : {}),
       ...(s.after ? { after: s.after } : {}),
+      ...(s.until ? { until: s.until } : {}),
     })),
     start,
   };
   for (const s of data.spawns) {
     if (!KINDS.includes(s.kind)) errors.push(`${where}: unknown spawn kind ${JSON.stringify(s.kind)} (one of ${KINDS.join(", ")})`);
     if (s.person && !PEOPLE[s.person]) errors.push(`${where}: unknown person ${JSON.stringify(s.person)} (one of ${Object.keys(PEOPLE).join(", ")})`);
+    for (const q of [s.after, s.until]) {
+      const [quest, step] = (q ?? "").split(".");
+      if (q && !(QUESTS[quest] && (!step || QUESTS[quest].steps[step])) && !JSON.stringify(PEOPLE).includes(`"${q}"`)) errors.push(`${where}: spawn ${s.kind}: ${JSON.stringify(q)} is no quest, step of one or world flag`);
+    }
     if (s.person && s.count !== 1) errors.push(`${where}: spawn of person ${s.person} must have count 1`);
     if (s.person && PEOPLE[s.person] && keepsDays(PEOPLE[s.person])) errors.push(`${where}: ${s.person} has a day (src/people/), which puts them in the maps; remove the spawn`);
     if (s.pack && DEFS[s.kind as keyof typeof DEFS]?.animal) errors.push(`${where}: spawn ${s.kind} has a pack, but only monsters run in packs`);
@@ -774,6 +830,7 @@ function compileMap(
         if (!insidePolygon(x, y, w.outline)) continue;
         rule = w.islands.some((o) => insidePolygon(x, y, o)) ? "clearing" : w.scatter;
       }
+      for (const a of over) if (a.scatter && insidePolygon(x, y, a.outline)) rule = a.scatter;
       const blockedHere = nearest(fields.blocked, fields.n, x, y);
       if (blockedHere) {
         let best = Infinity;
@@ -924,9 +981,22 @@ function compileMap(
     }
     scattered = pins;
 
+    /** The ground of the features named (or all): areas and swamps to their outlines, rivers and lakes with
+     *  their banks as far as an edge rule grows. */
+    function featureGround(names: string[]): (x: number, y: number) => boolean {
+      const named = (f: { feature?: string }) => !!f.feature && (names.includes("all") || names.includes(f.feature));
+      const outlines = [...(src.area ?? []).filter(named).map((a) => a.outline), ...swamps.filter((_, i) => named(src.swamp![i])).map((w) => w.outline)];
+      const ownRivers = (src.river ?? []).flatMap((r, i) => (named(r) ? [rivers[i]] : []));
+      const shores = (src.lake ?? []).flatMap((l, i) => (named(l) ? [lakes[i].outline] : []));
+      return (x, y) => outlines.some((o) => insidePolygon(x, y, o)) ||
+        ownRivers.some((r) => r.points.some((p, i) => Math.hypot(x - p[0], y - p[1]) <= r.widths[i] / 2 + EDGE_REACH)) ||
+        shores.some((o) => insidePolygon(x, y, o) || o.some((p) => Math.hypot(x - p[0], y - p[1]) <= EDGE_REACH));
+    }
+
     /** The pins with the assets asked for grown again by their rules, round everything that stays. */
     function regrow(old: Placed[], g: NonNullable<Input["grow"]>): Placed[] {
-      const inside = (x: number, y: number) => !g.near || Math.hypot(x - g.near[0], y - g.near[1]) <= g.near[2];
+      const about = g.features ? featureGround(g.features) : null;
+      const inside = (x: number, y: number) => (!g.near || Math.hypot(x - g.near[0], y - g.near[1]) <= g.near[2]) && (!about || about(x, y));
       const again = (p: Placed) => (all || g.assets.includes(p.asset)) && inside(p.x, p.y);
       const kept = old.filter((p) => !again(p));
       const only = Object.fromEntries(Object.entries(rules).map(([name, r]) => [name, { ...r, items: r.items.filter((i) => all || g.assets.includes(i.asset)) }]));
@@ -1016,6 +1086,7 @@ function compileMap(
     for (const p of shut) setState(ground, p, "shut");
   }
   checkAmbushes(where, src.ambush ?? [], data, map, placeDoors, errors);
+  checkSwarms(where, src.swarm ?? [], data, map, errors);
   return { data, map, props, placeDoors, exits, roadCrossings, grown: scattered };
 }
 
@@ -1805,7 +1876,41 @@ function checkAmbushes(where: string, src: NonNullable<MapSrc["ambush"]>, data: 
       const mouth = map.nearestClear({ x: d.x - d.in.x * AMBUSH_MOUTH, y: d.y - d.in.y * AMBUSH_MOUTH }, radius);
       if (!map.findPath(mouth, { x: spot[0], y: spot[1] }, radius)) errors.push(`${at}: a ${radius} m body cannot walk from ${cave}'s mouth to ${a.at}`);
     }
-    (data.ambushes ??= []).push({ id: a.id, sentry: a.sentry, at: a.at, from: a.from ?? [], foes });
+    (data.ambushes ??= []).push({ id: a.id, sentry: a.sentry, at: a.at, from: a.from ?? [], foes, ...(a.until ? { until: a.until } : {}) });
+  }
+}
+
+/** Each swarm is of monsters, in an interior, set off by something the game knows at a place one can walk to
+ *  (with water there, if that is what does it), and its foes can walk there from where they come out, not
+ *  far off. Adds them to the compiled map. */
+function checkSwarms(where: string, src: NonNullable<MapSrc["swarm"]>, data: CompiledMap, map: GameMap, errors: string[]) {
+  const ids = new Set<string>();
+  for (const s of src) {
+    const at = `${where}: swarm ${s.id}`;
+    if (ids.has(s.id)) errors.push(`${at}: two swarms have this id`);
+    ids.add(s.id);
+    if (!data.interior) errors.push(`${at}: swarms are for caves and other interiors`);
+    if (!["near", "door", "water", "back"].includes(s.when)) errors.push(`${at}: when is "near", "door", "water" or "back"`);
+    const r = s.r ?? 3.5;
+    const goal = map.nearestClear({ x: s.at[0], y: s.at[1] }, 0.4);
+    if (Math.hypot(goal.x - s.at[0], goal.y - s.at[1]) > r) errors.push(`${at}: nobody can stand at ${s.at}`);
+    if (!map.findPath({ x: data.start[0], y: data.start[1] }, goal, 0.3)) errors.push(`${at}: cannot be walked to`);
+    if (s.when === "water" && map.depthAt(s.at[0], s.at[1]) < 0.1) errors.push(`${at}: no water at ${s.at}`);
+    if (!s.say) errors.push(`${at}: say nothing of it (say)`);
+    const foes = (s.foes ?? []).map((f) => ({ kind: f.kind, count: f.count ?? 1 }));
+    if (!foes.length || !s.from?.length) errors.push(`${at}: needs foes, and where they come from`);
+    for (const { kind } of foes) {
+      const def = DEFS[kind as keyof typeof DEFS];
+      if (!def || def.animal) {
+        errors.push(`${at}: ${JSON.stringify(kind)} is no monster`);
+        continue;
+      }
+      for (const [x, y] of s.from ?? []) {
+        const way = map.findPath(map.nearestClear({ x, y }, def.radius), map.nearestClear(goal, def.radius), def.radius);
+        if (!way) errors.push(`${at}: the ${kind} cannot walk from ${x}, ${y}`);
+      }
+    }
+    (data.swarms ??= []).push({ id: s.id, when: s.when as "near", at: s.at, r, from: s.from ?? [], foes, ...(s.every ? { every: s.every } : {}), say: s.say, ...(s.until ? { until: s.until } : {}) });
   }
 }
 
@@ -2101,6 +2206,7 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   const files: OutFile[] = [];
   const log: string[] = [];
   const landscape = await loadLandscape();
+  await landscape.need();
   await loadPaces();
   if (!landscape.ground) errors.push("landscape: no ground swatches; build them in sprite_generator first");
   // Conversations: broken links between nodes and unknown items (src/people/).
@@ -2161,8 +2267,17 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
     return { errors, warnings, files, log: [...log, ...compiled.map((c) => `${c.id}: ${c.data.props.length / 4} props, ${c.data.doors.length} doors, ${Math.round(c.ms)} ms`)] };
   }
   lap("maps compiled");
-  linkDoors(compiled, errors);
-  checkTwins(compiled.filter((c) => c.src.interior), errors);
+  // The player's buildings made larger go by the names of the rooms they take the place of. Their doors are linked
+  // among the larger ones first, and then all the others among themselves.
+  for (const c of compiled) if (c.src.larger) c.data.id = c.src.larger;
+  const asBought = compiled.filter((c) => !c.src.larger);
+  const grown = new Map(compiled.filter((c) => c.src.larger).map((c) => [c.src.larger!, c]));
+  for (const id of grown.keys()) if (!input.maps[id]) errors.push(`map ${grown.get(id)!.id}: larger = ${JSON.stringify(id)}, which is no map`);
+  const linked: string[] = [];
+  linkDoors(asBought.map((c) => (grown.has(c.id) ? { ...grown.get(c.id)!, id: c.id } : c)), linked);
+  linkDoors(asBought, linked);
+  errors.push(...new Set(linked));
+  checkTwins(asBought.filter((c) => c.src.interior), errors);
   files.push({ path: "src/data/plant_counts.ts", text: plantCountsFile(compiled.flatMap((c) => c.props)) });
   checkChests(errors);
   checkSewers(landscape.assets, errors);
@@ -2256,7 +2371,7 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   // From copies of the atlases on canvases: how Chrome shrinks an image depends on how it was
   // drawn before, and the picture must come out the same however the work is shared.
   const copies = new Map<CanvasImageSource, HTMLCanvasElement>();
-  const copyOf = (image: HTMLImageElement | HTMLCanvasElement) => {
+  const copyOf = (image: ImageBitmap | HTMLCanvasElement) => {
     let c = copies.get(image);
     if (!c) {
       copies.set(image, (c = document.createElement("canvas")));
@@ -2269,8 +2384,9 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   for (const { prop, x, y } of everyProp) {
     const v = prop.variant;
     const s = worldToScreen(x, y);
+    const from = pictureOf(prop.asset, v)!;
     octx.drawImage(
-      copyOf(prop.asset.image), v.x, v.y, v.w, v.h,
+      copyOf(from.image), from.x, from.y, v.w, v.h,
       (s.x - v.anchor[0]) / OVERWORLD_STEP + originX, (s.y - v.anchor[1]) / OVERWORLD_STEP + originY,
       v.w / OVERWORLD_STEP, v.h / OVERWORLD_STEP,
     );
@@ -2280,8 +2396,9 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
   // Every map's ways to other maps and its named spots, so people can walk their day across
   // maps (schedule.ts); and every day checked against them.
   const places: WorldIndex["places"] = {};
+  const larger: NonNullable<WorldIndex["larger"]> = {};
   const worked = { files: 0, plants: 0, fishing: 0, bytes: 0, most: 0 };
-  for (const { id, data, map, props, roadCrossings } of compiled) {
+  for (const { id, src, data, map, props, roadCrossings } of compiled) {
     const links: WorldIndex["places"][string]["links"] = data.doors.map((d) => ({ to: d.to, at: [d.x, d.y] as Pt }));
     const parts = partsOf(map);
     for (const e of EDGES) {
@@ -2324,21 +2441,26 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
       worked.bytes += text.length;
       worked.most = Math.max(worked.most, text.length);
     }
-    const labels = Object.fromEntries((input.maps[id].spot ?? []).filter((sp) => sp.label).map((sp) => [sp.name, sp.label!]));
+    const labels = Object.fromEntries((withRings(input.maps[id]).spot ?? []).filter((sp) => sp.label).map((sp) => [sp.name, sp.label!]));
     // Where each kind of creature lives, for the quest marks on the overworld map (game.ts).
     const lairs: Record<string, Pt[]> = {};
-    for (const s of data.spawns) (lairs[s.kind] ??= []).push([Math.round(s.at[0]), Math.round(s.at[1])]);
-    places[id] = {
+    // (Not those that come only once a quest is done: nobody is sent after them.)
+    for (const s of data.spawns) if (!s.after) (lairs[s.kind] ??= []).push([Math.round(s.at[0]), Math.round(s.at[1])]);
+    const place = {
       name: data.name, links, spots: data.spots, ...(Object.keys(labels).length ? { labels } : {}), ...(data.interior ? { interior: true } : {}),
       ...(Object.keys(lairs).length ? { lairs } : {}),
     };
+    if (src.larger) larger[src.larger] = { ...place, start: data.start };
+    else places[id] = place;
   }
   // The sewers are a place with no map: every floor made there goes by this one, and it is marked at the grate.
   const grate = pieces.find((p) => p.id === SEWERS.town)?.data.doors.find((d) => d.sewer === "grate");
   if (!grate) errors.push(`map ${SEWERS.town}: no placed grate leads to "${SEWERS.place}" (src/data/sewers.ts)`);
   places[SEWERS.place] = { name: SEWERS.name, links: [{ to: SEWERS.town, at: [0, 0] }], spots: { grate: [0, 0] }, interior: true };
   log.push(`work data: ${worked.files} maps, ${worked.plants} plants and trees, ${worked.fishing} fishing places, ${Math.round(worked.bytes / 1024)} KB (the largest ${Math.round(worked.most / 1024)} KB)`);
-  for (const e of checkDays(places)) errors.push(`people: ${e}`);
+  const days = checkDays(places);
+  for (const e of days) errors.push(`people: ${e}`);
+  for (const e of checkDays({ ...places, ...larger }, true)) if (!days.includes(e)) errors.push(`people, with the player's buildings made larger: ${e}`);
   for (const e of checkInns()) errors.push(`people: ${e}`);
   errors.push(...checkQuestPlaces(places), ...checkQuestDeaths());
   // The towns' census (src/data/towns.ts): houses with interiors, beds with sleepers, the shops each needs.
@@ -2354,7 +2476,7 @@ async function compileAll(input: Input, share: Share = { part: 0, of: 1 }) {
         image: "overworld.png", step: OVERWORLD_STEP, originX, originY,
         labels: (input.world.label ?? []).map((l) => ({ name: l.name, at: l.at, kind: l.kind ?? "feature", ...(l.angle ? { angle: l.angle } : {}) })),
       },
-      places,
+      places, larger,
     }, null, 1),
   });
   lap("all");

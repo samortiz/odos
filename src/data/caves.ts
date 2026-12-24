@@ -16,6 +16,10 @@ export const BANDS: Record<Band, { foes: [least: string, most: string]; loot: st
 /** Each cave's levels, by map, from the top down. */
 export const CAVES: { map: string; band: Band }[][] = [
   [{ map: "int_cave", band: "early" }],
+  [{ map: "int_shore_cave", band: "early" }],
+  [{ map: "int_downs_cave", band: "mid" }],
+  [{ map: "int_root_cave", band: "mid" }],
+  [{ map: "int_chalk_cave", band: "mid" }],
   [{ map: "int_greyfells_west", band: "mid" }],
   [{ map: "int_greyspine_cave", band: "mid" }],
   [{ map: "int_old_mine_1", band: "mid" }, { map: "int_old_mine_2", band: "mid" }, { map: "int_old_mine_3", band: "late" }, { map: "int_old_mine_4", band: "late" }],

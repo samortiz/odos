@@ -16,6 +16,7 @@ import { SCHOOLS, SPELLS } from "./data/spells";
 import { type Hero, type ItemDef, ITEMS, SKILLS, coinText, splitCoins } from "./rpg";
 import { BUNDLES } from "./data/shops";
 import { Market, type ShopDef } from "./market";
+import { CHARTS } from "./data/charts";
 import { type Talk, knowsRecipe, opinionMeter, opinionTip, priceShade, tradeXp } from "./talk";
 
 // ------------------------------------------------------------------ the lists
@@ -433,6 +434,7 @@ export class ShopWindow {
       // allowed (it can be sold on), but said plainly.
       const known = this.known(s, p.item);
       const warn = !known ? undefined : def.spell ? `${SPELLS[def.spell].name} is already in your book: reading this would teach you nothing`
+        : def.chart ? "Your own map shows all of this already"
         : "You already know this recipe: reading it would teach you nothing";
       box = this.tradeBox("Buy", l?.price ?? 0, can.max, can.why, (n) => (l ? s.buyCost(l, n) : 0), warn, l?.bundle);
     } else {
@@ -444,11 +446,12 @@ export class ShopWindow {
     return `<div class="info"><div class="dhead">${head}</div>${body}</div>${box}`;
   }
 
-  /** A scroll whose spell is in the player's book, or a recipe they know already. */
+  /** A scroll whose spell is in the player's book, a recipe they know already, or a map of what theirs shows. */
   private known(s: Shop, item: string): boolean {
     const def = ITEMS[item];
     if (def?.spell) return s.talk.host.hero.knowsSpell(def.spell);
     if (def?.recipe) return knowsRecipe(s.talk.host.people, def.recipe);
+    if (def?.chart) return s.talk.host.unveiled(CHARTS[def.chart].maps);
     return false;
   }
 

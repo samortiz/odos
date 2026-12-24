@@ -75,8 +75,17 @@ export const bram: PersonDef = {
           { text: "The rats at the midden are dead.", if: { quest: ["rats", "kill"], questReady: "rats" }, goto: "rats_done" },
           { text: "About your rats...", if: { quest: ["rats", "kill"] }, goto: "rats_remind" },
           { text: "Tell me about Hedda.", goto: "hedda" },
+          { text: "Does nobody live out west, by the sea?", goto: "fowler" },
           { text: "Farewell." },
         ],
+      },
+      fowler: {  // the empty hut in saltwood_west (int_fowler_hut)
+        say: "Snell did. The wildfowler. You'll find his place yet, the empty hut west of the Saltwood: south-west of here, a way short of the shore. He'd come in Saturdays with a string of duck round his neck like a mayor's chain. Then one spring a pair of geese came down on his pond, and he'd got his net over them, and he let them go. Just sat and watched them, he said, and next thing it was dark.",
+        options: [{ text: "And then?", goto: "fowler_gone" }, { text: "Something else.", goto: "hub" }],
+      },
+      fowler_gone: {
+        say: "Never netted another bird. What's a fowler to live on, that won't take fowl? Hick met him since, up north somewhere, keeping geese. Keeping them! He left his chest behind him, and told Hick whoever wants it can have it. I'd go myself, only there's the pigs.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       pelts: {
         say: [

@@ -26,6 +26,29 @@ edge_jitter = 1.5
 name = "start"
 at = [80, 80]
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only hillcrest_coast
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[6.8, 134.7], [5.4, 133.6], [6.0, 130.5], [8.4, 127.6], [11.1, 127.8], [12.9, 130.0], [13.2, 132.4], [12.4, 135.9], [8.7, 136.0]]
+depth = 1.4
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[9.5, 132.0], [18, 128], [26, 122], [29.3, 115.0]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[area]]                        # a copse of field maple
+feature = "copse of field maple"
+outline = [[32.4, 147.5], [29.3, 144.9], [26.8, 141.5], [28.4, 137.2], [30.0, 133.0], [33.7, 130.8], [37.2, 132.0], [37.1, 138.4], [38.1, 142.5], [36.3, 145.5]]
+ground = "forest_floor"
+scatter = "maple_copse"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
 

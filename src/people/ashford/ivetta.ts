@@ -1,5 +1,6 @@
 // Ivetta, Mildred's daughter (int_ash_bakery): sells at the bakery window of a morning, goes
 // about the market after, and knows every piece of gossip on Market Street by noon.
+// Shows a friend how to make her berry tart.
 
 import type { PersonDef } from "../../talk";
 
@@ -28,8 +29,16 @@ export const ivetta: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "well", hired: "edwy" }, text: "Wenna was here, looking down the road. There's nobody on the road. That's who she was looking for." }, { if: { at: "well" }, text: "Wenna was here, and guess who walked past? Edwy." }, "Yes?"],
-        options: [{ text: "What's the gossip?", goto: "gossip" }, { text: "Farewell." }],
+        options: [{ text: "What's the gossip?", goto: "gossip" }, { text: "Do you bake too?", goto: "bake" }, { text: "Farewell." }],
       },
+      bake: {
+        say: [{ if: { opinion: 10 }, text: "Mother won't let me near the bread, because I talk and it burns. But I make a berry tart. It's quick, so there's only time for one story. Shall I show you?" }, "Mother says I talk and it burns. I make one thing, and I only tell people I like."],
+        options: [
+          { text: "Show me.", if: { opinion: 10, recipe: ["berry_tart", false] }, do: { recipe: "berry_tart" }, goto: "taught" },
+          { text: "Something else.", goto: "hub" },
+        ],
+      },
+      taught: { say: "Any berries, and don't be mean with them. Now, did I tell you about Wenna? Oh, it's burning. No, it isn't. Nearly.", options: [{ text: "Something else.", goto: "hub" }] },
       gossip: {
         say: [
           { if: { world: "toll_road_clear" }, text: "They say you killed the brigands on the Old Road! Wulfstan's been nearly cheerful. Nearly." },

@@ -382,3 +382,96 @@ def cleft(model, p):
         model.blob("moss", (rng.uniform(-0.5, 0.3), s * side + rng.uniform(-0.4, 0.4), size * 1.36), rng.uniform(0.2, 0.34), scale=(1, 1, 0.3), rough=0.35, subdivisions=2, smooth=False)
     model.meta["circles"] = [[0.1, -side, size * 0.72], [-0.1, side, size * 0.7], [-size * 0.95, 0.0, size * 0.95]]
     model.meta["doors"] = [(front + 0.75, 0.0, -1.0, 0.0)]
+
+
+# ---------------------------------------------------------------------------- solid walls
+
+def seam(z, h):
+    """How far a rock block stands out at height z where it meets the next: the same for every
+    block, so that they join without a step."""
+    return 0.07 * math.sin(z * 4.1 + 0.6) + 0.05 * math.sin(z * 9.3) - 0.16 * (z / h) ** 2
+
+
+@generator("solid_wall")
+def solid_wall(model, p):
+    """A solid block of wall one metre square, for the cells of rock or masonry round a floor
+    (src/walls.ts, layBlocks): its sides and top meet the next block's, so a row of them is one
+    thick wall. Render it with outline = "inside". roles: wall, course, top. option kind:
+    "brick" (courses, a stone one among them: role sill), "stone" (dressed blocks), "rock"."""
+    rng = model.rng
+    h, kind = p["height"], p.get("kind", "stone")
+    if kind == "rock":
+        around, up = 5, max(2, round(h / 0.38))
+        rings = []
+        for j in range(up + 1):
+            z = h * j / up
+            ring = []
+            for side in range(4):
+                turn = Matrix.Rotation(side * TAU / 4, 3, "Z")
+                for k in range(around):
+                    u = k / around
+                    inner = math.sin(u * math.pi) ** 0.6 if k else 0.0
+                    out = seam(z, h) + inner * (rng.uniform(-0.16, 0.2) - 0.05 * j / up)
+                    at = Vector((0.51 + out, u - 0.5 + (rng.uniform(-0.05, 0.05) if k else 0), z))
+                    if k == 0:
+                        at = Vector((0.51 + seam(z, h), -0.51 - seam(z, h), z))
+                    elif 0 < j:
+                        at.z += rng.uniform(-0.11, 0.11) * inner
+                    ring.append(turn @ at)
+            rings.append(ring)
+        n = 4 * around
+        verts = [v for ring in rings for v in ring]
+        faces = []
+        for j in range(up):
+            for k in range(n):
+                a, b = j * n + k, j * n + (k + 1) % n
+                faces += [(a, b, b + n), (a, b + n, a + n)]
+        model.add("wall", verts, faces, smooth=False)
+        lid = rings[-1] + [Vector((rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), h + rng.uniform(0.0, 0.14)))]
+        model.add("top", lid, [(k, (k + 1) % n, n) for k in range(n)], smooth=False)
+        return
+    model.box("wall", (0, 0, h / 2 - 0.01), (1.0, 1.0, h - 0.02))
+    model.box("top", (0, 0, h - 0.02), (1.02, 1.02, 0.04))
+    tall, long = (0.15, 0.25) if kind == "brick" else (0.3, 0.5)
+    joint = 0.032 if kind == "brick" else 0.045
+    for side in range(4):
+        turn = Matrix.Rotation(side * TAU / 4, 3, "Z")
+        ux, uy = turn @ Vector((1, 0, 0)), turn @ Vector((0, 1, 0))
+        for row in range(round(h / tall)):
+            z = (row + 0.5) * tall
+            if kind == "brick" and row == 6:
+                model.box("sill", turn @ Vector((0.51, 0, z)), (0.06, 1.0, tall - 0.01), ux, uy)
+                continue
+            shift = 0.0 if row % 2 else long / 2
+            for k in range(-1, round(1 / long) + 1):
+                a, b = max(-0.5, -0.5 + k * long + shift), min(0.5, -0.5 + (k + 1) * long + shift)
+                if b - a < 0.02:
+                    continue
+                # Cut by the block's edge: the joint is only at the stone's own end.
+                a, b = a + (joint / 2 if a > -0.5 else 0), b - (joint / 2 if b < 0.5 else 0)
+                # (A course's odd ones are whole on both sides of the seam: never a cut one.)
+                odd = -0.5 < a - joint / 2 and b + joint / 2 < 0.5 and rng.random() < 0.3
+                model.box("course_alt" if odd else "course", turn @ Vector((0.505, (a + b) / 2, z)), (0.05, b - a, tall - joint), ux, uy)
+
+
+@generator("drain_hole")
+def drain_hole(model, p):
+    """A low round-headed hole in the foot of a wall, dark inside, that things come out of: flat
+    against the wall behind it, its front at +x. roles: stone, cave."""
+    rng = model.rng
+    half, rise = p["width"] / 2, p["height"]
+    spring = rise - half
+    arch = [(-half, 0), (half, 0), (half, spring)]
+    arch += [(math.cos(k * math.pi / 8) * half, spring + math.sin(k * math.pi / 8) * half) for k in range(1, 8)]
+    arch += [(-half, spring)]
+    model.prism("cave", arch, 0.0, 0.05)
+    for side in (-1, 1):
+        for k in range(2):
+            h = spring / 2
+            model.box("stone", (0.07, side * (half + 0.09), (k + 0.5) * h), (0.14, 0.2 + rng.uniform(-0.03, 0.03), h - 0.03))
+    for k in range(7):
+        a = (k + 0.5) * math.pi / 7
+        out = Vector((0, math.cos(a), math.sin(a)))
+        model.box("stone", Vector((0.07, 0, spring)) + out * (half + 0.1), (0.14 + rng.uniform(-0.02, 0.03), 0.22, half * math.pi / 7 + 0.03),
+                  (1, 0, 0), out)
+    model.box("stone", (0.12, 0, 0.02), (0.24, 2 * half + 0.1, 0.05))

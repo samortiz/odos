@@ -216,7 +216,7 @@ def resolve(data, aid):
         "deck": bool(design.get("deck", False)),
         "collision_radius": design.get("collision_radius"),
         "fade_behind": bool(design.get("fade_behind", False)),
-        "outline_drawn": bool(design.get("outline", True)),
+        "outline_drawn": design.get("outline", True),  # true, false, or "inside"
         "params": design.get("params", {}),
         # Text and list settings for the generator (which wall a door is on, ...).
         "options": design.get("options", {}),

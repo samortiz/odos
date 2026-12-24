@@ -1,7 +1,7 @@
 # The company
 
 The player can buy buildings, take people on to work from them, and send those out to forage,
-fish and cut wood. What is still to be built is in [design/companies_todo.md](design/companies_todo.md).
+fish and cut wood. Ideas not built yet are in [design/odos_todo.md](design/odos_todo.md) (Company ideas).
 The code is `src/company/`, the lists `src/data/company.ts`.
 
 ## Buildings
@@ -25,6 +25,34 @@ The code is `src/company/`, the lists `src/data/company.ts`.
   it and Take it down. Kept by map in `Chests.fixtures` and added after the map's own props when the room loads, so those keep their numbers.
   Leave a clear corner of about 1.5 m for one in every building for sale.
 - **The till**: each building holds money too, put in and taken out at its desk.
+
+### Moving furniture (`src/furnish.ts`)
+
+- **How**: "Move the furniture" on the desk's Overview, or B in any room of the player's, upstairs too (`Game.furnish`). A click picks a piece up and the
+  next sets it down, anywhere in the room; R turns it, a right click leaves it; B or Esc ends it.
+- **What**: everything in the room, things to work at too, but walls and what is in `HOUSE_FIXED` (`src/data/company.ts`: stairs, windows). Hearths and
+  hangings go along the two far walls and turn to them; rugs lie anywhere. A thing too near another goes to the nearest place it fits (`Game.placeFor`).
+- **What stops it**: something in the way, a doorway, a stairhead, or shutting off a door, a bed, the desk, the chest, a thing to work at or a
+  place people use (`Game.shutsOff`, over the floor that can be walked: `floorFrom`).
+- **People's places go with it** (`Piece.holds`): beds, seats, and where someone stands before a hearth or a counter. Whoever is in or on it goes too
+  (`Living.refurnished`). Those at a table turn to face one if theirs was moved (`settleSpots`). Read `Region.spots` and `Region.faces`, not the map's data.
+- **Saved** with the chests (`Chests.move`), by map and the piece's id, or its asset and which of them it is in the room's list (`Piece.key`).
+
+### Improving a building (`src/company/works.ts`)
+
+- **Who does it** is `BUILDERS` (`src/data/company.ts`): Jocelyn, Warin, Brand, Oswy and Eadric between them make a building
+  larger, put in beds, and bring and set up things to work at. Each of these is sold by three people in three towns or more
+  (the census checks). Prices and days: `WORKS`, and `larger` in `BUILDINGS`. A builder needs no skill of the player's for a
+  thing to work at, and asks more for it than the craft's teacher, who only hands it over ([skills.md](skills.md)).
+- **How it goes**: the answer with the `improve` effect takes the price and notes the work in `Owned.works`. It is done when its days
+  are up and the player is not in that building (`Game.tendWorks`), with a `built` alert. The desk's Overview shows what is under way.
+- **Larger**: each room has a second map, `<room>_larger`, with `larger = "<room>"`. It is loaded in the room's place and goes by its
+  name (`roomFile`, `Game.roomsChanged`), so what is kept by map and spot goes on as it was. The outside stays the same.
+- **Beds**: `beds` in `BUILDINGS` is how many more there is room for, as bought (`now`) and in all once larger. A room's map has every one of
+  them, and those not bought are left out as it loads (`roomAsBuilt`). `Company.bunks` is how many a building sleeps: use it, not
+  `BuildingDef.bunks`, for a building the player owns.
+- **Coming in afterwards** (`Game.settleRoom`): what was brought is set up on the ground floor, back to a far wall if it can be. What the player had set up or moved
+  where something new stands, or shuts something off, is moved: furniture back to where the house has it, if it can be. What there is no room for goes in the store.
 
 ## The people
 
@@ -314,7 +342,10 @@ Near the player those who are out are seen: real people who walk the road, work,
 2. Write its rooms (`int_<id>`, and `int_<id>_upper` with the bunks if it has two storeys) by the
    list in `maps/MAPMAKING.md` §6, with the `owner_bed`, the bunks, the `company_desk`, a hearth, a
    table and one chest (on the ground floor). Give each bunk a seat at a table: spots `seat_1` and on, with a `face`.
-3. Add it to `BUILDINGS`, with its `seats`, `stands` and `walks`, give its seller the answer, and have somebody mention that it is empty.
+   Write the same rooms made larger (`int_<id>_larger`...), with every bed it could have (Improving a building, above): the
+   floor grows toward the near sides, and what stands along the far walls stays where it is. Keep what the smaller room has in the same
+  order, and put new pieces after others of their asset: moved furniture is known by it.
+3. Add it to `BUILDINGS`, with its `beds`, `larger`, `seats` (one for every bed it could have), `stands` and `walks`, give its seller the answer, and have somebody mention that it is empty.
 
 `npm run maps` checks all of it but the mention (`checkBuildings` in `tools/census.ts`, and `checkDays`
 for the day of every bunk).

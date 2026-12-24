@@ -15,6 +15,7 @@ npm run peoplestats    # everyone by town: tastes, quests, shops, teaching, reci
 npm run productstats   # every product bought or sold, by group: stats, where found, who sells and buys it at what base price, arbitrage
 npm run cavestats      # every cave by level: foes, chests and their worth, the way through; warns where deeper is easier or poorer
 npm run minestats      # mining by level: what a strike finds and is worth, by country and rock; what smelting, gem cutting, smithing and bowyery pay; the odds of enchanting; warns where it is off its aims
+npm run jobstats       # what an hour at each trade, alone and with its crafts, brings at levels 1, 10 and 50: low, avg and high, and what was sold to whom; --level 1 for one level
 npm run sewers         # makes 1,000 floors of the sewers and checks each; by level: themes, foes, chests; plans in output/sewers/
 # stats tools: options after --, e.g. npm run peoplestats -- --town ashford; all options in docs/architecture.md (Stats tools)
 ```
@@ -26,7 +27,7 @@ npm run sewers         # makes 1,000 floors of the sewers and checks each; by le
 | any map, town, interior, spawn or plant placement | `maps/MAPMAKING.md` (rules), `docs/maps.md` (format) |
 | `sprite_generator/` (characters, landscape, buildings) | `sprite_generator/README.md`, then its `docs/` |
 | people, conversations, shops, gifts, days | `docs/people.md`, `docs/world.md` |
-| the player's buildings and company | `docs/company.md` (what is still to be built: `docs/design/companies_todo.md`) |
+| the player's buildings and company | `docs/company.md` (ideas not built: `docs/design/odos_todo.md`, Company ideas) |
 | quests | `docs/quests.md` |
 | combat, creatures, AI | `docs/combat.md` |
 | the sewers under Aldermouth (floors made by the game) | `docs/architecture.md` (The sewers), `maps/MAPMAKING.md` §9 |

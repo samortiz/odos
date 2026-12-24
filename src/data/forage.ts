@@ -58,7 +58,7 @@ const GOODS: Good[] = [
     // Found in one place only
     ["sea_pinks", "Sea Pinks", 4, "flower", "#e48aa8", "Thrift, that grows on Gullhaven Downs and nowhere else on the island. Sailors' wives keep a cushion of it on the sill to bring the boats home."],
     ["saltcap", "Saltcap", 10, "mushroom", "#e4e6e2", "Found only in the Saltwood, its cap crusted white with salt off the sea wind. Dried and crumbled, it seasons a stew and keeps meat; foresters say it never rots.", 2],
-    ["truelove_berry", "Truelove Berry", 12, "berry", "#2a3048", "Herb Paris's one blue-black berry, set in a cross of four leaves. It grows only in Hollin Wood. A poison; but carried, it is a charm against witchcraft and the evil eye."],
+    ["truelove_berry", "Truelove Berry", 12, "berry", "#2a3048", "Herb Paris's one blue-black berry, set in a cross of four leaves. It grows in Hollin Wood, and hardly anywhere else. A poison; but carried, it is a charm against witchcraft and the evil eye."],
     ["dwale_berries", "Dwale Berries", 10, "berry", "#1e1a22", "Deadly nightshade's shining black cherries, from the dark of the Eastwold: sweet, and deadly. Ladies drop the juice in their eyes to make them wide and dark."],
     ["dwale_root", "Dwale Root", 20, "root", "#6a5040", "The nightshade's root, dug in the Eastwold. Its juice puts a body into a sleep so deep the surgeon can cut. Too much, and they never wake."],
   ]),

@@ -83,7 +83,7 @@ export const maud: PersonDef = {
     ],
     nodes: {
       taught_fowl: {
-        say: "Wild thyme, from the bank behind the mill where the sun sits all day. Stuff the bird with it, and don't you dare take it off the fire till the skin cracks.",
+        say: "Wild thyme, off the downs, where the sun sits on it all day; I have it from the carters. Stuff the bird with it, and don't you dare take it off the fire till the skin cracks.",
         options: [{ text: "More, Maud.", goto: "cookery" }, { text: "Something else.", goto: "hub" }, { text: "Farewell." }],
       },
       taught_honey: {

@@ -36,6 +36,11 @@ marked: there is nearly always something new in it.
   only count on explored ground; the almanac's small maps have the same fog. A save from before
   this counts every outdoor map its journal has a place in as explored (`Game.seedExplored`);
   F9 in development explores the whole island.
+  **Maps to buy** (`map_<id>`, `src/data/charts.ts`: what each shows; the general stores, Gilbert and Hick sell them)
+  show their part of the island when read, and are used up; some people draw a stretch on it in talk (the `chart`
+  effect). A Wand of Wayfaring does not go to a map known only that way (`Journal.charted`), until the player has been.
+  **Pins**: right-click the map (or the pin button, then a click) to put one in and name it, or on a pin to rename or
+  remove it (`Journal.pins`; `Book.openPin`, `IslandMap.setPin`). They show with their names, in the dark too.
 - **Almanac / Quests**: below; the almanac (`src/almanac.ts`) draws the Almanac page (People,
   Wildlife, Plants, Items, Gear), Quests (its quest view), Person's Skills and Spells and
   Cooking's tabs but the Pot (`sectionOf`): a link to an entry on another page turns the book
@@ -90,7 +95,7 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
 - **No carry limit**: the player's bag never fills. It shows at least `BAG_SIZE` (24) squares
   and always an empty row (`BAG_ROW`, 12) at its end, growing a row as the last is taken (`Hero.tidy`). There
   are no bags or chests to carry. A companion's short bag (`MEMBER_BAG`) does fill.
-- **Tabs**: All, Gear, Foraged, Fish, Meat, Potions, Dishes, Food, Other (`BAG_TABS`, `bagTab`
+- **Tabs**: All, Gear, Foraged, Fish, Meat, Potions, Dishes, Food, Other (`ITEM_TABS`, `itemTab`
   in `panel.ts`; a kind's tab shows only while you carry some), each scrolling past eight rows and
   keeping its own scroll. A kind's tab shows its items, then empty squares to drop into.
 - **Equip**: four squares under the gear (`Hero.ready`, `READY_SIZE`) for main-hand items and
@@ -98,13 +103,17 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   from the bag or the main-hand slot, click one to take it up, drag it back to the bag. They are not
   in the bag, so shops never offer to buy them. A spell (`Hero.readySpells`, a square holds an item
   or a spell) comes from a hotbar square dragged here, the hand (above), or "Keep ready in Equip" on
-  its page in the book; dragged to the bag it leaves the square (it stays in the book). Wearing a
+  its page in the book; let go anywhere but on Equip or the hand it leaves the square (it stays in the book; on
+  the hotbar, it goes there). Wearing a
   main-hand item another way while a spell is held sends the spell back to a free square.
 - **Arrows**: four squares under Equip (`Hero.arrows`, `ARROWS_SIZE`), a stack of one kind to each;
   a bow shoots only from these. Click arrows in the bag or drag them here to equip them; click a
   square to shoot that kind next (marked ➶); drag back to the bag to put them away. Arrows bought,
   found or pulled out go to their kind's square, else a free one, unless the bag already holds
   some of that kind (`Hero.add`). Like Equip, they are not in the bag.
+- **Splitting a stack** (`split` in `rpg.ts`): Ctrl+click halves it, into a free square, or into the chest or kit that
+  is open (or out of it, from theirs); Ctrl+drag puts the half in the square it is dropped on. The right-click menu
+  has the same, and one at a time. Dragging a stack onto its like puts them together again.
 - **Right-click menu** (`Panel.menuFor`): on any item in the bag, gear, Equip, a chest or a kit:
   what a click does, then whatever else applies (the hotbar, Equip, setting it down), and last
   its **Almanac entry** (`Almanac.lookUp`): the book turns to whichever tab lists it. Back, there
@@ -116,9 +125,7 @@ click a slot to take it off. Hover for details and, for gear, what wearing it ch
   a metre or so away). Either way it lies as an icon pile; click to pick up. Piles are saved per
   map with the chests (`Chests.pilesOn`): indoors they stay, outdoors they are gone after
   `PILE_HOURS` (3 days).
-- **Moving chests**: in a building of your own ([company.md](company.md)), an open chest's header has Move: click where it goes
-  (R turns it), right-click to leave it. It must stand clear, off the player and out of doorways.
-  Moves are saved (`Chests.move`) and applied when the map loads.
+- **Moving furniture**: in a building of your own, B ([company.md](company.md), Moving furniture). An open chest's header has Move too, for the chest alone.
 - **Coins**: in copper; 100 copper = 1 silver, 100 silver = 1 gold. Millbrook deals in copper;
   only its best wares cost silver. A death costs a quarter of the purse (`DEATH_PURSE_LOSS`,
   on rising). There is nowhere to keep coin but the purse.
@@ -311,9 +318,9 @@ Lore, Potions, Foraged, Fish, Provisions and Meat under Cooking.
 
 **Development tools** (only on the dev server, `import.meta.env.DEV`): F7 gives a company at work
 ([company.md](company.md)); F8 opens the give window
-(`src/debug.ts`: any item or gear by name or kind, in any number, coins, and "Something made": any forged, carved or enchanted thing); F2 shows the patches
+(`src/debug.ts`: any item or gear by name or kind, in any number, coins, "Something made": any forged, carved or enchanted thing, and "Skills": any level of any skill, or all at once); F2 shows the patches
 of ground the rocks go by, and Shift+F2 makes the one you stand on slide (not saved); the map travels
-without a wand; and F10 goes to any level of the sewers.
+without a wand, anywhere on the island, into the dark too (the whole island can be looked at); and F10 goes to any level of the sewers.
 
 **Revealing everything** (development only: F9 on the dev server, or `game.revealAlmanac()` in
 the console; `src/reveal.ts`): fills the journal from the game's own tables, reading every compiled

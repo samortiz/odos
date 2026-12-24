@@ -52,7 +52,7 @@ export const wigmund: PersonDef = {
         options: [...innOptions(INN), { text: "Who comes by?", goto: "road" }, { text: "Farewell." }],
       },
       ...innNodes(INN),
-      road: { say: "Dudda with the wool cart, twice a week each way. Hick the tinker, with his pots. Old Elgiva of Hillcrest, riding with Dudda to see her daughter in Ashford. Wybert the forester, for his dinner. And brigands, on the Hill Road, when they're feeling bold: they never come in. I've a big dog.", options: [{ text: "Something else.", goto: "hub" }] },
+      road: { say: "Dudda with the wool cart, down and back every four days. Hick the tinker, with his pots. Old Elgiva of Hillcrest, riding with Dudda to see her daughter in Ashford. Wybert the forester, for his dinner. And brigands, on the Hill Road, when they're feeling bold: they never come in. I've a big dog.", options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

@@ -60,6 +60,77 @@ outline = [[3, 160], [4.2, 160], [4, 159.9]]
 ground = "grass"
 scatter = "clearing"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only eastwold_east
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[53.7, 109.8], [52.8, 106.6], [54.3, 103.4], [58.2, 102.1], [62.0, 102.8], [62.6, 106.1], [62.3, 109.0], [60.0, 112.6], [55.7, 110.8]]
+depth = 1.4
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[58.0, 107.0], [74, 104], [90, 98], [107.0, 89.1]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[area]]                        # a stand of dark firs
+feature = "stand of dark firs"
+outline = [[32.8, 138.6], [30.8, 141.1], [26.7, 143.3], [23.0, 145.8], [17.3, 145.3], [16.2, 141.6], [15.7, 137.0], [17.1, 134.9], [20.5, 131.0], [23.8, 130.5], [29.1, 132.3], [33.7, 134.3]]
+ground = "forest_floor"
+scatter = "fir_stand"
+
+[[area]]                        # a glade of foxgloves
+feature = "glade of foxgloves"
+outline = [[78.4, 154.1], [75.1, 155.3], [72.2, 151.3], [72.4, 147.4], [71.9, 143.1], [75.3, 142.1], [79.0, 145.1], [79.9, 147.7], [80.7, 152.6]]
+ground = "grass"
+scatter = "foxglove_glade"
+
+[[area]]                        # tall dry grass
+feature = "tall dry grass"
+outline = [[24.3, 115.1], [23.9, 110.3], [27.0, 107.3], [29.8, 103.7], [34.1, 104.4], [38.8, 105.5], [39.2, 109.8], [37.3, 113.2], [32.6, 114.1], [26.7, 117.1]]
+ground = "grass"
+scatter = "oat_grass"
+
+[[area]]                        # a stand of white birch
+feature = "stand of white birch"
+outline = [[29.6, 53.3], [26.7, 54.6], [21.7, 53.0], [18.8, 49.6], [15.8, 47.8], [15.6, 42.7], [16.3, 40.2], [19.9, 37.0], [24.8, 37.9], [27.3, 39.7], [27.9, 45.0], [30.9, 49.5]]
+ground = "forest_floor"
+scatter = "birch_stand"
+
+[[area]]                        # a hazel brake
+feature = "hazel brake"
+outline = [[51.5, 79.6], [52.3, 74.9], [54.7, 72.1], [57.6, 68.6], [62.5, 69.0], [66.7, 69.8], [68.2, 73.1], [67.7, 77.1], [63.3, 78.7], [59.5, 80.7], [54.4, 81.6]]
+ground = "forest_floor"
+scatter = "hazel_brake"
+
+[[area]]                        # ground felled long ago
+feature = "ground felled long ago"
+outline = [[32.9, 80.1], [29.3, 82.3], [26.9, 85.1], [21.9, 83.6], [18.7, 80.5], [19.1, 76.3], [19.3, 73.6], [20.7, 70.0], [25.2, 70.1], [29.2, 70.1], [33.5, 74.3], [34.7, 78.4]]
+ground = "grass"
+scatter = "felled_ground"
+
+[[area]]                        # a willow holt
+feature = "willow holt"
+outline = [[98.3, 117.7], [95.8, 118.0], [91.4, 118.8], [89.2, 112.4], [90.0, 108.1], [92.7, 105.4], [94.4, 102.8], [97.9, 101.0], [101.5, 105.2], [104.3, 108.7], [103.7, 113.7], [102.3, 116.2]]
+ground = "grass"
+scatter = "willow_holt"
+
+[[area]]                        # a tangle of wild roses
+feature = "tangle of wild roses"
+outline = [[110.7, 140.1], [107.9, 139.5], [105.7, 137.9], [105.1, 134.1], [106.4, 130.7], [108.9, 130.8], [111.5, 132.9], [113.1, 135.9], [114.0, 139.0]]
+ground = "grass"
+scatter = "rose_brake"
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[53.3, 147.4], [50.2, 147.6], [47.6, 146.3], [46.2, 142.4], [47.0, 139.2], [50.5, 139.5], [52.9, 139.3], [55.8, 141.7], [54.6, 145.6]]
+ground = "grass"
+scatter = "bramble_brake"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hard). Change maps/creatures.toml, not this.
 

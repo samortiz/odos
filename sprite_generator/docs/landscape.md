@@ -49,7 +49,7 @@ Settled when the landscape was planned (November 2026) and still true:
 - **State changes are permanent:** saved by map and instance id and applied again on every load.
 
 **Not built yet:** door and shutter overlay sprites (a building's door is painted shut and does
-not open), transition frames between states (a gate snaps open), flow-streak sprites (streaks,
+not open; the gate and the dungeon doors are props with `shut` and `open` states), transition frames between states (they snap open), flow-streak sprites (streaks,
 ripples and glints are drawn in code), parallax on the scenery beyond a map's edge, and seasons.
 
 ## Building
@@ -101,7 +101,7 @@ tables of parameter overrides, each rendered as its own variant of every seed an
 `blocks_movement = false` for a state that lets bodies through and `default_state`;
 `decor = true` for small things painted into the ground (no collision,
 drawn under characters), `deck = true` for a dock or bridge floor (painted into the ground
-under decoration, and walked on; the map compiler lays one per metre), `outline = false` to skip the outline (for one-pixel grass blades),
+under decoration, and walked on; the map compiler lays one per metre), `outline = false` to skip the outline (for one-pixel grass blades), or `"inside"` only the outer one (for blocks laid side by side as one thing),
 and `outline_depth_m` to change the depth step that draws interior lines.
 
 **Generators** (`scripts/kit/landscape/`): `grass_tuft` (role `blade`), `rock` (`stone`,
@@ -194,11 +194,11 @@ hung flat before the wall with a trade emblem: tankard, anvil, sack, shirt, bott
 basin, loaf, fish, shield, swords, cleaver, herb, bow, coin, boat, hide; `EMBLEMS` in `structures.py`), `counters` (a window whose lower shutter
 is let down as a shelf of `wares`, the upper propped out), `awnings` (striped, on poles), and
 `dressing` types firewood, barrel, crates, sacks, anvil, pole (a barber's), bench, hull (a boat on
-the stocks), timber (a seasoning stack) and hides (a tanner's drying frame); counter `wares` include
+the stocks), timber (a seasoning stack), hides (a tanner's drying frame), sails and wheel (a mill's, `str_043`: role `sail`; the wall `left` faces sw at yaw 0); counter `wares` include
 meat and herbs. Shops
 map the roles `sign`, `emblem`, `emblem_alt`, `metal`, `cloth`/`cloth_alt`, `goods`/`goods_alt`,
 `sack` and `pole`/`pole_alt`. A tower is a square masonry building of three or four storeys
-under a hip roof. The town buildings (str_012 to str_040: shacks, cottages, townhouses,
+under a hip roof. The town buildings (str_012 to str_040, and the mill str_043: shacks, cottages, townhouses,
 towers, inns and shops) pack into the `town` atlas. Buildings are made of their real pieces, not
 flat boxes: stones and bricks in courses over a mortar core, boards, plank doors and
 shutters, shingles and slates in courses with a shadow line (`roof_line`) under each, and
@@ -217,7 +217,8 @@ foot as a circle, which the game blocks with and sorts by, since a cone is not a
 fingerpost: `arms` pointed boards at `arm_<k>` degrees about the post; rendered every 15
 degrees so a map's `yaw` aims it, prp_156), and the dungeon kit in `dungeon.py` (atlas `dungeon`):
 `rope_shaft`, `way_up`, `shaft_head`, `rock_stair`, `street_grate`, `doorway` (its `open_deg` set per
-state), `cleft`, a low cave mouth, and the mine's `pit_props`, `spoil_heap` and `cairn`. A prop that leads somewhere records its door points as
+state), `cleft`, a low cave mouth, `solid_wall` (the blocks the sewers' walls are of, `prp_271` to `prp_276`: `kind` brick, stone or rock, tall and low, their
+edges made to meet), `drain_hole` (`prp_277`), and the mine's `pit_props`, `spoil_heap` and `cairn`. A prop that leads somewhere records its door points as
 `model.meta["doors"]` (x, y and the way in, at yaw 0), written to its JSON as `doors`; a structure's go
 in `structure.doors`. (Now and then a render comes out with a patch of speckles or a broken
 line; look for it on the review sheet, and build that asset again.) Buildings face

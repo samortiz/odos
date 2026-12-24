@@ -67,6 +67,7 @@ export const ragna: PersonDef = {
       news: {
         say: [
           { if: { world: "coast_goblins_killed" }, text: "The goblins are off the coast, thanks to you. Bryce has stopped counting the racks twice." },
+          { if: { world: "pass_open" }, text: "Goblins out of the Saltwood after the fish-racks. And the Pass is open, so half the merchants who drank here are going to Aldermouth on their own feet." },
           "Goblins out of the Saltwood after the fish-racks. Something in the deep wood that frightened Ulf's boy half to death. And the merchants for Aldermouth go out from here by sea, now nobody can cross the Pass.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],

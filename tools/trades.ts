@@ -52,3 +52,23 @@ export function trades(opinion = 0, trading = 0, made: string[] = []): { sells: 
   }
   return { sells, buys };
 }
+
+export interface Offer { who: string; each: number }
+
+let buyers: { name: string; shop: PersonDef["shop"]; inTalk: Map<string, number> }[] | null = null;
+
+/** What everyone who buys an item pays for each of `load` sold in one visit (the price falls as they go), the worst payer first. */
+export function offersFor(item: string, load = 1, opinion = 0, trading = 0): Offer[] {
+  buyers ??= (Object.values(PEOPLE) as PersonDef[]).map((p) => {
+    const options = Object.values(p.talk.nodes).flatMap((n) => (n.options ?? []) as Option[]);
+    return { name: p.name, shop: p.shop, inTalk: new Map(options.flatMap((o) => (o.sell ? [[o.sell.item, o.sell.each] as const] : []))) };
+  }).filter((b) => b.shop || b.inTalk.size);
+  const out: Offer[] = [];
+  for (const { name, shop, inTalk } of buyers) {
+    const each = shop && new Market({ def: shop, memory: {}, opinion, trading, clock: 0 }).offerAt(item, (Math.max(1, load) - 1) / 2);
+    if (each) out.push({ who: name, each });
+    const said = inTalk.get(item);
+    if (said) out.push({ who: name, each: said });
+  }
+  return out.sort((a, b) => a.each - b.each);
+}

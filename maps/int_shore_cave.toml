@@ -1,0 +1,102 @@
+# The low cave above the shore west of Gullhaven (saltwood_south, place shore_cave): bats and rats, and a store
+# somebody meant to come back for. Early band.
+interior = true
+name = "The Shore Cave"
+size = 44
+seed = 7814
+floor = "cave_floor"
+walls = "prp_016"
+start = [42.8, 22]
+
+# ---- cave_layout: written by tools/cave_layout.py; change [layout], not this ----
+outline = [[44, 20], [44, 24.5], [42, 26], [41.07, 29.07], [40.71, 33.71], [40, 35.5], [37.71, 38.21], [36.64, 38.36], [34, 36], [30.21, 35.29], [27.86, 34.14], [27, 34], [24, 34.5], [22.71, 34.29], [20.79, 33.36], [19.93, 33.93], [18.86, 36.36], [16.64, 38], [15.36, 38.14], [12.21, 35.79], [11, 34], [10.07, 31.57], [6.43, 30.07], [5.29, 28.86], [5.36, 25.36], [8.29, 23.79], [9.43, 18.93], [11.5, 17], [14.29, 15.79], [14.86, 14.86], [13.93, 13.57], [10.5, 13.5], [8.5, 13], [6.64, 11.86], [6.07, 10.93], [6.07, 10.07], [6.57, 9.07], [7.5, 8.79], [9.5, 10], [11.5, 10.5], [18.64, 9.64], [23.21, 10.21], [25.93, 7.93], [28.86, 6.79], [30.93, 8.07], [35.43, 9.57], [36.64, 10.36], [38.29, 12.71], [37.86, 14.36], [36.29, 14.71], [34, 12.5], [31.5, 11.93], [30.71, 15.71], [28.86, 20.07], [29.14, 20.86], [32.14, 24.36], [33.29, 26.21], [33.29, 27.79], [31.71, 31.21], [31.93, 32.07], [32.93, 32.57], [35.79, 33.21], [37, 33], [38.21, 26.71], [39, 25], [40.5, 23], [41.21, 20.71], [42.07, 20.07]]
+
+[[hole]]
+outline = [[27.43, 11.36], [25.29, 13.29], [20.93, 13.93], [18.14, 17.64], [17, 18.5], [13.5, 20], [12.43, 20.93], [12, 22.5], [12.21, 26.29], [14.21, 32.79], [15.21, 34.14], [16.14, 33.64], [17.07, 31.57], [18.36, 29.86], [20.29, 28.29], [21.07, 24.57], [24.5, 20.5], [27, 16], [28, 12.5]]
+
+[[spot]]                        # 29 m to walk from the way in
+name = "cavern_1"
+at = [26.5, 27.58]
+
+[[spot]]                        # 49 m to walk from the way in
+name = "room_1"
+at = [8.66, 27.47]
+
+[[spot]]                        # 53 m to walk from the way in
+name = "dead_end_1"
+at = [36.91, 13.19]
+
+[[spot]]                        # 57 m to walk from the way in
+name = "room_2"
+at = [17.96, 12.86]
+
+[[spot]]                        # 67 m to walk from the way in
+name = "dead_end_2"
+at = [7.5, 10.59]
+# ---- end of cave_layout ----
+
+[layout]                        # tools/cave_layout.py writes the floor
+style = "cave"
+seed = 11
+rooms = 2
+caverns = 1
+way_in = [44, 22]
+
+[[door]]
+at = [44, 22]
+to = "saltwood_south"
+place = "shore_cave"
+
+# ---- What stands and lives here ------------------------------------------------
+
+[[place]]                       # kegs somebody rolled up from the shore, and never came back for
+asset = "prp_023"
+at = [16.8, 11.9]
+
+[[place]]
+asset = "prp_023"
+at = [17.5, 11.3]
+
+[[place]]
+asset = "prp_024"
+at = [19.1, 11.6]
+
+[[place]]
+id = "shore_cave_chest_1"
+asset = "prp_020"
+at = [7.2, 10.0]
+yaw = 0
+loot = "early"
+
+[[place]]
+id = "shore_cave_chest_2"
+asset = "prp_020"
+at = [37.4, 14.1]
+yaw = 0
+loot = "early"
+
+[[spawn]]
+kind = "cave_bat"
+count = 4
+at = [26.5, 27.6]
+spread = 2
+
+[[spawn]]
+kind = "giant_rat"
+count = 3
+at = [8.7, 27.5]
+spread = 1.5
+
+[[spawn]]
+kind = "cave_spider"
+count = 2
+at = [18, 13.6]
+spread = 1.5
+
+[[view]]
+name = "way_in"
+at = [38, 22]
+
+[[view]]
+name = "kegs"
+at = [18, 13]

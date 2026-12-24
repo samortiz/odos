@@ -14,16 +14,22 @@ export const RESPAWN_HOURS = 24;
 /** Share of its max HP a hurt wild creature mends a game hour while nobody is about. */
 const WILD_MEND = 0.08;
 
-/** Game hours before a killed creature of this kind comes back: its def's `respawn` (real
- *  seconds), or RESPAWN_HOURS. */
-function respawnHours(key: SheetKey): number {
+/** Game hours before a killed creature of this kind comes back: its def's `awayDays`, or its `respawn`
+ *  (real seconds), or RESPAWN_HOURS. */
+export function respawnHours(key: SheetKey): number {
+  const days = DEFS[key]?.awayDays;
+  if (days) return 24 * days;
   const secs = DEFS[key]?.respawn;
   return secs ? (24 * secs) / DAY_SECONDS : RESPAWN_HOURS;
 }
 
+/** Whether a kind is so quick to come back that it does so even with the player by (its def's `respawn`). */
+export const quickBack = (key: SheetKey) => !!DEFS[key]?.respawn;
+
 /** Whether a creature of a map's that died at `dead` is to be back at a clock. */
 export function isBack(people: People, key: SheetKey, map: string, dead: number, clock: number): boolean {
   if (sewerOf(map)) return false;  // the dead stay dead for as long as the run lasts
+  if (people.killedFor(key, map, dead)) return false;
   return clock >= dead + respawnHours(key) || people.wantedBack(key, map, dead);
 }
 

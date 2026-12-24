@@ -65,6 +65,107 @@ outline = [[103.3, 40.8], [103.5, 35.3], [104.7, 32.3], [102.3, 30.2], [99.6, 28
 ground = "grass"
 scatter = "clearing"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only rushmere_fen_east
+
+[[road]]                        # a faint path that gives out
+points = [[52, 70], [64, 72], [78, 66], [92, 70]]
+width = 1.0
+ground = "dirt"
+ruts = false
+fade = [14, 24]
+
+[[area]]                        # an aspen copse
+feature = "aspen copse"
+outline = [[114.0, 73.9], [110.8, 73.1], [108.4, 72.4], [105.7, 67.8], [106.1, 64.0], [106.3, 59.2], [111.7, 58.8], [114.8, 59.6], [116.8, 61.2], [119.8, 63.8], [120.9, 70.5], [116.9, 72.2]]
+ground = "forest_floor"
+scatter = "aspen_copse"
+
+[[area]]                        # a brake of fern
+feature = "brake of fern"
+outline = [[111.3, 39.9], [106.9, 41.0], [105.1, 37.0], [106.7, 32.2], [108.1, 29.0], [111.7, 29.1], [115.9, 31.1], [116.5, 35.9], [114.3, 39.4]]
+ground = "grass"
+scatter = "fern_brake"
+
+[[area]]                        # a holly brake
+feature = "holly brake"
+outline = [[8.2, 80.3], [8.3, 75.8], [13.0, 73.5], [17.6, 72.6], [19.9, 73.2], [26.2, 73.2], [29.9, 74.8], [28.2, 80.4], [25.7, 83.3], [21.0, 85.2], [16.8, 86.8], [13.6, 87.0], [10.5, 83.1]]
+ground = "forest_floor"
+scatter = "holly_brake"
+over = true
+
+[[area]]                        # a copse of field maple
+feature = "copse of field maple"
+outline = [[77.9, 36.8], [74.6, 35.8], [70.7, 33.6], [67.4, 31.5], [63.8, 27.6], [64.1, 22.8], [68.2, 21.6], [71.0, 20.1], [74.8, 22.2], [77.3, 24.3], [79.2, 28.3], [79.6, 32.3]]
+ground = "forest_floor"
+scatter = "maple_copse"
+
+[[area]]                        # a patch of heath
+feature = "patch of heath"
+outline = [[140.4, 94.7], [136.0, 94.3], [134.4, 89.2], [132.7, 86.2], [131.5, 82.3], [133.5, 78.4], [136.8, 74.5], [139.4, 74.7], [143.5, 75.7], [145.7, 79.7], [144.1, 84.2], [144.4, 87.7], [142.2, 93.3]]
+ground = "grass"
+scatter = "bilberry_heath"
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[93.5, 49.4], [90.3, 51.3], [87.9, 53.3], [83.2, 52.5], [81.6, 49.9], [83.7, 47.3], [84.3, 44.2], [88.6, 43.7], [92.2, 46.2]]
+ground = "grass"
+scatter = "bramble_brake"
+
+[[area]]                        # a knot of rowans among stones
+feature = "knot of rowans among stones"
+outline = [[92.1, 17.5], [88.8, 14.3], [90.9, 9.8], [94.9, 8.2], [97.5, 9.3], [101.9, 9.2], [101.9, 14.0], [99.0, 17.6], [95.0, 19.6]]
+ground = "forest_floor"
+scatter = "rowan_knot"
+
+[[swamp]]                       # a bed of yellow flags
+name = "bed of yellow flags"
+feature = "bed of yellow flags"
+outline = [[2.4, 42.4], [3.2, 39.0], [7.4, 36.2], [11.0, 35.5], [14.9, 36.2], [19.8, 37.6], [19.9, 40.2], [20.7, 44.1], [16.9, 47.9], [13.2, 48.3], [9.9, 47.3], [7.8, 44.8]]
+water = 0.65
+scatter = "flag_bed"
+
+[[area]]                        # a knot of boulders
+feature = "knot of boulders"
+outline = [[137.5, 40.6], [134.1, 39.3], [131.4, 36.3], [132.6, 32.8], [133.4, 30.7], [136.0, 28.7], [140.0, 30.4], [139.5, 34.7], [139.5, 38.3]]
+ground = "scree"
+scatter = "boulder_knot"
+
+[[area]]                        # a dry hummock of heather and birch
+feature = "dry hummock of heather and birch"
+outline = [[92.5, 128.5], [93.1, 125.6], [98.1, 122.8], [100.9, 123.1], [107.0, 123.6], [105.3, 128.3], [103.4, 130.3], [99.4, 132.5], [95.0, 132.4]]
+ground = "grass"
+scatter = "moss_heath"
+over = true
+
+[[area]]                        # juniper scrub
+feature = "juniper scrub"
+outline = [[43.2, 149.9], [42.0, 145.4], [44.2, 143.1], [49.2, 143.6], [53.4, 144.7], [54.9, 147.3], [52.2, 151.7], [49.1, 152.1], [44.9, 152.9]]
+ground = "grass"
+scatter = "juniper_scrub"
+over = true
+
+[[area]]                        # a willow holt
+feature = "willow holt"
+outline = [[68.3, 131.0], [65.6, 131.1], [62.8, 129.0], [61.0, 123.2], [62.6, 119.2], [67.8, 118.2], [70.8, 115.8], [73.3, 115.4], [76.2, 117.9], [78.5, 121.5], [77.1, 127.1], [75.7, 130.8], [72.5, 133.5]]
+ground = "grass"
+scatter = "willow_holt"
+over = true
+
+[[area]]                        # tall dry grass
+feature = "tall dry grass"
+outline = [[26.5, 133.4], [23.4, 136.6], [19.8, 135.4], [15.8, 131.7], [16.0, 128.2], [13.6, 122.4], [16.3, 120.2], [21.0, 120.7], [24.2, 124.2], [26.3, 126.3], [28.5, 130.8]]
+ground = "grass"
+scatter = "oat_grass"
+over = true
+
+[[area]]                        # trees dead where they stand
+feature = "trees dead where they stand"
+outline = [[54.5, 104.4], [52.5, 107.9], [48.0, 109.4], [44.9, 108.3], [42.7, 104.9], [43.0, 102.3], [44.4, 98.6], [49.5, 98.3], [51.6, 101.6]]
+ground = "grass"
+scatter = "dead_stand"
+over = true
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate; hard in Rushmere Fen). Change maps/creatures.toml, not this.
 
@@ -74,6 +175,7 @@ count = 4
 at = [94, 14]
 spread = 3
 pack = "hill_road_brigands"
+until = "hill_road_brigands"
 
 [[spawn]]
 kind = "mire_toad"
@@ -459,3 +561,11 @@ kind = "giant_rat"
 count = 4
 at = [23.2, 126.4]
 spread = 3
+
+[[spawn]]                       # brigands again, a small camp a long way from the Hill Road
+kind = "brigand"
+count = 2
+at = [141.5, 27.5]
+spread = 2.5
+pack = "fen_brigands"
+after = "hill_road_brigands"

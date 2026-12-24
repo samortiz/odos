@@ -2,13 +2,15 @@ import { schoolPractice } from "./enchanting";
 import { ScaledCache } from "./scaled";
 import { AnimalBrain, BADLY_HURT, Brain, CompanionBrain, DeepBrain, WorkerBrain, type NpcBrain, type Pack, type Wild, listens } from "./ai";
 import {
-  type SpriteSheet, loadLayer, loadSheet, recolour, recolourAsync, recolourWith, variantNames,
+  type SpriteSheet, loadLayer, loadSheet, loadVariants, recolour, recolourWith,
 } from "./assets";
 import { type DepthLayer, mergeLayers, pixelsOf } from "./layers";
 import { Animator } from "./animator";
 import { CORPSE_SECS, Character, STALK, type Surroundings } from "./character";
 import { type Ailment, type AttackDef, type DamageKind, FREEZE_CHANCE, type Inflict, REST_AFTER, type Kin, RIDER_SHEET, type SheetKey, ofKin } from "./defs";
 import { AILMENTS, ARROW_SPENT, CHAIN_FALLOFF } from "./data/combat";
+import { finishWorks, roomAsBuilt, roomFile } from "./company/works";
+import { covers, floorBox, markFurniture, settleSpots, spotsWith, standAt } from "./furnish";
 import { BUILDINGS } from "./data/company";
 import { DEFS, SHEETS } from "./data/creatures";
 import { WEAPONS } from "./data/weapons";
@@ -17,14 +19,14 @@ import { Input } from "./input";
 import {
   HALF_W, PIXELS_PER_METER, compassDirToWorld, facingVector, screenToWorld, worldToScreen, type Vec2,
 } from "./iso";
-import { type Landscape, assetOf, baseVariants, inOpaqueBox, opaqueAt } from "./landscape";
+import { type Landscape, assetOf, baseVariants, inOpaqueBox, opaqueAt, pictureOf } from "./landscape";
 import { GameMap, mulberry32 } from "./map";
 import { type CompiledMap, type Door, EDGES, type Fields, RES, deckDistance } from "./mapdata";
 import { DroppedBuild, MapBuilder } from "./mapbuild";
 import {
   type Prop, type Slice, chimneyPoints, frontDepth, lift, newProp, placeProps, setDown, setState, yawOffset, yawsOf, propDepth,
 } from "./props";
-import { RIPPLE, SPARKLE, SPOT_STRIDE, STREAK } from "./paint";
+import { SPARKLE, SPOT_STRIDE, STREAK, WAVE } from "./paint";
 import { type ChunkedGround, Terrain, WorldTerrain } from "./terrain";
 import { BUILT_RADIUS, LIVE_RADIUS, PLACED_RADIUS, Region, World } from "./world";
 import { Panel } from "./panel";
@@ -38,13 +40,14 @@ import {
 import { Dialogue } from "./dialogue";
 import { iconSvg } from "./icons";
 import { PLANTS } from "./data/plants";
-import { ROCKS } from "./data/rocks";
+import { ROCKS, ROCK_SHAPES } from "./data/rocks";
 import { rockAsset } from "./rocks";
 import { Hotbar } from "./hotbar";
 import { SPELL_CRIT, type SpellDef, type SpellEffect, type SpellId, cannotCast, spellHarm, spellKind, spellPower } from "./magic";
 import { SPELLS } from "./data/spells";
 import { INNS, STAYS } from "./data/hirelings";
-import { chooseCast, fightsByMagic, takeArms } from "./membermagic";
+import { likingPays } from "./friendship";
+import { chooseCast, fightsByMagic, harmsFromAfar, takeArms } from "./membermagic";
 import { Almanac, type AlmanacTab } from "./almanac";
 import { BOOK_TABS, Book, type BookTab } from "./book";
 import { MessagePage, keepMessage } from "./messages";
@@ -82,8 +85,10 @@ import { TOWN_WRATH } from "./data/uproar";
 import { IslandMap } from "./islandmap";
 import { Ask } from "./ask";
 import { SewerRun } from "./sewerrun";
+import { Swarms } from "./swarms";
+import { Rings } from "./rings";
 import { SEWERS } from "./data/sewers";
-import { placeId } from "./sewers";
+import { placeId, sewerOf } from "./sewers";
 
 export type { WorldIndex } from "./schedule";
 
@@ -127,6 +132,10 @@ const CROSS_MARGIN = 0.5;
 const STREAM_EVERY = 0.25;
 /** Milliseconds a frame spent placing a streamed region, and props placed in one step. */
 const PLACE_BUDGET_MS = 4;
+/** Decoded bytes of character sheets kept before those of kinds not about are let go, and how
+ *  long one must have gone unasked for (milliseconds). */
+const SHEETS_KEPT = 600e6;
+const SHEET_IDLE_MS = 60_000;
 const PLACE_BATCH = 1500;
 /** Opacity of a prop with a character behind it. */
 const FADED = 0.45;
@@ -194,6 +203,13 @@ const PILE_HOURS = 72;
 /** How near the player sets a thing down, metres from where it goes (further off, they walk
  *  there first). */
 const PLACE_REACH = 1.6;
+/** How far from the pointer something being set down may go to fit (metres). */
+const PLACE_NUDGE = 0.45;
+/** How finely a room's floor is gone over to see what can be got to, and how close things may stand (metres). */
+const FLOOR_STEP = 0.2;
+const PLACE_SLACK = 0.05;
+/** How far the pictures of things on a wall may run into each other (metres). */
+const WALL_SLACK = 0.25;
 /** The landscape state a foraged shrub, tree or log shows while picked over. */
 export const PICKED = "picked";
 /** How close the player comes to a horse to get up on it, metres between their edges. */
@@ -416,6 +432,8 @@ interface Scorch {
 
 /** How near a member must be to lend the player their skill at a trade, metres. */
 const HELP_REACH = 10;
+/** Seconds after the player last hurt a foe that the party still takes it for the one they are fighting. */
+const FOCUS_SECS = 6;
 
 /** A spell's bolt in flight (Magic Missile, Firebolt). */
 interface Bolt extends Flight {
@@ -538,7 +556,7 @@ const MAPS = `${import.meta.env.BASE_URL}assets/maps/`;
 
 /** The character kinds a map spawns. */
 export function spawnKinds(data: CompiledMap): SheetKey[] {
-  const ambush = (data.ambushes ?? []).flatMap((a) => [a.sentry, ...a.foes.map((f) => f.kind)]);
+  const ambush = [...(data.ambushes ?? []).flatMap((a) => [a.sentry, ...a.foes.map((f) => f.kind)]), ...(data.swarms ?? []).flatMap((s) => s.foes.map((f) => f.kind))];
   return [...new Set([...data.spawns.map((g) => g.kind), ...ambush].filter((k): k is SheetKey => k in DEFS && k !== "explorer"))];
 }
 
@@ -548,6 +566,10 @@ export class Game implements Surroundings {
   readonly living = new Living(this);
   /** The sewers under Aldermouth: the run the player is on (sewerrun.ts), and the box its questions are put in. */
   readonly sewers = new SewerRun(this);
+  /** Creatures that come out of the dark when the player sets them off (swarms.ts). */
+  readonly swarms = new Swarms(this);
+  /** The rock rings, and going between them by waystone (rings.ts). */
+  readonly rings = new Rings(this);
   readonly ask = new Ask();
   /** A town up in arms against the player (uproar.ts). */
   readonly uproar = new Uproar(this);
@@ -620,8 +642,11 @@ export class Game implements Surroundings {
    *  being set up out of the bag (`item`: it stands nowhere yet). A left
    *  click sets it down, walking there first if it is out of reach (`pendingPlace`); a right
    *  click or Esc puts it back. */
-  private placing: { kind: "item"; index: number; id: string } | { kind: "prop"; prop: Prop; yaw: number; name: string; item?: string } | null = null;
+  private placing: { kind: "item"; index: number; id: string } | { kind: "prop"; prop: Prop; yaw: number; name: string; item?: string; how?: string } | null = null;
   private pendingPlace: Vec2 | null = null;
+  /** Moving the furniture of a building of the player's: a click picks a piece up. The one under the pointer. */
+  private furnishing = false;
+  private hoveredPiece: Prop | null = null;
   /** A pile walked toward, picked up on arrival; the one under the pointer. */
   private pendingPickup: Pile | null = null;
   private hoveredPile: Pile | null = null;
@@ -662,14 +687,20 @@ export class Game implements Surroundings {
     side: () => [this.player, ...this.npcs.filter((n) => n.c.faction === "player").map((n) => n.c)],
     dens: () => this.living.denSpots,
   };
-  /** Sheets loading or loaded, by kind: each is fetched once and kept. */
+  /** When each kind's sheet was last wanted, for trimSheets. */
+  private sheetUsed = new Map<SheetKey, number>();
+  /** Sheets loading or loaded, by kind, until let go (trimSheets). */
   private sheetLoads = new Map<SheetKey, Promise<SpriteSheet>>();
-  /** Kinds whose colour variants are being made, or made (variants). */
-  private variantLoads = new Map<SheetKey, Promise<void>>();
+  /** Colour variants being made, or made (variants), by "kind/variant". */
+  private variantLoads = new Map<string, Promise<void>>();
+  /** Those that are ready. */
+  private variantsIn = new Set<string>();
   /** Recoloured copies of sheets, by "kind/variant", made when first needed. */
   private variantSheets = new Map<string, SpriteSheet>();
   /** Compiled maps loading or loaded, as text: parsed afresh (in a worker) on each visit. */
   private mapLoads = new Map<string, Promise<string>>();
+  /** What the world's index says of the rooms for sale as they are bought (roomsChanged). */
+  private readonly smallRooms: Record<string, WorldIndex["places"][string]> = {};
   /** Maps parsed and their fields built in workers, the next ones built ahead (mapbuild.ts). */
   private readonly builder: MapBuilder;
   /** Counts map loads, so a sheet that arrives after the player has left spawns nothing. */
@@ -680,6 +711,8 @@ export class Game implements Surroundings {
   /** Sprites resampled for the current zoom when zoomed out. */
   private readonly scaled = new ScaledCache();
   private cam: Vec2 = { x: 0, y: 0 };
+  /** How far the camera is behind the player as drawn, in whole canvas pixels (camScreen). */
+  private readonly camLag: Vec2 = { x: 0, y: 0 };
   private shake = 0;
   private hitStop = 0;
   time = 0;
@@ -712,6 +745,8 @@ export class Game implements Surroundings {
   /** The current walk has already been re-planned once after sticking. */
   private stuckRetried = false;
   private attackTarget: Character | null = null;
+  /** Whom the player's own blows, arrows or spells last hurt, and when (`time`). */
+  private struck: { c: Character; at: number } | null = null;
   /** A right click's button is still held: keep swinging (or shooting) toward the pointer. */
   private rightHeld = false;
   /** The attack target's click has had its blow (one click, one blow, unless held). */
@@ -770,7 +805,7 @@ export class Game implements Surroundings {
   private lookSheets = new Map<string, SpriteSheet>();
   /** Layer sheets as loaded, and their recoloured copies by "layer|look". Layer sheets are
    *  small, so all are kept. */
-  private layerLoads = new Map<string, Promise<{ sheet: SpriteSheet; depth: HTMLImageElement | null }>>();
+  private layerLoads = new Map<string, Promise<{ sheet: SpriteSheet; depth: ImageBitmap | null }>>();
   private layerSheets = new Map<string, DepthLayer>();
   /** Recent outfits' layers merged into one sheet, by outfit. */
   private mergedLayers = new Map<string, SpriteSheet>();
@@ -893,6 +928,8 @@ export class Game implements Surroundings {
       get explorer() { return game.player.anim.sheet; },
       note: (n) => this.note(n),
       heroChanged: () => this.syncHero(),
+      unveil: (maps) => this.islandMap.unveil(maps),
+      unveiled: (maps) => this.islandMap.unveiled(maps),
       dropItem: (i) => this.dropItem(i),
       placeItem: (i) => this.placeItem(i),
       moveChest: () => this.moveChest(),
@@ -937,6 +974,10 @@ export class Game implements Surroundings {
         this.people.save();
       },
       close: () => this.closeDesk(),
+      furnish: () => {
+        this.closeDesk();
+        this.furnish();
+      },
     });
     this.workshop = new Workshop({
       get hero() { return game.hero; },
@@ -1048,6 +1089,8 @@ export class Game implements Surroundings {
       subCount: (_tab, sub) => (sub === "bag" || sub === "pot" ? null : this.almanac.count(sub as AlmanacTab)),
       close: () => this.closeBook(),
       mapClick: (x, y) => void (this.floorShown || this.islandMap.mapClick(x, y)),
+      mapPin: (x, y) => (this.floorShown ? null : this.islandMap.pinAt(x, y)),
+      setPin: (pin, name) => this.islandMap.setPin(pin, name),
       mapZoom: (by, at) => this.islandMap.mapZoom(by, at),
       mapPan: (dx, dy) => this.islandMap.mapPan(dx, dy),
     }, {
@@ -1061,6 +1104,7 @@ export class Game implements Surroundings {
       load: (slot) => this.loadSlot(slot),
       newGame: () => this.newGame(),
     });
+    this.roomsChanged();
     this.resize();
     // The canvas fills what the panel leaves; it changes with the window and the panel.
     new ResizeObserver(() => this.resize()).observe(canvas);
@@ -1091,7 +1135,13 @@ export class Game implements Surroundings {
     // interior) is used as it is: built, its props placed and its ground painted.
     const stale = this.worldStale;
     const placed = stale ? null : (this.world.placed(id) ?? null);
-    const built = placed ? null : await this.builder.take(id);
+    // Its pictures load while it is built; a sewer floor has no file to read them from until it is made.
+    const made = !!sewerOf(id);
+    const built = placed ? null : (await Promise.all([
+      this.builder.take(id),
+      made ? null : this.fetchMap(id).then((text) => this.picturesOf(JSON.parse(text) as CompiledMap)),
+    ]))[0];
+    if (made && built) await this.picturesOf(built.data);
     const data = placed ? placed.data : built!.data;
     if (!stale) this.living.noteAll();  // the maps being left: who there is dead or hurt
     // Leaving the outdoors for an interior: the world there is set aside as it is, its
@@ -1138,6 +1188,8 @@ export class Game implements Surroundings {
     }
     this.takeRegion(region);
     this.sewers.arrived(id);
+    this.swarms.arrived();
+    this.rings.arrived();
     // Plants that grew back while the player was elsewhere come back now.
     if (placed) this.trades.regrow();
     this.tendFires();
@@ -1151,6 +1203,7 @@ export class Game implements Surroundings {
       this.playerPath = null;
       this.attackTarget = null;
     }
+    this.settleRoom();
     this.doorLock = true;
     this.trades.carcasses.clear();
     this.stuck.clear();
@@ -1219,6 +1272,8 @@ export class Game implements Surroundings {
     this.hoveredRock = null;
     this.placing = null;
     this.pendingPlace = null;
+    this.hoveredPiece = null;
+    if (!this.people.company.at(region.id)) this.furnishing = false;
     this.trades.work = null;
     this.trades.pendingWork = null;
     this.trades.treeLoads.clear();
@@ -1323,9 +1378,11 @@ export class Game implements Surroundings {
       for (const pr of batch) this.trades.dressRock(region, pr);
       props.push(...batch);
     }
-    // Chests the player has moved stand where they were put (before the ground is painted).
+    // Furniture the player has moved stands where they put it (before the ground is painted).
+    const own = !!this.people.company.at(id);
+    if (own) markFurniture(region, props, data);
     for (const pr of props) {
-      const m = pr.id && isChest(pr) ? this.chests.movedTo(id, pr.id) : undefined;
+      const m = pr.piece && this.chests.movedTo(id, pr.piece.key);
       if (m) setDown(region, pr, { x: m.x, y: m.y }, m.yaw);
     }
     // What the player has set up comes last: the map's own props keep their numbers.
@@ -1346,6 +1403,7 @@ export class Game implements Surroundings {
     }
     region.props = props;
     region.standing = props.filter((p) => !p.asset.meta.decor && !p.asset.meta.deck);
+    if (own) settleSpots(region);
     return region;
   }
 
@@ -1366,6 +1424,7 @@ export class Game implements Surroundings {
     this.living.goCold(region.id);
     this.world.drop(region);
     this.worldTerrain?.remove(region);
+    this.trimSheets();
   }
 
   /** Lets go of every region placed (a new game, a game loaded: their props' states are the
@@ -1428,7 +1487,10 @@ export class Game implements Surroundings {
     const id = next.id;
     const gen = this.worldGen;
     this.streaming = id;
-    this.builder.take(id).then(
+    this.builder.take(id).then(async (b) => {
+      await this.picturesOf(b.data);
+      return b;
+    }).then(
       (b) => {
         if (this.streaming === id) this.streaming = null;
         if (gen !== this.worldGen || this.world.placed(id)) return;
@@ -1441,8 +1503,50 @@ export class Game implements Surroundings {
     );
   }
 
+  /** The pictures of all that stands on a map: its props, what the player has set up there, and
+   *  the rocks that may be put in place of its own (Trades.dressRock). */
+  private picturesOf(data: CompiledMap): Promise<void> {
+    const { company } = this.people;
+    const own = company.at(data.id);
+    const brought = own ? (company.buildings[own].brought ?? []) : [];
+    const fixtures = [...this.chests.fixturesOn(data.id).map((f) => f.item), ...brought].flatMap((item) => ITEMS[item]?.fixture?.asset ?? []);
+    return this.landscape.need([...data.propAssets, ...fixtures, ...Object.values(ROCK_SHAPES)]);
+  }
+
+  /** A map's JSON as it is in this game: a room of the player's as it has been built (company/works.ts), any other
+   *  as compiled. */
+  private async fetchMap(id: string): Promise<string> {
+    const { company } = this.people;
+    const text = await this.fetchFile(roomFile(company, id));
+    return company.at(id) ? JSON.stringify(roomAsBuilt(company, JSON.parse(text) as CompiledMap)) : text;
+  }
+
+  /** Rooms of these buildings (or of any) are not as they were: a copy built ahead is let go of, and the places
+   *  people walk between in them are those of the rooms as they are now. */
+  private roomsChanged(buildings = Object.keys(BUILDINGS)): void {
+    const { places, larger = {} } = this.world.index;
+    for (const id of buildings) {
+      for (const room of BUILDINGS[id].rooms) {
+        this.builder.forget(room);
+        const small = (this.smallRooms[room] ??= places[room]);
+        const large = this.people.company.buildings[id]?.larger && larger[room];
+        if (large || small) places[room] = large || small;
+      }
+    }
+  }
+
+  /** Work on the player's buildings that is due is done, but in the one they are in. */
+  private tendWorks(): void {
+    if (this.transition || !this.world.here) return;
+    const { company, clock } = this.people;
+    const done = finishWorks(company, clock, company.at(this.region.id));
+    if (!done.length) return;
+    this.roomsChanged(done);
+    this.people.save();
+  }
+
   /** A compiled map's JSON, fetched once (prefetching starts it early). */
-  private fetchMap(id: string): Promise<string> {
+  private fetchFile(id: string): Promise<string> {
     let load = this.mapLoads.get(id);
     if (!load) {
       // A floor of the sewers has no file: a worker makes it (sewerrun.ts).
@@ -1518,7 +1622,10 @@ export class Game implements Surroundings {
       this.sewers.take(door);
       return;
     }
-    this.changeMap(door.to, { x: door.arrive[0], y: door.arrive[1] });
+    // In from outside to a building made larger, its door is not where it was.
+    const own = this.region.data.interior ? null : this.people.company.at(door.to);
+    const [x, y] = (own && this.people.company.buildings[own].larger && this.world.index.larger?.[door.to]?.start) || door.arrive;
+    this.changeMap(door.to, { x, y });
   }
 
   /** Fades out, loads another map with the player at `arrival`, and fades in. */
@@ -1708,8 +1815,10 @@ export class Game implements Surroundings {
 
   // ---------------------------------------------------------------- spawning
 
-  /** A kind's sheet, fetched once and kept (the explorer's comes with the game). */
+  /** A kind's sheet, fetched when first asked for and kept while it is wanted (trimSheets; the
+   *  explorer's comes with the game). */
   sheet(key: SheetKey): Promise<SpriteSheet> {
+    this.sheetUsed.set(key, performance.now());
     let load = this.sheetLoads.get(key);
     if (!load) {
       load = loadSheet(SHEETS[key]).then((sheet) => (this.sheets[key] = sheet));
@@ -1719,22 +1828,70 @@ export class Game implements Surroundings {
     return load;
   }
 
-  /** A loaded sheet in a colour variant, recoloured the first time it is asked for. */
-  /** Makes every colour variant of a kind's sheet ready (recoloured in a worker), so its
-   *  creatures spawn without recolouring in the frame. Once a kind. */
-  variants(key: SheetKey): Promise<void> {
-    let ready = this.variantLoads.get(key);
-    if (!ready) {
-      const base = this.sheets[key]!;
-      ready = Promise.all(variantNames(base).filter((v) => v !== "base").map(async (v) => {
-        const sheet = await recolourAsync(base, v);
-        if (!this.variantSheets.has(`${key}/${v}`)) this.variantSheets.set(`${key}/${v}`, sheet);
-      })).then(() => undefined, (err) => console.warn(`${key} variants:`, err));
-      this.variantLoads.set(key, ready);
+  /** Makes a kind's loaded sheet ready in these colour variants (recoloured in a worker, once
+   *  each), so its creatures spawn without recolouring in the frame. */
+  async variants(key: SheetKey, names: Iterable<string>): Promise<void> {
+    this.sheetUsed.set(key, performance.now());
+    const base = this.sheets[key]!;
+    const wanted = [...new Set(names)].filter((v) => base.meta.variants?.[v]);
+    const fresh = wanted.filter((v) => !this.variantLoads.has(`${key}/${v}`));
+    if (fresh.length) {
+      const load = loadVariants(base, fresh).then(
+        (made) => made.forEach((sheet) => this.variantSheets.set(`${key}/${sheet.variant}`, sheet)),
+        (err) => console.warn(`${key} variants:`, err),
+      ).then(() => fresh.forEach((v) => this.variantsIn.add(`${key}/${v}`)));
+      for (const v of fresh) this.variantLoads.set(`${key}/${v}`, load);
     }
-    return ready;
+    await Promise.all(wanted.map((v) => this.variantLoads.get(`${key}/${v}`)));
   }
 
+  /** Whether a kind can be drawn in a variant at once. If not, it is sent for: ask again later. */
+  dressedIn(key: SheetKey, variant: string): boolean {
+    const base = this.sheets[key];
+    if (base && (!base.meta.variants?.[variant] || this.variantsIn.has(`${key}/${variant}`))) return true;
+    this.sheet(key).then(() => this.variants(key, [variant])).catch(() => {});
+    return false;
+  }
+
+  /**
+   * Lets go of the sheets of kinds not about, longest unused first, while all those loaded come
+   * to more than SHEETS_KEPT: all of those met on a long walk would come to some GB, more than
+   * many graphics cards hold. One wanted again is loaded again.
+   */
+  private trimSheets(): void {
+    const size = ({ image }: SpriteSheet) => image.width * image.height * 4;
+    const sizes = new Map<string, number>();
+    for (const [key, sheet] of Object.entries(this.sheets)) if (sheet) sizes.set(key, size(sheet));
+    for (const [id, sheet] of this.variantSheets) {
+      const key = id.slice(0, id.indexOf("/"));
+      sizes.set(key, (sizes.get(key) ?? 0) + size(sheet));
+    }
+    let total = [...sizes.values()].reduce((a, b) => a + b, 0);
+    if (total <= SHEETS_KEPT) return;
+    const now = performance.now();
+    const wanted = this.living.kindsAbout();
+    for (const k of ["explorer", "adventurer", ...this.party.members.map((m) => bodyOf(personOf(m.id)))]) wanted.add(k as SheetKey);
+    for (const [key, used] of [...this.sheetUsed].sort((a, b) => a[1] - b[1])) {
+      if (total <= SHEETS_KEPT) return;
+      if (wanted.has(key)) {
+        this.sheetUsed.set(key, now);
+        continue;
+      }
+      // Lately asked for: whoever did may not have used it yet.
+      if (now - used < SHEET_IDLE_MS || !this.sheets[key]) continue;
+      total -= sizes.get(key) ?? 0;
+      const { meta } = this.sheets[key]!;
+      for (const [id, drawn] of this.pictures) if (drawn[0].meta === meta) this.pictures.delete(id);
+      delete this.sheets[key];
+      this.sheetLoads.delete(key);
+      this.sheetUsed.delete(key);
+      for (const kept of [this.variantLoads, this.variantsIn, this.variantSheets]) {
+        for (const id of [...kept.keys()]) if (id.startsWith(`${key}/`)) kept.delete(id);
+      }
+    }
+  }
+
+  /** A loaded sheet in a colour variant, recoloured here and now if it is not ready (variants). */
   sheetIn(key: SheetKey, variant: string): SpriteSheet {
     const base = this.sheets[key]!;
     if (variant === "base") return base;
@@ -1923,6 +2080,7 @@ export class Game implements Surroundings {
   /** Catches the company up with the clock, in the order things happen: what its people do, and each
    *  evening the wages. */
   private tendCompany(): void {
+    this.tendWorks();
     const { clock } = this.people;
     for (let pay = this.staff.due(); pay <= clock; pay = this.staff.due()) {
       if (!this.ledger.tend(pay)) return;
@@ -1974,12 +2132,13 @@ export class Game implements Surroundings {
     const slot = this.members.length;
     const brain = new CompanionBrain(n.c, slot, {
       foes: () => this.foes(),
-      focus: () => this.attackTarget,
+      focus: () => this.focus,
       ranged: () => !!n.kit?.shoots,
       careful: true,
-      caster: () => !!n.kit && fightsByMagic(n.kit),
+      caster: () => !!n.kit && (this.party.order(n.who!.id) === "range" ? harmsFromAfar(n.kit) && !n.kit.shoots : fightsByMagic(n.kit)),
       cast: (target) => this.memberCast(n, target),
-      arms: (close) => this.takeArms(n, close),
+      arms: (close) => this.takeArms(n, close, this.party.order(n.who!.id) !== "own"),
+      order: () => this.party.order(n.who!.id),
     });
     if (listens(old)) brain.listening = old.listening;
     n.brain = brain;
@@ -2034,6 +2193,13 @@ export class Game implements Surroundings {
       if (this.world.onGround(p.x, p.y) && this.world.isClear(p.x, p.y, c.radius) && this.world.findPath(c.pos, p, c.radius)) return p;
     }
     return { ...c.pos };
+  }
+
+  /** Whom the player is fighting: who they were sent at, or whoever they last struck, for a while. */
+  private get focus(): Character | null {
+    if (this.attackTarget) return this.attackTarget;
+    const { struck } = this;
+    return struck?.c.alive && this.time - struck.at < FOCUS_SECS ? struck.c : null;
   }
 
   /** Living characters hostile to the party: monsters, and animals fighting back. */
@@ -2599,6 +2765,7 @@ export class Game implements Surroundings {
     if (blocked) this.floaters.push({ pos: { x: c.pos.x, y: c.pos.y - 0.3 }, text: "Blocked", color: "#a9c4d8", t: 0, big: false });
 
     att.sinceCombat = 0;
+    if (att === this.player && c.alive && !a.splash) this.struck = { c, at: this.time };
     // The beasts' own fights (a fox at a hen, wolves at a deer) do not jolt the screen.
     const ours = att.faction === "player" || c.faction === "player";
     if (ours) this.hitStop = Math.max(this.hitStop, crit ? 0.09 : 0.05);
@@ -2614,6 +2781,7 @@ export class Game implements Surroundings {
     if (c === this.player) this.shake = 0.3;
     this.brains.get(c)?.provoke(att);
     if (att.faction === "player" && c.def.animal?.kept && !c.def.guards) this.rouseDogs(c, att);
+    this.rousePack(c, att);
     if (this.talking && (c === this.player || c === this.talking.npc.c)) this.endTalk();
     // The party's blows on a town up in arms are the player's too (a death among them is for good).
     if (att === this.player || (att.faction === "player" && this.uproarFoe(c))) this.wrongPerson(c, dmg);
@@ -2628,6 +2796,19 @@ export class Game implements Surroundings {
       if (!g || n.who || !n.c.alive || !(n.brain instanceof AnimalBrain)) continue;
       if (this.dist(n.c, c) > g && this.dist(n.c, att) > g) continue;
       if (n.brain.defend(att)) this.floaters.push({ pos: { x: n.c.pos.x, y: n.c.pos.y - 0.3 }, text: "Grrr!", color: "#e0a060", t: 0, big: false });
+    }
+  }
+
+  /** Someone on the player's side has hurt an animal that fights as a pack (defs.ts, packs: wild boars): the
+   *  others of its kind near it go for them. */
+  private rousePack(c: Character, att: Character): void {
+    const near = c.def.packs;
+    if (!near || att.faction !== "player" || c.faction === "player") return;
+    for (const n of this.npcs) {
+      if (n.c === c || n.c.def.sheet !== c.def.sheet || n.c.faction === "player" || this.dist(n.c, c) > near) continue;
+      // (One already fighting someone of the party's stays on them.)
+      if (!(n.brain instanceof AnimalBrain) || (n.brain.mode === "fight" && n.brain.foe?.alive)) continue;
+      n.brain.defend(att);
     }
   }
 
@@ -2814,6 +2995,7 @@ export class Game implements Surroundings {
     c.sinceCombat = 0;
     this.floaters.push({ pos: { ...c.pos }, text: `${damage}`, color, t: 0, big: false });
     this.brains.get(c)?.provoke(from);
+    this.rousePack(c, from);
     if (c.hp > 0) return;
     c.die();
     this.fallen(c, from);
@@ -3033,6 +3215,7 @@ export class Game implements Surroundings {
     for (const n of this.npcs) n.brain.update(dt, n.brain instanceof Brain || n.brain instanceof DeepBrain ? this.quarry(n.c, guard) : this.player, this.world);
     this.uproar.update(dt);
     this.living.watchAmbushes();
+    this.swarms.update(dt);
     this.living.updateWebs(dt);
     // Sleepers lie still: only their fade-in goes on (they may have just been put to bed).
     for (const c of this.characters) {
@@ -3061,6 +3244,7 @@ export class Game implements Surroundings {
     this.checkCrossing();
     this.living.tendLingering();
     this.checkDoor();
+    this.rings.update();
     // A chest closes when the player walks away from it (or leaves the map).
     const open = this.openChest;
     if (open && (!this.regionOfProp(open.prop).standing.includes(open.prop)
@@ -3190,6 +3374,7 @@ export class Game implements Surroundings {
       // window first, else opens the menu.
       if (this.aiming) this.aiming = null;
       else if (this.placing) this.cancelPlacing();
+      else if (this.furnishing) this.furnishing = false;
       else if (this.shopWindow.open) this.closeShop();
       else if (this.giftWindow.open) this.closeGifts();
       else if (this.talking) this.endTalk();
@@ -3221,6 +3406,11 @@ export class Game implements Surroundings {
       this.note({ text: name ? `${name} in hand` : "Nothing ready to hold: put weapons or spells in Equip, under your gear (E)", color: "#e8e0c8" });
     }
     if (inp.hit("KeyX") && p.mount) this.dismount();
+    if (inp.hit("KeyB")) {
+      this.cancelPlacing();
+      if (this.furnishing) this.furnishing = false;
+      else this.furnish();
+    }
     // On horseback there is no fighting: get down first.
     if (p.mount && this.attackTarget) {
       this.attackTarget = null;
@@ -3280,6 +3470,27 @@ export class Game implements Surroundings {
         this.mouseHeld = true;
         if (click.button === 0) this.placeAt(this.mouseToWorld(click.x, click.y));
         else this.cancelPlacing();
+      }
+    }
+
+    // Moving the furniture: a left click picks up what is under the pointer (or walks, with nothing there), a right
+    // click ends it.
+    if (this.furnishing && (this.talking || this.book.open)) this.furnishing = false;
+    this.hoveredPiece = this.furnishing && !this.placing ? this.pickPiece(inp.mouseX, inp.mouseY) : null;
+    if (this.furnishing && !this.placing) {
+      this.hoveredDesk = null;
+      this.canvas.style.cursor = this.hoveredPiece ? "grab" : "";
+      const click = inp.clicks[0];
+      const piece = click && this.pickPiece(click.x, click.y);
+      if (click && (piece || click.button !== 0)) {
+        inp.clicks = [];
+        this.mouseHeld = true;
+        if (click.button !== 0) this.furnishing = false;
+        else if (piece!.fixture && this.people.furnaces[piece!.id!]) this.note({ text: "There is something in it", color: "#ff7a64" });
+        else {
+          this.playerPath = null;
+          this.startPlacing(piece!);
+        }
       }
     }
 
@@ -3631,7 +3842,9 @@ export class Game implements Surroundings {
         return stop ? doingAt(stop) : null;
       },
       lost: (q) => !!lostTo(q, this.people),
-      kith: (id) => kith(id).map((k) => ({ id: k, def: PEOPLE[k] })),
+      unveil: (maps) => this.islandMap.unveil(maps),
+      unveiled: (maps) => this.islandMap.unveiled(maps),
+      kith: (id) => kith(id).map((k) => ({ id: k, def: PEOPLE[k] })).filter((k) => likingPays(k.def)),
     }, from);
     this.talking = { npc, talk, from, held: !!from };
     if (from) this.mouseHeld = this.input.mouseDown[0];
@@ -3955,12 +4168,23 @@ export class Game implements Surroundings {
     return ZOOMS[this.zoomIndex] * this.dpr;
   }
 
-  /** Camera position in zoom-1 screen space, snapped so pixels stay crisp. */
+  /**
+   * Camera position in zoom-1 screen space, snapped so pixels stay crisp: the world's own pixels
+   * fall on whole canvas pixels (whatever the canvas's size, odd or even), so the ground moves as
+   * one piece. It keeps a whole number of pixels behind the player, who is what it follows:
+   * snapped apart from them, they would tremble by a pixel as they walk.
+   */
   camScreen(): Vec2 {
     const s = worldToScreen(this.cam.x, this.cam.y);
     const sc = this.scale;
-    let x = Math.round(s.x * sc) / sc;
-    let y = Math.round(s.y * sc) / sc;
+    const lead = this.player ? worldToScreen(this.player.pos.x, this.player.pos.y) : s;
+    // The distance holds until it has clearly changed, so an uneven frame does not nudge it.
+    const hold = (was: number, now: number) => (Math.abs(now - was) > 0.8 ? Math.round(now) : was);
+    this.camLag.x = hold(this.camLag.x, (lead.x - s.x) * sc);
+    this.camLag.y = hold(this.camLag.y, (lead.y - s.y) * sc);
+    const snap = (at: number, lag: number, size: number) => (Math.round(at * sc) - lag + (size % 2) / 2) / sc;
+    let x = snap(lead.x, this.camLag.x, this.canvas.width);
+    let y = snap(lead.y, this.camLag.y, this.canvas.height);
     if (this.shake > 0) {
       const m = this.shake * 10;
       x += Math.round((Math.random() - 0.5) * m);
@@ -4184,6 +4408,7 @@ export class Game implements Surroundings {
       drawGround(ctx, this.trades.rocks, this.region.id, this.people.clock, this.player.pos, (x, y) => this.toCanvas(x, y, cam), this.screenProps());
     }
     this.drawDeskName(cam);
+    this.drawFurnishing(cam);
     this.drawRockName(cam);
     this.drawLoot(cam);
     this.drawFloaters(cam);
@@ -4259,6 +4484,8 @@ export class Game implements Surroundings {
     const ctx = this.ctx;
     const s = this.scale;
     const v = prop.variant;
+    const from = pictureOf(prop.asset, v);
+    if (!from) return;
     const p = this.toCanvas(prop.pos.x, prop.pos.y, cam);
     const left = Math.round(p.x - v.anchor[0] * s);
     const top = Math.round(p.y - v.anchor[1] * s);
@@ -4271,13 +4498,13 @@ export class Game implements Surroundings {
       ctx.rect(cx0, top - 1, cx1 - cx0, Math.ceil(v.h * s) + 2);
       ctx.clip();
     }
-    const small = s < 1 ? this.scaled.get(prop.asset.image, v.x, v.y, v.w, v.h) : null;
+    const small = s < 1 ? this.scaled.get(from.image, from.x, from.y, v.w, v.h) : null;
     if (small) {
       // Resampled once for this zoom (see scaled.ts): drawn at about 1:1, unsmoothed.
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(small.page, small.x, small.y, small.w, small.h, left, top, small.w, small.h);
       ctx.imageSmoothingEnabled = true;
-    } else ctx.drawImage(prop.asset.image, v.x, v.y, v.w, v.h, left, top, v.w * s, v.h * s);
+    } else ctx.drawImage(from.image, from.x, from.y, v.w, v.h, left, top, v.w * s, v.h * s);
     if (slice) ctx.restore();
     this.ctx.globalAlpha = 1;
   }
@@ -4404,7 +4631,7 @@ export class Game implements Surroundings {
 
   /**
    * Moving water, drawn over the static ground: glints, streaks drifting with a river's
-   * current, and rings spreading on still water. Each spot's timing comes from its position,
+   * current, and small wave crests rising and sinking on still water. Each spot's timing comes from its position,
    * so neighbours do not move in step.
    */
   private drawWaterOverlays(cam: Vec2): void {
@@ -4448,14 +4675,20 @@ export class Game implements Surroundings {
             const d = drift + i;
             ctx.fillRect(Math.round(x + dx * d * s), Math.round(y + dy * d * s), s, s);
           }
-        } else if (kind === RIPPLE) {
-          const phase = (t / 3.4 + offset) % 1;
-          if (phase > 0.6) continue;
-          const r = (2 + phase * 14) * s;
-          ctx.globalAlpha = (1 - phase / 0.6) * 0.45;
-          ctx.beginPath();
-          ctx.ellipse(Math.round(x), Math.round(y), r, r / 2, 0, 0, Math.PI * 2);
-          ctx.stroke();
+        } else if (kind === WAVE) {
+          // A crest a few pixels long, bowed, that lengthens as it rises and shortens as it sinks, all of
+          // them carried slowly the same way by the wind.
+          const phase = ((t / 4.5 + offset) % 1) / 0.7;
+          if (phase > 1) continue;
+          const swell = Math.sin(phase * Math.PI);
+          const half = Math.round(2 + 4 * swell);
+          const cx = x + (phase - 0.5) * 9 * s;
+          const cy = y + (phase - 0.5) * 4.5 * s;
+          for (let i = -half; i <= half; i++) {
+            const out = Math.abs(i) / half;
+            ctx.globalAlpha = swell * (0.5 - 0.3 * out);
+            ctx.fillRect(Math.round(cx + i * s), Math.round(cy + (out > 0.5 ? s : 0)), s, s);
+          }
         }
       }
     }
@@ -4469,7 +4702,8 @@ export class Game implements Surroundings {
    */
   private drawReach(cam: Vec2): void {
     const p = this.player;
-    if (!p.alive || !p.armed || this.talking || this.menu.open) return;
+    // (A spell in hand has its own aim: drawAim.)
+    if (!p.alive || !p.armed || this.hero.heldSpell || this.talking || this.menu.open) return;
     const ctx = this.ctx;
     const s = this.scale;
     const shot = this.shotOf(this.hero);
@@ -4642,9 +4876,38 @@ export class Game implements Surroundings {
    *  (`item`), or a chest or fixture lifted from where it stands. */
   private startPlacing(prop: Prop, item?: string): void {
     if (!item) lift(this.region, prop);
-    const name = prop.fixture ? ITEMS[prop.fixture].name.toLowerCase() : "chest";
+    const name = this.pieceName(prop).toLowerCase();
+    const turns = prop.piece?.stands !== "wall" && yawsOf(prop).length > 1;
     this.placing = { kind: "prop", prop, yaw: prop.variant.yaw, name, item };
-    this.note({ text: `Click where the ${name} goes · R turns it · right-click to ${item ? "keep" : "leave"} it`, color: "#e8e0c8" });
+    const how = `Click where the ${name} goes${turns ? " · R turns it" : ""} · right-click to ${item ? "keep" : "leave"} it`;
+    this.placing.how = how;
+    if (!this.furnishing) this.note({ text: how, color: "#e8e0c8" });  // (there it is along the top)
+  }
+
+  /** What a piece of furniture or a fixture is called. */
+  private pieceName(prop: Prop): string {
+    return prop.fixture ? ITEMS[prop.fixture].name : prop.asset.meta.name;
+  }
+
+  /** Begins moving the furniture about, in a building of the player's. */
+  private furnish(): void {
+    if (!this.people.company.at(this.region.id)) return this.note({ text: "You can only move the furniture of a building of your own", color: "#e8e0c8" });
+    this.breakOff();
+    this.shutChest();
+    this.furnishing = true;
+  }
+
+  /** The piece of furniture (or fixture) under the pointer: the front-most, a rug only where nothing stands on it. */
+  private pickPiece(cssX: number, cssY: number): Prop | null {
+    const { x: sx, y: sy } = this.cursorScreen(cssX, cssY);
+    const rank = (p: Prop) => (p.asset.meta.decor ? -1e6 : 0) + propDepth(p);
+    let best: Prop | null = null;
+    for (const p of this.region.props) {
+      if (!p.piece && !p.fixture) continue;
+      const at = worldToScreen(p.pos.x, p.pos.y);
+      if (opaqueAt(p.asset, p.variant, sx - at.x, sy - at.y) && (!best || rank(p) > rank(best))) best = p;
+    }
+    return best;
   }
 
   /** Starts moving the fixture being worked at. */
@@ -4666,10 +4929,7 @@ export class Game implements Surroundings {
     if (!this.hero.add(prop.fixture!)) return { text: "Bag is full" };
     this.closeWorkshop();
     lift(this.region, prop);
-    this.region.props = this.region.props.filter((p) => p !== prop);
-    this.region.standing = this.region.standing.filter((p) => p !== prop);
-    this.terrain.forget(prop);
-    this.chests.takeDown(this.region.id, prop.id!);
+    this.unset(prop);
     this.chests.save();
     this.syncHero();
     this.saveHero();
@@ -4677,84 +4937,245 @@ export class Game implements Surroundings {
     return null;
   }
 
+  /** A fixture (lifted) stands in the player's room no more. */
+  private unset(prop: Prop): void {
+    this.region.props = this.region.props.filter((p) => p !== prop);
+    this.region.standing = this.region.standing.filter((p) => p !== prop);
+    this.terrain.forget(prop);
+    this.chests.takeDown(this.region.id, prop.id!);
+  }
+
   /** Puts back what was being set down: a chest or a fixture stands where it was. */
   private cancelPlacing(): void {
     const pl = this.placing;
     this.placing = null;
     this.pendingPlace = null;
-    if (pl?.kind === "prop" && this.region.standing.includes(pl.prop)) setDown(this.region, pl.prop, pl.prop.pos);
+    if (pl?.kind === "prop" && this.region.props.includes(pl.prop)) setDown(this.region, pl.prop, pl.prop.pos);
   }
 
   /** Whether the thing being set down could go at a spot. */
-  private placeFits(at: Vec2): boolean {
+  private placeFits(at: Vec2, yaw?: number): boolean {
     const pl = this.placing;
     if (!pl || !this.world.contains(at.x, at.y) || this.waterDepth(at) > 0) return false;
-    if (pl.kind === "item") return this.world.isClear(at.x, at.y, 0.12);
-    // A chest or a fixture: clear under its whole box, off the player, and not in a doorway.
-    const r = pl.prop.asset.meta.collision_radius;
-    const box = pl.prop.asset.meta.collision_box ?? (r ? [r * 2, r * 2] : [0.6, 0.6]);
-    for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) {
-      const o = yawOffset((u * box[0]) / 2, (v * box[1]) / 2, pl.yaw);
-      const x = at.x + o.x;
-      const y = at.y + o.y;
-      if (!this.world.contains(x, y) || !this.world.isClear(x, y, 0.04)) return false;
-    }
-    const p = this.player.pos;
-    if (Math.hypot(p.x - at.x, p.y - at.y) < this.player.radius + Math.max(...box) / 2) return false;
-    if (pl.prop.fixture) {
-      // Off the spots people stand and sit at, and further from a door, as it is bigger.
-      const covers = (q: Vec2, room: number) => {
-        const o = yawOffset(q.x - at.x, q.y - at.y, -pl.yaw);
-        return Math.abs(o.x) < box[0] / 2 + room && Math.abs(o.y) < box[1] / 2 + room;
-      };
-      if (Object.values(this.region.spots).some(([x, y]) => covers({ x, y }, 0.2))) return false;
-      if (this.region.doors.some((d) => covers({ x: d.x + d.inX * 0.6, y: d.y + d.inY * 0.6 }, 0.6))) return false;
-    }
-    return !this.region.doors.some((d) => Math.hypot(d.x - at.x, d.y - at.y) < 1.2);
+    return pl.kind === "item" ? this.world.isClear(at.x, at.y, 0.12) : this.propFits(pl.prop, at, yaw ?? pl.yaw);
   }
 
-  /** What a fixture set down at a spot would shut off that can be walked to now: a spot people use, or a thing in the
-   *  room, from the way in and from the player. Null if nothing. */
+  /** Where what is being set down would go for a point: there; for a piece that stands against a wall, along the wall; and
+   *  for anything too near something else, the nearest place it fits, if that is near enough. */
+  private placeFor(point: Vec2): { at: Vec2; yaw: number } {
+    const pl = this.placing;
+    if (pl?.kind !== "prop") return { at: point, yaw: 0 };
+    const want = standAt(pl.prop, this.region, point, pl.yaw);
+    if (this.placeFits(want.at, want.yaw)) return want;
+    const { house } = pl.prop.piece ?? {};
+    if (house && house.yaw === want.yaw && Math.hypot(house.at.x - want.at.x, house.at.y - want.at.y) < PLACE_NUDGE && this.placeFits(house.at, house.yaw)) return { at: { ...house.at }, yaw: house.yaw };
+    for (let r = 0.08; r < PLACE_NUDGE; r += 0.08) {
+      for (let a = 0; a < 16; a++) {
+        const near = { x: point.x + Math.cos((a * Math.PI) / 8) * r, y: point.y + Math.sin((a * Math.PI) / 8) * r };
+        const to = standAt(pl.prop, this.region, near, pl.yaw);
+        if (this.placeFits(to.at, to.yaw)) return to;
+      }
+    }
+    return want;
+  }
+
+  /** Whether a piece of furniture or a fixture could stand at a spot: clear under its whole box, off the player, and
+   *  not in a doorway or on a stairhead. A rug need only lie within the room; what hangs, clear of what else is on
+   *  the wall. */
+  private propFits(prop: Prop, at: Vec2, yaw: number): boolean {
+    const box = floorBox(prop);
+    const doors = this.region.doors.map((d) => ({ x: d.x - d.inX * 0.6, y: d.y - d.inY * 0.6 }));  // (in: out of the room)
+    if (prop.piece?.stands === "flat") {
+      const l = this.region.toLocal(at);
+      return [l.x, l.y].every((v) => v >= box[0] / 2 && v <= this.region.size - box[0] / 2);
+    }
+    if (prop.piece?.stands === "wall") {
+      const along = (p: Vec2) => (yaw === 0 ? p.y : p.x);
+      const onWall = (p: Prop) => (p.piece?.stands === "wall" || p.asset.meta.furniture === "hanging") && p.variant.yaw === yaw && (yaw === 0 ? p.pos.x : p.pos.y) < 1;
+      // (A window the house has it close to is no bar to its going back.)
+      const { house } = prop.piece;
+      const back = house.yaw === yaw && Math.hypot(house.at.x - at.x, house.at.y - at.y) < 0.01;
+      if (this.region.standing.some((p) => p !== prop && (p.piece || !back) && onWall(p) && Math.abs(along(p.pos) - along(at)) < (floorBox(p)[1] + box[1]) / 2 - WALL_SLACK)) return false;
+      if (!prop.asset.meta.collision_box) return !doors.some((d) => (yaw === 0 ? d.x : d.y) < 1 && Math.abs(along(d) - along(at)) < box[1] / 2 + 0.5);
+    }
+    // (Points over the whole box, close enough together that no stool slips between them.)
+    const [nu, nv] = box.map((side) => Math.max(1, Math.ceil(side / FLOOR_STEP)));
+    for (let i = 0; i <= nu; i++) {
+      for (let j = 0; j <= nv; j++) {
+        const o = yawOffset(((2 * i) / nu - 1) * (box[0] / 2 - PLACE_SLACK), ((2 * j) / nv - 1) * (box[1] / 2 - PLACE_SLACK), yaw);
+        const x = at.x + o.x;
+        const y = at.y + o.y;
+        if (!this.world.contains(x, y) || !this.world.isClear(x, y, 0.02)) return false;
+      }
+    }
+    if (covers(box, at, yaw, this.player.pos, this.player.radius)) return false;
+    // A fixture keeps off the spots people stand and sit at.
+    if (prop.fixture && Object.values(this.region.spots).some(([x, y]) => covers(box, at, yaw, { x, y }, 0.2))) return false;
+    if (doors.some((d) => covers(box, at, yaw, d, 0.45))) return false;
+    // A stairhead blocks nobody, but it is a hole in the floor: nothing stands over it.
+    for (const s of this.region.standing) {
+      const door = s.asset.meta.doors?.[0];
+      if (!door || s.blockers?.length) continue;
+      const hole = [Math.abs(door.x) * 2 + 0.8, 1.1];
+      for (let u = -1; u <= 1; u += 0.25) {
+        for (let v = -1; v <= 1; v += 0.5) {
+          const o = yawOffset((u * hole[0]) / 2, (v * hole[1]) / 2, s.variant.yaw);
+          if (covers(box, at, yaw, { x: s.pos.x + o.x, y: s.pos.y + o.y }, 0)) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /** What a piece of furniture or a fixture set down at a spot would shut off that can be walked to now: a spot people
+   *  use, or a thing in the room, from the way in and from the player; or itself, if it is something to go up to. Null
+   *  if nothing. */
   private shutsOff(prop: Prop, at: Vec2, yaw: number): string | null {
+    if (prop.piece && prop.piece.stands !== "floor" && !prop.asset.meta.collision_box) return null;  // a rug, a hanging
     const region = this.region;
+    // (A door's `in` leads out of the room.)
+    const inside = (d: { x: number; y: number; inX: number; inY: number }) => ({ x: d.x - d.inX * 0.7, y: d.y - d.inY * 0.7 });
     const door = region.doors[0];
-    const from = door ? this.world.nearestClear({ x: door.x + door.inX * 0.7, y: door.y + door.inY * 0.7 }, 0.25) : { ...this.player.pos };
+    const from = door ? this.world.nearestClear(inside(door), 0.25) : { ...this.player.pos };
+    const used = (p: Prop) => p.fixture || isChest(p) || isBed(p) || this.isDesk(p);
+    const nameOf = (p: Prop) => (p.fixture ? `the ${ITEMS[p.fixture].name.toLowerCase()}` : isChest(p) ? "the chest" : isBed(p) ? "a bed" : "the desk");
     // A thing is got to as a click on it is walked to: near enough to use (USE_REACH).
+    const mine = new Set((prop.piece?.holds ?? []).map((h) => h.spot));
     const ends: { what: string; at: Vec2; thing?: true }[] = [
       { what: "you", at: this.player.pos },
-      ...region.doors.slice(1).map((d) => ({ what: "a door", at: { x: d.x + d.inX * 0.7, y: d.y + d.inY * 0.7 } })),
-      ...region.standing.filter((p) => p !== prop && (p.fixture || isChest(p) || isBed(p) || this.isDesk(p)))
-        .map((p) => ({ what: p.fixture ? `the ${ITEMS[p.fixture].name.toLowerCase()}` : isChest(p) ? "the chest" : isBed(p) ? "a bed" : "the desk", at: p.pos, thing: true as const })),
-      ...Object.values(region.spots).map(([x, y]) => ({ what: "a place people use", at: { x, y } })),
+      ...region.doors.slice(1).map((d) => ({ what: "a door", at: inside(d) })),
+      ...region.standing.filter((p) => p !== prop && used(p)).map((p) => ({ what: nameOf(p), at: p.pos, thing: true as const })),
+      ...Object.entries(region.spots).filter(([k]) => !mine.has(k)).map(([, [x, y]]) => ({ what: "a place people use", at: { x, y } })),
     ];
-    const reached = ({ at: q, thing }: { at: Vec2; thing?: true }) => {
-      const end = this.world.findPath(from, thing ? this.world.nearestClear(q, 0.25) : q, 0.25)?.at(-1);
-      return !!end && Math.hypot(end.x - q.x, end.y - q.y) < (thing ? USE_REACH - 0.1 : 1.7);
+    const reaches = (floor: Vec2[]) => ({ at: q, thing }: { at: Vec2; thing?: true }) => {
+      const near = thing ? USE_REACH - 0.4 : 1.5;
+      return floor.some((f) => Math.hypot(f.x - q.x, f.y - q.y) < near);
     };
-    const could = ends.filter(reached);
+    const could = ends.filter(reaches(this.floorFrom(from)));
     const was = { pos: { ...prop.pos }, yaw: prop.variant.yaw };
     setDown(region, prop, at, yaw);
-    const lost = could.find((e) => !reached(e));
+    const reached = reaches(this.floorFrom(this.world.nearestClear(from, 0.25)));
+    const own = [...(used(prop) ? [{ at, thing: true as const }] : []), ...spotsWith(prop, at, yaw).map((s) => ({ at: s.at }))];
+    const lost = own.some((e) => !reached(e)) ? "itself" : could.find((e) => !reached(e))?.what;
     setDown(region, prop, was.pos, was.yaw);
     lift(region, prop);
-    return lost?.what ?? null;
+    return lost ?? null;
+  }
+
+  /** The floor of the player's room that can be walked to from a point, as points FLOOR_STEP apart. */
+  private floorFrom(from: Vec2): Vec2[] {
+    const seen = new Set(["0,0"]);
+    const out = [from];
+    const cells = [[0, 0]];
+    while (cells.length) {
+      const [i, j] = cells.pop()!;
+      for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+        const q = { x: from.x + a * FLOOR_STEP, y: from.y + b * FLOOR_STEP };
+        if (seen.has(`${a},${b}`) || !this.region.holds(q.x, q.y)) continue;
+        seen.add(`${a},${b}`);
+        if (!this.world.isClear(q.x, q.y, 0.25)) continue;
+        out.push(q);
+        cells.push([a, b]);
+      }
+    }
+    return out;
+  }
+
+  /** Somewhere in the player's room for a fixture or a chest (lifted) where it shuts nothing off: with its back to a
+   *  far wall if it can be, else anywhere on the floor. */
+  private roomFor(prop: Prop): { at: Vec2; yaw: number } | null {
+    const { size } = this.region.data;
+    const box = floorBox(prop);
+    const spots: { at: Vec2; yaw: number }[] = [];
+    const STEP = 0.25;
+    for (const yaw of [0, 270].filter((y) => yawsOf(prop).includes(y))) {
+      const o = yawOffset(box[0] / 2, box[1] / 2, yaw);
+      const back = prop.piece?.off || Math.abs(yaw ? o.y : o.x) + 0.08;
+      for (let k = STEP; k < size; k += STEP) spots.push({ at: this.region.at(yaw ? [k, back] : [back, k]), yaw });
+    }
+    if (prop.piece?.stands !== "wall") for (let y = STEP; y < size; y += STEP) for (let x = STEP; x < size; x += STEP) spots.push({ at: this.region.at([x, y]), yaw: yawsOf(prop).includes(0) ? 0 : prop.variant.yaw });
+    return spots.find((s) => this.world.contains(s.at.x, s.at.y) && this.propFits(prop, s.at, s.yaw) && !this.shutsOff(prop, s.at, s.yaw)) ?? null;
+  }
+
+  /** The player has come into a room of their own that work has been done on: what they had set up where something of
+   *  the house's stands now is moved, and things brought for them are set up. What there is no room for goes in the
+   *  store. */
+  private settleRoom(): void {
+    const { company } = this.people;
+    const { region } = this;
+    const id = company.at(region.id);
+    if (!id) return;
+    const own = company.buildings[id];
+    const changed = own.changed?.includes(region.id);
+    const brought = BUILDINGS[id].rooms[0] === region.id ? own.brought : undefined;
+    if (!changed && !brought) return;
+    const stored = (item: string) => {
+      company.put(id, item, 1);
+      this.note({ text: `No room for the ${ITEMS[item].name.toLowerCase()}: it is in the store`, color: "#ff7a64" });
+    };
+    const mine = changed ? region.props.filter((p) => p.fixture || (p.piece && this.chests.movedTo(region.id, p.piece.key))) : [];
+    for (const prop of mine) {
+      const before = prop.variant;
+      const from = { ...prop.pos };
+      lift(region, prop);
+      // Where it is; else, for the house's own, where the house has it; else wherever there is room.
+      const stays = [{ at: from, yaw: before.yaw }, ...(prop.piece ? [prop.piece.house] : [])];
+      const as = stays.find((s) => this.propFits(prop, s.at, s.yaw) && !this.shutsOff(prop, s.at, s.yaw)) ?? this.roomFor(prop);
+      if (!as && prop.fixture && !this.people.furnaces[prop.id!]) {
+        this.unset(prop);
+        stored(prop.fixture);
+        continue;
+      }
+      const { at, yaw } = as ?? { at: from, yaw: before.yaw };
+      setDown(region, prop, at, yaw);
+      if (at === from) continue;
+      if (prop.fixture) this.chests.moveFixture(region.id, prop.id!, { ...at, yaw });
+      else if (at === prop.piece!.house.at) this.chests.putBack(region.id, prop.piece!.key);
+      else this.chests.move(region.id, prop.piece!.key, { ...at, yaw });
+      this.terrain.refresh(prop, before, from);
+      settleSpots(region);
+    }
+    if (changed) own.changed = own.changed!.filter((r) => r !== region.id);
+    if (!own.changed?.length) delete own.changed;
+    for (const item of brought ?? []) {
+      const prop = ITEMS[item]?.fixture && newProp(this.landscape, ITEMS[item].fixture.asset, this.player.pos, 0, region.id);
+      if (!prop) continue;
+      prop.fixture = item;
+      const as = this.roomFor(prop);
+      if (!as) {
+        stored(item);
+        continue;
+      }
+      const before = prop.variant;
+      const from = { ...prop.pos };
+      setDown(region, prop, as.at, as.yaw);
+      prop.id = this.chests.setUp(region.id, item, { ...as.at, yaw: as.yaw }).id;
+      region.props.push(prop);
+      region.standing.push(prop);
+      this.terrain.refresh(prop, before, from);
+      this.note({ text: `${ITEMS[item].name} set up`, color: "#a9c77a" });
+    }
+    if (brought) delete own.brought;
+    this.chests.save();
+    this.people.save();
   }
 
   /** Sets the thing down at a spot, or walks there first if it is out of reach. */
-  private placeAt(at: Vec2): void {
+  private placeAt(point: Vec2): void {
     const pl = this.placing;
     if (!pl) return;
-    if (!this.placeFits(at)) {
+    const { at, yaw } = this.placeFor(point);
+    if (!this.placeFits(at, yaw)) {
       this.note({ text: pl.kind === "prop" ? `The ${pl.name} won't go there` : "It won't lie there", color: "#ff7a64" });
       return;
     }
-    const lost = pl.kind === "prop" && pl.prop.fixture ? this.shutsOff(pl.prop, at, pl.yaw) : null;
+    const lost = pl.kind === "prop" ? this.shutsOff(pl.prop, at, yaw) : null;
     if (lost) {
-      this.note({ text: `There it would shut off ${lost}`, color: "#ff7a64" });
+      this.note({ text: lost === "itself" ? "Nobody could get to it there" : `There it would shut off ${lost}`, color: "#ff7a64" });
       return;
     }
     const p = this.player.pos;
-    if (Math.hypot(at.x - p.x, at.y - p.y) > PLACE_REACH) {
+    if (!this.furnishing && Math.hypot(at.x - p.x, at.y - p.y) > PLACE_REACH) {
       // Walk up to it: to the spot itself for a thing, beside it for a chest or a fixture.
       const d = Math.hypot(p.x - at.x, p.y - at.y);
       const stand = pl.kind === "prop" ? { x: at.x + ((p.x - at.x) / d) * 1.1, y: at.y + ((p.y - at.y) / d) * 1.1 } : at;
@@ -4767,9 +5188,9 @@ export class Game implements Surroundings {
       const from = { ...pl.prop.pos };
       const before = pl.prop.variant;
       const map = this.region.data.id;
-      const to = { x: at.x, y: at.y, yaw: pl.yaw };
+      const to = { x: at.x, y: at.y, yaw };
       if (pl.item && !this.hero.remove(pl.item, 1)) return;
-      setDown(this.region, pl.prop, at, pl.yaw);
+      setDown(this.region, pl.prop, at, yaw);
       if (pl.item) {
         pl.prop.id = this.chests.setUp(map, pl.item, to).id;
         this.region.props.push(pl.prop);
@@ -4777,8 +5198,10 @@ export class Game implements Surroundings {
         this.syncHero();
         this.saveHero();
       } else if (pl.prop.fixture) this.chests.moveFixture(map, pl.prop.id!, to);
-      else this.chests.move(map, pl.prop.id!, to);
+      else this.chests.move(map, pl.prop.piece!.key, to);
       this.terrain.refresh(pl.prop, before, from);
+      settleSpots(this.region);
+      this.living.refurnished(this.region);
       this.chests.save();
       return;
     }
@@ -4802,8 +5225,8 @@ export class Game implements Surroundings {
   private drawPlacing(cam: Vec2): void {
     const pl = this.placing;
     if (!pl) return;
-    const at = this.pendingPlace ?? this.mouseToWorld(this.input.mouseX, this.input.mouseY);
-    const ok = this.placeFits(at);
+    const { at, yaw } = this.placeFor(this.pendingPlace ?? this.mouseToWorld(this.input.mouseX, this.input.mouseY));
+    const ok = this.placeFits(at, yaw);
     const ctx = this.ctx;
     const s = this.scale;
     const c = this.toCanvas(at.x, at.y, cam);
@@ -4813,7 +5236,7 @@ export class Game implements Surroundings {
     ctx.ellipse(c.x, c.y, 22 * s, 11 * s, 0, 0, Math.PI * 2);
     ctx.stroke();
     if (pl.kind === "prop") {
-      const v = pl.prop.asset.meta.variants.find((o) => o.seed === pl.prop.variant.seed && o.state === pl.prop.variant.state && o.yaw === pl.yaw) ?? pl.prop.variant;
+      const v = pl.prop.asset.meta.variants.find((o) => o.seed === pl.prop.variant.seed && o.state === pl.prop.variant.state && o.yaw === yaw) ?? pl.prop.variant;
       this.drawProp({ ...pl.prop, pos: at, variant: v, alpha: ok ? 0.7 : 0.4 }, cam);
       return;
     }
@@ -4903,6 +5326,19 @@ export class Game implements Surroundings {
     const left = work && work.end - this.people.clock;
     const text = desk.fixture ? `${ITEMS[desk.fixture].name}${left === undefined ? "" : left > 0 ? ` · ${hoursText(left)} to go` : " · done"}` : "Your desk";
     this.outlinedText(text, at.x, at.y - (desk.fixture ? desk.variant.anchor[1] + 2 : DESK_TALL) * this.scale, "#f3ead0");
+  }
+
+  /** While the furniture is being moved: how, along the top, and the name of the piece under the pointer. */
+  private drawFurnishing(cam: Vec2): void {
+    if (!this.furnishing) return;
+    this.ctx.textAlign = "center";
+    this.ctx.font = `bold ${13 * this.dpr}px monospace`;
+    this.outlinedText(this.placing ? (this.placing.kind === "prop" && this.placing.how) || "" : "Moving the furniture · click a piece to pick it up · B or Esc when you are done", this.canvas.width / 2, 64 * this.dpr, "#ecd27a");
+    const piece = this.hoveredPiece;
+    if (!piece) return;
+    this.ctx.font = `bold ${11 * this.dpr}px monospace`;
+    const at = this.toCanvas(piece.pos.x, piece.pos.y, cam);
+    this.outlinedText(this.pieceName(piece), at.x, at.y - (piece.variant.anchor[1] + 2) * this.scale, "#f3ead0");
   }
 
   /** A rock's kind, over the one under the pointer, and whether it is mined out. */
@@ -5677,6 +6113,7 @@ export class Game implements Surroundings {
       friends: [this.player, ...this.members.map((m) => m.c)].map((f) => ({ c: f, kit: this.kitOf(f) })),
       bystanders: this.npcs.filter((x) => x.c.alive && x.c.faction !== "player" && !foes.includes(x.c)).map((x) => x.c),
       helped: this.allies.length > 0,
+      mendsOnly: this.party.has(n.who!.id) && ["heal", "flee"].includes(this.party.order(n.who!.id)),
       ready: (id) => !(n.spellWait?.[id] ?? 0),
       resist: (f, kind) => this.resistOf(f, kind),
       clear: (a, b) => this.world.lineClear(a, b, 0.05),
@@ -5706,8 +6143,8 @@ export class Game implements Surroundings {
   }
 
   /** Someone hired changes weapons, if another of theirs serves better now (membermagic.ts). */
-  takeArms(n: Npc, close: boolean | null): boolean {
-    if (!n.kit || !takeArms(n.kit, close)) return false;
+  takeArms(n: Npc, close: boolean | null, sure = false): boolean {
+    if (!n.kit || !takeArms(n.kit, close, sure)) return false;
     this.redress(n.c);
     return true;
   }
@@ -5795,7 +6232,7 @@ export class Game implements Surroundings {
   private toAlly(n: Npc, seconds: number, was?: { brain: NpcBrain; faction: Character["faction"] }): void {
     const brain = new CompanionBrain(n.c, 3 + this.allies.length, {
       foes: () => this.foes(),
-      focus: () => this.attackTarget,
+      focus: () => this.focus,
       ranged: () => !!n.c.attack.shot,
     });
     n.brain = brain;
@@ -6379,13 +6816,23 @@ export class Game implements Surroundings {
     return { x: at.x, y: at.y - (1.9 + 0.12 * Math.sin(this.time * 2.6)) * PIXELS_PER_METER * SMOKE_UP * this.scale };
   }
 
-  /** While a spell waits for its target: a ring at the pointer, and for a bolt its line of
-   *  flight (red where it would strike someone), or a ring under whoever would be bound. */
-  private drawAim(cam: Vec2): void {
-    const aim = this.aiming;
+  /** The spell in hand (Equip), if it is aimed and its aim is worth showing: in fight mode, in or just after
+   *  a fight, or with the pointer on a foe. */
+  private get heldAim(): SpellId | null {
     const p = this.player;
-    if (!aim || !p.alive) return;
-    const def: SpellDef = SPELLS[aim.spell];
+    const id = this.hero.heldSpell;
+    if (!id || SPELLS[id].target === "self" || p.mount || this.talking || this.menu.open) return null;
+    const foe = this.hovered && this.canHit(p, this.hovered, true) && this.hovered.faction !== "neutral";
+    return p.armed || p.sinceCombat < 12 || this.attackTarget || foe ? id : null;
+  }
+
+  /** While a spell waits for its target, or is in hand in a fight: a ring at the pointer and a line to it, or
+   *  for a bolt its line of flight (red where it would strike someone), and a ring under whoever it would strike. */
+  private drawAim(cam: Vec2): void {
+    const spell = this.aiming?.spell ?? this.heldAim;
+    const p = this.player;
+    if (!spell || !p.alive) return;
+    const def: SpellDef = SPELLS[spell];
     const ctx = this.ctx;
     const s = this.scale;
     const m = this.mouseToWorld(this.input.mouseX, this.input.mouseY);
@@ -6412,6 +6859,16 @@ export class Game implements Surroundings {
       const beasts = e.kind === "soothe" || e.kind === "befriend";
       const fits = (c: Character) => this.canHit(p, c, true, beasts ? null : hovered) && (!beasts || (!!c.def.animal && !this.npcOf(c)?.who));
       victim = hovered && fits(hovered) ? hovered : this.nearestTarget(m, 1.5, fits);
+      const dir = this.unit({ x: m.x - p.pos.x, y: m.y - p.pos.y });
+      const a = this.toCanvas(p.pos.x + dir.x * 0.4, p.pos.y + dir.y * 0.4, cam);
+      const b = this.toCanvas(m.x, m.y, cam);
+      ctx.setLineDash([4 * s, 4 * s]);
+      ctx.strokeStyle = victim ? "rgba(255, 120, 90, 0.8)" : hexA(def.tint, 0.6);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
     const at = this.toCanvas(m.x, m.y, cam);
     ctx.strokeStyle = hexA(def.tint, 0.85);
@@ -6961,7 +7418,10 @@ export class Game implements Surroundings {
     // The ground about the player, for the island map (explored.ts); a save from before it was
     // kept starts with every stretch of country the journal has a place in.
     if (j.explored.needsSeed) this.seedExplored();
-    if (this.world.index.maps[this.region.data.id] && !this.region.data.interior) j.explored.see(this.player.pos.x, this.player.pos.y);
+    if (this.world.index.maps[this.region.data.id] && !this.region.data.interior) {
+      j.explored.see(this.player.pos.x, this.player.pos.y);
+      if (j.charted.includes(this.region.data.id)) j.charted = j.charted.filter((m) => m !== this.region.data.id);
+    }
     const cam = this.camScreen();
     const { width: w, height: h } = this.canvas;
     for (const n of this.npcs) {
@@ -7002,7 +7462,8 @@ export class Game implements Surroundings {
     const asset = rock ? assetOf(this.landscape, rockAsset(rock)) : Object.values(this.landscape.assets).find((a) => a.meta.name === name);
     if (!asset) return null;
     const v = asset.meta.variants[baseVariants(asset.meta)[0] ?? 0];
-    return v ? { image: asset.image, x: v.x, y: v.y, w: v.w, h: v.h } : null;
+    const from = v && pictureOf(asset, v);
+    return from ? { ...from, w: v.w, h: v.h } : null;
   }
 
   /** People being dressed to be drawn in the almanac, until their layers have come (picture). */
@@ -7023,6 +7484,7 @@ export class Game implements Surroundings {
     const kit = this.party.kit(id);
     let f = this.figures.get(id);
     if (!f) {
+      if (def.companion?.plain && !this.dressedIn(kind, coloursOf(def))) return null;
       const own = def.companion?.plain && this.sheetIn(kind, coloursOf(def));
       this.figures.set(id, (f = { anim: new Animator(own || sheet), outfit: newOutfit(own) }));
     }
@@ -7059,7 +7521,7 @@ export class Game implements Surroundings {
       this.pictures.set(`p:${person}`, [anim.sheet, ...anim.layers]);
       return [anim.sheet, ...anim.layers];
     }
-    return [this.sheetIn(kind, variant)];
+    return this.dressedIn(kind, variant) ? [this.sheetIn(kind, variant)] : null;
   }
 
   /** A save from before the island map was explored (explored.ts): every outdoor map the journal
@@ -7167,6 +7629,7 @@ export class Game implements Surroundings {
     this.pictures.clear();
     this.portraits.clear();
     this.figures.clear();
+    this.roomsChanged();
     this.worldStale = true;  // the game left behind's maps are not this one's (loadMap)
     this.outside = null;
     this.closeBook();
@@ -7313,6 +7776,8 @@ export class Game implements Surroundings {
     const key = `${base.meta.image}|${JSON.stringify(worn)}`;
     if (key === o.layers) return;
     o.layers = key;
+    // (Later changes keep what was worn until the new is in.)
+    if (!anim.layers.length && worn.length) anim.undressed = true;
     const names = base.meta.layers ?? {};
     const parts = worn.map(async (w): Promise<DepthLayer | null> => {
       const file = names[w.layer];
@@ -7349,6 +7814,7 @@ export class Game implements Surroundings {
       .then((loaded) => {
         // Only if the outfit is still the one this was loading for.
         if (o.layers !== key) return;
+        anim.undressed = false;
         const layers = loaded.filter((l): l is DepthLayer => !!l);
         if (layers.length <= 1) {
           anim.layers = layers.map((l) => l.sheet);
@@ -7362,7 +7828,10 @@ export class Game implements Surroundings {
         }
         anim.layers = [merged];
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        if (o.layers === key) anim.undressed = false;
+      });
   }
 
   // ---------------------------------------------------------------- riding

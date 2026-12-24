@@ -43,7 +43,7 @@ export const hamon: PersonDef = {
         { skill: "bowyery", to: 15, from: 9, ask: "Teach me to make a war bow", price: 340, if: { opinion: 10 }, done: "A war bow should frighten you a little when you string it. Leave the handle thick, let the limbs do the bending, and never let anyone draw it without an arrow on. There. You could work here. I won't ask, Robin would sulk." },
       ]),
       cold: { say: "No bow of mine for you." },
-      first: { say: "Hamon. Bowyer. My brother Ailward makes bows in Hillcrest, and thinks his are better. We haven't spoken since the Pass shut, which suits us both.", options: [{ text: "Show me your bows. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: [{ if: { world: "pass_open" }, text: "Hamon. Bowyer. My brother Ailward makes bows in Hillcrest, and thinks his are better. We didn't speak while the Pass was shut, which suited us both. Now there's no excuse." }, "Hamon. Bowyer. My brother Ailward makes bows in Hillcrest, and thinks his are better. We haven't spoken since the Pass shut, which suits us both."], options: [{ text: "Show me your bows. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "Well?", options: [{ text: "Show me your bows. (Trade)", shop: true }, { text: "Would you teach me to make one?", if: { at: "shop" }, goto: "making" }, { text: "Would you teach me the bow?", if: { at: "shop" }, goto: "lessons" }, { text: "Farewell." }] },
     },
   },

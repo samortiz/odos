@@ -383,10 +383,117 @@ outline = [[104.3, 176], [105, 170.1], [100.4, 166.7], [94.1, 167.6], [89.3, 169
 ground = "forest_floor"
 scatter = "birch_wood"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only vale_03
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[62.6, 136.9], [57.2, 137.5], [54.4, 136.0], [49.5, 133.5], [50.1, 129.6], [51.5, 125.9], [56.5, 126.6], [59.5, 129.3], [62.8, 132.6]]
+depth = 1.8
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[56.0, 132.0], [44, 130], [34, 136], [26, 144]]
+width = [1.2, 0.8, 0.8, 0.4]
+
+[[road]]                        # a faint path that gives out
+points = [[84, 76], [88, 96], [84, 116], [92, 128]]
+width = 1.0
+ground = "dirt"
+ruts = false
+fade = [8, 24]
+
+[[area]]                        # a copse of field maple
+feature = "copse of field maple"
+outline = [[144.8, 43.3], [142.6, 41.2], [142.1, 35.2], [146.7, 33.8], [149.9, 33.1], [153.2, 33.6], [155.6, 35.9], [154.8, 40.2], [152.3, 44.5], [148.0, 45.2]]
+ground = "forest_floor"
+scatter = "maple_copse"
+
+[[area]]                        # a clump of ashes
+feature = "clump of ashes"
+outline = [[115.5, 143.2], [113.3, 145.5], [111.5, 149.1], [108.5, 150.8], [102.8, 149.2], [97.5, 148.0], [95.8, 144.2], [97.2, 140.0], [99.5, 138.1], [103.4, 137.5], [106.8, 134.7], [112.3, 134.1], [115.5, 139.1]]
+ground = "forest_floor"
+scatter = "ash_clump"
+
+[[area]]                        # a sheet of buttercups
+feature = "sheet of buttercups"
+outline = [[152.1, 139.4], [149.1, 137.9], [146.9, 134.3], [146.4, 131.5], [147.3, 127.9], [150.4, 126.9], [153.4, 128.3], [154.6, 132.2], [153.4, 135.4]]
+ground = "grass"
+scatter = "buttercup_patch"
+
+[[area]]                        # a thistle patch
+feature = "thistle patch"
+outline = [[126.3, 15.8], [127.3, 12.2], [131.4, 10.7], [134.2, 11.4], [135.9, 14.5], [138.8, 17.3], [134.7, 20.3], [131.4, 20.4], [128.0, 18.7]]
+ground = "grass"
+scatter = "thistle_patch"
+
+[[area]]                        # a willow holt
+feature = "willow holt"
+outline = [[33.5, 127.8], [29.1, 126.8], [25.3, 122.1], [23.5, 119.5], [22.7, 116.4], [21.3, 111.6], [23.2, 107.8], [27.6, 107.0], [31.7, 106.2], [34.8, 110.9], [35.7, 113.9], [36.1, 117.9], [35.1, 122.1]]
+ground = "grass"
+scatter = "willow_holt"
+
+[[area]]                        # a stand of white birch
+feature = "stand of white birch"
+outline = [[123.9, 114.1], [121.7, 115.4], [118.1, 114.9], [113.0, 111.7], [111.2, 110.4], [108.5, 104.5], [110.7, 100.4], [114.2, 96.8], [114.5, 94.6], [116.1, 91.1], [120.1, 89.3], [123.1, 88.9], [127.9, 91.0], [129.5, 96.9], [129.7, 102.4], [130.5, 104.8], [130.3, 110.0], [127.1, 112.2]]
+ground = "forest_floor"
+scatter = "birch_stand"
+
+[[area]]                        # cow parsley, head high
+feature = "cow parsley head high"
+outline = [[102.3, 80.9], [100.2, 82.9], [98.3, 85.5], [93.8, 83.6], [93.3, 80.7], [92.5, 78.6], [95.4, 76.1], [98.5, 76.2], [101.2, 78.7]]
+ground = "grass"
+scatter = "parsley_patch"
+
+[[area]]                        # a brake of thorn
+feature = "brake of thorn"
+outline = [[132.1, 76.9], [128.7, 77.1], [124.7, 76.6], [123.1, 73.0], [121.9, 69.3], [123.3, 66.7], [127.5, 67.1], [130.0, 70.1], [132.5, 72.8]]
+ground = "grass"
+scatter = "thorn_brake"
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[70.2, 122.9], [70.7, 119.1], [73.4, 117.2], [76.4, 114.6], [79.5, 116.0], [82.0, 119.1], [80.0, 122.2], [76.7, 122.9], [73.2, 124.2]]
+ground = "grass"
+scatter = "bramble_brake"
+
+[[area]]                        # ground felled long ago
+feature = "ground felled long ago"
+outline = [[54.0, 99.3], [49.1, 96.8], [48.0, 92.2], [48.3, 88.2], [49.2, 83.7], [52.1, 81.3], [55.9, 82.3], [59.5, 83.7], [59.7, 88.6], [58.2, 93.5], [56.3, 95.6]]
+ground = "grass"
+scatter = "felled_ground"
+
+[[area]]                        # elders and nettles, where a house once stood
+feature = "elders and nettles where a house once stood"
+outline = [[139.5, 153.5], [137.2, 155.5], [133.4, 153.9], [132.6, 151.3], [132.7, 148.1], [134.4, 145.3], [137.2, 146.1], [141.0, 147.4], [141.2, 150.9]]
+ground = "grass"
+scatter = "elder_thicket"
+
+[[area]]                        # a brake of fern
+feature = "brake of fern"
+outline = [[13.1, 149.5], [11.0, 150.8], [6.7, 148.3], [6.9, 144.8], [8.2, 141.8], [10.2, 139.9], [14.0, 141.1], [14.9, 144.9], [15.7, 147.9]]
+ground = "grass"
+scatter = "fern_brake"
+
+[[area]]                        # a knot of boulders
+feature = "knot of boulders"
+outline = [[18.3, 96.6], [17.1, 99.2], [12.8, 99.4], [9.8, 96.5], [10.1, 92.2], [11.3, 89.3], [14.8, 88.4], [18.4, 90.2], [21.4, 94.1]]
+ground = "scree"
+scatter = "boulder_knot"
+
+[[ring]]                        # the Millbrook rock ring (src/data/waystones.ts)
+name = "millbrook_ring"
+at = [42, 118]
+label = "the rock ring west of Millbrook"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier safe). Change maps/creatures.toml, not this.
 
-[[spawn]]                       # in the paddock: saddled, for riding (Wat teaches it)
+[[spawn]]                       # in the paddock: saddled, for riding (Hob teaches it)
 kind = "riding_horse"
 count = 2
 at = [124, 41]
@@ -482,6 +589,7 @@ vanishes = true
 kind = "wolf"
 at = [120, 110]
 spread = 2
+until = "flock"
 
 [[spawn]]
 kind = "goat"

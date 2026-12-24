@@ -53,6 +53,29 @@ outline = [[141.3, 9.9], [142.6, 14.7], [145.5, 18.7], [151.2, 17.9], [152, 18.2
 ground = "forest_floor"
 scatter = "pine_wood"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only greyfells_coast
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[140.0, 58.5], [138.0, 60.4], [135.3, 62.2], [132.0, 62.5], [130.1, 58.9], [130.6, 56.4], [133.2, 54.0], [136.6, 54.5], [140.0, 54.9]]
+depth = 1.4
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[135.0, 58.0], [126, 60], [115, 53], [108.4, 45.2]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[area]]                        # an orchard gone wild
+feature = "orchard gone wild"
+outline = [[122.8, 28.7], [120.0, 25.3], [119.3, 22.4], [118.7, 18.7], [117.2, 15.2], [117.9, 9.8], [121.2, 7.6], [124.6, 6.6], [128.5, 4.7], [133.6, 7.3], [135.1, 10.8], [136.1, 13.6], [135.7, 17.6], [134.3, 20.3], [133.4, 25.7], [131.5, 30.6], [126.6, 31.9]]
+ground = "grass"
+scatter = "old_orchard"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hard). Change maps/creatures.toml, not this.
 
@@ -108,3 +131,9 @@ kind = "red_deer_hind"
 count = 2
 at = [106.7, 9.2]
 spread = 4
+
+[[spawn]]                       # another kraken, off the loneliest coast, once Tostig's is dead: where nobody fishes
+kind = "kraken"
+at = [100, 54]
+spread = 0
+after = "cold_tarn"

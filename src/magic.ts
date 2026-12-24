@@ -140,24 +140,30 @@ export function spellKind(id: SpellId): DamageKind {
 // ------------------------------------------------------------------ energy
 
 /** Max ME a new character starts with. */
-export const START_ME = 20;
+export const START_ME = 40;
 /** Chance a spell strikes a critical blow. */
 export const SPELL_CRIT = 0.08;
 /** Highest max ME can grow to. */
 export const MAX_ME = 400;
 
+/** The max ME of a practised caster: below it the pool grows and comes back faster, so a beginner casts often. */
+const SEASONED_ME = 150;
+
 /** Practice (ME spent) needed to raise max ME by one from `max`. */
 export function meNeed(max: number): number {
-  return Math.round(max * 1.5);
+  return Math.round(max * Math.min(1.5, 0.5 + max / SEASONED_ME));
 }
 
-/** Seconds a whole pool of ME takes to come back out of a fight, and in one. */
-export const ME_REFILL_SECS = 120;
-export const ME_REFILL_FIGHTING_SECS = 480;
+/** Seconds a whole pool of ME takes to come back out of a fight, and in one: for a beginner's
+ *  pool (START_ME), and for a practised caster's (SEASONED_ME) or a larger one. */
+const ME_REFILL_SECS = [60, 120];
+const ME_REFILL_FIGHTING_SECS = [160, 480];
 
 /** ME recovered per second: a little in a fight, more once out of it. */
 export function meRegen(max: number, inCombat: boolean): number {
-  return max / (inCombat ? ME_REFILL_FIGHTING_SECS : ME_REFILL_SECS);
+  const [first, last] = inCombat ? ME_REFILL_FIGHTING_SECS : ME_REFILL_SECS;
+  const k = Math.min(1, Math.max(0, (max - START_ME) / (SEASONED_ME - START_ME)));
+  return max / (first + (last - first) * k);
 }
 
 // ------------------------------------------------------------------ rules

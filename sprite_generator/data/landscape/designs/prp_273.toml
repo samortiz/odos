@@ -1,0 +1,16 @@
+# Stone block: a square metre of thick wall of dressed stone blocks, solid through, its top dark. Laid side by side round a sewer floor.
+generator = "solid_wall"
+furniture = "wall"
+outline = "inside"
+
+[materials]
+wall = "dressed_stone"
+course = "rubble"
+course_alt = "dressed_stone"
+top = "wall_top"
+
+[params]
+height = 2.7
+
+[options]
+kind = "stone"

@@ -27,8 +27,13 @@ export const leofwine: PersonDef = {
           { text: "The hobgoblins are dead.", if: { quest: ["downs_hobgoblins", "kill"], questReady: "downs_hobgoblins" }, goto: "hobs_done" },
           { text: "About the hobgoblins...", if: { quest: ["downs_hobgoblins", "kill"] }, goto: "hobs_remind" },
           { text: "Do you know the hills well?", goto: "hills" },
+          { text: "Is there anywhere you won't take the flock?", goto: "bears" },
           { text: "Farewell." },
         ],
+      },
+      bears: {  // the cave in hillcrest_downs_west (int_chalk_cave)
+        say: "The cave in the west of Hillcrest Downs. There's a pair of bears in the chalk there, older than my dog, and I've no quarrel with them: they keep the hobgoblins off that side. But the lad I had before last went in out of the rain with my wages in his bag. He came out again. The bag didn't.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       hills: {
         say: "I did. They don't stay put. Some evenings a slope lets go, up in the stony ground, and by morning there's other rocks lying where the old ones were. I had a grey one I ate my dinner on for a year. Went up one day and it was striped with green. Good for a miner, I suppose. I miss the grey one.",

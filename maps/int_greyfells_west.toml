@@ -173,6 +173,7 @@ count = 2
 at = [70.5, 68]
 spread = 1.5
 pack = "burrows_door"
+until = "fells_goblins"
 
 [[spawn]]                       # at their dinner
 kind = "goblin"
@@ -180,12 +181,14 @@ count = 2
 at = [60.4, 80.6]
 spread = 1.5
 pack = "burrows_fire"
+until = "fells_goblins"
 
 [[spawn]]
 kind = "goblin_archer"
 at = [62, 79.4]
 spread = 1.5
 pack = "burrows_fire"
+until = "fells_goblins"
 
 [[spawn]]                       # rats, in the midden
 kind = "giant_rat"
@@ -209,6 +212,7 @@ kind = "hobgoblin"
 at = [31, 32]
 spread = 1.5
 pack = "burrows_hall"
+until = "fells_goblins"
 
 [[spawn]]
 kind = "goblin_swordsman"
@@ -216,6 +220,7 @@ count = 2
 at = [30, 30.6]
 spread = 1.5
 pack = "burrows_hall"
+until = "fells_goblins"
 
 [[spawn]]
 kind = "goblin"
@@ -223,12 +228,14 @@ count = 2
 at = [11, 22]
 spread = 1.5
 pack = "burrows_back"
+until = "fells_goblins"
 
 [[spawn]]
 kind = "goblin_archer"
 at = [11, 23.5]
 spread = 1.5
 pack = "burrows_back"
+until = "fells_goblins"
 
 [[spawn]]
 kind = "giant_rat"
@@ -241,6 +248,7 @@ kind = "hobgoblin"
 at = [35, 9]
 spread = 1.5
 pack = "burrows_chief"
+until = "fells_goblins"
 
 [[spawn]]
 kind = "goblin_archer"
@@ -248,6 +256,46 @@ count = 2
 at = [37, 8.6]
 spread = 1.5
 pack = "burrows_chief"
+until = "fells_goblins"
+
+[[spawn]]                       # once the goblins are cleared out (Osric's quest) their leavings draw rats, and the spiders take the rest
+kind = "giant_rat"
+count = 4
+at = [60.4, 80.6]
+spread = 1.5
+after = "fells_goblins"
+
+[[spawn]]
+kind = "cave_spider"
+count = 4
+at = [30, 30.6]
+spread = 1.5
+after = "fells_goblins"
+
+[[spawn]]
+kind = "hunting_spider"
+count = 2
+at = [11, 22]
+spread = 1.5
+after = "fells_goblins"
+
+[[spawn]]
+kind = "spider"
+count = 2
+at = [35, 9]
+spread = 1.5
+pack = "burrows_spiders"
+after = "fells_goblins"
+
+[[swarm]]                       # the way back out, past the watch: more of the band come out of the side tunnel
+id = "burrows_watch"
+when = "back"
+at = [70.6, 68]
+r = 4
+from = [[60.5, 79.5]]
+foes = [{ kind = "goblin", count = 3 }]
+say = "Goblins, behind you!"
+until = "fells_goblins"
 
 [[view]]
 name = "way_in"

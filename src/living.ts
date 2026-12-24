@@ -1,4 +1,4 @@
-// The living world (section 7 of docs/design/continuous_world.md): which maps are live, their
+// The living world (docs/architecture.md): which maps are live, their
 // creatures spawned (packs, ambushes, webs, horses left about) and come back after a kill, and
 // people's days walked map to map. Game holds it as `living`; what is live (LiveState) is set
 // aside whole while the player is indoors.
@@ -18,7 +18,7 @@ import { type HorseState, type PersonDef } from "./talk";
 import { folk, personFor, personOf } from "./people";
 import { townHp } from "./uproar";
 import { DAY_SECONDS } from "./daytime";
-import { RESPAWN_HOURS, isBack, mendedHp, mightOn } from "./wilds";
+import { RESPAWN_HOURS, isBack, mendedHp, mightOn, quickBack } from "./wilds";
 import {
   type Stop, alongRoute, keepsDays, stopsOf, nextWay, placeOf, routeLength, routeOf, stopAndPrior, stopNow, stopSince,
 } from "./schedule";
@@ -166,7 +166,7 @@ export class Living {
     const kinds = [...new Set([...spawnKinds(region.data), ...strayKinds, ...dayKinds(id)])];
     const arrivals = kinds.map((kind) =>
       this.g.sheet(kind)
-        .then(() => this.g.variants(kind))
+        .then((sheet) => this.g.variants(kind, this.coloursIn(region, kind, variantNames(sheet))))
         .then(() => {
           if (!alive()) return;
           this.unseen = unseen;
@@ -203,6 +203,21 @@ export class Living {
     this.state.densOf.delete(id);
     this.gatherDens();
     this.stripAdded([id]);
+  }
+
+  /** The kinds whose sheets are wanted: of everyone about, here or in the world set aside, and of
+   *  all who may yet come into the maps placed. */
+  kindsAbout(): Set<SheetKey> {
+    const out = new Set<SheetKey>();
+    for (const state of [this.state, this.suspended?.state]) {
+      for (const n of state?.npcs ?? []) out.add(n.key);
+      for (const u of state?.unborn ?? []) out.add(u.key);
+    }
+    for (const r of [...this.g.world.regions, ...(this.suspended ? [this.suspended.region] : [])]) {
+      for (const k of [...spawnKinds(r.data), ...dayKinds(r.id)]) out.add(k);
+    }
+    for (const h of Object.values(this.g.people.horses)) out.add(h.kind as SheetKey);
+    return out;
   }
 
   /** Every region cold at once (a door, a teleport): nothing kept but the records. */
@@ -275,13 +290,28 @@ export class Living {
     });
   }
 
+  /** The colour variants (of `names`, all the kind's sheet has) that those of a kind may come into a
+   *  region in: by its spawns and ambushes, as strays, and as people by their day. */
+  private coloursIn(region: Region, kind: SheetKey, names: string[]): string[] {
+    const own = DEFS[kind].variant;
+    const out = own ? [own].flat() : [];
+    for (const g of region.spawns) if (g.kind === kind) out.push(...(g.variant ? [g.variant] : own ? [] : names));
+    if (!own && region.data.swarms?.some((s) => s.foes.some((f) => f.kind === kind))) out.push(...names);
+    for (const h of Object.values(this.g.people.horses)) if (h.map === region.id && h.kind === kind) out.push(h.variant);
+    for (const [, p] of folk()) {
+      if (p.looks?.kind === kind && stopsOf(p).some((s) => placeOf(s).map === region.id)) out.push(coloursOf(p));
+    }
+    return out;
+  }
+
   /** The map's spawn groups of one kind, each spread around its point. */
   private spawnNpcs(region: Region, kind: SheetKey): void {
     const data = region.data;
     for (const [gi, g] of region.spawns.entries()) {
       if (g.kind !== kind) continue;
       // Some come only once the world has moved on (a quest finished): `after`, a world flag.
-      if (g.after && !this.g.people.world.includes(g.after)) continue;
+      // Or no more, once something is settled: `until`.
+      if ((g.after && !this.g.people.settled(g.after)) || (g.until && this.g.people.settled(g.until))) continue;
       const key = g.kind as SheetKey;
       // Each animal takes one of its sheet's colour variants at random, unless the spawn
       // names one (variant = "black").
@@ -498,11 +528,13 @@ export class Living {
     for (const w of this.state.webs) this.g.drawProp(w.prop, cam);
   }
 
-  /** Posts each ambush's sentry at its spot, unless the ambush was beaten less than a day ago. */
+  /** Posts each ambush's sentry at its spot, unless the ambush was beaten less than a day ago, or is
+   *  over for good (Ambush.until). */
   private postSentries(region: Region): void {
     const data = region.data;
     const wild = this.g.people.wild[data.id];
     for (const def of data.ambushes ?? []) {
+      if (def.until && this.g.people.world.includes(def.until)) continue;
       const key = ambushKey(def.id);
       const beaten = wild?.[key]?.dead;
       if (beaten !== undefined && this.g.people.clock < beaten + RESPAWN_HOURS) continue;
@@ -567,6 +599,19 @@ export class Living {
       }
     }
     this.g.note({ text: "An ambush!", color: "#ff8a6a", big: true });
+  }
+
+  /** One of a swarm (swarms.ts), just come out at a point of the player's map: after the player at once. */
+  comeOut(key: SheetKey, at: Vec2, pack: Pack): Npc {
+    const own = DEFS[key].variant;
+    const names = own ? [own].flat() : variantNames(this.g.sheets[key]!);
+    const npc = this.makeNpc(key, at, names[Math.floor(this.g.rng() * names.length)]);
+    npc.c.pos = { ...at };
+    npc.pack = pack;
+    this.wildHabits(npc);
+    npc.brain.provoke(this.g.player);
+    this.g.npcs.push(npc);
+    return npc;
   }
 
   /** Whether a riding horse left away has been gone long enough to be home. */
@@ -775,11 +820,13 @@ export class Living {
       return true;
     });
     this.state.unborn = this.state.unborn.filter((u) => {
+      const until = this.g.regionById(u.region)?.spawns[Number(u.slot.split(".")[0])]?.until;
+      if (until && this.g.people.settled(until)) return false;  // gone for good
       if (!this.isDue(u.key, u.region, u.dead)) return true;
       const toPlayer = Math.hypot(u.home.x - this.g.player.pos.x, u.home.y - this.g.player.pos.y);
       // Don't pop in near the player, unless it is quick to come back (a leech, sunk in its pool).
       const clear = this.g.people.wantedBack(u.key, u.region, u.dead) ? WANTED_CLEAR : RESPAWN_CLEAR;
-      if (toPlayer < clear && !DEFS[u.key]?.respawn) return true;
+      if (toPlayer < clear && !quickBack(u.key)) return true;
       if (!this.state.live.has(u.region)) return false;
       const wild = this.g.people.wild[u.region];
       if (wild) delete wild[u.slot];
@@ -914,11 +961,8 @@ export class Living {
   private spawnPerson(id: string, stop: Stop, at: Vec2, settled: boolean, region: string): void {
     const def = personOf(id);
     const key = def.looks!.kind as SheetKey;
-    if (!this.g.sheets[key]) {
-      // Not loaded yet: it loads, and the next look at the day brings them.
-      void this.g.sheet(key).then(() => this.g.variants(key)).catch(() => {});
-      return;
-    }
+    // Not loaded yet: it loads, and the next look at the day brings them.
+    if (!this.g.dressedIn(key, def.looks!.variant ?? "base")) return;
     const names = variantNames(this.g.sheets[key]!);
     const want = def.looks!.variant ?? "base";
     const npc = this.makeNpc(key, at, names.includes(want) ? want : "base", { id, def }, region);
@@ -1043,10 +1087,7 @@ export class Living {
   private recast(old: Npc, def: PersonDef): Npc {
     const key = def.looks!.kind as SheetKey;
     if ((old.key === key && !old.kit === !def.companion) || !old.c.alive || this.g.talkingTo(old)) return old;
-    if (!this.g.sheets[key]) {
-      void this.g.sheet(key).then(() => this.g.variants(key)).catch(() => {});
-      return old;
-    }
+    if (!this.g.dressedIn(key, coloursOf(def))) return old;
     if (old.seat) this.standUp(old);
     if (old.bed) this.wakeUp(old);
     const npc = this.makeNpc(key, old.home, coloursOf(def), { id: old.who!.id, def }, old.region);
@@ -1171,7 +1212,7 @@ export class Living {
       }
       return best;
     };
-    const face = region!.data.faces?.[spot] as Facing | undefined;
+    const face = region!.faces[spot] as Facing | undefined;
     const table = face ? null : near(["table", "desk"], 2.5);
     if (face) c.anim.facing = face;
     else if (table) c.anim.facing = facingFor(table.pos.x - at.x, table.pos.y - at.y, c.anim.facing);
@@ -1179,6 +1220,21 @@ export class Living {
     npc.brain.seated = true;
     npc.brain.goal = null;
     npc.seat = { prop: near(["stool", "bench", "chair"], 1.0) };
+  }
+
+  /** Furniture has been moved in a room: whoever is in bed or on a seat goes with it, whoever was on the way to a place
+   *  goes to where it is now, and nobody is left standing in anything. */
+  refurnished(region: Region): void {
+    for (const n of this.g.npcs) {
+      if (!n.c.alive) continue;
+      const stop = n.day?.stop;
+      if (stop && placeOf(stop).map === region.id && n.brain instanceof AnimalBrain) {
+        if (n.bed) this.lieDown(n, stop);
+        else if (n.seat) this.sitDown(n, stop);
+        else if (this.homeOf(n) === region.id) this.steer(n);
+      }
+      if (!n.bed && !n.seat && region.holds(n.c.pos.x, n.c.pos.y)) n.c.pos = this.g.world.nearestClear(n.c.pos, n.c.radius);
+    }
   }
 
   /** Up off the seat, standing clear of it. */

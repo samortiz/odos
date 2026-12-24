@@ -40,8 +40,8 @@ export const ailith: PersonDef = {
     // A knife comes with a lesson first (the "trades" node).
     sells: [
       { item: "skinning_knife", if: { any: [{ knows: ["skinning", true] }, { knows: ["butchery", true] }] } },
-      // Her mother's words for a frightened animal, copied out for those she trusts.
-      { item: "scroll_soothe_beast", price: 80, opinion: 10 },
+      // Her mother's words for a frightened animal, copied out.
+      { item: "scroll_soothe_beast" },
       // Her own fletching, and her mother's briar-bound shafts for those she trusts most.
       { item: "arrows" },
       { item: "broadhead_arrows" },

@@ -9,6 +9,11 @@ likes you, for the company), and Rafe the sellsword hires out by the day.
   doors; they fight whatever is hostile near you or them, or what you attack, and sneak when you do.
   Badly hurt (below `BADLY_HURT`, until somewhat better), they back off from every foe near,
   toward you where they can, and fight only if cornered; a bow they go on using from a distance.
+- **Orders** (`ORDERS` in `party.ts`, `MemberState.order`): on the Party page each is told what to do in a fight, until told
+  otherwise. As they see fit (what is described here); attack my target (whoever you are sent at or last hurt, `Game.focus`;
+  others only when upon them); close in (blade in hand); keep at range (bow or spells, giving ground); stay back (6 m from every foe,
+  shooting or casting only from there); see to the wounded (as stay back, healing anyone under 80% and casting nothing else; only for
+  those who know a healing spell); flee (10 m from every foe, fighting only if cornered). Badly hurt, they back off whatever they were told.
 - **Skills** (`CompanionDef.skills`, `schools`, `spells`, `me`): what they can do when first met.
   They count in their fighting as the player's do, and grow the same way (`train` in
   `src/hiring.ts` never takes away what was learned on the road).

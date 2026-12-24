@@ -18,17 +18,17 @@ clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won'
 - **A graph** of nodes with lines and answers. A node says its first line whose condition holds;
   an answer shows when its condition holds, leads to a node (none ends it), and may do things
   (opinion, flags, items, coins, XP, `quest`, `teach`, `boost`, `spell`, `lore` (a brewing hint by id), `recipe`,
-  `building` (sells them one of the player's buildings: [company.md](company.md)), `employ` (comes to work at one), `tastes`, `foe` (how creatures take kinds of harm, which must match their `resist`; said in words,
+  `building` (sells them one of the player's buildings: [company.md](company.md)), `improve` (does work on one: [company.md](company.md), Improving a building), `employ` (comes to work at one), `tastes`, `chart` (shows the player these outdoor maps on their map of the island), `foe` (how creatures take kinds of harm, which must match their `resist`; said in words,
   never a number), `join`, `lodge`, `heal`...). `start` picks the first node whose condition holds, so
   strangers, friends and enemies are greeted differently.
 - **Conditions** test having met, opinion, the person's and world flags, items and coins, level,
   a drawn weapon, kills of a kind, earlier talks, `hour: [from, to]` (may wrap: `[21, 5]`), `owns`
-  (`[building, true or false]`: whether it is the player's), `employer`, `bunk`, `employed`, `hired` (someone else is, by person id), `applicant` (come about a notice) and `abroad` (out at work; the `recall` effect sends them home, and those with them) ([company.md](company.md), The people), `at`
+  (`[building, true or false]`: whether it is the player's), `owner` (whether any is), `larger` (whether it has been made larger), `employer`, `bunk`, `employed`, `hired` (someone else is, by person id), `applicant` (come about a notice) and `abroad` (out at work; the `recall` effect sends them home, and those with them) ([company.md](company.md), The people), `at`
   (what their day has them doing now: `"forge"` or a list), quests, skills, tools, recipes, and
   whether somebody is `dead` or `alive` (a person id).
 - `{daypart}` in a line is morning/afternoon/evening/night; `{weekday}` is the day of the week
   ("Tuesday"); `{owed}` is a companion's or employee's dues; `{errand}` and `{pack}` are what someone out at work is doing and carries, and `{have}` before it is "I've", or "We've" for more than one;
-  `{price:<building>}` and `{sleeps:<building>}` are what a building costs and how many it holds; someone for hire's terms
+  `{price:<building>}` and `{sleeps:<building>}` are what a building costs and how many it holds; `{days:larger}`, `{days:bed}` and `{days:fixture}` are how long a builder takes ("three days": never begin a sentence with it); someone for hire's terms
   have their own ([party.md](party.md)).
 - **Prices**: an answer that costs money shows its price after its words, worked out from
   `do.coins`, `do.building` or a `buy`'s shaded price ("An ale (1c)"). **Never write a price into an answer's
@@ -41,6 +41,11 @@ clicking elsewhere, drawing steel, Esc or a blow ends it. Frightened people won'
 - **Teachers** written since use `lessons()` (`src/people/trade.ts`): one offer node with a
   `teach` answer per trade (and a buy-the-tool-and-learn answer) and a `boost` answer per lesson;
   the person's hub leads to it, gated on being at work. Who teaches what: [skills.md](skills.md).
+
+- **A tailor** spreads `tailoring(list, lines)` (`src/people/tailor.ts`) into their nodes: what they make out of the player's own cloth for a fee
+  (`TAILORED` in `src/data/tailoring.ts`).
+- **Builders** (`BUILDERS` in `src/data/company.ts`) spread `WORK_OPTIONS` into their hub and `works(id, lines)` into their nodes
+  (`src/people/works.ts`): which building, what is to be done, and a line for each kind of work they do.
 
 ## Memory (`People` in `talk.ts`, saved)
 
@@ -123,7 +128,7 @@ Arms, Armour, Provisions, Goods; double-click trades one, Enter the quantity, Sh
 as possible, Esc returns to the conversation.
 
 - Every shop has `kinds` from `SHOP_KINDS` (inn, general, arms, armour, bows, potions, herbs, meat,
-  hides, fish, recipes, scrolls, bakery, clothes, healer, timber, bank, boats), which the census
+  hides, fish, recipes, scrolls, bakery, dairy, clothes, healer, timber, bank, boats), which the census
   counts.
 - **Local prices** (`localShare` in `src/market.ts`; tuning in `src/data/market.ts`): every trading place (a
   town, or a shop-keeper's house in the country) has its own price for each item, its worth times a share:
@@ -217,8 +222,9 @@ don't count), in one conversation or several; the count starts again at midnight
   can't be given.
 - Anyone also tells what someone they know would like: their hub gets "What would {name} like,
   as a gift?" (`Talk.askable`), above the leave-taking, for one of their `kith` (people/index.ts:
-  whom their `ties` name, or whose `ties` name them) whom the player has met or seen and whose
-  hint nobody has told yet; the answer is that person's `hint`. Once a conversation, and not
+  whom their `ties` name, or whose `ties` name them) whom the player has met or seen, whose
+  hint nobody has told yet, and whose liking is worth having (`likingPays`, `src/friendship.ts`: they trade, would work
+  for or travel with the player, or keep a quest, lesson, recipe or gift for those they think well of); the answer is that person's `hint`. Once a conversation, and not
   from someone who dislikes the player. So every `hint` must read as speech after "{name}? ".
 - The almanac keeps what you've learned (`Journal.tastes`): the hint (and who told it), what lines have said (the
   `tastes` effect `{ who?, love?, like?, dislike?, refuse? }`, checked against their `gifts`), and

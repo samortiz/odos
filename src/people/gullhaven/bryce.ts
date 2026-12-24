@@ -48,7 +48,7 @@ export const bryce: PersonDef = {
         do: { quest: ["coast_goblins", "done"], world: "coast_goblins_killed", coins: 60, opinion: 25, xp: 40 },
         options: [{ text: "Glad to help.", goto: "hub" }],
       },
-      ships: { say: "Since the Pass closed, the merchants for Aldermouth come down the Salt Road from Ashford and take ship here. No passenger berths, mind; they're cargo boats, and their masters don't take strangers. One day the Pass will open, and Gullhaven will be quiet again.", options: [{ text: "Something else.", goto: "hub" }] },
+      ships: { say: [{ if: { world: "pass_open" }, text: "While the Pass was closed, the merchants for Aldermouth came down the Salt Road from Ashford and took ship here. A few still do. No passenger berths, mind; they're cargo boats, and their masters don't take strangers. The rest go over the mountains now, and Gullhaven's getting quiet again." }, "Since the Pass closed, the merchants for Aldermouth come down the Salt Road from Ashford and take ship here. No passenger berths, mind; they're cargo boats, and their masters don't take strangers. One day the Pass will open, and Gullhaven will be quiet again."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

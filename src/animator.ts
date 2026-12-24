@@ -25,6 +25,9 @@ export class Animator {
   /** Gear sheets drawn over the sheet, in order, with the same frame (the player's worn
    *  gear; see SheetMeta.layers). */
   layers: SpriteSheet[] = [];
+  /** Its first gear sheets (hair among them) are still loading: it is not drawn until they are in, or it
+   *  would be seen bald and bare for a moment. */
+  undressed = false;
   /** States played in place of others: with an axe, "swing" plays "chop" (data/weapons.ts, WEAPONS).
    *  Whatever leads to a state, an event, `next`, or set(), leads to its alias. */
   alias: Record<string, string> = {};
@@ -168,6 +171,7 @@ export class Animator {
     scale: number,
   ): void {
     const key = `${this.state}_${this.facing}`;
+    if (this.undressed) return;
     drawFrames(ctx, this.layers.length ? [this.sheet, ...this.layers] : [this.sheet], key, this.frame, sx, sy, scale);
   }
 }

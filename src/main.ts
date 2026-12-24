@@ -45,6 +45,8 @@ async function main() {
   window.addEventListener("pagehide", () => game.saveWhere());
   if (import.meta.env.DEV) (window as unknown as { game: Game }).game = game;
   loading(1, "");
+  // The pictures this map had no use for come behind it.
+  void landscape.need().catch((err) => console.warn("landscape:", err));
   game.showTitle(returning);
 
   let last = performance.now();

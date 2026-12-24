@@ -48,6 +48,9 @@ export interface PaintSetup {
   origin: Pt;
   /** An interior: outside the map is void too, not darkened ground. */
   interior: boolean;
+  /** Its floor is shut in by solid blocks (walls.ts, layBlocks): it is painted on in under them, so that
+   *  no dark shows at their foot. */
+  blocks?: boolean;
   /** The world's ground (WorldTerrain): the canvas is the world's screen (origin (0, 0)), the
    *  window's samples are world samples, and the ground is what lies in its `rects`. */
   world?: boolean;
@@ -107,10 +110,10 @@ export interface FieldWindow {
   rects?: Float32Array;
 }
 
-/** Overlay spot kinds: a glint, a streak drifting with the current, a ring on still water. */
+/** Overlay spot kinds: a glint, a streak drifting with the current, a small wave crest on still water. */
 export const SPARKLE = 0;
 export const STREAK = 1;
-export const RIPPLE = 2;
+export const WAVE = 2;
 /** Numbers per spot: x, y (zoom-1 pixels from the world origin), kind, then the current's
  *  screen velocity in pixels per second. */
 export const SPOT_STRIDE = 5;
@@ -123,6 +126,8 @@ export const HILL_SHADE = 7;
 const AREA_WARP = 0.9;
 /** The same for the edge of an interior's floor against the dark. */
 const VOID_WARP = 0.7;
+/** How far a floor goes on under the solid blocks round it, metres: where to look for it from there. */
+const UNDER_BLOCKS = [[0.5, 0], [0, 0.5], [-0.5, 0], [0, -0.5], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]] as const;
 const PATCH_WARP = [5, 2.2] as const;
 /** Ground chunks: the area lookup is split into small ragged cells, each of which may take
  *  its ground from up to CHUNK_JUMP metres away, scattering chunks of one ground into the
@@ -212,14 +217,21 @@ export class Painter {
     const sy = py - s.originY + 0.5;
     const a = sx / HALF_W;
     const b = sy / HALF_H;
-    const x = (a + b) / 2;
-    const y = (b - a) / 2;
+    let x = (a + b) / 2;
+    let y = (b - a) / 2;
     // Outside the map: nothing. The map's own edges (water, mountains, rocks, thicket)
     // show where the world stops.
     if (s.world ? !inRects(win.rects!, x, y) : Math.max(-x, -y, x - s.size, y - s.size) > 0) return s.interior ? VOID : BEYOND;
     // A room or a cave ends with its floor, water and banks too: a rough edge, but close to
     // the true one, so a narrow passage's floor is whole and shows where one can walk.
-    if (s.interior && this.palette.voidIndex >= 0) {
+    if (s.blocks && this.palette.voidIndex >= 0) {
+      const dark = (dx: number, dy: number) => nearestW(win.ground, win, x + dx, y + dy) === this.palette.voidIndex;
+      if (dark(0, 0)) {
+        const near = UNDER_BLOCKS.find(([dx, dy]) => !dark(dx, dy));
+        if (!near) return VOID;
+        [x, y] = [x + near[0], y + near[1]];
+      }
+    } else if (s.interior && this.palette.voidIndex >= 0) {
       const X = x + s.origin[0], Y = y + s.origin[1];
       const wx = (valueNoise(X * 1.7, Y * 1.7, WORLD_SEED + 10) - 0.5) * VOID_WARP, wy = (valueNoise(X * 1.7, Y * 1.7, WORLD_SEED + 11) - 0.5) * VOID_WARP;
       if (nearestW(win.ground, win, x + wx, y + wy) === this.palette.voidIndex) return VOID;
@@ -279,7 +291,7 @@ export class Painter {
 
     if (spots && depth > 0.25 && hash2(gx, gy, WORLD_SEED + 13) < SPOT_CHANCE) {
       const pick = hash2(gx, gy, WORLD_SEED + 17);
-      const kind = speed > 0.05 ? (pick < 0.7 ? STREAK : SPARKLE) : pick < 0.35 ? RIPPLE : SPARKLE;
+      const kind = speed > 0.05 ? (pick < 0.7 ? STREAK : SPARKLE) : pick < 0.35 ? WAVE : SPARKLE;
       spots.push(px - s.originX, py - s.originY, kind, (fx - fy) * HALF_W, (fx + fy) * HALF_H);
     }
     return ramp[band];

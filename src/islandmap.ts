@@ -7,6 +7,7 @@ import { names } from "./company/ledger";
 import { CELL, SIGHT, type Explored } from "./explored";
 import { questMarks, type QuestMark } from "./questmarks";
 import type { Game } from "./game";
+import type { Pin } from "./journal";
 
 /** How far the book's map zooms in, from the whole island. */
 const MAP_ZOOM_MAX = 8;
@@ -20,6 +21,8 @@ const VIEW_MARGIN = SIGHT;
 /** Room round a quest mark or a place asked for, in the island picture's pixels, that the map may
  *  be looked at even in the dark, so the mark is not at the very edge. */
 const MARK_ROOM = 120;
+/** How tall a pin stands on the map, in CSS pixels. */
+const PIN_TALL = 15;
 
 /** A rectangle of the island picture, in its pixels. */
 interface Bounds {
@@ -79,6 +82,8 @@ export function mapControls(c: HTMLCanvasElement, to: {
   pan(dx: number, dy: number): void;
   zoom(by: number, at: Vec2): void;
   click(x: number, y: number): void;
+  /** A right click. */
+  mark?(x: number, y: number): void;
   hover(at: Vec2 | null): void;
 }): void {
   let drag: { x: number; y: number; moved: boolean } | null = null;
@@ -106,6 +111,10 @@ export function mapControls(c: HTMLCanvasElement, to: {
   c.addEventListener("click", (e) => {
     if (!dragged) to.click(e.offsetX, e.offsetY);
     dragged = false;
+  });
+  c.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    to.mark?.(e.offsetX, e.offsetY);
   });
   c.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -141,9 +150,106 @@ export class IslandMap {
     return this.g.people.journal.explored.has(x, y);
   }
 
+  /** Shows outdoor maps on the island map, as if explored (a map read, data/charts.ts, or drawn by someone in
+   *  talk). False if all of them were known. */
+  unveil(ids: string[]): boolean {
+    const j = this.g.people.journal;
+    if (this.unveiled(ids)) return false;
+    for (const id of ids) {
+      const m = this.g.world.index.maps[id];
+      if (!m) continue;
+      if (!j.explored.seenSquare(m.origin[0], m.origin[1], m.size, "any") && !j.charted.includes(id)) j.charted.push(id);
+      j.explored.seeSquare(m.origin[0], m.origin[1], m.size);
+    }
+    this.g.people.save();
+    return true;
+  }
+
+  unveiled(ids: string[]): boolean {
+    return ids.every((id) => {
+      const m = this.g.world.index.maps[id];
+      return !m || this.g.people.journal.explored.seenSquare(m.origin[0], m.origin[1], m.size, "all");
+    });
+  }
+
+  /** The player's pin at a point of the book's map (CSS pixels), or a new one for there, not yet put in; null off
+   *  the picture. */
+  pinAt(cssX: number, cssY: number): Pin | null {
+    const lay = this.overworldLayout(this.g.book.mapCanvas, this.mapView);
+    if (!lay || !this.overworld) return null;
+    const [px, py] = [cssX * this.g.dpr, cssY * this.g.dpr];
+    const old = this.pinNear(lay, px, py);
+    if (old) return old;
+    const [ix, iy] = [(px - lay.x0) / lay.fit, (py - lay.y0) / lay.fit];
+    if (ix < 0 || iy < 0 || ix > this.overworld.width || iy > this.overworld.height) return null;
+    const ow = this.g.world.index.overworld;
+    const w = screenToWorld((ix - ow.originX) * ow.step, (iy - ow.originY) * ow.step);
+    return { x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10, name: "" };
+  }
+
+  /** Puts a pin in the map under a name, or renames it; null takes it out. */
+  setPin(pin: Pin, name: string | null): void {
+    const j = this.g.people.journal;
+    if (name === null) j.pins = j.pins.filter((p) => p !== pin);
+    else {
+      pin.name = name;
+      if (!j.pins.includes(pin)) j.pins.push(pin);
+    }
+    this.g.people.save();
+  }
+
+  /** The pin whose head or foot is under a point of the canvas. */
+  private pinNear(lay: Layout, px: number, py: number): Pin | null {
+    const d = this.g.dpr;
+    let best: Pin | null = null;
+    let least = 11 * d;
+    for (const p of this.g.people.journal.pins) {
+      const s = this.toImage(p.x, p.y);
+      const [x, y] = [lay.x0 + s.x * lay.fit, lay.y0 + s.y * lay.fit];
+      const off = Math.min(Math.hypot(px - x, py - y), Math.hypot(px - x, py - (y - PIN_TALL * d)));
+      if (off >= least) continue;
+      least = off;
+      best = p;
+    }
+    return best;
+  }
+
+  /** The player's pins, with their names. */
+  private drawPins(ctx: CanvasRenderingContext2D, lay: Layout, mouse: Vec2 | null): void {
+    const d = this.g.dpr;
+    const lit = mouse && this.pinNear(lay, mouse.x * d, mouse.y * d);
+    ctx.textAlign = "center";
+    for (const p of this.g.people.journal.pins) {
+      const s = this.toImage(p.x, p.y);
+      const [x, y] = [lay.x0 + s.x * lay.fit, lay.y0 + s.y * lay.fit];
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3.5 * d, 1.8 * d, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#e8e0d0";
+      ctx.lineWidth = 2 * d;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - PIN_TALL * d);
+      ctx.stroke();
+      ctx.fillStyle = p === lit ? "#ff8a6a" : "#d8452f";
+      ctx.strokeStyle = "#1a1208";
+      ctx.lineWidth = 1.5 * d;
+      ctx.beginPath();
+      ctx.arc(x, y - PIN_TALL * d, 5 * d, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (!p.name) continue;
+      ctx.font = `bold ${12 * d}px serif`;
+      this.g.outlinedText(p.name, x, y - (PIN_TALL + 9) * d, p === lit ? "#fff0e0" : "#ffc9b8", ctx);
+    }
+  }
+
   /** What part of the island picture a view may show: the ground explored, with the fade round
-   *  it, and on the book's map the quest marks and a place asked for (in the dark or not). */
+   *  it, and on the book's map the quest marks, the player's pins and a place asked for (in the dark or not). */
   private viewBounds(v: MapView): Bounds | null {
+    // In development the book's map may be looked at anywhere, to travel into the dark (overworldPick).
+    if (import.meta.env.DEV && v === this.mapView && this.overworld) return { x0: 0, y0: 0, x1: this.overworld.width, y1: this.overworld.height };
     const ex = this.g.people.journal.explored;
     if (this.exploredBox?.explored !== ex || this.exploredBox.length !== ex.log.length) {
       let box: Bounds | null = null;
@@ -158,6 +264,7 @@ export class IslandMap {
     let box = this.exploredBox.box;
     if (v === this.mapView) {
       for (const m of this.marks) box = grow(box, this.toImage(m.x, m.y), MARK_ROOM);
+      for (const p of this.g.people.journal.pins) box = grow(box, this.toImage(p.x, p.y), MARK_ROOM);
       if (this.mapFocus) box = grow(box, this.toImage(this.mapFocus.at[0], this.mapFocus.at[1]), MARK_ROOM);
     }
     return box;
@@ -355,7 +462,8 @@ export class IslandMap {
     const sx = ((cssX * this.g.dpr - lay.x0) / lay.fit - ow.originX) * ow.step;
     const sy = ((cssY * this.g.dpr - lay.y0) / lay.fit - ow.originY) * ow.step;
     const w = screenToWorld(sx, sy);
-    return this.known(w.x, w.y) ? this.placeAt(w) : null;
+    // (In development, a place in the dark too: travel goes anywhere.)
+    return (import.meta.env.DEV && v === this.mapView) || this.known(w.x, w.y) ? this.placeAt(w) : null;
   }
 
   /** The outdoor map a world point is on, and the point in its own metres; null off the island. */
@@ -454,6 +562,7 @@ export class IslandMap {
       }
     }
     this.drawNames(ctx, this.mapView.zoom, toCanvas);
+    this.drawPins(ctx, lay, mouse);
     // The player, at their world position (indoors, at the way they came in): drawn over the
     // names, so a town's name never hides them, with a dark ring to stand out from the land.
     const at = this.playerAt();
@@ -477,7 +586,7 @@ export class IslandMap {
     if (hover && mouse) {
       ctx.font = `bold ${12 * this.g.dpr}px monospace`;
       ctx.textAlign = "left";
-      this.g.outlinedText(`${this.g.travelWand ? "Go" : "Travel"} to ${hover.name}`, mouse.x * this.g.dpr + 14 * this.g.dpr, mouse.y * this.g.dpr + 4 * this.g.dpr, "#ffe7a0", ctx);
+      this.g.outlinedText(this.unvisited(hover) ? `You have never been to ${hover.name}` : `${this.g.travelWand ? "Go" : "Travel"} to ${hover.name}`, mouse.x * this.g.dpr + 14 * this.g.dpr, mouse.y * this.g.dpr + 4 * this.g.dpr, "#ffe7a0", ctx);
     }
   }
 
@@ -617,12 +726,21 @@ export class IslandMap {
     return import.meta.env.DEV || !!this.g.travelWand;
   }
 
+  /** Known only from a map, which a wand of travel does not go by (in development, travel goes anywhere). */
+  private unvisited(to: MapPick): boolean {
+    return !!this.g.travelWand && this.g.people.journal.charted.includes(to.map);
+  }
+
   /** A click on the book's map: travel to the place under it (in development, or by a wand of
    *  travel, which spends a charge). */
   mapClick(cssX: number, cssY: number): void {
     if (this.g.transition || !this.g.player?.alive || !this.canTravel) return;
     const to = this.overworldPick(this.g.book.mapCanvas, cssX, cssY);
     if (!to) return;
+    if (this.unvisited(to)) {
+      this.g.note({ text: `The wand only goes where you have been, and you have never been to ${to.name}` });
+      return;
+    }
     const wand = this.g.travelWand;
     if (wand && !this.g.hero.spendTravel(wand)) return;
     this.g.closeBook();

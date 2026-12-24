@@ -49,7 +49,7 @@ export const wulfstan: PersonDef = {
         options: [{ text: "I'll deal with them.", do: { quest: ["toll_brigands", "kill"] }, goto: "brigands_accept" }, { text: "Not my concern.", goto: "hub" }],
       },
       brigands_accept: {
-        say: "West over the bridge, along the Old Road into the Pines. Their camp's south of the road where it bends. They've crossbows, some of them. Don't stand in the open.",
+        say: "West over the bridge, along the Old Road into the Pines. They've a camp either side of the road, close by it, where it bends. Take one lot at a time, and don't let them get round you.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       brigands_remind: { say: "Three of them, in the Pines off the Old Road. West.", options: [{ text: "Something else.", goto: "hub" }] },

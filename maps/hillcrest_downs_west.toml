@@ -83,6 +83,159 @@ outline = [[0.8, 152.3], [-3, 153.9], [-3, 163], [7.5, 163], [7, 158.2]]
 ground = "forest_floor"
 scatter = "oak_wood"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only hillcrest_downs_west
+
+[[area]]                        # the stony knoll it opens in
+feature = "cave knoll"
+outline = [[87.2, 122.9], [86.9, 120.9], [91.3, 115.5], [96.0, 114.6], [98.2, 113.3], [100.7, 110.6], [104.1, 109.1], [108.1, 110.0], [113.6, 113.6], [114.8, 115.3], [113.7, 120.3], [112.5, 122.7], [109.9, 127.5], [106.2, 128.8], [102.7, 128.1], [99.6, 127.6], [93.4, 128.8], [90.9, 128.2]]
+ground = "dirt"
+scatter = "boulder_knot"
+
+[[place]]                       # a cave in the chalk: bears (int_chalk_cave)
+id = "chalk_cave"
+asset = "str_006"
+at = [92.6, 113.9]
+facing = "se"
+door = { to = "int_chalk_cave" }
+
+[[spot]]
+name = "chalk_cave_mouth"
+at = [109.1, 119.9]
+label = "the cave in the west of Hillcrest Downs"
+
+[[view]]
+name = "chalk_cave"
+at = [101.6, 119.9]
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[79.9, 74.0], [77.2, 71.8], [76.3, 67.9], [79.8, 65.0], [82.0, 61.6], [85.6, 61.9], [87.1, 66.6], [85.7, 69.4], [83.6, 73.6]]
+depth = 1.8
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[82.0, 68.0], [68, 60], [56, 50], [44.5, 42.3]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[road]]                        # a faint path that gives out
+points = [[116, 122], [124, 127], [131, 135], [140, 138]]
+width = 1.0
+ground = "dirt"
+ruts = false
+fade = [0, 24]
+
+[[area]]                        # an aspen copse
+feature = "aspen copse"
+outline = [[48.4, 105.8], [45.5, 107.2], [40.6, 107.5], [35.6, 105.7], [35.3, 101.2], [36.7, 98.7], [39.4, 96.8], [42.8, 94.9], [47.6, 98.7], [50.2, 102.3]]
+ground = "forest_floor"
+scatter = "aspen_copse"
+
+[[area]]                        # poppies and cornflowers
+feature = "poppies and cornflowers"
+outline = [[20.0, 116.7], [18.3, 118.9], [12.6, 118.9], [9.2, 116.7], [7.2, 111.7], [10.9, 110.4], [14.0, 107.4], [18.2, 108.3], [20.8, 113.3]]
+ground = "grass"
+scatter = "poppy_patch"
+
+[[area]]                        # a holly brake
+feature = "holly brake"
+outline = [[130.7, 60.4], [127.5, 59.9], [125.1, 58.2], [121.2, 53.3], [122.2, 50.2], [125.7, 46.4], [128.9, 44.6], [131.8, 46.7], [134.2, 48.5], [135.7, 52.9], [137.1, 57.4], [134.1, 61.6]]
+ground = "forest_floor"
+scatter = "holly_brake"
+
+[[area]]                        # a clover lawn
+feature = "clover lawn"
+outline = [[66.7, 154.8], [63.4, 155.3], [60.4, 152.7], [58.9, 150.3], [60.0, 146.9], [61.3, 143.4], [65.6, 145.1], [66.7, 148.6], [68.3, 151.2]]
+ground = "grass"
+scatter = "clover_lawn"
+
+[[area]]                        # tall dry grass
+feature = "tall dry grass"
+outline = [[91.7, 33.2], [89.8, 30.2], [88.6, 27.5], [90.8, 22.3], [94.5, 19.4], [98.0, 19.4], [99.7, 23.2], [99.6, 27.6], [99.1, 33.5], [95.9, 35.6]]
+ground = "grass"
+scatter = "oat_grass"
+
+[[area]]                        # a grove of old yews
+feature = "grove of old yews"
+outline = [[143.9, 118.2], [142.4, 121.7], [136.1, 120.6], [132.6, 120.6], [129.9, 117.8], [128.4, 113.7], [131.2, 110.3], [134.2, 108.5], [139.1, 112.5], [141.3, 113.6]]
+ground = "forest_floor"
+scatter = "yew_grove"
+
+[[area]]                        # a patch of heath
+feature = "patch of heath"
+outline = [[146.9, 81.5], [145.0, 83.7], [140.9, 84.2], [136.4, 82.1], [137.1, 77.8], [136.8, 74.5], [140.1, 70.9], [143.4, 70.7], [146.6, 74.1], [149.7, 77.5]]
+ground = "grass"
+scatter = "bilberry_heath"
+
+[[area]]                        # a tangle of wild roses
+feature = "tangle of wild roses"
+outline = [[97.3, 148.9], [98.0, 145.8], [100.5, 145.2], [104.5, 144.7], [107.7, 146.4], [106.5, 149.0], [104.1, 151.5], [100.6, 152.7], [97.6, 152.0]]
+ground = "grass"
+scatter = "rose_brake"
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[44.5, 80.9], [43.4, 77.7], [46.1, 73.7], [47.8, 70.1], [51.6, 70.0], [55.7, 71.8], [55.7, 75.6], [51.6, 78.8], [48.2, 81.7]]
+ground = "grass"
+scatter = "bramble_brake"
+
+[[area]]                        # stony ground
+feature = "stony ground"
+outline = [[61.6, 112.1], [62.3, 108.6], [63.2, 106.1], [67.2, 105.4], [69.7, 106.7], [72.4, 108.6], [71.6, 111.5], [68.0, 113.0], [64.8, 112.8]]
+ground = "dirt"
+scatter = "stony_patch"
+
+[[area]]                        # a brake of fern
+feature = "brake of fern"
+outline = [[132.8, 148.4], [129.8, 149.9], [126.2, 148.3], [123.6, 145.1], [124.2, 142.2], [125.5, 139.9], [128.7, 139.1], [132.2, 140.9], [131.9, 144.9]]
+ground = "grass"
+scatter = "fern_brake"
+
+[[area]]                        # a knot of boulders
+feature = "knot of boulders"
+outline = [[120.3, 101.6], [117.3, 100.9], [117.1, 98.0], [117.1, 94.6], [120.1, 92.2], [122.3, 93.6], [124.0, 96.1], [124.8, 99.2], [122.6, 102.4]]
+ground = "scree"
+scatter = "boulder_knot"
+
+[[area]]                        # worn earth
+feature = "worn earth"
+outline = [[94.4, 86.7], [94.0, 83.1], [95.2, 80.9], [98.8, 79.5], [101.5, 80.1], [102.6, 81.7], [102.9, 85.5], [99.7, 87.1], [97.1, 86.4]]
+ground = "dirt"
+scatter = "bare_patch"
+
+[[area]]                        # ground felled long ago
+feature = "ground felled long ago"
+outline = [[20.3, 147.0], [20.5, 142.7], [21.2, 139.1], [23.8, 134.2], [27.2, 131.2], [30.6, 134.8], [32.4, 137.4], [31.7, 141.4], [30.0, 145.5], [25.2, 147.0]]
+ground = "grass"
+scatter = "felled_ground"
+
+[[area]]                        # a brake of thorn
+feature = "brake of thorn"
+outline = [[104.4, 64.6], [101.8, 63.4], [98.9, 59.7], [99.5, 55.1], [102.1, 51.3], [105.6, 53.3], [108.0, 54.9], [111.2, 60.2], [107.8, 63.3]]
+ground = "grass"
+scatter = "thorn_brake"
+
+[[area]]                        # wild cherries on the grass
+feature = "wild cherries on the grass"
+outline = [[72.9, 48.5], [69.2, 48.0], [65.7, 44.9], [62.3, 43.3], [59.8, 37.6], [60.9, 33.0], [64.5, 33.0], [67.9, 33.1], [72.5, 33.7], [74.1, 35.8], [76.5, 41.3], [74.6, 45.4]]
+ground = "grass"
+scatter = "cherry_copse"
+
+[[area]]                        # a thistle patch
+feature = "thistle patch"
+outline = [[80.9, 93.0], [78.8, 94.7], [75.1, 94.2], [71.8, 90.6], [72.4, 87.9], [74.5, 86.7], [78.0, 84.2], [80.4, 86.8], [81.6, 90.9]]
+ground = "grass"
+scatter = "thistle_patch"
+
+[[ring]]                        # the Hillcrest rock ring (src/data/waystones.ts)
+name = "hillcrest_ring"
+at = [140, 100]
+label = "the rock ring north of Hillcrest"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
 
@@ -97,6 +250,7 @@ count = 3
 at = [117.2, 39.6]
 spread = 2
 pack = "west_downs_hobs"
+until = "downs_hobgoblins"
 
 [[spawn]]
 kind = "brown_hare"
@@ -201,3 +355,11 @@ kind = "red_deer_hind"
 count = 3
 at = [54.5, 83.5]
 spread = 4
+
+[[spawn]]                       # hobgoblins again, far out on the downs, away from the sheep
+kind = "hobgoblin"
+count = 2
+at = [72.5, 28.5]
+spread = 2.5
+pack = "far_downs_hobs"
+after = "downs_hobgoblins"

@@ -22,7 +22,7 @@ export const dudda: PersonDef = {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "Out of the way of my cart." },
-      first: { say: "Dudda. Wool. Hillcrest fleece down the Hill Road to Thurstan in Ashford, and Ashford goods back up. Four days there and back, a night at the Holly Bush each way, if Wigmund's ale holds out.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: "Dudda. Wool. Hillcrest fleece down the Hill Road to Thurstan in Ashford, and Ashford goods back up. Four days there and back, with a night at the Holly Bush on the way down, if Wigmund's ale holds out.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: {
         say: [{ if: { at: "road" }, text: "Walk on, walk on. You going my way?" }, "Eh?"],
         options: [
@@ -34,7 +34,7 @@ export const dudda: PersonDef = {
         ],
       },
       truelove: {
-        say: "Merewyn. The dairywoman, in Hillcrest. Nine years I've bought her cheese and said nothing. I mean to ask her. But you don't ask a woman like that empty-handed, and the old way is a truelove: the one black berry of Herb Paris, in its ring of four leaves. It grows in Hollin Wood, under the pines along the Hill Road, and hardly anywhere else. I've looked from the cart for nine years and never seen one. You'd need a forager's eye.",
+        say: "Merewyn. The dairywoman, in Hillcrest. Nine years I've bought her cheese and said nothing. I mean to ask her. But you don't ask a woman like that empty-handed, and the old way is a truelove: the one black berry of Herb Paris, in its ring of four leaves. It grows in Hollin Wood, under the pines on the North Road side, and hardly anywhere else. My road's the Hill Road. I've looked from the cart for nine years all the same, and never seen one. You'd need a forager's eye.",
         options: [
           { text: "I'll find you one.", if: { skill: ["foraging", 6] }, do: { quest: ["truelove", "bring"] }, goto: "hub" },
           { text: "I'll find you one.", if: { skillUnder: ["foraging", 6] }, goto: "truelove_later" },

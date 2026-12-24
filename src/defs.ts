@@ -343,6 +343,9 @@ export interface CharacterDef {
   /** Real seconds before it comes back once killed, in place of the usual game day, and even
    *  with the player near and on its map (a giant leech: the pools fill again quickly). */
   respawn?: number;
+  /** Game days before it, or another of its kind, comes to the place once it is killed, in place of the
+   *  usual one (a dragon), unless a quest taken since then wants it. */
+  awayDays?: number;
   /** What can be taken from its body by hand, a click on it (a giant leech gives bait). */
   remains?: { item: string; qty?: number };
   /** Leads a foe astray (a wisp): seen from within `sight` metres, it keeps `ahead` metres in
@@ -366,6 +369,9 @@ export interface CharacterDef {
   /** A farm dog: it goes for anyone who hurts the farm's stock (kept animals) within this many
    *  metres of it, and keeps after them for a while (ai.ts, AnimalBrain.defend). */
   guards?: number;
+  /** It fights as a pack: when the player's side hurts one, the others of its kind within this many metres of it
+   *  go for whoever did it (Game.rousePack). */
+  packs?: number;
   /** The kind it counts as for quests that ask for kills (a cave spider is a spider). */
   kin?: SheetKey;
   /** A pack's leader (a goblin or wolf chief): the band of its spawn's `pack` follows its

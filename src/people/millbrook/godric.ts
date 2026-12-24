@@ -57,7 +57,7 @@ export const godric: PersonDef = {
       first: {
         say: [
           { if: { at: "home" }, text: "Who's at my door? ...A traveller. Godric. I cut wood at the clearing, dawn to dusk; come by there if you want anything of me." },
-          "Ho there. Stand clear of that ash, she's coming down by noon. Godric. I cut for the Millbrook folk, and the charcoal burners, and the bowyer at Ashford when I find him a yew. My brother's the smith in Millbrook.",
+          "Ho there. Stand clear of that ash, she's coming down by noon. Godric. I cut for the Millbrook folk, and the charcoal burners, and the bowyer in Hillcrest when I find him a yew. My brother's the smith in Millbrook.",
         ],
         options: [
           { text: "Good to meet you, Godric.", do: { opinion: 3 }, goto: "hub" },

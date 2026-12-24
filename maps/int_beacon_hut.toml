@@ -1,0 +1,53 @@
+# Cenric the beacon-keeper's hut on the east coast (east_coast, place beacon_hut): wood stacked for a fire nobody lit.
+# Aelfwine in Gullhaven tells of him.
+interior = true
+name = "The Beacon-Keeper's Hut"
+size = 6
+seed = 7805
+floor = "floorboards_pale"
+walls = "prp_237"
+wall_paint = { wood = "wood_grey", wood_alt = "wood_limed" }
+start = [4.6, 3]
+
+[[door]]
+at = [6, 3]
+to = "east_coast"
+place = "beacon_hut"
+
+[[place]]                       # wood for the beacon, stacked and dry
+asset = "prp_223"
+at = [0.31, 1.1]
+yaw = 0
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 2.4]
+yaw = 0
+
+[[place]]
+asset = "prp_223"
+at = [0.31, 3.7]
+yaw = 0
+
+[[place]]                       # he could see the Point from here
+asset = "prp_214"
+at = [2.2, 0]
+yaw = 270
+
+[[place]]                       # cold a long while
+asset = "prp_192"
+at = [4.5, 0.66]
+yaw = 270
+paint = { fire = "cave_dark" }
+
+[[place]]
+id = "beacon_chest"
+asset = "prp_198"
+at = [0.35, 5.2]
+yaw = 0
+paint = { wood = "wood_grey" }
+loot = "early_mid"
+
+[[view]]
+name = "room"
+at = [3, 3]

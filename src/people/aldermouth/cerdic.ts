@@ -39,5 +39,5 @@ export const cerdic: PersonDef = {
       hired: "Aye, he's told the pigs. You'll not let him near an axe. He'll ask. He'll ask in such a way you'll think it was your own idea.",
     },
   },
-  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { met: false }, text: "Cerdic. I'd kill the bear myself if Father'd let me have the axe." }, "Got a sword? Can I hold it?"], options: [{ text: "Farewell." }] } } },
+  talk: { start: [{ goto: "hub" }], nodes: { hub: { say: [{ if: { quest: ["fields_bear", "done"] }, text: "You killed the bear! I'd have done it, if Father'd let me have the axe. Can I hold your sword?" }, { if: { met: false }, text: "Cerdic. I'd kill the bear myself if Father'd let me have the axe." }, "Got a sword? Can I hold it?"], options: [{ text: "Farewell." }] } } },
 };

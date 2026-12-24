@@ -1,5 +1,5 @@
 // How often a pot makes something: the measure the potion and food recipes are tuned by
-// (docs/design/potions_plan.md). `npm run potstats` prints it (tools/potstats.mjs).
+// (docs/cooking.md). `npm run potstats` prints it (tools/potstats.mjs).
 //
 // Brewing: every pair of plants and animal parts, and samples of three and four; a potion's
 // strength and how many effects it holds come from the result. Cooking: every pair, and samples

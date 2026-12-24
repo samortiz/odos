@@ -63,7 +63,7 @@ export const aldous: PersonDef = {
       },
       beyond: {
         say: [
-          { if: { world: "pass_open" }, text: "More than when I was young! East along the Old Road through Greystone Pines is Ashford, where the roads meet at the ford; my fellow mayor Ealdred keeps it. South down the Saltwood path is Gullhaven, fish and salt. North up the Hill Road, Hillcrest and its sheep. And the Pass is open again, they say: over the Greyspine to Aldermouth, the earl's city. Wenlock will tell you it's all one road in the end." },
+          { if: { world: "pass_open" }, text: "More than when I was young! East along the Old Road through Greystone Pines is Ashford, where the roads meet at the ford; my fellow mayor Ealdred keeps it. South down the Saltwood path is Gullhaven, fish and salt. North of Ashford up the Hill Road, Hillcrest and its sheep. And the Pass is open again, they say: over the Greyspine to Aldermouth, the earl's city. Wenlock will tell you it's all one road in the end." },
           "East along the Old Road through Greystone Pines is Ashford, where the roads meet at the ford; my fellow mayor Ealdred keeps it. South down the Saltwood path is Gullhaven, fish and salt. North of Ashford up the Hill Road, Hillcrest and its sheep, past the Holly Bush in the wood. And over the Greyspine, Aldermouth, the earl's city: but the Pass has been shut a year, with a troll at the bridge. Take it slowly. Every road gets harder the further it goes from here.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],
@@ -126,7 +126,7 @@ export const aldous: PersonDef = {
         ],
       },
       village: {
-        say: "Two dozen hearths, the mill on the brook that gives us our name, the Arms for ale and argument, and Osric's forge in the yard above the barn, with his boy Kit under everyone's feet. Maud keeps the Arms, with her Annot at the bar, and her father Edwin brings her fish up from the lake. Bram keeps pigs and his lad Hob keeps the horses; Hedda weaves, next door to me, when she's not quarrelling with Bram over the boundary stone. And old Wystan and his girl Ailith, the huntress, live out by the meadow.",
+        say: "Two dozen hearths, the brook that gives us our name, the Arms for ale and argument, and Osric's forge in the yard above the barn, with his boy Kit under everyone's feet. Maud keeps the Arms, with her Annot at the bar, and her father Edwin brings her fish up from the lake. Bram keeps pigs and his lad Hob keeps the horses; Hedda weaves, next door to the Arms, when she's not quarrelling with Bram over the boundary stone. And old Wystan and his girl Ailith, the huntress, live out by the meadow.",
         options: [
           { text: "Who is Osric?", goto: "osric" },
           { text: "A boundary stone?", goto: "stone" },
@@ -155,7 +155,7 @@ export const aldous: PersonDef = {
         options: [{ text: "Thank you, Aldous.", goto: "hub" }, { text: "Farewell." }],
       },
       cottage_sold: {
-        say: "Thurkil will be glad of it. Here's the key. North up the lane to Grey Lake, and it's on the far shore under the fells, with its own jetty. Mind the third board.",
+        say: "Thurkil will be glad of it. Here's the key. North up the lane to Grey Lake, and it's on the near shore, the east side, with its own jetty. Mind the third board.",
         options: [{ text: "Thank you, Aldous.", goto: "hub" }, { text: "Farewell." }],
       },
       osric: {

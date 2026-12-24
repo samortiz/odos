@@ -45,7 +45,7 @@ export const dunstan: PersonDef = {
         options: [{ text: "Tell me about the wars.", goto: "wars" }, { text: "Any advice for a fighter?", goto: "advice" }, { text: "Do you know Wystan of Millbrook?", goto: "wystan" }, { text: "What kept you fed at Harrow?", if: { opinion: 10 }, goto: "harrow_food" }, { text: "Teach me to take a blow.", if: { at: ["bench", "inn"] }, goto: "lessons" }, { text: "Farewell." }],
       },
       wars: {
-        say: "We held the ford at Harrow for three days with forty men. The enemy had two hundred and a siege engine they couldn't get across the mud. I stood in the river up to my knees with Sigeric's sword and swung till I couldn't lift it. Sigeric says the sword saved me. Godwin says the mail. I say the mud.",
+        say: "The end of the siege, we held the ford at Harrow for three days with forty men. The enemy had two hundred and a siege engine they couldn't get across the mud. I stood in the river up to my knees with Sigeric's sword and swung till I couldn't lift it. Sigeric says the sword saved me. Godwin says the mail. I say the mud.",
         options: [{ text: "Something else.", goto: "hub" }],
       },
       advice: {

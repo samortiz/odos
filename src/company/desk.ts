@@ -25,6 +25,7 @@ import { PlanPages, type PagesHost } from "./planpages";
 import { steadyWord } from "./character";
 import { ReportPage } from "./reportpage";
 import { type Staff, issuable } from "./staff";
+import { workText } from "./works";
 
 /** What the desk needs from the game. */
 export interface DeskHost extends Pick<PagesHost, "people" | "ledger" | "islandMap" | "world"> {
@@ -37,6 +38,8 @@ export interface DeskHost extends Pick<PagesHost, "people" | "ledger" | "islandM
   /** Called after goods or money moved. */
   changed(): void;
   close(): void;
+  /** Shuts the desk to move the furniture about. */
+  furnish(): void;
   /** Someone as they are dressed, to be drawn (null until their sheet has come). */
   figure(id: string): Figure | null;
 }
@@ -301,13 +304,13 @@ export class Desk {
       const b = company.buildings[id];
       const goods = company.goods([id]);
       return `<tr data-look="${id}" class="${id === this.at ? "on" : ""}" title="Look in its store">
-        <td><b>${esc(upperFirst(BUILDINGS[id].name))}</b>${id === this.here ? ` <em>you are here</em>` : ""}<small>${esc(this.place(id))}</small></td>
-        <td>${company.staff(id).length} of ${BUILDINGS[id].bunks}</td><td>${coinsHtml(b.coins)}</td><td>${countOf(goods) ? `${many(countOf(goods), "thing")}<small>${many(Object.keys(goods).length, "kind")}</small>` : `<span class="dim">Empty</span>`}</td>
+        <td><b>${esc(upperFirst(BUILDINGS[id].name))}</b>${id === this.here ? ` <em>you are here</em>` : ""}<small>${esc(this.place(id))}</small>${(b.works ?? []).map((w) => `<small>${esc(workText(w, this.host.people.clock))}</small>`).join("")}</td>
+        <td>${company.staff(id).length} of ${company.bunks(id)}</td><td>${coinsHtml(b.coins)}</td><td>${countOf(goods) ? `${many(countOf(goods), "thing")}<small>${many(Object.keys(goods).length, "kind")}</small>` : `<span class="dim">Empty</span>`}</td>
         <td>${coinsHtml(worthOf(goods))}</td><td>${esc(dateText(b.bought))}</td></tr>`;
     }).join("");
-    const total = owned.length < 2 ? "" : `<tfoot><tr><td>Together</td><td>${company.staff().length} of ${owned.reduce((n, id) => n + BUILDINGS[id].bunks, 0)}</td>
+    const total = owned.length < 2 ? "" : `<tfoot><tr><td>Together</td><td>${company.staff().length} of ${owned.reduce((n, id) => n + company.bunks(id), 0)}</td>
       <td>${coinsHtml(owned.reduce((n, id) => n + company.buildings[id].coins, 0))}</td><td>${many(countOf(all), "thing")}</td><td>${coinsHtml(worthOf(all))}</td><td></td></tr></tfoot>`;
-    return `${this.reports.attentionHtml()}${this.reports.weekHtml()}<h3>Your buildings</h3><div class="list"><table class="holdings">
+    return `${this.reports.attentionHtml()}${this.reports.weekHtml()}<h3>Your buildings</h3><div class="btns"><span class="go" data-furnish="1" title="In the building you are in, upstairs too (B)">Move the furniture</span></div><div class="list"><table class="holdings">
       <thead><tr><th>Building</th><th>Bunks taken</th><th>Till</th><th>In store</th><th>Worth</th><th>Bought</th></tr></thead>
       <tbody>${rows}</tbody>${total}</table></div>${this.pages.todayHtml()}`;
   }
@@ -372,7 +375,7 @@ export class Desk {
   private peopleHtml(ids: string[]): string {
     const { company, staff } = this.host;
     const all = ids.flatMap((id) => company.staff(id));
-    const free = ids.reduce((n, id) => n + BUILDINGS[id].bunks, 0) - all.length;
+    const free = ids.reduce((n, id) => n + company.bunks(id), 0) - all.length;
     const rows = all.map((e) => {
       const p = personOf(e.id);
       const { kit } = staff.who(e.id);
@@ -575,10 +578,11 @@ export class Desk {
     if (report) return this.reports.click(report.dataset.report!, report.dataset.v ?? "");
     const hire = (e.target as HTMLElement).closest<HTMLElement>("[data-hire]");
     if (hire) return this.hiring.click(hire.dataset.hire!, hire.dataset.v ?? "");
-    const el = (e.target as HTMLElement).closest<HTMLElement>(`[data-close],[data-tab],[data-look],[data-sort],[data-kind],[data-move],[data-till],[data-who],[data-topup],[data-list-all],[data-act],[data-issue],[data-upgrade],[data-figure],[data-move-to],${KIT_SQUARES}`);
+    const el = (e.target as HTMLElement).closest<HTMLElement>(`[data-close],[data-furnish],[data-tab],[data-look],[data-sort],[data-kind],[data-move],[data-till],[data-who],[data-topup],[data-list-all],[data-act],[data-issue],[data-upgrade],[data-figure],[data-move-to],${KIT_SQUARES}`);
     if (!el) return;
     const d = el.dataset;
     if (d.close) this.host.close();
+    else if (d.furnish) this.host.furnish();
     else if (d.tab) this.turn(d.tab as DeskTab);
     else if (d.look) {
       this.at = d.look;

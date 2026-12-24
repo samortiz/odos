@@ -27,6 +27,11 @@ export const thurstan: PersonDef = {
       { item: "wool_hose" }, { item: "leather_gloves" }, { item: "woad_tunic" }, { item: "madder_tunic" }, { item: "riding_boots" },
       { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "pickaxe" }, { item: "felling_axe", opinion: 10 }, { item: "firewood" },
       { item: "arrows" },
+      // The first spell of each school (data/towns.ts, TOWN_WARES).
+      { item: "scroll_magic_missile" }, { item: "scroll_spark" }, { item: "scroll_frost_shard" }, { item: "scroll_mend" },
+      { item: "scroll_will_o_wisp" }, { item: "scroll_soothe_beast" },
+      // Maps of the country about (data/charts.ts).
+      { item: "map_wend" }, { item: "map_vale" }, { item: "map_eastwold" }, { item: "map_fen" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "skinners_gloves" },
     ],

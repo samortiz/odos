@@ -1,8 +1,10 @@
 // Oswy, the carter (int_ash_carter), who carries goods between Ashford and Millbrook: loads in
 // the Ford House yard at dawn, is in Millbrook square by midday, back by evening. Brings Thurstan
-// his stock and Maud her barley. Knows both towns' news.
+// his stock and Maud her barley. Knows both towns' news. Carts
+// beds, furnaces, anvils and the like to the player's buildings, and sets them up.
 
 import type { PersonDef } from "../../talk";
+import { WORK_OPTIONS, works } from "../works";
 
 export const oswy: PersonDef = {
   name: "Oswy",
@@ -31,7 +33,18 @@ export const oswy: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "loading" }, text: "Help me with this barrel or stand clear." }, { if: { at: "inn" }, text: "My feet! Every step of the Old Road, twice." }, "What is it?"],
-        options: [{ text: "What news from the road?", goto: "road" }, { text: "What's Millbrook like?", goto: "millbrook" }, { text: "Farewell." }],
+        options: [{ text: "What news from the road?", goto: "road" }, { text: "And the Hill Road?", goto: "hill_road" }, { text: "What's Millbrook like?", goto: "millbrook" }, ...WORK_OPTIONS, { text: "Farewell." }],
+      },
+      ...works("oswy", {
+        none: "If it's heavy, I'll carry it. Beds, benches, furnaces, an anvil once, and never let me talk about the anvil. Carry it where, though? You've no house. Get one, and I'll fill it.",
+        which: "I know a man for most things, and I've the cart. Which door am I backing up to?",
+        what: "What am I loading?",
+        bed: "A bed's no weight at all. It'll be there in {days:bed}. I'll put it up as well, there's only the four pegs.",
+        fixture: "That'll have the axle groaning. Give me {days:fixture}, and I'll set it up while I'm there. If there's nowhere to stand it I'll leave it in your store, and you can shout at me when I'm back.",
+      }),
+      hill_road: {  // the cave in eastwold_south (int_root_cave)
+        say: "I don't carry on it, not past the first trees. There's goblins living under the roots: the cave in the south of the Eastwold, north-east of here, a bowshot off the road. You can smell their cooking. My own barley, some of it, by the smell. If you go in and find a sack with a red stitch, that's mine, and you can keep it.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       road: {
         say: [

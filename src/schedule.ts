@@ -65,6 +65,9 @@ export interface WorldIndex {
     labels?: { name: string; at: [number, number]; kind: "town" | "feature" | "water"; angle?: number }[];
   };
   places: Record<string, MapPlaces>;
+  /** The player's buildings made larger, by the room each takes the place of (company/works.ts), and where one
+   *  coming in from outside arrives. */
+  larger?: Record<string, MapPlaces & { start: Pt }>;
 }
 
 /** A stop's map and spot. */
@@ -327,15 +330,15 @@ export function stopSince(p: Keeps, clock: number): number | null {
 }
 
 /** Every person's day checked against the maps: real places, hours in order, a bed to
- *  sleep in, and a way between each stop and the next. */
-export function checkDays(places: Record<string, MapPlaces>): string[] {
+ *  sleep in, and a way between each stop and the next. `larger`: with the player's buildings made larger and full. */
+export function checkDays(places: Record<string, MapPlaces>, larger = false): string[] {
   const errs: string[] = [];
   // With the visitors' places at the inns and the bunks in the player's buildings, each as someone
   // who always has it.
   const all: [string, Keeps & { looks?: { kind: string } }][] = [...Object.entries(PEOPLE),
     ...Object.entries(INNS).flatMap(([inn, { places: at }]) => at.map((_, i): [string, Keeps & { looks: { kind: string } }] =>
       [`visitor ${inn}/${i}`, { day: visitorDay(inn, i), looks: { kind: "adventurer" } }])),
-    ...Object.entries(BUILDINGS).flatMap(([b, { bunks }]) => Array.from({ length: bunks }, (_, i): [string, Keeps & { looks: { kind: string } }] =>
+    ...Object.entries(BUILDINGS).flatMap(([b, { bunks, beds }]) => Array.from({ length: bunks + (larger ? beds.larger : beds.now) }, (_, i): [string, Keeps & { looks: { kind: string } }] =>
       [`employee ${b}/${i + 1}`, { day: companyDay(b, i + 1), looks: { kind: "adventurer" } }]))];
   for (const [id, p] of all) {
     const days = daysOf(p);
@@ -363,7 +366,7 @@ export function checkDays(places: Record<string, MapPlaces>): string[] {
   const inns = Object.values(INNS).flatMap((i) => i.places.map((p) => p.seat));
   const seats = new Set([...inns, ...Object.values(BUILDINGS).flatMap((b) => b.seats)]);
   for (const [id, p] of Object.entries(PEOPLE)) for (const s of stopsOf(p)) if (seats.has(s.at)) errs.push(`${id}: at ${s.at}, which is kept for ${inns.includes(s.at) ? "visitors" : "the player's people"}`);
-  for (const [id, b] of Object.entries(BUILDINGS)) if (new Set(b.seats).size !== b.bunks) errs.push(`building ${id}: ${b.bunks} bunks, but seats for ${new Set(b.seats).size}`);
+  for (const [id, b] of Object.entries(BUILDINGS)) if (new Set(b.seats).size !== b.bunks + b.beds.larger) errs.push(`building ${id}: ${b.bunks + b.beds.larger} bunks at most, but seats for ${new Set(b.seats).size}`);
   // Two people asleep in one bed (a couple would need a bigger bed).
   const beds = new Map<string, string>();
   for (const [id, p] of all) {

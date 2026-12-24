@@ -37,7 +37,9 @@
 
 import { dayOf } from "./daytime";
 import { personOf } from "./people";
+import type { Order } from "./ai";
 import { QUESTS } from "./data/quests";
+import { SPELLS } from "./data/spells";
 import { over } from "./quests";
 import { abilityText, rates, train, workerDef } from "./hiring";
 import type { School, SpellId } from "./magic";
@@ -165,6 +167,20 @@ export interface WorkDef {
   family: { hired: string; owed?: string; paid?: string };
 }
 
+/** The orders a member can be given for a fight (the Party page), and what each comes to (ai.ts, CompanionBrain). */
+export const ORDERS: Record<Order, { name: string; hint: string }> = {
+  own: { name: "As they see fit", hint: "They fight your foe, or whoever comes near, as suits what they carry and the spells they know" },
+  target: { name: "Attack my target", hint: "They go for whoever you are fighting and leave the rest alone, unless one is upon them" },
+  close: { name: "Close in", hint: "They go straight in, blade in hand" },
+  range: { name: "Keep at range", hint: "They shoot or cast from a distance, and give ground to a foe who comes near" },
+  back: { name: "Stay back", hint: "They keep well clear of every foe, and shoot or cast only from there" },
+  heal: { name: "See to the wounded", hint: "They stay back, mend whoever is hurt, and save their ME for it" },
+  flee: { name: "Flee", hint: "They run from every foe, and fight only if cornered" },
+};
+
+/** Whether someone knows a healing spell. */
+export const mends = (kit: Hero) => kit.spells.some((id) => SPELLS[id].effect.kind === "heal");
+
 /** A member's standing in the party, saved with what people remember. */
 export interface MemberState {
   id: string;
@@ -177,6 +193,8 @@ export interface MemberState {
   /** The day's wage and the death-fee agreed when they signed on. */
   wage?: number;
   wergild?: number;
+  /** What the player has told them to do in a fight (ORDERS); left out: as they see fit. */
+  order?: Order;
   /** HP carried from one map to the next (the game sets it). */
   hp?: number;
   /** Seconds since the last complaint about money. */
@@ -229,6 +247,20 @@ export class Party implements TalkParty {
 
   has(id: string): boolean {
     return !!this.member(id);
+  }
+
+  /** What a member is to do in a fight. (One who has lost their healing spells does as they see fit.) */
+  order(id: string): Order {
+    const o = this.member(id)?.order ?? "own";
+    return o === "heal" && !mends(this.kit(id)) ? "own" : o;
+  }
+
+  setOrder(id: string, order: Order): void {
+    const m = this.member(id);
+    if (!m) return;
+    if (order === "own") delete m.order;
+    else m.order = order;
+    this.people.save();
   }
 
   room(): boolean {

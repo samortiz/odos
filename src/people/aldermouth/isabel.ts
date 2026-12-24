@@ -22,7 +22,7 @@ export const isabel: PersonDef = {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       first: { say: "Dame Isabel. My Geoffrey was master of the Heron, until the current off Gull Point took her. I keep his chest. I talk to it, if you must know. It doesn't answer back, which is more than Geoffrey managed.", options: [{ text: "I'm sorry.", do: { opinion: 4 }, goto: "hub" }] },
-      hub: { say: "Yes, dear?", options: [{ text: "Gull Point?", goto: "point" }, { text: "What is the big empty house on the High Street?", if: { owns: ["ald_heron", false] }, goto: "heron" }, { text: "About Heron House...", if: { owns: ["ald_heron", true] }, goto: "heron_kept" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { quest: ["heron_pinks", "done"] }, text: "There are sea pinks on my sill, dear. Orabel says they must have blown in. Yes?" }, "Yes, dear?"], options: [{ text: "Gull Point?", goto: "point" }, { text: "What is the big empty house on the High Street?", if: { owns: ["ald_heron", false] }, goto: "heron" }, { text: "About Heron House...", if: { owns: ["ald_heron", true] }, goto: "heron_kept" }, { text: "Farewell." }] },
       heron: {
         say: "Heron House. Geoffrey's counting-house, dear, named for the ship. He kept his crew there between voyages: {sleeps:ald_heron} bunks, and a bed for himself when I was cross with him. I've not set foot in it since. It ought to have people in it. I'd want {price:ald_heron}, and not a copper less; he'd never forgive me.",
         options: [{ text: "I'll buy it, and fill it.", do: { building: "ald_heron", opinion: 10 }, goto: "heron_sold" }, { text: "It's a great deal of money. Not today.", goto: "hub" }],

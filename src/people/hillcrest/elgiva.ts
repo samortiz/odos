@@ -55,6 +55,7 @@ export const elgiva: PersonDef = {
         say: "Yes, love?",
         options: [
           { text: "Is Sabine of Ashford your daughter?", goto: "sabine" },
+          { text: "Elinor asks if she can have a hive.", if: { quest: ["elinors_hive", "elgiva"] }, goto: "elinor" },
           { text: "Do the bees teach you anything?", if: { opinion: 10 }, goto: "lore" },
           { text: "Are the bees well?", if: { noQuest: "pasqueflowers" }, goto: "pasque" },
           { text: "I've brought pasqueflowers.", if: { quest: ["pasqueflowers", "bring"], has: ["pasqueflower", 5] }, goto: "pasque_done" },
@@ -62,6 +63,11 @@ export const elgiva: PersonDef = {
         ],
       },
       sabine: { say: "My girl! She married a mason and went down to the mud. She took a skep with her. Is it thriving? Tell her to keep it out of the wind, and tell Elinor her grandmother has a hive with her name on it, when she comes.", options: [{ text: "Something else.", goto: "hub" }] },
+      elinor: {
+        say: "Can she! It's stood there since the spring she was born, love, the small one at the end, with her name burned on the board. Tell her it's hers, and tell Sabine I said older is as older does. And take this for your trouble: clover cakes, the way I'll make them for her when she comes.",
+        do: { quest: ["elinors_hive", "elinor"], recipe: "clover_cakes", opinion: 10 },
+        options: [{ text: "I'll tell her.", goto: "hub" }],
+      },
       pasque: {
         say: "Sulking, love. They want their pasqueflowers: the purple ones with the silk on, the first good flower of the year. They grow on Hillcrest Downs round the town, and nowhere else on the island, Mother said; more out north-west, but there's worse than sheep out that way. My knees won't do the downs any more. Five, set by the hives, and they'd cheer up. You'll need to know your flowers, mind: there's a deal of purple on the downs.",
         options: [

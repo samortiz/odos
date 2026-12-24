@@ -1,0 +1,72 @@
+# Ansel's mill on the Alder (place ald_mill): the stones on the ground floor, sacks of corn to one side and
+# flour to the other, his tally desk. Nobody sleeps here: the miller's house is on Mill Lane (int_ald_miller).
+interior = true
+name = "Ansel's Mill"
+size = 7
+seed = 6741
+floor = "flagstones"
+walls = "prp_015"
+wall_paint = { frame = "wood_grey" }
+start = [5.6, 4]
+
+[[door]]
+at = [7, 4]
+to = "aldermouth"
+place = "ald_mill"
+
+[[place]]                       # the stones, turned by the wheel or the sails
+id = "millstones"
+asset = "prp_270"
+at = [2.2, 2.4]
+yaw = 0
+
+[[place]]                       # corn to be ground
+asset = "prp_221"
+at = [0.6, 0.6]
+
+[[place]]
+asset = "prp_221"
+at = [1.7, 0.55]
+variant = 1
+
+[[place]]
+asset = "prp_024"
+at = [3.1, 0.55]
+
+[[place]]                       # and flour to go out
+asset = "prp_221"
+at = [0.6, 5.2]
+variant = 1
+
+[[place]]
+asset = "prp_221"
+at = [0.6, 6.35]
+
+[[place]]
+asset = "prp_023"
+at = [1.8, 6.4]
+
+[[place]]
+asset = "prp_205"
+at = [5.4, 0.45]
+yaw = 270
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_224"
+at = [4, 6.4]
+
+[[view]]
+name = "room"
+at = [3.5, 3.5]
+
+[[spot]]
+name = "stones"
+at = [4.2, 2.6]
+face = "nw"
+label = "at the millstones"
+
+[[spot]]
+name = "sacks"
+at = [2.4, 4.8]
+label = "among the flour sacks"

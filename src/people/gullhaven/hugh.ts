@@ -23,7 +23,11 @@ export const hugh: PersonDef = {
     nodes: {
       cold: { say: "..." },
       first: { say: "Hugh. Salter. I salt it and smoke it so it'll keep as far as Ashford. Gytha up there sells my eels as her own. Don't tell her I know.", options: [{ text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
-      hub: { say: [{ if: { at: "racks" }, text: "Smoke in your eyes? It does that." }, "What?"], options: [{ text: "How do you smoke fish?", goto: "smoke" }, { text: "Does anyone use the net loft?", if: { owns: ["gull_loft", false] }, goto: "loft" }, { text: "Farewell." }] },
+      hub: { say: [{ if: { at: "racks" }, text: "Smoke in your eyes? It does that." }, "What?"], options: [{ text: "How do you smoke fish?", goto: "smoke" }, { text: "Any caves along the coast?", goto: "kegs" }, { text: "Does anyone use the net loft?", if: { owns: ["gull_loft", false] }, goto: "loft" }, { text: "Farewell." }] },
+      kegs: {  // the cave in saltwood_south (int_shore_cave)
+        say: "One. The cave above the shore west of Gullhaven. A long way west, past the Saltwood. Dry, and nobody near. You'd be surprised what a salter's asked to keep and not ask about. I said no. Somebody said yes, and rolled it up there, and then the watch had him for something else. Bats have it now.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
       loft: {
         say: "No. It's mine. Was my brother's. Three boats' nets he kept in it, and the lads who mended them. Then two boats, then one. Has {sleeps:gull_loft} cots, a bed, a desk he never wrote at. Smells of tar. I'd take {price:gull_loft}.",
         options: [{ text: "I'll buy it.", do: { building: "gull_loft", opinion: 8 }, goto: "loft_sold" }, { text: "Not today.", goto: "hub" }],
@@ -32,7 +36,7 @@ export const hugh: PersonDef = {
         say: "Right. Key's on the nail, under the eaves. He'd have liked it used.",
         options: [{ text: "It will be.", do: { opinion: 3 }, goto: "hub" }, { text: "Farewell." }],
       },
-      smoke: { say: "Split it, salt it a night, hang it over oak smoke two days. Oak's the thing; you can't get it on the coast, so I burn what I'm brought. Firewood's always welcome here.", do: { tastes: { love: ["firewood"] } }, options: [{ text: "Something else.", goto: "hub" }] },
+      smoke: { say: "Split it, salt it a night, hang it over oak smoke two days. Oak's the thing; there's little enough of it on the coast, so I burn what I'm brought. Firewood's always welcome here.", do: { tastes: { love: ["firewood"] } }, options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

@@ -7,6 +7,7 @@
 // fade). ground.json lists the ground swatches and the palette ramps that colour them.
 
 import type { FrameRect } from "./assets";
+import { loadAtlas } from "./pictures";
 
 export interface ShadowRect extends FrameRect {
   anchor: [number, number];
@@ -89,7 +90,8 @@ interface AtlasMeta {
 export interface LandscapeAsset {
   id: string;
   meta: LandscapeAssetMeta;
-  image: HTMLImageElement | HTMLCanvasElement;
+  /** Where each variant's sprite is drawn from (pictureOf). */
+  pictures: Map<FrameRect, Picture>;
   /** Alpha of the whole atlas, for pixel tests (fading when a character is behind), and the
    *  shadows baked into the ground (terrain.ts). */
   alpha: Uint8ClampedArray;
@@ -101,6 +103,17 @@ export interface LandscapeAsset {
    *  colour, so a shadow is baked from its alpha and this. */
   shadowRgb: RGB;
 }
+
+/** A sprite's place on a page of its atlas's sprites (decode.worker.ts), or on a repainted
+ *  prop's own sheet. As big as the variant's rectangle, which says where it is in the atlas. */
+export interface Picture {
+  image: ImageBitmap | HTMLCanvasElement;
+  x: number;
+  y: number;
+}
+
+/** What a variant is drawn from; undefined until its atlas is in (Landscape.need). */
+export const pictureOf = (asset: LandscapeAsset, v: VariantMeta): Picture | undefined => asset.pictures.get(v);
 
 export type RGB = [number, number, number];
 
@@ -132,6 +145,9 @@ export interface Landscape {
   assets: Record<string, LandscapeAsset>;
   shadowOpacity: number;
   ground: Ground | null;
+  /** Resolves once the pictures of these assets (all, if not said) are in: they load an atlas at
+   *  a time. A map is placed only when those of its props are. */
+  need(ids?: Iterable<string>): Promise<void>;
 }
 
 interface GroundMeta {
@@ -194,50 +210,59 @@ function alphaOf(rgba: Uint8ClampedArray): Uint8ClampedArray {
   return alpha;
 }
 
-/** A rectangle of an atlas's pixels, as RGBA. */
+/** A rectangle of a sheet's pixels, as RGBA. */
 function cutOf(rgba: Uint8ClampedArray, width: number, r: FrameRect): Uint8ClampedArray {
   const out = new Uint8ClampedArray(r.w * r.h * 4);
   for (let y = 0; y < r.h; y++) out.set(rgba.subarray(((r.y + y) * width + r.x) * 4, ((r.y + y) * width + r.x + r.w) * 4), y * r.w * 4);
   return out;
 }
 
-/** The colour of an atlas's shadows: the first solid pixel of the first shadow. */
-function shadowColour(rgba: Uint8ClampedArray, width: number, assets: LandscapeAssetMeta[]): RGB {
-  for (const meta of assets) {
-    for (const v of meta.variants) {
-      const s = v.shadow;
-      if (!s) continue;
-      for (let y = s.y; y < s.y + s.h; y++) {
-        for (let x = s.x; x < s.x + s.w; x++) {
-          const o = (y * width + x) * 4;
-          if (rgba[o + 3] >= 128) return [rgba[o], rgba[o + 1], rgba[o + 2]];
-        }
-      }
-    }
-  }
-  return [0, 0, 0];
-}
-
+/** Loads what is known of every asset and the ground, but no atlas's pictures: those come as they
+ *  are needed (Landscape.need). */
 export async function loadLandscape(): Promise<Landscape> {
   const index = await fetchJson<{ atlases: string[]; ground: string | null; shadow_opacity: number }>(
     "index.json",
   );
   const ground = index.ground ? loadGround(index.ground) : Promise.resolve(null);
   const assets: Record<string, LandscapeAsset> = {};
-  await Promise.all(
-    index.atlases.map(async (file) => {
-      const atlas = await fetchJson<AtlasMeta>(file);
-      const image = await loadImage(`${BASE}${atlas.image}`);
-      const rgba = pixelsOf(image);
-      const alpha = alphaOf(rgba);
-      const shadowRgb = shadowColour(rgba, image.width, Object.values(atlas.assets));
-      for (const [id, meta] of Object.entries(atlas.assets)) {
-        const cuts = meta.decor || meta.deck ? new Map(meta.variants.map((v) => [v as FrameRect, cutOf(rgba, image.width, v)])) : null;
-        assets[id] = { id, meta, image, alpha, atlasWidth: image.width, cuts, shadowRgb };
-      }
-    }),
-  );
-  return { assets, shadowOpacity: index.shadow_opacity, ground: await ground };
+  const atlasOf = new Map<string, AtlasMeta>();
+  for (const atlas of await Promise.all(index.atlases.map((file) => fetchJson<AtlasMeta>(file)))) {
+    for (const [id, meta] of Object.entries(atlas.assets)) {
+      assets[id] = { id, meta, pictures: new Map(), alpha: new Uint8ClampedArray(0), atlasWidth: 0, cuts: null, shadowRgb: [0, 0, 0] };
+      atlasOf.set(id, atlas);
+    }
+  }
+  const loads = new Map<AtlasMeta, Promise<void>>();
+  const load = (atlas: AtlasMeta): Promise<void> => {
+    let p = loads.get(atlas);
+    if (!p) {
+      loads.set(atlas, (p = loadPictures(atlas, assets)));
+      p.catch(() => loads.delete(atlas)); // a failed load is tried again next time
+    }
+    return p;
+  };
+  const need = async (ids: Iterable<string> = Object.keys(assets)) => {
+    const wanted = new Set<AtlasMeta>();
+    for (const id of ids) {
+      const atlas = atlasOf.get(id.split("?")[0]);
+      if (atlas) wanted.add(atlas);
+    }
+    await Promise.all([...wanted].map(load));
+  };
+  return { assets, shadowOpacity: index.shadow_opacity, ground: await ground, need };
+}
+
+/** An atlas's pictures, given to its assets. */
+async function loadPictures(atlas: AtlasMeta, assets: Record<string, LandscapeAsset>): Promise<void> {
+  const metas = Object.values(atlas.assets);
+  const all = metas.flatMap((m) => m.variants);
+  const baked = metas.filter((m) => m.decor || m.deck).flatMap((m) => m.variants);
+  const parts = await loadAtlas(`${BASE}${atlas.image}`, all, baked, all.flatMap((v) => v.shadow ?? []));
+  const pictures = new Map(all.map((v, i) => [v as FrameRect, { image: parts.pages[parts.at[i * 3]], x: parts.at[i * 3 + 1], y: parts.at[i * 3 + 2] }]));
+  const cuts = new Map(baked.map((v, i) => [v as FrameRect, parts.cuts[i]]));
+  for (const [id, meta] of Object.entries(atlas.assets)) {
+    Object.assign(assets[id], { pictures, alpha: parts.alpha, atlasWidth: parts.width, cuts: meta.decor || meta.deck ? cuts : null, shadowRgb: parts.shadowRgb });
+  }
 }
 
 /** What a map repaints of a prop: role (its meta.materials) to palette material. */
@@ -262,7 +287,7 @@ export function assetOf(landscape: Landscape, id: string): LandscapeAsset | unde
   if (have || cut < 0) return have;
   const base = landscape.assets[id.slice(0, cut)];
   const ramps = landscape.ground?.ramps;
-  if (!base || !ramps) return base;
+  if (!base?.pictures.size || !ramps) return base;
   const swap = new Map<number, RGB>();
   for (const part of id.slice(cut + 1).split("&")) {
     const [role, to] = part.split("=");
@@ -270,7 +295,8 @@ export function assetOf(landscape: Landscape, id: string): LandscapeAsset | unde
     if (!from || !ramps[to]) continue;
     from.forEach(([r, g, b], k) => swap.set((r << 16) | (g << 8) | b, ramps[to][k]));
   }
-  // Every sprite and shadow in a row of its own sheet.
+  // Every sprite and shadow in a row of its own sheet (a shadow as its alpha alone: it is baked
+  // into the ground from that, never drawn).
   const rects = base.meta.variants.flatMap((v) => (v.shadow ? [v, v.shadow] : [v]) as FrameRect[]);
   const canvas = document.createElement("canvas");
   canvas.width = rects.reduce((w, r) => w + r.w + 1, 0);
@@ -279,7 +305,8 @@ export function assetOf(landscape: Landscape, id: string): LandscapeAsset | unde
   const at = new Map<FrameRect, number>();
   let x = 0;
   for (const r of rects) {
-    ctx.drawImage(base.image, r.x, r.y, r.w, r.h, x, 0, r.w, r.h);
+    const from = base.pictures.get(r);
+    if (from) ctx.drawImage(from.image, from.x, from.y, r.w, r.h, x, 0, r.w, r.h);
     at.set(r, x);
     x += r.w + 1;
   }
@@ -290,12 +317,21 @@ export function assetOf(landscape: Landscape, id: string): LandscapeAsset | unde
     if (to) [d[i], d[i + 1], d[i + 2]] = to;
   }
   ctx.putImageData(img, 0, 0);
+  const alpha = alphaOf(d);
+  for (const [r, left] of at) {
+    if (base.pictures.has(r)) continue;
+    for (let y = 0; y < r.h; y++) {
+      const o = (r.y + y) * base.atlasWidth + r.x;
+      alpha.set(base.alpha.subarray(o, o + r.w), y * canvas.width + left);
+    }
+  }
   const variants = base.meta.variants.map((v) => ({
     ...v, x: at.get(v)!, y: 0, ...(v.shadow ? { shadow: { ...v.shadow, x: at.get(v.shadow)!, y: 0 } } : {}),
   }));
   const cuts = base.cuts ? new Map(variants.map((v) => [v as FrameRect, cutOf(d, canvas.width, v)])) : null;
+  const pictures = new Map(variants.map((v) => [v as FrameRect, { image: canvas, x: v.x, y: v.y }]));
   return (landscape.assets[id] = {
-    ...base, id, meta: { ...base.meta, variants }, image: canvas, alpha: alphaOf(d), atlasWidth: canvas.width, cuts,
+    ...base, id, meta: { ...base.meta, variants }, pictures, alpha, atlasWidth: canvas.width, cuts,
   });
 }
 

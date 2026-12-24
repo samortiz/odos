@@ -1,0 +1,10 @@
+# Drain Hole: a low round-headed hole at the foot of a sewer wall, black inside: what swarms come out of.
+generator = "drain_hole"
+
+[materials]
+stone = "rubble"
+cave = "cave_dark"
+
+[params]
+width = 0.95
+height = 1.15

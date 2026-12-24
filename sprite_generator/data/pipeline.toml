@@ -760,7 +760,7 @@ state = "done"
 prompt = "a centipede as long as a man, glossy rust-red plates banded dark, ochre legs, long feelers, black poison claws"
 animations = ["idle", "crawl", "scuttle", "rear and bite", "injured", "death"]
 sprite_sheet = "chr_082_giant_centipede.png"
-animation_set = "crawler"
+animation_set = "centipede"
 last_result = "Built final/chr_082_giant_centipede.png; GIFs in review/chr_082_giant_centipede/"
 
 [characters.chr_083]
@@ -814,7 +814,7 @@ state = "done"
 prompt = "a centipede three metres long, black-violet plates edged crimson, spined back, a clutch of pale eggs"
 animations = ["idle", "crawl", "scuttle", "rear and bite", "injured", "death"]
 sprite_sheet = "chr_088_centipede_queen.png"
-animation_set = "crawler"
+animation_set = "centipede"
 last_result = "Built final/chr_088_centipede_queen.png; GIFs in review/chr_088_centipede_queen/"
 
 [characters.chr_089]

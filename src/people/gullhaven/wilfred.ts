@@ -27,8 +27,13 @@ export const wilfred: PersonDef = {
           { text: "Any trouble on the downs?", if: { noQuest: "downs_wolves" }, goto: "wolves" },
           { text: "The wolf pair is dead.", if: { quest: ["downs_wolves", "kill"], questReady: "downs_wolves" }, goto: "wolves_done" },
           { text: "About the wolves...", if: { quest: ["downs_wolves", "kill"] }, goto: "wolves_remind" },
+          { text: "Is it only wolves?", goto: "hole" },
           { text: "Farewell." },
         ],
+      },
+      hole: {  // the cave in gullhaven_downs_west (int_downs_cave)
+        say: "No. There's a hole. The cave in the north-west of Gullhaven Downs, a day's grazing from here, in a heap of stones. I had a tup go in there after the shade, and I stood outside and called him, and something else came to the call. Eight legs. I went home. Rose says I ran. I'd call it brisk.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       wolves: {
         say: "A pair of wolves, on the downs between here and Gull Point. Two ewes this month, and they're getting bolder. Kill them both. My brother shepherd Cola, over at Ashford, says he's the same trouble.",

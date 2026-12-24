@@ -27,7 +27,7 @@ scatter = "pine_wood"
 name = "Rushmere Fen"
 scatter = "rushmere_fen"
 outline = [[-40, -40], [-40, 25.1], [0, 66.4], [0, 66.8], [18.1, 84.9], [31.8, 95.6], [44, 102], [54.7, 103.4], [64.3, 100.7], [72.8, 94.9], [80.5, 87], [94, 69], [106.9, 48.4], [112.6, 36.3], [117, 23.5], [119.3, 10.3], [119, -3], [115.8, -16.4], [110.1, -30.2], [104.8, -40]]
-islands = [[[83.9, 37.9], [86.4, 36.9], [89.7, 26.7], [88.9, 22.4], [86.2, 21.3], [84, 25], [80.1, 29.3], [81.5, 36.7]], [[54.9, 68.7], [56.9, 70.4], [59.9, 71.3], [64.4, 66.3], [65, 63.9], [63.1, 59.7], [60.1, 59.4], [56.7, 60.5], [55.9, 63.8], [56.5, 65.8]], [[39.5, 25.5], [39.5, 23.3], [38, 21.3], [35.5, 20], [33.2, 21.5], [32.5, 23.4], [29.6, 24.4], [29.9, 27], [31.6, 29.2], [36.7, 28.3], [38.7, 27.4]]]   # grassy clearings in the marsh
+islands = [[[83.9, 37.9], [86.4, 36.9], [89.7, 26.7], [88.9, 22.4], [86.2, 21.3], [84, 25], [80.1, 29.3], [81.5, 36.7]], [[54.9, 68.7], [56.9, 70.4], [59.9, 71.3], [64.4, 66.3], [65, 63.9], [63.1, 59.7], [60.1, 59.4], [56.7, 60.5], [55.9, 63.8], [56.5, 65.8]], [[39.5, 25.5], [39.5, 23.3], [38, 21.3], [35.5, 20], [33.2, 21.5], [32.5, 23.4], [29.6, 24.4], [29.9, 27], [31.6, 29.2], [36.7, 28.3], [38.7, 27.4]], [[43.2, -10.1], [42.0, -14.6], [44.2, -16.9], [49.2, -16.4], [53.4, -15.3], [54.9, -12.7], [52.2, -8.3], [49.1, -7.9], [44.9, -7.1]]]   # grassy clearings in the marsh; the last is the juniper scrub over the edge in rushmere_fen_east, which keeps the pools here back too
 water = 0.4
 
 [[view]]
@@ -55,6 +55,162 @@ at = [24.8, 91.4]
 [[place]]
 asset = "prp_056"
 at = [139.0, 70.7]
+
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only wend_valley
+
+[[area]]                        # round the empty hut: nettles, brambles, elder
+feature = "hut clearing"
+outline = [[117.7, 101.4], [118.1, 98.6], [121.8, 96.6], [124.7, 93.4], [129.1, 93.0], [133.7, 95.7], [132.8, 99.7], [132.0, 103.0], [131.3, 106.4], [126.5, 107.7], [122.1, 107.4], [119.5, 104.1]]
+ground = "grass"
+scatter = "hut_clearing"
+
+[[place]]                       # the peat-cutter's hut, empty (int_peat_hut)
+id = "peat_hut"
+asset = "str_012"
+at = [123.5, 98.0]
+facing = "se"
+door = { to = "int_peat_hut" }
+
+[[spot]]
+name = "peat_hut_door"
+at = [130.0, 99.9]
+label = "the empty hut below Rushmere Fen"
+
+[[view]]
+name = "peat_hut"
+at = [126.0, 100.5]
+
+[[road]]                        # what is left of the path to its door
+points = [[128.6, 99.9], [133.0, 101.4], [139.0, 104.9], [145.0, 106.9]]
+width = 0.9
+ground = "dirt"
+ruts = false
+fade = [0, 13]
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[72.4, 153.3], [69.5, 150.5], [68.1, 147.1], [67.8, 143.1], [69.9, 141.0], [73.6, 139.7], [75.9, 143.3], [76.1, 146.0], [74.8, 150.2]]
+depth = 1.4
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[72.0, 146.0], [76, 134], [84, 122], [91.8, 111.6]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[road]]                        # a faint path that gives out
+points = [[40, 152], [52, 146], [58, 132]]
+width = 1.0
+ground = "dirt"
+ruts = false
+fade = [16, 18]
+
+[[area]]                        # a stand of larch
+feature = "stand of larch"
+outline = [[101.6, 97.2], [98.2, 99.4], [91.8, 99.6], [89.7, 100.4], [86.0, 99.6], [81.3, 96.2], [79.2, 92.3], [80.4, 88.9], [81.2, 85.7], [85.7, 83.7], [89.9, 86.1], [92.6, 87.4], [96.5, 89.0], [98.9, 91.5]]
+ground = "forest_floor"
+scatter = "larch_stand"
+
+[[area]]                        # an aspen copse
+feature = "aspen copse"
+outline = [[146.7, 57.0], [142.0, 59.6], [139.1, 60.1], [134.3, 60.2], [131.8, 57.8], [129.3, 55.1], [130.4, 50.2], [132.5, 48.0], [137.4, 49.8], [140.8, 50.7], [145.0, 52.9]]
+ground = "forest_floor"
+scatter = "aspen_copse"
+
+[[area]]                        # a holly brake
+feature = "holly brake"
+outline = [[25.1, 70.8], [21.5, 73.2], [18.8, 75.0], [14.4, 73.4], [10.5, 70.8], [11.0, 67.4], [15.5, 65.1], [19.6, 65.4], [25.2, 66.8]]
+ground = "forest_floor"
+scatter = "holly_brake"
+over = true
+
+[[area]]                        # a thistle patch
+feature = "thistle patch"
+outline = [[115.4, 68.7], [112.4, 69.9], [108.2, 69.9], [104.4, 68.9], [101.5, 64.8], [104.1, 62.6], [107.3, 61.4], [111.3, 61.0], [114.2, 64.7]]
+ground = "grass"
+scatter = "thistle_patch"
+
+[[area]]                        # a knot of boulders
+feature = "knot of boulders"
+outline = [[70.5, 55.5], [67.9, 55.9], [64.0, 55.6], [60.3, 53.2], [62.3, 49.1], [63.7, 46.8], [66.6, 45.9], [70.9, 47.6], [71.8, 51.5]]
+ground = "scree"
+scatter = "boulder_knot"
+over = true
+
+[[area]]                        # an orchard gone wild
+feature = "orchard gone wild"
+outline = [[128.7, 145.8], [130.8, 141.7], [133.8, 140.4], [137.6, 138.1], [141.8, 136.8], [144.4, 139.0], [148.1, 143.0], [147.3, 145.7], [143.7, 149.6], [139.1, 149.8], [136.2, 149.6], [129.8, 149.8]]
+ground = "grass"
+scatter = "old_orchard"
+
+[[area]]                        # a clover lawn
+feature = "clover lawn"
+outline = [[145.2, 27.9], [145.1, 22.8], [144.7, 19.8], [146.6, 16.3], [150.5, 15.5], [154.0, 17.8], [153.7, 20.5], [151.6, 25.0], [149.4, 26.9]]
+ground = "grass"
+scatter = "clover_lawn"
+
+[[area]]                        # a brake of fern
+feature = "brake of fern"
+outline = [[46.8, 55.2], [43.6, 57.9], [39.7, 55.8], [36.2, 51.4], [37.5, 48.0], [40.6, 45.6], [43.3, 45.3], [48.6, 47.3], [47.7, 52.5]]
+ground = "grass"
+scatter = "fern_brake"
+over = true
+
+[[area]]                        # a dry hummock of heather and birch
+feature = "dry hummock of heather and birch"
+outline = [[53.9, 99.6], [50.1, 96.3], [48.4, 91.8], [47.5, 88.6], [50.7, 84.0], [53.4, 84.6], [56.4, 87.0], [58.2, 92.5], [56.2, 96.1]]
+ground = "grass"
+scatter = "moss_heath"
+over = true
+
+[[area]]                        # a patch of heath
+feature = "patch of heath"
+outline = [[115.7, 146.2], [112.3, 145.4], [109.1, 141.3], [106.4, 138.3], [107.0, 134.0], [109.3, 131.2], [112.6, 130.8], [116.5, 134.0], [116.9, 138.0], [118.2, 142.7]]
+ground = "grass"
+scatter = "bilberry_heath"
+
+[[area]]                        # an alder carr
+feature = "alder carr"
+outline = [[43.1, 33.5], [40.3, 32.1], [38.7, 27.8], [39.5, 24.9], [38.7, 20.3], [41.1, 15.8], [45.3, 15.2], [49.1, 18.5], [49.8, 21.3], [52.8, 23.8], [52.8, 28.3], [49.1, 32.4], [45.8, 34.4]]
+ground = "forest_floor"
+scatter = "alder_carr"
+over = true
+
+[[area]]                        # trees dead where they stand
+feature = "trees dead where they stand"
+outline = [[12.9, 26.1], [8.5, 24.2], [8.5, 20.8], [9.5, 16.3], [11.1, 13.3], [15.2, 9.2], [17.9, 13.6], [19.1, 18.0], [18.8, 21.2], [17.0, 25.9]]
+ground = "grass"
+scatter = "dead_stand"
+over = true
+
+[[area]]                        # a copse of field maple
+feature = "copse of field maple"
+outline = [[5.7, 148.4], [5.8, 143.8], [5.1, 140.7], [6.9, 137.2], [10.4, 133.6], [13.2, 132.5], [17.9, 133.4], [21.4, 136.5], [19.1, 140.6], [16.6, 144.2], [14.5, 146.6], [9.5, 150.2]]
+ground = "forest_floor"
+scatter = "maple_copse"
+
+[[area]]                        # elders and nettles, where a house once stood
+feature = "elders and nettles where a house once stood"
+outline = [[127.3, 39.0], [124.9, 37.3], [123.2, 35.2], [121.7, 31.2], [124.1, 28.8], [126.4, 27.1], [129.2, 30.4], [130.2, 32.8], [130.6, 37.3]]
+ground = "grass"
+scatter = "elder_thicket"
+
+[[area]]                        # juniper scrub
+feature = "juniper scrub"
+outline = [[12.7, 50.1], [9.5, 49.2], [7.1, 46.0], [5.7, 41.4], [7.2, 36.6], [11.6, 36.9], [14.1, 40.2], [17.6, 43.4], [15.8, 47.8]]
+ground = "grass"
+scatter = "juniper_scrub"
+over = true
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[20.8, 106.1], [17.7, 107.2], [12.9, 105.5], [12.6, 101.7], [13.9, 97.7], [16.3, 95.3], [19.4, 95.0], [21.9, 100.4], [22.6, 104.0]]
+ground = "grass"
+scatter = "bramble_brake"
 
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
@@ -88,6 +244,7 @@ count = 3
 at = [15.5, 85.5]
 spread = 3
 pack = "wend_wolves"
+until = "fold_wolves"
 
 [[spawn]]
 kind = "wild_boar"
@@ -341,3 +498,11 @@ kind = "giant_rat"
 count = 2
 at = [65.6, 14.2]
 spread = 2
+
+[[spawn]]                       # two wolves, gone from the sheep-walks
+kind = "wolf"
+count = 2
+at = [131.5, 18.5]
+spread = 2.5
+pack = "wend_wolves_left"
+after = "fold_wolves"

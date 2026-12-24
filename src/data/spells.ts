@@ -40,7 +40,7 @@ const WOLF = '<path d="M4 9l3-5 2 4h6l2-4 3 5-1.5 6L14 20h-4l-4.5-5z"/><path d="
 export const SPELLS: Record<SpellId, SpellDef> = {
   // ---------------------------------------------------------------- Energy
   magic_missile: {
-    name: "Magic Missile", major: "energy", cost: 5, target: "point", cooldown: 0.6, price: 40,
+    name: "Magic Missile", major: "energy", cost: 5, target: "point", cooldown: 0.6, price: 11,
     effect: { kind: "bolt", damage: [6, 10], speed: 16, range: 14, color: "#b9a4ff", size: 0.16, knockback: 1.5 },
     glyph: '<path d="M3 21l7-7"  stroke="currentColor" stroke-width="2" fill="none" opacity="0.6"/><path d="M14.5 2.5l1.6 4.6 4.6 1.6-4.6 1.6-1.6 4.6-1.6-4.6L8.3 8.7l4.6-1.6z"/>',
     tint: "#b9a4ff",
@@ -120,7 +120,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   // ---------------------------------------------------------------- Fire
   spark: {
-    name: "Spark", major: "fire", cost: 3, target: "point", cooldown: 0.3, price: 45,
+    name: "Spark", major: "fire", cost: 3, target: "point", cooldown: 0.3, price: 10,
     effect: { kind: "bolt", damage: [4, 6], speed: 18, range: 10, color: "#ffc04a", size: 0.12, knockback: 1 },
     glyph: '<path d="M12 3l1.6 5.2L19 6l-3.2 4.6L21 12l-5.2 1.4L19 18l-5.4-2.2L12 21l-1.6-5.2L5 18l3.2-4.6L3 12l5.2-1.4L5 6l5.4 2.2z"/>',
     tint: "#ffc04a",
@@ -200,7 +200,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   // ---------------------------------------------------------------- Frost
   frost_shard: {
-    name: "Frost Shard", major: "frost", cost: 5, target: "point", cooldown: 0.7, price: 55,
+    name: "Frost Shard", major: "frost", cost: 5, target: "point", cooldown: 0.7, price: 12,
     effect: { kind: "bolt", damage: [5, 8], speed: 15, range: 12, color: "#9fe3f2", size: 0.14, hold: 0.8, knockback: 0.5 },
     glyph: '<path d="M12 2l3 8-3 12-3-12z"/><path d="M4 8l16 8M20 8L4 16" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.7"/>',
     tint: "#9fe3f2",
@@ -280,7 +280,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   // ---------------------------------------------------------------- Healing
   mend: {
-    name: "Mend", major: "healing", cost: 10, target: "self", cooldown: 2, grows: 0.01, price: 120,
+    name: "Mend", major: "healing", cost: 10, target: "self", cooldown: 2, grows: 0.01, price: 14,
     effect: { kind: "heal", hp: 30 },
     glyph: `${HEART}<path d="M12 9v6M9 12h6" stroke="#fff8" stroke-width="1.6" fill="none"/>`,
     tint: "#ff8f8f",
@@ -360,7 +360,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   // ---------------------------------------------------------------- Summoning
   will_o_wisp: {
-    name: "Will-o'-Wisp", major: "summoning", minor: "energy", cost: 6, target: "self", cooldown: 1, price: 60,
+    name: "Will-o'-Wisp", major: "summoning", minor: "energy", cost: 6, target: "self", cooldown: 1, price: 12,
     effect: { kind: "light", seconds: 90, radius: 7 },
     glyph: '<circle cx="12" cy="11" r="4.5"/><path d="M12 2.5v3M12 16.5v3M3.5 11h3M17.5 11h3M6 5l2 2M16 15l2 2M18 5l-2 2M8 15l-2 2" stroke="currentColor" stroke-width="1.4" fill="none"/>',
     tint: "#cfe9a8",
@@ -440,7 +440,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
   },
   // ---------------------------------------------------------------- Beasts
   soothe_beast: {
-    name: "Soothe Beast", major: "beasts", cost: 8, target: "creature", cooldown: 2, price: 70,
+    name: "Soothe Beast", major: "beasts", cost: 8, target: "creature", cooldown: 2, price: 13,
     effect: { kind: "soothe", seconds: 45, range: 12 },
     glyph: PAW,
     tint: "#d8b37a",

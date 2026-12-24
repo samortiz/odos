@@ -2692,7 +2692,7 @@ loop = false
 stance = "dead"
 terminal = true
 
-# The sewers' centipedes and beetles (form crawler): the spider's states, their own motions.
+# The sewers' beetles (form crawler): the spider's states, their own motions.
 [animation_sets.crawler]
 initial = "idle"
 
@@ -2734,6 +2734,55 @@ stance = "reacting"
 next = "idle"
 
 [animation_sets.crawler.animations.death]
+action = "collapse"
+mode = "procedural"
+frames = 12
+loop = false
+terminal = true
+stance = "dead"
+
+# The centipedes: the crawler set, walking and running in twice the frames (their legs step twice a loop).
+[animation_sets.centipede]
+initial = "idle"
+
+[animation_sets.centipede.animations.idle]
+action = "idle"
+mode = "procedural"
+frames = 8
+stance = "lurking"
+on = { walk = "walk", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.centipede.animations.walk]
+action = "crawl"
+mode = "procedural"
+frames = 16
+stance = "lurking"
+on = { stop = "idle", run = "run", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.centipede.animations.run]
+action = "scuttle"
+mode = "procedural"
+frames = 16
+stance = "hunting"
+on = { stop = "idle", walk = "walk", attack = "attack", hurt = "hurt", die = "death" }
+
+[animation_sets.centipede.animations.attack]
+action = "bite"
+mode = "procedural"
+frames = 10
+loop = false
+stance = "attacking"
+next = "idle"
+
+[animation_sets.centipede.animations.hurt]
+action = "flinch"
+mode = "procedural"
+frames = 5
+loop = false
+stance = "reacting"
+next = "idle"
+
+[animation_sets.centipede.animations.death]
 action = "collapse"
 mode = "procedural"
 frames = 12

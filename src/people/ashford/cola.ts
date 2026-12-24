@@ -33,7 +33,7 @@ export const cola: PersonDef = {
         ],
       },
       wolves: {
-        say: "Down off Rushmere Fen into the Wend valley, north of here, and over onto my downs at dusk. Three ewes this month. Kill three of the brutes and the rest'll keep north.",
+        say: "Down off Rushmere Fen into the Wend valley, north-west of here, and over onto my downs at dusk. Three ewes this month. Kill three of the brutes and the rest'll keep north.",
         options: [{ text: "I'll hunt them.", do: { quest: ["fold_wolves", "kill"] }, goto: "wolves_accept" }, { text: "Not now.", goto: "hub" }],
       },
       wolves_accept: { say: "North, up the Wend valley. They run in threes. Bring me a pelt or two if you've the knife for it; I'd sleep on one gladly.", do: { tastes: { love: ["wolf_pelt"] } }, options: [{ text: "Something else.", goto: "hub" }] },

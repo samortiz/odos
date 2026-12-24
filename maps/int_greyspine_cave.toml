@@ -196,6 +196,7 @@ count = 3
 at = [86.72, 89.18]
 spread = 1.5
 pack = "wolf_cave_den"
+until = "alder_wolves"
 
 [[spawn]]                       # the young ones
 kind = "wolf"
@@ -203,6 +204,7 @@ count = 2
 at = [65.2, 89.6]
 spread = 1.5
 pack = "wolf_cave_young"
+until = "alder_wolves"
 
 [[spawn]]                       # two on watch, up the passage from the mouth
 kind = "wolf"
@@ -210,6 +212,7 @@ count = 2
 at = [79, 79]
 spread = 1.5
 pack = "wolf_cave_watch"
+until = "alder_wolves"
 
 [[spawn]]
 kind = "giant_rat"
@@ -279,6 +282,14 @@ kind = "goblin_archer"
 at = [73.9, 34.1]
 spread = 1.5
 pack = "wolf_cave_boss"
+
+[[spawn]]                       # what is left of the pack, once Ailith's quest is done
+kind = "wolf"
+count = 2
+at = [79, 79]
+spread = 1.5
+pack = "alder_left"
+after = "alder_wolves"
 
 [[view]]
 name = "way_in"

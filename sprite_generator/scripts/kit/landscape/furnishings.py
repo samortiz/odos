@@ -283,6 +283,35 @@ def gem_table(model, p):
 
 
 @piece
+def millstones(model, p):
+    """A pair of millstones in their wooden case on a stout frame, a hopper over the eye and a spout to a sack
+    of meal. roles: wood, trim, stone, metal, grain, sack, meal."""
+    for x in (-0.5, 0.5):
+        for y in (-0.5, 0.5):
+            model.box("trim", (x, y, 0.3), (0.15, 0.15, 0.6))
+    for y in (-0.5, 0.5):
+        model.box("trim", (0, y, 0.55), (1.2, 0.14, 0.14))
+    model.box("wood", (0, 0, 0.65), (1.3, 1.3, 0.08))
+    model.segment("stone", (0, 0, 0.69), (0, 0, 0.86), 0.6, 0.6, sides=22, smooth=False)      # the bed stone
+    model.segment("trim", (0, 0, 0.86), (0, 0, 0.89), 0.54, 0.54, sides=22, smooth=False)     # the gap
+    model.segment("stone", (0, 0, 0.89), (0, 0, 1.07), 0.58, 0.57, sides=22, smooth=False)    # the runner
+    model.segment("metal", (0, 0, 1.0), (0, 0, 1.085), 0.13, 0.13, sides=10, smooth=False)
+    # The horse that carries the hopper, and the hopper, full of grain.
+    for y in (-0.42, 0.42):
+        model.box("trim", (0, y, 1.3), (0.07, 0.07, 0.5))
+    for x in (-0.2, 0.2):
+        model.box("trim", (x, 0, 1.53), (0.06, 0.95, 0.06))
+    low, high, z0, z1 = 0.1, 0.36, 1.24, 1.78
+    verts = [(sx * r, sy * r, z) for z, r in ((z0, low), (z1, high)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    model.solid("wood", verts, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    model.box("grain", (0, 0, 1.79), (0.6, 0.6, 0.03))
+    # The spout, and the sack under it.
+    model.box("wood", (0.72, 0, 0.72), (0.34, 0.2, 0.05), ux=(1, 0, -0.5))
+    model.blob("sack", (0.86, 0, 0.26), 0.25, scale=(0.9, 1.0, 1.1), rough=0.1)
+    model.segment("meal", (0.86, 0, 0.42), (0.86, 0, 0.53), 0.15, 0.12, sides=10)
+
+
+@piece
 def enchanting_table(model, p):
     """A round table of dark wood with bright rings and signs let into its top, a stone in a claw at the
     middle, candles about the rim and an open book. roles: wood, trim, inlay, glow, paper, ink, candle, metal, fire."""

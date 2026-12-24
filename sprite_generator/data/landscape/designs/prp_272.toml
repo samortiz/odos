@@ -1,0 +1,17 @@
+# Brick block, low: a square metre of low, cut-away wall of soft red brick with a stone course, solid through, its top dark. Laid side by side round a sewer floor.
+generator = "solid_wall"
+furniture = "wall"
+outline = "inside"
+
+[materials]
+wall = "lime_mortar"
+course = "brick"
+course_alt = "brick_alt"
+sill = "rubble"
+top = "wall_top"
+
+[params]
+height = 0.45
+
+[options]
+kind = "brick"

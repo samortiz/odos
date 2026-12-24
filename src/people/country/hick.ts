@@ -28,7 +28,9 @@ export const hick: PersonDef = {
     say: [{ if: { opinion: 30 }, text: "For a friend of the road, the good stuff, and a fair price for your rubbish." }, "Pots mended, needles, knives, a ring for your sweetheart. And I'll take whatever you're carrying that you'd rather not: cheap, mind."],
     sells: [{ item: "linen_bandage" }, { item: "skinning_knife" }, { item: "fishing_rod" }, { item: "arrows" }, { item: "knotwork_ring" }, { item: "bone_charm" }, { item: "antidote" }, { item: "loaf_of_bread" }, { item: "dried_meat" }, { item: "leather_gloves", opinion: 15 },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
-      { item: "belt_knife" }, { item: "hares_foot_charm" }],
+      { item: "belt_knife" }, { item: "hares_foot_charm" },
+      // Maps of the country about (data/charts.ts).
+      { item: "map_vale" }, { item: "map_wend" }, { item: "map_fen" }, { item: "map_gullhaven" }, { item: "map_hillcrest" }],
     buysKinds: ["any"],
     brought: true,
   },
@@ -56,7 +58,10 @@ export const hick: PersonDef = {
       news: {
         say: [
           { if: { world: "pass_open" }, text: "The Pass is open, they're saying in Hillcrest! I might take the barrow to Aldermouth. They say Herlewin there sells southern pepper for its weight in silver, and I'd buy." },
+          { if: { world: ["saltwood_webs_cleared", "hill_road_cleared"] }, text: "Ulf's boy in Gullhaven is sleeping again; the spiders in the Saltwood are dead. And the Hill Road's clear of brigands. I've had to find new things to be frightened of." },
           { if: { world: "saltwood_webs_cleared" }, text: "Ulf's boy in Gullhaven is sleeping again; the spiders in the Saltwood are dead. And brigands still on the Hill Road, if you're going north." },
+          { if: { world: "hill_road_cleared" }, text: "The Hill Road's clear of brigands, and I walk it whistling. The Pass to Aldermouth's still shut, mind, with a troll at the bridge. Gilbert in Millbrook would tell you different. Gilbert's a liar." },
+          { if: { any: [{ world: "fold_wolves_killed" }, { world: "coast_goblins_killed" }] }, text: "Brigands on the Hill Road. And the Pass to Aldermouth shut a year, with a troll at the bridge. Gilbert in Millbrook would tell you different. Gilbert's a liar." },
           "Brigands on the Hill Road; wolves in the Wend valley; goblins on the Gullhaven coast. And the Pass to Aldermouth shut a year, with a troll at the bridge. Gilbert in Millbrook would tell you different. Gilbert's a liar.",
         ],
         options: [{ text: "Something else.", goto: "hub" }],

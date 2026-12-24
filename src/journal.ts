@@ -150,6 +150,13 @@ const MAX_LINES = 120;
 
 export type JournalData = ReturnType<Journal["toJSON"]>;
 
+/** A pin the player has put in the island map, and what they called it. */
+export interface Pin {
+  x: number;
+  y: number;
+  name: string;
+}
+
 export class Journal {
   /** Seconds of play, for "seen 5 min ago". */
   clock = 0;
@@ -181,6 +188,11 @@ export class Journal {
   tastes: Record<string, TasteEntry> = {};
   /** The ground the player has been near, for the island map (explored.ts). */
   explored = new Explored();
+  /** Outdoor maps known only from a map bought or shown (data/charts.ts), the player never having been near:
+   *  a wand of travel does not go there. */
+  charted: string[] = [];
+  /** The player's own pins on the island map, in world metres. */
+  pins: Pin[] = [];
   /** Bumped on every change, so the almanac knows to redraw. */
   version = 0;
   /** The conversation being written down. */
@@ -207,6 +219,8 @@ export class Journal {
     j.foes = saved.foes ?? {};
     j.explored = Explored.from(saved.explored);
     j.explored.needsSeed = !saved.explored;
+    j.charted = saved.charted ?? [];
+    j.pins = saved.pins ?? [];
     return j;
   }
 
@@ -222,6 +236,8 @@ export class Journal {
       tastes: this.tastes as Record<string, TasteEntry> | undefined,
       foes: this.foes as Record<string, string> | undefined,
       explored: this.explored.toJSON() as Record<string, string> | undefined,
+      charted: this.charted as string[] | undefined,
+      pins: this.pins as Pin[] | undefined,
     };
   }
 

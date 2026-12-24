@@ -261,7 +261,7 @@ material = "robe"
 Gear layers merge by name: a child's `[[layers]]` replaces the base's of that name or is added, and
 `remove_layers` drops some. `gear_of = { design = "chr_001", layers = ["sword", "rod"] }` brings in another
 design's layers, with the materials they need that this one hasn't. Plain fields such as `body` replace the base's. A shared base that is not itself a character
-can live in `data/designs/` under any name, such as `goblin_base.toml`. Add `draft = true` to
+can live in `data/designs/` under any name (none does at present). Add `draft = true` to
 hold a design back from the build while it is unfinished.
 
 Choose or add the `animation_set` in `render.toml` (see

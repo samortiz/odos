@@ -42,8 +42,9 @@ export const edric: PersonDef = {
           { if: { level: 5 }, text: "A gang that holds a toll gate on the North Road under the Crowns, west past Crownwood. Their crossbowmen killed my men from the rocks. It's the worst country on the island: goblins on the Pass, a troll under the bridge, ogres in the hills. If you can kill three of their crossbowmen, the gate falls. I'll not pretend it's safe." },
           "A gang on the North Road, under the Crowns. It's no work for a traveller, not yet. Prove yourself on the roads nearer home first: Rowena's brigands, Wybert's wolves. Then come back.",
         ],
-        options: [{ text: "I'll break them.", if: { level: 5 }, do: { quest: ["crown_bandits", "kill"] }, goto: "hub" }, { text: "Something else.", goto: "hub" }],
+        options: [{ text: "I'll break them.", if: { level: 5 }, do: { quest: ["crown_bandits", "kill"], chart: ["greyspine_north"] }, goto: "bandits_accept" }, { text: "Something else.", goto: "hub" }],
       },
+      bandits_accept: { say: "Then give me your map, and I'll put in the country under the Crowns, off my own. The gate's where the road goes narrow. Keep to cover, and come back to tell me.", options: [{ text: "I will.", goto: "hub" }] },
       bandits_remind: { say: "The toll gate on the North Road, under the Crowns. Three crossbowmen. Keep to cover.", options: [{ text: "Something else.", goto: "hub" }] },
       bandits_done: {
         say: "Three of them? Aelric and Tom can rest. Here: a steel helm, the best Tancred's made, and two silver from the watch's chest. Hillcrest won't forget.",

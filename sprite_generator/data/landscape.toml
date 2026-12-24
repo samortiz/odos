@@ -2876,3 +2876,75 @@ prompt = "A small smelting furnace for a room: a round brick shaft bound in iron
 atlas = "furnishings"
 seeds = 1
 yaws = [0, 90, 180, 270]
+
+[landscape.str_043]
+name = "Mill"
+state = "done"
+prompt = "A square stone tower mill, three storeys under a steep shingle cap: four cloth sails over its door, a water wheel against its side, sacks by the step"
+atlas = "town"
+seeds = 1
+yaws = [0]   # front faces se, the wheel sw: any other way would hide one of them
+
+[landscape.prp_270]
+name = "Millstones"
+state = "done"
+prompt = "A pair of millstones on a stout timber frame, a hopper of grain over the eye, a spout to a sack of meal"
+atlas = "furnishings"
+seeds = 1
+yaws = [0, 90, 180, 270]
+
+[landscape.prp_271]
+name = "Brick Block"
+state = "done"
+prompt = "A square metre of thick wall of soft red brick with a stone course, solid through, its top dark"
+atlas = "dungeon"
+seeds = 2
+yaws = [0]
+
+[landscape.prp_272]
+name = "Brick Block Low"
+state = "done"
+prompt = "A square metre of low, cut-away wall of soft red brick with a stone course, solid through, its top dark"
+atlas = "dungeon"
+seeds = 2
+yaws = [0]
+
+[landscape.prp_273]
+name = "Stone Block"
+state = "done"
+prompt = "A square metre of thick wall of dressed stone blocks, solid through, its top dark"
+atlas = "dungeon"
+seeds = 2
+yaws = [0]
+
+[landscape.prp_274]
+name = "Stone Block Low"
+state = "done"
+prompt = "A square metre of low, cut-away wall of dressed stone blocks, solid through, its top dark"
+atlas = "dungeon"
+seeds = 2
+yaws = [0]
+
+[landscape.prp_275]
+name = "Rock Block"
+state = "done"
+prompt = "A square metre of thick wall of rough living rock, solid through, its top dark"
+atlas = "dungeon"
+seeds = 4
+yaws = [0]
+
+[landscape.prp_276]
+name = "Rock Block Low"
+state = "done"
+prompt = "A square metre of low, cut-away wall of rough living rock, solid through, its top dark"
+atlas = "dungeon"
+seeds = 4
+yaws = [0]
+
+[landscape.prp_277]
+name = "Drain Hole"
+state = "done"
+prompt = "A low round-headed hole at the foot of a wall, ringed with stones, black inside, wide enough for something to come out of"
+atlas = "dungeon"
+seeds = 1
+yaws = [0, 270]

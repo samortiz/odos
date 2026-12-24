@@ -325,13 +325,13 @@ plates with a fan, eight legs, two claws on arms). The animator lays the plates 
 
 Body fields: `style`, `ride` (height of the plates' middles), `width` (half the widest plate), `plates`, `spacing`, `leg_out` (how
 far a foot stands out), `leg_radius`, `thick` (a plate's half height as a share of its width, 0.5), `knee` (how high the knees stand,
-0.55 of `ride`), `stride_seconds` (0.7). Materials, all but `skin` optional: `band`, `joint`, `belly`, `head`, `legs`, `feet`,
+0.55 of `ride`), `stride_seconds` (0.7; a centipede has `crawl_speed` and `scuttle_speed` instead, metres a second). Materials, all but `skin` optional: `band`, `joint`, `belly`, `head`, `legs`, `feet`,
 `feeler`, `fang`, `eye`; a beetle's `case`, `ridge`, `shield`, `horn`; a crayfish's `shell`, `claw`, `fan`.
 
 | Motion | What it does |
 |---|---|
 | `idle` | Feelers searching, the plates breathing |
-| `crawl`, `scuttle` | Legs stepping in a wave, a long body snaking; the second quicker |
+| `crawl`, `scuttle` | Legs stepping in a wave, a long body snaking; the second quicker. A centipede's snaking runs back along it as fast as it goes forward, and its speed is the one its body gives: the game plays these clips at their own rate, since sped up so many legs only flicker |
 | `bite` | The front reared up and thrown forward, jaws closing |
 | `pinch` | Both claws spread, then snapped shut in front (the `clawed_crawler` set's attack) |
 | `flinch` | Jerked back |

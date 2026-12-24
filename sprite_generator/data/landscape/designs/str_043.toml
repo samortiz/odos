@@ -1,0 +1,50 @@
+# Mill: a square tower of grey rubble under a steep shingle cap, four cloth sails on its front over the door, and a
+# water wheel against the wall that faces sw, to stand in a millrace
+generator = "building"
+fade_behind = true
+
+[structure]
+footprint = [6, 6]
+collide = "parts"               # block the tower, not the ground about it
+
+[materials]
+wall = "rubble"
+frame = "timber_frame"
+stone = "dressed_stone"
+door = "door_wood"
+window = "window_dark"
+wood = "firewood"
+mortar = "lime_mortar"
+stone_alt = "dressed_stone_alt"
+door_alt = "door_wood_alt"
+roof = "shingle"
+roof_alt = "shingle_alt"
+roof_line = "window_dark"
+masonry = "rubble"
+masonry_alt = "rubble_alt"
+sail = "linen"
+sack = "burlap"
+
+[params]
+width = 4.2
+depth = 4.2
+storeys = 3
+storey_height = 2.6
+plinth = 0.4
+roof_pitch_deg = [50, 50]
+overhang = 0.35
+windows = 1
+
+[options]
+kit = "masonry"
+roof = "hip"
+roof_kind = "shingle"
+chimney = "none"
+plinth_style = "rubble"
+masonry = "rubble"
+doors = [{ wall = "front", offset = 0.0 }]
+dressing = [
+  { type = "sails", wall = "front", height = 7.0, length = 4.1, turn_deg = 28 },
+  { type = "wheel", wall = "left", offset = 0.2, height = 1.5, radius = 1.6 },
+  { type = "sacks", wall = "front", offset = 1.5, out = 0.5 },
+]

@@ -821,13 +821,6 @@
      ]
     },
     {
-     "to": "sewers",
-     "at": [
-      63,
-      102.5
-     ]
-    },
-    {
      "to": "int_ald_butcher",
      "at": [
       69.1,
@@ -902,6 +895,20 @@
      "at": [
       104.10000000000001,
       108.45
+     ]
+    },
+    {
+     "to": "int_ald_mill",
+     "at": [
+      123.65,
+      58
+     ]
+    },
+    {
+     "to": "sewers",
+     "at": [
+      63,
+      102.5
      ]
     },
     {
@@ -1025,10 +1032,6 @@
      59.5,
      115.5
     ],
-    "ald_grate": [
-     63,
-     102.5
-    ],
     "ald_butcher": [
      71,
      94.2
@@ -1072,6 +1075,14 @@
     "ald_muriel": [
      103.2,
      105.7
+    ],
+    "ald_mill": [
+     121,
+     58
+    ],
+    "ald_grate": [
+     63,
+     102.5
     ],
     "square": [
      58,
@@ -1136,6 +1147,14 @@
     "mill_lane": [
      88,
      111.6
+    ],
+    "mill": [
+     125,
+     58.6
+    ],
+    "aldermouth_ring": [
+     143,
+     132
     ]
    },
    "labels": {
@@ -1154,7 +1173,9 @@
     "wash": "where the Alder River meets the sea",
     "high_street": "the High Street",
     "back_lane": "Back Lane",
-    "mill_lane": "Mill Lane"
+    "mill_lane": "Mill Lane",
+    "mill": "outside the mill",
+    "aldermouth_ring": "the rock ring south of Aldermouth"
    },
    "lairs": {
     "seagull": [
@@ -2395,6 +2416,13 @@
    "name": "The Crowns, east",
    "links": [
     {
+     "to": "int_trapper_hut",
+     "at": [
+      107.55,
+      59.4
+     ]
+    },
+    {
      "to": "hillcrest_downs_west",
      "at": [
       80,
@@ -2441,7 +2469,18 @@
     "adder_den": [
      40.6,
      146.8
+    ],
+    "trapper_hut": [
+     105.5,
+     60
+    ],
+    "trapper_hut_door": [
+     110,
+     59.4
     ]
+   },
+   "labels": {
+    "trapper_hut_door": "the empty hut in Crownwood"
    },
    "lairs": {
     "wyvern": [
@@ -2618,6 +2657,13 @@
    "name": "The east coast",
    "links": [
     {
+     "to": "int_beacon_hut",
+     "at": [
+      29.85,
+      97.3
+     ]
+    },
+    {
      "to": "gull_point",
      "at": [
       66,
@@ -2639,7 +2685,19 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "beacon_hut": [
+     27.6,
+     96.6
+    ],
+    "beacon_hut_door": [
+     32.1,
+     97.3
+    ]
+   },
+   "labels": {
+    "beacon_hut_door": "the empty hut on the east coast"
+   },
    "lairs": {
     "seagull": [
      [
@@ -3017,6 +3075,13 @@
    "name": "The Eastwold, south",
    "links": [
     {
+     "to": "int_root_cave",
+     "at": [
+      54.796,
+      24.9
+     ]
+    },
+    {
      "to": "eastwold_east",
      "at": [
       80,
@@ -3052,7 +3117,24 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "root_cave": [
+     53.5,
+     24.9
+    ],
+    "root_cave_mouth": [
+     57.3,
+     24.9
+    ],
+    "ashford_ring": [
+     100,
+     108
+    ]
+   },
+   "labels": {
+    "root_cave_mouth": "the cave in the south of the Eastwold",
+    "ashford_ring": "the rock ring east of Ashford"
+   },
    "lairs": {
     "red_deer_hind": [
      [
@@ -3806,6 +3888,14 @@
      "part": 1
     },
     {
+     "to": "int_silver_hut",
+     "at": [
+      31.55,
+      124.4
+     ],
+     "part": 2
+    },
+    {
      "to": "greyspine_north",
      "at": [
       120,
@@ -3879,13 +3969,22 @@
      35.2,
      50.6
     ],
+    "silver_hut": [
+     29.5,
+     125
+    ],
     "clearing_middle": [
      133,
      22
+    ],
+    "silver_hut_door": [
+     34,
+     124.4
     ]
    },
    "labels": {
-    "clearing_middle": "the clearing at the top of the Pass"
+    "clearing_middle": "the clearing at the top of the Pass",
+    "silver_hut_door": "the empty hut west of Glasswater"
    },
    "lairs": {
     "ogre": [
@@ -5179,7 +5278,15 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "gullhaven_ring": [
+     16,
+     91
+    ]
+   },
+   "labels": {
+    "gullhaven_ring": "the rock ring north-east of Gullhaven"
+   },
    "lairs": {
     "brown_hare": [
      [
@@ -5319,6 +5426,13 @@
    "name": "Gullhaven Downs, west",
    "links": [
     {
+     "to": "int_downs_cave",
+     "at": [
+      98.736,
+      60
+     ]
+    },
+    {
      "to": "gullhaven_downs_north",
      "at": [
       80,
@@ -5361,7 +5475,19 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "downs_cave": [
+     93,
+     60
+    ],
+    "downs_cave_mouth": [
+     102.5,
+     60
+    ]
+   },
+   "labels": {
+    "downs_cave_mouth": "the cave in the north-west of Gullhaven Downs"
+   },
    "lairs": {
     "brown_hare": [
      [
@@ -6105,6 +6231,13 @@
    "name": "Hillcrest Downs, west",
    "links": [
     {
+     "to": "int_chalk_cave",
+     "at": [
+      105.336,
+      119.9
+     ]
+    },
+    {
      "to": "hillcrest_downs_north",
      "at": [
       158.5,
@@ -6133,7 +6266,24 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "chalk_cave": [
+     99.6,
+     119.9
+    ],
+    "chalk_cave_mouth": [
+     109.1,
+     119.9
+    ],
+    "hillcrest_ring": [
+     140,
+     100
+    ]
+   },
+   "labels": {
+    "chalk_cave_mouth": "the cave in the west of Hillcrest Downs",
+    "hillcrest_ring": "the rock ring north of Hillcrest"
+   },
    "lairs": {
     "brown_bear": [
      [
@@ -7477,6 +7627,10 @@
     "seat_6": [
      4.3,
      8
+    ],
+    "seat_11": [
+     3.2,
+     8.85
     ]
    },
    "labels": {
@@ -7488,7 +7642,8 @@
     "seat_3": "at the table",
     "seat_4": "at the table",
     "seat_5": "at the table",
-    "seat_6": "at the table"
+    "seat_6": "at the table",
+    "seat_11": "at the table"
    },
    "interior": true
   },
@@ -7547,6 +7702,10 @@
     "owner_bed": [
      8.9,
      1.11
+    ],
+    "bunk_11": [
+     1.03,
+     8.55
     ],
     "bunks": [
      3,
@@ -7919,6 +8078,37 @@
     "home": "at home",
     "supper": "at the table",
     "hearth": "by the fire"
+   },
+   "interior": true
+  },
+  "int_ald_mill": {
+   "name": "Ansel's Mill",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      7,
+      4
+     ]
+    }
+   ],
+   "spots": {
+    "millstones": [
+     2.2,
+     2.4
+    ],
+    "stones": [
+     4.2,
+     2.6
+    ],
+    "sacks": [
+     2.4,
+     4.8
+    ]
+   },
+   "labels": {
+    "stones": "at the millstones",
+    "sacks": "among the flour sacks"
    },
    "interior": true
   },
@@ -9241,6 +9431,10 @@
     "seat_5": [
      1.4,
      7.3
+    ],
+    "seat_6": [
+     3,
+     6.8
     ]
    },
    "labels": {
@@ -9251,7 +9445,8 @@
     "seat_2": "at the table",
     "seat_3": "at the table",
     "seat_4": "at the table",
-    "seat_5": "at the table"
+    "seat_5": "at the table",
+    "seat_6": "at the table"
    },
    "interior": true
   },
@@ -9290,6 +9485,10 @@
     "bunk_5": [
      7.1,
      1.03
+    ],
+    "bunk_6": [
+     1.03,
+     4.8
     ],
     "bunks": [
      4.3,
@@ -9642,6 +9841,25 @@
    },
    "interior": true
   },
+  "int_beacon_hut": {
+   "name": "The Beacon-Keeper's Hut",
+   "links": [
+    {
+     "to": "east_coast",
+     "at": [
+      6,
+      3
+     ]
+    }
+   ],
+   "spots": {
+    "beacon_chest": [
+     0.35,
+     5.2
+    ]
+   },
+   "interior": true
+  },
   "int_cave": {
    "name": "Cave under the Greyfells",
    "links": [
@@ -9669,12 +9887,6 @@
    },
    "interior": true,
    "lairs": {
-    "giant_rat": [
-     [
-      22,
-      12
-     ]
-    ],
     "cave_spider": [
      [
       24,
@@ -9698,11 +9910,76 @@
       18,
       16
      ]
+    ]
+   }
+  },
+  "int_chalk_cave": {
+   "name": "The Chalk Cave",
+   "links": [
+    {
+     "to": "hillcrest_downs_west",
+     "at": [
+      48,
+      24
+     ]
+    }
+   ],
+   "spots": {
+    "chalk_cave_chest_1": [
+     10,
+     6.7
     ],
+    "chalk_cave_chest_2": [
+     39.2,
+     16.7
+    ],
+    "room_1": [
+     37.53,
+     26.87
+    ],
+    "room_2": [
+     29.44,
+     35.77
+    ],
+    "dead_end_1": [
+     39.48,
+     17.38
+    ],
+    "cavern_1": [
+     24.34,
+     22.49
+    ],
+    "cavern_2": [
+     13.16,
+     34.44
+    ],
+    "dead_end_2": [
+     10.4,
+     7.28
+    ]
+   },
+   "interior": true,
+   "lairs": {
     "cave_bat": [
      [
-      19,
-      16
+      38,
+      27
+     ]
+    ],
+    "giant_rat": [
+     [
+      29,
+      36
+     ]
+    ],
+    "brown_bear": [
+     [
+      24,
+      23
+     ],
+     [
+      13,
+      35
      ]
     ]
    }
@@ -10189,6 +10466,79 @@
      [
       51,
       72
+     ]
+    ]
+   }
+  },
+  "int_downs_cave": {
+   "name": "The Downs Cave",
+   "links": [
+    {
+     "to": "gullhaven_downs_west",
+     "at": [
+      50,
+      26
+     ]
+    }
+   ],
+   "spots": {
+    "downs_cave_chest_1": [
+     7.6,
+     42.2
+    ],
+    "downs_cave_chest_2": [
+     38,
+     40.4
+    ],
+    "dead_end_1": [
+     38.28,
+     40.96
+    ],
+    "room_1": [
+     24.61,
+     12.21
+    ],
+    "room_2": [
+     12.72,
+     9.18
+    ],
+    "room_3": [
+     12.85,
+     22.11
+    ],
+    "cavern_1": [
+     35.34,
+     24.96
+    ],
+    "dead_end_2": [
+     7.78,
+     42.76
+    ]
+   },
+   "interior": true,
+   "lairs": {
+    "giant_rat": [
+     [
+      25,
+      12
+     ]
+    ],
+    "cave_spider": [
+     [
+      13,
+      10
+     ]
+    ],
+    "hunting_spider": [
+     [
+      13,
+      22
+     ]
+    ],
+    "spider": [
+     [
+      35,
+      26
      ]
     ]
    }
@@ -10745,6 +11095,25 @@
    },
    "labels": {
     "home": "at home"
+   },
+   "interior": true
+  },
+  "int_fowler_hut": {
+   "name": "The Fowler's Hut",
+   "links": [
+    {
+     "to": "saltwood_west",
+     "at": [
+      6,
+      3
+     ]
+    }
+   ],
+   "spots": {
+    "fowler_chest": [
+     3.1,
+     0.51
+    ]
    },
    "interior": true
   },
@@ -13384,6 +13753,10 @@
      4.8,
      1.03
     ],
+    "bunk_7": [
+     1.03,
+     6.4
+    ],
     "bunks": [
      2.9,
      3
@@ -13395,12 +13768,17 @@
     "seat_6": [
      3.65,
      4.6
+    ],
+    "seat_7": [
+     4.4,
+     5.35
     ]
    },
    "labels": {
     "bunks": "among the bunks",
     "seat_5": "at the table",
-    "seat_6": "at the table"
+    "seat_6": "at the table",
+    "seat_7": "at the table"
    },
    "interior": true
   },
@@ -14141,6 +14519,25 @@
     ]
    }
   },
+  "int_peat_hut": {
+   "name": "The Peat-Cutter's Hut",
+   "links": [
+    {
+     "to": "wend_valley",
+     "at": [
+      6,
+      3
+     ]
+    }
+   ],
+   "spots": {
+    "peat_chest": [
+     0.45,
+     1.7
+    ]
+   },
+   "interior": true
+  },
   "int_player_home": {
    "name": "Grey Lake Cottage",
    "links": [
@@ -14186,6 +14583,187 @@
     "desk": "at the desk",
     "home": "by the fire",
     "seat_1": "at the table"
+   },
+   "interior": true
+  },
+  "int_root_cave": {
+   "name": "The Root Cave",
+   "links": [
+    {
+     "to": "eastwold_south",
+     "at": [
+      54,
+      28
+     ]
+    }
+   ],
+   "spots": {
+    "root_cave_chest_1": [
+     7.6,
+     44
+    ],
+    "root_cave_chest_2": [
+     8.2,
+     6.7
+    ],
+    "root_cave_chest_3": [
+     46.4,
+     48.1
+    ],
+    "cavern_1": [
+     39.06,
+     20.26
+    ],
+    "room_1": [
+     24.73,
+     8.46
+    ],
+    "room_2": [
+     15.41,
+     18.62
+    ],
+    "dead_end_1": [
+     45.91,
+     47.21
+    ],
+    "room_3": [
+     33.47,
+     38.02
+    ],
+    "dead_end_2": [
+     8.6,
+     7.31
+    ],
+    "room_4": [
+     8.18,
+     42.58
+    ]
+   },
+   "interior": true,
+   "lairs": {
+    "goblin": [
+     [
+      39,
+      20
+     ],
+     [
+      15,
+      19
+     ],
+     [
+      10,
+      44
+     ]
+    ],
+    "goblin_archer": [
+     [
+      40,
+      21
+     ],
+     [
+      35,
+      40
+     ]
+    ],
+    "giant_rat": [
+     [
+      25,
+      9
+     ]
+    ],
+    "goblin_swordsman": [
+     [
+      34,
+      39
+     ]
+    ],
+    "goblin_shaman": [
+     [
+      9,
+      43
+     ]
+    ]
+   }
+  },
+  "int_shore_cave": {
+   "name": "The Shore Cave",
+   "links": [
+    {
+     "to": "saltwood_south",
+     "at": [
+      44,
+      22
+     ]
+    }
+   ],
+   "spots": {
+    "shore_cave_chest_1": [
+     7.2,
+     10
+    ],
+    "shore_cave_chest_2": [
+     37.4,
+     14.1
+    ],
+    "cavern_1": [
+     26.5,
+     27.58
+    ],
+    "room_1": [
+     8.66,
+     27.47
+    ],
+    "dead_end_1": [
+     36.91,
+     13.19
+    ],
+    "room_2": [
+     17.96,
+     12.86
+    ],
+    "dead_end_2": [
+     7.5,
+     10.59
+    ]
+   },
+   "interior": true,
+   "lairs": {
+    "cave_bat": [
+     [
+      27,
+      28
+     ]
+    ],
+    "giant_rat": [
+     [
+      9,
+      28
+     ]
+    ],
+    "cave_spider": [
+     [
+      18,
+      14
+     ]
+    ]
+   }
+  },
+  "int_silver_hut": {
+   "name": "The Silver-Seeker's Hut",
+   "links": [
+    {
+     "to": "greyspine",
+     "at": [
+      6,
+      3
+     ]
+    }
+   ],
+   "spots": {
+    "silver_chest": [
+     2.4,
+     0.51
+    ]
    },
    "interior": true
   },
@@ -14291,6 +14869,25 @@
    "labels": {
     "home": "at home",
     "reckoning": "at the hundred's reckoning"
+   },
+   "interior": true
+  },
+  "int_trapper_hut": {
+   "name": "The Trapper's Hut",
+   "links": [
+    {
+     "to": "crowns_east",
+     "at": [
+      6,
+      3
+     ]
+    }
+   ],
+   "spots": {
+    "trapper_chest": [
+     0.35,
+     4.7
+    ]
    },
    "interior": true
   },
@@ -16239,6 +16836,13 @@
    "name": "Saltwood, south",
    "links": [
     {
+     "to": "int_shore_cave",
+     "at": [
+      106.296,
+      75
+     ]
+    },
+    {
      "to": "saltwood",
      "at": [
       80,
@@ -16267,7 +16871,19 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "shore_cave": [
+     105,
+     75
+    ],
+    "shore_cave_mouth": [
+     108.8,
+     75
+    ]
+   },
+   "labels": {
+    "shore_cave_mouth": "the cave above the shore west of Gullhaven"
+   },
    "lairs": {
     "red_deer_hind": [
      [
@@ -16373,6 +16989,13 @@
    "name": "Saltwood, west",
    "links": [
     {
+     "to": "int_fowler_hut",
+     "at": [
+      106.75,
+      62.7
+     ]
+    },
+    {
      "to": "vale_03",
      "at": [
       80,
@@ -16401,7 +17024,19 @@
      ]
     }
    ],
-   "spots": {},
+   "spots": {
+    "fowler_hut": [
+     104.5,
+     62
+    ],
+    "fowler_hut_door": [
+     109,
+     62.7
+    ]
+   },
+   "labels": {
+    "fowler_hut_door": "the empty hut west of the Saltwood"
+   },
    "lairs": {
     "red_deer_hind": [
      [
@@ -17255,6 +17890,10 @@
     "porch": [
      85.2,
      68.4
+    ],
+    "millbrook_ring": [
+     42,
+     118
     ]
    },
    "labels": {
@@ -17268,7 +17907,8 @@
     "fence": "the paddock fence",
     "pigs": "the pigs below the barn",
     "hides": "her drying racks by the meadow",
-    "porch": "the bench by his door"
+    "porch": "the bench by his door",
+    "millbrook_ring": "the rock ring west of Millbrook"
    },
    "lairs": {
     "riding_horse": [
@@ -17647,6 +18287,14 @@
    "name": "The Wend valley",
    "links": [
     {
+     "to": "int_peat_hut",
+     "at": [
+      127.55,
+      99.9
+     ],
+     "part": 1
+    },
+    {
      "to": "rushmere_fen_east",
      "at": [
       80,
@@ -17695,7 +18343,19 @@
      "part": 1
     }
    ],
-   "spots": {},
+   "spots": {
+    "peat_hut": [
+     125.5,
+     100.5
+    ],
+    "peat_hut_door": [
+     130,
+     99.9
+    ]
+   },
+   "labels": {
+    "peat_hut_door": "the empty hut below Rushmere Fen"
+   },
    "lairs": {
     "red_deer_hind": [
      [
@@ -17955,6 +18615,840 @@
     ]
    },
    "interior": true
+  }
+ },
+ "larger": {
+  "int_ald_heron": {
+   "name": "Heron House",
+   "links": [
+    {
+     "to": "aldermouth",
+     "at": [
+      6,
+      13
+     ]
+    },
+    {
+     "to": "int_ald_heron_upper",
+     "at": [
+      0,
+      4.4
+     ]
+    }
+   ],
+   "spots": {
+    "chest": [
+     7.15,
+     0.51
+    ],
+    "company_desk": [
+     9,
+     3.4
+    ],
+    "desk": [
+     8.25,
+     3.4
+    ],
+    "home": [
+     5.1,
+     2.1
+    ],
+    "table": [
+     3,
+     5.45
+    ],
+    "seat_1": [
+     2.65,
+     5.45
+    ],
+    "seat_2": [
+     3.35,
+     5.45
+    ],
+    "seat_3": [
+     2.65,
+     3.75
+    ],
+    "seat_4": [
+     3.35,
+     3.75
+    ],
+    "seat_5": [
+     2.1,
+     8
+    ],
+    "seat_6": [
+     4.3,
+     8
+    ],
+    "seat_11": [
+     3.2,
+     8.85
+    ],
+    "seat_16": [
+     3.2,
+     7.15
+    ]
+   },
+   "labels": {
+    "desk": "at the desk",
+    "home": "by the great hearth",
+    "table": "at the long table",
+    "seat_1": "at the table",
+    "seat_2": "at the table",
+    "seat_3": "at the table",
+    "seat_4": "at the table",
+    "seat_5": "at the table",
+    "seat_6": "at the table",
+    "seat_11": "at the table",
+    "seat_16": "at the table"
+   },
+   "interior": true,
+   "start": [
+    6,
+    11.6
+   ]
+  },
+  "int_ald_heron_upper": {
+   "name": "Upstairs at Heron House",
+   "links": [
+    {
+     "to": "int_ald_heron",
+     "at": [
+      13,
+      7.2
+     ]
+    }
+   ],
+   "spots": {
+    "bunk_1": [
+     1.03,
+     0.75
+    ],
+    "bunk_2": [
+     1.03,
+     2.05
+    ],
+    "bunk_3": [
+     1.03,
+     3.35
+    ],
+    "bunk_4": [
+     1.03,
+     4.65
+    ],
+    "bunk_5": [
+     1.03,
+     5.95
+    ],
+    "bunk_6": [
+     1.03,
+     7.25
+    ],
+    "bunk_7": [
+     3.3,
+     1.03
+    ],
+    "bunk_8": [
+     4.45,
+     1.03
+    ],
+    "bunk_9": [
+     5.6,
+     1.03
+    ],
+    "bunk_10": [
+     6.7,
+     1.03
+    ],
+    "owner_bed": [
+     8.9,
+     1.11
+    ],
+    "bunk_11": [
+     1.03,
+     8.55
+    ],
+    "bunk_12": [
+     1.03,
+     9.85
+    ],
+    "bunk_13": [
+     1.03,
+     11.15
+    ],
+    "bunk_14": [
+     1.03,
+     12.4
+    ],
+    "bunk_15": [
+     10.8,
+     1.03
+    ],
+    "bunk_16": [
+     12.1,
+     1.03
+    ],
+    "bunks": [
+     3,
+     4
+    ],
+    "seat_7": [
+     4.55,
+     6.05
+    ],
+    "seat_8": [
+     5.25,
+     6.05
+    ],
+    "seat_9": [
+     4.55,
+     4.35
+    ],
+    "seat_10": [
+     5.25,
+     4.35
+    ],
+    "seat_12": [
+     4.55,
+     11.25
+    ],
+    "seat_13": [
+     5.25,
+     11.25
+    ],
+    "seat_14": [
+     4.55,
+     9.55
+    ],
+    "seat_15": [
+     5.25,
+     9.55
+    ]
+   },
+   "labels": {
+    "bunks": "among the bunks",
+    "seat_7": "at the table",
+    "seat_8": "at the table",
+    "seat_9": "at the table",
+    "seat_10": "at the table",
+    "seat_12": "at the table",
+    "seat_13": "at the table",
+    "seat_14": "at the table",
+    "seat_15": "at the table"
+   },
+   "interior": true,
+   "start": [
+    11.4,
+    7.2
+   ]
+  },
+  "int_ash_lodge": {
+   "name": "The Masons' Lodge",
+   "links": [
+    {
+     "to": "ashford",
+     "at": [
+      5.2,
+      11
+     ]
+    },
+    {
+     "to": "int_ash_lodge_upper",
+     "at": [
+      0,
+      4.4
+     ]
+    }
+   ],
+   "spots": {
+    "chest": [
+     4.2,
+     0.51
+    ],
+    "company_desk": [
+     7.2,
+     3
+    ],
+    "desk": [
+     6.45,
+     3
+    ],
+    "home": [
+     2.6,
+     1.9
+    ],
+    "table": [
+     3.4,
+     4.45
+    ],
+    "seat_1": [
+     3.05,
+     4.45
+    ],
+    "seat_2": [
+     3.75,
+     4.45
+    ],
+    "seat_3": [
+     3.05,
+     2.8
+    ],
+    "seat_4": [
+     3.75,
+     2.8
+    ],
+    "seat_5": [
+     1.4,
+     7.3
+    ],
+    "seat_6": [
+     3,
+     6.8
+    ],
+    "seat_7": [
+     8.05,
+     7.65
+    ],
+    "seat_8": [
+     8.75,
+     7.65
+    ],
+    "seat_9": [
+     8.4,
+     6.05
+    ]
+   },
+   "labels": {
+    "desk": "at the desk",
+    "home": "by the fire",
+    "table": "at the long table",
+    "seat_1": "at the table",
+    "seat_2": "at the table",
+    "seat_3": "at the table",
+    "seat_4": "at the table",
+    "seat_5": "at the table",
+    "seat_6": "at the table",
+    "seat_7": "at the table",
+    "seat_8": "at the table",
+    "seat_9": "at the table"
+   },
+   "interior": true,
+   "start": [
+    5.2,
+    9.6
+   ]
+  },
+  "int_ash_lodge_upper": {
+   "name": "Upstairs at the Masons' Lodge",
+   "links": [
+    {
+     "to": "int_ash_lodge",
+     "at": [
+      11,
+      5.4
+     ]
+    }
+   ],
+   "spots": {
+    "owner_bed": [
+     1.11,
+     6.6
+    ],
+    "bunk_1": [
+     1.03,
+     1
+    ],
+    "bunk_2": [
+     2.9,
+     1.03
+    ],
+    "bunk_3": [
+     4.3,
+     1.03
+    ],
+    "bunk_4": [
+     5.7,
+     1.03
+    ],
+    "bunk_5": [
+     7.1,
+     1.03
+    ],
+    "bunk_6": [
+     1.03,
+     4.8
+    ],
+    "bunk_7": [
+     8.5,
+     1.03
+    ],
+    "bunk_8": [
+     9.9,
+     1.03
+    ],
+    "bunk_9": [
+     1.03,
+     8.6
+    ],
+    "bunks": [
+     4.3,
+     2.7
+    ]
+   },
+   "labels": {
+    "bunks": "among the cots"
+   },
+   "interior": true,
+   "start": [
+    9.4,
+    5.4
+   ]
+  },
+  "int_gull_loft": {
+   "name": "The Net Loft",
+   "links": [
+    {
+     "to": "gullhaven",
+     "at": [
+      10,
+      3.5
+     ]
+    }
+   ],
+   "spots": {
+    "owner_bed": [
+     1.11,
+     1
+    ],
+    "bunk_1": [
+     3,
+     1.03
+    ],
+    "bunk_2": [
+     4.5,
+     1.03
+    ],
+    "bunk_3": [
+     6,
+     1.03
+    ],
+    "chest": [
+     0.51,
+     2.2
+    ],
+    "company_desk": [
+     0.39,
+     5.2
+    ],
+    "bunk_4": [
+     7.5,
+     1.03
+    ],
+    "bunk_5": [
+     9,
+     1.03
+    ],
+    "bunk_6": [
+     1.03,
+     8.4
+    ],
+    "desk": [
+     1.15,
+     5.2
+    ],
+    "home": [
+     1.9,
+     3.45
+    ],
+    "bunks": [
+     4.5,
+     2.7
+    ],
+    "seat_1": [
+     3.4,
+     5.7
+    ],
+    "seat_2": [
+     4.5,
+     5.75
+    ],
+    "seat_3": [
+     3.9,
+     4.3
+    ],
+    "seat_4": [
+     3.9,
+     9.05
+    ],
+    "seat_5": [
+     4.95,
+     9.05
+    ],
+    "seat_6": [
+     4.4,
+     7.55
+    ]
+   },
+   "labels": {
+    "desk": "at the desk",
+    "home": "by the fire",
+    "bunks": "among the cots",
+    "seat_1": "at the table",
+    "seat_2": "at the table",
+    "seat_3": "at the table",
+    "seat_4": "at the table",
+    "seat_5": "at the table",
+    "seat_6": "at the table"
+   },
+   "interior": true,
+   "start": [
+    8.6,
+    3.5
+   ]
+  },
+  "int_hill_woolhouse": {
+   "name": "The Wool House",
+   "links": [
+    {
+     "to": "hillcrest",
+     "at": [
+      11,
+      5.6
+     ]
+    },
+    {
+     "to": "int_hill_woolhouse_upper",
+     "at": [
+      0,
+      4.4
+     ]
+    }
+   ],
+   "spots": {
+    "company_desk": [
+     3.65,
+     0.39
+    ],
+    "chest": [
+     4.85,
+     0.51
+    ],
+    "desk": [
+     3.65,
+     1.12
+    ],
+    "home": [
+     7.1,
+     1.9
+    ],
+    "table": [
+     3.2,
+     7
+    ],
+    "seat_1": [
+     2.85,
+     7
+    ],
+    "seat_2": [
+     3.55,
+     7
+    ],
+    "seat_3": [
+     4.8,
+     3.4
+    ],
+    "seat_4": [
+     6.4,
+     3.5
+    ],
+    "seat_8": [
+     2.85,
+     10.25
+    ],
+    "seat_9": [
+     3.55,
+     10.25
+    ],
+    "seat_10": [
+     3.2,
+     8.65
+    ]
+   },
+   "labels": {
+    "desk": "at the desk",
+    "home": "by the fire",
+    "table": "at the sorting table",
+    "seat_1": "at the table",
+    "seat_2": "at the table",
+    "seat_3": "at the table",
+    "seat_4": "at the table",
+    "seat_8": "at the table",
+    "seat_9": "at the table",
+    "seat_10": "at the table"
+   },
+   "interior": true,
+   "start": [
+    9.6,
+    5.6
+   ]
+  },
+  "int_hill_woolhouse_upper": {
+   "name": "Upstairs at the Wool House",
+   "links": [
+    {
+     "to": "int_hill_woolhouse",
+     "at": [
+      11,
+      6.8
+     ]
+    }
+   ],
+   "spots": {
+    "owner_bed": [
+     6.9,
+     1.11
+    ],
+    "bunk_1": [
+     1.03,
+     0.8
+    ],
+    "bunk_2": [
+     1.03,
+     2.2
+    ],
+    "bunk_3": [
+     1.03,
+     3.6
+    ],
+    "bunk_4": [
+     1.03,
+     5
+    ],
+    "bunk_5": [
+     3.4,
+     1.03
+    ],
+    "bunk_6": [
+     4.8,
+     1.03
+    ],
+    "bunk_7": [
+     1.03,
+     6.4
+    ],
+    "bunk_8": [
+     1.03,
+     7.8
+    ],
+    "bunk_9": [
+     1.03,
+     9.2
+    ],
+    "bunk_10": [
+     8.8,
+     1.03
+    ],
+    "bunks": [
+     2.9,
+     3
+    ],
+    "seat_5": [
+     5.15,
+     4.6
+    ],
+    "seat_6": [
+     3.65,
+     4.6
+    ],
+    "seat_7": [
+     4.4,
+     5.35
+    ]
+   },
+   "labels": {
+    "bunks": "among the bunks",
+    "seat_5": "at the table",
+    "seat_6": "at the table",
+    "seat_7": "at the table"
+   },
+   "interior": true,
+   "start": [
+    9.4,
+    6.8
+   ]
+  },
+  "int_mill_weighhouse": {
+   "name": "The Old Weighhouse",
+   "links": [
+    {
+     "to": "vale_03",
+     "at": [
+      11,
+      4.4
+     ]
+    }
+   ],
+   "spots": {
+    "bunk_1": [
+     1.03,
+     0.75
+    ],
+    "bunk_2": [
+     1.03,
+     6.2
+    ],
+    "bunk_3": [
+     1.03,
+     7.35
+    ],
+    "company_desk": [
+     3.3,
+     0.39
+    ],
+    "chest": [
+     5.95,
+     0.51
+    ],
+    "owner_bed": [
+     7.1,
+     1.11
+    ],
+    "bunk_4": [
+     8.8,
+     1.03
+    ],
+    "bunk_5": [
+     1.03,
+     8.75
+    ],
+    "bunk_6": [
+     1.03,
+     9.95
+    ],
+    "desk": [
+     3.3,
+     1.12
+    ],
+    "home": [
+     2,
+     4.2
+    ],
+    "counter": [
+     4.4,
+     2.2
+    ],
+    "seat_1": [
+     4.25,
+     7.35
+    ],
+    "seat_2": [
+     4.95,
+     7.35
+    ],
+    "seat_3": [
+     6.5,
+     7.1
+    ],
+    "seat_4": [
+     4.25,
+     10.35
+    ],
+    "seat_5": [
+     4.95,
+     10.35
+    ],
+    "seat_6": [
+     4.6,
+     8.75
+    ]
+   },
+   "labels": {
+    "desk": "at the desk",
+    "home": "by the fire",
+    "counter": "behind the long counter",
+    "seat_1": "at the table",
+    "seat_2": "at the table",
+    "seat_3": "at the table",
+    "seat_4": "at the table",
+    "seat_5": "at the table",
+    "seat_6": "at the table"
+   },
+   "interior": true,
+   "start": [
+    9.6,
+    4.4
+   ]
+  },
+  "int_player_home": {
+   "name": "Grey Lake Cottage",
+   "links": [
+    {
+     "to": "vale_01",
+     "at": [
+      9,
+      3.5
+     ]
+    }
+   ],
+   "spots": {
+    "owner_bed": [
+     5.6,
+     1
+    ],
+    "home_chest": [
+     4.3,
+     0.45
+    ],
+    "bunk_1": [
+     1.03,
+     6.35
+    ],
+    "company_desk": [
+     4.9,
+     6.5
+    ],
+    "bunk_2": [
+     1.03,
+     7.85
+    ],
+    "bunk_3": [
+     7.7,
+     1.03
+    ],
+    "desk": [
+     4.9,
+     5.75
+    ],
+    "home": [
+     2.6,
+     2
+    ],
+    "seat_1": [
+     1.9,
+     3.2
+    ],
+    "seat_2": [
+     3.85,
+     8.1
+    ],
+    "seat_3": [
+     5.35,
+     8.1
+    ]
+   },
+   "labels": {
+    "desk": "at the desk",
+    "home": "by the fire",
+    "seat_1": "at the table",
+    "seat_2": "at the table",
+    "seat_3": "at the table"
+   },
+   "interior": true,
+   "start": [
+    7.6,
+    3.5
+   ]
   }
  }
 }

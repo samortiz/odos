@@ -8,6 +8,8 @@ Motions:
   idle      feelers searching, the plates breathing
   crawl     walking: a slow side-to-side wave down a long body
   scuttle   the same, hurried, held low
+            (a long body's wave runs back along it as fast as it goes forward, so its plates follow one another
+            down the same winding path)
   bite      the front reared up, then thrown forward with the jaws closing
   pinch     both claws spread and snapped shut (the crayfish)
   flinch    jerked back and curled up a little
@@ -84,12 +86,12 @@ class Animator:
                 "floor_error": 0.0, "max_hip_drop": 0.0, "stance": 0.0}
 
     # ----- motions -------------------------------------------------------------
-    def walk(self, phase, swing, wave):
-        """Legs stepping in a wave, the plates of a long body snaking a little."""
+    def walk(self, phase, swing, wave, steps=1):
+        """Legs stepping in a wave (`steps` times a loop), the plates of a long body snaking a little."""
         pose = self.rest()
         for name, plate, side, along, _, _ in self.legs:
             order = plate / self.n * 2.2 if self.long else (int(name[3]) * 0.5)
-            t = (phase + order + (0.5 if side > 0 else 0.0)) % 1.0
+            t = (phase * steps + order + (0.5 if side > 0 else 0.0)) % 1.0
             # Planted, a foot goes back at an even pace; then it is lifted and brought forward.
             s, up = (1 - 2 * t / 0.6, 0.0) if t < 0.6 else (-1 + 2 * smooth((t - 0.6) / 0.4), math.sin(math.pi * (t - 0.6) / 0.4))
             pose.legs[name] = (-swing * s, 0.34 * up)
@@ -105,11 +107,20 @@ class Animator:
         """How fast legs swinging so far carry the body, metres a second."""
         return 2 * math.sin(swing) * self.body["leg_out"] * 0.95 / (0.6 * period)
 
+    def trail(self, speed, swing, wave):
+        """A long body's gait at `speed` metres a second: one wave along it, that stands still on the ground."""
+        period = self.body["spacing"] * (self.n - 1) / speed
+        return period, speed, lambda phase: self.walk(phase, swing, wave, steps=2)
+
     def motion_crawl(self):
+        if self.long:
+            return self.trail(self.body["crawl_speed"], 0.42, 0.8)
         period, swing = self.body.get("stride_seconds", 0.7), 0.42
         return period, self.pace(swing, period), lambda phase: self.walk(phase, swing, 0.55)
 
     def motion_scuttle(self):
+        if self.long:
+            return self.trail(self.body["scuttle_speed"], 0.52, 0.95)
         period, swing = self.body.get("stride_seconds", 0.7) * 0.55, 0.52
         return period, self.pace(swing, period), lambda phase: self.walk(phase, swing, 0.8)
 

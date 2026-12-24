@@ -67,7 +67,7 @@ export const godgifu: PersonDef = {
       venom_remind: { say: "Three sacs of giant scorpion venom, from the scree of the Greyfells or the Greyspine, by night. Swords skid off their shells, and arrows worse. Grandmother says the cold gets into the joints of them, though: they go stiff as old men in a frost.", do: { foe: { giant_scorpion: ["cut", "pierce", "frost"] } }, options: [{ text: "Something else.", goto: "hub" }] },
       venom_done: {
         say: "Three! Grandmother would have kissed you. Here: four antidotes from the first brewing, and coin, and her elm gruel, for after the antidote: slippery elm bark in something sweet. And something more of hers.",
-        do: { quest: ["scorpion_venom", "done"], take: ["scorpion_venom", 3], give: "antidote", coins: 120, opinion: 20, xp: 120, recipe: "elm_gruel" },
+        do: { quest: ["scorpion_venom", "done"], take: ["scorpion_venom", 3], give: ["antidote", 4], coins: 120, opinion: 20, xp: 120, recipe: "elm_gruel" },
         options: [{ text: "Something of hers?", goto: "lore_ask" }],
       },
       lore_ask: {

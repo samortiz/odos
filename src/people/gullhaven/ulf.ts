@@ -5,7 +5,7 @@
 import type { PersonDef } from "../../talk";
 import type { Stop } from "../../schedule";
 
-/** His own day, fishing out of Gullhaven; six days of his seven. */
+/** His own day, fishing out of Gullhaven; five days of his six. */
 const HOME: Stop[] = [
     { from: 5, at: "gullhaven/dock_b", doing: "boats", wander: 2, acts: ["work"] },
     { from: 12, at: "int_gull_ulf/supper", doing: "home", wander: 0.5 },
@@ -79,7 +79,7 @@ export const ulf: PersonDef = {
         say: "My Ketil. He followed a stray dog into the Saltwood, north-west of here, deep in where the pines are thickest, and came out white and shaking. Spiders, he says, big as a calf, with webs between the pines. He's not slept right since. Kill three of them and I'll show him they can die.",
         options: [{ text: "I'll go into the Saltwood.", do: { quest: ["saltwood_webs", "kill"] }, goto: "webs_accept" }, { text: "Not now.", goto: "hub" }],
       },
-      webs_accept: { say: "North-west, deep in, where the pines are thickest. Take an antidote; Agatha has them. And take fire. Huna says they go up like dry bracken.", do: { foe: { spider: ["fire"] } }, options: [{ text: "Something else.", goto: "hub" }] },
+      webs_accept: { say: "North-west, deep in, where the pines are thickest. Take an antidote; Agatha has them. And take fire. Huna says they go up like dry bracken. Give me your map; I'll draw you the wood.", do: { foe: { spider: ["fire"] }, chart: ["saltwood", "saltwood_east", "saltwood_south"] }, options: [{ text: "Something else.", goto: "hub" }] },
       webs_remind: { say: "The deep Saltwood, north-west, where the pines are thickest. Three.", options: [{ text: "Something else.", goto: "hub" }] },
       webs_done: {
         say: "Three! I'll tell Ketil tonight. Here: the best of today's catch, and fifty copper. You've given the boy his sleep back.",

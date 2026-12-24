@@ -1,4 +1,4 @@
-// Pixel work shared by the main thread and the recolour worker (no DOM).
+// Pixel work shared by the main thread and the picture workers (no DOM).
 
 /** Swaps each opaque pixel's colour found in `swap` (0xRRGGBB to 0xRRGGBB). */
 export function recolourPixels(d: Uint8ClampedArray, swap: Map<number, number>): void {

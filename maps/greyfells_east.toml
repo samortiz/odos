@@ -229,6 +229,60 @@ asset = "prp_164"
 at = [69.0, 125.6]
 yaw = 315
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only greyfells_east
+
+[[area]]                        # a green hollow among the rocks
+feature = "green hollow"
+outline = [[45.5, 64.5], [42.4, 61.9], [43.5, 57.9], [47.4, 54.7], [51.2, 55.5], [55.4, 54.1], [57.5, 57.9], [55.0, 63.1], [51.7, 64.7], [47.9, 66.8]]
+ground = "grass"
+scatter = "alpine_lawn"
+
+[[lake]]                        # a little tarn among the rocks
+name = "the tarn"
+feature = "tarn"
+outline = [[68.3, 87.3], [67.7, 83.8], [71.5, 82.0], [74.1, 82.9], [77.5, 85.0], [78.5, 87.2], [75.9, 90.1], [72.5, 90.2], [68.8, 89.7]]
+depth = 1.6
+edge_jitter = 0.8
+bank = "scree"
+scatter = "none"
+
+[[area]]                        # a clump of ashes
+feature = "clump of ashes"
+outline = [[126.8, 156.4], [122.0, 154.4], [119.9, 152.0], [117.4, 149.2], [114.1, 145.3], [116.7, 140.2], [119.5, 137.9], [122.9, 137.4], [126.4, 139.6], [128.3, 140.9], [129.7, 145.0], [130.4, 150.0], [130.8, 154.5]]
+ground = "forest_floor"
+scatter = "ash_clump"
+
+[[area]]                        # wild cherries on the grass
+feature = "wild cherries on the grass"
+outline = [[139.9, 77.5], [137.6, 74.5], [141.3, 70.1], [144.0, 68.4], [147.6, 68.0], [154.0, 66.7], [155.0, 70.0], [153.2, 74.0], [150.5, 77.2], [147.0, 79.7], [142.8, 80.4]]
+ground = "grass"
+scatter = "cherry_copse"
+
+[[area]]                        # a clover lawn
+feature = "clover lawn"
+outline = [[86.0, 151.6], [83.8, 154.9], [79.3, 155.1], [76.0, 153.4], [75.8, 150.0], [74.9, 146.1], [77.6, 144.9], [81.9, 146.4], [84.4, 148.6]]
+ground = "grass"
+scatter = "clover_lawn"
+
+[[area]]                        # a hazel brake
+feature = "hazel brake"
+outline = [[112.3, 29.3], [109.4, 28.3], [106.5, 25.9], [103.2, 23.6], [100.9, 20.4], [102.9, 15.7], [107.3, 12.5], [110.8, 12.3], [112.9, 13.4], [116.6, 15.5], [117.7, 20.0], [118.7, 24.9], [118.5, 29.0]]
+ground = "forest_floor"
+scatter = "hazel_brake"
+
+[[area]]                        # a glade of foxgloves
+feature = "glade of foxgloves"
+outline = [[150.4, 17.0], [147.2, 15.3], [143.5, 12.3], [143.5, 7.1], [146.8, 4.4], [149.8, 3.5], [151.9, 7.0], [155.1, 10.3], [154.6, 15.3]]
+ground = "grass"
+scatter = "foxglove_glade"
+
+[[area]]                        # a tangle of wild roses
+feature = "tangle of wild roses"
+outline = [[128.5, 126.2], [129.4, 122.2], [130.1, 119.3], [132.4, 117.9], [135.5, 117.9], [138.0, 120.8], [136.3, 123.2], [134.9, 125.3], [131.5, 127.3]]
+ground = "grass"
+scatter = "rose_brake"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hard). Change maps/creatures.toml, not this.
 
@@ -237,6 +291,7 @@ kind = "wolf_chief"
 at = [98, 31]
 spread = 1
 pack = "wend_spring"
+until = "wend_spring"
 
 [[spawn]]
 kind = "wolf"
@@ -244,6 +299,7 @@ count = 4
 at = [98, 31]
 spread = 3
 pack = "wend_spring"
+until = "wend_spring"
 
 [[spawn]]
 kind = "goat"
@@ -339,3 +395,11 @@ count = 2
 at = [67.5, 123]
 spread = 3
 den = "adder_den"
+
+[[spawn]]                       # wolves with no leader, gone from the spring and the Pass
+kind = "wolf"
+count = 3
+at = [104.5, 137.5]
+spread = 2.5
+pack = "spring_wolves_left"
+after = "wend_spring"

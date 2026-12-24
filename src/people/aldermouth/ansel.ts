@@ -1,4 +1,4 @@
-// Ansel, the miller (int_ald_miller): grinds the fields' corn at the mill on the Alder River. Married to
+// Ansel, the miller (int_ald_miller): grinds the fields' corn at the mill on the Alder River (int_ald_mill). Married to
 // Cecilia, with a boy, Jordan.
 
 import type { PersonDef } from "../../talk";
@@ -9,9 +9,9 @@ export const ansel: PersonDef = {
   ties: [{ who: "cecilia", is: "wife" }, { who: "jordan", is: "son" }, { who: "walter", is: "sells him flour" }, { who: "aylmer", is: "grinds his corn" }],
   looks: { kind: "townsman", variant: "base" },
   day: [
-    { from: 5, at: "int_ald_miller/home", doing: "milling", wander: 1.5, acts: ["work"] },
+    { from: 5, at: "int_ald_mill/stones", doing: "milling", wander: 1.5, acts: ["work"] },
     { from: 12, at: "int_ald_miller/supper", doing: "home", wander: 0.5 },
-    { from: 13, at: "int_ald_miller/home", doing: "milling", wander: 1.5, acts: ["work", "talk"] },
+    { from: 13, at: "int_ald_mill/stones", doing: "milling", wander: 1.5, acts: ["work", "talk"] },
     { from: 18, at: "int_ald_inn/long_table", doing: "inn", sit: true, acts: ["talk"] },
     { from: 21, at: "int_ald_miller/ansel_bed", sleep: true },
   ],

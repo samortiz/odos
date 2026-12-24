@@ -255,6 +255,13 @@ spread = 1.5
 kind = "ettin_elder"
 at = [88, 21]
 spread = 1.5
+until = "old_ettin"
+
+[[spawn]]                       # with the old one dead, its hall is an ogre's
+kind = "ogre"
+at = [88, 21]
+spread = 1.5
+after = "old_ettin"
 
 [[view]]
 name = "stair"

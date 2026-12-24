@@ -479,6 +479,11 @@ from = [520, -56]
 to = [534, -56]
 kind = "wood"
 
+[[bridge]]                      # the Salt Road over the brook on Gullhaven Downs (gullhaven_downs_east), planks
+from = [594.1, 157]
+to = [593.6, 163]
+kind = "wood"
+
 # Rockfalls: heaps of fallen rock along a wandering line, too thick to find a way through (the
 # compiler blocks the core and buries it in rock that thins out round it: docs/maps.md). Drawn
 # once here in world metres, like roads and rivers, so every map it crosses gets its part.

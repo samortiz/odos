@@ -44,7 +44,7 @@ export const lucy: PersonDef = {
   talk: {
     start: [{ if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
-      first: { say: "Lucy. I churn. Every day. Have you been to Aldermouth? Nobody here has, since the Pass closed. I want to see a ship.", options: [{ text: "Not yet.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: [{ if: { world: "pass_open" }, text: "Lucy. I churn. Every day. Have you been to Aldermouth? The Pass is open, they say, and I'm still here churning. I want to see a ship." }, "Lucy. I churn. Every day. Have you been to Aldermouth? Nobody here has, since the Pass closed. I want to see a ship."], options: [{ text: "Not yet.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "Yes?", options: [{ text: "Farewell." }] },
     },
   },

@@ -12,12 +12,12 @@
 // breaks a rule (`Unfit`) is thrown away and made again from the next try's numbers; the last
 // resort is a plain layout that cannot fail.
 
-import { BOSSES, DEPTH, FIXED, PIECES, SEWERS, SHAPES, THEMES } from "./data/sewers";
-import type { CompiledMap, Door, EdgeInfo, Glow, Lake, Pt, River } from "./mapdata";
+import { BOSSES, DEPTH, FIXED, PIECES, SEWERS, SHAPES, SWARMS, THEMES } from "./data/sewers";
+import type { CompiledMap, Door, EdgeInfo, Glow, Lake, Pt, River, Swarm } from "./mapdata";
 import { fbm, mulberry32 } from "./noise";
 import type { LandscapeAssetMeta } from "./landscape";
 import { yawOffset } from "./props";
-import { layWalls } from "./walls";
+import { type WallBlocks, layBlocks } from "./walls";
 
 // ------------------------------------------------------------------- what the data says (data/sewers.ts)
 
@@ -53,8 +53,10 @@ export interface SewerTheme {
   /** Ground (mapdata.ts GROUND_SWATCHES), and patches of others over it with the share they cover. */
   floor: string;
   patches: [ground: string, share: number][];
-  /** The wall asset, painted (landscape.ts, paintedId). */
-  wall: string;
+  /** The solid blocks its walls are of, painted (landscape.ts, paintedId). */
+  wall: WallBlocks;
+  /** The hole in the wall its swarms come out of, painted. */
+  hole: string;
   /** The light: what the world is multiplied by. */
   light: [number, number, number];
   /** Channels down its passages and pools in its rooms: the chance of each, and how deep. */
@@ -87,12 +89,24 @@ export interface DepthDef {
   groups: { first: number; full: number };
   most: number;
   clear: number;
+  well: [number, number];
   tiers: { levels: number; count: number };
   chests: [number, number];
   forage: [number, number];
   boss: number;
   mix: number;
   three: number;
+}
+
+export interface SwarmDef {
+  from: number;
+  count: { first: number; full: number };
+  together: [number, number];
+  stream: { count: [number, number]; every: [number, number]; chance: number };
+  most: number;
+  /** How common each way of setting one off is. */
+  when: Record<Swarm["when"], number>;
+  say: Record<Swarm["when"] | "stream", string[]>;
 }
 
 export interface ShapeDef {
@@ -151,7 +165,7 @@ const bare = (id: string) => id.split("?")[0];
 export function sewerAssets(): string[] {
   const ids = new Set<string>([PIECES.well, PIECES.chest, PIECES.bossChest, PIECES.door, PIECES.stone]);
   for (const t of Object.values(THEMES)) {
-    for (const id of [t.wall, t.down, ...t.decor.of.map((d) => d[0]), ...t.dressing.of.map((d) => d.asset), ...t.forage.map((f) => f[0])]) ids.add(bare(id));
+    for (const id of [t.wall.tall, t.wall.low, t.hole, t.down, ...t.decor.of.map((d) => d[0]), ...t.dressing.of.map((d) => d.asset), ...t.forage.map((f) => f[0])]) ids.add(bare(id));
   }
   return [...ids];
 }
@@ -973,22 +987,20 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
   const down = placeAtWall(themes[0].down, downAsset, downSite);
   items.push(down.item);
   g.take({ x: downSite.x, y: downSite.y, w: 4, h: 4 }, 1);
-  // The well: away from both. On a boss's level, where the chamber need not be crossed.
+  // The well: near the arrival, so a run can always be ended from where a floor is entered, though not on
+  // top of it. On a boss's level, where the chamber need not be crossed.
   const outside = chamber ? new Ways(g, [], inChamber) : bareWays;
   const toWell = chamber ? outside.from(arrival) : fromStart;
-  const fromDown = bareWays.from([downSite.x + 2, downSite.y + 2]);
   let wellSite: Site | null = null;
-  let best = 0;
+  let best = Infinity;
   for (const s of wallSites(g, 3, 4).filter((q) => plainSides(g, q, 3, 4))) {
     if (inChamber(s.x, s.y) || inChamber(s.x + 2, s.y + 2)) continue;
     if (Math.hypot(s.x - downSite.x, s.y - downSite.y) < 14) continue; // not the other side of its wall
     const mid: Pt = [s.x + 1.5, s.y + 1.5];
-    const [a, b] = [outside.at(toWell, mid, 1), bareWays.at(fromDown, mid, 1)];
-    // The nearer of the two counts, and a little chance, so it is not always the very middle.
-    const score = Number.isFinite(a) && Number.isFinite(b) ? Math.min(a, b) * (0.8 + 0.2 * rng()) : 0;
-    if (score > best) [best, wellSite] = [score, s];
+    const d = outside.at(toWell, mid, 1);
+    if (d >= DEPTH.well[0] && d < best) [best, wellSite] = [d, s];
   }
-  if (!wellSite || (best < 16 && !plain)) throw new Unfit("no place for the well");
+  if (!wellSite || (best > DEPTH.well[1] && !plain)) throw new Unfit("no place for the well");
   const well = placeAtWall(PIECES.well, wellAsset, wellSite);
   well.item.id = "sewer_well";
   down.item.id = "sewer_down";
@@ -1004,6 +1016,8 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
   const rivers: River[] = [];
   /** Where something that lives in water can lie. */
   const wet: { at: Pt; pool: boolean }[] = [];
+  /** Water shallow enough to walk in. */
+  const waded: Pt[] = [];
   const watery = (t: SewerTheme) => ({ bank: -1, bankWidth: 0, ...(t.water?.foul ? { foul: true } : {}), ...(t.water?.dye ? { dye: t.water.dye } : {}) });
   for (const p of laid.pools) {
     const { x, y, w, h } = p.box;
@@ -1026,6 +1040,7 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
       if (Math.hypot(arrival[0] - cx, arrival[1] - cy) < Math.max(rx, ry) + 1.5) continue;
       lakes.push({ outline: round(cx, cy, rx, ry, rng), depth: t.water.depth, ...watery(t) });
       wet.push({ at: [cx, cy], pool: true });
+      waded.push([cx, cy]);
     }
     // Channels: along the broad ways, in straight legs down the middle of the floor there.
     for (const run of channels(g)) {
@@ -1036,6 +1051,7 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
         const k = i / Math.ceil(len / 2);
         return [run.a[0] + (run.b[0] - run.a[0]) * k, run.a[1] + (run.b[1] - run.a[1]) * k];
       });
+      waded.push(points[Math.floor(points.length / 2)]);
       rivers.push({ points, widths: points.map(() => Math.min(1.5, run.wide * 0.32)), depth: Math.min(0.3, t.water.depth), flow: 0.3, ...watery(t) });
     }
   }
@@ -1249,11 +1265,70 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
     walk = check(kept1);
   }
   if (walk.miss) throw new Unfit(`no way to the ${walk.miss}`);
+  // What was put down since may have made the way to the well a long one.
+  if (!plain && walk.ways.at(walk.dist, [well.door.x, well.door.y], 1.9) > DEPTH.well[1] + 4) throw new Unfit("the well is a long way round");
   if (chamber) {
     const about = new Ways(g, kept1.flatMap((i) => (i.solid ? [i.solid] : [])), inChamber);
     if (!Number.isFinite(about.at(about.from(arrival), [well.door.x, well.door.y], 1.9))) throw new Unfit("the well is past the boss");
   }
   for (const i of kept1) if (i.glow) glows.push(i.glow);
+
+  // ---- swarms: of their own numbers, so that the rest of a floor is the same with them or without
+  const swarms: Swarm[] = [];
+  if (!plain && level >= SWARMS.from) {
+    const own = mulberry32(mixSeed(seed, level, attempt, 977));
+    const { first, full } = SWARMS.count;
+    const want = first + (full - first) * Math.min(1, deep(level));
+    const count = Math.floor(want) + (own() < want % 1 ? 1 : 0);
+    const far = (p: Pt) => Math.hypot(p[0] - arrival[0], p[1] - arrival[1]) >= kept;
+    const open = (p: Pt) => far(p) && !inChamber(p[0], p[1]) && Number.isFinite(walk.ways.at(walk.dist, p, 0.8));
+    // Holes in the far walls, with floor before them that nothing stands on.
+    const holesIn = wallSites(g, 2, 2).filter((s) => open([s.x + 1, s.y + 1]) && plainSides(g, s, 2, 1));
+    const doorsAt = kept1.filter((i) => i.id?.startsWith("sewer_door_")).map((i): Pt => [i.x, i.y]);
+    const places: Record<Swarm["when"], Pt[]> = {
+      near: rooms.filter((r) => r.kind === "room" || r.kind === "hall").map((r) => r.hub),
+      door: doorsAt,
+      water: waded,
+      back: [...rooms.filter((r) => r.kind === "nook").map((r) => r.hub), ...along],
+    };
+    let left = SWARMS.most;
+    for (let tries = 0; tries < count * 6 && swarms.length < count && left > 1; tries++) {
+      const when = pick(own, (Object.keys(places) as Swarm["when"][]).filter((w) => places[w].length).map((w) => [w, SWARMS.when[w]]));
+      const at = places[when][Math.floor(own() * places[when].length)];
+      if (!far(at) || inChamber(...at) || swarms.some((s) => Math.hypot(s.at[0] - at[0], s.at[1] - at[1]) < 14)) continue;
+      if (when !== "door" && !open(at)) continue;
+      const kinds = foesAt(plan.themes[partOf[Math.floor(at[1]) * n + Math.floor(at[0])]], level).filter(([f]) => !!f.wet === (when === "water") && f.group[1] > (when === "water" ? 0 : 1));
+      if (!kinds.length) continue;
+      const foe = pick(own, kinds);
+      const stream = !foe.wet && foe.group[1] >= 3 && own() < SWARMS.stream.chance;
+      const some = Math.min(left, foe.wet ? between(own, 1, 2) : between(own, ...(stream ? SWARMS.stream.count : SWARMS.together)));
+      let from: Pt[] = [at];
+      if (!foe.wet) {
+        // The nearest holes that are a few steps off, one or two of them, clear of everything put down.
+        const ways = walk.ways.from(at);
+        const near = holesIn.map((s) => ({ s, p: [s.x + 1, s.y + 1] as Pt })).map((h) => ({ ...h, d: walk.ways.at(ways, h.p, 0.8) }))
+          .filter(({ s, d }) => d >= 3 && d <= 13 && g.all({ x: s.x, y: s.y, w: 2, h: 2 }, (q) => !g.taken[q]))
+          .sort((a, b) => a.d - b.d);
+        if (!near.length) continue;
+        const second = near.find((h) => Math.hypot(h.p[0] - near[0].p[0], h.p[1] - near[0].p[1]) > 4);
+        const used = second && !stream && own() < 0.5 ? [near[0], second] : [near[0]];
+        for (const { s } of used) {
+          g.take({ x: s.x, y: s.y, w: 2, h: 2 });
+          const theme = themeAt(s.x + 1, s.y + 1);
+          kept1.push({ asset: theme.hole, variant: variantAt(kit[bare(theme.hole)], s.side === "nw" ? 0 : 270), x: s.side === "nw" ? s.x + 0.06 : s.x + 1, y: s.side === "nw" ? s.y + 1 : s.y + 0.06, solid: null });
+        }
+        from = used.map(({ s }): Pt => (s.side === "nw" ? [s.x + 0.6, s.y + 1] : [s.x + 1, s.y + 0.6]));
+      }
+      const say = SWARMS.say[stream ? "stream" : when];
+      const [least, most] = SWARMS.stream.every;
+      swarms.push({
+        id: `s${swarms.length + 1}`, when, at, r: when === "door" ? 1.3 : when === "water" ? 5 : when === "back" ? 3 : 3.5, from,
+        foes: [{ kind: foe.kind, count: some }], ...(stream ? { every: Math.round((least + own() * (most - least)) * 10) / 10 } : {}),
+        say: say[Math.floor(own() * say.length)],
+      });
+      left -= some;
+    }
+  }
 
   // ---- the outlines, ground and walls
   const has = (x: number, y: number) => g.at(x, y);
@@ -1285,9 +1360,7 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
     });
   });
   for (const h of holes) areas.push({ outline: h, ground: 0 });
-  const errors: string[] = [];
-  const walls = layWalls(outer, holes, (x, y) => themeAt(x, y).wall, (id) => kit[bare(id)]?.variants, sewerId(seed, level), errors, (x, y) => has(Math.floor(x), Math.floor(y)));
-  if (errors.length) throw new Error(errors.join("; "));
+  const walls = layBlocks(has, n, (x, y) => themeAt(x, y).wall, (id) => kit[bare(id)].variants.length);
 
   // ---- the map
   const propAssets: string[] = [];
@@ -1315,7 +1388,7 @@ function attemptFloor(seed: number, level: number, attempt: number, plain: boole
     id: sewerId(seed, level), name: `${SEWERS.name}, level ${level}`, interior: true, floor: outer, holes, size: n, origin: [0, 0], seed: mixSeed(seed, level) % 1e6,
     materials, areas, roads: [], rivers, lakes, swamps: [], decks: [], hills: [],
     edges: { ne: edge(), se: edge(), sw: edge(), nw: edge() },
-    propAssets, props, named, doors, spots, spawns, start: arrival, light, glows,
+    propAssets, props, named, doors, spots, spawns, ...(swarms.length ? { swarms } : {}), start: arrival, light, glows,
     sewer: {
       seed, level, themes: plan.themes, spaces: plan.spaces, passages: plan.passages, tries: attempt + 1, plain,
       down: [down.door.x, down.door.y], well: [well.door.x, well.door.y],

@@ -10,7 +10,7 @@ import { ITEMS } from "./rpg";
 import type { CompiledMap, Door } from "./mapdata";
 import type { Game } from "./game";
 import type { Prop } from "./props";
-import { FloorSeen, type SewerState, drawFloor, floorCells, look } from "./sewermap";
+import { FloorSeen, type SewerState, type ShutDoor, drawFloor, floorCells, look } from "./sewermap";
 import { type SewerKit, sewerId, sewerKit, sewerOf } from "./sewers";
 
 /** The levels a run may start from: the first, and the one below every boss beaten. */
@@ -128,12 +128,19 @@ export class SewerRun {
     return this.cells!.cells;
   }
 
+  /** The floor's doors that are shut, for what can be seen past them. */
+  private shutDoors(): ShutDoor[] {
+    return this.g.region.standing
+      .filter((p) => p.id?.startsWith("sewer_door_") && p.state === "shut")
+      .map((p) => ({ x: p.pos.x, y: p.pos.y, alongX: p.variant.yaw % 180 === 0 }));
+  }
+
   update(dt: number): void {
     const f = this.floor;
     if (!f || (this.lookTimer -= dt) > 0) return;
     this.lookTimer = 0.25;
     const s = this.g.people.sewer;
-    if (s.seen) look(s.seen, this.floorCells(), this.g.player.pos);
+    if (s.seen) look(s.seen, this.floorCells(), this.g.player.pos, this.shutDoors());
     if (!f.boss || s.beaten.includes(f.level) || !this.g.player.alive || this.g.people.wild[this.g.region.data.id]?.[f.boss]?.dead === undefined) return;
     s.beaten.push(f.level);
     this.g.people.save();

@@ -2,7 +2,7 @@
 // each and how deep, the shapes of a floor, how fast it all grows with depth, the bosses, and what
 // quests want kept on a level. Tuned with `npm run sewers`.
 
-import type { BossDef, DepthDef, FixedDef, ShapeDef, SewerTheme, SpaceStyle } from "../sewers";
+import type { BossDef, DepthDef, FixedDef, ShapeDef, SewerTheme, SpaceStyle, SwarmDef } from "../sewers";
 
 /** The permanent name every floor goes by in the journal, and where the way in is. */
 export const SEWERS = {
@@ -14,6 +14,26 @@ export const SEWERS = {
   /** The levels people in town remark on, once reached. */
   marks: [10, 25, 50],
 } as const;
+
+/** The swarms (src/swarms.ts): creatures that come out of drain holes, or up out of the water, once the
+ *  player sets them off. How many a floor has, from the first level with any to the full one; how many come
+ *  all at once, and how many of the small kinds (those met three or more together) one after another, `every`
+ *  so many seconds; the most of them on a floor (over and above DEPTH.most); and what the player is told. */
+export const SWARMS: SwarmDef = {
+  from: 3,
+  count: { first: 0.8, full: 3.5 },
+  together: [2, 4],
+  stream: { count: [4, 7], every: [2, 3.5], chance: 0.4 },
+  most: 16,
+  when: { near: 3, door: 2, water: 2.5, back: 2.5 },
+  say: {
+    near: ["Something comes out of the drain!", "The drains are not empty!"],
+    door: ["The door has woken something!", "Something heard the door!"],
+    water: ["Something stirs in the water!", "The water moves!"],
+    back: ["Something has come in behind you!", "This way is not empty any more!"],
+    stream: ["They keep coming out of the drain!", "More and more of them come out of the wall!"],
+  },
+};
 
 /** How the numbers grow. */
 export const DEPTH: DepthDef = {
@@ -30,6 +50,8 @@ export const DEPTH: DepthDef = {
   most: 42,
   /** Metres about the arrival with no foe in them. */
   clear: 12,
+  /** How far the well out is from the arrival, on foot, at the least and at the most. */
+  well: [5, 20],
   /** Levels to each tier of treasure (`sewer_<n>`, chests.ts), how many tiers, and chests a level. */
   tiers: { levels: 5, count: 10 },
   chests: [2, 4],
@@ -60,7 +82,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "Mossy drains",
     levels: { peak: 2, spread: 11 },
     floor: "flagstones", patches: [["flagstones_mossy", 0.42], ["mud", 0.08]],
-    wall: "prp_236?brick=cloth_moss&brick_alt=swamp_water",
+    wall: { tall: "prp_271?course=cloth_moss&course_alt=swamp_water", low: "prp_272?course=cloth_moss&course_alt=swamp_water" },
+    hole: "prp_277?stone=cloth_moss",
     light: [148, 168, 150],
     water: { channels: 0.8, pools: 0.35, depth: 0.32, foul: true },
     down: "prp_238", doors: 0.3,
@@ -82,7 +105,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "Dry brick vaults",
     levels: { peak: 6, spread: 11 },
     floor: "flagstones_brick", patches: [["dirt", 0.22], ["flagstones", 0.1]],
-    wall: "prp_236",
+    wall: { tall: "prp_271", low: "prp_272" },
+    hole: "prp_277?stone=brick",
     light: [168, 150, 138],
     down: "prp_243", doors: 0.6,
     passages: { straight: 4, winding: 1 },
@@ -103,7 +127,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "Fungus galleries",
     levels: { peak: 14, spread: 10 },
     floor: "forest_floor", patches: [["mud", 0.2], ["cave_floor", 0.25]],
-    wall: "prp_016",
+    wall: { tall: "prp_275", low: "prp_276" },
+    hole: "prp_277?stone=mountain_rock",
     light: [104, 124, 138],
     water: { channels: 0.1, pools: 0.3, depth: 0.25, foul: true },
     down: "prp_243", doors: 0, rough: 0.4,
@@ -125,7 +150,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "Flooded cisterns",
     levels: { peak: 22, spread: 10 },
     floor: "flagstones_slate", patches: [["flagstones_mossy", 0.2]],
-    wall: "prp_015?wall=slate_stone&frame=slate",
+    wall: { tall: "prp_273?course=slate_stone&wall=slate&course_alt=slate", low: "prp_274?course=slate_stone&wall=slate&course_alt=slate" },
+    hole: "prp_277?stone=slate_stone",
     light: [118, 138, 168],
     water: { channels: 0.4, pools: 0.7, depth: 0.42 },
     down: "prp_241", doors: 0.15,
@@ -147,7 +173,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "Dyers' and tanners' drains",
     levels: { peak: 17, spread: 10 },
     floor: "flagstones", patches: [["flagstones_dyed", 0.34], ["mud", 0.1]],
-    wall: "prp_236?brick=slate_alt&brick_alt=cloth_plum",
+    wall: { tall: "prp_271?course=slate_alt&course_alt=cloth_plum", low: "prp_272?course=slate_alt&course_alt=cloth_plum" },
+    hole: "prp_277?stone=slate_alt",
     light: [160, 138, 158],
     water: { channels: 0.9, pools: 0.6, depth: 0.32, dye: "cloth_plum" },
     down: "prp_238", doors: 0.4,
@@ -168,7 +195,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "Broken burrows",
     levels: { peak: 28, spread: 10 },
     floor: "dirt", patches: [["cave_floor", 0.25], ["flagstones_brick", 0.2]],
-    wall: "prp_016?wall=root_earth&frame=root_earth",
+    wall: { tall: "prp_275?wall=root_earth", low: "prp_276?wall=root_earth" },
+    hole: "prp_277?stone=root_earth",
     light: [142, 128, 112],
     down: "prp_243", doors: 0, rough: 0.55,
     passages: { straight: 1, winding: 6 },
@@ -190,7 +218,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "The Warrens",
     levels: { peak: 37, spread: 10 },
     floor: "dirt", patches: [["flagstones", 0.3], ["mud", 0.08]],
-    wall: "prp_015",
+    wall: { tall: "prp_273", low: "prp_274" },
+    hole: "prp_277?stone=rubble",
     light: [140, 122, 108],
     down: "prp_240", doors: 0.7,
     passages: { straight: 2, winding: 3 },
@@ -214,7 +243,8 @@ export const THEMES: Record<string, SewerTheme> = {
     name: "The Old Works",
     levels: { peak: 50, spread: 11 },
     floor: "flagstones_dwarf", patches: [["flagstones_slate", 0.25]],
-    wall: "prp_015?wall=dwarf_stone&frame=dressed_stone",
+    wall: { tall: "prp_273?course=dwarf_stone&wall=dressed_stone&course_alt=dressed_stone", low: "prp_274?course=dwarf_stone&wall=dressed_stone&course_alt=dressed_stone" },
+    hole: "prp_277?stone=dwarf_stone",
     light: [122, 130, 152],
     water: { channels: 0.25, pools: 0.1, depth: 0.3 },
     down: "prp_241", doors: 0.35,

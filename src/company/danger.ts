@@ -178,7 +178,7 @@ export class Danger {
     return band.groups.flatMap((s) => {
       const kind = kindOf(s);
       const up = awake(s.active ?? DEFS[kind].active, hourOf(clock));
-      if ((s.after && !people.world.includes(s.after)) || (!up && (s.den || s.vanishes || DEFS[kind].vanishes))) return [];
+      if ((s.after && !people.settled(s.after)) || (s.until && people.settled(s.until)) || (!up && (s.den || s.vanishes || DEFS[kind].vanishes))) return [];
       return Array.from({ length: s.count }, (_, i) => `${s.group}.${i}`)
         .flatMap((slot) => {
           const hp = wildHp(people, kind, band.map, slot, clock);

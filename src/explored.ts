@@ -1,4 +1,4 @@
-// The ground the player has been near, for the island map (islandmap.ts), which is black wherever
+// The ground the player has been near, or has been shown on a map (data/charts.ts), for the island map (islandmap.ts), which is black wherever
 // they have not been: so the island's size is not given away, and more of it can be added later.
 // Kept in the journal (Journal.explored) as cells of world metres, by chunks of the world that go
 // on in every direction, so it never needs the island's bounds.
@@ -65,6 +65,14 @@ export class Explored {
       for (let cx = Math.floor(x0 / CELL); cx < Math.ceil((x0 + size) / CELL); cx++) if (this.addCell(cx, cy)) fresh = true;
     }
     if (fresh) this.version++;
+  }
+
+  /** Whether all of a square of the world has been seen, or any of it. */
+  seenSquare(x0: number, y0: number, size: number, how: "all" | "any"): boolean {
+    for (let cy = Math.floor(y0 / CELL); cy < Math.ceil((y0 + size) / CELL); cy++) {
+      for (let cx = Math.floor(x0 / CELL); cx < Math.ceil((x0 + size) / CELL); cx++) if (this.hasCell(cx, cy) === (how === "any")) return how === "any";
+    }
+    return how === "all";
   }
 
   static from(saved: Record<string, string> | undefined): Explored {

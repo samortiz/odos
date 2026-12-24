@@ -169,6 +169,53 @@ asset = "prp_164"
 at = [77.9, 102.4]
 yaw = 315
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only crowns
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[30.5, 116.5], [28.3, 116.8], [25.4, 115.1], [24.2, 111.6], [24.7, 109.4], [26.6, 108.4], [30.2, 107.4], [31.3, 110.7], [31.2, 113.6]]
+depth = 1.4
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[28.0, 112.0], [34, 104], [42.3, 96.8]]
+width = [0.9, 1.4, 1.8]
+
+[[area]]                        # a green hollow among the rocks
+feature = "green hollow"
+outline = [[143.1, 107.5], [141.9, 109.6], [137.2, 112.8], [133.4, 110.1], [132.7, 107.7], [132.8, 103.9], [134.4, 100.8], [139.2, 102.0], [143.3, 104.4]]
+ground = "grass"
+scatter = "alpine_lawn"
+
+[[area]]                        # a stand of larch
+feature = "stand of larch"
+outline = [[46.6, 142.5], [41.3, 141.9], [39.2, 140.4], [34.4, 137.9], [34.0, 133.3], [35.3, 130.7], [38.7, 127.7], [42.8, 129.4], [45.1, 131.3], [46.7, 134.6], [49.6, 140.8]]
+ground = "forest_floor"
+scatter = "larch_stand"
+
+[[area]]                        # ground felled long ago
+feature = "ground felled long ago"
+outline = [[52.2, 117.9], [50.8, 115.3], [51.4, 109.8], [54.4, 106.3], [57.6, 103.6], [61.0, 104.2], [62.8, 105.6], [66.4, 109.0], [64.3, 113.2], [61.3, 115.8], [57.9, 115.7]]
+ground = "grass"
+scatter = "felled_ground"
+
+[[area]]                        # elders and nettles, where a house once stood
+feature = "elders and nettles where a house once stood"
+outline = [[19.7, 143.6], [17.1, 145.5], [14.2, 146.0], [11.2, 143.1], [10.6, 141.3], [9.6, 138.0], [13.8, 137.1], [16.4, 138.1], [18.9, 140.5]]
+ground = "grass"
+scatter = "elder_thicket"
+
+[[area]]                        # a thistle patch
+feature = "thistle patch"
+outline = [[69.6, 150.4], [66.4, 152.7], [62.5, 151.8], [59.5, 148.5], [59.7, 145.1], [59.7, 140.3], [63.6, 139.3], [67.9, 143.8], [71.1, 146.8]]
+ground = "grass"
+scatter = "thistle_patch"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
 
@@ -176,6 +223,7 @@ yaw = 315
 kind = "stone_golem"
 at = [79.5, 135.7]
 spread = 1
+until = "stone_guardian"
 
 [[spawn]]
 kind = "ogre"

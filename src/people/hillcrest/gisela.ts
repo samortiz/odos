@@ -69,7 +69,7 @@ export const gisela: PersonDef = {
         options: [{ text: "I'll bring you one.", do: { quest: ["brood_mothers_eye", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
       },
       eye_done: {
-        say: "You... you went in there. Father! Here: four healing potions, two strong ones, and the recipe for the ox-potion. And whatever else you want from this shop, at cost, for as long as I have it.",
+        say: "You... you went in there. Father! Here: four healing potions, and coin, and the recipe for the ox-potion. And whatever else you want from this shop, at cost, for as long as I have it.",
         do: { take: "brood_mothers_eye", quest: ["brood_mothers_eye", "done"], give: ["healing_potion", 4], recipe: "potion_ox", coins: 100, opinion: 40, xp: 90 },
         options: [{ text: "I hope it works.", goto: "hub" }],
       },

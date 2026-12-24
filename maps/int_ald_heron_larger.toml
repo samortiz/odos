@@ -1,0 +1,224 @@
+# int_ald_heron once the player has paid to have it made larger (src/company/works.ts): loaded in its place, under
+# its name. What stands along its far walls stands where it did; the south and
+# east are new floor, for whatever the player would work at.
+interior = true
+larger = "int_ald_heron"
+name = "Heron House"
+size = 13
+seed = 9107
+floor = "floorboards_walnut"
+walls = "prp_235"
+wall_paint = { wall = "limewash_cream", wood = "wood_walnut" }
+start = [6, 11.6]
+
+[[door]]
+at = [6, 13]
+to = "aldermouth"
+place = "ald_heron"
+
+[[door]]                        # the foot of the stair up to the bunks
+at = [0, 4.4]
+to = "int_ald_heron_upper"
+
+[[place]]
+asset = "prp_124"
+at = [0.55, 2.2]
+yaw = 90
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_190"
+at = [5.1, 0.66]
+yaw = 270
+
+[[place]]
+asset = "prp_201"
+at = [2.7, 0.34]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [7.15, 0.51]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]                       # the Heron's logs
+asset = "prp_200"
+at = [8.8, 0.26]
+yaw = 270
+paint = { wood = "wood_walnut" }
+
+[[place]]                       # Geoffrey's
+id = "company_desk"
+asset = "prp_180"
+at = [9.0, 3.4]
+yaw = 180
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_184"
+at = [8.25, 3.4]
+yaw = 0
+paint = { wood = "wood_walnut", trim = "paint_blue", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_208"
+at = [6.6, 3.4]
+yaw = 90
+paint = { cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_177"
+at = [3.0, 4.6]
+yaw = 0
+paint = { wood = "wood_walnut" }
+
+[[place]]
+asset = "prp_188"
+at = [3.0, 5.45]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_188"
+at = [3.0, 3.75]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_179"
+at = [3.2, 8.0]
+yaw = 0
+paint = { cloth = "cloth_woad", cloth_alt = "linen" }
+
+[[place]]
+asset = "prp_187"
+at = [2.1, 8.0]
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_187"
+at = [4.3, 8.0]
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]                       # his armillary sphere
+asset = "prp_228"
+at = [9.3, 5.6]
+
+[[place]]
+asset = "prp_217"
+at = [9.5, 2.4]
+
+[[place]]
+asset = "prp_218"
+at = [12.3, 12.3]
+
+[[place]]
+asset = "prp_023"
+at = [0.6, 12.3]
+
+[[place]]
+asset = "prp_210"
+at = [0, 6.8]
+yaw = 0
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_214"
+at = [7.9, 0]
+yaw = 270
+paint = { wood = "wood_walnut", trim = "paint_blue" }
+
+[[place]]
+asset = "prp_187"
+at = [3.2, 8.85]
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_187"
+at = [3.2, 7.15]
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_208"
+at = [9.4, 8.6]
+yaw = 0
+paint = { cloth = "cloth_woad" }
+
+[[place]]
+asset = "prp_217"
+at = [12.4, 0.6]
+
+[[view]]
+name = "room"
+at = [6.5, 6.5]
+
+[[spot]]
+name = "desk"
+at = [8.25, 3.4]
+face = "se"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [5.1, 2.1]
+face = "ne"
+label = "by the great hearth"
+
+[[spot]]
+name = "table"
+at = [3.0, 5.45]
+face = "ne"
+label = "at the long table"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [2.65, 5.45]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [3.35, 5.45]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [2.65, 3.75]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_4"
+at = [3.35, 3.75]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_5"
+at = [2.1, 8.0]
+face = "se"
+label = "at the table"
+
+[[spot]]
+name = "seat_6"
+at = [4.3, 8.0]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "seat_11"
+at = [3.2, 8.85]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_16"
+at = [3.2, 7.15]
+face = "sw"
+label = "at the table"

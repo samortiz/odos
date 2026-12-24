@@ -572,8 +572,12 @@ function search(space: PathSpace, from: Vec2, to: Vec2, radius: number, swim: bo
   came[start] = -1;
   heap.push(start, h(start));
   let found = false;
+  let looked = 0;
   while (heap.size > 0) {
     const cur = heap.pop();
+    // A search this long may be for a goal that is cut off (an islet in a fen): looked into once,
+    // from the goal's side, before the whole map is gone through for nothing.
+    if (++looked === POCKET_AFTER && cutOff(n, start, goal, open)) return null;
     if (cur === goal) {
       found = true;
       break;
@@ -638,6 +642,30 @@ function search(space: PathSpace, from: Vec2, to: Vec2, radius: number, swim: bo
   }
   if (last) out.push(last);
   return out;
+}
+
+/** Cells a search goes through before it asks whether the goal is cut off, and the most cells a
+ *  pocket of ground may have to be found so. */
+const POCKET_AFTER = 400;
+const POCKET_MAX = 400;
+
+/** Whether the goal lies in a small pocket of open ground that the start is not in: a flood out
+ *  from the goal, by the search's own steps, that comes to an end without meeting the start. */
+function cutOff(n: number, start: number, goal: number, open: (tx: number, ty: number) => boolean): boolean {
+  const seen = new Set([goal]);
+  for (const cur of seen) {
+    if (cur === start || seen.size > POCKET_MAX) return false;
+    const cx = cur % n;
+    const cy = Math.floor(cur / n);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if ((!dx && !dy) || !open(cx + dx, cy + dy)) continue;
+        if (dx && dy && (!open(cx + dx, cy) || !open(cx, cy + dy))) continue;
+        seen.add((cy + dy) * n + cx + dx);  // walked in turn: a Set gives what is added while it is gone through
+      }
+    }
+  }
+  return true;
 }
 
 /** The open cell nearest a blocked goal (within `reach` cells of it) that can be walked to

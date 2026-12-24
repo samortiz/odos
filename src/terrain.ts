@@ -24,7 +24,7 @@
 import type { BakeList, Sprite } from "./bake";
 import { HALF_H, HALF_W, type Vec2, screenToWorld, worldToScreen } from "./iso";
 import type { FrameRect } from "./assets";
-import type { Ground, LandscapeAsset, Swatch, VariantMeta } from "./landscape";
+import { type Ground, type LandscapeAsset, type Swatch, type VariantMeta, pictureOf } from "./landscape";
 import type { GameMap } from "./map";
 import type { Region } from "./world";
 import { BORDER_GROUND, BORDER_KINDS, GROUND_RAMPS, GROUND_SWATCHES, NO_ROAD, RES, placedAt } from "./mapdata";
@@ -345,6 +345,11 @@ class PaintPool {
 
 let pool: PaintPool | null = null;
 
+/** Rounds to a whole pixel, exact halves always the same way. A chunk's edge often falls on one
+ *  (zoomed to 0.75 or 1.5), and the last digits of the sum would send it now up, now down as the
+ *  camera moves: the ground would shimmer. */
+const settle = (v: number) => Math.floor(v + 0.5 + 1e-4);
+
 /**
  * Ground drawn from chunks of a canvas laid over the world's screen: a canvas pixel is a zoom-1
  * world screen pixel moved by (originX - shiftX, originY - shiftY). The chunks are painted by
@@ -415,10 +420,10 @@ export abstract class ChunkedGround {
         if (!this.wanted(c, r)) continue;
         const chunk = this.chunk(c, r);
         if (!chunk.canvas) continue;
-        const dx = Math.round((c * CHUNK - x0) * s);
-        const dy = Math.round((r * CHUNK - y0) * s);
-        const size = Math.round(((c + 1) * CHUNK - x0) * s) - dx; // edges meet without gaps
-        const sizeY = Math.round(((r + 1) * CHUNK - y0) * s) - dy;
+        const dx = settle((c * CHUNK - x0) * s);
+        const dy = settle((r * CHUNK - y0) * s);
+        const size = settle(((c + 1) * CHUNK - x0) * s) - dx; // edges meet without gaps
+        const sizeY = settle(((r + 1) * CHUNK - y0) * s) - dy;
         if (s < 1 && chunk.smallScale !== s && rescales > 0) {
           rescales--;
           chunk.small = downscale(chunk.canvas, Math.round(CHUNK * s), Math.round(CHUNK * s));
@@ -762,7 +767,7 @@ export class Terrain extends ChunkedGround {
 
     this.shade = hillShade(map.fields.relief, map.fields.n, ground?.light ?? DEFAULT_LIGHT);
     this.remap = palette.place(map);
-    this.setup = { size: n, originX: this.originX, originY: this.originY, origin: placedAt(map.data), interior: !!map.data.interior };
+    this.setup = { size: n, originX: this.originX, originY: this.originY, origin: placedAt(map.data), interior: !!map.data.interior, blocks: !!map.data.sewer };
     this.gen = pool!.setup(this.setup, ground);
     this.bucketProps(props);
   }
@@ -914,11 +919,13 @@ export class Terrain extends ChunkedGround {
     }
     ctx.putImageData(img, 0, 0);
     ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";  // (an ImageBitmap is shrunk roughly without it)
     const sorted = [...standing].sort((a, b) => a.pos.x + a.pos.y - (b.pos.x + b.pos.y));
     for (const p of sorted) {
       const v = p.variant;
       const at = this.canvasOf(p);
-      ctx.drawImage(p.asset.image, v.x, v.y, v.w, v.h, (at.x - v.anchor[0]) / step, (at.y - v.anchor[1]) / step, v.w / step, v.h / step);
+      const from = pictureOf(p.asset, v)!;
+      ctx.drawImage(from.image, from.x, from.y, v.w, v.h, (at.x - v.anchor[0]) / step, (at.y - v.anchor[1]) / step, v.w / step, v.h / step);
     }
     return { canvas, originX: this.originX / step, originY: this.originY / step };
   }

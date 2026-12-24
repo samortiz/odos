@@ -71,7 +71,7 @@ export const aldwin: PersonDef = {
         options: [{ text: "So why do the sewers change?", goto: "works_why" }, { text: "Something else.", goto: "hub" }],
       },
       works_why: { say: "Because they were told to, by people who had met something at the bottom and didn't want it following them home. Every night the stones walk, and every road that led up leads somewhere else. It has nothing to do with rats, whatever Dodda says. Nor with sin. I have written to Wido about the magic, and he has written back, with a drawing.", options: [{ text: "Something else.", goto: "hub" }] },
-      rolls: { say: "The dwarves of the Greyfells traded here, three hundred years ago: iron and gold for wine and cloth. Then the dragon came out of the north, burned their hall under the Greyspine, and took their king's crown into its hoard. The rolls say it sleeps there still. Aelfgifu at the tower says it doesn't.", options: [{ text: "Something else.", goto: "hub" }] },
+      rolls: { say: [{ if: { world: "dragon_slain" }, text: "The dwarves of the Greyfells traded here, three hundred years ago: iron and gold for wine and cloth. Then the dragon came out of the north, burned their hall under the Greyspine, and took their king's crown into its hoard. And there the rolls stopped, until you. I've written the last line in myself, in my best hand." }, "The dwarves of the Greyfells traded here, three hundred years ago: iron and gold for wine and cloth. Then the dragon came out of the north, burned their hall under the Greyspine, and took their king's crown into its hoard. The rolls say it sleeps there still. Aelfgifu at the tower says it doesn't."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

@@ -41,6 +41,8 @@ const PATHS: Record<Icon, string> = {
   hide: '<path d="M7 3l2 2.5h6L17 3l2 4-1 3 2 4-2 2 1 4-4-1-3 2-3-2-4 1 1-4-2-2 2-4-1-3z"/>',
   meat: '<path d="M14.5 3.5c4 0 6.5 3 6 6.5-.6 4.5-5 8-9.5 8.5L8.5 21 6 21l-.5-2.5L3 18l.2-2.5L6 13c.5-4.5 4.5-9.5 8.5-9.5z"/><circle cx="14.5" cy="9.5" r="2.4" fill="#f1ead8"/>',
   wand: '<path d="M4 21L16.5 8.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M3.3 21.7l2-2" stroke="#cda546" stroke-width="2.6" fill="none"/><path d="M18.5 2.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#fff6c8"/>',
+  // A sheet folded in three, with a road and a cross on it.
+  map: '<path d="M2.5 5.5l6.3-2 6.4 2 6.3-2v15l-6.3 2-6.4-2-6.3 2z"/><path d="M8.8 3.5v15l6.4 2v-15z" fill="#0002"/><path d="M4.8 15.5c2-3 3.6-.6 5.4-2.8s1.6-3.6 4-3.8" stroke="#8a3a2a" stroke-width="1.2" stroke-dasharray="1.8 1.2" fill="none"/><path d="M16.4 7.4l2.6 2.8M19 7.4l-2.6 2.8" stroke="#8a3a2a" stroke-width="1.4" fill="none"/>',
   scroll: '<path d="M6 3.5h11a2.5 2.5 0 010 5H17v10a2.5 2.5 0 01-2.5 2.5H5.5a2.5 2.5 0 010-5H7V6"/><path d="M9.5 9h5M9.5 12h5M9.5 15h3" stroke="#0006" stroke-width="1" fill="none"/>',
   // The heads and the fletching take the tint, so the kinds tell apart at a glance.
   arrows: '<path d="M2.6 17.4L15.6 4.4M5 19L18 6M7.4 21.4L20.4 8.4" stroke="#b8945a" stroke-width="1.3" fill="none"/><path d="M18 2l-5 1.3 3.7 3.7zM20.4 3.8l-5 1.3 3.7 3.7zM22.8 6.2l-5 1.3 3.7 3.7z"/><path d="M1.6 18.4l-.5-3.6 3.6-3 .6 2.9zM4 20l-.5-3.6 3.6-3 .6 2.9zM6.4 22.4l-.5-3.6 3.6-3 .6 2.9z"/>',

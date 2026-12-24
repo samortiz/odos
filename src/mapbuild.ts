@@ -93,6 +93,11 @@ export class MapBuilder {
     return have.built;
   }
 
+  /** Lets go of a map built ahead that is not as it was. */
+  forget(id: string): void {
+    this.held.delete(id);
+  }
+
   private start(id: string, urgent: boolean): Held {
     let job!: Job;
     const built = new Promise<BuiltMap>((resolve, reject) => {

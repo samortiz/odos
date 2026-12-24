@@ -131,6 +131,11 @@ at = [7.9, 0]
 yaw = 270
 paint = { wood = "wood_walnut", trim = "paint_blue" }
 
+[[place]]
+asset = "prp_187"
+at = [3.2, 8.85]
+paint = { wood = "wood_walnut", cloth = "cloth_woad" }
+
 [[view]]
 name = "room"
 at = [5, 5]
@@ -189,4 +194,10 @@ label = "at the table"
 name = "seat_6"
 at = [4.3, 8.0]
 face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "seat_11"
+at = [3.2, 8.85]
+face = "ne"
 label = "at the table"

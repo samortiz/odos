@@ -1,6 +1,6 @@
 // The walls of a room, a cave or a sewer: wall sections laid along the far sides of its floor.
-// Shared by the map compiler (tools/compile.ts) and the sewer generator (sewers.ts), so both kinds
-// of interior look the same. No DOM: it runs in the map workers too.
+// Rooms and caves (tools/compile.ts) have sections along their far sides only; the sewers (sewers.ts)
+// are shut in all round by solid blocks. No DOM: it runs in the map workers too.
 
 import { type Pt, insidePolygon } from "./mapdata";
 
@@ -27,6 +27,60 @@ export function layWalls(
   onFloor: (x: number, y: number) => boolean = (x, y) => insidePolygon(x, y, floor) && !holes.some((h) => insidePolygon(x, y, h)),
 ): WallPiece[] {
   return [floor, ...holes].flatMap((ring) => layWallRing(ring, onFloor, wallAt, variants, where, errors));
+}
+
+/** What stands in the dark round a sewer's floor: the block that shows its face (on the floor's far
+ *  sides) and the low one, cut away so as not to hide the floor behind it (on its near sides). */
+export interface WallBlocks {
+  tall: string;
+  low: string;
+}
+
+/** The most cells of dark inside a wall that are filled in rather than left as dark. */
+const PIT = 60;
+
+/** Solid walls for a floor of whole cells (sewers.ts): a block in every dark cell that touches the
+ *  floor, so every side of it is shut in by something thick, and any gap is a way through. A cell with
+ *  floor before it (toward +x or +y) stands tall and shows its face; one with floor only behind it is
+ *  cut low. `variants` of an asset: how many it has. */
+export function layBlocks(
+  onFloor: (x: number, y: number) => boolean, size: number, blocksAt: (x: number, y: number) => WallBlocks, variants: (id: string) => number,
+): WallPiece[] {
+  // Each cell from (-1, -1) on: 0 dark, 1 floor, 2 a tall block, 3 a low one.
+  const n = size + 2;
+  const cells = new Uint8Array(n * n);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const [x, y] = [i - 1, j - 1];
+      if (onFloor(x, y)) cells[j * n + i] = 1;
+      else if (onFloor(x + 1, y) || onFloor(x, y + 1) || onFloor(x + 1, y + 1)) cells[j * n + i] = 2;
+      else if (onFloor(x - 1, y) || onFloor(x, y - 1) || onFloor(x - 1, y - 1) || onFloor(x + 1, y - 1) || onFloor(x - 1, y + 1)) cells[j * n + i] = 3;
+    }
+  }
+  // Dark left inside a thick wall would be a pit in the top of it: it is filled in.
+  const seen = new Uint8Array(n * n);
+  for (let k = 0; k < n * n; k++) {
+    if (cells[k] || seen[k]) continue;
+    const pit = [k];
+    seen[k] = 1;
+    for (let at = 0; at < pit.length; at++) {
+      const [i, j] = [pit[at] % n, Math.floor(pit[at] / n)];
+      for (const [u, v] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+        const q = v * n + u;
+        if (u >= 0 && v >= 0 && u < n && v < n && !cells[q] && !seen[q]) seen[q] = 1, pit.push(q);
+      }
+    }
+    if (pit.length <= PIT) for (const q of pit) cells[q] = 2;
+  }
+  const out: WallPiece[] = [];
+  for (let k = 0; k < n * n; k++) {
+    if (cells[k] < 2) continue;
+    const [x, y] = [(k % n) - 1, Math.floor(k / n) - 1];
+    const blocks = blocksAt(x, y);
+    const asset = cells[k] === 2 ? blocks.tall : blocks.low;
+    out.push({ asset, variant: (Math.imul(x + 7, 73) ^ Math.imul(y + 3, 151)) % variants(asset), x: x + 0.5, y: y + 0.5 });
+  }
+  return out;
 }
 
 function layWallRing(

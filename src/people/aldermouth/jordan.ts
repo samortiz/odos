@@ -8,7 +8,7 @@ export const jordan: PersonDef = {
   ties: [{ who: "ansel", is: "father" }, { who: "cecilia", is: "mother" }, { who: "robin", is: "follows him about" }],
   looks: { kind: "village_child", variant: "weld_flaxen" },
   day: [
-    { from: 7, at: "int_ald_miller/home", doing: "home", wander: 1 },
+    { from: 7, at: "aldermouth/mill", doing: "playing", wander: 2 },
     { from: 9, at: "aldermouth/harbour", doing: "harbour", wander: 4, acts: ["talk"] },
     { from: 12, at: "int_ald_miller/supper", doing: "home", wander: 0.5 },
     { from: 13, at: "aldermouth/wash", doing: "playing", wander: 4 },

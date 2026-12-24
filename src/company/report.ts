@@ -13,12 +13,12 @@ import { ITEMS } from "../rpg";
 import type { Company, Goods } from "./company";
 
 /** The gravest first: the one the evening's line says. */
-export const ALERT_KINDS = ["dead", "left", "leaving", "unpaid", "met", "wrong", "absent", "hunt", "applicant", "bare"] as const;
+export const ALERT_KINDS = ["dead", "left", "leaving", "unpaid", "met", "wrong", "absent", "hunt", "applicant", "built", "bare"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 /** Those that are only to be seen at the desk; and good news. */
 const QUIET: AlertKind[] = ["bare", "absent"];
-export const GOOD: AlertKind[] = ["hunt", "applicant"];
+export const GOOD: AlertKind[] = ["hunt", "applicant", "built"];
 /** Those that are said once while they go on being so. */
 const LASTING: AlertKind[] = ["wrong", "bare"];
 

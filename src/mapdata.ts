@@ -385,7 +385,8 @@ export interface CompiledMap {
   /** The neighbouring maps' impassable outlines that come within RANGE_MARGIN of this map,
    *  in this map's metres: read by rangeDepth only, so a range across an edge is one range. */
   ranges?: Pt[][];
-  roads: { points: Pt[]; width: number; ground: number; ruts?: boolean }[];
+  /** fade: metres over which the road peters out at its start and its end (roadFade). */
+  roads: { points: Pt[]; width: number; ground: number; ruts?: boolean; fade?: [number, number] }[];
   /** Rockfalls reaching this map (Rockfall): blocked heaps of rock along a line. */
   rockfalls?: Rockfall[];
   rivers: River[];
@@ -429,14 +430,18 @@ export interface CompiledMap {
     /** Monsters: spawns naming the same pack run as one band, such as a chief and its
      *  warriors of other kinds (ai.ts, Pack). */
     pack?: string;
-    /** A world flag (talk.ts, People.world): the group is not there until it is set, such
-     *  as when a quest is finished. */
+    /** Something settled (talk.ts, People.settled): a quest finished ("open_pass"), or past a step
+     *  ("open_pass.troll"), or a world flag. `after`: the group is not there until it is. `until`: once it
+     *  is, the group comes no more, so that a road said to be clear stays clear. */
     after?: string;
+    until?: string;
   }[];
   /** Ambushes ([[ambush]]): a `sentry` posted at the spot `at`; once it has seen the player
    *  (or been struck), the `foes` come out of the cave mouths `from` (placed structures with a
    *  door point, by id) and fight as one band (living.ts, springAmbush). */
   ambushes?: Ambush[];
+  /** Swarms ([[swarm]], and the sewers' own): creatures that come only once the player sets them off. */
+  swarms?: Swarm[];
   start: Pt;
   /** The light underground, in place of the hour's: the colour the world is multiplied by near
    *  each point, blended between them by how near the player is. */
@@ -487,6 +492,28 @@ export interface Ambush {
   at: string;
   from: string[];
   foes: { kind: string; count: number }[];
+  /** A world flag (talk.ts, People.world): once it is set, the ambush is laid no more. */
+  until?: string;
+}
+
+/** A swarm (CompiledMap.swarms; swarms.ts): a set number of creatures that come out of the dark, once, when
+ *  the player sets them off. */
+export interface Swarm {
+  id: string;
+  /** What sets it off, within `r` metres of `at`: coming "near", going through a "door" there, stepping into the
+   *  "water" there, or coming "back" there after going well away. */
+  when: "near" | "door" | "water" | "back";
+  at: Pt;
+  r: number;
+  /** Where they come out, in turn. */
+  from: Pt[];
+  foes: { kind: string; count: number }[];
+  /** Seconds between one and the next; all at once if left out. */
+  every?: number;
+  /** What the player is told as they come. */
+  say: string;
+  /** Something settled (talk.ts, People.settled): once it is, they come no more. */
+  until?: string;
 }
 
 /** What every water feature shares: the ground painted along its bank. */
@@ -721,6 +748,13 @@ function eachSample(n: number, box: ReturnType<typeof bounds>, visit: (k: number
 
 // -------------------------------------------------------------------- fields
 
+/** A path that peters out (a road's `fade`): how worn it still is at a point `along` metres down its
+ *  `length`, 1 where it is whole and 0 at a faded end. */
+function roadFade(fade: [number, number], along: number, length: number): number {
+  const [a, b] = fade;
+  return Math.max(0, Math.min(1, a > 0 ? along / a : 1, b > 0 ? (length - along) / b : 1));
+}
+
 export function buildFields(m: CompiledMap): Fields {
   const n = m.size * RES + 1;
   const count = n * n;
@@ -765,12 +799,25 @@ export function buildFields(m: CompiledMap): Fields {
     // than curling round the end.
     const centre = new Map<number, { d: number; cap: boolean }>();
     const last = r.points.length - 2;
+    const lengths = r.points.slice(1).map((p, i) => Math.hypot(p[0] - r.points[i][0], p[1] - r.points[i][1]));
+    const length = lengths.reduce((sum, l) => sum + l, 0);
+    let before = 0;
     for (let s = 0; s <= last; s++) {
       const a = r.points[s];
       const b = r.points[s + 1];
+      const from = before;
+      before += lengths[s];
       eachSample(n, bounds([a, b], r.width / 2), (k, x, y) => {
         const { d, t } = segmentDistance(x, y, a, b);
         if (d >= r.width / 2) return;
+        // Toward a faded end it narrows, and grass takes it back in patches (world noise).
+        if (r.fade) {
+          const worn = roadFade(r.fade, from + lengths[s] * t, length);
+          if (worn < 1) {
+            const [wx, wy] = placedAt(m);
+            if (d >= (r.width / 2) * (0.5 + 0.5 * worn) || fbm((x + wx) / 2.2, (y + wy) / 2.2, WORLD_SEED + 811, 2) > 0.25 + 0.6 * worn) return;
+          }
+        }
         road[k] = r.ground;
         const cap = (s === 0 && t <= 0) || (s === last && t >= 1);
         if (d < (centre.get(k)?.d ?? Infinity)) centre.set(k, { d, cap });

@@ -146,6 +146,18 @@ function rules(data: CompiledMap, map: GameMap, props: { id?: string; name: stri
     const at = map.nearestClear({ x: s.at[0], y: s.at[1] }, 0.4);
     if (Math.hypot(at.x - s.at[0], at.y - s.at[1]) > 6) errors.push(`${s.kind} has nowhere to stand`);
   }
+  // Swarms: set off well away from the arrival, where one can walk, and a short way from where they come out.
+  for (const s of data.swarms ?? []) {
+    for (const p of [s.at, ...s.from]) if (Math.hypot(p[0] - start.x, p[1] - start.y) < DEPTH.clear) errors.push(`swarm ${s.id} within ${DEPTH.clear} m of the arrival`);
+    if (!s.foes.length || !s.from.length) errors.push(`swarm ${s.id} is empty`);
+    const at = map.nearestClear({ x: s.at[0], y: s.at[1] }, 0.4);
+    if (Math.hypot(at.x - s.at[0], at.y - s.at[1]) > s.r || !map.findPath(start, at, 0.3)) errors.push(`swarm ${s.id} can't be set off`);
+    for (const { kind } of s.foes) {
+      const d = defs[kind];
+      if (!d) errors.push(`swarm ${s.id}: no creature ${kind}`);
+      else for (const [x, y] of s.from) if (!map.findPath(map.nearestClear({ x, y }, d.radius), map.nearestClear(at, d.radius), d.radius)) errors.push(`swarm ${s.id}: ${kind} can't walk to where it is set off`);
+    }
+  }
   // Doorways clear, both sides.
   for (const d of doors) {
     const [x, y] = data.spots[d.id!];
@@ -161,6 +173,8 @@ function rules(data: CompiledMap, map: GameMap, props: { id?: string; name: stri
   const [least, most] = DEPTH.chests;
   const chests = data.named.filter((n) => n.loot).length;
   if (chests < least || chests > most) errors.push(`${chests} chests`);
+  // (Measured to its door point, with everything standing about the floor: a few metres more than it was chosen by.)
+  if (!f.plain && f.toWell > DEPTH.well[1] + 4) errors.push(`the well is ${f.toWell.toFixed(0)} m from the arrival`);
   if (Math.hypot(f.down[0] - f.well[0], f.down[1] - f.well[1]) < 8) errors.push("the well is by the way down");
   return errors;
 }
@@ -207,6 +221,10 @@ function drawPlan(data: CompiledMap, map: GameMap, s: number): Uint8Array {
     }
   };
   data.spawns.forEach((q, i) => dot(q.at, data.sewer!.boss && i === 0 ? 2.4 : 0.6 + 0.2 * q.count, [240, 130, 40]));
+  for (const s of data.swarms ?? []) {
+    dot(s.at, 0.8, [220, 70, 200]);
+    for (const p of s.from) dot(p, 0.5, [150, 40, 220]);
+  }
   for (const q of data.named) {
     if (q.loot) dot(data.spots[q.id], 1.1, [255, 214, 70]);
     else if (q.sign) dot(data.spots[q.id], 1.1, [230, 230, 230]);

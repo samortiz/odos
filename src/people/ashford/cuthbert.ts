@@ -1,7 +1,10 @@
 // Cuthbert, Thurstan's boy (int_ash_store): runs errands, plays on the square with Piers and
-// Tobin, and wants to go on the road with Gilbert the pedlar when he's grown.
+// Tobin, and wants to go on the road with Gilbert the pedlar when he's grown. Trades in small
+// finds, for practice.
 
 import type { PersonDef } from "../../talk";
+import { ASKS, PAYS } from "../../data/market";
+import { buys } from "../trade";
 
 export const cuthbert: PersonDef = {
   name: "Cuthbert",
@@ -17,6 +20,14 @@ export const cuthbert: PersonDef = {
     { from: 20, at: "int_ash_store_upper/cuthbert_bed", sleep: true },
   ],
   asleep: ["...I'll be a pedlar... a pack this big..."],
+  shop: {
+    name: "Cuthbert's Pack",
+    kinds: ["general"],
+    say: [{ if: { met: true }, text: "Step up, step up! That's how Gilbert says it." }],
+    sells: [{ item: "arrows" }, { item: "hazelnuts" }, { item: "blackberries" }, { item: "thistle_down" }],
+    buys: [...buys(["goblin_ear", "boar_tusk", "crayfish_claw", "bear_claw"]), ...buys(["honey_fungus", "wild_strawberries"], PAYS.side)],
+    markup: ASKS.door,
+  },
   gifts: { love: ["honey_fungus"], like: ["@berries", "loaf_of_bread", "wedge_of_cheese"], dislike: ["@clothes"], hint: "sweet things and berries. He doesn't care for clothes." },
   talk: {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
@@ -28,7 +39,11 @@ export const cuthbert: PersonDef = {
       },
       hub: {
         say: [{ if: { at: "errands" }, text: "I'm doing errands. Mostly." }, "What do you want?"],
-        options: [{ text: "What's the best thing in Ashford?", goto: "best" }, { text: "Farewell." }],
+        options: [{ text: "What have you got in the bag? (Trade)", shop: true }, { text: "Who buys goblin ears from you?", goto: "ears" }, { text: "What's the best thing in Ashford?", goto: "best" }, { text: "Farewell." }],
+      },
+      ears: {
+        say: "Piers. And Tobin, when he's got a penny. I buy claws and tusks too, proper prices, because Father only gives you store prices. I find the arrows myself. You have to go when the archers have gone home.",
+        options: [{ text: "Something else.", goto: "hub" }],
       },
       best: {
         say: "Edwy's boat. He let me row once, and we went round in a circle, and Hereward shouted. And Dunstan's sword, but he won't let anyone touch it. And Mildred's buns, if you get there before Ivetta eats them.",

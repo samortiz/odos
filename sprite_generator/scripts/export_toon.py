@@ -79,7 +79,8 @@ def reduce_passes(source, depth, lit, width, height, palette, threshold, outline
                   as_labels=False, with_depth=False):
     """Reduce the passes to a width x height pixel-art image (the render is a whole multiple).
 
-    outline=False skips the interior contours and the outer outline (for ground decoration).
+    outline=False skips the interior contours and the outer outline (for ground decoration);
+    outline="inside" only the outer one (for pieces that are laid side by side as one thing).
     as_labels=True returns the palette index per pixel instead of an image, and with_depth
     also returns each pixel's closeness to the camera (0 to 255, larger is nearer).
     """
@@ -122,7 +123,8 @@ def reduce_passes(source, depth, lit, width, height, palette, threshold, outline
     edge = np.zeros_like(opaque)
     for moved in neighbors(opaque):
         edge |= moved
-    result[edge & ~opaque] = 1
+    if outline != "inside":
+        result[edge & ~opaque] = 1
     if as_labels:
         return (result, cell_depth) if with_depth else result
 

@@ -1,0 +1,56 @@
+# Goda the silver-seeker's hut, west of Glasswater (greyspine, place silver_hut): a bench of broken stones.
+# Hubert in Aldermouth, who made her door, tells of her.
+interior = true
+name = "The Silver-Seeker's Hut"
+size = 6
+seed = 7804
+floor = "flagstones_slate"
+walls = "prp_237"
+wall_paint = { wood = "wood_limed", wood_alt = "wood_limed" }
+start = [4.6, 3]
+
+[[door]]
+at = [6, 3]
+to = "greyspine"
+place = "silver_hut"
+
+[[place]]                       # where she broke her stones
+asset = "prp_182"
+at = [0.45, 3.8]
+yaw = 0
+paint = { wood = "wood_limed" }
+
+[[place]]                       # and what she broke
+asset = "prp_264"
+at = [0.8, 5.4]
+
+[[place]]
+asset = "prp_265"
+at = [1.9, 5.3]
+
+[[place]]                       # cold a long while
+asset = "prp_192"
+at = [4.4, 0.66]
+yaw = 270
+paint = { fire = "cave_dark", stone = "slate_stone" }
+
+[[place]]
+asset = "prp_022"
+at = [0.25, 1.3]
+yaw = 0
+
+[[place]]
+id = "silver_chest"
+asset = "prp_020"
+at = [2.4, 0.51]
+yaw = 270
+loot = "mid"
+
+[[place]]
+asset = "prp_024"
+at = [5.3, 5.2]
+variant = 2
+
+[[view]]
+name = "room"
+at = [3, 3]

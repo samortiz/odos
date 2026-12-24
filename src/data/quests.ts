@@ -119,7 +119,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Mildrith, the herb-gatherer under the Greyfells",
     steps: {
       bring: {
-        text: "Mildrith's knees won't take her up for mountain pansies any more, and she candies them every spring. The little yellow flowers grow only on the Greyfells: on the stony ground west of her hut along the foot of the fells, where hobgoblins walk, and among the rocks above. It takes a little knowledge of plants to find them. Pick five and bring them to her, at her hut under the Greyfells west of Millbrook.",
+        text: "Mildrith's knees won't take her up for mountain pansies any more, and she candies them every spring. The little yellow flowers grow only on the Greyfells: on the stony ground west of her hut along the foot of the fells, where hobgoblins walk, and among the rocks above. It takes a little knowledge of plants to find them. Pick five and bring them to her, at her hut under the Greyfells, north-west of Millbrook.",
         bring: ["mountain_pansy", 5],
         where: ["greyfells"],
         label: "Mountain pansies",
@@ -145,7 +145,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Dudda, the wool-carter",
     steps: {
       bring: {
-        text: "Dudda the wool-carter means to ask Merewyn, the dairywoman of Hillcrest, to wed him, and wants a truelove to give her: the single black berry of Herb Paris, that grows in Hollin Wood, under the pines along the Hill Road, and almost nowhere else. Only a seasoned forager will find one ripe. Bring him one: he is in Hillcrest, on the Hill Road, at the Holly Bush or in Ashford, by the day of his round.",
+        text: "Dudda the wool-carter means to ask Merewyn, the dairywoman of Hillcrest, to wed him, and wants a truelove to give her: the single black berry of Herb Paris, that grows in Hollin Wood, under the pines on the side by the North Road, and almost nowhere else. Only a seasoned forager will find one ripe. Bring him one: he is in Hillcrest, on the Hill Road, at the Holly Bush or in Ashford, by the day of his round.",
         bring: ["truelove_berry", 1],
         where: ["hollin_wood"],
         label: "Truelove berry",
@@ -158,7 +158,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Wenlock, the palmer",
     steps: {
       bring: {
-        text: "Wenlock the palmer wants dewmoss to lay at Saint Brannoc's well on Gull Point: the moss that grows on the moss cushions under the trees and can be gathered only between first light and the middle of the morning, by a forager who knows it. Bring him four: he walks between Millbrook, Ashford, Gullhaven and the well on Gull Point.",
+        text: "Wenlock the palmer wants dewmoss to lay at Saint Brannoc's well on Gull Point: the moss that grows on the moss cushions under the trees and can be gathered only in the early morning, from before dawn until about eight, by a forager who knows it. Bring him four: he walks between Millbrook, Ashford, Gullhaven and the well on Gull Point.",
         bring: ["dewmoss", 4],
         label: "Dewmoss",
       },
@@ -184,7 +184,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Cola, shepherd of Ashford",
     steps: {
       kill: {
-        text: "Wolves come down off Rushmere Fen into the Wend valley, north of Ashford, and Cola has lost three ewes this month. Kill three wolves, then tell Cola: with his flock on the downs east of the town by day, at the Ford House of an evening.",
+        text: "Wolves come down off Rushmere Fen into the Wend valley, north-west of Ashford, and Cola has lost three ewes this month. Kill three wolves, then tell Cola: with his flock on the downs east of the town by day, at the Ford House of an evening.",
         kill: ["wolf", 3],
         lairsIn: ["wend_valley"],
         label: "Wolves slain",
@@ -452,13 +452,13 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Tilda, the oldest woman in Hillcrest",
     steps: {
       bring: {
-        text: "Old Tilda's chest is bad every winter, and her mother's cure was winter-berry root: the white root of an old holly, that only a very skilled forager can dig without killing the tree. Holly grows under the pines of Hollin Wood, south of Hillcrest on the Hill Road, and here and there in Pine Marsh and Rushmere Fen. Bring her two, at her door on the square, or by her hearth.",
+        text: "Old Tilda's chest is bad every winter, and her mother's cure was winter-berry root: the white root of an old holly, that only a very skilled forager can dig without killing the tree. Holly grows in Hollin Wood, along the North Road south-west of Hillcrest, and here and there in Pine Marsh and Rushmere Fen. Bring her two, at her door on the square, or by her hearth.",
         bring: ["winter_berry_root", 2],
         where: ["hollin_wood"],
         label: "Winter-Berry Root",
       },
     },
-    done: "You dug Tilda winter-berry root, and she says she'll see a ninety-first winter now, out of spite.",
+    done: "You dug Tilda winter-berry root, and she says she'll see an eighty-fourth winter now, out of spite.",
   },
   flame_sap: {
     title: "A Quench of Fire",
@@ -477,9 +477,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Gunhild, the shepherd's wife in Hillcrest",
     steps: {
       bring: {
-        text: "Gunhild wants a strip of elder-mother's bark to hang in the lambing fold: an old elder's bark, taken only with the Elder-Mother's leave, which only a forager who knows the old ways can do. Elders are few: in Pine Marsh, along the Wend River above Ashford, in Aldermouth Fields and one in Ashford. Bring her one, at the shepherd's house, or at the well of a morning.",
+        text: "Gunhild wants a strip of elder-mother's bark to hang in the lambing fold: an old elder's bark, taken only with the Elder-Mother's leave, which only a forager who knows the old ways can do. Elders are few: a clump on Hillcrest Downs, north-east of the town, where wolves run, and others in Pine Marsh, along the Wend River above Ashford, in Aldermouth Fields and one in Ashford. Bring her one, at the shepherd's house, or at the well of a morning.",
         bring: ["elder_mothers_bark", 1],
-        where: ["pine_marsh", "wend_valley"],
+        where: ["hillcrest_downs_north", "pine_marsh", "wend_valley"],
         label: "The Elder-Mother's Leave",
       },
     },
@@ -490,9 +490,9 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Joan, the baker's wife in Hillcrest",
     steps: {
       bring: {
-        text: "Joan wants elderflowers for fritters, and there's not an elder on the downs. Elders are few and scattered: in Pine Marsh, along the Wend River above Ashford, in Aldermouth Fields and one in Ashford. Bring her six heads, at the bakery on the High Street, or at the market about mid-morning.",
+        text: "Joan wants elderflowers for fritters, and won't go up for them herself. Elders are few and scattered: a clump on Hillcrest Downs, north-east of the town, where wolves run, and others in Pine Marsh, along the Wend River above Ashford, in Aldermouth Fields and one in Ashford. Bring her six heads, at the bakery on the High Street, or at the market about mid-morning.",
         bring: ["elderflowers", 6],
-        where: ["pine_marsh", "wend_valley"],
+        where: ["hillcrest_downs_north", "pine_marsh", "wend_valley"],
         label: "Elderflowers for Fritters",
       },
     },
@@ -665,7 +665,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Wace, lamplighter of Aldermouth",
     steps: {
       find: {
-        text: "Wace's father was captain of the old mine in the Greyspine, north of the Alder River, and shut it the day his men broke through into something at the bottom. The old earl's reeve gave out that he had run, and left six men below. His last ledger would say who came up. Go down the North Road from Aldermouth and take the path north toward the Pass; before the bridge, turn east along the river's north bank to the head of the old mine above the Alder. It is four levels down by ladder, each worse than the last, and the ledger is at the far end of the lowest: take something heavy, for what they woke was stone. Bring it to Wace, on the High Street in Aldermouth at dusk or about the market until late.",
+        text: "Wace's father was captain of the old mine in the Greyspine, north of the Alder River, and shut it the day his men broke through into something at the bottom. The old earl's reeve gave out that he had run, and left six men below. His last ledger would say who came up. Go down the North Road from Aldermouth and take the path that turns off south toward the Pass; before the bridge, turn east along the river's north bank to the head of the old mine above the Alder. It is four levels down by ladder, each worse than the last, and the ledger is at the far end of the lowest: take something heavy, for what they woke was stone. Bring it to Wace, on the High Street in Aldermouth at dusk or about the market until late.",
         bring: ["mine_ledger", 1],
         where: ["int_old_mine_4/mine_ledger_chest"],
         label: "The mine's last ledger",
@@ -743,7 +743,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Ermengarde, barber-surgeon of Aldermouth",
     steps: {
       bring: {
-        text: "Ermengarde makes dwale, the sleeping draught she gives before she cuts, and has run out of its berries. Deadly nightshade grows only in the Eastwold, the dark pine forest beyond Rushmere Fen, and on the fen's eastern side; picking the berries takes a forager who knows the plant. Bring her four dwale berries, at her shop on Back Lane. Don't eat them.",
+        text: "Ermengarde makes dwale, the sleeping draught she gives before she cuts, and has run out of its berries. Deadly nightshade grows in the Eastwold, the dark pine forest beyond Rushmere Fen, on the fen's eastern side, and hardly anywhere else; picking the berries takes a forager who knows the plant. Bring her four dwale berries, at her shop on Back Lane. Don't eat them.",
         bring: ["dwale_berries", 4],
         where: ["rushmere_fen_east", "eastwold_north"],
         label: "Dwale berries",
@@ -884,7 +884,7 @@ export const QUESTS: Record<string, QuestDef> = {
     giver: "Benedict, the scrivener's son in Aldermouth",
     steps: {
       bring: {
-        text: "Benedict has spoilt a pot of his father's ink and needs cherry gum to make more before Aldwin finds out: the amber gum that weeps from a wild cherry. Wild cherries are few, one in Aldermouth and one in Aldermouth Fields among others, and only a practised forager knows where to look. Bring him two lumps, at the scrivener's on Quay Street, or on the harbour of an afternoon.",
+        text: "Benedict has spoilt a pot of his father's ink and needs cherry gum to make more before Aldwin finds out: the amber gum that weeps from a wild cherry. Wild cherries are few, one in Aldermouth and a handful in Aldermouth Fields among others, and only a practised forager knows where to look. Bring him two lumps, at the scrivener's on Quay Street, or on the harbour of an afternoon.",
         bring: ["cherry_gum", 2],
         where: ["aldermouth", "aldermouth_fields_east"],
         label: "Gum for the Ink",
@@ -989,6 +989,220 @@ export const QUESTS: Record<string, QuestDef> = {
       },
     },
     done: "You brought Aldwin the Warden's seal, and he knows why the sewers change: the makers set the stones walking, to lose something that was looking for the way up. There is always another Warden, and another seal.",
+  },
+  // ---- The waystones (data/waystones.ts) --------------------------------------------------
+  millbrook_waystone: {
+    title: "Kit's Lucky Stone",
+    giver: "Kit, the smith's boy in Millbrook",
+    steps: {
+      find: {
+        text: "Kit found a stone with a mill-wheel cut in it, in the ring of rocks west of Millbrook. It hummed at him, so he hid it in the chest in the empty wildfowler's hut, west of the Saltwood and south-west of Millbrook, and now he daren't go back for it. Fetch it, and show it to Kit: at the forge in the morning, in Millbrook square of an afternoon.",
+        bring: ["millbrook_waystone", 1],
+        label: "Stone found",
+        where: ["int_fowler_hut/fowler_chest"],
+      },
+    },
+    done: "You fetched Kit's humming stone from the wildfowler's hut, and he gave it to you. Carried into any ring of rocks, it takes you to the ring west of Millbrook.",
+  },
+  ashford_waystone: {
+    title: "The Mason's Pattern",
+    giver: "Brand, mason of Ashford",
+    steps: {
+      find: {
+        text: "Brand sent an old carved stone up the Hill Road, to ask in Hillcrest what it was, and goblins had it off the cart. They live in the cave in the south of the Eastwold, north-east of Ashford, a bowshot off the Hill Road. Get the stone out of their takings and bring it to Brand: at his work in Ashford by day, at the Ford House of an evening.",
+        bring: ["ashford_waystone", 1],
+        label: "Carved stone found",
+        where: ["int_root_cave/root_cave_chest_1"],
+      },
+    },
+    done: "You took Brand's carved stone back from the goblins, and once he had copied the cutting he let you keep it. Carried into any ring of rocks, it takes you to the ring east of Ashford.",
+  },
+  hillcrest_waystone: {
+    title: "The Drover's Stone",
+    giver: "Cuthred, drover of Hillcrest",
+    steps: {
+      find: {
+        text: "Cuthred lent his grandfather's stone to a shepherd's lad, who ran from two bears and left his bag behind. It is in the cave in the west of Hillcrest Downs, north-west of Hillcrest, and so are the bears. Find the stone and bring it to Cuthred: in his yard in Hillcrest by day, at the Shepherd's Rest of an evening.",
+        bring: ["hillcrest_waystone", 1],
+        label: "Drover's stone found",
+        where: ["int_chalk_cave/chalk_cave_chest_1"],
+      },
+    },
+    done: "You brought the drover's stone out from under the bears, and Cuthred gave it to you. Carried into any ring of rocks, it takes you to the ring north of Hillcrest.",
+  },
+  gullhaven_waystone: {
+    title: "The Weight in the Net",
+    giver: "Ysolde, net-maker of Gullhaven",
+    steps: {
+      bring: {
+        text: "A carved stone came up in one of Ysolde's nets, and she will trade it for something to proof the nets with: six lumps of pine resin. Pines give it, in the Saltwood west of Gullhaven and in most woods. Bring it to her: at the boatyard in Gullhaven in the morning, by the harbour of an afternoon.",
+        bring: ["pine_resin", 6],
+        label: "Pine resin",
+        where: ["saltwood_east", "saltwood"],
+      },
+    },
+    done: "You brought Ysolde pine resin for her nets, and she gave you the stone that came up in one. Carried into any ring of rocks, it takes you to the ring north-east of Gullhaven.",
+  },
+  aldermouth_waystone: {
+    title: "Home Before Dark",
+    giver: "Osgod, farmer in Aldermouth Fields",
+    steps: {
+      kill: {
+        text: "Osgod's father grazed cattle in the Wealds, south-east of Aldermouth, and came home by a carved stone and a ring of rocks. Hobgoblins walk there now. Kill three of the band in the south of the Wealds, toward Grey Lake, then tell Osgod, at his farm in Aldermouth Fields, north-east of the city, and the stone is yours.",
+        kill: ["hobgoblin", 3],
+        lairsIn: ["grey_lake"],
+        label: "Hobgoblins slain",
+      },
+    },
+    done: "You cleared the hobgoblins from the Wealds, and Osgod gave you his father's stone. Carried into any ring of rocks, it takes you to the ring south of Aldermouth.",
+  },
+  // ---- Townsfolk's errands ---------------------------------------------------------------
+  night_lights: {
+    title: "Lights in the Dark",
+    giver: "Peter, watchman of Aldermouth",
+    steps: {
+      kill: {
+        text: "Peter of the night watch has seen lights on the rough ground south of Mill Lane in Aldermouth, west of the rock ring south of Aldermouth: three goblins, one with a sword. Kill them, then tell Peter: at the harbour in the afternoon, at the North Road out of the city from evening until the small hours.",
+        kill: ["goblin", 3],
+        lairsIn: ["aldermouth"],
+        label: "Goblins slain",
+      },
+    },
+    done: "You put out the goblins' lights south of Aldermouth, and Peter paid you with a whip-round from the guardroom.",
+  },
+  earls_silk: {
+    title: "Silk for the Earl's Table",
+    giver: "Hildegard, the mayor's wife in Aldermouth",
+    steps: {
+      bring: {
+        text: "The earl is to dine with the mayor of Aldermouth, and Hildegard wants a border of spider silk on her table linen. Giant spiders spin it, in Hollin Wood and the Eastwold. Bring her four skeins: at home on the city square, at the market by the bank before noon, or on Quay Street in the afternoon.",
+        bring: ["spider_silk", 4],
+        lair: "spider",
+        lairsIn: ["hollin_wood", "eastwold_north", "eastwold_east", "eastwold_south"],
+        label: "Spider silk",
+      },
+    },
+    done: "You brought Hildegard spider silk for the earl's table, and she gave you the shoes she danced in the summer she decided on Aethelstan.",
+  },
+  eel_bait: {
+    title: "Worms or Bread",
+    giver: "Leofgar, eel-man of Aldermouth",
+    steps: {
+      leof: { text: "Leofgar and Leof, the eel-catcher in Ashford, have quarrelled over bait for eleven years without meeting. Ask Leof to his face, worms or bread: he is at his traps where the Wend River runs into Wend Lake by day, and at the inn in Ashford of an evening." },
+      leofgar: { text: "Leof says neither: a dead eel, cut small. Take his answer to Leofgar in Aldermouth: at his traps where the Alder River meets the sea, or at home about midday and of an evening." },
+    },
+    done: "You carried Leof's answer to Leofgar: neither worms nor bread. Leofgar has tried bread himself, once, in the dark. Don't tell Leof.",
+  },
+  mayors_chair: {
+    title: "The Mayor's Chair",
+    giver: "Aldith, the mayor's wife in Ashford",
+    steps: {
+      bring: {
+        text: "Aldith wants two sheepskins for Ealdred's hard chair in the moot hall, and he isn't to know. Wulfrun the clothier sells them, on the High Street in Hillcrest, up the Hill Road from Ashford. Bring them to Aldith: at home, at the market in the morning, or by Hilda's door in the afternoon.",
+        bring: ["sheepskin", 2],
+        where: ["int_hill_clothier/counter"],
+        label: "Sheepskins",
+      },
+    },
+    done: "You fetched two sheepskins from Hillcrest for the mayor's chair, and Ealdred hasn't noticed, or says he hasn't.",
+  },
+  sweet_floors: {
+    title: "Sweet Floors",
+    giver: "Alice, the carpenter's wife in Aldermouth",
+    steps: {
+      bring: {
+        text: "Alice is tired of sawdust, and wants four heads of meadowsweet to strew on her floors. It grows by the water: a little by the river at Aldermouth, and more along the streams under the Crowns. It is slow to grow again. Bring it to Alice in Aldermouth: at the market in the morning, on Mill Lane in the afternoon, or at home.",
+        bring: ["meadowsweet", 4],
+        where: ["aldermouth", "greyspine_north"],
+        label: "Meadowsweet",
+      },
+    },
+    done: "You brought Alice meadowsweet for her floors, and for a week the carpenter's house smelled of June.",
+  },
+  rope_yarn: {
+    title: "A Line That Won't Rot",
+    giver: "Beatrix, the rope-maker's wife in Aldermouth",
+    steps: {
+      bring: {
+        text: "Beatrix wants six hanks of nettle fibre to spin into a light line that won't rot in salt water. Nettles grow on rough ground all about Aldermouth, but only a practised forager strips the fibre from them. Bring it to Beatrix in Aldermouth: at the market in the morning, or at home on Mill Lane.",
+        bring: ["nettle_fibre", 6],
+        where: ["aldermouth"],
+        label: "Nettle fibre",
+      },
+    },
+    done: "You stripped nettles for Beatrix, and Warin walked backwards till Tuesday.",
+  },
+  heron_pinks: {
+    title: "Pinks for the Heron",
+    giver: "Orabel, Dame Isabel's maid in Aldermouth",
+    steps: {
+      bring: {
+        text: "Orabel wants four sea pinks to put on Dame Isabel's sill, on the day her husband's ship was lost. They grow on Gullhaven Downs, the salt downs north-east of Gullhaven. Bring them to Orabel in Aldermouth: at the market in the morning, or at Dame Isabel's on Quay Street. Not a word to her lady.",
+        bring: ["sea_pinks", 4],
+        where: ["gullhaven_downs_south"],
+        label: "Sea pinks",
+      },
+    },
+    done: "You brought sea pinks for Dame Isabel's sill. She said nothing, and stood there a while, and asked for the good linen.",
+  },
+  curing_salt: {
+    title: "Salt for the Hams",
+    giver: "Cecily, the butcher's wife in Ashford",
+    steps: {
+      bring: {
+        text: "Cecily wants six lumps of rock salt to cure the winter's hams. Mildrith sells it at the herb-gatherer's hut under the Greyfells, above Millbrook, and it can be knocked off the crags of the Greyfells and the Greyspine. Bring it to Cecily in Ashford: at the butcher's, or at the well late in the morning.",
+        bring: ["rock_salt", 6],
+        where: ["int_herb_hut/home"],
+        label: "Rock salt",
+      },
+    },
+    done: "You brought Cecily rock salt off the mountain. The hams are saved, and you can make a pie that stands up by itself.",
+  },
+  elinors_hive: {
+    title: "A Small Hive",
+    giver: "Elinor, the mason's girl in Ashford",
+    steps: {
+      elgiva: { text: "Elinor wants to keep bees, and nobody will ask her grandmother. Ask Elgiva, the beekeeper on Back Lane in Hillcrest, if Elinor can have a hive. Three days in every eight Elgiva is away with the wool-cart, to the Holly Bush and Ashford." },
+      elinor: { text: "Elgiva has kept a small hive with Elinor's name on it since she was born. Tell Elinor: she plays on the square in Ashford by day, and is at home in the mason's house of an evening." },
+    },
+    done: "You told Elinor there is a hive in Hillcrest with her name on it. All of Ashford knows by now.",
+  },
+  piers_tusk: {
+    title: "A Soldier's Tusk",
+    giver: "Piers, the butcher's boy in Ashford",
+    steps: {
+      bring: {
+        text: "Piers wants a boar's tusk to wear on a string, as Dunstan did in the wars. There are wild boar in the Wend valley, north-west of Ashford; not every one has a tusk worth taking. Bring it to Piers in Ashford: on the square in the morning, or by Dunstan's bench in the afternoon.",
+        bring: ["boar_tusk", 1],
+        lair: "wild_boar",
+        lairsIn: ["wend_valley"],
+        label: "Boar's tusk",
+      },
+    },
+    done: "You brought Piers a boar's tusk. He has not been killed once since.",
+  },
+  captains_cloak: {
+    title: "The Captain's Cloak",
+    giver: "Hal, the butcher's boy in Hillcrest",
+    steps: {
+      bring: {
+        text: "Hal is captain of the watch, when he and Nell play at it, and wants a wolf pelt for a cloak. Wolves run in Hollin Wood, south-west of Hillcrest along the North Road; a pelt comes off more surely with a skinning knife. Bring it to Hal in Hillcrest, where he plays by the square.",
+        bring: ["wolf_pelt", 1],
+        lair: "wolf",
+        lairsIn: ["hollin_wood"],
+        label: "Wolf pelt",
+      },
+    },
+    done: "You brought Hal a wolf pelt for a cloak. Nell bit him anyway.",
+  },
+  foresters_boy: {
+    title: "The Forester's Boy",
+    giver: "Tibbe, potboy at the Holly Bush",
+    steps: {
+      wybert: { text: "Tibbe wants to be a forester, and dares not ask. Ask Wybert if he would take him on: he rides Hollin Wood by day, and is at the Shepherd's Rest in Hillcrest of an evening." },
+      tibbe: { text: "Wybert will have Tibbe when he is fourteen, if he can tell every tree in the wood by its bark. Tell Tibbe, at the Holly Bush on the Hill Road." },
+    },
+    done: "You carried Wybert's answer to Tibbe, who is learning the trees by their bark, and spilling a good deal of ale.",
   },
   bounty: {
     title: "Goblin Ears",

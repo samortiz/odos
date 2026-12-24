@@ -41,7 +41,7 @@ export const hereward: PersonDef = {
         { skill: "bowyery", to: 6, from: 2, ask: "Show me how to make a better bow", price: 110, if: { opinion: 5 }, done: "Pull it, look at it, take a shaving off the stiff side, pull it again. That's tillering. You'll do it a hundred times and it's the hundred-and-first that breaks it. So stop at a hundred." },
       ]),
       gullhaven: {
-        say: "A fishing village in a cove, at the end of the Salt Road south-west of here. Ulf's got a boat three times mine and a wife who could row it alone. The merchants go round to Aldermouth by sea from there, now the Pass is shut.",
+        say: [{ if: { world: "pass_open" }, text: "A fishing village in a cove, at the end of the Salt Road south-west of here. Ulf's got a boat three times mine and a wife who could row it alone. The merchants went round to Aldermouth by sea from there, while the Pass was shut." }, "A fishing village in a cove, at the end of the Salt Road south-west of here. Ulf's got a boat three times mine and a wife who could row it alone. The merchants go round to Aldermouth by sea from there, now the Pass is shut."],
         options: [{ text: "Something else.", goto: "hub" }],
       },
       edwy: {

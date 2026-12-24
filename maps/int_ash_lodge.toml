@@ -160,3 +160,9 @@ name = "seat_5"
 at = [1.4, 7.3]
 face = "se"
 label = "at the table"
+
+[[spot]]
+name = "seat_6"
+at = [3.0, 6.8]
+face = "nw"
+label = "at the table"

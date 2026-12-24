@@ -53,6 +53,110 @@ outline = [[152, 59.7], [151, 66.4], [160, 73.9], [160, 72], [163, 72], [163, 53
 ground = "forest_floor"
 scatter = "pine_wood"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only saltwood_south
+
+[[area]]                        # the stony knoll it opens in
+feature = "cave knoll"
+outline = [[101.4, 83.5], [98.3, 79.5], [98.8, 76.1], [97.9, 71.3], [99.0, 68.8], [104.0, 64.7], [107.8, 65.8], [109.3, 70.3], [111.7, 71.3], [113.0, 76.6], [112.0, 79.0], [108.1, 83.5], [103.8, 83.3]]
+ground = "dirt"
+scatter = "boulder_knot"
+
+[[place]]                       # a low cave above the shore: rats and bats (int_shore_cave)
+id = "shore_cave"
+asset = "str_042"
+at = [102.0, 72.0]
+facing = "se"
+door = { to = "int_shore_cave" }
+
+[[spot]]
+name = "shore_cave_mouth"
+at = [108.8, 75.0]
+label = "the cave above the shore west of Gullhaven"
+
+[[view]]
+name = "shore_cave"
+at = [105.0, 75.0]
+
+[[swamp]]                       # a bed of yellow flags
+name = "bed of yellow flags"
+feature = "bed of yellow flags"
+outline = [[101.3, 52.1], [99.5, 47.8], [104.4, 45.0], [107.7, 42.5], [112.0, 42.3], [115.3, 44.0], [114.8, 47.5], [113.3, 52.0], [109.3, 53.1], [105.8, 53.1]]
+water = 0.65
+scatter = "flag_bed"
+
+[[river]]                       # a brook to wade, out of the bog
+name = "the brook"
+feature = "brook"
+points = [[108.0, 48.0], [96, 56], [84, 68], [66.7, 89.2]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[area]]                        # a clump of elms
+feature = "clump of elms"
+outline = [[23.4, 55.5], [23.6, 51.8], [24.3, 47.6], [26.2, 45.6], [30.2, 42.0], [34.7, 39.4], [38.0, 42.2], [38.6, 46.4], [39.0, 49.4], [38.1, 54.3], [35.3, 59.0], [30.9, 59.0], [26.3, 57.6]]
+ground = "forest_floor"
+scatter = "elm_clump"
+
+[[area]]                        # tall dry grass
+feature = "tall dry grass"
+outline = [[49.8, 76.0], [50.4, 72.1], [51.1, 67.2], [53.5, 64.9], [58.4, 62.6], [61.3, 66.4], [62.2, 68.8], [64.1, 72.1], [61.3, 77.0], [56.7, 78.1], [52.4, 77.0]]
+ground = "grass"
+scatter = "oat_grass"
+
+[[area]]                        # poppies and cornflowers
+feature = "poppies and cornflowers"
+outline = [[31.0, 18.6], [27.8, 16.6], [25.8, 12.9], [26.3, 8.4], [29.0, 6.2], [32.2, 4.6], [36.2, 7.9], [35.9, 11.9], [33.5, 14.6]]
+ground = "grass"
+scatter = "poppy_patch"
+
+[[area]]                        # a grove of limes
+feature = "grove of limes"
+outline = [[67.9, 52.3], [65.2, 52.8], [60.9, 51.3], [61.2, 45.7], [62.1, 41.0], [64.4, 38.8], [67.9, 37.8], [71.2, 40.4], [73.5, 43.6], [73.4, 48.4], [70.0, 50.1]]
+ground = "forest_floor"
+scatter = "lime_grove"
+
+[[area]]                        # a willow holt
+feature = "willow holt"
+outline = [[152.2, 89.1], [146.5, 89.6], [143.2, 89.8], [139.8, 88.0], [138.6, 83.3], [137.6, 80.4], [135.4, 75.6], [136.7, 71.7], [138.9, 69.0], [144.2, 69.6], [146.3, 72.6], [148.8, 75.6], [152.2, 77.4], [153.8, 83.2], [153.5, 86.7]]
+ground = "grass"
+scatter = "willow_holt"
+
+[[area]]                        # a stand of dark firs
+feature = "stand of dark firs"
+outline = [[150.0, 20.8], [147.9, 21.7], [143.2, 21.6], [138.6, 22.1], [135.9, 19.0], [136.3, 14.2], [137.3, 11.4], [140.9, 9.6], [144.5, 8.6], [147.4, 10.9], [151.2, 13.5], [153.2, 18.0]]
+ground = "forest_floor"
+scatter = "fir_stand"
+
+[[area]]                        # a gorse brake
+feature = "gorse brake"
+outline = [[50.1, 19.1], [50.6, 15.2], [53.2, 11.3], [57.4, 11.1], [60.4, 12.4], [62.8, 14.1], [64.8, 18.4], [60.2, 21.0], [56.5, 21.5], [53.1, 21.2]]
+ground = "grass"
+scatter = "gorse_brake"
+
+[[area]]                        # a sheet of buttercups
+feature = "sheet of buttercups"
+outline = [[81.6, 15.5], [79.2, 12.5], [82.1, 9.5], [86.2, 8.9], [90.1, 9.2], [91.8, 12.2], [91.3, 16.2], [87.3, 18.4], [83.3, 17.7]]
+ground = "grass"
+scatter = "buttercup_patch"
+
+[[area]]                        # a clover lawn
+feature = "clover lawn"
+outline = [[144.3, 52.4], [143.6, 49.0], [144.3, 44.5], [148.7, 43.6], [151.2, 45.2], [154.5, 46.6], [153.7, 50.0], [151.0, 53.3], [147.4, 53.7]]
+ground = "grass"
+scatter = "clover_lawn"
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[124.8, 20.1], [121.4, 23.7], [117.2, 21.5], [113.3, 20.6], [112.3, 17.2], [112.5, 14.2], [117.4, 12.2], [120.4, 13.3], [122.5, 16.7]]
+ground = "grass"
+scatter = "bramble_brake"
+
+[[area]]                        # worn earth
+feature = "worn earth"
+outline = [[19.1, 31.2], [16.5, 32.7], [14.2, 33.3], [11.0, 33.2], [10.7, 29.7], [10.9, 27.7], [13.5, 26.3], [16.2, 26.3], [19.2, 28.5]]
+ground = "dirt"
+scatter = "bare_patch"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
 
@@ -74,6 +178,7 @@ count = 3
 at = [151.7, 65.9]
 spread = 3
 pack = "saltwood_webs"
+until = "saltwood_webs"
 
 [[spawn]]
 kind = "seagull"
@@ -158,3 +263,11 @@ kind = "pheasant"
 count = 3
 at = [73.5, 45.5]
 spread = 6
+
+[[spawn]]                       # giant spiders, far from the old nest
+kind = "spider"
+count = 2
+at = [60.5, 18.5]
+spread = 2.5
+pack = "webs_left"
+after = "saltwood_webs"

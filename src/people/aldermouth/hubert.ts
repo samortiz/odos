@@ -27,7 +27,10 @@ export const hubert: PersonDef = {
         { skill: "woodcutting", to: 12, from: 6, ask: "Teach me to choose timber", price: 90, if: { opinion: 10 }, done: "Straight, sound, no rot at the heart: knock and listen. Yew wants an old tree and a careful hand. Timber's worth ten times firewood." },
       ]),
       first: { say: "Hubert, carpenter. Roofs, doors, and boxes for the dead. Timber, if you need it; I'll buy it too.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 2 }, goto: "hub" }] },
-      hub: { say: "Yes?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Would you teach me woodcraft?", if: { at: ["work", "shop"] }, goto: "lessons" }, { text: "Farewell." }] },
+      // The empty hut in greyspine (int_silver_hut).
+      goda: { say: "Ha! Glasswater. A woman called Goda walked in here with a stone in her fist and silver in the stone, and paid me with a flake of it to carry a door up the Alder River on my back. It's there still, on the empty hut west of Glasswater, south of the river. Hangs true, too. I went back once to see.", options: [{ text: "Did she find her silver?", goto: "goda_gone" }, { text: "Something else.", goto: "hub" }] },
+      goda_gone: { say: "Never another crumb. Six years she broke rocks up there, and every one of them the wrong one. Wace's father told her the lode was over the mountain, not under it, and she called him a liar. Then one morning she put her hammer down, walked to the harbour and took ship for the mainland. Told me she'd left the box for the next fool. That's you, by the look of your boots.", options: [{ text: "Something else.", goto: "hub" }] },
+      hub: { say: "Yes?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Would you teach me woodcraft?", if: { at: ["work", "shop"] }, goto: "lessons" }, { text: "What's the farthest you've ever hung a door?", goto: "goda" }, { text: "Farewell." }] },
     },
   },
 };

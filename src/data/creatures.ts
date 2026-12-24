@@ -441,7 +441,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
       items: [["spider_silk", 1], ["spider_silk", 0.8], ["brood_mothers_eye", 0.7], ["antidote", 0.4], ["healing_potion", 0.3], ["mail_coif", 0.08], ["mail_shirt", 0.06], ["long_sword", 0.05], ["breastplate", 0.02], ["knotwork_ring", 0.15], ["spiderward_ring", 0.25], ["spider_bane", 0.1], ["recipe_potion_spider_ward_strong", 0.35], ["recipe_potion_hawk_strong", 0.25]],
     },
   },
-  // ------------------------------------------------------------ phase 2 foes (TODO-odos.md)
+  // ------------------------------------------------------------ phase 2 foes
   giant_rat: {
     name: "Giant Rat",
     sheet: "giant_rat",
@@ -577,7 +577,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 160,
     loot: { items: [["rune_stone", 1], ["granite_block", 1], ["granite_block", 0.6], ["ring_of_the_lodestone", 0.04], ["helm_of_the_mountain_king", 0.03], ["rune_axe", 0.03], ["dwarven_war_axe", 0.03], ["silver_ingot", 0.2], ["rough_beryl_5", 0.12], ["rough_sapphire_5", 0.08], ["rough_diamond_3", 0.04]] },
   },
-  // ------------------------------------------------------------ phase 3 foes (TODO-odos.md)
+  // ------------------------------------------------------------ phase 3 foes
   // A stalker: creeps up at a walk, then springs from a few paces off. Fast for a few seconds,
   // then it tires.
   cougar: {
@@ -604,7 +604,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     loot: { items: [["cougar_pelt", 0.15]] },
     carcass: { hide: "cougar_pelt" },
   },
-  // A sounder rooting in the woods: leave it be, and it leaves you be. Hurt one, and it charges.
+  // A sounder rooting in the woods: leave it be, and it leaves you be. Hurt one, and the whole sounder charges.
   wild_boar: {
     ...animal("Wild Boar", "wild_boar", { hp: 50, radius: 0.4, pick: [36, 44], temperament: "defensive", acts: ["graze"], wander: 5,
       // Its sheet walks 0.53 m/s and gallops 2.7: a rooting amble, a 4.1 m/s run, and a
@@ -614,6 +614,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
       xp: 25, carcass: { meat: ["boar_meat", 3], hide: "boar_hide" }, active: "twilight" }),
     // Head down and straight at you: step aside and it thunders past; into a tree, and it is dazed.
     charge: { from: 4, to: 10, speed: 1.4, length: 13, damage: [10, 16], knockback: 5, kind: "pierce", daze: 1.5, every: [5, 8] },
+    packs: 16,
     leashRadius: 16,
     loot: { items: [["boar_tusk", 0.5]] },
   },
@@ -797,7 +798,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     sheet: "giant_centipede",
     maxHp: 32,
     radius: 0.34,
-    animSpeed: { walk: 2.6, run: 3.4, attack: 1.15 },
+    animSpeed: { walk: 1.0, run: 1.0, attack: 1.15 },
     attack: { state: "attack", hitFrame: 5, range: 0.6, arc: 90, damage: [4, 8], cooldown: 1.4, knockback: 0.6, kind: "pierce",
       inflicts: { ailment: "poison", chance: 0.6, seconds: 6, power: 2 } },
     resist: { cut: 0.8, crush: 1.2, frost: 1.4 },
@@ -986,7 +987,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     leader: true,
     maxHp: 240,
     radius: 0.7,
-    animSpeed: { walk: 2.2, run: 2.6, attack: 1.0 },
+    animSpeed: { walk: 1.0, run: 1.0, attack: 1.0 },
     attack: { state: "attack", hitFrame: 5, range: 1.2, arc: 100, damage: [10, 16], cooldown: 1.5, knockback: 1.5, kind: "pierce", heavy: true,
       inflicts: { ailment: "poison", chance: 0.9, seconds: 8, power: 3 } },
     resist: { cut: 0.7, pierce: 0.6, crush: 1.2, frost: 1.4 },
@@ -1064,7 +1065,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     xp: 620,
     loot: { coins: [400, 900], items: [["rune_stone", 1], ["rune_stone", 1], ["great_healing_potion", 1], ["great_healing_potion", 0.6], ["ring_of_the_lodestone", 0.3], ["helm_of_the_mountain_king", 0.25], ["rune_axe", 0.25], ["dwarven_war_axe", 0.25], ["mithril_ingot", 0.15], ["rough_diamond_5", 0.4]] },
   },
-  // ------------------------------------------------------------ phase 4 foes (TODO-odos.md)
+  // ------------------------------------------------------------ phase 4 foes
   // Lies coiled in the long grass and strikes at whoever treads too near, then slips away.
   // Basks by day; in its burrow by night.
   adder: {
@@ -1105,7 +1106,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     active: "night",
     loot: { items: [["wisp_light", 0.6], ["glowstone_pendant", 0.05], ["ring_of_the_wellspring", 0.03]] },
   },
-  // ------------------------------------------------------------ phase 5 foes (TODO-odos.md)
+  // ------------------------------------------------------------ phase 5 foes
   // A swarm of them out of the dark: in on you, a bite, and away again before you can swing.
   // Strike as one bites, or shoot them. Fire scatters them for a while.
   cave_bat: {
@@ -1171,6 +1172,7 @@ export const DEFS: Record<SheetKey, CharacterDef> = {
     name: "Dragon",
     great: true,
     sheet: "dragon",
+    awayDays: 60,
     maxHp: 450,
     radius: 1.3,
     animSpeed: { walk: 2.0, attack: 1.0, claw: 1.0, breath: 1.0, spin: 1.0, slam: 1.0, take_off: 0.85, land: 0.85, strafe: 1.0 },

@@ -18,7 +18,7 @@ effect, `Journal.heardFoe`; who tells what is in [people.md](people.md)). Told s
 giant scorpions (cut and pierce half, frost more), ettins (crushing less, spells more), the kraken (crushing less, shock more).
 The player's worn gear, spells, potions and meal in force add resistances, wards against ailments
 and against families of creatures, dodging, thorns, and for blows `harm` (burning, frost, shock
-added) and `freeze`; potions also give `spellHarm` for a school ([player.md](player.md#magic-in-gear),
+added) and `freeze`; potions also give `spellHarm` for a school ([player.md](player.md#magic-in-gear-srcgearts),
 potions and meals in [cooking.md](cooking.md)).
 
 **Families** (`KIN` in `data/combat.ts`, `ofKin` in `defs.ts`): spiders, goblins, wolves, beasts, mire (the fen's
@@ -103,8 +103,14 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
   is chasing (it saw the player, or was struck, even to death) the foes come out of the named cave
   mouths in turn and fight as a band (`Pack.band`): one roused rouses all, none gives up while
   another fights (within `BAND_LEASH` of the spot), and melee ones fan out to the foe's sides
-  (`Brain.flank`). Beaten (sentry and band dead) it is back a game day later; left half fought it
-  is whole again next visit. The one in the game: the clearing at the top of the Pass.
+  (`Brain.flank`). Beaten (sentry and band dead) it is back a game day later, unless the world flag it names (`until`)
+  is set: then it is over for good. Left half fought it is whole again next visit. The one in the game: the clearing at the
+  top of the Pass, until the Pass is open; a smaller goblin company camps there after (a pack with `after`, back as any wild creature).
+- **Swarms** (`src/swarms.ts`; `Swarm` in `mapdata.ts`): a set number of creatures that are not there until the player
+  sets them off (`when`): coming `near`, going through a `door`, wading into `water`, or coming `back` to a place passed before
+  (after `GONE` m more than its reach away). They come out at `from`, all at once or one every `every` seconds, already after the player.
+  Once each: in the sewers for the run, in a cave until a game day has passed, or for good once its `until` is settled.
+  The sewers' are placed by the generator and tuned by `SWARMS` (`src/data/sewers.ts`); a cave's by its `[[swarm]]` ([maps.md](maps.md)).
 - **Animals** (`AnimalBrain`, the `neutral` faction): wander, graze or peck; skittish ones flee
   the player (birds take off, fly to a clear landing, land); hurt ones with an attack (goat, stag,
   dog, badger) fight back for a while, others bolt from the attacker for `ALARM_TIME` s however
@@ -118,6 +124,8 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
   at it; other shots, bursts and blades pass under it, and Soothe Beast and Beast Friend don't reach
   it. It falls dead (`death_flying`) and can be butchered where it lies. With a bow or a charged
   staff or wand in hand a left click on a bird in the air shoots too, once a click.
+- **Packs** (`packs`, metres): hurt a wild boar, and the others of its kind within that of it go for you too
+  (`Game.rousePack`), as the dogs below do.
 - **Farm dogs** (`guards`, metres): hurt a farm's stock (`kept` animals) within that of a dog
   and it goes for you (`AnimalBrain.defend`, "Grrr!") for `GUARD_TIME` (30 s), out to
   `GUARD_LEASH` (70 m) from home.
@@ -152,12 +160,12 @@ Doors may need a world flag (`needs`, `shut`): [maps.md](maps.md).
 - **Swimmers** (`swims`: ducks, otters) enter deep water, switch to swim animation and are drawn
   sunk to `floatDepth`, cut at the waterline.
 - **Creatures across maps**: a map's creatures are about while it is live (within 40 m of the
-  player, or the player's own: [design/continuous_world.md](design/continuous_world.md),
-  phase 6). They wander, chase and flee over its edges into the maps beside it, and stay its
+  player, or the player's own: [architecture.md](architecture.md), `LIVE_RADIUS`). They wander, chase and flee over its edges into the maps beside it, and stay its
   own wherever they go; when it goes cold they are remembered and gone, once out of sight.
 - **The dead and hurt are remembered** (`People.wild`, by map and spawn slot): bodies lie
   `CORPSE_SECS` (150 s; longer while workable); a killed wild creature returns a game day later
-  (`RESPAWN_HOURS`, `src/wilds.ts`), out of sight, or at once when a quest wants it ([quests.md](quests.md)). One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
+  (`RESPAWN_HOURS`, `src/wilds.ts`), out of sight, or at once when a quest wants it ([quests.md](quests.md)). A kind with `awayDays` stays away that many game days (the dragon: two months, then it is back in its hall). One killed for a quest
+  stays dead until its giver has been told (`People.killedFor`), and a spawn with `until` comes no more once that is settled ([quests.md](quests.md)). One left hurt stays hurt, less `WILD_MEND` (8% HP a game hour;
   a troll's regen heals fully).
 - Colour variants: random per creature, or a spawn's `variant = "black"` for its group, or the kind's
   own `variant` in `DEFS`, one or a list to choose from (the ettin elder is the ettin's sheet in its `elder`
@@ -179,10 +187,12 @@ Eastwold hard; the Greyspine, the Crowns, the north coast and the Pass hardest (
 fields and city moderate again). Bears, cougars, wolves and adders live along every range's foot and
 in the open fells, with four ettins in the Greyfells' remotest pockets and
 a fifth in the basin hidden in the Crowns, before Orm's Hold (`int_crowns_cave_1`, `_2`).
-The kraken lies in Cold Tarn, in `rushmere_fen_west`.
+The kraken lies in Cold Tarn, in `rushmere_fen_west`; once Tostig's quest is done, another lies in the sea off `greyfells_coast`.
 The ettin elder lies at the bottom of the Giant's Larder (`int_greyfells_east_2`), and a goblin band holds the Sea
 Burrows (`int_greyfells_west`). Above the Alder River in the Greyspine, a wolf pack dens in the Wolves' Cave
 (`int_greyspine_cave`), and the Old Mine (`int_old_mine_1` to `_4`) grows worse level by level, from rats to stone golems.
+Four small caves lie out in the open country: bats and rats in the Shore Cave (`int_shore_cave`), spiders in the Downs
+Cave (`int_downs_cave`), a goblin band in the Root Cave (`int_root_cave`), and a pair of bears in the Chalk Cave (`int_chalk_cave`).
 
 **The sewers** under Aldermouth (`src/data/sewers.ts`) have foes of their own, met nowhere else, among others from above
 ground: rat swarms, plague rats, giant centipedes, slimes, spore-caps, giant beetles, cave crayfish, sewer leeches, gutter

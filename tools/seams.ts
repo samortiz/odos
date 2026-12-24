@@ -1,4 +1,4 @@
-// Seams: where two maps meet along a shared edge (docs/design/continuous_world.md, 11.2).
+// Seams: where two maps meet along a shared edge (docs/maps.md).
 //
 // The compiler checks each shared stretch from both sides and reports where the maps disagree,
 // as warnings:
@@ -14,6 +14,7 @@
 // It also paints the seam previews: close-ups at game scale along each shared stretch, both
 // maps' ground and props drawn in place, in output/maps/seams/.
 
+import { pictureOf } from "../src/landscape";
 import { worldToScreen } from "../src/iso";
 import type { GameMap } from "../src/map";
 import { type CompiledMap, type Edge, NO_ROAD, NO_WATER, type Pt, edgeCoords, fromEdge, nearest } from "../src/mapdata";
@@ -344,7 +345,8 @@ export async function seamPreview(s: Seam, terrainOf: (m: SeamMap) => Terrain): 
       const px = Math.round(sc.x - vr.anchor[0] - v.left);
       const py = Math.round(sc.y - vr.anchor[1] - v.top) + k * TILE_H;
       if (px > TILE_W || px + vr.w < 0 || py > (k + 1) * TILE_H || py + vr.h < k * TILE_H) continue;
-      ctx.drawImage(p.asset.image, vr.x, vr.y, vr.w, vr.h, px, py, vr.w, vr.h);
+      const from = pictureOf(p.asset, vr)!;
+      ctx.drawImage(from.image, from.x, from.y, vr.w, vr.h, px, py, vr.w, vr.h);
     }
     // The seam itself, faintly, and where along it this view is.
     const a = onSeam(s, v.along - 40);

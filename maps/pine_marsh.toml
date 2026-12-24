@@ -39,6 +39,110 @@ water = 0.4
 name = "start"
 at = [80, 80]
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only pine_marsh
+
+[[area]]                        # an alder carr
+feature = "alder carr"
+outline = [[43.5, 119.5], [40.4, 121.2], [36.5, 119.3], [33.4, 114.7], [33.9, 111.4], [34.3, 107.1], [36.2, 103.8], [39.6, 104.4], [43.1, 103.9], [47.1, 105.8], [49.4, 109.3], [48.8, 115.6], [45.9, 116.5]]
+ground = "forest_floor"
+scatter = "alder_carr"
+over = true
+
+[[area]]                        # juniper scrub
+feature = "juniper scrub"
+outline = [[74.9, 123.8], [71.3, 121.6], [70.2, 117.3], [69.2, 112.3], [72.0, 110.0], [74.4, 107.4], [78.6, 108.5], [80.5, 112.8], [78.7, 117.5], [79.0, 120.8]]
+ground = "grass"
+scatter = "juniper_scrub"
+over = true
+
+[[area]]                        # a dry hummock of heather and birch
+feature = "dry hummock of heather and birch"
+outline = [[26.2, 147.2], [21.8, 147.6], [18.9, 144.6], [18.5, 140.5], [20.0, 137.0], [21.0, 131.5], [24.6, 131.3], [28.3, 132.4], [30.5, 136.9], [31.6, 140.7], [28.4, 143.6]]
+ground = "grass"
+scatter = "moss_heath"
+over = true
+
+[[area]]                        # a patch of heath
+feature = "patch of heath"
+outline = [[58.9, 83.3], [57.4, 79.3], [60.0, 76.2], [65.4, 73.2], [67.6, 76.0], [70.4, 78.6], [70.6, 82.7], [67.2, 85.2], [62.1, 84.5]]
+ground = "grass"
+scatter = "bilberry_heath"
+over = true
+
+[[area]]                        # a stand of larch
+feature = "stand of larch"
+outline = [[136.8, 63.6], [133.9, 62.8], [130.9, 58.1], [134.3, 53.1], [136.6, 50.2], [139.8, 48.8], [143.0, 51.0], [145.5, 52.7], [146.5, 59.3], [144.8, 63.1], [140.5, 63.0]]
+ground = "forest_floor"
+scatter = "larch_stand"
+
+[[swamp]]                       # a bed of yellow flags
+name = "bed of yellow flags"
+feature = "bed of yellow flags"
+outline = [[90.1, 22.8], [90.0, 19.8], [93.7, 14.9], [97.8, 16.5], [101.4, 17.5], [103.8, 20.7], [104.6, 23.5], [102.0, 27.0], [98.5, 29.5], [93.8, 29.7], [91.8, 25.6]]
+water = 0.65
+scatter = "flag_bed"
+
+[[area]]                        # an aspen copse
+feature = "aspen copse"
+outline = [[106.5, 99.1], [103.9, 100.2], [99.8, 99.3], [97.2, 93.5], [95.0, 89.8], [97.0, 84.1], [99.1, 83.3], [102.5, 81.7], [105.0, 81.6], [109.6, 82.0], [114.2, 85.1], [113.6, 90.3], [110.9, 95.1], [110.0, 97.1]]
+ground = "forest_floor"
+scatter = "aspen_copse"
+over = true
+
+[[area]]                        # a bluebell dell
+feature = "bluebell dell"
+outline = [[25.4, 21.0], [21.4, 19.2], [19.7, 16.5], [19.3, 10.5], [22.1, 7.5], [25.9, 5.1], [29.2, 6.5], [30.1, 10.4], [32.3, 13.9], [31.9, 18.8], [29.2, 22.9]]
+ground = "forest_floor"
+scatter = "bluebell_dell"
+
+[[area]]                        # a gorse brake
+feature = "gorse brake"
+outline = [[120.7, 40.9], [119.1, 38.0], [119.7, 34.0], [121.3, 30.9], [123.7, 30.2], [127.0, 31.3], [127.8, 34.5], [125.7, 37.1], [124.1, 40.7]]
+ground = "grass"
+scatter = "gorse_brake"
+
+[[area]]                        # a holly brake
+feature = "holly brake"
+outline = [[53.6, 60.1], [50.3, 62.2], [46.7, 59.2], [44.6, 55.3], [45.8, 52.4], [49.0, 50.6], [52.7, 51.1], [56.6, 53.7], [55.2, 57.7]]
+ground = "forest_floor"
+scatter = "holly_brake"
+over = true
+
+[[area]]                        # a willow holt
+feature = "willow holt"
+outline = [[97.0, 149.0], [93.4, 148.6], [90.7, 145.0], [93.5, 139.7], [95.9, 136.6], [98.5, 136.6], [102.4, 138.6], [103.7, 141.2], [103.8, 146.8], [99.3, 148.1]]
+ground = "grass"
+scatter = "willow_holt"
+over = true
+
+[[area]]                        # trees dead where they stand
+feature = "trees dead where they stand"
+outline = [[97.3, 66.8], [93.7, 65.8], [90.7, 64.6], [85.4, 63.3], [84.4, 58.9], [85.0, 54.6], [88.5, 53.1], [93.2, 52.2], [95.3, 54.9], [98.6, 57.8], [100.7, 62.6]]
+ground = "grass"
+scatter = "dead_stand"
+over = true
+
+[[area]]                        # a knot of boulders
+feature = "knot of boulders"
+outline = [[53.2, 139.7], [54.7, 136.0], [59.2, 135.4], [64.1, 133.6], [67.3, 135.9], [66.8, 140.5], [63.3, 143.4], [59.5, 144.3], [56.4, 142.9]]
+ground = "scree"
+scatter = "boulder_knot"
+over = true
+
+[[area]]                        # tall dry grass
+feature = "tall dry grass"
+outline = [[133.9, 128.4], [131.2, 128.2], [127.1, 126.2], [126.0, 122.2], [129.2, 119.6], [130.6, 116.7], [135.3, 118.3], [136.9, 121.4], [136.1, 125.9]]
+ground = "grass"
+scatter = "oat_grass"
+over = true
+
+[[area]]                        # a grove of limes
+feature = "grove of limes"
+outline = [[134.0, 20.7], [132.8, 16.6], [132.9, 13.4], [131.3, 9.5], [134.4, 5.6], [139.3, 4.0], [141.7, 6.4], [144.3, 8.9], [143.4, 12.8], [141.9, 17.0], [138.9, 21.2]]
+ground = "forest_floor"
+scatter = "lime_grove"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier moderate). Change maps/creatures.toml, not this.
 

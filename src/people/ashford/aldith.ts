@@ -1,5 +1,6 @@
 // Aldith, Ealdred the mayor's wife (int_ash_mayor). Does her marketing in the morning, keeps
 // house, and knows more of the town's business than her husband, which is how she likes it.
+// Wants fleeces for Ealdred's chair (quest "mayors_chair").
 
 import type { PersonDef } from "../../talk";
 
@@ -39,7 +40,23 @@ export const aldith: PersonDef = {
           { if: { met: true }, text: "Yes, dear?" },
           "Yes?",
         ],
-        options: [{ text: "What's the gossip?", goto: "gossip" }, { text: "Farewell." }],
+        options: [
+          { text: "What's the gossip?", goto: "gossip" },
+          { text: "Can I do anything for you?", if: { noQuest: "mayors_chair" }, goto: "chair" },
+          { text: "I've brought your sheepskins.", if: { quest: ["mayors_chair", "bring"], questReady: "mayors_chair" }, goto: "chair_done" },
+          { text: "About the sheepskins...", if: { quest: ["mayors_chair", "bring"] }, goto: "chair_remind" },
+          { text: "Farewell." },
+        ],
+      },
+      chair: {
+        say: "You can, and you're not to tell Ealdred. That chair of his in the moot hall is bare oak, and he sits in it all day being fair to people, and comes home and isn't. I want two sheepskins for it. Wulfrun the clothier has them, in Hillcrest, up the Hill Road. If I send the carter, the whole town will know by noon.",
+        options: [{ text: "I'll fetch them.", do: { quest: ["mayors_chair", "bring"] }, goto: "hub" }, { text: "Not now.", goto: "hub" }],
+      },
+      chair_remind: { say: "Two sheepskins, dear, with the wool on. Wulfrun has them, on the High Street in Hillcrest. And if Ealdred asks, you've never met me.", options: [{ text: "Something else.", goto: "hub" }] },
+      chair_done: {
+        say: "Two, and good thick ones! I'll have them on that chair before he's in. He'll say he hadn't noticed, and he'll be civil till Lammas. That's for what you paid, and that's for your legs.",
+        do: { take: ["sheepskin", 2], quest: ["mayors_chair", "done"], coins: 65, opinion: 20, xp: 30 },
+        options: [{ text: "Not a word to Ealdred.", goto: "hub" }],
       },
       gossip: {
         say: [

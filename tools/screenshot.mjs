@@ -9,7 +9,7 @@
 // zoom is an index into ZOOMS in src/game.ts (0 farthest out; the game starts at 3, the last). Prints
 // any errors the page logged.
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -67,5 +67,9 @@ try {
   console.log(`wrote ${out}; errors: ${errors.length ? "\n" + errors.join("\n") : "none"}`);
   ws.close();
 } finally {
+  const closed = new Promise((r) => chrome.once("exit", r));
   chrome.kill();
+  await closed;
+  // Its profile is some 240 MB. (Chrome's helpers may still be writing to it for a moment.)
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
 }

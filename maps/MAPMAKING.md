@@ -300,6 +300,21 @@ Grey Lake, Wend Lake, Aldermouth Fields.
   Bend it only for something in the way (water, a hill, a wood's edge, a building), not to
   wander.
 
+**Features: no ground the same for long.** Open grass, wood and fen each need something of their own every
+30 m or so, or they look alike however good their scatter is. A feature is a small area 8 to 26 m across with a
+scatter rule of its own (the "features" part of `maps/scatter.toml`), its outline uneven, and `feature = "<rule>"`,
+so that `--features` can grow it and leave the approved ground round it as it is (`docs/maps.md`, Pinned plants).
+- **On grass**: a copse of one rare tree, a brake of one shrub, a flower or grass patch, a knot of
+  boulders, stony or bare ground, an old orchard, a wet hollow.
+- **In woods**: a glade, a stand of another tree, windthrow, felled ground, dead trees, a boulder knot, ferns.
+- **In fens** (`over = true`, so the swamp treats it as an island): alder carr, willow holt, moss heath, flag beds.
+  Pools keep back from an island some way off, so one within about 10 m of an edge goes in the `islands` of the fen across it too,
+  even where it lies wholly over there (`wend_valley`).
+- **Water**: a brook under 2 m wide can be waded anywhere; it runs from a pond (too deep to wade) or a spring to a
+  river, a lake or the sea. Where it crosses a world road, put a `[[bridge]]` in `world.toml`.
+- **Faint paths**: a road about 1 m wide with `fade` (`docs/maps.md`), which gives out in the grass.
+- Not two of a kind within sight of each other, and none on a road, a spawn, a spot, a doorway or a seam.
+
 ---
 
 ## 5. Naming
@@ -345,6 +360,17 @@ Ashford: north, by the Old Road · Grey Lake: back up the path"). Its arm 0 poin
 yaw 0, and a yaw Y turns it to the game angle -Y (yaw 270 points arm 0 along +y); arm 1 is
 opposite, arm 2 at 225 degrees, so it fits a path joining a road. One stands at the fork of
 the shore path and the Millbrook lane (`vale_01`, `fork_sign`).
+
+**The rock rings** (`[[ring]]`, `docs/maps.md`; what they do: `docs/magic.md`) are on open ground, clear of roads, water, features
+and spawns, and are not labelled. Directions say "the rock ring west of Millbrook" (the spot's label, so the quest log links it):
+
+| Ring | Map | From its town |
+|---|---|---|
+| `millbrook_ring` | `vale_03` | west, a little south |
+| `ashford_ring` | `eastwold_south` | east, a little north |
+| `hillcrest_ring` | `hillcrest_downs_west` | north |
+| `gullhaven_ring` | `gullhaven_downs_south` | north, a little east |
+| `aldermouth_ring` | `aldermouth` (its Wealds corner) | south, a little east |
 
 **Places named in the world:** the roads (the North Road, the Salt Road, the Old Road, the
 Hill Road, the Pass, the path north, the dragon path, the shore path), the bridges, the clearing at
@@ -400,7 +426,7 @@ the top of the Pass (see section 7), the gap in the Crowns and Orm's Hold behind
 **What a town needs** is in `src/data/towns.ts`: its map and the kinds of shop it must have
 (`SHOP_KINDS` in `src/data/shops.ts`). `npm run maps` prints every town's census; once a town's
 `census` is on, it fails a house without an interior, a bed nobody sleeps in, a missing kind
-of shop, or a ware every town must sell to anyone (`TOWN_WARES`: plain arrows) that nobody there
+of shop, or a ware every town must sell to anyone (`TOWN_WARES`: plain arrows, the first spells) that nobody there
 sells. It is on for every town (Millbrook, Ashford, Hillcrest, Gullhaven, Aldermouth); turn it
 on for a new town once its people are written. Barns need no interior.
 
@@ -414,7 +440,7 @@ tool writes its `id` and its `door = { to = "int_<id>" }`. Its interior is `maps
 Quay Street's houses with the Mage's Tower at the end) and a short block south of it: six
 shops on the High Street (general store, apothecary, clothier, bakery, weaponsmith,
 armourer), six on Back Lane (butcher, tanner, healer, bowyer, herbalist, a house), five houses on Mill
-Lane, four fishers' shacks west of Bridge Street, and the bank (str_038) beside the Anchor on
+Lane, the mill (`ald_mill`, str_043) by itself on the river's south bank east of the shops, four fishers' shacks west of Bridge Street, and the bank (str_038) beside the Anchor on
 the square, the harbour watch, the fishmonger and Eustace's boatyard (str_039) by the harbour.
 Every building is lived in; its 60 people (with the two farms) are in `src/people/aldermouth/`. Ashford is a small
 market town: the Ford House inn and the moot hall on the square, six shops on Market
@@ -438,6 +464,9 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
   the hermit's cell and Saint Brannoc's well (`gull_point`), the swineherd's cottage
   (`saltwood`), the herb-gatherer's hut (`greyfells`, `herb_hut`, str_012, on the grass under the
   Greyfells above Millbrook). Keep them clear of creature lairs: check the overview for spawns nearby.
+  Five more stand **empty**, each at the end of a path that fades, with a chest, and someone in the
+  nearest town who tells whose it was (`docs/world.md`, The empty huts): `fowler_hut` (`saltwood_west`),
+  `peat_hut` (`wend_valley`), `trapper_hut` (`crowns_east`), `silver_hut` (`greyspine`), `beacon_hut` (`east_coast`).
 - **Buildings the player can buy** (`docs/company.md`): the cottage, and an empty one in every town:
   `mill_weighhouse` (str_015, the lane south), `gull_loft` (str_013, by Hugh's shack), `ash_lodge`
   (str_020, the end of Ford Lane), `hill_woolhouse` (str_017, the top of Back Lane) and `ald_heron`
@@ -487,6 +516,7 @@ interiors (`int_gull_*`) like a laid-out town's; the Gull tavern (str_037) and O
 | str_039 | Boatyard (plank shed, a boat on the stocks, timber) | 10 × 9 | by a harbour |
 | str_040 | Tanner (boarded shed, hide sign, drying frame) | 7 × 7 | hides; edge of town |
 | str_041 | Smith's furnace (hooded stone hearth, bellows; no door; smokes, and lights the dark; burns while a smith works by it, else banked) | 2 × 3 | a smith's open yard or workshop, with the anvil (`prp_175`) |
+| str_043 | Mill (stone tower, four sails over the door, a water wheel on its sw side) | 6 × 6 | by a river, facing `se` (its only way), with a millrace under the wheel: a narrow `[[river]]` with `meander = 0`, its middle on the footprint's sw edge |
 
 **A new shop or house** is a design using the building generator's shop-front options:
 `signs` with an `emblem` from `EMBLEMS` in `kit/landscape/structures.py`, `counters` with
@@ -594,7 +624,7 @@ metres at yaw 0; `variant` picks what is laid out on a table or pictured on a ta
 | counters | `prp_154` plain, `prp_233` panelled, `prp_234` plank on barrels |
 | rugs | `prp_207` braided, `prp_208` woven, `prp_209` fleece (walked over) |
 | hung on a wall | `prp_210` tapestry, `prp_211` antlers, `prp_212` crossed swords, `prp_213` herbs, `prp_214` window, `prp_215` meat rail, `prp_216` tools |
-| trades | `prp_155` weapon rack, `prp_226` armour stand, `prp_230` bows, `prp_219` spinning wheel, `prp_220` loom, `prp_227` cauldron, `prp_231` kneading trough, `prp_232` fish board, `prp_229` nets, `prp_225` churn, `prp_228` armillary sphere |
+| trades | `prp_270` millstones 1.5 × 1.3, `prp_155` weapon rack, `prp_226` armour stand, `prp_230` bows, `prp_219` spinning wheel, `prp_220` loom, `prp_227` cauldron, `prp_231` kneading trough, `prp_232` fish board, `prp_229` nets, `prp_225` churn, `prp_228` armillary sphere |
 | stores and odds | `prp_023` barrel, `prp_024` crate, `prp_221` sacks, `prp_222` wash tub, `prp_223` log pile, `prp_224` basket, `prp_217` candle stand (gives light), `prp_218` potted plant |
 | walls | `prp_014` plaster, `prp_015` stone, `prp_235` wainscot, `prp_236` brick, `prp_237` boards |
 
@@ -633,7 +663,7 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
     to each of its biggest pools at the pool's deepest spot, Rushmere Fen east's fen being a
     hard zone; one deep in the Sallows; Pine Marsh is a safe marsh, with none).
   - Hardest (the Greyspine, the Crowns, the north coast, `hillcrest_downs_west`): ogres, ettins, the
-    stone golem, the wyvern, the troll, the dragon, and the kraken (one, in the deepest of Cold Tarn, a
+    stone golem, the wyvern, the troll, the dragon, and the kraken (one, in the deepest of Cold Tarn, then off `greyfells_coast` once that one is dead, a
     `hardest` zone; a creature with `deep` is put exactly at its `at`, which must be in deep water).
   - **Ettins** live only in mountain pockets that are hard to reach, one to a pocket, fixed
     with `at` in a `hardest` zone or map: two south of the Grey River (`greyfells`, one above the sea,
@@ -691,6 +721,13 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   one): the rats and bats move into the cave under the Greyfells only once its spiders are
   cleared (`cave_cleared`), so a new character's first fight is the four cave spiders spread about
   the chamber, with a hunting spider (bigger, `hunting_spider`) at the back by the old camp.
+- **A place people call safe stays safe.** When a kill quest ends and people say so ("the Pass is open", "the Hill Road's
+  clear"), its quarry has `until = "<quest>"` (or `"<quest>.<step>"`, once past that step): once that is settled it
+  comes no more. What is left of the kind comes back somewhere else on the map, usually fewer, as another spawn with `after = "<quest>"`:
+  off the roads and 40 m or more from the old place. A cave gets something else instead (rats and spiders in the Sea
+  Burrows, an ogre in the elder's hall), so that it is never empty. The stone golem and Aldous's wolf are gone for good.
+  The kraken comes back in the sea off `greyfells_coast`, where nobody lives or fishes.
+  The dragon alone returns to its own place, after 60 days (`awayDays`). A new kill quest needs the same.
 - Monsters keep off roads (unless they waylay them), 30 m from the start and 35 m from
   buildings; the tool sees to it.
 - **The clearing at the top of the Pass** (`greyspine`, about [133, 22]): dirt and gravel in the
@@ -701,7 +738,9 @@ technology. No undead or necromancy anywhere: creatures, spells, items or lines.
   `ambush_cave_1..3`) stand round its far side, and a spot `clearing_middle` marks its middle: the
   goblin ambush uses them: `[[ambush]] pass_clearing` posts a goblin sentry in the middle; once he
   sees you (or is struck), three goblins, two swordsmen, an archer, a hobgoblin and two trolls come
-  out of the caves in turn and close in from every side (docs/combat.md; format in docs/maps.md).
+  out of the caves in turn and close in from every side (docs/combat.md; format in docs/maps.md). Once the Pass is
+  open (`until`) they are gone for good, and a hobgoblin's company (`pass_company`, `after`) camps out of the way, on the
+  dragon path west of the clearing.
 
 **People.** Each named person is a file in `src/people/`:
 - `looks`, and `ties` (family, neighbours).
@@ -805,6 +844,9 @@ seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old c
   and fade), `prp_261` spoil heap outside a mine, `prp_262` miner's locker (a chest, `yaw` 0 or 270), `prp_263` cairn
   (give it a `sign`). Stand things against a room's far walls (toward −x or −y), away from the stub of wall beside
   a passage, which hides what is behind it.
+- **Swarms** (`[[swarm]]`, [docs/maps.md](../docs/maps.md)): creatures that come only when the player sets them off. A few, where the way seems
+  clear: water that must be waded, a room passed before, the last room before a way down. Have them come from round a
+  corner, and leave a way to run. In use: the Sea Burrows, the Old Mine's third level, the Giant's Larder.
 - **Flooded workings**: a `[[lake]]` with a `depth` of 0.4–0.45 is waded, not swum. Leave `foul` for the sewers.
 - **Boulders are mined** (`prp_003`): the game makes each one a kind of rock by the country its map belongs to (`GROUND`,
   `src/data/rocks.ts`; docs/skills.md, Mining), so a map never says which. Add a new mountain map or cave to a `GROUND` entry, or
@@ -826,6 +868,8 @@ seed first. A part to be kept as it is goes in a `[[layout.chamber]]` (the old c
 | Cave | Band | Grows harder | `loot` |
 |---|---|---|---|
 | under the Greyfells (`int_cave`) | early | – | `early` |
+| the Shore Cave (`int_shore_cave`, from `saltwood_south`) | early | – | `early` |
+| the Downs Cave (`gullhaven_downs_west`), the Root Cave (`eastwold_south`), the Chalk Cave (`hillcrest_downs_west`) | mid | toward the back | `early_mid`, `mid` |
 | Greyfells west; Greyspine, south of the river | mid | toward the back | `early_mid`, `mid` |
 | the abandoned mine | mid → late | level by level | `early_mid`, `mid`, `mid_late`, `late` |
 | Greyfells east; Orm's Hold in the Crowns (`int_crowns_cave_1`, `_2`) | late | toward the back | `mid_late`, `late`; Orm's strongbox `late_hardest` |
@@ -937,7 +981,4 @@ Look for:
 
 ## 11. Known gaps
 
-- Fishing lines (Edwin, Wystan, Gilbert) still describe the old geography:
-  "the Ash mouth" where the river meets the sea. On the island the Ash River ends in the small lake
-  by Millbrook, and only the Grey River reaches the sea.
-- Nobody has played the towns' quests or the travellers' rounds through yet (TODO-odos.md).
+- Nobody has played the towns' quests or the travellers' rounds through yet.

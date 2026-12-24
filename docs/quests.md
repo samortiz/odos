@@ -13,6 +13,9 @@ leads to Millbrook, where people have work. Each town's quests are listed in [wo
   `lair`), any of that kind (kin too) already dead in its `lairsIn` maps (everywhere, without
   one) come back at once instead of a game day later (`People.wantedBack`). Those killed after
   that keep the usual wait.
+- **What was killed stays killed.** A quarry killed for a step stays dead until the giver is told (`People.killedFor`). Once the quest is
+  done its spawn comes no more (`until`), and the kind comes back elsewhere (`after`), so what people say afterwards is true
+  (`maps/MAPMAKING.md`, A place people call safe). Write a new quest's spawns the same way.
 - Standing offers (a bounty, a buyer) never finish and have no marks.
 - The Quests tab lists quests under way (what to do now, kills so far, whom to return to), standing
   offers, done, failed and abandoned ones, marked • when something changed. Words link to people and
@@ -80,3 +83,13 @@ spawns the kind.
   `tools/compile.ts`): every pot ingredient, every recipe taught in 40 worlds, and every `bring`
   traces to a plant or tree placed on a map, a fish, a creature spawned somewhere, or a chest (a
   `bring` may also be bought; bread, cheese and smoked eel are bought, and must be on sale).
+- **The waystones** (the rock rings: [magic.md](magic.md#magic-staffs-and-wands)) each come from a quest named after the item. One
+  found in a chest is there whether or not its quest has begun; brought to the giver, the player keeps it.
+
+  | Waystone | Quest | From | How |
+  |---|---|---|---|
+  | Millbrook | Kit's Lucky Stone | Kit | in the chest in the wildfowler's empty hut |
+  | Ashford | The Mason's Pattern | Brand | among the goblins' takings in the Root Cave |
+  | Hillcrest | The Drover's Stone | Cuthred | in the bag in the Chalk Cave, past two bears |
+  | Gullhaven | The Weight in the Net | Ysolde | for six lumps of pine resin |
+  | Aldermouth | Home Before Dark | Osgod | for three hobgoblins in the Wealds; from level 5 |

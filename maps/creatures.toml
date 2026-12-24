@@ -17,7 +17,7 @@
 # a pack's spawns share one place), den (an animal's burrow, a place id or spot in the map),
 # variant, wander (how far each roams from its place, metres, over its kind's own: an animal that has the
 # run of a town), active and vanishes (a monster group's own hours, defs.ts Activity, and whether it is
-# simply gone out of them), note (the comment written beside it), and where:
+# simply gone out of them), after and until (a quest, such as "open_pass", or a world flag: not there before it is done; gone for good, once dead, when it is: the quarry of a quest whose people then say the place is safe, which comes back somewhere else as another spawn with `after`), note (the comment written beside it), and where:
 #   at = [x, y]          exactly there (every spawn has one; alone, it was placed by hand and `place` leaves it)
 # and what `place` goes by when it looks for a spot:
 #   in = "Saltwood"      inside an area (by its comment) or swamp (by its name) containing this
@@ -42,7 +42,7 @@ hardest = ["ogre", "ettin", "ettin_elder", "stone_golem", "wyvern", "dragon", "k
 [map.vale_03]                   # Millbrook: farm stock and gentle wildlife
 tier = "safe"
 spawn = [
-  { kind = "riding_horse", count = 2, at = [124, 41], spread = 2.5, note = "in the paddock: saddled, for riding (Wat teaches it)" },
+  { kind = "riding_horse", count = 2, at = [124, 41], spread = 2.5, note = "in the paddock: saddled, for riding (Hob teaches it)" },
   { kind = "draft_horse", at = [129, 49], spread = 1.5 },
   { kind = "donkey", at = [123, 51], spread = 1 },
   { kind = "hen", count = 6, at = [93, 33], spread = 3, note = "about the village" },
@@ -57,7 +57,7 @@ spawn = [
   { kind = "skylark", count = 3, at = [110, 96], spread = 8 },
   { kind = "giant_rat", count = 2, at = [128, 28], spread = 2, active = "night", vanishes = true, note = "rats at the midden, north-east of the paddock (Bram's quest, \"Rats at the Midden\"): out only at night" },
   { kind = "giant_rat", count = 2, at = [142, 50], spread = 2, active = "night", vanishes = true, note = "the rest of them, south-east of the paddock: two pairs, well apart, so that a new player meets two at a time" },
-  { kind = "wolf", at = [120, 110], spread = 2, exception = "one lone wolf after the flock: Aldous's starter quest", note = "a lone wolf, after the sheep (Aldous's quest, \"A Wolf at the Flock\")" },
+  { kind = "wolf", at = [120, 110], spread = 2, exception = "one lone wolf after the flock: Aldous's starter quest", until = "flock", note = "a lone wolf, after the sheep (Aldous's quest, \"A Wolf at the Flock\")" },
   # filling the empty ground: more life about the map
   { kind = "goat", count = 3, at = [30.5, 89.5], spread = 4 },
   { kind = "pheasant", count = 3, at = [28.5, 131.5], spread = 6 },
@@ -140,7 +140,7 @@ spawn = [
   { kind = "goblin_swordsman", at = [27, 35], spread = 3, pack = "clearing_band" },
   { kind = "goblin_archer", count = 2, at = [24, 37], spread = 2.5, pack = "clearing_band" },
   { kind = "goblin_shaman", at = [23, 38], spread = 1, pack = "clearing_band", note = "the band's shaman, keeping behind the others" },
-  { kind = "wolf", count = 5, at = [118, 46], spread = 2.5, pack = "pines_wolves", note = "the Pines pack, the torn-eared grey among them (Wystan's quest)" },
+  { kind = "wolf", count = 5, at = [118, 46], spread = 2.5, pack = "pines_wolves", until = "wolves", note = "the Pines pack, the torn-eared grey among them (Wystan's quest)" },
   { kind = "spider", at = [104, 118], note = "a giant spider in the dark south woods" },
   { kind = "red_deer_hind", count = 2, at = [110, 134], spread = 4, note = "the quiet south-east woods" },
   { kind = "red_deer_stag", at = [116, 128], spread = 2 },
@@ -150,7 +150,7 @@ spawn = [
   { kind = "badger", at = [124, 30], spread = 2, den = "badger_sett" },
   { kind = "brown_hare", count = 2, at = [96, 58], spread = 6, note = "in the rides between the clearing and the wolves" },
   { kind = "red_fox", at = [92, 72], spread = 2, den = "fox_earth", note = "out at dusk from its earth among the pines" },
-  { kind = "brigand", count = 3, at = [30, 74], spread = 2.5, pack = "road_brigands", note = "brigands camped off the Old Road, waylaying travellers to Ashford" },
+  { kind = "brigand", count = 3, at = [30, 74], spread = 2.5, pack = "road_brigands", until = "toll_brigands", note = "brigands camped off the Old Road, waylaying travellers to Ashford" },
   { kind = "cougar", at = [108, 32], note = "lying up among the rocks of the rise" },
   { kind = "wild_boar", count = 4, at = [94, 136], spread = 3, note = "a sounder rooting along the east edge of the marsh" },
   { kind = "mire_toad", count = 2, at = [64, 128], spread = 7, note = "squatting in Pine Marsh" },
@@ -180,6 +180,8 @@ spawn = [
   # giant rats in ones and twos on the mud between the pools
   { kind = "giant_rat", count = 2, at = [37.3, 151.9], in = "Pine Marsh", spread = 2 },
   { kind = "giant_rat", at = [82.8, 116.6], in = "Pine Marsh", spread = 2 },
+  { kind = "brigand", count = 2, at = [67.5, 18.5], spread = 2.5, pack = "woods_brigands", after = "toll_brigands", note = "brigands again, but deep in the woods and shy of the Old Road" },
+  { kind = "wolf", count = 2, at = [140.5, 99.5], spread = 2.5, pack = "pines_wolves_left", after = "wolves", note = "what is left of the Pines pack, away from the path" },
 ]
 
 [map.pine_marsh]
@@ -352,7 +354,7 @@ tier = "moderate"
 spawn = [
   { kind = "red_deer_hind", count = 2, at = [133.8, 13.4], in = "Saltwood", spread = 4 },
   { kind = "wild_boar", count = 3, at = [74.6, 9.5], in = "Saltwood" },
-  { kind = "spider", count = 3, at = [151.7, 65.9], in = "Saltwood", pack = "saltwood_webs", note = "a nest of giant spiders, deep in the Saltwood" },
+  { kind = "spider", count = 3, at = [151.7, 65.9], in = "Saltwood", pack = "saltwood_webs", until = "saltwood_webs", note = "a nest of giant spiders, deep in the Saltwood" },
   { kind = "seagull", count = 4, at = [11.5, 63.2], near = "sea", spread = 6 },
   { kind = "badger", at = [120.6, 45.8], in = "stand of pines" },
   { kind = "red_deer_stag", at = [93.7, 32.3], in = "Saltwood" },
@@ -369,6 +371,7 @@ spawn = [
   { kind = "brown_hare", count = 3, at = [35.5, 75.5], spread = 8 },
   { kind = "badger", at = [140.5, 88.5], spread = 1 },
   { kind = "pheasant", count = 3, at = [73.5, 45.5], spread = 6 },
+  { kind = "spider", count = 2, at = [60.5, 18.5], spread = 2.5, pack = "webs_left", after = "saltwood_webs", note = "giant spiders, far from the old nest" },
 ]
 
 [map.saltwood_coast]
@@ -377,13 +380,14 @@ spawn = [
   { kind = "seagull", count = 5, at = [103.3, 12.4], near = "sea", spread = 6 },
   { kind = "red_deer_hind", count = 2, at = [34.2, 12.4], in = "Saltwood" },
   { kind = "wild_boar", count = 2, at = [120.4, 8.6], in = "Saltwood" },
-  { kind = "goblin", count = 2, at = [41.5, 9.6], in = "Saltwood", pack = "coast_goblins", note = "goblins from the Saltwood, raiding along the coast" },
-  { kind = "goblin_archer", at = [41.5, 9.6], in = "Saltwood", pack = "coast_goblins" },
+  { kind = "goblin", count = 2, at = [41.5, 9.6], in = "Saltwood", pack = "coast_goblins", until = "coast_goblins", note = "goblins from the Saltwood, raiding along the coast" },
+  { kind = "goblin_archer", at = [41.5, 9.6], in = "Saltwood", pack = "coast_goblins", until = "coast_goblins" },
   { kind = "red_deer_stag", at = [111.2, 8.2], in = "Saltwood" },
   { kind = "badger", at = [114.2, 8.2], in = "Saltwood" },
   { kind = "pheasant", count = 2, at = [36.9, 8.4], in = "Saltwood", spread = 6 },
   { kind = "brown_hare", count = 3, at = [72.8, 17.2], anywhere = true, spread = 8 },
   { kind = "adder", count = 2, at = [141.6, 8.9], anywhere = true, spread = 3, note = "on the warm banks above the shore" },
+  { kind = "goblin", count = 2, at = [76.5, 11.5], spread = 2.5, pack = "wood_goblins", after = "coast_goblins", note = "goblins again, but keeping to the wood, off the shingle" },
 ]
 
 [map.gullhaven_downs_west]
@@ -504,7 +508,7 @@ spawn = [
   { kind = "skylark", count = 3, at = [148.7, 13.8], in = "Gullhaven Downs", spread = 10 },
   { kind = "red_deer_hind", count = 2, at = [95.4, 142.7], in = "Gullhaven Downs" },
   { kind = "red_fox", at = [68.7, 19.2], in = "Gullhaven Downs" },
-  { kind = "wolf", count = 2, at = [121.8, 76.1], in = "Gullhaven Downs", pack = "downs_wolves", note = "a pair of wolves, after the Gullhaven flocks" },
+  { kind = "wolf", count = 2, at = [121.8, 76.1], in = "Gullhaven Downs", pack = "downs_wolves", until = "downs_wolves", note = "a pair of wolves, after the Gullhaven flocks" },
   { kind = "red_deer_stag", at = [19.3, 147.3], in = "Gullhaven Downs" },
   { kind = "pheasant", count = 3, at = [63.4, 99.4], in = "Gullhaven Downs", spread = 6 },
   { kind = "brown_hare", count = 2, at = [21.4, 29.7], in = "Gullhaven Downs", spread = 8 },
@@ -528,6 +532,7 @@ spawn = [
   { kind = "skylark", count = 3, at = [14.5, 45.5], spread = 10 },
   { kind = "badger", at = [51.5, 13.5], spread = 1 },
   { kind = "red_fox", at = [55.5, 147.5], spread = 1 },
+  { kind = "wolf", at = [18.5, 110.5], after = "downs_wolves", note = "a lone wolf, well away from the flocks" },
 ]
 
 [map.gullhaven]
@@ -582,7 +587,7 @@ zones = { "the Sallows" = "hard" }
 spawn = [
   { kind = "duck", count = 4, at = [37.5, 129.1], in = "Sallows" },
   { kind = "river_otter", count = 2, at = [90.8, 148.8], in = "Sallows" },
-  { kind = "mire_toad", count = 3, at = [63.5, 108.6], in = "Sallows", spread = 6 },
+  { kind = "mire_toad", count = 3, at = [63.5, 108.6], in = "Sallows", spread = 6, until = "sallows_toads" },
   { kind = "wisp", count = 2, at = [10.9, 147.5], in = "Sallows", spread = 8, note = "marsh-lights over the Sallows by night" },
   { kind = "cave_bat", count = 6, at = [60.7, 150.4], in = "Sallows", spread = 6 },
   { kind = "brown_hare", count = 2, at = [14.2, 10.2], anywhere = true, spread = 8 },
@@ -618,6 +623,7 @@ spawn = [
   { kind = "giant_rat", count = 4, at = [73.6, 123.5], in = "the Sallows", spread = 3 },
   { kind = "giant_rat", count = 5, at = [74.8, 151.8], in = "the Sallows", spread = 3 },
   { kind = "giant_rat", count = 4, at = [61.6, 121.8], in = "the Sallows", spread = 3 },
+  { kind = "mire_toad", count = 2, at = [38.5, 127.5], spread = 2.5, pack = "deep_toads", after = "sallows_toads", note = "the toads that are left, in the deep marsh, away from the eel-grounds" },
 ]
 
 [map.wend_lake]
@@ -676,7 +682,7 @@ spawn = [
   { kind = "red_deer_stag", at = [146.6, 17.7], anywhere = true },
   { kind = "river_otter", count = 2, at = [146.3, 121.4], near = "water", note = "on the Wend River" },
   { kind = "mire_toad", count = 2, at = [12.5, 9.8], in = "Rushmere Fen" },
-  { kind = "wolf", count = 3, at = [15.5, 85.5], anywhere = true, pack = "wend_wolves", note = "wolves down out of the Eastwold" },
+  { kind = "wolf", count = 3, at = [15.5, 85.5], anywhere = true, pack = "wend_wolves", until = "fold_wolves", note = "wolves down out of the Eastwold" },
   { kind = "wild_boar", count = 3, at = [125.6, 69.4], in = "copse" },
   { kind = "red_fox", at = [79.3, 99.3], anywhere = true },
   { kind = "brown_hare", count = 2, at = [102.6, 149.3], anywhere = true, spread = 8 },
@@ -727,6 +733,7 @@ spawn = [
   { kind = "giant_rat", count = 2, at = [40.7, 54.3], in = "Rushmere Fen", spread = 2 },
   { kind = "giant_rat", at = [59.3, 28.7], in = "Rushmere Fen", spread = 2 },
   { kind = "giant_rat", count = 2, at = [65.6, 14.2], in = "Rushmere Fen", spread = 2 },
+  { kind = "wolf", count = 2, at = [131.5, 18.5], spread = 2.5, pack = "wend_wolves_left", after = "fold_wolves", note = "two wolves, gone from the sheep-walks" },
 ]
 
 [map.eastwold_south]            # the Hill Road leaves Ashford through the Eastwold
@@ -764,7 +771,7 @@ spawn = [
 tier = "moderate"
 zones = { "Rushmere Fen" = "hard" }
 spawn = [
-  { kind = "brigand", count = 4, at = [94, 14], spread = 3, pack = "hill_road_brigands", note = "the brigands' camp that raids the Hill Road (plan D6)" },
+  { kind = "brigand", count = 4, at = [94, 14], spread = 3, pack = "hill_road_brigands", until = "hill_road_brigands", note = "the brigands' camp that raids the Hill Road (plan D6)" },
   { kind = "mire_toad", count = 3, at = [12.8, 147.3], in = "Rushmere Fen", spread = 6 },
   { kind = "duck", count = 3, at = [131.5, 138.2], in = "Rushmere Fen" },
   { kind = "wisp", count = 2, at = [12.4, 59.2], in = "Rushmere Fen", spread = 8 },
@@ -835,6 +842,7 @@ spawn = [
   { kind = "giant_rat", count = 4, at = [103.2, 106.5], in = "Rushmere Fen", spread = 3 },
   { kind = "giant_rat", count = 5, at = [17.6, 86.6], in = "Rushmere Fen", spread = 3 },
   { kind = "giant_rat", count = 4, at = [23.2, 126.4], in = "Rushmere Fen", spread = 3 },
+  { kind = "brigand", count = 2, at = [141.5, 27.5], spread = 2.5, pack = "fen_brigands", after = "hill_road_brigands", note = "brigands again, a small camp a long way from the Hill Road" },
 ]
 
 [map.eastwold_north]
@@ -873,7 +881,7 @@ tier = "moderate"
 spawn = [
   { kind = "farm_dog", at = [148, 27], spread = 1.5, note = "the Holly Bush's big dog, in the yard" },
   { kind = "draft_horse", at = [151.5, 27.5], spread = 1.5, note = "a carter's horse in the Holly Bush's yard" },
-  { kind = "wolf", count = 3, at = [11.7, 132.5], in = "Hollin Wood", pack = "hollin_wolves" },
+  { kind = "wolf", count = 3, at = [11.7, 132.5], in = "Hollin Wood", pack = "hollin_wolves", until = "hollin_wolves" },
   { kind = "cougar", at = [28.3, 16.3], in = "Hollin Wood" },
   { kind = "red_deer_hind", count = 3, at = [78.1, 76.8], in = "Hollin Wood", spread = 4 },
   { kind = "red_deer_stag", at = [12.3, 74.8], in = "Hollin Wood" },
@@ -933,6 +941,7 @@ spawn = [
   { kind = "giant_rat", at = [58.1, 106.6], in = "Rushmere Fen", spread = 2 },
   { kind = "giant_rat", count = 2, at = [145.8, 11.8], in = "Rushmere Fen", spread = 2 },
   { kind = "giant_rat", at = [107.2, 12.3], in = "Rushmere Fen", spread = 2 },
+  { kind = "wolf", count = 2, at = [66.5, 60.5], spread = 2.5, pack = "hollin_wolves_left", after = "hollin_wolves", note = "what is left of the Hollin Wood pack, away from the North Road" },
 ]
 
 [map.hillcrest]
@@ -1014,8 +1023,9 @@ spawn = [
   { kind = "pheasant", count = 3, at = [143.5, 100.5], spread = 6 },
   { kind = "red_deer_hind", count = 3, at = [47.5, 13.5], spread = 4 },
   { kind = "adder", at = [147.5, 12.5], spread = 1 },
-  { kind = "goblin", count = 2, at = [113.5, 147.5], spread = 3, pack = "aldermouth_fill8" },
-  { kind = "goblin_swordsman", at = [114.7, 148.3], spread = 2, pack = "aldermouth_fill8" },
+  { kind = "goblin", count = 2, at = [113.5, 147.5], spread = 3, pack = "aldermouth_fill8", until = "night_lights", note = "goblins camped south of the city (Peter's quest, \"Lights in the Dark\")" },
+  { kind = "goblin_swordsman", at = [114.7, 148.3], spread = 2, pack = "aldermouth_fill8", until = "night_lights" },
+  { kind = "goblin", count = 2, at = [147, 96], spread = 2.5, pack = "city_goblins_left", after = "night_lights", note = "goblins again, but out east on the open ground, away from the houses" },
   { kind = "skylark", count = 3, at = [147.5, 49.5], spread = 10 },
 ]
 
@@ -1060,7 +1070,7 @@ spawn = [
   { kind = "brown_hare", count = 3, in = "Aldermouth fields", at = [75.2, 26.3], spread = 8 },
   { kind = "skylark", count = 3, in = "Aldermouth fields", at = [10.1, 107.8], spread = 10 },
   { kind = "goat", count = 3, in = "stony ground", at = [151.7, 18.7], spread = 4 },
-  { kind = "brown_bear", in = "pines at the foot", at = [97.5, 31.5], note = "the bear in the pines up behind Aylmer's farm, under the mountains (quest fields_bear)" },
+  { kind = "brown_bear", in = "pines at the foot", at = [97.5, 31.5], until = "fields_bear", note = "the bear in the pines up behind Aylmer's farm, under the mountains (quest fields_bear)" },
   { kind = "hobgoblin", count = 3, in = "pines at the foot", at = [95.6, 14.6], spread = 2, pack = "crowns_patrol", note = "hobgoblins down out of the Crowns, keeping to the pines" },
   { kind = "pheasant", count = 3, in = "Aldermouth fields", at = [11.7, 52.5], spread = 6 },
   { kind = "red_fox", in = "Aldermouth fields", at = [37.8, 26.9] },
@@ -1115,8 +1125,8 @@ spawn = [
 [map.greyfells_east]            # the Pass climbs out of Greystone Pines toward the Greyspine
 tier = "hard"
 spawn = [
-  { kind = "wolf_chief", at = [98, 31], pack = "wend_spring", note = "the wolf pack at the Wend spring (plan D5), and its leader" },
-  { kind = "wolf", count = 4, at = [98, 31], spread = 3, pack = "wend_spring" },
+  { kind = "wolf_chief", at = [98, 31], pack = "wend_spring", until = "wend_spring", note = "the wolf pack at the Wend spring (plan D5), and its leader" },
+  { kind = "wolf", count = 4, at = [98, 31], spread = 3, pack = "wend_spring", until = "wend_spring" },
   { kind = "goat", count = 3, in = "stony ground", at = [111.8, 141.4], spread = 4 },
   { kind = "adder", count = 2, in = "stony ground", at = [136.4, 82.7], spread = 3 },
   { kind = "red_deer_hind", count = 2, in = "Greystone Pines", at = [151.7, 123.6] },
@@ -1134,6 +1144,7 @@ spawn = [
   { kind = "cougar", in = "the Greyspine", at = [67.5, 80.5], spread = 1, note = "a cougar, lying up behind the crags above the Pass" },
   { kind = "cougar", in = "the Greyfells", at = [17.5, 114], spread = 1 },
   { kind = "adder", count = 2, in = "the Greyfells", at = [67.5, 123], spread = 3, den = "adder_den", note = "basking on the scree by their hole" },
+  { kind = "wolf", count = 3, at = [104.5, 137.5], spread = 2.5, pack = "spring_wolves_left", after = "wend_spring", note = "wolves with no leader, gone from the spring and the Pass" },
 ]
 
 [map.greyfells]
@@ -1174,6 +1185,7 @@ spawn = [
   { kind = "goat", count = 2, at = [142.4, 35.6], anywhere = true, spread = 4 },
   { kind = "brown_hare", count = 2, at = [123.4, 55.4], anywhere = true, spread = 8 },
   { kind = "red_deer_hind", count = 2, at = [106.7, 9.2], in = "pines", spread = 4 },
+  { kind = "kraken", at = [100, 54], spread = 0, after = "cold_tarn", exception = "it cannot leave the sea", note = "another kraken, off the loneliest coast, once Tostig's is dead: where nobody fishes" },
 ]
 
 [map.grey_lake]
@@ -1183,7 +1195,7 @@ spawn = [
   { kind = "duck", count = 4, at = [77.7, 142.6], spread = 4, note = "in the grassy cove at the west end of the lake: the rest of its shore is under the mountains" },
   { kind = "river_otter", count = 2, at = [82.7, 140.2], spread = 3 },
   { kind = "brown_bear", in = "pines", at = [64.7, 14.8] },
-  { kind = "hobgoblin", count = 3, at = [10.5, 85.8], spread = 2, pack = "mere_patrol", note = "a hobgoblin patrol along the lake" },
+  { kind = "hobgoblin", count = 3, at = [10.5, 85.8], spread = 2, pack = "mere_patrol", until = "aldermouth_waystone", note = "a hobgoblin patrol along the lake" },
   { kind = "goat", count = 3, in = "stony ground", at = [58.1, 66.9], spread = 4 },
   { kind = "red_deer_hind", count = 2, in = "Wealds", at = [10.6, 18.8] },
   { kind = "duck", count = 3, at = [74, 146], spread = 3 },
@@ -1201,6 +1213,7 @@ spawn = [
   { kind = "brown_bear", in = "the Greyfells", at = [44.5, 138], spread = 1, den = "bear_den", note = "a bear, by its den among the rocks" },
   { kind = "cougar", in = "the Greyfells", at = [106, 57], spread = 1, note = "a cougar, lying up behind the crags" },
   { kind = "adder", count = 2, in = "the Greyfells", at = [96.5, 87.5], spread = 3, den = "adder_den", note = "basking on the scree by their hole" },
+  { kind = "hobgoblin", count = 2, at = [22.5, 18.5], spread = 2.5, pack = "mere_patrol_left", after = "aldermouth_waystone", note = "hobgoblins again, on the other side of the lake's hills" },
 ]
 
 [map.wealds]
@@ -1298,7 +1311,7 @@ spawn = [
   { kind = "wolf", count = 3, in = "stony ground at the foot of the Greyspine", at = [10.5, 36], spread = 3, pack = "rushmere_fen_west_fell_wolves", note = "a wolf pack on the Greyspine's foot, by the river out of Cold Tarn" },
   { kind = "brown_bear", in = "the stony basin round Cold Tarn", at = [35.5, 61.5], spread = 1, den = "bear_den", note = "a bear that comes down to Cold Tarn, by its den" },
   { kind = "cougar", in = "the stony basin round Cold Tarn", at = [50.5, 72], spread = 1, note = "a cougar, lying up behind the crags above Cold Tarn" },
-  { kind = "kraken", in = "the stony basin round Cold Tarn", at = [36, 73.5], spread = 0, note = "the kraken, in the deepest of Cold Tarn: it never leaves the deep water" },
+  { kind = "kraken", in = "the stony basin round Cold Tarn", at = [36, 73.5], spread = 0, until = "cold_tarn", note = "the kraken, in the deepest of Cold Tarn: it never leaves the deep water" },
   { kind = "adder", count = 2, in = "stony ground", at = [55.5, 128], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
 ]
 
@@ -1331,26 +1344,32 @@ spawn = [
   { kind = "cougar", in = "the Greyspine", at = [145.5, 85], spread = 1, note = "a cougar, lying up behind the crags" },
   { kind = "hobgoblin", count = 2, in = "the Greyfell", at = [112, 144.5], spread = 2, pack = "greyspine_fell_hobs", note = "hobgoblins camped under the rockfall" },
   { kind = "adder", count = 2, in = "stony ground at the foot of the Greyspin", at = [36, 53.5], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
+  # once the Pass is open its ambush is over for good (greyspine.toml), and a smaller company camps on the dragon path.
+  # (Last in the list: saves know the dead by their place in it.)
+  { kind = "hobgoblin", at = [108, 29], pack = "pass_company", after = "pass_open", note = "a hobgoblin and what is left of the goblins, once the Pass is open: off it, on the dragon path west of the clearing" },
+  { kind = "goblin", count = 3, at = [109.5, 29], spread = 2.5, pack = "pass_company", after = "pass_open" },
+  { kind = "goblin_archer", count = 2, at = [106.5, 30], spread = 2, pack = "pass_company", after = "pass_open" },
+  { kind = "goblin_shaman", at = [107, 28.5], pack = "pass_company", after = "pass_open" },
 ]
 
 [map.greyspine_north]           # the top of the Pass, where it meets the North Road
 tier = "hardest"
 spawn = [
-  { kind = "brigand", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits", note = "the Crown bandits at their toll gate (plan D1)" },
-  { kind = "brigand_crossbow", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits" },
-  { kind = "goblin_chief", near = "road", in = "Greyspine", at = [49.6, 112.6], pack = "pass_warren", note = "the goblin warren that waylays the Pass (plan D2)" },
-  { kind = "goblin", count = 3, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
-  { kind = "goblin_swordsman", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
-  { kind = "goblin_archer", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
-  { kind = "goblin_shaman", at = [49.6, 112.6], spread = 1, pack = "pass_warren" },
-  { kind = "hobgoblin", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren" },
-  { kind = "troll", at = [101.1, 126.4], spread = 0.3, note = "the troll that holds the Pass's bridge over the Alder River, standing on it: about by night, by day stock-still on the deck (plan D3)" },
-  { kind = "hobgoblin", at = [89, 118], spread = 2, pack = "bridge_north", note = "goblins of the warren watching the bridge from the north bank, archers among them, so it can't be slipped across" },
-  { kind = "goblin_swordsman", at = [89, 118], spread = 3, pack = "bridge_north" },
-  { kind = "goblin_archer", count = 2, at = [89, 118], spread = 3, pack = "bridge_north" },
-  { kind = "hobgoblin", at = [110.5, 134.5], spread = 2, pack = "bridge_south", note = "and from the south bank, on the path down to the Pass's north mouth" },
-  { kind = "goblin", at = [110.5, 134.5], spread = 3, pack = "bridge_south" },
-  { kind = "goblin_archer", count = 2, at = [110.5, 134.5], spread = 3, pack = "bridge_south" },
+  { kind = "brigand", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits", until = "crown_bandits", note = "the Crown bandits at their toll gate (plan D1)" },
+  { kind = "brigand_crossbow", count = 3, at = [61, 18], spread = 3, pack = "crown_bandits", until = "crown_bandits" },
+  { kind = "goblin_chief", near = "road", in = "Greyspine", at = [49.6, 112.6], pack = "pass_warren", until = "open_pass", note = "the goblin warren that waylays the Pass (plan D2)" },
+  { kind = "goblin", count = 3, at = [49.6, 112.6], spread = 3, pack = "pass_warren", until = "open_pass" },
+  { kind = "goblin_swordsman", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren", until = "open_pass" },
+  { kind = "goblin_archer", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren", until = "open_pass" },
+  { kind = "goblin_shaman", at = [49.6, 112.6], spread = 1, pack = "pass_warren", until = "open_pass" },
+  { kind = "hobgoblin", count = 2, at = [49.6, 112.6], spread = 3, pack = "pass_warren", until = "open_pass" },
+  { kind = "troll", at = [101.1, 126.4], spread = 0.3, until = "open_pass.troll", note = "the troll that holds the Pass's bridge over the Alder River, standing on it: about by night, by day stock-still on the deck (plan D3)" },
+  { kind = "hobgoblin", at = [89, 118], spread = 2, pack = "bridge_north", until = "open_pass", note = "goblins of the warren watching the bridge from the north bank, archers among them, so it can't be slipped across" },
+  { kind = "goblin_swordsman", at = [89, 118], spread = 3, pack = "bridge_north", until = "open_pass" },
+  { kind = "goblin_archer", count = 2, at = [89, 118], spread = 3, pack = "bridge_north", until = "open_pass" },
+  { kind = "hobgoblin", at = [110.5, 134.5], spread = 2, pack = "bridge_south", until = "open_pass", note = "and from the south bank, on the path down to the Pass's north mouth" },
+  { kind = "goblin", at = [110.5, 134.5], spread = 3, pack = "bridge_south", until = "open_pass" },
+  { kind = "goblin_archer", count = 2, at = [110.5, 134.5], spread = 3, pack = "bridge_south", until = "open_pass" },
   { kind = "goat", count = 3, in = "stony ground", at = [149.6, 85.8], spread = 4 },
   { kind = "goat", count = 4, in = "stony ground", at = [22.5, 60.7], spread = 4 },
   { kind = "adder", count = 2, in = "stony ground", at = [97.8, 65.6], spread = 3 },
@@ -1382,12 +1401,15 @@ spawn = [
   { kind = "wolf", count = 2, in = "the wolves' valley", at = [150.5, 128.5], spread = 2, pack = "wolf_valley", note = "two of the pack, lying up before the wolves' cave" },
   { kind = "ettin", in = "the basin in the Crowns", at = [16, 11], spread = 1, note = "an ettin, at the far end of the basin in the Crowns" },
   { kind = "cougar", in = "the basin in the Crowns", at = [8, 24], spread = 1, note = "a cougar among the crags of the basin" },
+  { kind = "troll", at = [82.5, 18.5], after = "open_pass.troll", note = "another troll, once the bridge is free: well away from the Pass and the North Road" },
+  { kind = "brigand", count = 2, at = [136.5, 18.5], spread = 2.5, pack = "bandits_left", after = "crown_bandits", note = "what is left of the Crown bandits, in hiding a long way from their old toll gate" },
+  { kind = "brigand_crossbow", at = [136.5, 18.5], pack = "bandits_left", after = "crown_bandits" },
 ]
 
 [map.crowns]
 tier = "hardest"
 spawn = [
-  { kind = "stone_golem", in = "stony ground", at = [79.5, 135.7], note = "a stone golem standing guard on the Crowns, as it has since before Aldermouth was built" },
+  { kind = "stone_golem", in = "stony ground", at = [79.5, 135.7], until = "stone_guardian", note = "a stone golem standing guard on the Crowns, as it has since before Aldermouth was built" },
   { kind = "ogre", in = "pines at the foot", at = [50.4, 123.7] },
   { kind = "hobgoblin", count = 3, in = "stony ground", at = [76.3, 126.2], spread = 2, pack = "crowns_hobs" },
   { kind = "goat", count = 4, in = "stony ground", at = [67.3, 111.6], spread = 4 },
@@ -1413,7 +1435,7 @@ spawn = [
 [map.crowns_east]
 tier = "hardest"
 spawn = [
-  { kind = "wyvern", in = "stony ground at the foot of the Crowns", at = [28.5, 124.5], note = "the wyvern, nesting on the crags under the Crowns" },
+  { kind = "wyvern", in = "stony ground at the foot of the Crowns", at = [28.5, 124.5], until = "crowns_wyvern", note = "the wyvern, nesting on the crags under the Crowns" },
   { kind = "goat", count = 3, in = "stony ground", at = [50.5, 141.9], spread = 4 },
   { kind = "brown_bear", in = "pines at the foot", at = [12.2, 96.7] },
   { kind = "red_deer_hind", count = 2, in = "Hollin Wood", at = [150.9, 111.5] },
@@ -1447,12 +1469,13 @@ spawn = [
   { kind = "wolf", count = 4, in = "stony ground", at = [20.5, 118], spread = 3, pack = "crowns_east_fell_wolves", note = "a wolf pack at the foot of the Crowns" },
   { kind = "cougar", in = "stony ground", at = [17, 126], spread = 1, note = "a cougar, down off the Crowns" },
   { kind = "adder", count = 2, in = "stony ground", at = [43.5, 146], spread = 3, den = "adder_den", note = "basking on the stony ground by their hole" },
+  { kind = "wyvern", at = [18.5, 18.5], after = "crowns_wyvern", note = "another wyvern, on crags a long way from the farms" },
 ]
 
 [map.north_coast]
 tier = "hardest"
 spawn = [
-  { kind = "ogre", at = [151.1, 91.6], in = "copse", note = "an ogre that lairs on the lonely north coast" },
+  { kind = "ogre", at = [151.1, 91.6], in = "copse", until = "north_ogre", note = "an ogre that lairs on the lonely north coast" },
   { kind = "wolf_chief", at = [151.9, 25.5], anywhere = true, pack = "north_pack", note = "a great pack on the north coast" },
   { kind = "wolf", count = 4, at = [151.9, 25.5], anywhere = true, spread = 3, pack = "north_pack" },
   { kind = "seagull", count = 5, at = [150.4, 148.3], near = "sea", spread = 8 },
@@ -1463,13 +1486,15 @@ spawn = [
   { kind = "brown_hare", count = 2, at = [129.7, 36.1], anywhere = true, spread = 8 },
   { kind = "skylark", count = 3, at = [148.6, 126.8], anywhere = true, spread = 10 },
   { kind = "badger", at = [133.9, 91.9], in = "copse" },
+  { kind = "ogre", at = [145.5, 136.5], after = "north_ogre", note = "another ogre, inland, away from the boats" },
+  { kind = "brown_bear", at = [121.5, 44.5], after = "fields_bear", note = "a bear, a long way from Aylmer's pigs" },
 ]
 
 [map.hillcrest_downs_west]
 tier = "hardest"
 spawn = [
   { kind = "brown_bear", at = [136.6, 145.4], in = "Hillcrest Downs" },
-  { kind = "hobgoblin", count = 3, at = [117.2, 39.6], in = "Hillcrest Downs", spread = 2, pack = "west_downs_hobs", note = "hobgoblins over the downs from the Crowns" },
+  { kind = "hobgoblin", count = 3, at = [117.2, 39.6], in = "Hillcrest Downs", spread = 2, pack = "west_downs_hobs", until = "downs_hobgoblins", note = "hobgoblins over the downs from the Crowns" },
   { kind = "brown_hare", count = 3, at = [48.6, 120.1], in = "Hillcrest Downs", spread = 8 },
   { kind = "skylark", count = 3, at = [101.8, 94.9], in = "Hillcrest Downs", spread = 10 },
   { kind = "seagull", count = 3, at = [45.7, 50.3], near = "sea", spread = 6 },
@@ -1489,4 +1514,5 @@ spawn = [
   { kind = "brown_hare", count = 3, at = [84.5, 111.5], spread = 8 },
   { kind = "brigand", count = 2, at = [67.5, 133.5], spread = 2.5, pack = "hillcrest_downs_west_fill9" },
   { kind = "red_deer_hind", count = 3, at = [54.5, 83.5], spread = 4 },
+  { kind = "hobgoblin", count = 2, at = [72.5, 28.5], spread = 2.5, pack = "far_downs_hobs", after = "downs_hobgoblins", note = "hobgoblins again, far out on the downs, away from the sheep" },
 ]

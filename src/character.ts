@@ -280,6 +280,7 @@ export class Character {
 
   /** Opacity: fading in when it appears, fading out a while after death. */
   get opacity(): number {
+    if (this.anim.undressed) return 0;
     if (!this.alive) return Math.max(0, Math.min(1, (CORPSE_SECS - this.deadTime) / 3));
     // Blinked out after a blow: a faint shimmer, coming back over its last half second.
     const blink = this.blink > 0 ? Math.max(0.12, 1 - this.blink / 0.5) : 1;

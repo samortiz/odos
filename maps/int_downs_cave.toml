@@ -1,0 +1,104 @@
+# The cave in the north-west of Gullhaven Downs (gullhaven_downs_west, place downs_cave): rats, then spiders. Mid band.
+interior = true
+name = "The Downs Cave"
+size = 50
+seed = 7811
+floor = "cave_floor"
+walls = "prp_016"
+start = [48.8, 26]
+
+# ---- cave_layout: written by tools/cave_layout.py; change [layout], not this ----
+outline = [[50, 23], [50, 31], [47.64, 33.14], [41.79, 37.29], [39.5, 42], [38.07, 42.43], [37, 42], [36.86, 39.36], [37.57, 37.57], [39.36, 34.86], [42.07, 32.57], [46.14, 30.14], [47.21, 28.5], [46.79, 25.71], [44.86, 21.64], [44, 16.5], [43.71, 12.29], [43, 10.5], [42.36, 9.93], [38.29, 11.79], [37, 12], [34, 12], [31, 11.5], [29.14, 11.64], [27.93, 12.43], [26.86, 15.36], [24.64, 16.29], [25.79, 23.93], [27.36, 23.36], [29.36, 20.86], [31.14, 19.64], [34.21, 18.21], [36.79, 18.21], [38.36, 19.14], [42.57, 23.43], [43, 26], [42.79, 27.29], [41.93, 28.93], [40.86, 30.36], [39.29, 31.29], [38.07, 31.43], [34.86, 30.64], [33.57, 31.07], [31.93, 36.93], [30.64, 38.64], [28.07, 41.07], [26.93, 41.07], [24.5, 39], [22.79, 38.21], [19, 38.5], [14.5, 37.43], [10.79, 40.79], [8.57, 44.07], [7.14, 44.36], [6.14, 43.36], [6.29, 41.79], [7, 40], [8.36, 38.36], [10.71, 36.71], [11.57, 35.57], [11.64, 31.64], [12.71, 29.36], [12.36, 27.64], [10, 24], [9.5, 22], [10.07, 19.57], [11.5, 17.5], [12.29, 15.29], [12.07, 13.93], [8.64, 9.86], [9.07, 8.07], [10.36, 6.36], [14.5, 6], [16, 6.5], [16.93, 8.07], [20.79, 8.36], [23.5, 9], [26.5, 9], [29.14, 8.29], [37.29, 8.29], [41.64, 5.64], [43.57, 5.93], [45.5, 8], [47.21, 11.79], [47.71, 20.29], [48.86, 22.14]]
+
+[[hole]]
+outline = [[16.21, 12.21], [16.21, 14.86], [14.79, 18.5], [16.71, 21.5], [14.93, 24.14], [16.21, 27.29], [16.5, 29], [15.21, 32.21], [15.36, 33.64], [17.29, 34.71], [23.5, 35], [25.14, 35.36], [27.07, 36.43], [28.14, 36.5], [29.21, 34.71], [29.5, 33], [29.29, 29.71], [28.43, 27.71], [25.64, 29.64], [24.36, 30.36], [21.07, 30.79], [19.93, 30.07], [19.79, 28.79], [21.43, 25.93], [22, 23.5], [21.29, 17.71], [21.71, 14], [21.21, 12.79], [19.93, 12.07]]
+
+[[spot]]                        # 20 m to walk from the way in
+name = "dead_end_1"
+at = [38.28, 40.96]
+
+[[spot]]                        # 40 m to walk from the way in
+name = "room_1"
+at = [24.61, 12.21]
+
+[[spot]]                        # 51 m to walk from the way in
+name = "room_2"
+at = [12.72, 9.18]
+
+[[spot]]                        # 60 m to walk from the way in
+name = "room_3"
+at = [12.85, 22.11]
+
+[[spot]]                        # 62 m to walk from the way in
+name = "cavern_1"
+at = [35.34, 24.96]
+
+[[spot]]                        # 83 m to walk from the way in
+name = "dead_end_2"
+at = [7.78, 42.76]
+# ---- end of cave_layout ----
+
+[layout]                        # tools/cave_layout.py writes the floor
+style = "cave"
+seed = 3
+rooms = 3
+caverns = 1
+way_in = [50, 26]
+
+[[door]]
+at = [50, 26]
+to = "gullhaven_downs_west"
+place = "downs_cave"
+
+# ---- What stands and lives here ------------------------------------------------
+
+[[place]]                       # a sheep that wandered in
+asset = "prp_123"
+at = [12.3, 8.6]
+yaw = 0
+
+[[place]]                       # at the very back
+id = "downs_cave_chest_1"
+asset = "prp_020"
+at = [7.6, 42.2]
+yaw = 0
+loot = "mid"
+
+[[place]]
+id = "downs_cave_chest_2"
+asset = "prp_020"
+at = [38.0, 40.4]
+yaw = 0
+loot = "early_mid"
+
+[[spawn]]
+kind = "giant_rat"
+count = 3
+at = [24.6, 12.2]
+spread = 1.5
+
+[[spawn]]                       # what the shepherds hear
+kind = "cave_spider"
+count = 3
+at = [12.7, 9.8]
+spread = 1.5
+
+[[spawn]]
+kind = "hunting_spider"
+count = 2
+at = [12.9, 22.1]
+spread = 1.5
+
+[[spawn]]                       # two of the big ones, in the round cavern
+kind = "spider"
+count = 2
+at = [34.5, 25.5]
+spread = 1.5
+
+[[view]]
+name = "way_in"
+at = [44, 26]
+
+[[view]]
+name = "cavern"
+at = [35, 25]

@@ -1,5 +1,5 @@
 // The player's company: the buildings they own (BUILDINGS in data/company.ts), what is kept in
-// them, and who works there (staff.ts has the rules for people). Docs: docs/company.md; what is still to be built: docs/design/companies_todo.md.
+// them, and who works there (staff.ts has the rules for people). Docs: docs/company.md; ideas not built: docs/design/odos_todo.md.
 //
 // Every chest in a building of the player's opens the same store, which holds any number of
 // things. No item has a condition of its own, so a store is only a count of each. The book shows
@@ -30,10 +30,14 @@ export interface BuildingDef {
   seller: string;
   /** Copper. */
   price: number;
-  /** How many employees it sleeps: its beds `bunk_1` and on. */
+  /** How many employees it sleeps as it is bought: its beds `bunk_1` and on. */
   bunks: number;
+  /** How many more beds there is room for: as it is, and in all once it has been made larger. */
+  beds: { now: number; larger: number };
+  /** Copper to make it larger (works.ts). */
+  larger: number;
   /** Where those people spend the day with no work to go to (days.ts), as "<map>/<spot>": a seat
-   *  each, and places they take in turn to stand in the rooms and to walk to outside. */
+   *  each (for every bed it could have, in order), and places they take in turn to stand in the rooms and to walk to outside. */
   seats: string[];
   stands: string[];
   walks: string[];
@@ -50,13 +54,22 @@ const ROW = 9;
 const LEAST = 81;
 
 /** A building the player owns. */
-interface Owned {
+export interface Owned {
   /** The clock when it was bought. */
   bought: number;
   /** What its store holds, by item. */
   goods: Record<string, number>;
   /** Copper in its till. */
   coins: number;
+  /** Work paid for and not done yet, by what it is, and the clock it is done at (works.ts). */
+  works?: { what: string; done: number }[];
+  /** Its rooms have been made larger; and beds put in since it was bought. */
+  larger?: true;
+  beds?: number;
+  /** Things brought to be set up, which are when the player next comes in; and rooms that have changed since they
+   *  were last in them. */
+  brought?: string[];
+  changed?: string[];
 }
 
 /** Someone who works for the player, as saved. What they can do, and what they have on them, is
@@ -345,11 +358,16 @@ export class Company {
     return Object.values(this.employees).filter((e) => !building || e.building === building);
   }
 
+  /** How many people a building of the player's sleeps, with the beds put in since. */
+  bunks(building: string): number {
+    return BUILDINGS[building].bunks + (this.buildings[building]?.beds ?? 0);
+  }
+
   /** The first free bunk in a building of the player's (1 is `bunk_1`); 0 if there is none. */
   bunk(building: string): number {
     if (!this.owns(building)) return 0;
     const taken = new Set(this.staff(building).map((e) => e.bunk));
-    for (let n = 1; n <= BUILDINGS[building].bunks; n++) if (!taken.has(n)) return n;
+    for (let n = 1; n <= this.bunks(building); n++) if (!taken.has(n)) return n;
     return 0;
   }
 

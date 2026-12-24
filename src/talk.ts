@@ -23,7 +23,8 @@ import { over, type QuestState } from "./quests";
 import { QUESTS } from "./data/quests";
 import { DEFS } from "./data/creatures";
 import type { CharacterDef, DamageKind, SheetKey } from "./defs";
-import { BUILDINGS } from "./data/company";
+import { beginWork, isImprovement, workBar, workTerms } from "./company/works";
+import { BUILDERS, BUILDINGS, WORKS } from "./data/company";
 import { Fished, type FishedData } from "./fished";
 import { Company, type CompanyData } from "./company/company";
 import { ITEMS, counted, Hero, type HeroData, type Note, SAVE_VERSION, SKILLS, type SkillId, type Tool, coinText, gain } from "./rpg";
@@ -33,6 +34,7 @@ import { HINTS } from "./data/potion_recipes";
 import { INNS } from "./data/hirelings";
 import { TRADE } from "./data/skills";
 import { teachRecipe, teachable, teachesKey } from "./recipes";
+import { CHARTS } from "./data/charts";
 import { FloorSeen, type SewerState, freshSewer } from "./sewermap";
 import type { Furnace } from "./smelt";
 import { AUTOSAVE, autosaved, writeRecords } from "./storage";
@@ -76,6 +78,10 @@ export interface Cond {
   applicant?: boolean;
   /** A building (data/company.ts) is the player's (true) or still for sale (false). */
   owns?: [building: string, owned: boolean];
+  /** The player has some building (true), or none (false). */
+  owner?: boolean;
+  /** This building of the player's has been made larger (true), or not (false). */
+  larger?: [building: string, done: boolean];
   /** The player carries the item (and as many). */
   has?: ItemQty;
   /** The player carries none of the item. */
@@ -174,6 +180,8 @@ export interface Effect {
    *  (data/creatures.ts) makes them proof against or weak to, written into the almanac under
    *  them. Say it in the line in the speaker's own words, never as a number. */
   foe?: Partial<Record<SheetKey, DamageKind[]>>;
+  /** Shows the player these outdoor maps (by id) on their own map of the island. */
+  chart?: string[];
   /** Tells what someone (`who`, a person id; the speaker if left out) makes of things as
    *  gifts: item ids or "@groups" (gifts.ts). Kept in the almanac under that person. */
   tastes?: { who?: string } & Partial<Record<Reaction, GiftMatch[]>>;
@@ -191,6 +199,9 @@ export interface Effect {
   /** The player buys a building (data/company.ts) from this person, at its price, which the
    *  answer shows after its words. Its door opens to them from now on. */
   building?: string;
+  /** The player pays this person for work on a building of theirs (company/works.ts), which the answer shows the
+   *  price of: `larger`, `bed`, or a thing to work at (data/fixtures.ts). */
+  improve?: [building: string, what: string];
   /** Opens this person's gear beside the player's bag (fitting.ts), which ends the conversation. They are in
    *  the party or work for the player. */
   fit?: true;
@@ -651,6 +662,29 @@ export class People {
     return n;
   }
 
+  /** Whether something is settled, that spawns come `after` or `until` (mapdata.ts): a quest is finished
+   *  ("open_pass") or past one of its steps ("open_pass.troll"), or a world flag is set. */
+  settled(what: string): boolean {
+    if (this.world.includes(what)) return true;
+    const [id, step] = what.split(".");
+    const q = this.quests[id];
+    if (!q || !QUESTS[id]) return false;
+    if (!step || q.step === "done") return q.step === "done";
+    const steps = Object.keys(QUESTS[id].steps);
+    return steps.indexOf(q.step) > steps.indexOf(step);
+  }
+
+  /** Whether one that died at `dead` was killed for a quest that has all its kills and waits only for its
+   *  giver to be told: it is not back before then, so what the player comes to report is true. */
+  killedFor(kind: string, map: string, dead: number): boolean {
+    return Object.entries(this.quests).some(([id, q]) => {
+      const step = QUESTS[id]?.steps[q.step];
+      if (!step?.kill || q.dropped || q.from === undefined || dead <= q.from || !this.ready(id)) return false;
+      if (step.lairsIn && !step.lairsIn.includes(map)) return false;
+      return kind === step.kill[0] || DEFS[kind as keyof typeof DEFS]?.kin === step.kill[0];
+    });
+  }
+
   /** Whether a creature of a map's, dead since `dead` (the clock), is wanted back before its
    *  time: a quest under way is after its kind there (or its kin), and it died before the
    *  quest's step began. One killed for the quest stays dead its usual time. */
@@ -708,7 +742,12 @@ export interface TalkHost {
   doing(id: string): string | null;
   /** A quest can no longer be finished, someone it needs being dead (questmarks.ts). */
   lost(quest: string): boolean;
-  /** Those this person knows well enough to say what they like (people/index.ts, kith). */
+  /** Shows the player some outdoor maps on their map of the island; false if they knew all of them. */
+  unveil(maps: string[]): boolean;
+  /** Whether the player's map shows all of these already. */
+  unveiled(maps: string[]): boolean;
+  /** Those this person knows well enough to say what they like (people/index.ts, kith), and whose liking is
+   *  worth having (friendship.ts). */
   kith(id: string): { id: string; def: PersonDef }[];
 }
 
@@ -1015,6 +1054,10 @@ export class Talk {
       const { price } = BUILDINGS[o.do.building];
       priced(price);
       if (h.coins < price) off = "Not enough money";
+    } else if (o.do?.improve) {
+      const { price } = workTerms(...o.do.improve);
+      priced(price);
+      off = workBar(this.host.people.company, ...o.do.improve) ?? (h.coins < price ? "Not enough money" : undefined);
     } else if (o.do?.wergild) {
       const { amount } = this.host.party.wergildTo(this.id);
       priced(amount);
@@ -1051,6 +1094,8 @@ export class Talk {
     if (c.hired !== undefined && !staff.has(c.hired)) return false;
     if (c.applicant !== undefined && waits(p, this.id) !== c.applicant) return false;
     if (c.owns && p.company.owns(c.owns[0]) !== c.owns[1]) return false;
+    if (c.owner !== undefined && Object.keys(p.company.buildings).length > 0 !== c.owner) return false;
+    if (c.larger && !!p.company.buildings[c.larger[0]]?.larger !== c.larger[1]) return false;
     if (c.has !== undefined) {
       const [id, qty] = itemQty(c.has);
       if (owns(h, id) < qty) return false;
@@ -1126,6 +1171,7 @@ export class Talk {
       const r = teachRecipe(e.recipe);
       if (r && p.journal.taught(r, this.id)) this.host.note({ text: `Recipe: ${ITEMS[r.result].name}`, color: "#ecd27a", big: true });
     }
+    if (e.chart && this.host.unveil(e.chart)) this.host.note({ text: "Drawn on your map (M)", color: "#9fe0ff" });
     if (e.tastes) {
       const who = e.tastes.who ?? this.id;
       const news = (["love", "like", "neutral", "dislike", "refuse"] as Reaction[])
@@ -1146,6 +1192,13 @@ export class Talk {
       p.company.buy(e.building, p.clock);
       if (!p.world.includes(def.flag)) p.world.push(def.flag);
       this.host.note({ text: `${upperFirst(def.name)} is yours`, color: "#ecd27a", big: true });
+    }
+    if (e.improve && !workBar(p.company, ...e.improve)) {
+      const [building, what] = e.improve;
+      const { price, days } = workTerms(building, what);
+      this.pay(-price);
+      beginWork(p.company, building, what, p.clock);
+      this.host.note({ text: `Work on ${BUILDINGS[building].name}: done in ${days === 1 ? "a day" : `${days} days`}, while you are out of it`, color: "#ecd27a" });
     }
     const { party, staff } = this.host;
     if (e.pay) (staff.has(this.id) ? staff : party).pay(this.id);
@@ -1211,7 +1264,7 @@ export class Talk {
    *  them on), {wage} and {wergild}, {pay} (a day's wage to work for the player's company), and, out at work for it, {errand} ("We're on
    *  the way to ...") and {have} {pack} ("We've", or "I've", and what they have with them); for someone owed death-fees, {wergild} (the sum) and
    *  {fallen} (for whom); {price:<building>} and {sleeps:<building>} (data/company.ts: what a
-   *  building costs, and how many it sleeps, in words); an innkeeper's {lodgers} (who is staying and wants work); {daypart}
+   *  building costs, and how many it sleeps, in words); {days:<larger, bed or fixture>} (how long that work takes); an innkeeper's {lodgers} (who is staying and wants work); {daypart}
    *  ("morning", "afternoon", "evening" or "night") and {weekday} ("Tuesday") in a line. */
   private fill(s: string): string {
     return s.replace(/\{(\w+)(?::(\w+))?\}/g, (all, key: string, arg: string | undefined, at: number) => {
@@ -1221,6 +1274,7 @@ export class Talk {
       if (key === "count" && arg) return String(count(this.host.hero, arg));
       if (key === "price" && arg && BUILDINGS[arg]) return coinText(BUILDINGS[arg].price);
       if (key === "sleeps" && arg && BUILDINGS[arg]) return COUNTS[BUILDINGS[arg].bunks] ?? String(BUILDINGS[arg].bunks);
+      if (key === "days" && (arg === "larger" || arg === "bed" || arg === "fixture")) return WORKS[arg].days === 1 ? "a day" : `${COUNTS[WORKS[arg].days]} days`;
       if (key === "coins") return coinText(this.host.hero.coins);
       if (key === "lodgers") return this.host.party.lodgers(this.id);
       if (key === "owed") return coinText(this.owed);
@@ -1293,6 +1347,7 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
     if (x.killed && !kinds.includes(x.killed[0])) errs.push(`${id} ${where}: unknown kind ${x.killed[0]}`);
     if (x.quest) quest(where, x.quest);
     if (x.bunk && !BUILDINGS[x.bunk]) errs.push(`${id} ${where}: unknown building ${x.bunk}`);
+    if (x.larger && !BUILDINGS[x.larger[0]]) errs.push(`${id} ${where}: unknown building ${x.larger[0]}`);
     if (x.owns && !BUILDINGS[x.owns[0]]) errs.push(`${id} ${where}: unknown building ${x.owns[0]}`);
     for (const q of [x.noQuest, x.questReady]) if (q !== undefined && !QUESTS[q]) errs.push(`${id} ${where}: unknown quest ${q}`);
     for (const k of [x.knows?.[0], x.skill?.[0], x.skillUnder?.[0]]) if (k !== undefined && !SKILLS[k]) errs.push(`${id} ${where}: unknown skill ${k}`);
@@ -1311,10 +1366,12 @@ export function checkConversation(id: string, c: Conversation, kinds: readonly s
   const effect = (where: string, e: Effect | undefined) => {
     if (e?.quest) quest(where, e.quest);
     if (e?.building && BUILDINGS[e.building]?.seller !== id) errs.push(`${id} ${where}: sells building ${e.building}, which is not theirs to sell (data/company.ts)`);
+    if (e?.improve && (!BUILDINGS[e.improve[0]] || !isImprovement(e.improve[1]) || !BUILDERS[id]?.includes(e.improve[1]))) errs.push(`${id} ${where}: does work ${e.improve.join(", ")}, which is not theirs (BUILDERS in data/company.ts)`);
     if (e?.employ && !BUILDINGS[e.employ]) errs.push(`${id} ${where}: works at unknown building ${e.employ}`);
     if (e?.teach && !SKILLS[e.teach]) errs.push(`${id} ${where}: teaches unknown skill ${e.teach}`);
     if (e?.boost && !SKILLS[e.boost[0]]) errs.push(`${id} ${where}: gives a lesson in unknown skill ${e.boost[0]}`);
     if (e?.spell && !SPELLS[e.spell]) errs.push(`${id} ${where}: teaches unknown spell ${e.spell}`);
+    for (const m of e?.chart ?? []) if (!Object.values(CHARTS).some((c) => c.maps.includes(m))) errs.push(`${id} ${where}: shows unknown map ${m}`);
     if (e?.recipe && !teachable(e.recipe)) errs.push(`${id} ${where}: teaches unknown recipe ${e.recipe}`);
     for (const h of loreList(e?.lore)) if (!HINTS[h]) errs.push(`${id} ${where}: unknown hint ${h}`);
     for (const [kind, kinds] of Object.entries(e?.foe ?? {}) as [string, DamageKind[]][]) {

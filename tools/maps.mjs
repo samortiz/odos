@@ -6,6 +6,7 @@
 // edit the file, or (every map without --only; draws up to four maps as drafts; build afterwards):
 //   -- --grow prp_130,cowslips --only vale_01    grow these kinds again by their rules, all else staying
 //        --near 40,60,15    only within 15 m of [40, 60]          --seed 2    another draw of the same rules
+//        --features all    only on ground marked `feature` in the map (or some: --features "aspen copse,bog")
 //   -- --grow all --only new_map                 everything (a new map, or with --near a piece of ground redrawn)
 //   -- --clear                                   drop what now stands on a road, in a building or in water
 //
@@ -59,9 +60,11 @@ async function devtools(port) {
 
 /** One browser's share of the work (compile.ts, Share). */
 async function compileIn(url, input, share) {
-  const port = 9300 + Math.floor(Math.random() * 90) * 8 + share.part;
+  const port = 20000 + (process.pid % 5000) * 8 + share.part;  // by process, so runs side by side never share one
+  // Each draft has a profile of its own, so drafts of different maps can run at once.
+  const profile = join(ROOT, "output", `.chrome${share.only ? `_draft_${process.pid}` : share.part || ""}`);
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", `--remote-debugging-port=${port}`,
-    `--user-data-dir=${join(ROOT, "output", `.chrome${share.only ? "_draft" : share.part || ""}`)}`, "about:blank"], { stdio: "ignore" });
+    `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   try {
     const ws = new WebSocket(await devtools(port));
     await new Promise((r) => ws.addEventListener("open", r));
@@ -101,7 +104,13 @@ async function compileIn(url, input, share) {
     ws.close();
     return reply.result.result.value;
   } finally {
+    const closed = new Promise((r) => chrome.once("exit", r));
     chrome.kill();
+    if (share.only) {
+      await closed;
+      // Chrome's helpers may still be writing to it for a moment; one left behind does no harm.
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
+    }
   }
 }
 
@@ -112,7 +121,7 @@ async function main() {
     process.exit(1);
   };
   const args = process.argv.slice(2);
-  const known = { "--only": true, "--grow": true, "--near": true, "--seed": true, "--clear": false };
+  const known = { "--only": true, "--grow": true, "--near": true, "--seed": true, "--features": true, "--clear": false };
   const opt = {};
   for (let i = 0; i < args.length; i++) {
     if (!(args[i] in known)) fail(`unknown option ${args[i]} (${Object.keys(known).join(", ")})`);
@@ -126,13 +135,15 @@ async function main() {
   if (opt["--grow"] !== undefined) {
     const assets = list(opt["--grow"]);
     if (!assets.length) fail("--grow wants kinds of plant, by id or name (prp_130,Cowslips), or all");
-    if (assets.includes("all") && !only) fail("--grow all wants --only: it would throw away every pinned plant on the island");
+    if (assets.includes("all") && !only && opt["--features"] === undefined) fail("--grow all wants --only: it would throw away every pinned plant on the island");
     const near = opt["--near"] === undefined ? undefined : list(opt["--near"]).map(Number);
     if (near && (near.length !== 3 || !near.every(Number.isFinite) || only?.length !== 1)) fail("--near wants x,y,radius, and --only one map");
     const seed = Number(opt["--seed"] ?? 0);
     if (!Number.isInteger(seed)) fail("--seed wants a whole number");
-    input.grow = { assets, near, seed };
-  } else if (opt["--near"] !== undefined || opt["--seed"] !== undefined) fail("--near and --seed go with --grow");
+    const features = opt["--features"] === undefined ? undefined : list(opt["--features"]);
+    if (features && !features.length) fail("--features wants names, as in the maps' `feature`, or all");
+    input.grow = { assets, near, seed, features };
+  } else if (opt["--near"] !== undefined || opt["--seed"] !== undefined || opt["--features"] !== undefined) fail("--near, --seed and --features go with --grow");
   input.clear = !!opt["--clear"];
   if (input.grow || input.clear) only ??= Object.keys(input.world.maps);
   // About two cores and 3 GB each, so the machine stays usable.

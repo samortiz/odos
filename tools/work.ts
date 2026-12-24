@@ -173,8 +173,8 @@ export function workData(map: GameMap, data: CompiledMap, props: Prop[], links: 
 
   const spawns: WorkData["spawns"] = wildOf(data).map(({ s, group }) => {
     const at = map.nearestClear({ x: s.at[0], y: s.at[1] }, 0.5);
-    const { kind, count, spread, wander, active, vanishes, after, pack, den } = s;
-    return { group, kind, count, at: [Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10], spread, wander, active, vanishes, after, pack, den };
+    const { kind, count, spread, wander, active, vanishes, after, until, pack, den } = s;
+    return { group, kind, count, at: [Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10], spread, wander, active, vanishes, after, until, pack, den };
   });
 
   const kinds = [...new Set(spawns.map((s) => s.kind))].sort();

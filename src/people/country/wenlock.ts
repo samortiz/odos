@@ -34,7 +34,7 @@ export const wenlock: PersonDef = {
         ],
       },
       dew: {
-        say: "The old palmers laid dewmoss on the well-stone: moss with the dawn still on it, from the cushions under the trees. It can be gathered only from first light to the middle of the morning, and only by someone who knows it from the common moss. I never learned. Four pieces, if you can.",
+        say: "The old palmers laid dewmoss on the well-stone: moss with the dawn still on it, from the cushions under the trees. It can be gathered only early, from before dawn until the sun's well up, and only by someone who knows it from the common moss. I never learned. Four pieces, if you can.",
         options: [
           { text: "I'll gather you four.", if: { skill: ["foraging", 8] }, do: { quest: ["dewmoss", "bring"] }, goto: "hub" },
           { text: "I'll gather you four.", if: { skillUnder: ["foraging", 8] }, goto: "dew_later" },

@@ -38,6 +38,27 @@ outline = [[152.3, 99.8], [152.9, 101.3], [153.6, 102.3], [158, 99.8], [161.7, 9
 ground = "forest_floor"
 scatter = "oak_wood"
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only north_coast
+
+[[area]]                        # a sheet of buttercups
+feature = "sheet of buttercups"
+outline = [[143.9, 63.9], [142.7, 61.1], [145.1, 57.6], [149.7, 56.8], [152.9, 58.9], [155.8, 61.3], [154.6, 64.3], [152.2, 68.0], [148.1, 69.5], [144.1, 68.1]]
+ground = "grass"
+scatter = "buttercup_patch"
+
+[[area]]                        # a clump of elms
+feature = "clump of elms"
+outline = [[149.7, 112.0], [148.8, 115.7], [144.4, 119.4], [141.4, 118.4], [136.1, 115.0], [134.5, 111.6], [132.7, 109.1], [129.8, 105.5], [133.0, 101.4], [138.3, 101.1], [141.8, 101.2], [145.5, 103.7], [148.9, 106.0], [150.8, 110.1]]
+ground = "forest_floor"
+scatter = "elm_clump"
+
+[[area]]                        # trees dead where they stand
+feature = "trees dead where they stand"
+outline = [[128.5, 85.6], [124.4, 84.4], [123.8, 80.7], [121.7, 74.8], [125.2, 70.9], [128.9, 71.2], [130.9, 74.2], [134.6, 76.1], [133.8, 81.5], [132.2, 84.6]]
+ground = "grass"
+scatter = "dead_stand"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
 
@@ -45,6 +66,7 @@ scatter = "oak_wood"
 kind = "ogre"
 at = [151.1, 91.6]
 spread = 1
+until = "north_ogre"
 
 [[spawn]]                       # a great pack on the north coast
 kind = "wolf_chief"
@@ -104,3 +126,15 @@ spread = 10
 kind = "badger"
 at = [133.9, 91.9]
 spread = 1
+
+[[spawn]]                       # another ogre, inland, away from the boats
+kind = "ogre"
+at = [145.5, 136.5]
+spread = 1
+after = "north_ogre"
+
+[[spawn]]                       # a bear, a long way from Aylmer's pigs
+kind = "brown_bear"
+at = [121.5, 44.5]
+spread = 1
+after = "fields_bear"

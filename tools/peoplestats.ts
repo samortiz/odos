@@ -17,6 +17,8 @@ interface Found {
   lore: Set<string>;
   foes: Set<string>;
   buildings: Set<string>;
+  works: Set<string>;
+  makes: Set<string>;
   gives: Set<string>;
   buys: Set<string>;
   sells: Set<string>;
@@ -51,6 +53,7 @@ function scanEffect(e: Effect | undefined, f: Found) {
     const first = QUESTS[id] && Object.keys(QUESTS[id].steps)[0];
     (step === first ? f.quests.gives : step === "done" ? f.quests.ends : f.quests.moves).add(id);
   }
+  if (e.improve) f.works.add(e.improve[1] === "larger" ? "makes them larger" : e.improve[1] === "bed" ? "beds" : ITEMS[e.improve[1]].name);
   if (e.teach) f.teach.add(e.teach);
   if (e.boost) f.boost.set(e.boost[0], Math.max(f.boost.get(e.boost[0]) ?? 0, e.boost[1]));
   if (e.recipe) f.recipes.add(e.recipe);
@@ -70,7 +73,7 @@ function scanEffect(e: Effect | undefined, f: Found) {
 function scan(p: PersonDef): Found {
   const f: Found = {
     quests: { gives: new Set(), moves: new Set(), ends: new Set(), speaks: new Set() },
-    teach: new Set(), boost: new Map(), recipes: new Set(), spells: new Set(), lore: new Set(), foes: new Set(),
+    works: new Set(), makes: new Set(), teach: new Set(), boost: new Map(), recipes: new Set(), spells: new Set(), lore: new Set(), foes: new Set(),
     buildings: new Set(), gives: new Set(), buys: new Set(), sells: new Set(), tastes: new Set(),
     shop: false, join: false, employ: false, lodge: false, heal: false, paid: false, nodes: 0, answers: 0,
   };
@@ -83,6 +86,7 @@ function scan(p: PersonDef): Found {
       f.answers++;
       scanCond(o.if, f);
       scanEffect(o.do, f);
+      if (o.do?.take && o.do.give && (o.do.coins ?? 0) < 0) f.makes.add(itemName(o.do.give));
       if (o.shop) f.shop = true;
       if (o.buy) f.buys.add(itemName([o.buy.item, o.buy.qty ?? 1]));
       if (o.sell) f.sells.add(itemName(o.sell.item));
@@ -99,6 +103,8 @@ function meaningful(p: PersonDef, f: Found): string[] {
   const out: string[] = [];
   if (q.gives.size || q.moves.size || q.ends.size) out.push("quest");
   if (f.shop || f.buys.size || f.sells.size) out.push("trade");
+  if (f.works.size) out.push("builds");
+  if (f.makes.size) out.push("makes");
   if (f.teach.size || f.boost.size) out.push("teaches");
   if (f.recipes.size) out.push("recipes");
   if (f.spells.size) out.push("spells");
@@ -129,6 +135,8 @@ function describe(p: PersonDef, f: Found): string[] {
   add("spells", list(f.spells));
   add("lore", list(f.lore));
   add("foes", list(f.foes));
+  add("builds", f.works.size ? `on the player's buildings: ${list(f.works)}` : "");
+  add("makes", f.makes.size ? `from the player's goods: ${list(f.makes)}` : "");
   add("sells", f.buildings.size ? `buildings: ${list(f.buildings)}` : "");
   add("gives", [list(f.gives), f.paid ? "pays coin" : ""].filter(Boolean).join("; "));
   add("inn", [f.lodge && "lets a bed", f.heal && "serves meals"].filter(Boolean).join(", "));

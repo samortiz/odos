@@ -1,5 +1,5 @@
 // Development only: the give window (F8 on the dev server), any item, gear or coin straight into
-// the player's bag, for trying things out; a company at work (F7, makeCompany); and what the
+// the player's bag, and any level of any skill, for trying things out; a company at work (F7, makeCompany); and what the
 // ground is that the rocks go by (F2, drawGround). Never built into the game: main.ts and game.ts reach
 // it only under import.meta.env.DEV.
 
@@ -18,14 +18,14 @@ import { SPELLS } from "./data/spells";
 import { type Enchant, enchantName, givesOf } from "./enchantment";
 import { PEOPLE } from "./people";
 import { type Patch, patchAt, type Rocks } from "./rocks";
-import { type Hero, ITEMS, type Note, sortOf } from "./rpg";
+import { type Hero, ITEMS, MAX_SKILL, type Note, type SkillId, SKILLS, sortOf } from "./rpg";
 import { makeStranger } from "./strangers";
 import type { People } from "./talk";
 
 export interface GiveHost {
   hero: Hero;
   note(n: Note): void;
-  /** Called after the hero changed (items or coins given). */
+  /** Called after the hero changed (items, coins or skills given). */
   changed(): void;
 }
 
@@ -80,7 +80,14 @@ export class GiveWindow {
         <input class="qty" type="number" min="1" value="${this.qty}" style="width:48px" title="How many">
       </div>
       <details class="made"${this.making ? " open" : ""}><summary style="cursor:pointer">Something made</summary><div class="made-of"></div></details>
+      <details class="skills"${this.skilling ? " open" : ""}><summary style="cursor:pointer">Skills</summary><div class="skill-list"></div></details>
       <div class="list" style="overflow-y:auto;flex:1"></div>`;
+    const skills = this.el.querySelector<HTMLDetailsElement>("details.skills")!;
+    skills.addEventListener("toggle", () => {
+      this.skilling = skills.open;
+      if (skills.open) this.skills();  // as they are now: practice moves them on
+    });
+    this.skills();
     const made = this.el.querySelector<HTMLDetailsElement>("details.made")!;
     made.addEventListener("toggle", () => (this.making = made.open));
     this.makings();
@@ -106,6 +113,38 @@ export class GiveWindow {
   }
 
   private making = false;
+  private skilling = false;
+
+  /** Every skill's level, to set: one nobody has taught yet is at 0, and any level teaches it. */
+  private skills(): void {
+    const box = this.el.querySelector<HTMLDivElement>(".skill-list")!;
+    const { hero } = this.host;
+    const ids = Object.keys(SKILLS) as SkillId[];
+    // (Only a trade can be not known: rpg.ts, freshSkills.)
+    const least = (id: SkillId) => (SKILLS[id].taughtBy ? 0 : 1);
+    const set = (id: SkillId, level: number) => {
+      hero.skills[id] = { level: Math.max(least(id), Math.min(MAX_SKILL, Math.floor(level) || 0)), xp: 0 };
+    };
+    const groups = [...new Set(ids.map((id) => SKILLS[id].group))];
+    box.innerHTML = `<div style="max-height:40vh;overflow-y:auto;padding:4px 0">
+      <div>All: ${[0, 1, 10, 20, MAX_SKILL].filter((n, i, l) => n <= MAX_SKILL && l.indexOf(n) === i).map((n) => `<button data-all="${n}">${n || "untaught"}</button>`).join(" ")}</div>
+      ${groups.map((g) => `<div style="opacity:0.6;margin-top:4px">${g}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px">
+        ${ids.filter((id) => SKILLS[id].group === g).map((id) => `<label style="display:flex;justify-content:space-between">${esc(SKILLS[id].name)}
+          <input data-skill="${id}" type="number" min="${least(id)}" max="${MAX_SKILL}" value="${hero.skills[id].level}" style="width:48px"></label>`).join("")}</div>`).join("")}</div>`;
+    box.querySelectorAll<HTMLInputElement>("[data-skill]").forEach((el) => el.addEventListener("change", () => {
+      const id = el.dataset.skill as SkillId;
+      set(id, +el.value);
+      el.value = String(hero.skills[id].level);
+      this.host.changed();
+      this.host.note({ text: `${SKILLS[id].name} ${hero.skills[id].level}` });
+    }));
+    box.querySelectorAll<HTMLButtonElement>("[data-all]").forEach((b) => b.addEventListener("click", () => {
+      for (const id of ids) set(id, +b.dataset.all!);
+      this.host.changed();
+      this.host.note({ text: +b.dataset.all! ? `Every skill ${b.dataset.all}` : "Every trade untaught, every other skill 1" });
+      this.skills();
+    }));
+  }
 
   /** The pickers of a made thing: what cannot go together is left out. */
   private makings(): void {

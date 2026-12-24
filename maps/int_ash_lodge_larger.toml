@@ -1,0 +1,203 @@
+# int_ash_lodge once the player has paid to have it made larger (src/company/works.ts): loaded in its place, under
+# its name. What stands along its far walls stands where it did; the south and
+# east are new floor, with a second table.
+interior = true
+larger = "int_ash_lodge"
+name = "The Masons' Lodge"
+size = 11
+seed = 9103
+floor = "flagstones_sand"
+walls = "prp_015"
+start = [5.2, 9.6]
+
+[[door]]
+at = [5.2, 11]
+to = "ashford"
+place = "ash_lodge"
+
+[[door]]                        # the foot of the stair up to the beds
+at = [0, 4.4]
+to = "int_ash_lodge_upper"
+
+[[place]]
+asset = "prp_124"
+at = [0.55, 2.2]
+yaw = 90
+paint = { wood = "wood_pine" }
+
+[[place]]                       # Brand's own work
+asset = "prp_192"
+at = [2.6, 0.66]
+yaw = 270
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [4.2, 0.51]
+yaw = 270
+paint = { wood = "wood_pine" }
+
+[[place]]                       # the workbench
+asset = "prp_182"
+at = [5.6, 0.41]
+yaw = 270
+paint = { wood = "wood_pine" }
+
+[[place]]
+id = "company_desk"
+asset = "prp_180"
+at = [7.2, 3.0]
+yaw = 180
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [6.45, 3.0]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_177"
+at = [3.4, 3.6]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_018"
+at = [3.4, 4.45]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_018"
+at = [3.4, 2.8]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_176"
+at = [2.2, 7.1]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_186"
+at = [1.4, 7.3]
+
+[[place]]
+asset = "prp_186"
+at = [3.0, 6.8]
+
+[[place]]
+asset = "prp_023"
+at = [10.4, 10.4]
+
+[[place]]
+asset = "prp_224"
+at = [0.6, 10.3]
+
+[[place]]
+asset = "prp_216"
+at = [5.6, 0]
+yaw = 270
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_214"
+at = [0, 5.6]
+yaw = 0
+paint = { wood = "wood_pine", trim = "paint_red" }
+
+[[place]]
+asset = "prp_177"
+at = [8.4, 6.8]
+yaw = 0
+paint = { wood = "wood_pine", trim = "door_wood" }
+
+[[place]]
+asset = "prp_018"
+at = [8.4, 7.65]
+yaw = 0
+paint = { wood = "wood_pine" }
+
+[[place]]
+asset = "prp_025"
+at = [8.4, 6.05]
+
+[[view]]
+name = "room"
+at = [5.5, 5.5]
+
+[[spot]]
+name = "desk"
+at = [6.45, 3.0]
+face = "se"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [2.6, 1.9]
+face = "ne"
+label = "by the fire"
+
+[[spot]]
+name = "table"
+at = [3.4, 4.45]
+face = "ne"
+label = "at the long table"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [3.05, 4.45]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [3.75, 4.45]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [3.05, 2.8]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_4"
+at = [3.75, 2.8]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_5"
+at = [1.4, 7.3]
+face = "se"
+label = "at the table"
+
+[[spot]]
+name = "seat_6"
+at = [3.0, 6.8]
+face = "nw"
+label = "at the table"
+
+[[spot]]
+name = "seat_7"
+at = [8.05, 7.65]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_8"
+at = [8.75, 7.65]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_9"
+at = [8.4, 6.05]
+face = "sw"
+label = "at the table"

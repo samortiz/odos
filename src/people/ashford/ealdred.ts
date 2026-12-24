@@ -68,7 +68,8 @@ export const ealdred: PersonDef = {
         ],
       },
       spring_accept: {
-        say: "God go with you. North-west, up the Pass through Greystone Pines and into the Greyfells; the spring's where the Wend River rises, below the crags. Take potions, and don't fight the whole pack at once if you can help it.",
+        say: "God go with you. North-west, up the Pass through Greystone Pines and into the Greyfells; the spring's where the Wend River rises, below the crags. Take potions, and don't fight the whole pack at once if you can help it. Here, I've had the Greyfells drawn on your map as far as the spring.",
+        do: { chart: ["vale_02", "greyfells_east"] },
         options: [{ text: "I'll be back.", goto: "hub" }],
       },
       spring_remind: {

@@ -293,6 +293,9 @@ ramp = ["#3d4046", "#575a61", "#767880", "#9a9b9e"]
 grain = 0.5
 grain_scale = 2.2
 
+[materials.wall_top]            # the cut top of a solid wall: dark_rock with no grain, so that no fleck repeats from block to block
+ramp = ["#26252b", "#36353c", "#4a4950", "#625f63"]
+
 [materials.dark_rock]         # the dark heart of a range
 ramp = ["#26252b", "#36353c", "#4a4950", "#625f63"]
 grain = 0.45

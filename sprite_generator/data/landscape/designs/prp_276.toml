@@ -1,0 +1,14 @@
+# Rock block, low: a square metre of low, cut-away wall of rough living rock, solid through, its top dark. Laid side by side round a sewer floor.
+generator = "solid_wall"
+furniture = "wall"
+outline = "inside"
+
+[materials]
+wall = "mountain_rock"
+top = "wall_top"
+
+[params]
+height = 0.5
+
+[options]
+kind = "rock"

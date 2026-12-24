@@ -19,6 +19,9 @@ def fp(asset):
     d = tomllib.load(open(f"{ROOT}/sprite_generator/data/landscape/designs/{asset}.toml", "rb"))
     return d["structure"]["footprint"]
 
+# Buildings that belong at the water's edge (a mill): kept out of a river, not back from its bank.
+WATERSIDE = ("str_043",)
+
 class Town:
     def __init__(self, mid):
         self.mid = mid
@@ -76,7 +79,7 @@ class Town:
                     self.errors.append(f"on a road: {a[4]}")
                     break
             for pts, w in self.rivers:
-                if seg_box(pts, a, w / 2 + 2.5):
+                if seg_box(pts, a, w / 2 + (0.3 if a[4].startswith(WATERSIDE) else 2.5)):
                     self.errors.append(f"in the river: {a[4]}")
                     break
             for poly in self.lakes:
@@ -222,6 +225,11 @@ def aldermouth():
                                 ("str_015", "Ansel the miller's", "ald_miller"), ("str_001", "Warin the rope-maker's", "ald_ropemaker"),
                                 ("str_016", "Muriel the seamstress's", "ald_muriel")], gap=1.6)
     t.road([(65, 110), (x + 1, 110)], 2, "dirt", "Mill Lane")
+    # The mill, by itself on the river's south bank above the town, between the Alder and the millrace cut from it
+    # (the map's own [[river]] and footbridge, under Features), and the path to it from the High Street's end. Any
+    # further west and its cap hides the door of the Mage's Tower across the river.
+    t.place("str_043", 118.0, 55.0, "se", "Ansel's mill, its wheel in the millrace", id="ald_mill")
+    t.road([(129.8, 88), (128, 77), (128.8, 67), (133.5, 61), (133.5, 57), (126, 57)], 1.4, "dirt", "the path to the mill")
     return t
 def ashford():
     t = Town("ashford")

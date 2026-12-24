@@ -21,6 +21,8 @@ export interface CastView {
   bystanders: Character[];
   /** Creatures already fight at the party's side, called or won over. */
   helped: boolean;
+  /** Told to see to the wounded, or to flee: they heal, sooner than others would, and cast nothing else. */
+  mendsOnly?: boolean;
   ready(id: SpellId): boolean;
   resist(c: Character, kind: DamageKind): number;
   clear(from: Vec2, to: Vec2): boolean;
@@ -35,6 +37,8 @@ export interface Cast {
 /** Below these shares of their health a friend is healed, in a fight and out of one. */
 const HEAL_FIGHTING = 0.5;
 const HEAL_RESTING = 0.7;
+/** And for one told to see to the wounded. */
+const HEAL_FIRST = 0.8;
 /** How far a healing spell reaches a friend, metres. */
 const HEAL_REACH = 10;
 /** A ward is worth its ME against foes with this much HP between them, and leaves this share
@@ -54,29 +58,35 @@ const dist = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 export function fightsByMagic(kit: Hero): boolean {
   if (!kit.spells.length) return false;
   const best = Math.max(...SCHOOL_IDS.map((s) => kit.school(s)));
-  return best >= kit.skill(kit.weaponSkill) && kit.spells.some((id) => ["bolt", "area", "curse"].includes(SPELLS[id].effect.kind) && !cannotCast(kit, id));
+  return best >= kit.skill(kit.weaponSkill) && harmsFromAfar(kit);
+}
+
+/** Does someone know a spell that harms from afar, with the ME for it? Told to keep at range, they fight by it
+ *  whatever else they are good at. */
+export function harmsFromAfar(kit: Hero): boolean {
+  return kit.spells.some((id) => ["bolt", "area", "curse"].includes(SPELLS[id].effect.kind) && !cannotCast(kit, id));
 }
 
 /** Someone hired takes up the weapon in their Equip squares for a foe at close quarters, or further off, if it
  *  serves better than what they hold (Hero.armFor); null: the fight is over, and they hold what they
- *  did. Who fights by magic keeps to what they hold. True if what is in hand changed. */
-export function takeArms(kit: Hero, close: boolean | null): boolean {
+ *  did. Who fights by magic keeps to what they hold, unless `sure` (they are told how to fight). True if what is in hand changed. */
+export function takeArms(kit: Hero, close: boolean | null, sure = false): boolean {
   const was = kit.drawn;
   kit.drawn = null;
-  if (close !== null && kit.ready.some((s) => s) && !fightsByMagic(kit)) kit.drawn = kit.armFor(close);
+  if (close !== null && kit.ready.some((s) => s) && (sure || !fightsByMagic(kit))) kit.drawn = kit.armFor(close);
   return kit.drawn !== was;
 }
 
 export function chooseCast(v: CastView): Cast | null {
   const open = v.kit.spells.filter((id) => v.ready(id) && !cannotCast(v.kit, id));
   if (!open.length) return null;
-  return healing(v, open) ?? (v.target ? ward(v, open) ?? harm(v, open, v.target) : null);
+  return healing(v, open) ?? (v.target && !v.mendsOnly ? ward(v, open) ?? harm(v, open, v.target) : null);
 }
 
 function healing(v: CastView, open: SpellId[]): Cast | null {
   const near = v.friends.filter((f) => f.c.alive && dist(f.c.pos, v.me.pos) <= HEAL_REACH);
   const missing = (f: CastView["friends"][number]) => Math.max(0, f.c.maxHp - f.c.hp - (f.kit?.mealLeft ?? 0));
-  const line = v.target ? HEAL_FIGHTING : HEAL_RESTING;
+  const line = v.mendsOnly ? HEAL_FIRST : v.target ? HEAL_FIGHTING : HEAL_RESTING;
   const hurt = near.filter((f) => missing(f) > f.c.maxHp * (1 - line)).sort((a, b) => missing(b) / b.c.maxHp - missing(a) / a.c.maxHp);
   let best: Cast | null = null;
   let bestWorth = 0;

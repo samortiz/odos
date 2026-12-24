@@ -1,0 +1,61 @@
+# Thorold the trapper's hut in Crownwood (crowns_east, place trapper_hut): skins on the floor, his fire laid and never lit.
+# Wybert in Hillcrest tells of him.
+interior = true
+name = "The Trapper's Hut"
+size = 6
+seed = 7803
+floor = "floorboards_walnut"
+walls = "prp_237"
+wall_paint = { wood = "wood_pine", wood_alt = "wood_pine" }
+start = [4.6, 3]
+
+[[door]]
+at = [6, 3]
+to = "crowns_east"
+place = "trapper_hut"
+
+[[place]]                       # cold a long while
+asset = "prp_191"
+at = [0.6, 1.3]
+yaw = 0
+paint = { fire = "cave_dark" }
+
+[[place]]                       # the best he ever shot
+asset = "prp_211"
+at = [0, 3.2]
+yaw = 0
+
+[[place]]
+asset = "prp_209"
+at = [1.7, 3.6]
+variant = 0
+
+[[place]]
+asset = "prp_209"
+at = [3.4, 2.7]
+variant = 0
+
+[[place]]
+id = "trapper_chest"
+asset = "prp_198"
+at = [0.35, 4.7]
+yaw = 0
+paint = { wood = "wood_pine" }
+loot = "mid"
+
+[[place]]
+asset = "prp_186"
+at = [4.9, 0.8]
+
+[[place]]
+asset = "prp_023"
+at = [5.4, 5.3]
+
+[[place]]                       # wood cut for a winter he never came back to
+asset = "prp_223"
+at = [3.4, 0.31]
+yaw = 270
+
+[[view]]
+name = "room"
+at = [3, 3]

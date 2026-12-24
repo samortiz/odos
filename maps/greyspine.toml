@@ -254,6 +254,7 @@ label = "the clearing at the top of the Pass"
 
 [[ambush]]                      # a goblin keeps watch in the middle; once he sees you the rest come out of the caves
 id = "pass_clearing"
+until = "pass_open"             # beaten for good once the Pass is open; a smaller company camps here then (creatures.toml)
 sentry = "goblin"
 at = "clearing_middle"
 from = ["ambush_cave_1", "ambush_cave_2", "ambush_cave_3"]
@@ -351,6 +352,82 @@ id = "adder_den"
 asset = "prp_164"
 at = [35.2, 50.6]
 yaw = 315
+
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only greyspine
+
+[[area]]                        # round the empty hut: nettles, brambles, elder
+feature = "hut clearing"
+outline = [[37.5, 129.9], [33.2, 131.6], [29.3, 131.5], [27.0, 129.5], [23.3, 127.8], [20.2, 123.1], [24.1, 119.6], [27.3, 119.0], [29.6, 119.5], [34.1, 118.9], [37.3, 122.0], [37.7, 126.0]]
+ground = "grass"
+scatter = "hut_clearing"
+
+[[place]]                       # the silver-seeker's hut, empty (int_silver_hut)
+id = "silver_hut"
+asset = "str_012"
+at = [27.5, 122.5]
+facing = "se"
+door = { to = "int_silver_hut" }
+
+[[spot]]
+name = "silver_hut_door"
+at = [34.0, 124.4]
+label = "the empty hut west of Glasswater"
+
+[[view]]
+name = "silver_hut"
+at = [30.0, 125.0]
+
+[[road]]                        # what is left of the path to its door
+points = [[32.6, 124.4], [37.0, 125.9], [43.0, 129.4], [49.0, 131.4]]
+width = 0.9
+ground = "dirt"
+ruts = false
+fade = [0, 13]
+
+[[lake]]                        # a pond
+name = "the pond"
+feature = "pond"
+outline = [[44.4, 146.5], [43.2, 143.3], [43.6, 139.0], [47.1, 136.9], [51.5, 135.6], [53.0, 138.6], [52.5, 142.5], [50.9, 145.2], [46.8, 149.4]]
+depth = 1.8
+edge_jitter = 0.8
+bank = "mud"
+
+[[river]]                       # a brook to wade, out of the pond
+name = "the brook"
+feature = "brook"
+points = [[48.0, 142.0], [42, 128], [34, 116], [30.7, 99.3]]
+width = [0.9, 1.2, 1.5, 1.8]
+
+[[area]]                        # a green hollow among the rocks
+feature = "green hollow"
+outline = [[117.1, 103.1], [114.5, 101.0], [112.9, 97.1], [115.1, 91.9], [118.8, 91.3], [121.6, 90.4], [126.1, 91.5], [126.4, 95.8], [124.2, 99.4], [121.1, 102.4]]
+ground = "grass"
+scatter = "alpine_lawn"
+
+[[area]]                        # a copse of field maple
+feature = "copse of field maple"
+outline = [[17.0, 39.0], [12.9, 39.2], [9.3, 37.0], [7.3, 33.7], [3.8, 29.7], [5.9, 26.8], [9.2, 24.8], [13.3, 26.5], [16.6, 29.2], [17.0, 33.9]]
+ground = "forest_floor"
+scatter = "maple_copse"
+
+[[area]]                        # a clump of elms
+feature = "clump of elms"
+outline = [[64.9, 134.4], [61.0, 133.5], [62.7, 126.4], [63.8, 122.4], [66.4, 120.1], [69.7, 118.6], [73.4, 120.2], [75.9, 124.0], [74.7, 129.0], [71.6, 130.6], [68.8, 133.4]]
+ground = "forest_floor"
+scatter = "elm_clump"
+
+[[area]]                        # a bramble brake
+feature = "bramble brake"
+outline = [[22.2, 68.4], [19.2, 68.7], [17.2, 64.4], [14.7, 61.0], [15.2, 57.0], [18.9, 56.8], [21.8, 57.7], [23.9, 61.1], [24.6, 65.2]]
+ground = "grass"
+scatter = "bramble_brake"
+
+[[area]]                        # a grove of limes
+feature = "grove of limes"
+outline = [[12.7, 153.2], [9.1, 151.8], [7.2, 149.2], [6.6, 143.4], [11.6, 141.8], [14.2, 140.3], [17.5, 142.2], [19.7, 146.0], [18.3, 151.3], [16.9, 154.4]]
+ground = "forest_floor"
+scatter = "lime_grove"
 
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
@@ -498,3 +575,33 @@ count = 2
 at = [36, 53.5]
 spread = 3
 den = "adder_den"
+
+[[spawn]]                       # a hobgoblin and what is left of the goblins, once the Pass is open: off it, on the dragon path west of the clearing
+kind = "hobgoblin"
+at = [108, 29]
+spread = 1
+pack = "pass_company"
+after = "pass_open"
+
+[[spawn]]
+kind = "goblin"
+count = 3
+at = [109.5, 29]
+spread = 2.5
+pack = "pass_company"
+after = "pass_open"
+
+[[spawn]]
+kind = "goblin_archer"
+count = 2
+at = [106.5, 30]
+spread = 2
+pack = "pass_company"
+after = "pass_open"
+
+[[spawn]]
+kind = "goblin_shaman"
+at = [107, 28.5]
+spread = 1
+pack = "pass_company"
+after = "pass_open"

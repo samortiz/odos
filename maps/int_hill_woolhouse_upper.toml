@@ -98,6 +98,17 @@ at = [4.1, 0]
 yaw = 270
 paint = { wood = "wood_cherry", cloth = "cloth_teal" }
 
+[[place]]                       # not there until the player has paid for it
+id = "bunk_7"
+asset = "prp_195"
+at = [1.03, 6.4]
+yaw = 0
+paint = { wood = "wood_cherry", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+asset = "prp_025"
+at = [4.4, 5.35]
+
 [[view]]
 name = "room"
 at = [4, 4]
@@ -119,4 +130,10 @@ label = "at the table"
 name = "seat_6"
 at = [3.65, 4.6]
 face = "se"
+label = "at the table"
+
+[[spot]]
+name = "seat_7"
+at = [4.4, 5.35]
+face = "ne"
 label = "at the table"

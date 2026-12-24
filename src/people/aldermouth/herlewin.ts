@@ -20,6 +20,8 @@ export const herlewin: PersonDef = {
     sells: [{ item: "loaf_of_bread" }, { item: "wedge_of_cheese" }, { item: "dried_meat" }, { item: "linen_bandage" }, { item: "pale_turnshoes" }, { item: "wool_hose" },
       { item: "leather_gloves" }, { item: "fishing_rod" }, { item: "skinning_knife" }, { item: "pickaxe" }, { item: "felling_axe" }, { item: "firewood" }, { item: "antidote", opinion: 10 },
       { item: "arrows" },
+      // Maps of the country about (data/charts.ts).
+      { item: "map_aldermouth" }, { item: "map_fells" }, { item: "map_hillcrest" },
       // More of the trade (data/gear.ts; scrolls, data/spells.ts), the best for friends.
       { item: "belt_knife" }, { item: "hatchet" }, { item: "marsh_boots" }],
     buysKinds: ["goods", "provisions"], brought: true },
@@ -28,7 +30,7 @@ export const herlewin: PersonDef = {
     start: [{ if: { below: -40 }, goto: "cold" }, { if: { met: false }, goto: "first" }, { goto: "hub" }],
     nodes: {
       cold: { say: "My shop's shut to you." },
-      first: { say: "Herlewin. If the city needs it, I sell it: rope, salt, cloth, spice off the ships. Gilbert the pedlar comes over the Pass for my pepper, when the Pass is open. It hasn't been.", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
+      first: { say: [{ if: { world: "pass_open" }, text: "Herlewin. If the city needs it, I sell it: rope, salt, cloth, spice off the ships. Now the Pass is open I'll have Gilbert the pedlar back for my pepper, arguing." }, "Herlewin. If the city needs it, I sell it: rope, salt, cloth, spice off the ships. Gilbert the pedlar comes over the Pass for my pepper, when the Pass is open. It hasn't been."], options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Good to meet you.", do: { opinion: 3 }, goto: "hub" }] },
       hub: { say: "What do you need?", options: [{ text: "Let's trade. (Trade)", shop: true }, { text: "Farewell." }] },
     },
   },

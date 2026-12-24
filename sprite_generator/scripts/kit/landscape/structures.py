@@ -884,6 +884,50 @@ def hull(model, at, t, n, rng):
     model.segment("frame", keel[0], keel[0] + UP * 0.8 - t * 0.05, 0.06, 0.05, sides=4, smooth=False)    # stern post
 
 
+def mill_sails(model, at, t, n, length, turn_deg):
+    """A windmill's four sails on their shaft: `at` is the wall's face at the hub's height. Each is a stock
+    with a lattice on its trailing side and cloth spread over all but its foot. Roles sail (its cloth),
+    wood and frame."""
+    hub = at + n * 0.75
+    model.segment("frame", at - n * 0.3, hub + n * 0.12, 0.17, 0.15, sides=8, smooth=False)
+    model.box("frame", hub, (0.42, 0.42, 0.2), ux=t, uy=UP)
+    for k in range(4):
+        a = math.radians(turn_deg + 90 * k)
+        out = t * math.cos(a) + UP * math.sin(a)
+        side = n.cross(out).normalized()
+        model.box("frame", hub + out * (length / 2), (length, 0.13, 0.1), ux=out, uy=side)
+        first, last, wide = 0.75, length - 0.08, 0.95
+        middle = hub + out * ((first + last) / 2)
+        model.box("wood", middle + side * wide, (last - first, 0.06, 0.06), ux=out, uy=side)
+        bars = 8
+        for i in range(bars + 1):
+            model.box("wood", hub + out * (first + (last - first) * i / bars) + side * (wide / 2), (0.055, wide, 0.055), ux=out, uy=side)
+        # The cloth, laced on behind the bars, its foot rolled up.
+        foot = first + (last - first) / bars * 1.5
+        model.box("sail", hub + out * ((foot + last) / 2) + side * (wide / 2) - n * 0.05, (last - foot - 0.04, wide - 0.08, 0.03), ux=out, uy=side)
+        model.segment("sail", hub + out * foot + side * 0.06, hub + out * foot + side * (wide - 0.04), 0.07, 0.07, sides=6)
+
+
+def mill_wheel(model, at, t, n, radius, rng):
+    """A water wheel turning against a wall: two rims, spokes and paddles on a shaft. `at` is its hub, on the
+    wall's face. Roles wood and frame."""
+    wide, near = 0.62, 0.22
+    model.segment("frame", at - n * 0.2, at + n * (near + wide + 0.22), 0.13, 0.12, sides=8, smooth=False)
+    spokes, paddles = 8, 16
+    def spot(a, r, out):
+        return at + n * out + t * (r * math.cos(a)) + UP * (r * math.sin(a))
+    for out in (near, near + wide):
+        for k in range(paddles):
+            a, b = math.tau * k / paddles, math.tau * (k + 1) / paddles
+            model.segment("wood", spot(a, radius - 0.12, out), spot(b, radius - 0.12, out), 0.085, 0.085, sides=5, smooth=False)
+        for k in range(spokes):
+            model.segment("frame", spot(math.tau * (k + 0.5) / spokes, 0.1, out), spot(math.tau * (k + 0.5) / spokes, radius - 0.14, out), 0.055, 0.05, sides=5, smooth=False)
+    for k in range(paddles):
+        a = math.tau * k / paddles
+        out = t * math.cos(a) + UP * math.sin(a)
+        model.box("wood", spot(a, radius - 0.12, near + wide / 2), (0.36, wide + 0.08, 0.05), ux=out, uy=n, material=k % 2)
+
+
 def timber_stack(model, at, t, n, rng):
     """Sawn planks and baulks stacked on bearers, to season."""
     for layer in range(4):
@@ -985,7 +1029,8 @@ def building(model, p):
     doors (list of {wall, offset}), dressing (list of {type, wall, offset, out}: "firewood",
     "barrel", "crates", "sacks", "anvil", "pole" (a barber's), "bench", "hull" (a boat on the
     stocks: wood and frame roles), "timber" (a stack of planks), "hides" (a tanner's drying
-    frame: frame and sack roles)).
+    frame: frame and sack roles), "sails" (a windmill's, their hub `height` up, `length` long, turned
+    `turn_deg`: sail, wood and frame roles), "wheel" (a water wheel of `radius`, its hub `height` up)).
     Shop fronts: signs (list of {wall, offset, emblem}: an emblem of EMBLEMS on a board hung
     from a bracket), counters (list of {wall, offset, width, wares}: "bottle", "bolt", "loaf",
     "fish", "meat", "herbs", "jar", "bundle", "box" or "mixed"), awnings (list of {wall,
@@ -1115,6 +1160,10 @@ def building(model, p):
             timber_stack(model, spot, t, n, rng)
         elif item["type"] == "hides":
             hide_frame(model, spot, t, n, rng)
+        elif item["type"] == "sails":
+            mill_sails(model, base + t * item.get("offset", 0.0) + UP * (item["height"] - base.z), t, n, item["length"], item.get("turn_deg", 0.0))
+        elif item["type"] == "wheel":
+            mill_wheel(model, base + t * item.get("offset", 0.0) + UP * (item["height"] - base.z), t, n, item["radius"], rng)
         if item["type"] == "firewood":
             firewood(model, shell, item["wall"], item.get("offset", 0.0), rng)
         elif item["type"] == "barrel":

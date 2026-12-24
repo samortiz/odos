@@ -815,3 +815,408 @@ base = "swamp"
 items = [
   { asset = "prp_148", per_100m2 = 1.6, patch = 5, water = [0.5, 10] },
 ]
+
+# ---- features: what breaks up the open ground ------------------------------------------------
+# Small pieces of ground set in a biome so that no stretch of it goes on too long the same: copses of one
+# tree, brakes of one shrub, stony ground, hollows and glades (maps/MAPMAKING.md, Features). An [[area]]
+# with a `feature` name uses one, a few metres across; npm run maps -- --grow all --features all --only <id>
+# grows them alone. Each is one kind of thing standing thick, over the turf or the litter below. No plant
+# that belongs to one biome or place grows in them.
+
+[rules.feature_turf]        # the grass under and between
+items = [
+  { asset = "prp_001", per_100m2 = 26, patch = 4 },
+  { asset = "prp_087", per_100m2 = 7, patch = 5 },
+  { asset = "prp_082", per_100m2 = 6, patch = 5 },
+  { asset = "prp_088", per_100m2 = 2, patch = 6 },
+  { asset = "prp_036", per_100m2 = 2, patch = 6 },
+  { asset = "prp_002", per_100m2 = 2 },
+]
+
+[rules.feature_litter]      # the floor of a copse or a stand in a wood
+items = [
+  { asset = "prp_033", per_100m2 = 7, patch = 5 },
+  { asset = "prp_034", per_100m2 = 2.5, patch = 5 },
+  { asset = "prp_071", per_100m2 = 2.5, patch = 5 },
+  { asset = "prp_070", per_100m2 = 1.2 },
+  { asset = "prp_001", per_100m2 = 10, patch = 4 },
+  { asset = "prp_101", per_100m2 = 2 },
+  { asset = "prp_002", per_100m2 = 2.5 },
+]
+
+[rules.aspen_copse]         # aspens, all of one root
+base = "feature_litter"
+items = [
+  { asset = "prp_048", per_100m2 = 11, spacing = 2.1 },
+  { asset = "prp_063", per_100m2 = 0.8, spacing = 2.2 },
+  { asset = "prp_100", per_100m2 = 2, patch = 5 },
+]
+
+[rules.birch_stand]         # white birches
+base = "feature_litter"
+items = [
+  { asset = "prp_037", per_100m2 = 9, spacing = 2.1 },
+  { asset = "prp_038", per_100m2 = 1.2, spacing = 2.4 },
+  { asset = "prp_069", per_100m2 = 0.5, spacing = 2.4 },
+  { asset = "prp_079", per_100m2 = 3, patch = 5 },
+  { asset = "prp_103", per_100m2 = 0.8 },
+]
+
+[rules.beech_clump]         # great beeches, little under them
+base = "feature_litter"
+items = [
+  { asset = "prp_042", per_100m2 = 8, spacing = 2.8 },
+  { asset = "prp_070", per_100m2 = 2 },
+  { asset = "prp_102", per_100m2 = 1, patch = 4 },
+]
+
+[rules.elm_clump]           # elms, with nettles at their feet
+base = "feature_litter"
+items = [
+  { asset = "prp_039", per_100m2 = 8, spacing = 2.7 },
+  { asset = "prp_091", per_100m2 = 3, patch = 4 },
+  { asset = "prp_074", per_100m2 = 0.8, spacing = 2 },
+]
+
+[rules.lime_grove]          # limes
+base = "feature_litter"
+items = [
+  { asset = "prp_043", per_100m2 = 8, spacing = 2.7 },
+  { asset = "prp_093", per_100m2 = 2, patch = 5 },
+  { asset = "prp_100", per_100m2 = 3, patch = 5 },
+]
+
+[rules.ash_clump]           # ashes
+base = "feature_litter"
+items = [
+  { asset = "prp_041", per_100m2 = 8.4, spacing = 2.6 },
+  { asset = "prp_050", per_100m2 = 1, spacing = 2.2 },
+  { asset = "prp_096", per_100m2 = 1, patch = 5 },
+]
+
+[rules.maple_copse]         # field maples
+base = "feature_litter"
+items = [
+  { asset = "prp_040", per_100m2 = 10, spacing = 2.4 },
+  { asset = "prp_081", per_100m2 = 1, spacing = 2 },
+  { asset = "prp_036", per_100m2 = 3, patch = 5 },
+]
+
+[rules.rowan_knot]          # rowans among stones
+base = "feature_litter"
+items = [
+  { asset = "prp_044", per_100m2 = 10, spacing = 2.2 },
+  { asset = "prp_003", per_100m2 = 1.2, spacing = 1.6 },
+  { asset = "prp_080", per_100m2 = 4, patch = 5 },
+]
+
+[rules.cherry_copse]        # wild cherries on grass
+base = "feature_turf"
+items = [
+  { asset = "prp_167", per_100m2 = 9, spacing = 2.6 },
+  { asset = "prp_036", per_100m2 = 8, patch = 5 },
+  { asset = "prp_088", per_100m2 = 5, patch = 5 },
+]
+
+[rules.old_orchard]         # pears and bullaces gone wild, in what were rows once
+base = "feature_turf"
+items = [
+  { asset = "prp_168", per_100m2 = 5.2, spacing = 3 },
+  { asset = "prp_169", per_100m2 = 5.2, spacing = 2.6 },
+  { asset = "prp_091", per_100m2 = 2.5, patch = 4 },
+  { asset = "prp_090", per_100m2 = 1 },
+  { asset = "prp_060", per_100m2 = 0.5, spacing = 2.5 },
+]
+
+[rules.yew_grove]           # old yews, and dark under them
+base = "feature_litter"
+items = [
+  { asset = "prp_056", per_100m2 = 8, spacing = 2.6 },
+  { asset = "prp_101", per_100m2 = 6 },
+  { asset = "prp_102", per_100m2 = 2, patch = 4 },
+]
+
+[rules.holly_brake]         # hollies, trees and bushes
+base = "feature_litter"
+items = [
+  { asset = "prp_051", per_100m2 = 7, spacing = 2.1 },
+  { asset = "prp_075", per_100m2 = 5, spacing = 1.6, patch = 6 },
+]
+
+[rules.hazel_brake]         # hazels, as if someone cut them once
+base = "feature_litter"
+items = [
+  { asset = "prp_050", per_100m2 = 12, spacing = 2 },
+  { asset = "prp_100", per_100m2 = 4, patch = 5 },
+  { asset = "prp_062", per_100m2 = 0.6, spacing = 2 },
+]
+
+[rules.larch_stand]         # larches
+base = "feature_litter"
+items = [
+  { asset = "prp_054", per_100m2 = 11, spacing = 2.2 },
+  { asset = "prp_083", per_100m2 = 4, patch = 4 },
+  { asset = "prp_103", per_100m2 = 1 },
+]
+
+[rules.fir_stand]           # dark firs
+base = "feature_litter"
+items = [
+  { asset = "prp_053", per_100m2 = 11, spacing = 2.2 },
+  { asset = "prp_065", per_100m2 = 1, spacing = 2.3 },
+  { asset = "prp_101", per_100m2 = 6 },
+]
+
+[rules.willow_holt]         # willows on damp ground
+base = "feature_turf"
+items = [
+  { asset = "prp_047", per_100m2 = 6.8, spacing = 2.8 },
+  { asset = "prp_110", per_100m2 = 12, patch = 4 },
+  { asset = "prp_009", per_100m2 = 8, patch = 4 },
+  { asset = "prp_093", per_100m2 = 2, patch = 5 },
+]
+
+[rules.alder_carr]          # alders standing close in the wet
+base = "feature_litter"
+items = [
+  { asset = "prp_046", per_100m2 = 12, spacing = 2.1 },
+  { asset = "prp_112", per_100m2 = 8, patch = 4 },
+  { asset = "prp_009", per_100m2 = 12, patch = 4 },
+  { asset = "prp_067", per_100m2 = 0.8, spacing = 2.4 },
+]
+
+[rules.thorn_brake]         # hawthorns and blackthorn
+base = "feature_turf"
+items = [
+  { asset = "prp_045", per_100m2 = 7, spacing = 2.2 },
+  { asset = "prp_166", per_100m2 = 5, spacing = 1.7, patch = 6 },
+  { asset = "prp_077", per_100m2 = 1, spacing = 2 },
+]
+
+[rules.gorse_brake]         # gorse, too thick to push through in places
+base = "feature_turf"
+items = [
+  { asset = "prp_073", per_100m2 = 15, spacing = 1.5, patch = 6 },
+  { asset = "prp_079", per_100m2 = 4, patch = 5 },
+  { asset = "prp_085", per_100m2 = 6, patch = 4 },
+]
+
+[rules.rose_brake]          # wild roses
+base = "feature_turf"
+items = [
+  { asset = "prp_077", per_100m2 = 11, spacing = 1.6, patch = 6 },
+  { asset = "prp_172", per_100m2 = 1.2, spacing = 1.8 },
+  { asset = "prp_096", per_100m2 = 1, patch = 5 },
+]
+
+[rules.bramble_brake]       # brambles over an old bank
+base = "feature_turf"
+items = [
+  { asset = "prp_072", per_100m2 = 12, spacing = 1.6, patch = 6 },
+  { asset = "prp_091", per_100m2 = 4, patch = 4 },
+  { asset = "prp_074", per_100m2 = 0.8, spacing = 2.2 },
+]
+
+[rules.juniper_scrub]       # junipers, trees and bushes
+base = "feature_turf"
+items = [
+  { asset = "prp_055", per_100m2 = 8, spacing = 1.8 },
+  { asset = "prp_076", per_100m2 = 7, spacing = 1.6, patch = 6 },
+  { asset = "prp_085", per_100m2 = 7, patch = 4 },
+  { asset = "prp_002", per_100m2 = 4 },
+]
+
+[rules.elder_thicket]       # elders and nettles, as where a house once stood
+base = "feature_turf"
+items = [
+  { asset = "prp_074", per_100m2 = 11, spacing = 2 },
+  { asset = "prp_091", per_100m2 = 7, patch = 4 },
+  { asset = "prp_090", per_100m2 = 2 },
+  { asset = "prp_003", per_100m2 = 0.8, spacing = 2 },
+]
+
+[rules.bilberry_heath]      # heather and bilberry, and nothing tall
+base = "feature_turf"
+items = [
+  { asset = "prp_079", per_100m2 = 26, patch = 4 },
+  { asset = "prp_080", per_100m2 = 20, patch = 4 },
+  { asset = "prp_076", per_100m2 = 1, spacing = 2 },
+  { asset = "prp_003", per_100m2 = 0.8, spacing = 2.5 },
+]
+
+[rules.fern_brake]          # bracken up to the waist
+base = "feature_turf"
+items = [
+  { asset = "prp_033", per_100m2 = 60, patch = 5 },
+  { asset = "prp_096", per_100m2 = 1.2, patch = 4 },
+]
+
+[rules.poppy_patch]         # poppies and cornflowers, where the ground was turned once
+base = "feature_turf"
+items = [
+  { asset = "prp_098", per_100m2 = 26, patch = 4 },
+  { asset = "prp_099", per_100m2 = 12, patch = 4 },
+  { asset = "prp_084", per_100m2 = 8, patch = 4 },
+]
+
+[rules.buttercup_patch]     # buttercups and daisies
+base = "feature_turf"
+items = [
+  { asset = "prp_035", per_100m2 = 45, patch = 5 },
+  { asset = "prp_036", per_100m2 = 24, patch = 4 },
+]
+
+[rules.parsley_patch]       # cow parsley, head high
+base = "feature_turf"
+items = [
+  { asset = "prp_093", per_100m2 = 26, patch = 5 },
+  { asset = "prp_084", per_100m2 = 5, patch = 4 },
+]
+
+[rules.thistle_patch]       # thistles, mulleins and dock
+base = "feature_turf"
+items = [
+  { asset = "prp_092", per_100m2 = 16, patch = 4 },
+  { asset = "prp_097", per_100m2 = 4 },
+  { asset = "prp_090", per_100m2 = 4 },
+  { asset = "prp_083", per_100m2 = 8, patch = 4 },
+]
+
+[rules.foxglove_glade]      # foxgloves in a gap in the trees
+base = "feature_turf"
+items = [
+  { asset = "prp_096", per_100m2 = 22, patch = 4 },
+  { asset = "prp_033", per_100m2 = 10, patch = 4 },
+  { asset = "prp_060", per_100m2 = 1.2, spacing = 2.2 },
+  { asset = "prp_061", per_100m2 = 0.6, spacing = 2.2 },
+]
+
+[rules.bluebell_dell]       # bluebells from edge to edge
+base = "feature_litter"
+items = [
+  { asset = "prp_100", per_100m2 = 50, patch = 5 },
+  { asset = "prp_037", per_100m2 = 0.8, spacing = 2.6 },
+]
+
+[rules.clover_lawn]         # clover and yarrow, cropped short
+base = "feature_turf"
+items = [
+  { asset = "prp_095", per_100m2 = 26, patch = 4 },
+  { asset = "prp_094", per_100m2 = 10, patch = 4 },
+  { asset = "prp_089", per_100m2 = 4, patch = 4 },
+]
+
+[rules.oat_grass]           # wild oats and tall dry grass
+base = "feature_turf"
+items = [
+  { asset = "prp_084", per_100m2 = 45, patch = 5 },
+  { asset = "prp_083", per_100m2 = 25, patch = 4 },
+  { asset = "prp_086", per_100m2 = 8, patch = 4 },
+]
+
+[rules.stony_patch]         # rock coming through the turf
+base = "feature_turf"
+items = [
+  { asset = "prp_003", per_100m2 = 11, spacing = 1.3, patch = 6 },
+  { asset = "prp_002", per_100m2 = 22 },
+  { asset = "prp_083", per_100m2 = 8, patch = 4 },
+  { asset = "prp_085", per_100m2 = 6, patch = 4 },
+  { asset = "prp_097", per_100m2 = 0.6 },
+]
+
+[rules.boulder_knot]        # a few great boulders together, and an outcrop
+base = "stony_patch"
+items = [
+  { asset = "prp_003", per_100m2 = 14, spacing = 1.1, patch = 5 },
+  { asset = "prp_076", per_100m2 = 1, spacing = 1.6 },
+  { asset = "prp_044", per_100m2 = 0.8, spacing = 2.6 },
+]
+
+[rules.bare_patch]          # worn earth, with the grass coming back
+base = "feature_turf"
+items = [
+  { asset = "prp_002", per_100m2 = 9 },
+  { asset = "prp_089", per_100m2 = 4, patch = 4 },
+  { asset = "prp_083", per_100m2 = 3, patch = 4 },
+]
+
+[rules.windthrow]           # where a storm came through: trunks and torn roots
+base = "feature_litter"
+items = [
+  { asset = "prp_116", per_100m2 = 0.9, spacing = 4.5 },
+  { asset = "prp_117", per_100m2 = 0.9, spacing = 4.5 },
+  { asset = "prp_068", per_100m2 = 1.4, spacing = 3.2 },
+  { asset = "prp_061", per_100m2 = 1.8, spacing = 2 },
+  { asset = "prp_072", per_100m2 = 2, spacing = 1.7, patch = 5 },
+  { asset = "prp_096", per_100m2 = 3, patch = 4 },
+  { asset = "prp_063", per_100m2 = 0.8, spacing = 2.3 },
+]
+
+[rules.felled_ground]       # a wood cut over long ago: stumps and saplings
+base = "feature_turf"
+items = [
+  { asset = "prp_060", per_100m2 = 4, spacing = 1.9 },
+  { asset = "prp_062", per_100m2 = 1.5, spacing = 2 },
+  { asset = "prp_066", per_100m2 = 0.8, spacing = 2.8 },
+  { asset = "prp_063", per_100m2 = 1.4, spacing = 2.2 },
+  { asset = "prp_064", per_100m2 = 0.8, spacing = 2.4 },
+  { asset = "prp_096", per_100m2 = 2.5, patch = 4 },
+]
+
+[rules.dead_stand]          # trees dead where they stand
+base = "feature_turf"
+items = [
+  { asset = "prp_057", per_100m2 = 1.4, spacing = 2.8 },
+  { asset = "prp_059", per_100m2 = 1.8, spacing = 2.4 },
+  { asset = "prp_058", per_100m2 = 1.4, spacing = 2.4 },
+  { asset = "prp_066", per_100m2 = 0.8, spacing = 2.8 },
+  { asset = "prp_102", per_100m2 = 3, patch = 4 },
+  { asset = "prp_086", per_100m2 = 6, patch = 4 },
+]
+
+[rules.hut_clearing]        # round an empty hut: nettles, brambles, and what was the garden
+base = "feature_turf"
+items = [
+  { asset = "prp_091", per_100m2 = 12, patch = 4 },
+  { asset = "prp_072", per_100m2 = 2.2, spacing = 1.8, patch = 5 },
+  { asset = "prp_090", per_100m2 = 3 },
+  { asset = "prp_074", per_100m2 = 0.8, spacing = 2.4 },
+  { asset = "prp_060", per_100m2 = 0.6, spacing = 2.4 },
+  { asset = "prp_096", per_100m2 = 1.5, patch = 4 },
+]
+
+[rules.alpine_lawn]         # a green hollow among the rocks
+base = "feature_turf"
+items = [
+  { asset = "prp_085", per_100m2 = 18, patch = 4 },
+  { asset = "prp_250", per_100m2 = 2, patch = 4 },
+  { asset = "prp_251", per_100m2 = 2, patch = 4 },
+  { asset = "prp_252", per_100m2 = 2, patch = 4 },
+  { asset = "prp_003", per_100m2 = 0.9, spacing = 2.4 },
+]
+
+[rules.wet_hollow]          # a scrap of bog on dry ground: rushes, flags, a dead birch
+base = "swamp"
+items = [
+  { asset = "prp_110", per_100m2 = 16, patch = 4, water = [0, 8] },
+  { asset = "prp_111", per_100m2 = 8, patch = 4, water = [-0.4, 3] },
+  { asset = "prp_086", per_100m2 = 8, patch = 4, water = [0.3, 8] },
+]
+
+[rules.flag_bed]            # yellow flags and bulrushes, thick
+base = "swamp"
+items = [
+  { asset = "prp_111", per_100m2 = 45, patch = 5, water = [-0.8, 6] },
+  { asset = "prp_109", per_100m2 = 12, patch = 4, water = [-1.2, 2] },
+  { asset = "prp_114", per_100m2 = 14, patch = 4, water = [0, 6] },
+]
+
+[rules.moss_heath]          # a dry hummock in a fen: heather, tussocks, small birches
+base = "feature_turf"
+items = [
+  { asset = "prp_079", per_100m2 = 24, patch = 4 },
+  { asset = "prp_086", per_100m2 = 14, patch = 4 },
+  { asset = "prp_037", per_100m2 = 1.8, spacing = 2.3 },
+  { asset = "prp_101", per_100m2 = 7 },
+  { asset = "prp_080", per_100m2 = 8, patch = 4 },
+]

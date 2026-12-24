@@ -16,7 +16,7 @@ export interface DepthLayer {
 }
 
 /** An image's or canvas's pixels. */
-export function pixelsOf(image: HTMLImageElement | HTMLCanvasElement): ImageData {
+export function pixelsOf(image: ImageBitmap | HTMLCanvasElement): ImageData {
   if (image instanceof HTMLCanvasElement) {
     return image.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, image.width, image.height);
   }

@@ -1,0 +1,209 @@
+# int_gull_loft once the player has paid to have it made larger (src/company/works.ts): loaded in its place, under
+# its name. What stands along its far walls stands where it did; the south is
+# new floor, with a second table and room for three more cots.
+interior = true
+larger = "int_gull_loft"
+name = "The Net Loft"
+size = 10
+seed = 9101
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_grey", wood_alt = "wood_grey" }
+start = [8.6, 3.5]
+
+[[door]]
+at = [10, 3.5]
+to = "gullhaven"
+place = "gull_loft"
+
+[[place]]                       # the player's own
+id = "owner_bed"
+asset = "prp_197"
+at = [1.11, 1.0]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood", cloth = "cloth_slate", linen = "linen" }
+
+[[place]]
+id = "bunk_1"
+asset = "prp_195"
+at = [3.0, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_2"
+asset = "prp_195"
+at = [4.5, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_3"
+asset = "prp_195"
+at = [6.0, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "chest"
+asset = "prp_020"
+at = [0.51, 2.2]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_192"
+at = [0.66, 3.45]
+yaw = 0
+paint = { stone = "slate_stone" }
+
+[[place]]
+id = "company_desk"
+asset = "prp_180"
+at = [0.39, 5.2]
+yaw = 0
+paint = { wood = "wood_grey", trim = "door_wood" }
+
+[[place]]
+asset = "prp_183"
+at = [1.15, 5.2]
+yaw = 180
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_177"
+at = [3.9, 5.0]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_186"
+at = [3.4, 5.7]
+
+[[place]]
+asset = "prp_186"
+at = [4.5, 5.75]
+
+[[place]]
+asset = "prp_186"
+at = [3.9, 4.3]
+
+[[place]]
+asset = "prp_023"
+at = [0.5, 6.5]
+
+# The floor from the table to the door (6-10, 5-10) is left clear, for things of the player's to work at.
+
+[[place]]
+asset = "prp_224"
+at = [1.2, 6.6]
+
+[[place]]
+asset = "prp_216"
+at = [3.75, 0]
+yaw = 270
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_214"
+at = [5.25, 0]
+yaw = 270
+paint = { wood = "wood_grey", trim = "paint_blue" }
+
+[[place]]
+id = "bunk_4"
+asset = "prp_195"
+at = [7.5, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_5"
+asset = "prp_195"
+at = [9.0, 1.03]
+yaw = 270
+paint = { wood = "wood_grey", cloth = "cloth_slate", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+id = "bunk_6"
+asset = "prp_195"
+at = [1.03, 8.4]
+yaw = 0
+paint = { wood = "wood_grey", cloth = "cloth_woad", cloth_alt = "linen", linen = "wool" }
+
+[[place]]
+asset = "prp_177"
+at = [4.4, 8.3]
+yaw = 0
+paint = { wood = "wood_grey" }
+
+[[place]]
+asset = "prp_186"
+at = [3.9, 9.05]
+
+[[place]]
+asset = "prp_186"
+at = [4.95, 9.05]
+
+[[place]]
+asset = "prp_186"
+at = [4.4, 7.55]
+
+[[view]]
+name = "room"
+at = [5, 5]
+
+[[spot]]
+name = "desk"
+at = [1.15, 5.2]
+face = "nw"
+label = "at the desk"
+
+[[spot]]
+name = "home"
+at = [1.9, 3.45]
+face = "nw"
+label = "by the fire"
+
+[[spot]]
+name = "bunks"
+at = [4.5, 2.7]
+label = "among the cots"
+
+# Where those who work here sit (data/company.ts, seats): one each.
+
+[[spot]]
+name = "seat_1"
+at = [3.4, 5.7]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_2"
+at = [4.5, 5.75]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_3"
+at = [3.9, 4.3]
+face = "sw"
+label = "at the table"
+
+[[spot]]
+name = "seat_4"
+at = [3.9, 9.05]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_5"
+at = [4.95, 9.05]
+face = "ne"
+label = "at the table"
+
+[[spot]]
+name = "seat_6"
+at = [4.4, 7.55]
+face = "sw"
+label = "at the table"

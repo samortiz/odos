@@ -294,6 +294,69 @@ at = [119, 111]
 name = "wolf_valley"
 at = [148, 128]
 
+# ---- Features: what breaks up the open ground (maps/MAPMAKING.md, Features) ----------
+# Grown with: npm run maps -- --grow all --features all --only greyspine_north
+
+[[area]]                        # a hazel brake
+feature = "hazel brake"
+outline = [[52.2, 57.7], [49.2, 56.6], [46.2, 52.8], [49.2, 47.7], [51.8, 43.3], [54.9, 41.9], [57.6, 42.7], [61.7, 44.5], [63.2, 48.8], [64.0, 52.9], [59.6, 56.4], [56.3, 56.4]]
+ground = "forest_floor"
+scatter = "hazel_brake"
+
+[[area]]                        # elders and nettles, where a house once stood
+feature = "elders and nettles where a house once stood"
+outline = [[81.3, 32.7], [77.1, 34.5], [73.5, 32.5], [70.8, 29.5], [70.3, 26.5], [72.7, 22.6], [75.9, 24.1], [79.2, 26.0], [83.3, 30.0]]
+ground = "grass"
+scatter = "elder_thicket"
+
+[[area]]                        # a thistle patch
+feature = "thistle patch"
+outline = [[110.2, 43.6], [107.0, 46.2], [103.3, 45.6], [101.7, 40.9], [101.0, 36.6], [103.9, 35.3], [108.3, 34.7], [111.7, 36.7], [112.4, 41.7]]
+ground = "grass"
+scatter = "thistle_patch"
+
+[[area]]                        # a patch of heath
+feature = "patch of heath"
+outline = [[41.6, 80.6], [40.9, 83.5], [37.3, 84.8], [31.7, 83.4], [29.1, 78.2], [29.1, 74.8], [27.3, 72.3], [27.1, 68.3], [31.5, 65.8], [35.7, 65.3], [38.5, 67.2], [41.9, 70.1], [44.5, 73.8], [43.0, 76.7]]
+ground = "grass"
+scatter = "bilberry_heath"
+
+[[area]]                        # a stand of larch
+feature = "stand of larch"
+outline = [[141.2, 24.3], [139.5, 21.1], [141.6, 16.8], [146.4, 14.6], [149.4, 17.2], [153.9, 18.3], [154.8, 21.3], [151.8, 26.1], [146.8, 26.8], [142.8, 27.5]]
+ground = "forest_floor"
+scatter = "larch_stand"
+
+[[area]]                        # a brake of thorn
+feature = "brake of thorn"
+outline = [[149.5, 63.5], [147.3, 66.2], [142.4, 65.4], [139.7, 61.8], [140.7, 58.3], [139.8, 55.0], [143.1, 52.3], [147.6, 53.7], [149.9, 56.9], [151.7, 60.5]]
+ground = "grass"
+scatter = "thorn_brake"
+
+[[area]]                        # a clump of ashes
+feature = "clump of ashes"
+outline = [[28.7, 129.8], [26.6, 131.9], [21.8, 131.3], [17.1, 130.5], [16.2, 125.1], [17.2, 122.5], [19.5, 120.2], [21.4, 117.8], [27.0, 119.0], [29.5, 123.5], [30.5, 126.2]]
+ground = "forest_floor"
+scatter = "ash_clump"
+
+[[area]]                        # stony ground
+feature = "stony ground"
+outline = [[17.8, 95.3], [16.7, 98.0], [13.2, 97.7], [10.4, 96.9], [6.7, 94.3], [8.3, 91.7], [11.8, 90.7], [14.4, 90.9], [18.3, 92.6]]
+ground = "dirt"
+scatter = "stony_patch"
+
+[[area]]                        # ground felled long ago
+feature = "ground felled long ago"
+outline = [[122.3, 24.6], [119.8, 25.0], [116.5, 21.9], [112.6, 18.8], [111.7, 13.8], [112.3, 10.2], [116.2, 7.9], [119.3, 9.6], [123.1, 8.2], [126.2, 9.4], [128.2, 13.3], [128.4, 19.0], [125.5, 21.2]]
+ground = "grass"
+scatter = "felled_ground"
+
+[[area]]                        # worn earth
+feature = "worn earth"
+outline = [[79.0, 69.6], [76.3, 69.7], [74.4, 69.5], [71.7, 67.8], [71.4, 65.7], [73.3, 63.3], [75.2, 63.0], [77.4, 64.9], [80.4, 67.0]]
+ground = "dirt"
+scatter = "bare_patch"
+
 # ---- Creatures (written by tools/creatures.py from maps/creatures.toml) ----------------------
 # What lives here, by danger (tier hardest). Change maps/creatures.toml, not this.
 
@@ -303,6 +366,7 @@ count = 3
 at = [61, 18]
 spread = 3
 pack = "crown_bandits"
+until = "crown_bandits"
 
 [[spawn]]
 kind = "brigand_crossbow"
@@ -310,12 +374,14 @@ count = 3
 at = [61, 18]
 spread = 3
 pack = "crown_bandits"
+until = "crown_bandits"
 
 [[spawn]]                       # the goblin warren that waylays the Pass (plan D2)
 kind = "goblin_chief"
 at = [49.6, 112.6]
 spread = 1
 pack = "pass_warren"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin"
@@ -323,6 +389,7 @@ count = 3
 at = [49.6, 112.6]
 spread = 3
 pack = "pass_warren"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin_swordsman"
@@ -330,6 +397,7 @@ count = 2
 at = [49.6, 112.6]
 spread = 3
 pack = "pass_warren"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin_archer"
@@ -337,12 +405,14 @@ count = 2
 at = [49.6, 112.6]
 spread = 3
 pack = "pass_warren"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin_shaman"
 at = [49.6, 112.6]
 spread = 1
 pack = "pass_warren"
+until = "open_pass"
 
 [[spawn]]
 kind = "hobgoblin"
@@ -350,23 +420,27 @@ count = 2
 at = [49.6, 112.6]
 spread = 3
 pack = "pass_warren"
+until = "open_pass"
 
 [[spawn]]                       # the troll that holds the Pass's bridge over the Alder River, standing on it: about by night, by day stock-still on the deck (plan D3)
 kind = "troll"
 at = [101.1, 126.4]
 spread = 0.3
+until = "open_pass.troll"
 
 [[spawn]]                       # goblins of the warren watching the bridge from the north bank, archers among them, so it can't be slipped across
 kind = "hobgoblin"
 at = [89, 118]
 spread = 2
 pack = "bridge_north"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin_swordsman"
 at = [89, 118]
 spread = 3
 pack = "bridge_north"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin_archer"
@@ -374,18 +448,21 @@ count = 2
 at = [89, 118]
 spread = 3
 pack = "bridge_north"
+until = "open_pass"
 
 [[spawn]]                       # and from the south bank, on the path down to the Pass's north mouth
 kind = "hobgoblin"
 at = [110.5, 134.5]
 spread = 2
 pack = "bridge_south"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin"
 at = [110.5, 134.5]
 spread = 3
 pack = "bridge_south"
+until = "open_pass"
 
 [[spawn]]
 kind = "goblin_archer"
@@ -393,6 +470,7 @@ count = 2
 at = [110.5, 134.5]
 spread = 3
 pack = "bridge_south"
+until = "open_pass"
 
 [[spawn]]
 kind = "goat"
@@ -559,3 +637,24 @@ spread = 1
 kind = "cougar"
 at = [8, 24]
 spread = 1
+
+[[spawn]]                       # another troll, once the bridge is free: well away from the Pass and the North Road
+kind = "troll"
+at = [82.5, 18.5]
+spread = 1
+after = "open_pass.troll"
+
+[[spawn]]                       # what is left of the Crown bandits, in hiding a long way from their old toll gate
+kind = "brigand"
+count = 2
+at = [136.5, 18.5]
+spread = 2.5
+pack = "bandits_left"
+after = "crown_bandits"
+
+[[spawn]]
+kind = "brigand_crossbow"
+at = [136.5, 18.5]
+spread = 1
+pack = "bandits_left"
+after = "crown_bandits"

@@ -64,7 +64,7 @@ export const hedda: PersonDef = {
       cold: { say: "Out of my house. Out!" },
       first: {
         say: [
-          { if: { at: "well" }, text: "You'd be the one walking about with a sword. I'm Hedda; I weave, in the cottage behind the mayor's. Did you want something, or only the water?" },
+          { if: { at: "well" }, text: "You'd be the one walking about with a sword. I'm Hedda; I weave, in the cottage by the Arms. Did you want something, or only the water?" },
           "Oh! The door was open, I suppose. You'd be the one walking about with a sword. I'm Hedda. Did you want something, or did you only come to drip on my floor?",
         ],
         options: [

@@ -1,0 +1,49 @@
+# Snell the wildfowler's hut, west of the Saltwood (saltwood_west, place fowler_hut): empty ten years, his nets
+# still on their rack. Bram in Millbrook tells of him.
+interior = true
+name = "The Fowler's Hut"
+size = 6
+seed = 7801
+floor = "floorboards_grey"
+walls = "prp_237"
+wall_paint = { wood = "wood_grey", wood_alt = "wood_grey" }
+start = [4.6, 3]
+
+[[door]]
+at = [6, 3]
+to = "saltwood_west"
+place = "fowler_hut"
+
+[[place]]                       # cold a long while
+asset = "prp_192"
+at = [0.66, 4.6]
+yaw = 0
+paint = { fire = "cave_dark", stone = "slate_stone" }
+
+[[place]]                       # his nets, still on their rack
+asset = "prp_229"
+at = [0.3, 1.3]
+yaw = 0
+
+[[place]]                       # what he left, under the window
+id = "fowler_chest"
+asset = "prp_020"
+at = [3.1, 0.51]
+yaw = 270
+loot = "early"
+
+[[place]]                       # where he slept
+asset = "prp_209"
+at = [2.7, 3.2]
+
+[[place]]
+asset = "prp_186"
+at = [1.6, 5.3]
+
+[[place]]
+asset = "prp_024"
+at = [5.2, 5.2]
+
+[[view]]
+name = "room"
+at = [3, 3]

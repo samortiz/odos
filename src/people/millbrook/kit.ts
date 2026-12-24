@@ -86,6 +86,9 @@ export const kit: PersonDef = {
           { text: "What does your father like?", once: true, goto: "da" },
           { text: "When's the best time to talk to your da?", if: { met: true }, once: true, goto: "mood" },
           { text: "What's in the cave up the lane?", if: { notWorld: "cave_cleared" }, goto: "cave" },
+          { text: "Do you know the ring of rocks, west of here?", if: { noQuest: "millbrook_waystone" }, goto: "ring" },
+          { text: "Is this your stone?", if: { quest: ["millbrook_waystone", "find"], questReady: "millbrook_waystone" }, goto: "ring_done" },
+          { text: "Where did you hide that stone?", if: { quest: ["millbrook_waystone", "find"], lacks: "millbrook_waystone" }, goto: "ring_remind" },
           { text: "Hungry? Here, have some bread.", if: { has: "loaf_of_bread" }, once: true, do: { take: "loaf_of_bread", opinion: 15, world: "fed_child" }, goto: "loaf_of_bread" },
           { text: "Off you go, then." },
         ],
@@ -102,6 +105,19 @@ export const kit: PersonDef = {
       cave: {
         say: "Spiders! Big ones! Ned Carter went in and came out all white and now he doesn't talk. Tom went in too, and he came back without his da's horn. Annot cried. I'm not s'posed to know that.",
         options: [{ text: "Something else.", goto: "hub" }],
+      },
+      ring: {
+        say: "I found a stone in it! A flat one, with a mill-wheel on. It was my lucky stone. Then I was standing in the ring and it HUMMED. In my hand. So I ran, and I ran the wrong way, and there was a hut with nobody in it, and I put it in the box and shut the lid. I want to know if it's still humming. I'm not scared. I'm busy.",
+        options: [{ text: "I'll fetch it for you.", do: { quest: ["millbrook_waystone", "find"], opinion: 5 }, goto: "ring_remind" }, { text: "Best leave it there.", goto: "hub" }],
+      },
+      ring_remind: {
+        say: "In the box in the wildfowler's hut. It's south-west, ever so far, before you get to the big trees. Bram knows about it. Don't tell Da I went.",
+        options: [{ text: "Something else.", goto: "hub" }],
+      },
+      ring_done: {
+        say: "That's it! Is it humming? ...It likes you. You have it. Old Wystan says there's a ring by every town, and if you carry the right stone into any of them you come out at the stone's own one. That's ours, it's got our wheel on. So you can always come home. Tell me if it hurts.",
+        do: { quest: ["millbrook_waystone", "done"], opinion: 15, xp: 30 },
+        options: [{ text: "Thank you, Kit.", goto: "hub" }],
       },
       loaf_of_bread: {
         say: "Thanks! It's all mine? Don't tell Da, he'll say I've had my dinner.",

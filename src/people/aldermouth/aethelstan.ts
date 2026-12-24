@@ -75,7 +75,7 @@ export const aethelstan: PersonDef = {
         do: { quest: ["old_ettin", "done"], world: "old_ettin_slain", give: "giant_slayer", coins: 800, opinion: 40, xp: 450 },
         options: [{ text: "They held as long as they could.", goto: "hub" }],
       },
-      city: { say: "Aldermouth: the earl's port, where the Alder River meets the sea. The square and the Anchor, the bank, the High Street, the harbour. Ships to Gullhaven and further. And, until the Pass is open, no road to the rest of the island but the sea.", options: [{ text: "Something else.", goto: "hub" }] },
+      city: { say: [{ if: { world: "pass_open" }, text: "Aldermouth: the earl's port, where the Alder River meets the sea. The square and the Anchor, the bank, the High Street, the harbour. Ships to Gullhaven and further. And, now the Pass is open, a road to the rest of the island." }, "Aldermouth: the earl's port, where the Alder River meets the sea. The square and the Anchor, the bank, the High Street, the harbour. Ships to Gullhaven and further. And, until the Pass is open, no road to the rest of the island but the sea."], options: [{ text: "Something else.", goto: "hub" }] },
     },
   },
 };

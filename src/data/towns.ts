@@ -3,7 +3,7 @@
 // `census` is on: every house has an interior, every bed there has a sleeper (or is let to
 // travellers), and the shops its people keep cover what it needs. A town is its map and the
 // interiors reached through its doors; a shop is in the town when its keeper's day takes them
-// there. Turn a town's census on when its people are written (TODO-odos.md, phases 3 to 6).
+// there. Turn a town's census on when its people are written.
 
 import type { ShopKind } from "../market";
 
@@ -19,8 +19,10 @@ export interface TownDef {
   census: boolean;
 }
 
-/** Wares every town must sell, to anyone (not kept for friends): the census checks them. */
-export const TOWN_WARES = ["arrows"];
+/** Wares every town must sell, to anyone (not kept for friends): the census checks them. Arrows, and the
+ *  first spell of each school (those that need no practice). */
+export const TOWN_WARES = ["arrows", "scroll_magic_missile", "scroll_spark", "scroll_frost_shard", "scroll_mend",
+  "scroll_will_o_wisp", "scroll_soothe_beast"];
 
 /** Every kind of shop: what Aldermouth, the city, must have. */
 const EVERY: ShopKind[] = ["inn", "general", "arms", "armour", "bows", "potions", "herbs", "meat", "hides", "fish",

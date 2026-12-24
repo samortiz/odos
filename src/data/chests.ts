@@ -28,6 +28,12 @@ export const CHEST_CONTENTS: Record<string, [id: string, qty?: number][]> = {
   // The player's own cottage, once Thurkil the fisher's: the recipes he left in the chest by
   // the bed, two plain dishes and a draught against venom, for a first meal and a first fight.
   home_chest: [["recipe_fish_in_leaves"], ["recipe_dandelion_pottage"], ["recipe_potion_purging"]],
+  // Three of the waystones (data/waystones.ts): the one Kit hid in the wildfowler's empty hut (the quest
+  // "millbrook_waystone"), Brand's, that the goblins of the Root Cave took off a cart ("ashford_waystone"), and
+  // Cuthred's, in the bag Leofwine's lad dropped in the Chalk Cave ("hillcrest_waystone").
+  fowler_chest: [["millbrook_waystone"]],
+  root_cave_chest_1: [["ashford_waystone"]],
+  chalk_cave_chest_1: [["hillcrest_waystone"]],
   // Each of these holds a recipe no one teaches or sells and nothing drops: a reason to go.
   cave_nook: [["recipe_potion_keen_edges"]],
   burrows_chest_2: [["recipe_potion_hornet"]],

@@ -16,6 +16,7 @@ export const SHOP_KINDS = {
   recipes: "written recipes for dishes and potions",
   scrolls: "scrolls and charged staffs and wands",
   bakery: "bread and baking",
+  dairy: "cheese from the dairy",
   clothes: "clothes and cloth",
   healer: "cures and bandages",
   timber: "wood: buys and sells timber",

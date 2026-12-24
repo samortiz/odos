@@ -1,7 +1,7 @@
 {
   "name": "odos",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,7 @@
     "productstats": "node tools/productstats.mjs",
     "cavestats": "node tools/cavestats.mjs",
     "minestats": "node tools/minestats.mjs",
+    "jobstats": "node tools/jobstats.mjs",
     "sewers": "node tools/sewers.mjs"
   },
   "devDependencies": {

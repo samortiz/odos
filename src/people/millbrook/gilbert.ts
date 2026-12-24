@@ -44,6 +44,8 @@ export const gilbert: PersonDef = {
       { item: "rondel_dagger" },
       { item: "hunting_bow" },
       { item: "arrows" },
+      // Maps of the country about (data/charts.ts).
+      { item: "map_vale" }, { item: "map_wend" },
       { item: "leather_helm" },
       { item: "leather_bracers" },
       { item: "healing_potion" },
@@ -57,10 +59,12 @@ export const gilbert: PersonDef = {
       { item: "apprentices_staff" },
       { item: "staff_of_embers", if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },
       // Scrolls bought off a wandering scholar who needed the coin more than the words.
+      { item: "scroll_magic_missile" },
       { item: "scroll_spark" },
       { item: "scroll_frost_shard" },
       { item: "scroll_will_o_wisp" },
       { item: "scroll_mend" },
+      { item: "scroll_soothe_beast" },
       { item: "scroll_firebolt" },
       { item: "scroll_binding" },
       { item: "scroll_thunderclap", if: { any: [{ opinion: 20 }, { quest: ["parcel", "done"] }] } },

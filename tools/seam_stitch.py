@@ -3,7 +3,7 @@
 
 A lake, swamp or ground area that crosses a shared edge is drawn in both maps' TOML, each with
 its own points, so the shores and area edges meet a metre or two apart and the seam shows (the
-compiler's seam check reports them: docs/design/continuous_world.md, 11.2). This tool pairs
+compiler's seam check reports them: docs/maps.md). This tool pairs
 each such shape with its counterpart across the edge (lakes and swamps by name, areas by
 ground and impassable) and splices them: each map keeps its own outline on its own
 side, and takes its neighbour's over a strip STRIP metres deep past the edge. Both maps then
